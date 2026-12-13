@@ -3,9 +3,9 @@
 import re
 
 import pytest
+from conftest import STL_BYTES, make_model
 from fastapi.testclient import TestClient
 
-from conftest import STL_BYTES, make_model
 from threedbutler.settings import Settings, load_settings, save_settings
 from threedbutler.web.app import create_app
 
@@ -145,6 +145,7 @@ def test_unknown_model_is_404(configured):
 
 def test_rescan(configured, library):
     """OVR-11."""
+    configured.get("/")  # index is built on first use
     make_model(library, "Home/Added Later")
     assert "Added Later" not in configured.get("/").text
     configured.post("/rescan")

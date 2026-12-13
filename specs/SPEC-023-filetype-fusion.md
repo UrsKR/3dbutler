@@ -15,3 +15,4 @@ Until this spec is implemented, these files are listed as other files (SPEC-018)
 |----|-------------|----------|
 | FUS-01 | Classify `.f3d` as CAD file. | Deferred |
 | FUS-02 | Open in Fusion, if installed. | Deferred |
+| FUS-03 | Add the type to the overview's file type filter (OVR-08). | Deferred |

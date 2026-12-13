@@ -1,6 +1,7 @@
 # SPEC-005: Model overview
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-13: OVR-07, OVR-08 and OVR-14 detailed / added at the user's request and approved (build step 1b); OVR-08a withdrawn.
 - Related: SPEC-006, SPEC-007, SPEC-009
 
 ## Purpose
@@ -22,12 +23,14 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-04 | The system shall provide a text search over title, original title, creator, description and keywords. Search is case-insensitive and updates while typing. | Must |
 | OVR-05 | The system shall allow filtering by one or more keywords (models must have all selected keywords). | Must |
 | OVR-06 | The system shall allow sorting by title, date added and date modified. | Should |
-| OVR-07 | The system shall offer a grid view (cards) and a compact list view. | Could |
-| OVR-08 | The system shall allow filtering by available file type (e.g. "has CAD file"). | Could |
+| OVR-07 | The system shall offer a toggle between a grid view (cards, as in OVR-02) and a compact list view (one row per model: small thumbnail, title, category / subcategory, keywords, file types, date modified). The toggle keeps search, filters and sorting. The last chosen view is remembered in the browser (cookie, Q-059). | Must |
+| OVR-08 | The system shall allow filtering by file type: the user selects one or more of the supported formats (FCStd, 3MF, STL); a model matches if it has a file of at least one selected type (Q-058). The available types and the number of models having each are shown, like the keyword filter. Further file types (other files, OBJ, STEP, ...) are added to this filter by their own specs (SPEC-018, SPEC-020 to SPEC-026). | Must |
+| OVR-08a | Negated file type filter "without printable file". | Withdrawn (Q-060) |
 | OVR-09 | The system shall show the number of models matching the current search and filters. | Should |
 | OVR-10 | The system shall offer the actions "new model", "discover new models" and "bulk import" (SPEC-004) on the overview. | Must |
 | OVR-11 | The system shall offer a "rescan library" action (LIB-06). | Should |
 | OVR-13 | The system shall offer navigation by category and subcategory (list with number of models each); selecting one filters the overview, selecting a category includes its subcategories (SPEC-017, Q-034). The file system tree is not shown. | Must |
+| OVR-14 | The category navigation shall contain an entry "Without category" with the number of models directly below the library root; selecting it shows only those models. Within each category with subcategories, an entry "Without subcategory" shows the models directly in that category (Q-057). | Must |
 | OVR-12 | The system shall show models without a thumbnail with a neutral placeholder and never block the page while thumbnails are generated. | Must |
 
 ## Acceptance criteria
@@ -35,8 +38,14 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-1** (OVR-01, OVR-02): Given a library with 3 models, when the overview opens, then 3 cards with title and thumbnail or placeholder are shown.
 - **AC-2** (OVR-04): Given models "Cable Clip" and "Pen Holder", when "clip" is typed, then only "Cable Clip" is shown.
 - **AC-3** (OVR-05): Given model A with keywords {desk, organizer} and model B with {desk}, when filtering by "desk" and "organizer", then only A is shown.
+- **AC-5** (OVR-07): Given the overview filtered by "clip" in grid view, when the user switches to list view, then the same models are shown as rows and the filter is still active; after reloading the page, the list view is still selected.
+- **AC-6** (OVR-08): Given model A with `a.FCStd` and `a.stl`, model B with `b.3mf`, model C with `c.FCStd`, when filtering by FCStd, then A and C are shown; when filtering by STL and 3MF, then A and B.
+- **AC-8** (OVR-14): Given "NFC Project" directly below the root and "Battery holder" in `Home`, when "Without category" is selected, then only "NFC Project" is shown; when "Home / Without subcategory" is selected, then only "Battery holder".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
 
 ## Open questions
 
-- none (group display moved to SPEC-014)
+- Q-057: answered: both "Without category" and "Without subcategory".
+- Q-058: answered: a model matches if it has one of the selected types.
+- Q-059: answered: cookie.
+- Q-060: answered: no; OVR-08a withdrawn.

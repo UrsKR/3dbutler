@@ -3,8 +3,8 @@
 import shutil
 
 import pytest
-
 from conftest import make_model, snapshot
+
 from threedbutler.filetypes import FileCategory
 from threedbutler.library import LibraryNotFound, ProblemKind, scan_library
 

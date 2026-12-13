@@ -1,11 +1,29 @@
 # SPEC-011: Settings
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-13: SET-09 to SET-14 (path picker) added at the user's request and approved (build step 1b). Decision: built-in folder browser (B), reversible, see ADR-0002.
 - Related: SPEC-001, SPEC-010
 
 ## Purpose
 
 Collects everything the user configures: library location and slicer.
+
+## File picker: the technical constraint
+
+The user interface runs in a browser (ADR-0001). For security reasons, a browser
+never tells a web page the full path of a file or folder the user selects; it
+only hands over the file contents. A picker for *paths* therefore has to be
+provided by 3DButler's local backend, in one of two ways. Decision (Q-062): **B**, structured so that it can be switched to A later (ADR-0002).
+
+- **A: Native dialog.** The backend opens the operating system's own folder /
+  file dialog on the computer, and returns the chosen path to the page.
+  Familiar look; but the dialog may open behind the browser window, and each
+  platform needs its own mechanism (to verify per platform: e.g. AppleScript
+  on macOS, a PowerShell dialog on Windows, zenity/kdialog on Linux, or Tk as
+  a common fallback if available in the Python build).
+- **B: Built-in folder browser.** 3DButler shows its own dialog inside the page,
+  listing directories (read-only) from the backend. Same behaviour on all
+  platforms and easy to test; looks different from the system dialog.
 
 ## Requirements
 
@@ -18,7 +36,12 @@ Collects everything the user configures: library location and slicer.
 | SET-05 | On first start without settings, the system shall guide the user through choosing a library root (and optionally a slicer) before showing the overview. | Must |
 | SET-06 | When the library root is changed, the system shall rescan the new location; it shall not move existing files automatically. | Must |
 | SET-07 | The system shall accept paths typed or pasted by the user and validate them immediately (exists, correct kind). | Must |
-| SET-09 | The system shall allow choosing a directory or application via the operating system's native file dialog (triggered by the backend, since the UI runs in a browser). | Could |
+| SET-09 | The settings page and the first-start page shall offer a "Choose ..." button next to the library directory field, which opens a picker for directories (Q-062). The chosen path is written into the field and validated as in SET-07; the user still saves explicitly. | Must |
+| SET-10 | The same shall be offered for the slicer path. The picker shall allow choosing an application: on macOS an `.app` bundle (technically a directory, but selected as one item, not opened), on Windows an `.exe`, on Linux an executable file or AppImage. | Must |
+| SET-11 | The picker shall start in the currently entered path if it exists, otherwise in a sensible default: the user's home directory for the library; the platform's application directory for the slicer (macOS: `/Applications`). | Should |
+| SET-12 | Cancelling the picker shall leave the field unchanged. Typing or pasting a path (SET-07) remains possible. | Must |
+| SET-13 | The picker shall not show hidden directories by default and shall offer a switch to show them (Q-064). | Should |
+| SET-14 | The picker shall list directories only; in the slicer picker it also lists applications (SET-10). Other files are not shown (Q-064). On Windows, the available drives are offered as starting points. | Must |
 | SET-08 | The system shall allow setting the network port of the local user interface, if the chosen architecture uses one (see ADR-0001). | Could |
 
 ## Acceptance criteria
@@ -27,7 +50,16 @@ Collects everything the user configures: library location and slicer.
 - **AC-2** (SET-02, SET-06): Given a library at path A, when the root is changed to path B containing other models, then the overview shows the models of B and the files in A are untouched.
 - **AC-3** (SET-04): Given saved settings, when 3DButler is restarted, then the settings are still in effect.
 
+- **AC-4** (SET-09, SET-12): Given the settings page, when the user chooses "Choose ..." next to the library field and selects a directory, then its full path appears in the field and is validated; when the user cancels instead, then the field is unchanged.
+- **AC-5** (SET-10): Given macOS and the slicer picker opened in `/Applications`, when the user selects `Creality Print.app`, then the field contains `/Applications/Creality Print.app` (the bundle is selected, not opened).
+- **AC-7** (SET-13, SET-14): Given a directory with `.hidden/`, `Visible/` and `notes.txt`, when the library picker shows it, then only `Visible/` is listed; after switching on hidden directories, `.hidden/` is listed as well.
+- **AC-6** (SET-11): Given the library field contains an existing path, when the picker opens, then it shows that directory.
+
 ## Open questions
 
 - Q-022: answered: browser-based UI.
 - Q-030: answered: terminal command, see SPEC-015; launchers deferred, SPEC-016.
+- Q-062: answered: B, reversible (ADR-0002).
+- Q-063: answered: yes, the picker is reused for other path inputs (ADD-20).
+- Q-064: answered: hidden directories off with a switch; directories only, plus applications in the slicer picker.
+- Q-065: answered: build step 1b.

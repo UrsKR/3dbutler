@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}New model - 3DButler{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>New model</h1>
+  <p>The selected files are copied into the library; the originals stay where they are.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/models" enctype="multipart/form-data" class="form">
+    <label for="title">Title</label>
+    <input id="title" name="title" value="{{ values.title }}" required>
+
+    <div class="row">
+      <div>
+        <label for="category">Category</label>
+        <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off">
+        <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+      </div>
+      <div>
+        <label for="subcategory">Subcategory</label>
+        <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off">
+        <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
+      </div>
+    </div>
+
+    <label for="files">Files</label>
+    <input id="files" name="files" type="file" multiple required>
+    <p class="hint">At least one model file (FCStd, 3MF or STL). Other files are copied as well;
+       links in .webloc, .url and .desktop files become source links.</p>
+
+    <label for="keywords">Keywords</label>
+    <input id="keywords" name="keywords" value="{{ values.keywords }}" placeholder="desk, cable">
+
+    <label for="source_urls">Source links</label>
+    <textarea id="source_urls" name="source_urls" rows="2" placeholder="One link per line">{{ values.source_urls }}</textarea>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
+
+    <div class="buttons">
+      <button type="submit" class="primary">Create model</button>
+      <a href="/">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

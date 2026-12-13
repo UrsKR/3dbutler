@@ -27,7 +27,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 | OTH-03 | The system shall allow adding other files to a model (FIL-05) and removing them (FIL-06). | Must |
 | OTH-04 | The system shall never extract, convert or modify other files (ZIP files stay as they are, Q-038). | Must |
 | OTH-05 | Other files shall not count as model files: a directory with only other files is not a discovery candidate (ADD-01). | Must |
-| OTH-06 | The overview shall be able to filter by "has other files of type X". | Could |
+| OTH-06 | The overview's file type filter (OVR-08) shall offer "other files". | Should |
 
 ## Acceptance criteria
 

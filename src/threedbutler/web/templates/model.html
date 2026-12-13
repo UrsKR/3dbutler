@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ model.record.title }} - 3DButler{% endblock %}
+{% block content %}
+<section class="details">
+  <p><a href="/">&larr; Overview</a></p>
+  <h1>{{ model.record.title }}</h1>
+  {% if model.location %}<p class="location">{{ model.location }}</p>{% endif %}
+
+  {% if keywords %}
+  <ul class="chips">
+    {% for name, kind in keywords %}<li class="chip {{ kind }}" title="{{ kind }}">{{ name }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if model.record.description %}<div class="description">{{ model.record.description }}</div>{% endif %}
+
+  {% if model.record.source_urls %}
+  <h2>Source links</h2>
+  <ul>{% for url in model.record.source_urls %}<li><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>Files</h2>
+  <table class="files">
+    <thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Modified</th></tr></thead>
+    <tbody>
+      {% for f in model.files %}
+      <tr><td>{{ f.name }}</td><td>{{ f.category.value }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified.strftime("%Y-%m-%d %H:%M") }}</td></tr>
+      {% else %}
+      <tr><td colspan="4">No files.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">Directory: <code>{{ model.directory }}</code></p>
+</section>
+{% endblock %}

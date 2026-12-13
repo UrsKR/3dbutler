@@ -7,8 +7,8 @@ from urllib.parse import urlparse
 
 import pytest
 import uvicorn
-
 from conftest import STL_BYTES, make_model
+
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 

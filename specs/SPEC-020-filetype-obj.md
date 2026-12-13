@@ -16,3 +16,4 @@ Until this spec is implemented, these files are listed as other files (SPEC-018)
 | OBJ-01 | Classify `.obj` as printable file. | Deferred |
 | OBJ-02 | 3D preview (three.js provides an OBJ loader; to verify). | Deferred |
 | OBJ-03 | Slicer handover (to verify that Creality Print opens OBJ). | Deferred |
+| OBJ-04 | Add the type to the overview's file type filter (OVR-08). | Deferred |

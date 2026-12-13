@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Library not found - 3DButler{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Library not found</h1>
+  <p class="error" role="alert">The library directory <code>{{ root }}</code> cannot be reached.
+     Is the drive connected? Nothing has been changed.</p>
+  <p><a class="button" href="/">Try again</a> <a class="button" href="/settings">Change the library directory</a></p>
+</section>
+{% endblock %}

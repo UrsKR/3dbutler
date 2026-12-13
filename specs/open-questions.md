@@ -5,9 +5,9 @@ affected spec. Answered questions stay here for traceability.
 
 ## Open
 
-| ID | Spec | Question | Answer |
-|----|------|----------|--------|
-| Q-019 | SPEC-008 | Technical spike on foundry access (anonymous first, else logged in; terms of use). Approved; scheduled after the first build step. | |
+| ID | Spec | Question | Proposal | Answer |
+|----|------|----------|----------|--------|
+| Q-019 | SPEC-008 | Technical spike on foundry access (anonymous first, else logged in; terms of use). Approved; scheduled for step 6. | | |
 
 ## Answered
 
@@ -65,6 +65,15 @@ affected spec. Answered questions stay here for traceability.
 | Q-017 | 3MF plates | All objects together. | PRV-02 |
 | Q-021 | Several files to slicer | Later (answer given as second "Q-025", to be confirmed). | SLC-08 (Deferred) |
 | Q-025 | Bulk import | Copy. | ADD-32 |
+| Q-057 | "Without subcategory" too | Yes. | OVR-14 |
+| Q-058 | Several file types selected | One of them is enough (OR). | OVR-08 |
+| Q-059 | Remember grid/list | Cookie. | OVR-07 |
+| Q-060 | "Without printable file" | No; withdrawn. | OVR-08a |
+| Q-061 | When to build overview additions | Step 1b. | roadmap |
+| Q-062 | Picker: native or built-in | Built-in (B), reversible. | ADR-0002, SET-09 |
+| Q-063 | Reuse picker | Yes. | ADD-20 |
+| Q-064 | Picker content | Hidden off with switch; directories (and applications for slicer). | SET-13, SET-14 |
+| Q-065 | When | Step 1b. | roadmap |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
 | -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

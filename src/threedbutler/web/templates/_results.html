@@ -1,0 +1,22 @@
+<div id="results">
+  <p class="result-count"><span id="model-count">{{ models|length }} model{{ "s" if models|length != 1 }}</span>
+    {% if category %} in {{ category }}{% if subcategory %} / {{ subcategory }}{% endif %}{% endif %}</p>
+  {% if models %}
+  <div class="cards">
+    {% for m in models %}
+    <article class="model-card" data-model-id="{{ m.record.id }}">
+      <a href="/models/{{ m.record.id }}">
+        <img class="thumbnail placeholder" src="/static/placeholder.svg" alt="" loading="lazy">
+        <span class="title">{{ m.record.title }}</span>
+      </a>
+      {% if m.location %}<div class="location">{{ m.location }}</div>{% endif %}
+      {% if m.record.keywords %}
+      <ul class="chips small">{% for k in m.record.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No models match.</p>
+  {% endif %}
+</div>

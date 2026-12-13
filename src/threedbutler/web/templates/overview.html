@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block actions %}
+  <a class="button primary" href="/models/new">New model</a>
+  <form method="post" action="/rescan" class="inline"><button type="submit">Rescan library</button></form>
+{% endblock %}
+{% block content %}
+<div class="overview">
+  <aside class="sidebar">
+    <nav class="categories" aria-label="Categories">
+      <h2>Categories</h2>
+      <ul>
+        <li><a href="{{ link(cat=None, sub=None) }}" {% if not category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.models|length }}</span></a></li>
+        {% for c in tree.categories %}
+        <li>
+          <a href="{{ link(cat=c.name, sub=None) }}" {% if category and c.name|lower == category|trim|lower and not subcategory %}aria-current="page"{% endif %}>{{ c.name }} <span class="count">{{ c.count }}</span></a>
+          {% if c.subcategories %}
+          <ul>
+            {% for s in c.subcategories %}
+            <li><a href="{{ link(cat=c.name, sub=s.name) }}" {% if category and subcategory and c.name|lower == category|trim|lower and s.name|lower == subcategory|trim|lower %}aria-current="page"{% endif %}>{{ s.name }} <span class="count">{{ s.count }}</span></a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if tree.uncategorized %}<p class="hint">{{ tree.uncategorized }} without category</p>{% endif %}
+    </nav>
+    {% if keyword_counts %}
+    <nav class="keyword-filter" aria-label="Keywords">
+      <h2>Keywords</h2>
+      <ul class="chips">
+        {% for name, count in keyword_counts %}
+          {% set selected = name|lower in selected_keywords %}
+          <li><a class="chip{% if selected %} selected{% endif %}"
+                 href="{{ link(kw=(keywords|reject('equalto', name)|list) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+  </aside>
+
+  <section class="content">
+    <form id="filters" class="filters" method="get" action="/">
+      <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search"
+             hx-get="/" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML"
+             hx-include="#filters" hx-push-url="true" autofocus>
+      {% if category %}<input type="hidden" name="cat" value="{{ category }}">{% endif %}
+      {% if subcategory %}<input type="hidden" name="sub" value="{{ subcategory }}">{% endif %}
+      {% for k in keywords %}<input type="hidden" name="kw" value="{{ k }}">{% endfor %}
+      <label>Sort
+        <select name="sort" hx-get="/" hx-trigger="change" hx-target="#results" hx-swap="outerHTML" hx-include="#filters" hx-push-url="true">
+          {% for value, label in sort_options %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit">Search</button></noscript>
+    </form>
+
+    {% if library.problems %}
+    <details class="problems">
+      <summary>{{ library.problems|length }} problem{{ "s" if library.problems|length != 1 }} found while reading the library</summary>
+      <ul>
+        {% for p in library.problems %}<li><code>{{ p.path }}</code>: {{ p.kind.value }}{% if p.detail %} ({{ p.detail }}){% endif %}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {% include "_results.html" %}
+  </section>
+</div>
+{% endblock %}

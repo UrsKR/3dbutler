@@ -5,8 +5,8 @@ import json
 import plistlib
 
 import pytest
-
 from conftest import STL_BYTES, snapshot
+
 from threedbutler.importer import ImportRejected, UploadedFile, import_model
 from threedbutler.library import LibraryNotFound, scan_library
 

@@ -15,3 +15,4 @@ Until this spec is implemented, these files are listed as other files (SPEC-018)
 |----|-------------|----------|
 | STE-01 | Classify `.step`/`.stp` as CAD file. | Deferred |
 | STE-02 | Preview (would require a CAD kernel; to evaluate). | Deferred |
+| STE-03 | Add the type to the overview's file type filter (OVR-08). | Deferred |

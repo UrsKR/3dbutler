@@ -66,7 +66,7 @@ pastes the source directory path, which the backend reads directly.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-20 | The system shall offer a "bulk import" action in which the user specifies a source directory outside the library. | Must |
+| ADD-20 | The system shall offer a "bulk import" action in which the user specifies a source directory outside the library, typed or chosen with the path picker (SET-09, Q-063). | Must |
 | ADD-21 | The system shall scan the source directory recursively and list every candidate directory found, with a preview of the resulting model directory name. | Must |
 | ADD-22 | The user shall be able to deselect candidates before the import starts. | Must |
 | ADD-23 | The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. The user assigns category and subcategory per candidate or for all at once; as a default, the first two directory levels below the source directory are proposed as category and subcategory. | Must |

@@ -1,8 +1,8 @@
 """SPEC-005 (OVR-04, 05, 06, 09, 13) and SPEC-017 (CAT-07, CAT-10 to CAT-12) on the in-memory index."""
 
 import pytest
-
 from conftest import make_model
+
 from threedbutler.library import Library, LibraryNotFound
 
 

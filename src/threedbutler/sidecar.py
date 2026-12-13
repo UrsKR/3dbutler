@@ -1,0 +1,100 @@
+"""The sidecar file `3dbutler.json` (LIB-04, SPEC-002)."""
+
+import json
+import os
+import tempfile
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+SIDECAR_NAME = "3dbutler.json"
+SCHEMA_VERSION = 1
+
+# Fields this version knows; everything else is preserved untouched (MOD-07).
+_KNOWN = (
+    "id", "title", "description", "keywords", "source_urls", "original_title", "creator_name",
+    "license", "metadata_fetched_at", "preview_file", "file_info", "created_at", "updated_at",
+)
+
+
+class SidecarError(Exception):
+    """A sidecar file cannot be read."""
+
+
+def now_iso() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+@dataclass
+class ModelRecord:
+    id: str
+    title: str
+    description: str = ""
+    keywords: list[str] = field(default_factory=list)
+    source_urls: list[str] = field(default_factory=list)
+    original_title: str | None = None
+    creator_name: str | None = None
+    license: str | None = None
+    metadata_fetched_at: str | None = None
+    preview_file: str | None = None
+    file_info: dict[str, dict] = field(default_factory=dict)
+    created_at: str = ""
+    updated_at: str = ""
+    extra: dict = field(default_factory=dict)
+
+    @classmethod
+    def new(cls, title: str) -> "ModelRecord":
+        title = title.strip()
+        if not title:
+            raise ValueError("A model needs a title.")
+        timestamp = now_iso()
+        return cls(id=str(uuid.uuid4()), title=title, created_at=timestamp, updated_at=timestamp)
+
+    def to_dict(self) -> dict:
+        data = {"schema_version": SCHEMA_VERSION}
+        data.update({name: getattr(self, name) for name in _KNOWN})
+        data.update(self.extra)
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ModelRecord":
+        version = data.get("schema_version", 1)
+        if not isinstance(version, int) or version > SCHEMA_VERSION:
+            raise SidecarError(f"written by a newer 3DButler (schema version {version})")
+        if not isinstance(data.get("id"), str) or not data["id"]:
+            raise SidecarError("missing id")
+        if not isinstance(data.get("title"), str) or not data["title"].strip():
+            raise SidecarError("missing title")
+        known = {name: data[name] for name in _KNOWN if name in data and data[name] is not None}
+        extra = {k: v for k, v in data.items() if k not in _KNOWN and k != "schema_version"}
+        try:
+            return cls(**known, extra=extra)
+        except TypeError as error:
+            raise SidecarError(str(error)) from error
+
+
+def read_sidecar(directory: Path) -> ModelRecord:
+    path = directory / SIDECAR_NAME
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise SidecarError(f"{path}: {error}") from error
+    if not isinstance(data, dict):
+        raise SidecarError(f"{path}: not a JSON object")
+    return ModelRecord.from_dict(data)
+
+
+def write_sidecar(directory: Path, record: ModelRecord) -> None:
+    """Write atomically: temporary file in the same directory, then rename (MOD-05)."""
+    text = json.dumps(record.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    handle, temp_name = tempfile.mkstemp(prefix=".3dbutler-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, directory / SIDECAR_NAME)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise

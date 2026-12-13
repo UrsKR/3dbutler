@@ -16,3 +16,4 @@ Until this spec is implemented, these files are listed as other files (SPEC-018)
 | GCO-01 | Classify G-code as slicer output. | Deferred |
 | GCO-02 | Show print time / material from the file header (to evaluate). | Deferred |
 | GCO-03 | Toolpath preview (to evaluate). | Deferred |
+| GCO-04 | Add the type to the overview's file type filter (OVR-08). | Deferred |

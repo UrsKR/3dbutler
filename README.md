@@ -4,8 +4,36 @@ A locally run manager for 3D printing models.
 
 3DButler keeps a library of models in a configurable directory, records
 metadata (title, keywords, source, license, creator), shows previews of
-CAD and printable files and hands models over to a slicer.
+printable files and hands models over to a slicer.
 
-The project is developed spec-driven. Start with [specs/README.md](specs/README.md).
+The project is developed spec-driven. Start with [specs/README.md](specs/README.md);
+the build order is in [docs/roadmap.md](docs/roadmap.md).
 
-Status: specification phase. No code yet.
+## Status
+
+Build step 1 (walking skeleton): start from the terminal, settings, reading the
+library, categories, import dialog, overview with search and filters.
+
+## Running
+
+Requires [uv](https://docs.astral.sh/uv/) (it provides the right Python version).
+
+```sh
+uv sync                    # once: install dependencies
+uv run 3dbutler            # start and open the browser
+uv run 3dbutler --help     # options: --port, --no-browser, --library
+```
+
+To try 3DButler on a copy of a library without changing the saved settings:
+
+```sh
+uv run 3dbutler --library /path/to/copy
+```
+
+## Tests
+
+```sh
+uv run pytest              # all tests, including browser tests
+uv run pytest -m "not ui"  # without browser tests
+uv run playwright install chromium   # once, for the browser tests
+```
