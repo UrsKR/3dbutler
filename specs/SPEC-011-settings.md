@@ -1,6 +1,6 @@
 # SPEC-011: Settings
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-001, SPEC-010
 
 ## Purpose

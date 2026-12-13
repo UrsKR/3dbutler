@@ -1,6 +1,6 @@
 # SPEC-003: Model files and file types
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-001, SPEC-009, SPEC-010
 
 ## Purpose

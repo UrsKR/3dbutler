@@ -1,6 +1,6 @@
 # SPEC-004: Adding, discovering and importing models
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)
 
 ## Purpose

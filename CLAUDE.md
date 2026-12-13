@@ -45,9 +45,11 @@ Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `D
 - Testing (Q-027): backend tests with pytest, UI acceptance tests with
   Playwright. Visual quality of the 3D view is covered by smoke tests
   (file loads, dimensions correct); the user reports visual defects manually.
-- Target platforms from the start: macOS, Windows, Linux (Q-002, to be
-  confirmed). Platform-specific behaviour (paths, launching programs) goes
-  behind a small platform layer.
+- Target platforms from the start: macOS, Windows, Linux (Q-002). Platform-
+  specific behaviour (paths, launching programs) goes behind a small platform
+  layer. Tests currently run on macOS only; Windows/Linux test runs follow in
+  build step 6 (SPEC-028).
+- Build order and current step: `docs/roadmap.md`.
 - All third-party frontend assets are bundled locally (no CDNs).
 
 ## Communication style

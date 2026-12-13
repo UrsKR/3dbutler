@@ -1,6 +1,6 @@
 # SPEC-001: Library storage and directory structure
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-002, SPEC-003, SPEC-004, SPEC-011, SPEC-017 (categories), SPEC-014 (groups, deferred)
 
 ## Purpose

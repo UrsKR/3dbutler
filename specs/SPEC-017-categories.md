@@ -1,6 +1,6 @@
 # SPEC-017: Categories and subcategories
 
-- Status: Draft (concept proposed by the user 2026-12-13; Q-043 to Q-046 answered)
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-001, SPEC-005, SPEC-007
 
 ## Purpose

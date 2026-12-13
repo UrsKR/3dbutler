@@ -1,6 +1,6 @@
 # SPEC-000: Vision, scope, constraints, glossary
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: all specs
 
 ## Vision

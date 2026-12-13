@@ -18,24 +18,24 @@
 
 | Spec | Title | Status |
 |------|-------|--------|
-| [SPEC-000](SPEC-000-vision-and-constraints.md) | Vision, scope, constraints, glossary | Draft |
-| [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Draft |
-| [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Draft |
-| [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Draft |
-| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Draft |
-| [SPEC-005](SPEC-005-model-overview.md) | Model overview | Draft |
+| [SPEC-000](SPEC-000-vision-and-constraints.md) | Vision, scope, constraints, glossary | Approved (step 1) |
+| [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Approved (step 1) |
+| [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Approved (step 1) |
+| [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Approved (step 1) |
+| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Approved (step 1) |
+| [SPEC-005](SPEC-005-model-overview.md) | Model overview | Approved (step 1) |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Draft |
 | [SPEC-007](SPEC-007-keywords.md) | Keywords | Draft |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Draft |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Draft |
-| [SPEC-011](SPEC-011-settings.md) | Settings | Draft |
+| [SPEC-011](SPEC-011-settings.md) | Settings | Approved (step 1) |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview | Deferred |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Deferred |
-| [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Draft |
+| [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Approved (step 1) |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
-| [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Draft |
+| [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Approved (step 1) |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Draft |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
 | [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Deferred |
@@ -46,6 +46,7 @@
 | [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred |
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Draft |
+| [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

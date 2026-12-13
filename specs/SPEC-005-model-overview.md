@@ -1,6 +1,6 @@
 # SPEC-005: Model overview
 
-- Status: Draft
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-006, SPEC-007, SPEC-009
 
 ## Purpose
