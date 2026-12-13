@@ -1,0 +1,64 @@
+# SPEC-009: Model preview
+
+- Status: Draft
+- Related: SPEC-003, SPEC-005, SPEC-006, SPEC-012 (FreeCAD preview, deferred)
+
+## Purpose
+
+A preview is a must: the user recognises models by their shape, not by
+their file names. Following "simplicity first" (decision 2026-12-13), the first
+version previews STL and 3MF only. All other model files show a placeholder;
+the FreeCAD preview is specified separately in SPEC-012 (deferred).
+
+## User story
+
+As a maker, I want to see what a model looks like, both as a small picture in
+the overview and as a rotatable 3D view on the details page.
+
+## Preview kinds
+
+| Kind | Where | Source |
+|------|-------|--------|
+| Thumbnail | Overview cards | Rendered from the model's preview file (STL or 3MF) and cached outside the library (LIB-09) |
+| Interactive 3D view | Details page | STL / 3MF, rotate / zoom / pan |
+| Placeholder | Everywhere | Models or files without a previewable file (e.g. FCStd only) |
+
+## Technical approach (decision by Claude, simplicity first)
+
+Thumbnails are rendered in the browser with the same three.js viewer that is
+used for the 3D view, then sent to the backend as PNG and cached (LIB-09).
+This avoids a second, server-side rendering stack. Consequence: a thumbnail
+is created the first time a model is shown in the browser, not during import.
+
+## Requirements
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| PRV-01 | The system shall render STL files (ASCII and binary) as an interactive 3D view with rotate, zoom and pan. | Must |
+| PRV-02 | The system shall render 3MF files as an interactive 3D view, including all objects contained in the file. | Must |
+| PRV-03 | The system shall show a neutral placeholder for files that are not STL or 3MF, and for models without such a file. | Must |
+| PRV-04 | The system shall generate a thumbnail per model and cache it outside the library; the cache is invalidated when the preview file changes (modification time or size). | Must |
+| PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL (alphabetical order), otherwise the placeholder. | Must |
+| PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
+| PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above a size limit (proposal: 100 MB; the collection contains STLs of about 200 MB) are previewed only on demand. | Should |
+| PRV-08 | The system shall offer a "reset view" action. | Could |
+| PRV-09 | Colours/materials from 3MF files. | Deferred |
+| PRV-10 | Images from the model directory as preview / gallery. | Deferred |
+
+## Acceptance criteria
+
+- **AC-1** (PRV-01, PRV-06): Given a binary STL of a 20 mm cube, when the details page opens, then a cube is shown, can be rotated with the mouse, and the dimensions show 20 x 20 x 20 mm.
+- **AC-2** (PRV-01): Given an ASCII STL, when previewed, then it is shown like a binary STL.
+- **AC-3** (PRV-02): Given a 3MF containing two objects, when previewed, then both objects are shown.
+- **AC-4** (PRV-03): Given a model with only an FCStd file, when the overview opens, then its card shows the placeholder.
+- **AC-5** (PRV-04): Given a cached thumbnail, when the preview STL is replaced by a different file, then a new thumbnail is generated on next display.
+- **AC-6** (PRV-05): Given a model with `b.stl` and `a.3mf` and no selected preview file, when the thumbnail is generated, then it is rendered from `a.3mf`.
+
+## Out of scope
+
+- FreeCAD preview (SPEC-012)
+- Showing sliced G-code toolpaths
+
+## Open questions
+
+- Q-017: answered: all objects together.

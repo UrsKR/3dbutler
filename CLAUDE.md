@@ -1,0 +1,71 @@
+# 3DButler – Working Agreements for Claude
+
+3DButler is a locally run application for managing 3D printing models
+(CAD sources and printable files). This file records how we work on it.
+
+## Process: spec-driven development
+
+1. **Specs first.** Every feature is described in `specs/` before any code is written.
+   The specs are the source of truth; code follows the specs, not the other way round.
+2. **Clarify, don't invent.** Open questions are recorded in the spec they belong to
+   and collected in `specs/open-questions.md`. Claude asks the user instead of guessing.
+   No made-up facts about external sites, file formats or tools: mark them as
+   "to verify" until confirmed.
+3. **Approval gate.** A spec moves from `Draft` to `Approved` only after the user
+   explicitly approves it. Claude **asks before implementing** anything, even an
+   approved spec.
+4. **Traceability.** Code, tests and commits reference requirement IDs
+   (e.g. `LIB-03`). Every acceptance criterion gets at least one automated test
+   where feasible.
+5. **Change the spec, then the code.** If implementation reveals a gap or a
+   contradiction, update the spec (and get approval) before changing behaviour.
+6. **Test first (mandatory).** Tests are written before the production code they
+   cover. Production code is not considered valid until all tests pass. No
+   requirement counts as implemented while any test fails.
+7. **Simplicity first.** When in doubt, choose the simpler solution and defer
+   the rest into a separate spec with status `Deferred`.
+
+Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`).
+
+## Hard constraints (from the user)
+
+- Runs entirely locally. No internet access required for any core function.
+  The only network feature is the optional, user-triggered metadata fetch from
+  foundry sites (SPEC-008); the app must work fully without it.
+- Technology stack: `docs/adr/ADR-0001-technology-stack.md` (status: Accepted).
+  Local web app, UI in the user's browser.
+- The library directory structure must stay usable without 3DButler running
+  (the user already keeps a collection in this structure).
+- **The user's real collection at `~/Documents/3D Models` is read-only for all
+  development work.** Claude may list and read it to check assumptions, but
+  never writes, moves, renames or deletes anything there, and never points
+  tests, dev servers or scripts at it in a writing mode. Tests use generated
+  fixtures in temporary directories. Only the finished application may write
+  there, and only if the user configures it as library root.
+- Testing (Q-027): backend tests with pytest, UI acceptance tests with
+  Playwright. Visual quality of the 3D view is covered by smoke tests
+  (file loads, dimensions correct); the user reports visual defects manually.
+- Target platforms from the start: macOS, Windows, Linux (Q-002, to be
+  confirmed). Platform-specific behaviour (paths, launching programs) goes
+  behind a small platform layer.
+- All third-party frontend assets are bundled locally (no CDNs).
+
+## Communication style
+
+- Professional tone, no emojis.
+- English for code, specs and documentation.
+
+## Repository layout
+
+```
+CLAUDE.md                 this file
+README.md                 short project description
+specs/README.md           spec process, index and status of all specs
+specs/_template.md        template for new specs
+specs/SPEC-*.md           one spec per feature area
+specs/open-questions.md   all open questions, consolidated
+docs/adr/                 architecture decision records
+docs/roadmap.md           build steps and their order
+```
+
+Source code directories are created once the technology ADR is accepted.

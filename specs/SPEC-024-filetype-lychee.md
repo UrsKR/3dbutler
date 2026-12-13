@@ -1,0 +1,17 @@
+# SPEC-024: Lychee slicer project files
+
+- Status: Deferred (decision 2026-12-13, Q-036: one spec per file type, later)
+- Related: SPEC-003, SPEC-018
+
+## Purpose
+
+Support for `.lys` files. Resin slicer project. 21 files in the collection. Resin printing is not in use yet (Q-037).
+
+Until this spec is implemented, these files are listed as other files (SPEC-018).
+
+## Requirements (draft)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| LYC-01 | Classify `.lys` as slicer project. | Deferred |
+| LYC-02 | Open in Lychee Slicer as second slicer (SLC-09). | Deferred |

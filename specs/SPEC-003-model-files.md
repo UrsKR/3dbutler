@@ -1,0 +1,51 @@
+# SPEC-003: Model files and file types
+
+- Status: Draft
+- Related: SPEC-001, SPEC-009, SPEC-010
+
+## Purpose
+
+A model consists of several files of different types: editable CAD sources
+and printable files derived from them. 3DButler must know which is which.
+
+## Supported file types (first version)
+
+| Category | Format | Extension | Preview (SPEC-009) | Slicer (SPEC-010) |
+|----------|--------|-----------|--------------------|-------------------|
+| CAD | FreeCAD document | `.FCStd` | placeholder (FreeCAD preview deferred, SPEC-012) | no |
+| Printable | 3D Manufacturing Format | `.3mf` | interactive 3D | yes |
+| Printable | Stereolithography | `.stl` (ASCII and binary) | interactive 3D | yes |
+| Other | any other file (see SPEC-018) | any | no | no |
+
+## Requirements
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FIL-01 | The system shall allow any number of files per model. | Must |
+| FIL-02 | The system shall classify each file by its extension (case-insensitive) into CAD, Printable or Other, according to the table above. | Must |
+| FIL-03 | The system shall determine the files of a model from the files directly in its model directory (no sub-directories, Q-024), not from a separately maintained list, so that files added outside 3DButler are picked up. Hidden files and the sidecar itself are excluded (LIB-18). | Must |
+| FIL-04 | The system shall show for each file: name, category, format, size and modification date. | Must |
+| FIL-05 | The system shall allow adding files from anywhere on the computer to an existing model (copied into the model directory). | Must |
+| FIL-06 | The system shall allow removing a file from a model (moved to the system trash after confirmation). | Should |
+| FIL-07 | The system shall allow renaming a file. | Could |
+| FIL-08 | The file type registry shall be extensible so that further formats (e.g. STEP, OBJ, `.gcode`/`.bgcode`) can be added later without changing the data model. | Should |
+| FIL-09 | The system shall allow opening the model directory in the system file manager (Finder). | Should |
+| FIL-10 | The system shall allow opening a CAD file in its default application (FreeCAD). | Should |
+
+## Acceptance criteria
+
+- **AC-1** (FIL-02): Given files `a.FCStd`, `b.3MF`, `c.stl`, `d.pdf`, when the model is loaded, then they are classified as CAD, Printable, Printable, Other.
+- **AC-2** (FIL-03): Given a model, when a file `extra.stl` is copied into its directory via Finder and the model is reloaded, then `extra.stl` is listed.
+- **AC-4** (FIL-03): Given a model directory containing `.DS_Store` and `3dbutler.json`, when its files are listed, then neither appears.
+- **AC-3** (FIL-05): Given the details page, when the user adds a file, then it is copied into the model directory and listed.
+
+## Out of scope
+
+- Conversion between formats (e.g. FCStd to STL export)
+- Tracking which printable file was derived from which CAD file (Q-010)
+
+## Open questions
+
+- Q-010: answered: not now; matching part names show the relation informally.
+- Q-011: answered: no sub-directories; all files of a model lie directly in its directory.
+- Q-036: answered: one deferred spec per further file type (SPEC-020 to SPEC-026); until then they are other files (SPEC-018).

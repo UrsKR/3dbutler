@@ -1,0 +1,70 @@
+# Open questions
+
+Answers are written directly below each question, then moved into the
+affected spec. Answered questions stay here for traceability.
+
+## Open
+
+| ID | Spec | Question | Answer |
+|----|------|----------|--------|
+| Q-019 | SPEC-008 | Technical spike on foundry access (anonymous first, else logged in; terms of use). Approved; scheduled after the first build step. | |
+
+## Answered
+
+| ID | Question | Answer (2026-12-13) | Effect |
+|----|----------|---------------------|--------|
+| Q-002 | Platforms | macOS, Windows and Linux from the start. | NFR-04 |
+| Q-003 | Library size | Determined from the collection: ~115 models, 827 files, 5 GB, largest file ~200 MB, up to 60 files per model. | NFR-08 to NFR-10 |
+| Q-004 | How should groups work? | Unsure; defer, single models first. | SPEC-014 (Deferred) |
+| Q-006 | Rename directory on title change? | Renaming and reordering on disk is a must. | LIB-14, LIB-15, LIB-16 |
+| Q-007 | Existing collection? | Yes, structured like the proposed structure, intentionally usable without the app. | SPEC-001, SPEC-004 |
+| Q-011 | Files in sub-directories? | No; all files of a model in one directory. | FIL-03 |
+| Q-012 | Download files from foundries? | Possible later version; spec it, defer. | SPEC-013 (Deferred) |
+| Q-013 | Ways of adding models? | Dialog first, bulk import below a given directory; plus on-demand discovery. | SPEC-004 |
+| Q-014 | Groups in overview | Moved with groups. | SPEC-014 |
+| Q-016 | FCStd preview? | Simplicity first: STL and 3MF only. | SPEC-009, SPEC-012 (Deferred) |
+| Q-018 | Thingiverse | Yes. | SPEC-008 (Should) |
+| Q-020, Q-023 | Which slicer? | Creality Print 7.x, `/Applications/Creality Print.app`, configurable, OS-dependent. | SPEC-010 |
+| Q-022 | Browser or desktop window? | Browser. | ADR-0001 |
+| Q-024 | Nested directories | No sub-directories per file type; all files of a model in the same directory. | SPEC-001, FIL-03, SPEC-004 |
+| Q-027 | Test approach | Accepted; visual defects reported manually by the user. | CLAUDE.md, ADR-0001 |
+| Q-028 | Sidecar file | Fine, visible `3dbutler.json`. | LIB-04 |
+| Q-030 | Start | Terminal command; spec for it, deferred spec for launchers. | SPEC-015, SPEC-016 (Deferred) |
+| Q-031 | Look at the collection? | Yes, read-only; never write there during development. | CLAUDE.md |
+| Q-032 | Directory naming | Title as typed, invalid characters replaced. | LIB-05 |
+| Q-033 | Models inside models | B: report as conflict; the user sorts them into proper model directories. | LIB-13, ADD-07 |
+| Q-034 | Folders in the overview | Navigation by category and subcategory, not by file system. | SPEC-017, OVR-13 |
+| Q-035 | Link files | Read during discovery; several source links per model. | ADD-06, SRC-01 |
+| Q-036 | Further file types | One deferred spec per file type. | SPEC-020 to SPEC-026 (Deferred) |
+| Q-037 | Resin | Not yet. | SPEC-024 (Deferred) |
+| Q-038 | ZIP files | Keep as other files; spec for other files, not deferred. | SPEC-018 |
+| Q-039 | Stray files, empty directories | Point them out. | ADD-07 |
+| Q-040 | Renaming and moving | Rename files with the model; delete directories that become empty automatically. | LIB-14, LIB-19 |
+| Q-041 | README/LICENSE content | Not now; deferred spec. | SPEC-019 (Deferred) |
+| Q-042 | Renaming files with the model | Exactly one file of a type: renamed to `<title>.<ext>`; several: only files starting with the old title get that part replaced. Files need part names. | LIB-14, SPEC-027 |
+| Q-043 | Optional category / subcategory | Yes, both optional. | CAT-02 |
+| Q-044 | Models three levels deep | Reported; the user sorts them. | CAT-08 |
+| Q-045 | Same subcategory under different categories | Yes, separate subcategories. | CAT-10 |
+| Q-046 | Categories in keyword list | Yes, they appear there as well. | CAT-11 |
+| Q-047 | Renaming CAD files | Rename, with a warning in the preview. | LIB-14a |
+| Q-048 | License display | Summary of terms plus link, built-in list. | SRC-12 |
+| Q-049 | Rename other files too? | Yes. | LIB-14 |
+| Q-050 | Keyword vs. subcategory of same name | Different filters; search finds both. | CAT-12 |
+| Q-051 | File names from part names | If all model files have part names: `<title> - <part>.<ext>`. | LIB-14 rule 0, PRT-07 |
+| Q-052 | Suggest part names | Yes, after the first version. | PRT-06 |
+| Q-054 | More part details | No. | SPEC-027 |
+| Q-053 | Keep old name as part name | Yes, if the file has none. | PRT-10, LIB-14 |
+| Q-055 | README/LICENSE renaming | Other files keep their old name as part name: `<title> - LICENSE.txt`. | LIB-14 |
+| Q-056 | Part names for other files | Yes. | PRT-01 |
+| Q-001 | Single user | Yes. | SPEC-000 |
+| Q-005 | Library roots | One. | SPEC-001 |
+| Q-008 | Additional fields | None for now. | SPEC-002 |
+| Q-009 | Protect manual edits | Covered by SRC-05 (now Must). | SRC-05 |
+| Q-010 | CAD-to-printable relation | Not now. | SPEC-003 |
+| Q-015 | Keywords | Flat; no foundry tag import. | KEY-09 (Won't) |
+| Q-017 | 3MF plates | All objects together. | PRV-02 |
+| Q-021 | Several files to slicer | Later (answer given as second "Q-025", to be confirmed). | SLC-08 (Deferred) |
+| Q-025 | Bulk import | Copy. | ADD-32 |
+| -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
+| -- | Technology stack | Accepted. | ADR-0001 |
+| -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

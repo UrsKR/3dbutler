@@ -1,0 +1,51 @@
+# SPEC-002: Model record (metadata)
+
+- Status: Draft
+- Related: SPEC-001, SPEC-003, SPEC-007, SPEC-008
+
+## Purpose
+
+Defines which information 3DButler keeps per model and how it is stored.
+
+## Fields
+
+| Field | Type | Required | Source | Notes |
+|-------|------|----------|--------|-------|
+| id | UUID | yes | generated | Stable, never changes, survives renames and moves. |
+| title | text | yes | user | Display name in 3DButler. |
+| description | text (Markdown) | no | user | Free notes, e.g. print settings that worked. |
+| keywords | list of text | no | user | See SPEC-007. |
+| source_urls | list of URLs | no | user / discovered | Links to foundry pages (original, remixes). The first one is the main link used for the metadata fetch. See SPEC-008, ADD-06. |
+| original_title | text | no | fetched / user | Title on the foundry. |
+| creator_name | text | no | fetched / user | Creator on the foundry. |
+| license | text | no | fetched / user | License as stated on the foundry (e.g. "CC BY 4.0"). |
+| metadata_fetched_at | timestamp | no | system | Time of the last successful fetch. |
+| files | list | derived | system | See SPEC-003. |
+| preview_file | file reference | no | user | File used for the thumbnail (SPEC-009). |
+| file_info | map file name -> {part_name} | no | user | Per-file information, currently the part name (SPEC-027). Kept in step when files are renamed. |
+| created_at, updated_at | timestamp | yes | system | |
+
+## Requirements
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| MOD-01 | The system shall store the fields above for every model in the model's sidecar file (LIB-04). | Must |
+| MOD-02 | The system shall require a non-empty title for every model. | Must |
+| MOD-03 | The system shall assign every model a UUID at creation time that never changes. | Must |
+| MOD-04 | The system shall allow the user to edit all user-editable fields, including the fetched fields (original title, creator, license). Changing the title renames the model directory (LIB-14). | Must |
+| MOD-05 | The system shall write the sidecar file atomically (write to a temporary file, then rename), so that a crash cannot leave a corrupt file. | Must |
+| MOD-06 | The sidecar file shall contain a schema version number, so that future format changes can be migrated. | Must |
+| MOD-07 | The system shall ignore unknown fields in a sidecar file and preserve them when writing. | Should |
+| MOD-08 | The system shall allow deleting a model. The user chooses whether the files are moved to the system trash or only the metadata is removed. | Should |
+
+## Acceptance criteria
+
+- **AC-1** (MOD-02): Given the edit form, when the title is empty, then saving is refused with a message.
+- **AC-2** (MOD-04): Given a model with a fetched license, when the user changes the license and saves, then the sidecar contains the user's value.
+- **AC-3** (MOD-05): Given a write that fails midway, when the model is loaded again, then the previous sidecar content is intact.
+- **AC-4** (MOD-07): Given a sidecar with an extra field `"foo": 1`, when the model is edited and saved, then `"foo": 1` is still present.
+
+## Open questions
+
+- Q-008: answered: no further fields for now; notes go into the description.
+- Q-009: answered: no extra protection; covered by SRC-05.
