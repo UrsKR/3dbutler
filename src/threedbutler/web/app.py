@@ -26,6 +26,18 @@ from ..keywords import apply_spellings, keyword_list, rename_keyword
 from ..library import Library, LibraryNotFound
 from ..linkfiles import is_web_url
 from ..naming import sanitize_name
+from ..parts import (
+    InvalidPartNames,
+    PartChanges,
+    group_by_part,
+    is_single_part,
+    missing_part_names,
+    orphaned_parts,
+    part_names,
+    rule_zero_note,
+    single_part_note,
+    sorted_files,
+)
 from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..settings import (
     APPEARANCES,
@@ -389,16 +401,24 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        return details_page(request, library, model)
+        return details_page(request, library, model, group=request.query_params.get("group", "type"))
 
-    def details_page(request: Request, library: Library, model, status_code: int = 200, error: str | None = None):
-        sections = [(css, heading, [f for f in model.files if f.category is category])
-                    for category, css, heading in FILE_SECTIONS]
-        part_names = {name: (info or {}).get("part_name") for name, info in model.record.file_info.items()}
+    def details_page(request: Request, library: Library, model, status_code: int = 200, error: str | None = None,
+                     group: str = "type"):
+        single = is_single_part(model.files)  # PRT-11, SPEC-027 D-6: no part names shown
+        names = {} if single else part_names(model.record.file_info)
+        has_parts = any(names.get(f.name) for f in model.files)
+        if has_parts and group == "part":  # PRT-03, SPEC-027 D-2
+            sections = [("part", heading, files) for heading, files in group_by_part(model.files, names)]
+        else:
+            group = "type"
+            sections = [(css, heading, sorted_files(f for f in model.files if f.category is category))
+                        for category, css, heading in FILE_SECTIONS]
         return render(request, "model.html", status_code=status_code, model=model,
                       keywords=library.model_keywords(model),
-                      sections=[s for s in sections if s[2]], part_names=part_names,
-                      has_parts=any(part_names.get(f.name) for f in model.files),
+                      sections=[s for s in sections if s[2]], part_names=names, group=group,
+                      has_parts=has_parts,
+                      orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error)
 
@@ -463,11 +483,22 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     EDIT_FIELDS = ("description", "source_urls", "original_title", "creator_name", "license")
 
     def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
-                  error: str | None = None, conflict: bool = False):
+                  error: str | None = None, conflict: bool = False, part_problems: dict | None = None):
         marked = [(name, kind) for name, kind in library.model_keywords(model) if kind != "keyword"]
+        files = sorted_files(model.files)
+        parts = values["parts"]
+        single = is_single_part(files)  # PRT-11, SPEC-027 D-6
         return render(request, "edit_model.html", status_code=status_code, model=model, values=values,
                       fingerprint=stamp, error=error, conflict=conflict, marked=marked,
-                      suggestions=[name for name, _ in library.keyword_counts()])
+                      suggestions=[name for name, _ in library.keyword_counts()],
+                      part_files=[] if single else files,
+                      orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
+                      single_part=single_part_note(model.record.title) if single else None,
+                      rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
+                      part_problems=part_problems or {})
+
+    def part_values(model) -> dict:
+        return {"parts": part_names(model.record.file_info), "orphan_actions": {}}
 
     @app.get("/models/{model_id}/edit")
     def edit_model(request: Request, model_id: str):
@@ -480,7 +511,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         r = model.record
         values = {"description": r.description, "source_urls": "\n".join(r.source_urls),
                   "original_title": r.original_title or "", "creator_name": r.creator_name or "",
-                  "license": r.license or "", "keywords": list(r.keywords), "new_keywords": ""}
+                  "license": r.license or "", "keywords": list(r.keywords), "new_keywords": "",
+                  **part_values(model)}
         return edit_page(request, library, model, values, fingerprint(model.directory))
 
     @app.post("/models/{model_id}/edit")
@@ -496,12 +528,24 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         stamp = str(form.get("fingerprint", ""))
         typed = [str(k) for k in form.getlist("keywords")] + str(form.get("new_keywords", "")).split(",")
         keywords = apply_spellings(typed, [name for name, _ in library.keyword_counts()])  # KEY-04, KEY-04a
+        changes = PartChanges(  # SPEC-027 D-1, D-5
+            [f.name for f in model.files],
+            dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
+                     strict=False)),
+            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
+                     strict=False)))
+        if is_single_part(model.files):  # PRT-11, SPEC-027 D-6: part names stay as stored
+            changes = None
         try:
-            update_model(model.directory, stamp, **values, keywords=keywords)
-        except (InvalidSourceLinks, ConcurrentChange) as exc:
-            values.update(keywords=keywords, new_keywords="")
+            update_model(model.directory, stamp, **values, keywords=keywords, parts=changes)
+        except (InvalidSourceLinks, InvalidPartNames, ConcurrentChange) as exc:
+            values.update(keywords=keywords, new_keywords="", **part_values(model))
+            if changes:
+                values.update(parts={**values["parts"], **changes.names}, orphan_actions=changes.orphan_actions)
             if isinstance(exc, InvalidSourceLinks):  # DET-05b
                 return edit_page(request, library, model, values, stamp, 400, str(exc))
+            if isinstance(exc, InvalidPartNames):  # PRT-09, D-3, D-5
+                return edit_page(request, library, model, values, stamp, 400, str(exc), part_problems=exc.problems)
             return edit_page(request, library, model, values, stamp, 409, conflict=True,  # MOD-09
                              error="This model was changed elsewhere since you opened this page "
                                    "(another tab or an edit by hand). Nothing was saved.")

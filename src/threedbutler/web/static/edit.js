@@ -2,6 +2,9 @@
  * DET-13: warn before leaving a form with unsaved changes. Submitting the form
  * (saving) never warns. Browsers show their own wording for this question.
  * KEY-04: keyword chips; Enter or a comma turns the typed text into chips.
+ * SPEC-027 PRT-08, PRT-09 (D-3, D-4): while part names are typed, the rule-0 note
+ * and duplicate marks follow the input. The server repeats every check on saving;
+ * the wording matches threedbutler.parts.
  */
 (function () {
   "use strict";
@@ -16,6 +19,9 @@
       event.preventDefault();
       event.returnValue = "";
     });
+
+    const parts = form.querySelector("fieldset.part-names");
+    if (parts) setUpPartNames(parts);
 
     const editor = form.querySelector(".keyword-editor");
     if (!editor) return;
@@ -59,4 +65,59 @@
       markDirty();
     });
   });
+
+  function setUpPartNames(fieldset) {
+    const rows = Array.from(fieldset.querySelectorAll("tr[data-file]"));
+    const note = fieldset.querySelector(".rule-zero");
+    const title = fieldset.dataset.title;
+    const normalize = (text) => text.replace(/\s+/g, " ").trim();
+    // LIB-05 naming rule, as in threedbutler.naming.sanitize_name.
+    const fileNamePart = (text) => text.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "-").replace(/^[ .]+|[ .]+$/g, "");
+    const extension = (name) => { const dot = name.lastIndexOf("."); return dot > 0 ? name.slice(dot).toLowerCase() : ""; };
+
+    function update() {
+      const problems = new Map();
+      const seen = new Map();
+      let missing = 0, total = 0;
+      rows.forEach((row) => {
+        const file = row.dataset.file;
+        const part = normalize(row.querySelector('input[name="part_name"]').value);
+        if (row.dataset.category === "cad" || row.dataset.category === "printable") {
+          total += 1;
+          if (!part) missing += 1;
+        }
+        if (!part) return;
+        const base = fileNamePart(part);
+        if (!base) { problems.set(file, "“" + part + "” for " + file + " does not give a usable file name."); return; }
+        const key = base.toLowerCase() + "\u0000" + extension(file);
+        if (!seen.has(key)) seen.set(key, []);
+        seen.get(key).push(file);
+      });
+      seen.forEach((files) => {
+        if (files.length < 2) return;
+        files.forEach((file) => {
+          const others = files.filter((f) => f !== file).join(", ");
+          problems.set(file, "The part name of " + file + " is already used by " + others + " (same part name and file type).");
+        });
+      });
+      rows.forEach((row) => {
+        const input = row.querySelector('input[name="part_name"]');
+        const message = row.querySelector(".part-error");
+        const problem = problems.get(row.dataset.file);
+        if (problem) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+        message.textContent = problem || "";
+      });
+      if (note) {
+        if (missing === 0) {
+          note.textContent = "Every CAD and printable file has a part name, so renaming the model " +
+            "will use the pattern “" + title + " - part name”.";
+        } else {
+          const files = missing === 1 ? "1 CAD or printable file has" : missing + " CAD or printable files have";
+          note.textContent = files + " no part name yet. Renaming the model names files by part name only when all have one.";
+        }
+      }
+    }
+
+    fieldset.addEventListener("input", update);
+  }
 })();

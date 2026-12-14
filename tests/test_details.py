@@ -178,13 +178,16 @@ def test_file_tools_in_header_line(client, full):
 
 
 def test_part_names_shown_when_present(client, full, library):
-    """DET-02 (file_info); the part name column appears only when a part name exists."""
-    text = client.get(f"/models/{ID}").text
-    assert "<th>Part</th>" in section(text, "file-list") and "holder" in group(text, "printable")
-    make_model(library, "Hook", id="11111111-2222-3333-4444-555555555555")
+    """DET-02 (file_info); the part name column appears only when a part name exists.
+    SPEC-027 PRT-11: not for single-part models such as `full` (one STL, one 3MF)."""
+    tray = "11111111-2222-3333-4444-555555555555"
+    make_model(library, "Tray", id=tray, files=("left.stl", "right.stl"), file_info={"left.stl": {"part_name": "holder"}})
+    make_model(library, "Hook", id="22222222-2222-3333-4444-555555555555", files=("a.stl", "b.stl"))
     client.post("/rescan")
-    other = client.get("/models/11111111-2222-3333-4444-555555555555").text
-    assert "<th>Part</th>" not in other
+    text = client.get(f"/models/{tray}").text
+    assert "<th>Part</th>" in section(text, "file-list") and "holder" in group(text, "printable")
+    assert "<th>Part</th>" not in client.get("/models/22222222-2222-3333-4444-555555555555").text
+    assert "<th>Part</th>" not in client.get(f"/models/{ID}").text
 
 
 def test_viewing_changes_nothing(client, full, library):

@@ -107,6 +107,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-091 | Appearance wording | "Light", "Dark", "Follow system". | APP-01 |
 | Q-092 | Appearance storage | Settings file. | APP-04 |
 | Q-093 | Appearance on first start | Settings page only; first start follows the system. | APP-07 |
+| Q-094 | Which models have no sub-parts? | Those where no printable format (extension, case ignored) occurs twice, e.g. one STL, or one STL plus one 3MF; CAD and other files do not matter (user, 2026-12-14). A model without printable files is not single-part (Claude's addition, open for review). | PRT-11 |
+| Q-095 | Part names on single-part models | Not shown: no part-name section, no Part column, no grouping by part, no orphaned part names; stored part names stay in the sidecar untouched. | PRT-11, D-6 |
+| Q-096 | Rename of single-part models | Renamed right away to `<title>.<extension>`; no part names are created from old names. | LIB-14, PRT-10 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

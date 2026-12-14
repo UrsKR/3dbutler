@@ -1,6 +1,6 @@
 # SPEC-032: Appearance (light, dark, follow system)
 
-- Status: Approved (2026-12-14, build step 2f+)
+- Status: Implemented (2026-12-14, build step 2f+, approved by the user after review)
 - Related: SPEC-011 (settings), SPEC-009 (preview, later)
 
 ## Purpose

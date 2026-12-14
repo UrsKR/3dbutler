@@ -40,6 +40,49 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="8">{{ values.description }}</textarea>
 
+    {% if single_part %}
+    <p class="hint single-part">{{ single_part }}</p>
+    {% elif part_files or orphans %}
+    <fieldset class="part-names" id="part-names" data-title="{{ model.record.title }}">
+      <legend>Part names</legend>
+      {% if rule_zero %}<p class="rule-zero hint" role="status">{{ rule_zero }}</p>{% endif %}
+      {% if part_files %}
+      <table class="part-table">
+        <thead><tr><th>File</th><th>Part name</th></tr></thead>
+        <tbody>
+          {% for f in part_files %}{% set problem = part_problems.get(f.name) %}
+          <tr data-category="{{ f.category.name|lower }}" data-file="{{ f.name }}">
+            <td>{{ f.name }}<input type="hidden" name="part_file" value="{{ f.name }}"></td>
+            <td><input name="part_name" value="{{ values.parts.get(f.name) or '' }}" aria-label="Part name for {{ f.name }}"
+                       autocomplete="off"{% if problem %} aria-invalid="true"{% endif %} aria-describedby="part-error-{{ loop.index }}">
+              <p class="part-error" id="part-error-{{ loop.index }}">{{ problem or '' }}</p></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if orphans %}
+      <h3>Orphaned part names</h3>
+      <p class="hint">Their files are no longer in the model folder.</p>
+      <table class="part-table orphans">
+        <tbody>
+          {% for old_name, part in orphans %}{% set chosen = values.orphan_actions.get(old_name, 'keep') %}{% set problem = part_problems.get(old_name) %}
+          <tr>
+            <td>{{ part }} (was {{ old_name }})<input type="hidden" name="orphan" value="{{ old_name }}"></td>
+            <td><select name="orphan_action" aria-label="What to do with {{ part }} (was {{ old_name }})"{% if problem %} aria-invalid="true"{% endif %}>
+                <option value="keep"{% if chosen == 'keep' %} selected{% endif %}>Keep</option>
+                <option value="drop"{% if chosen == 'drop' %} selected{% endif %}>Drop</option>
+                {% for f in part_files %}<option value="assign:{{ f.name }}"{% if chosen == 'assign:' ~ f.name %} selected{% endif %}>Assign to {{ f.name }}</option>{% endfor %}
+              </select>
+              {% if problem %}<p class="part-error">{{ problem }}</p>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </fieldset>
+    {% endif %}
+
     <div class="buttons">
       {% if not conflict %}<button type="submit" class="primary">Save</button>{% endif %}
       <a href="/models/{{ model.record.id }}">Cancel</a>

@@ -49,6 +49,12 @@
   <section class="file-list" aria-label="Files">
     <div class="files-header">
       <h2>Files</h2>
+      {% if has_parts %}
+      <nav class="group-choice" aria-label="Group files">Group by:
+        <a href="?group=type"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>
+        <a href="?group=part"{% if group == "part" %} aria-current="true"{% endif %}>Part</a>
+      </nav>
+      {% endif %}
       <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
         <label for="add-files">Add files</label>
         <input id="add-files" name="files" type="file" multiple required>
@@ -81,6 +87,13 @@
     </table>
     {% else %}
     <p>No files.</p>
+    {% endif %}
+    {% if orphans %}
+    <section class="orphans" aria-label="Orphaned part names">
+      <h3>Orphaned part names</h3>
+      <p class="hint">These files are no longer in the model folder. Assign their part names to other files or drop them on the <a href="/models/{{ r.id }}/edit#part-names">edit page</a>.</p>
+      <ul>{% for old_name, part in orphans %}<li>{{ part }} (was {{ old_name }})</li>{% endfor %}</ul>
+    </section>
     {% endif %}
     <p class="hint">Added files are copied; existing files are never overwritten. To remove a file, use the file manager and rescan.</p>
   </section>

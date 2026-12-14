@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from .linkfiles import is_web_url
+from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, now_iso, read_sidecar, write_sidecar
 
 
@@ -53,8 +54,8 @@ def _optional(value: str) -> str | None:
 
 def update_model(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
                  original_title: str, creator_name: str, license: str,
-                 keywords: list[str] | None = None) -> None:
-    """Save the editable fields; nothing is written if a check fails. keywords=None keeps them."""
+                 keywords: list[str] | None = None, parts: PartChanges | None = None) -> None:
+    """Save the editable fields; nothing is written if a check fails. None keeps keywords or part names."""
     links = parse_source_links(source_urls)
     if fingerprint(directory) != expected_fingerprint:
         raise ConcurrentChange(directory)
@@ -66,5 +67,7 @@ def update_model(directory: Path, expected_fingerprint: str, *, description: str
     record.license = _optional(license)
     if keywords is not None:
         record.keywords = normalize_keywords(keywords)  # KEY-02, KEY-03
+    if parts is not None:
+        apply_part_changes(record, parts)  # SPEC-027 D-1, D-5; raises before anything is written
     record.updated_at = now_iso()
     write_sidecar(directory, record)

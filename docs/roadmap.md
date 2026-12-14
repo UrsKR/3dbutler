@@ -10,7 +10,7 @@ Order approved by the user on 2026-12-13.
 | 1b | Overview additions: grid/list toggle, file type filter, "Without category" / "Without subcategory"; path picker for library and slicer (ADR-0002; slicer part removed 2026-12-14) | SPEC-005 OVR-07, OVR-08, OVR-14; SPEC-011 SET-09 to SET-14 | Done, reviewed and approved by the user (2026-12-14) |
 | 1c | Creating a missing library directory: on save in the settings, via "Create it" when missing at start, "New folder" in the picker; `--library` refuses missing paths | SPEC-011 SET-07, SET-15 to SET-19; SPEC-015 RUN-07; SPEC-001 LIB-11 | Done, reviewed and approved by the user (2026-12-14) |
 | 1d | Import folder: copy a single model folder from anywhere on the disk into the library, title and categories proposed from its path | SPEC-004 ADD-40 to ADD-47 | Done, reviewed and approved by the user (2026-12-14) |
-| 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Specs and split approved (2026-12-14); 2a to 2f done; 2f+ and 2f++ implemented, awaiting user review |
+| 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Specs and split approved (2026-12-14); 2a to 2f++ done; 2g implemented, awaiting user review |
 | 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | |
 | 4 | Discovery of new models in the library and bulk import | SPEC-004 ADD-01 to ADD-07, ADD-20 to ADD-26 | |
 | 6 | External systems: technical spike on foundries (Q-019), source links and metadata fetch, license summary; tests on Windows and Linux | SPEC-008, SPEC-028; SPEC-006 DET-08, DET-15 (Q-079) | |
@@ -28,9 +28,9 @@ dependency can be built in any order; the order below is the proposal.
 | 2d | Keywords on the details page: add and remove, autocomplete; category and subcategory shown as keywords | KEY-01 to KEY-04, CAT-11 | 2c (edit form) (done together with 2e, approved by the user 2026-12-14) |
 | 2e | Keywords across all models: rename, merge | KEY-06, KEY-07 | - (done together with 2d, approved by the user 2026-12-14) |
 | 2f | Files: add files, open a file with its default application, show model or file in the file manager | FIL-05, FIL-09, FIL-10, OTH-02, OTH-03, DET-11 | 2b (done, approved by the user 2026-12-14) |
-| 2f+ | Appearance: light, dark, follow system (requested 2026-12-14, scheduled as early as possible: directly after 2f, before 2g) | SPEC-032 APP-01 to APP-07 | - (implemented, awaiting user review) |
-| 2f++ | One file list on the details page: one table with group rows, "Add files" and "Show folder" in its header line (decided 2026-12-14) | SPEC-006 DET-04, DET-11, DET-16; SPEC-018 OTH-01 | 2b, 2f (implemented, awaiting user review) |
-| 2g | Part names: assign, show and group, uniqueness, orphaned part names, rule-0 indicator | PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09 | 2b |
+| 2f+ | Appearance: light, dark, follow system (requested 2026-12-14, scheduled as early as possible: directly after 2f, before 2g) | SPEC-032 APP-01 to APP-07 | - (done, approved by the user 2026-12-14) |
+| 2f++ | One file list on the details page: one table with group rows, "Add files" and "Show folder" in its header line (decided 2026-12-14) | SPEC-006 DET-04, DET-11, DET-16; SPEC-018 OTH-01 | 2b, 2f (done, approved by the user 2026-12-14) |
+| 2g | Part names: assign, show and group, uniqueness, orphaned part names, rule-0 indicator | PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09, PRT-11 | 2b (implemented, awaiting user review; D-1 to D-5 confirmed 2026-12-14; single-part models PRT-11 and D-6 added) |
 | 2h | Change category and subcategory: move the model directory, safe move, delete directories left empty | CAT-04, DET-14 (edit), LIB-15, LIB-16, LIB-19, CAT-05 | 2b |
 | 2i | Rename a model: new title renames directory and files (rules 0 to 2), preview with CAD warning, part names kept or created | DET-05 (title), DET-05a, LIB-14, LIB-14a, LIB-16, LIB-19, PRT-02, PRT-07, PRT-10 | 2c, 2g |
 | 2j | Rename a category or subcategory (from the overview's category navigation) | CAT-06, LIB-16, LIB-19 | - |
