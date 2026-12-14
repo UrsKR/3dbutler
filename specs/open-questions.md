@@ -3,20 +3,7 @@
 Answers are written directly below each question, then moved into the
 affected spec. Answered questions stay here for traceability.
 
-## To ask again before step 2 starts
-
-Recorded 2026-12-14 at the user's request: Claude raises each of these again,
-and gets an answer, before the go for build step 2 is requested.
-
-| ID | From | Point | Answer |
-|----|------|-------|--------|
-| P-01 | Step 1b, OVR-14 | "Without subcategory" is only shown when at least one model lies directly in the category; the spec says every category with subcategories gets the entry. Change the spec or the code? | |
-| P-02 | Step 1b, OVR-04/OVR-13 | After a live search (typed without reload), clicking a category, keyword or file type link drops the search text. Keep or fix? | |
-| P-03 | Step 1b, SET-10/SET-13 | Application detection on Windows (`.exe`) and Linux (executable, AppImage) and Windows hidden-folder detection are only tested with simulated platforms on macOS; real runs follow in step 6 (SPEC-028). Acceptable until then? | |
-| P-04 | Step 1b, ADR-0002 | The picker can list folder names of the whole computer to 3DButler's local pages (protected like everything else, never file contents). Acceptable, or restrict (e.g. to the home directory and drives)? | |
-| P-05 | Step 1 | A clean stop with Ctrl+C during an import is not tested directly (relies on atomic writes and import rollback). Add a test? | |
-| P-06 | Step 1 | POST requests without an Origin header are accepted (browsers always send one for forms; foreign origins are rejected). Keep or require the header? | |
-
+## Open
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
@@ -99,6 +86,18 @@ and gets an answer, before the go for build step 2 is requested.
 | Q-075 | Picker marks existing models | OK; superseded by Q-077 after Q-073. | Q-077 |
 | Q-076 | Categories from the source path | Parent and grandparent names, always editable; hint for categories that do not exist yet. | ADD-41, ADD-42 |
 | Q-077 | Picker marks folders with model files | Not needed. | - |
+| P-01 | "Without subcategory" only when its count is above 0 | Change the spec (2026-12-14). | OVR-14 |
+| P-02 | Live search dropped by filter links | Fix, in step 2. | OVR-04, AC-2a |
+| P-03 | Windows/Linux tested by simulation only | Acceptable until step 6. | SPEC-028 |
+| P-04 | Picker lists folders of the whole computer | Keep. | ADR-0002 |
+| P-05 | No test for Ctrl+C during an import | Add a test, minor, in step 2. | SPEC-004 AC-16 |
+| P-06 | POST without Origin header accepted | Keep. | ADR-0001 |
+| Q-078 | Split step 2 | Yes, into individual sub-steps wherever there is no dependency (2026-12-14). | roadmap 2a to 2j |
+| Q-079 | Details page parts depending on later steps | Moved to those steps. | DET-03, DET-07 to DET-09, DET-15 |
+| Q-080 | System trash | Postponed into a deferred spec; "show in file manager" instead. | SPEC-029, FIL-09 |
+| Q-081 | Markdown description | Plain text now; Markdown deferred. | DET-10, SPEC-030 |
+| Q-082 | Sidecar changed while editing | Add the requirement. | MOD-09 |
+| Q-083 | Source link | Opens in a new browser tab. | DET-06 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
 | -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

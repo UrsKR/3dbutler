@@ -1,6 +1,7 @@
 # SPEC-002: Model record (metadata)
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-14: MOD-08 deferred to SPEC-029 (Q-080); MOD-09 added (Q-082); approved 2026-12-14.
 - Related: SPEC-001, SPEC-003, SPEC-007, SPEC-008
 
 ## Purpose
@@ -36,7 +37,8 @@ Defines which information 3DButler keeps per model and how it is stored.
 | MOD-05 | The system shall write the sidecar file atomically (write to a temporary file, then rename), so that a crash cannot leave a corrupt file. | Must |
 | MOD-06 | The sidecar file shall contain a schema version number, so that future format changes can be migrated. | Must |
 | MOD-07 | The system shall ignore unknown fields in a sidecar file and preserve them when writing. | Should |
-| MOD-08 | The system shall allow deleting a model. The user chooses whether the files are moved to the system trash or only the metadata is removed. | Should |
+| MOD-08 | The system shall allow deleting a model. The user chooses whether the files are moved to the system trash or only the metadata is removed. | Deferred (SPEC-029, Q-080) |
+| MOD-09 | When the user saves changes to a model, the system shall check whether the sidecar has changed since the edit form was opened (e.g. in a second browser tab or by hand). If so, nothing is saved and the user is asked to reload the model (Q-082). | Must |
 
 ## Acceptance criteria
 
@@ -44,6 +46,7 @@ Defines which information 3DButler keeps per model and how it is stored.
 - **AC-2** (MOD-04): Given a model with a fetched license, when the user changes the license and saves, then the sidecar contains the user's value.
 - **AC-3** (MOD-05): Given a write that fails midway, when the model is loaded again, then the previous sidecar content is intact.
 - **AC-4** (MOD-07): Given a sidecar with an extra field `"foo": 1`, when the model is edited and saved, then `"foo": 1` is still present.
+- **AC-5** (MOD-09): Given the edit form of a model is open and the model is then saved from a second tab, when the user saves the first form, then the sidecar keeps the second tab's values and the user is told to reload.
 
 ## Open questions
 

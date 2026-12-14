@@ -1,6 +1,7 @@
 # SPEC-003: Model files and file types
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-14: FIL-06 deferred to SPEC-029; FIL-09 extended to "show in file manager" as the replacement for now (Q-080); approved 2026-12-14.
 - Related: SPEC-001, SPEC-009, SPEC-010
 
 ## Purpose
@@ -26,10 +27,10 @@ and printable files derived from them. 3DButler must know which is which.
 | FIL-03 | The system shall determine the files of a model from the files directly in its model directory (no sub-directories, Q-024), not from a separately maintained list, so that files added outside 3DButler are picked up. Hidden files and the sidecar itself are excluded (LIB-18). | Must |
 | FIL-04 | The system shall show for each file: name, category, format, size and modification date. | Must |
 | FIL-05 | The system shall allow adding files from anywhere on the computer to an existing model (copied into the model directory). | Must |
-| FIL-06 | The system shall allow removing a file from a model (moved to the system trash after confirmation). | Should |
+| FIL-06 | The system shall allow removing a file from a model (moved to the system trash after confirmation). | Deferred (SPEC-029, Q-080) |
 | FIL-07 | The system shall allow renaming a file. | Could |
 | FIL-08 | The file type registry shall be extensible so that further formats (e.g. STEP, OBJ, `.gcode`/`.bgcode`) can be added later without changing the data model. | Should |
-| FIL-09 | The system shall allow opening the model directory in the system file manager (Finder). | Should |
+| FIL-09 | The system shall offer "Show in file manager" for the model directory and for each file. It opens the system file manager showing the directory, with the file selected where the platform supports it. Platform commands (macOS: `open -R`, verified; Windows: `explorer /select,<path>`, to verify; Linux: `xdg-open` on the directory, without selecting the file, to verify) are encapsulated in the platform layer (NFR-04). Until SPEC-029, this is how the user removes files: in the file manager, followed by a rescan (Q-080). | Must |
 | FIL-10 | The system shall allow opening a CAD file in its default application (FreeCAD). | Should |
 
 ## Acceptance criteria

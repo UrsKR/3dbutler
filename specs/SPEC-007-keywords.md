@@ -1,6 +1,6 @@
 # SPEC-007: Keywords
 
-- Status: Draft
+- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
 - Related: SPEC-002, SPEC-005, SPEC-006
 
 ## Purpose

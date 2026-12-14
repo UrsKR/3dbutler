@@ -45,6 +45,10 @@ class FileEntry:
     modified: datetime
 
 
+OTHER_FILES = "other"  # file type filter key for other files (OTH-06)
+OTHER_FILES_LABEL = "Other files"
+
+
 @dataclass
 class ModelEntry:
     record: ModelRecord
@@ -62,6 +66,14 @@ class ModelEntry:
         """Supported file types present in this model, in registry order."""
         present = {type_key(f.name) for f in self.files} - {None}
         return [key for key, _ in filter_types() if key in present]
+
+    @property
+    def filter_keys(self) -> set[str]:
+        """Keys this model matches in the file type filter, including OTHER_FILES (OTH-06)."""
+        keys = set(self.type_keys)
+        if any(f.category is FileCategory.OTHER for f in self.files):
+            keys.add(OTHER_FILES)
+        return keys
 
 
 @dataclass
@@ -208,7 +220,7 @@ class Library:
                 continue
             if without_subcategory and model.subcategory:
                 continue
-            if types and not types & set(model.type_keys):  # one of the selected types (Q-058)
+            if types and not types & model.filter_keys:  # one of the selected types (Q-058)
                 continue
             if needle and not _matches_text(model, needle):
                 continue
@@ -250,7 +262,8 @@ class Library:
 
     def file_type_counts(self) -> list[tuple[str, str, int]]:
         """(key, label, number of models) for the file type filter (OVR-08)."""
-        return [(key, label, sum(1 for m in self.models if key in m.type_keys)) for key, label in filter_types()]
+        offered = [*filter_types(), (OTHER_FILES, OTHER_FILES_LABEL)]  # OTH-06: other files last
+        return [(key, label, sum(1 for m in self.models if key in m.filter_keys)) for key, label in offered]
 
     def keyword_counts(self) -> list[tuple[str, int]]:
         """Ordinary keywords in use; the spelling first met is kept (KEY-02)."""

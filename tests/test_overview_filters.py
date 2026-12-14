@@ -31,12 +31,13 @@ def test_file_type_filter_matches_any_selected(lib):
 
 def test_file_type_filter_ignores_case_and_unknown(lib):
     assert titles(lib.search(file_types=["FCStd"])) == ["A", "C"]
-    assert titles(lib.search(file_types=["pdf"])) == []  # other files: not yet (SPEC-018 OTH-06)
+    assert titles(lib.search(file_types=["pdf"])) == []  # single other extensions are not filter keys
 
 
 def test_file_type_counts(lib):
-    """OVR-08: available types with the number of models having each."""
-    assert lib.file_type_counts() == [("fcstd", "FCStd", 2), ("3mf", "3MF", 1), ("stl", "STL", 2)]
+    """OVR-08: available types with the number of models having each; OTH-06: other files last."""
+    assert lib.file_type_counts() == [("fcstd", "FCStd", 2), ("3mf", "3MF", 1), ("stl", "STL", 2),
+                                      ("other", "Other files", 1)]
 
 
 def test_without_category(lib):

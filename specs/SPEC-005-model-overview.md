@@ -2,6 +2,7 @@
 
 - Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-13: OVR-07, OVR-08 and OVR-14 detailed / added at the user's request and approved (build step 1b); OVR-08a withdrawn.
+  Revised 2026-12-14: OVR-14 aligned with the implementation (P-01); OVR-04 keeps the search text when filtering (P-02, build step 2).
 - Related: SPEC-006, SPEC-007, SPEC-009
 
 ## Purpose
@@ -20,7 +21,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-01 | The system shall show all models of the library on one overview page. | Must |
 | OVR-02 | The system shall show each model as a card with thumbnail (SPEC-009), title, category / subcategory and keywords. | Must |
 | OVR-03 | The system shall open the details page (SPEC-006) when a card is selected. | Must |
-| OVR-04 | The system shall provide a text search over title, original title, creator, description and keywords. Search is case-insensitive and updates while typing. | Must |
+| OVR-04 | The system shall provide a text search over title, original title, creator, description and keywords. Search is case-insensitive and updates while typing. Selecting a category, keyword or file type keeps the current search text, also when it was typed without reloading the page (P-02). | Must |
 | OVR-05 | The system shall allow filtering by one or more keywords (models must have all selected keywords). | Must |
 | OVR-06 | The system shall allow sorting by title, date added and date modified. | Should |
 | OVR-07 | The system shall offer a toggle between a grid view (cards, as in OVR-02) and a compact list view (one row per model: small thumbnail, title, category / subcategory, keywords, file types, date modified). The toggle keeps search, filters and sorting. The last chosen view is remembered in the browser (cookie, Q-059). | Must |
@@ -30,7 +31,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-10 | The system shall offer the actions "new model", "discover new models" and "bulk import" (SPEC-004) on the overview. | Must |
 | OVR-11 | The system shall offer a "rescan library" action (LIB-06). | Should |
 | OVR-13 | The system shall offer navigation by category and subcategory (list with number of models each); selecting one filters the overview, selecting a category includes its subcategories (SPEC-017, Q-034). The file system tree is not shown. | Must |
-| OVR-14 | The category navigation shall contain an entry "Without category" with the number of models directly below the library root; selecting it shows only those models. Within each category with subcategories, an entry "Without subcategory" shows the models directly in that category (Q-057). | Must |
+| OVR-14 | The category navigation shall contain an entry "Without category" with the number of models directly below the library root; selecting it shows only those models. Within each category that has subcategories and at least one model directly in it, an entry "Without subcategory" shows those models; the entry is not shown when there are none (Q-057, P-01). | Must |
 | OVR-12 | The system shall show models without a thumbnail with a neutral placeholder and never block the page while thumbnails are generated. | Must |
 
 ## Acceptance criteria
@@ -40,6 +41,7 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-3** (OVR-05): Given model A with keywords {desk, organizer} and model B with {desk}, when filtering by "desk" and "organizer", then only A is shown.
 - **AC-5** (OVR-07): Given the overview filtered by "clip" in grid view, when the user switches to list view, then the same models are shown as rows and the filter is still active; after reloading the page, the list view is still selected.
 - **AC-6** (OVR-08): Given model A with `a.FCStd` and `a.stl`, model B with `b.3mf`, model C with `c.FCStd`, when filtering by FCStd, then A and C are shown; when filtering by STL and 3MF, then A and B.
+- **AC-2a** (OVR-04, P-02): Given "clip" was typed into the search without reloading, when the user selects the category "Home", then the overview shows the models in "Home" matching "clip", and the search field still contains "clip".
 - **AC-8** (OVR-14): Given "NFC Project" directly below the root and "Battery holder" in `Home`, when "Without category" is selected, then only "NFC Project" is shown; when "Home / Without subcategory" is selected, then only "Battery holder".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
 

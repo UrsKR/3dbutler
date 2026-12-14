@@ -1,6 +1,6 @@
 # SPEC-018: Other files
 
-- Status: Draft
+- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
 - Related: SPEC-003, SPEC-006, SPEC-019 (license and readme files, deferred), SPEC-020 to SPEC-026 (further file types, deferred)
 
 ## Purpose
@@ -24,7 +24,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 |----|-------------|----------|
 | OTH-01 | The system shall list other files on the details page in their own section, with name, extension, size and modification date. | Must |
 | OTH-02 | The system shall allow opening an other file with the operating system's default application. | Must |
-| OTH-03 | The system shall allow adding other files to a model (FIL-05) and removing them (FIL-06). | Must |
+| OTH-03 | The system shall allow adding other files to a model (FIL-05). Removing them from 3DButler is deferred (FIL-06, SPEC-029); until then: "Show in file manager" (FIL-09). | Must |
 | OTH-04 | The system shall never extract, convert or modify other files (ZIP files stay as they are, Q-038). | Must |
 | OTH-05 | Other files shall not count as model files: a directory with only other files is not a discovery candidate (ADD-01). | Must |
 | OTH-06 | The overview's file type filter (OVR-08) shall offer "other files". | Should |

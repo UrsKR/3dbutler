@@ -35,4 +35,6 @@ reversible, so the code is structured around one seam:
 - The listing endpoint exposes directory names of the local machine to the
   local UI only; it is covered by the local-only protection of ADR-0001
   (host check, no cross-site requests) and never returns file contents.
+  Listing the whole computer (not only the home directory) is accepted (P-04,
+  2026-12-14): libraries on external drives and folder import (ADD-40) need it.
 - On Windows, the picker must offer the drive letters as starting points.

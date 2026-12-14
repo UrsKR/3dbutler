@@ -1,6 +1,6 @@
 # SPEC-006: Model details page
 
-- Status: Draft
+- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
 - Related: SPEC-002, SPEC-003, SPEC-007, SPEC-008, SPEC-009, SPEC-010
 
 ## Purpose
@@ -31,7 +31,7 @@ origin and license, edit its data and send it to the slicer.
 |  CAD        cable-clip.FCStd   120 KB   [Open in FreeCAD]    |
 |  Printable  cable-clip.3mf     340 KB   [Preview] [Slicer]   |
 |  Printable  cable-clip.stl     1.2 MB   [Preview] [Slicer]   |
-|  [Add files]  [Open folder]                                  |
+|  [Add files]  [Show in file manager]                         |
 +--------------------------------------------------------------+
 ```
 
@@ -41,28 +41,29 @@ origin and license, edit its data and send it to the slicer.
 |----|-------------|----------|
 | DET-01 | The system shall provide a details page for every model, reachable from the overview and via a stable address based on the model's UUID. | Must |
 | DET-02 | The system shall show all fields of the model record (SPEC-002). | Must |
-| DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first printable file. | Must |
+| DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first printable file. | Must (step 3, Q-079) |
 | DET-04 | The system shall list all files grouped by category with the information from FIL-04. | Must |
 | DET-05 | The system shall allow editing title, description, keywords, source link, original title, creator and license, and saving or discarding the changes. | Must |
-| DET-06 | The system shall open the source link in the system's default browser. | Must |
+| DET-06 | The system shall show the source link as a link that opens in a new browser tab (Q-083). | Must |
 | DET-05a | Saving a changed title renames the model directory and files (LIB-14); the user sees a preview of the old and new file names before saving (LIB-14a). | Must |
-| DET-07 | The system shall offer "send to slicer" for each printable file and for the model as a whole (SPEC-010). | Must |
-| DET-08 | The system shall offer "fetch metadata" when a source link is present (SPEC-008). | Must |
-| DET-09 | The system shall allow choosing which file is used for the model's thumbnail. | Should |
-| DET-10 | The system shall render the description as Markdown, without loading remote content (no remote images). | Should |
-| DET-11 | The system shall offer "open folder" and "add files" (FIL-05, FIL-09). | Should |
+| DET-07 | The system shall offer "send to slicer" for each printable file and for the model as a whole (SPEC-010). | Must (step 5, Q-079) |
+| DET-08 | The system shall offer "fetch metadata" when a source link is present (SPEC-008). | Must (step 6, Q-079) |
+| DET-09 | The system shall allow choosing which file is used for the model's thumbnail. | Should (step 3, Q-079) |
+| DET-10 | The system shall show the description as plain text with its line breaks (Q-081). Rendering it as Markdown is deferred (SPEC-030). | Must |
+| DET-11 | The system shall offer "add files" (FIL-05) and "show in file manager" for the model directory and for each file (FIL-09), and "open" for each file with the system's default application (FIL-10, OTH-02). | Should |
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |
-| DET-15 | The system shall show the license as a short summary and a link to the license text (SRC-12). | Must |
+| DET-15 | The system shall show the license as a short summary and a link to the license text (SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6, Q-079) |
 | DET-16 | The system shall list other files in their own section (SPEC-018). | Must |
 
 ## Acceptance criteria
 
 - **AC-1** (DET-01): Given a model, when its details address is bookmarked and the model is renamed, then the bookmark still opens the model.
 - **AC-2** (DET-05): Given the edit mode, when the user changes the title and saves, then the overview and the sidecar show the new title.
-- **AC-3** (DET-06): Given a source link, when the user clicks it, then the default browser opens with that URL.
-- **AC-4** (DET-03): Given a model with only a CAD file, when the page opens, then a placeholder is shown.
+- **AC-3** (DET-06): Given a source link, when the user clicks it, then it opens in a new browser tab.
+- **AC-4** (DET-03, step 3): Given a model with only a CAD file, when the page opens, then a placeholder is shown.
+- **AC-5** (DET-10): Given the description "Line 1\nLine 2 <b>x</b>", when the page opens, then both lines are shown on separate lines and `<b>` appears as text.
 
 ## Open questions
 

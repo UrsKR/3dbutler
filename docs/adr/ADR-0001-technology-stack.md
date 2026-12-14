@@ -60,3 +60,7 @@ user's browser on `127.0.0.1`.
   path input with validation.
 - The backend must reject requests from other origins (CSRF / DNS rebinding
   protection), since any local web page could otherwise call its API.
+  Implemented as: Host header check; unsafe requests are refused when their
+  `Origin` names another host or `Sec-Fetch-Site` is `cross-site`. Requests
+  without both headers are accepted, since current browsers send at least one
+  of them and local programs could bypass any such check (P-06, 2026-12-14).

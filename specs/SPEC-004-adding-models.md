@@ -126,6 +126,7 @@ The source folder is only read, never changed.
 - **AC-13** (ADD-46): Given a path that does not exist, a folder inside the library root, and a folder with only `readme.pdf`, when each is chosen, then each is refused with its own explanation and nothing is written.
 - **AC-14** (ADD-41, ADD-42): Given the library already has `<root>/home/Kitchen/Lid holder/`, when the folder of AC-9 is imported, then the existing category `home` is reused and the new model directory is `<root>/home/Kitchen/Lid holder (2)/`.
 - **AC-15** (ADD-45): Given copying fails after the first file, when the import runs, then no new directory remains in the library and the error is shown.
+- **AC-16** (ADD-11, ADD-45, P-05): Given an import (dialog or folder) is interrupted while copying (Ctrl+C, KeyboardInterrupt), then no new directory remains in the library.
 
 ## Out of scope
 

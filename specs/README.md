@@ -24,8 +24,8 @@
 | [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Approved (step 1) |
 | [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Approved (step 1; ADD-40 to ADD-47 step 1d) |
 | [SPEC-005](SPEC-005-model-overview.md) | Model overview | Approved (step 1) |
-| [SPEC-006](SPEC-006-model-details.md) | Model details page | Draft |
-| [SPEC-007](SPEC-007-keywords.md) | Keywords | Draft |
+| [SPEC-006](SPEC-006-model-details.md) | Model details page | Approved (step 2) |
+| [SPEC-007](SPEC-007-keywords.md) | Keywords | Approved (step 2) |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Draft |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Draft |
@@ -36,7 +36,7 @@
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Approved (step 1) |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Approved (step 1) |
-| [SPEC-018](SPEC-018-other-files.md) | Other files | Draft |
+| [SPEC-018](SPEC-018-other-files.md) | Other files | Approved (step 2) |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
 | [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Deferred |
 | [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred |
@@ -45,8 +45,10 @@
 | [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred |
 | [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred |
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
-| [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Draft |
+| [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Approved (step 2) |
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
+| [SPEC-029](SPEC-029-system-trash.md) | Removing files and models via the system trash | Deferred |
+| [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
