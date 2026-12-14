@@ -5,6 +5,13 @@
   <h1>Library not found</h1>
   <p class="error" role="alert">The library directory <code>{{ root }}</code> cannot be reached.
      Is the drive connected? Nothing has been changed.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
   <p><a class="button" href="/">Try again</a> <a class="button" href="/settings">Change the library directory</a></p>
+  {% if can_create %}
+  <h2>The directory really is gone?</h2>
+  <p>Only if it is not on a disconnected drive: 3DButler can create an empty library here. These directories will be created:</p>
+  <ul>{% for d in to_create %}<li><code>{{ d }}</code></li>{% endfor %}</ul>
+  <form method="post" action="/library/create"><button type="submit">Create it</button></form>
+  {% endif %}
 </section>
 {% endblock %}

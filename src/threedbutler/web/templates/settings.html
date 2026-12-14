@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Settings - 3DButler{% endblock %}
+{% block scripts %}<script src="/static/picker.js" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   {% if first_start %}
@@ -15,11 +16,21 @@
 
   <form method="post" action="/settings" class="form">
     <label for="library_root">Library directory</label>
-    <input id="library_root" name="library_root" value="{{ library_root }}" required
-           placeholder="/Users/me/Documents/3D Models">
+    <div class="path-field">
+      <input id="library_root" name="library_root" value="{{ library_root }}" required
+             placeholder="/Users/me/Documents/3D Models" data-validate="library_root">
+      <button type="button" data-pick="directory" data-target="library_root">Choose ...</button>
+    </div>
+    <p class="field-error" data-for="library_root" role="status"></p>
+    <p class="field-notice" data-for="library_root" role="status"></p>
     <label for="slicer_path">Slicer (optional)</label>
-    <input id="slicer_path" name="slicer_path" value="{{ slicer_path }}"
-           placeholder="/Applications/Creality Print.app">
+    <div class="path-field">
+      <input id="slicer_path" name="slicer_path" value="{{ slicer_path }}"
+             placeholder="/Applications/Creality Print.app" data-validate="slicer_path">
+      <button type="button" data-pick="application" data-target="slicer_path">Choose ...</button>
+    </div>
+    <p class="field-error" data-for="slicer_path" role="status"></p>
+    <p class="field-notice" data-for="slicer_path" role="status"></p>
     <p class="hint">Paths can be typed or pasted.</p>
     <button type="submit" class="primary">Save</button>
   </form>

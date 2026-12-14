@@ -62,9 +62,9 @@ def test_default_config_dir_can_be_overridden(monkeypatch, tmp_path):
 
 
 def test_validate_library_root(tmp_path):
-    """SET-07."""
+    """SET-07, SET-15: a missing but creatable directory is valid."""
     assert validate_library_root(tmp_path) is None
-    assert "does not exist" in validate_library_root(tmp_path / "missing")
+    assert validate_library_root(tmp_path / "missing") is None
     (tmp_path / "file.txt").write_text("x")
     assert "not a directory" in validate_library_root(tmp_path / "file.txt")
 

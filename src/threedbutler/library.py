@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
-from .filetypes import FileCategory, classify, is_ignored
+from .filetypes import FileCategory, classify, filter_types, is_ignored, type_key
 from .naming import names_equal
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
 
@@ -56,6 +56,12 @@ class ModelEntry:
     @property
     def location(self) -> str:
         return " / ".join(p for p in (self.category, self.subcategory) if p)
+
+    @property
+    def type_keys(self) -> list[str]:
+        """Supported file types present in this model, in registry order."""
+        present = {type_key(f.name) for f in self.files} - {None}
+        return [key for key, _ in filter_types() if key in present]
 
 
 @dataclass
@@ -140,6 +146,7 @@ class CategoryCount:
     name: str
     count: int
     subcategories: list[SubcategoryCount]
+    without_subcategory: int = 0
 
 
 @dataclass
@@ -178,11 +185,19 @@ class Library:
         return self._by_id.get(model_id)
 
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
-               subcategory: str | None = None, sort: str = "title") -> list[ModelEntry]:
+               subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
+               without_category: bool = False, without_subcategory: bool = False) -> list[ModelEntry]:
         needle = (text or "").strip().casefold()
         wanted = [k.strip().casefold() for k in keywords or [] if k.strip()]
+        types = {t.strip().casefold() for t in file_types or [] if t.strip()}
         found = []
         for model in self.models:
+            if without_category and model.category:
+                continue
+            if without_subcategory and model.subcategory:
+                continue
+            if types and not types & set(model.type_keys):  # one of the selected types (Q-058)
+                continue
             if needle and not _matches_text(model, needle):
                 continue
             own = {k.casefold() for k in model.record.keywords}
@@ -208,15 +223,22 @@ class Library:
                 continue
             entry = categories.setdefault(model.category.casefold(), {"name": model.category, "count": 0, "subs": {}})
             entry["count"] += 1
+            if not model.subcategory:
+                entry["direct"] = entry.get("direct", 0) + 1
             if model.subcategory:
                 sub = entry["subs"].setdefault(model.subcategory.casefold(), [model.subcategory, 0])
                 sub[1] += 1
         tree = [
             CategoryCount(c["name"], c["count"],
-                          [SubcategoryCount(n, k) for n, k in sorted(c["subs"].values(), key=lambda s: _sort_key(s[0]))])
+                          [SubcategoryCount(n, k) for n, k in sorted(c["subs"].values(), key=lambda s: _sort_key(s[0]))],
+                          c.get("direct", 0))
             for c in sorted(categories.values(), key=lambda c: _sort_key(c["name"]))
         ]
         return CategoryTree(tree, uncategorized)
+
+    def file_type_counts(self) -> list[tuple[str, str, int]]:
+        """(key, label, number of models) for the file type filter (OVR-08)."""
+        return [(key, label, sum(1 for m in self.models if key in m.type_keys)) for key, label in filter_types()]
 
     def keyword_counts(self) -> list[tuple[str, int]]:
         """Ordinary keywords in use; the spelling first met is kept (KEY-02)."""

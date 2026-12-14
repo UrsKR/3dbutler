@@ -9,21 +9,36 @@
     <nav class="categories" aria-label="Categories">
       <h2>Categories</h2>
       <ul>
-        <li><a href="{{ link(cat=None, sub=None) }}" {% if not category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.models|length }}</span></a></li>
+        <li><a href="{{ link(cat=None, sub=None, nosub=None, nocat=None) }}" {% if not category and not without_category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.models|length }}</span></a></li>
         {% for c in tree.categories %}
         <li>
-          <a href="{{ link(cat=c.name, sub=None) }}" {% if category and c.name|lower == category|trim|lower and not subcategory %}aria-current="page"{% endif %}>{{ c.name }} <span class="count">{{ c.count }}</span></a>
+          <a href="{{ link(cat=c.name, sub=None, nosub=None, nocat=None) }}" {% if category and c.name|lower == category|trim|lower and not subcategory and not without_subcategory %}aria-current="page"{% endif %}>{{ c.name }} <span class="count">{{ c.count }}</span></a>
           {% if c.subcategories %}
           <ul>
+            {% if c.without_subcategory %}
+            <li><a class="without" href="{{ link(cat=c.name, sub=None, nosub='1', nocat=None) }}" {% if without_subcategory and c.name|lower == category|trim|lower %}aria-current="page"{% endif %}>Without subcategory <span class="count">{{ c.without_subcategory }}</span></a></li>
+            {% endif %}
             {% for s in c.subcategories %}
-            <li><a href="{{ link(cat=c.name, sub=s.name) }}" {% if category and subcategory and c.name|lower == category|trim|lower and s.name|lower == subcategory|trim|lower %}aria-current="page"{% endif %}>{{ s.name }} <span class="count">{{ s.count }}</span></a></li>
+            <li><a href="{{ link(cat=c.name, sub=s.name, nosub=None, nocat=None) }}" {% if category and subcategory and c.name|lower == category|trim|lower and s.name|lower == subcategory|trim|lower %}aria-current="page"{% endif %}>{{ s.name }} <span class="count">{{ s.count }}</span></a></li>
             {% endfor %}
           </ul>
           {% endif %}
         </li>
         {% endfor %}
+        {% if tree.uncategorized %}
+        <li><a class="without" href="{{ link(cat=None, sub=None, nosub=None, nocat='1') }}" {% if without_category %}aria-current="page"{% endif %}>Without category <span class="count">{{ tree.uncategorized }}</span></a></li>
+        {% endif %}
       </ul>
-      {% if tree.uncategorized %}<p class="hint">{{ tree.uncategorized }} without category</p>{% endif %}
+    </nav>
+    <nav class="filetype-filter" aria-label="File types">
+      <h2>File types</h2>
+      <ul class="chips">
+        {% for key, label, count in file_type_counts if count %}
+          {% set selected = key in file_types %}
+          <li><a class="chip{% if selected %} selected{% endif %}"
+                 href="{{ link(ft=(file_types|reject('equalto', key)|list) if selected else file_types + [key]) }}">{{ label }} <span class="count">{{ count }}</span></a></li>
+        {% endfor %}
+      </ul>
     </nav>
     {% if keyword_counts %}
     <nav class="keyword-filter" aria-label="Keywords">
@@ -47,6 +62,9 @@
       {% if category %}<input type="hidden" name="cat" value="{{ category }}">{% endif %}
       {% if subcategory %}<input type="hidden" name="sub" value="{{ subcategory }}">{% endif %}
       {% for k in keywords %}<input type="hidden" name="kw" value="{{ k }}">{% endfor %}
+      {% for f in file_types %}<input type="hidden" name="ft" value="{{ f }}">{% endfor %}
+      {% if without_category %}<input type="hidden" name="nocat" value="1">{% endif %}
+      {% if without_subcategory %}<input type="hidden" name="nosub" value="1">{% endif %}
       <label>Sort
         <select name="sort" hx-get="/" hx-trigger="change" hx-target="#results" hx-swap="outerHTML" hx-include="#filters" hx-push-url="true">
           {% for value, label in sort_options %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}

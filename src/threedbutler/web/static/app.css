@@ -98,3 +98,45 @@ input, select, textarea {
 @media (max-width: 720px) {
   .overview { grid-template-columns: 1fr; }
 }
+
+/* --- step 1b: view toggle, list view, sidebar extras -------------------------------- */
+.result-bar { display: flex; justify-content: space-between; align-items: center; }
+.view-toggle { display: flex; gap: .25rem; }
+.view-toggle a { padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel); font-size: .85rem; }
+.view-toggle a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.categories a.without { font-style: italic; color: var(--muted); }
+.filetype-filter { margin-top: 1.5rem; }
+.model-list { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.model-list th, .model-list td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.model-list th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+.model-list .title { font-weight: 600; text-decoration: none; color: var(--text); }
+.model-list .date { white-space: nowrap; color: var(--muted); font-size: .85rem; }
+.thumbnail.small { width: 48px; aspect-ratio: 4 / 3; }
+.types .type { display: inline-block; margin-right: .3rem; font-size: .75rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; }
+
+/* --- path picker (ADR-0002) ---------------------------------------------------------- */
+.path-field { display: flex; gap: .5rem; }
+.path-field input { flex: 1; }
+.field-error { color: var(--error); font-size: .85rem; margin: 0; min-height: 1em; }
+dialog.picker { width: min(640px, 92vw); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+dialog.picker::backdrop { background: rgba(20, 24, 30, .35); }
+dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+.picker-roots { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.picker-roots button { font-size: .8rem; padding: .15rem .5rem; }
+.picker-nav { display: flex; gap: .6rem; align-items: center; margin-bottom: .4rem; }
+.picker-path { font-family: ui-monospace, monospace; font-size: .85rem; overflow-wrap: anywhere; }
+.picker-hidden-label { font-size: .85rem; color: var(--muted); }
+.picker-list { list-style: none; margin: .5rem 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.picker-entry { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid #eef0f3; padding: .35rem .6rem; background: none; }
+.picker-entry:hover { background: var(--accent-soft); }
+.picker-entry.directory::before { content: "\25B8  "; color: var(--muted); }
+.picker-entry.application { font-weight: 600; }
+.picker-entry[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.picker-error { color: var(--error); font-size: .85rem; min-height: 1em; margin: 0; }
+.picker-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+.picker-hidden-label { display: inline-flex; align-items: center; gap: .4rem; }
+.picker-hidden-label input, input[type=checkbox] { width: auto; }
+.form > button { align-self: flex-start; }
+.field-notice { color: #8a5a00; font-size: .85rem; margin: 0; }
+.field-notice:empty, .field-error:empty { display: none; }
+.picker-new-folder { margin-right: auto; }

@@ -3,7 +3,20 @@
 Answers are written directly below each question, then moved into the
 affected spec. Answered questions stay here for traceability.
 
-## Open
+## To ask again before step 2 starts
+
+Recorded 2026-12-14 at the user's request: Claude raises each of these again,
+and gets an answer, before the go for build step 2 is requested.
+
+| ID | From | Point | Answer |
+|----|------|-------|--------|
+| P-01 | Step 1b, OVR-14 | "Without subcategory" is only shown when at least one model lies directly in the category; the spec says every category with subcategories gets the entry. Change the spec or the code? | |
+| P-02 | Step 1b, OVR-04/OVR-13 | After a live search (typed without reload), clicking a category, keyword or file type link drops the search text. Keep or fix? | |
+| P-03 | Step 1b, SET-10/SET-13 | Application detection on Windows (`.exe`) and Linux (executable, AppImage) and Windows hidden-folder detection are only tested with simulated platforms on macOS; real runs follow in step 6 (SPEC-028). Acceptable until then? | |
+| P-04 | Step 1b, ADR-0002 | The picker can list folder names of the whole computer to 3DButler's local pages (protected like everything else, never file contents). Acceptable, or restrict (e.g. to the home directory and drives)? | |
+| P-05 | Step 1 | A clean stop with Ctrl+C during an import is not tested directly (relies on atomic writes and import rollback). Add a test? | |
+| P-06 | Step 1 | POST requests without an Origin header are accepted (browsers always send one for forms; foreign origins are rejected). Keep or require the header? | |
+
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
@@ -74,6 +87,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-063 | Reuse picker | Yes. | ADD-20 |
 | Q-064 | Picker content | Hidden off with switch; directories (and applications for slicer). | SET-13, SET-14 |
 | Q-065 | When | Step 1b. | roadmap |
+| Q-066 | Confirmation before creating | No; created on Save, notice beforehand. | SET-15, SET-16 |
+| Q-067 | Missing parents | Created too. | SET-15 |
+| Q-068 | Missing library at start | Never automatic; "Create it" action. | SET-19, LIB-11 |
+| Q-069 | New folder in picker | Yes, Should. | SET-18 |
+| Q-070 | `--library` with missing path | Refused. | RUN-07 |
+| Q-071 | When | Step 1c. | roadmap |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
 | -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

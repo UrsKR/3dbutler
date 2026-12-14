@@ -44,10 +44,11 @@ def test_settings_page_shows_fields(configured):
 
 
 def test_invalid_library_root_is_refused(config_dir, tmp_path):
-    """SET-07."""
-    response = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "missing"), "slicer_path": ""})
+    """SET-07, SET-17: a path below a file can never be created."""
+    (tmp_path / "file.txt").write_text("x")
+    response = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "file.txt" / "lib"), "slicer_path": ""})
     assert response.status_code == 400
-    assert "does not exist" in response.text
+    assert "cannot be created" in response.text
     assert load_settings(config_dir).library_root is None
 
 

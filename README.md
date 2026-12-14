@@ -11,8 +11,9 @@ the build order is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Status
 
-Build step 1 (walking skeleton): start from the terminal, settings, reading the
-library, categories, import dialog, overview with search and filters.
+Build steps 1 and 1b: start from the terminal, settings with path picker, reading the
+library, categories, import dialog, overview (grid/list) with search and filters
+by category, keyword and file type.
 
 ## Running
 

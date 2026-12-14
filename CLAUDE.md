@@ -50,6 +50,8 @@ Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `D
   layer. Tests currently run on macOS only; Windows/Linux test runs follow in
   build step 6 (SPEC-028).
 - Build order and current step: `docs/roadmap.md`.
+- Before asking for the go on a build step, check `specs/open-questions.md` for a
+  section "To ask again before step N starts" and raise every point in it.
 - All third-party frontend assets are bundled locally (no CDNs).
 
 ## Communication style

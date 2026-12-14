@@ -5,6 +5,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 """
 
 import threading
+from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
@@ -15,12 +16,18 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
+from ..filetypes import type_label
 from ..importer import UploadedFile, import_model
 from ..library import Library, LibraryNotFound
+from ..naming import sanitize_name
+from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..settings import (
     Settings,
     SettingsError,
+    create_library_root,
+    library_root_notice,
     load_settings,
+    missing_directories,
     save_settings,
     validate_library_root,
     validate_slicer_path,
@@ -30,6 +37,8 @@ from ..sidecar import read_sidecar
 WEB_DIR = Path(__file__).parent
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+VIEWS = {"grid", "list"}
+VIEW_COOKIE = "3dbutler_view"
 SORT_OPTIONS = [("title", "Title"), ("added", "Date added"), ("modified", "Date modified")]
 
 
@@ -78,8 +87,10 @@ def _host_name(host_header: str) -> str:
     return host_header.rsplit(":", 1)[0]
 
 
-def create_app(config_dir: Path, library_override: Path | None = None) -> FastAPI:
+def create_app(config_dir: Path, library_override: Path | None = None,
+               picker: PathPicker | None = None) -> FastAPI:
     app = FastAPI(title="3DButler", docs_url=None, redoc_url=None, openapi_url=None)
+    picker = picker or BrowserPicker()  # ADR-0002: the one place where the picker is chosen
     state = AppState(config_dir, library_override)
     app.state.butler = state
     try:
@@ -120,7 +131,9 @@ def create_app(config_dir: Path, library_override: Path | None = None) -> FastAP
         try:
             return state.library(), None
         except LibraryNotFound as error:
-            return None, render(request, "library_missing.html", status_code=503, root=error.root)
+            return None, render(request, "library_missing.html", status_code=503, root=error.root,
+                                can_create=not state.library_override and not validate_library_root(error.root),
+                                to_create=missing_directories(error.root))
 
     # --- overview ------------------------------------------------------------------------
 
@@ -132,14 +145,22 @@ def create_app(config_dir: Path, library_override: Path | None = None) -> FastAP
         params = request.query_params
         text = params.get("q", "")
         keywords = [k for k in params.getlist("kw") if k.strip()]
-        category = params.get("cat") or None
+        file_types = [t.casefold() for t in params.getlist("ft") if t.strip()]
+        without_category = params.get("nocat") == "1"
+        category = None if without_category else params.get("cat") or None
         subcategory = params.get("sub") or None
+        without_subcategory = bool(category) and params.get("nosub") == "1"
         sort = params.get("sort", "title")
-        models = library.search(text=text, keywords=keywords, category=category,
-                                subcategory=subcategory, sort=sort)
+        requested_view = params.get("view")
+        view = requested_view if requested_view in VIEWS else request.cookies.get(VIEW_COOKIE)
+        view = view if view in VIEWS else "grid"
+        models = library.search(text=text, keywords=keywords, category=category, subcategory=subcategory,
+                                sort=sort, file_types=file_types, without_category=without_category,
+                                without_subcategory=without_subcategory)
 
         def link(**changes) -> str:
-            query = {"q": text, "cat": category, "sub": subcategory, "kw": keywords, "sort": sort}
+            query = {"q": text, "cat": category, "sub": subcategory, "nosub": "1" if without_subcategory else None,
+                     "nocat": "1" if without_category else None, "kw": keywords, "ft": file_types, "sort": sort}
             query.update(changes)
             pairs = [(k, v) for k, value in query.items()
                      for v in (value if isinstance(value, list) else [value])
@@ -149,13 +170,18 @@ def create_app(config_dir: Path, library_override: Path | None = None) -> FastAP
         context = {
             "models": models, "library": library, "text": text, "keywords": keywords,
             "category": category, "subcategory": subcategory, "sort": sort,
+            "without_category": without_category, "without_subcategory": without_subcategory,
+            "file_types": file_types, "file_type_counts": library.file_type_counts(),
+            "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
             "selected_keywords": {k.casefold() for k in keywords},
         }
-        if request.headers.get("hx-request"):
-            return render(request, "_results.html", **context)
-        return render(request, "overview.html", **context)
+        template = "_results.html" if request.headers.get("hx-request") else "overview.html"
+        response = render(request, template, **context)
+        if requested_view in VIEWS:
+            response.set_cookie(VIEW_COOKIE, requested_view, max_age=10 * 365 * 24 * 3600, samesite="strict")
+        return response
 
     @app.post("/rescan")
     def rescan(request: Request):
@@ -197,6 +223,13 @@ def create_app(config_dir: Path, library_override: Path | None = None) -> FastAP
             port = state.settings().port
         except SettingsError:
             port = Settings(None, None).port
+        if not root.exists():
+            try:
+                create_library_root(root)  # SET-15
+            except OSError as exc:  # SET-17
+                return render(request, "settings.html", status_code=400, first_start=False,
+                              error=f"The directory {root} cannot be created: {exc.strerror or exc}",
+                              library_root=root_text, slicer_path=slicer_text, override=state.library_override)
         save_settings(state.config_dir, Settings(root, slicer, port))
         if not state.library_override:
             app.state.library_root = root
@@ -252,6 +285,62 @@ def create_app(config_dir: Path, library_override: Path | None = None) -> FastAP
         if model is None:
             return render(request, "not_found.html", status_code=404)
         return render(request, "model.html", model=model, keywords=library.model_keywords(model))
+
+    # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
+
+    @app.get("/api/picker")
+    def picker_listing(kind: str = "directory", path: str = "", hidden: str = "0"):
+        try:
+            picker_kind = PickerKind(kind)
+        except ValueError:
+            return JSONResponse({"error": f"unknown kind {kind!r}"}, status_code=400)
+        listing = picker.list_entries(Path(path) if path.strip() else None, picker_kind, show_hidden=hidden == "1")
+        return JSONResponse(asdict(listing))
+
+    @app.post("/api/picker/folder")
+    async def picker_new_folder(request: Request):
+        """SET-18: create a new folder inside the shown directory."""
+        form = await request.form()
+        parent = Path(str(form.get("path", "")))
+        try:
+            name = sanitize_name(str(form.get("name", "")))
+        except ValueError:
+            return JSONResponse({"error": "Please enter a folder name."}, status_code=400)
+        if not parent.is_dir():
+            return JSONResponse({"error": f"{parent} is not a directory."}, status_code=400)
+        target = parent / name
+        try:
+            target.mkdir()
+        except FileExistsError:
+            return JSONResponse({"error": f"{target} already exists."}, status_code=409)
+        except OSError as exc:
+            return JSONResponse({"error": f"{target} cannot be created: {exc.strerror or exc}"}, status_code=400)
+        return {"path": str(target)}
+
+    @app.post("/library/create")
+    def library_create(request: Request):
+        """SET-19: explicit creation of the configured library directory when it is missing."""
+        try:
+            root = state.library_root()
+        except SettingsError:
+            return RedirectResponse("/settings", status_code=303)
+        if root and not state.library_override and not root.exists():
+            try:
+                create_library_root(root)
+            except OSError as exc:
+                return render(request, "library_missing.html", status_code=400, root=root, can_create=False,
+                              to_create=[], error=str(exc.strerror or exc))
+        return RedirectResponse("/", status_code=303)
+
+    @app.get("/api/validate")
+    def validate(field: str, path: str = ""):
+        value = Path(path.strip()).expanduser() if path.strip() else None
+        if field == "library_root":
+            error = validate_library_root(value) if value else None
+            return {"error": error, "notice": None if error else library_root_notice(value)}
+        if field == "slicer_path":
+            return {"error": validate_slicer_path(value), "notice": None}
+        return JSONResponse({"error": f"unknown field {field!r}"}, status_code=400)
 
     # --- health --------------------------------------------------------------------------
 

@@ -69,15 +69,64 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         raise
 
 
+def missing_directories(path: Path) -> list[Path]:
+    """The directories that would have to be created for path, outermost first."""
+    missing: list[Path] = []
+    current = path
+    while not current.exists() and current != current.parent:
+        missing.append(current)
+        current = current.parent
+    return list(reversed(missing))
+
+
+def _creation_problem(path: Path) -> str | None:
+    """Why path cannot be created, or None (SET-17)."""
+    ancestor = path
+    while not ancestor.exists():
+        if ancestor == ancestor.parent:
+            return f"The directory {path} cannot be created: {ancestor} does not exist."
+        ancestor = ancestor.parent
+    if not ancestor.is_dir():
+        return f"The directory {path} cannot be created: {ancestor} is not a directory."
+    if not os.access(ancestor, os.W_OK | os.X_OK):
+        return f"The directory {path} cannot be created: no permission to write in {ancestor}."
+    return None
+
+
 def validate_library_root(path: Path | None) -> str | None:
-    """SET-07: None if valid, otherwise a message for the user."""
+    """SET-07, SET-15: None if the directory exists or can be created, otherwise a message."""
     if not path:
         return "Please enter the library directory."
-    if not path.exists():
-        return f"The directory {path} does not exist."
-    if not path.is_dir():
-        return f"{path} is not a directory."
-    return None
+    if path.exists():
+        return None if path.is_dir() else f"{path} is not a directory."
+    return _creation_problem(path)
+
+
+def library_root_notice(path: Path | None) -> str | None:
+    """SET-16: which directories will be created on save, or None."""
+    if not path or path.exists() or _creation_problem(path):
+        return None
+    names = ", ".join(str(d) for d in missing_directories(path))
+    return f"The directory does not exist and will be created when you save: {names}"
+
+
+def create_library_root(path: Path) -> None:
+    """SET-15, SET-17: create path with missing parents; on failure remove what was created."""
+    problem = _creation_problem(path) if not path.exists() else None
+    if problem:
+        raise OSError(problem)
+    created: list[Path] = []
+    try:
+        for directory in missing_directories(path):
+            os.mkdir(directory)
+            created.append(directory)
+    except OSError:
+        for directory in reversed(created):
+            try:
+                os.rmdir(directory)
+            except OSError:
+                pass
+        raise
 
 
 def validate_slicer_path(path: Path | None) -> str | None:

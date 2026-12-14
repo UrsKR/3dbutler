@@ -1,7 +1,31 @@
 <div id="results">
-  <p class="result-count"><span id="model-count">{{ models|length }} model{{ "s" if models|length != 1 }}</span>
-    {% if category %} in {{ category }}{% if subcategory %} / {{ subcategory }}{% endif %}{% endif %}</p>
-  {% if models %}
+  <div class="result-bar">
+    <p class="result-count"><span id="model-count">{{ models|length }} model{{ "s" if models|length != 1 }}</span>
+      {% if without_category %} without category{% elif category %} in {{ category }}{% if subcategory %} / {{ subcategory }}{% elif without_subcategory %}, without subcategory{% endif %}{% endif %}</p>
+    <nav class="view-toggle" aria-label="View">
+      <a href="{{ link(view='grid') }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>
+      <a href="{{ link(view='list') }}" {% if view == 'list' %}aria-current="true"{% endif %}>List</a>
+    </nav>
+  </div>
+  {% if not models %}
+  <p class="empty">No models match.</p>
+  {% elif view == 'list' %}
+  <table class="model-list">
+    <thead><tr><th></th><th>Title</th><th>Category</th><th>Keywords</th><th>File types</th><th>Modified</th></tr></thead>
+    <tbody>
+      {% for m in models %}
+      <tr class="model-row" data-model-id="{{ m.record.id }}">
+        <td><img class="thumbnail small placeholder" src="/static/placeholder.svg" alt="" loading="lazy"></td>
+        <td><a class="title" href="/models/{{ m.record.id }}">{{ m.record.title }}</a></td>
+        <td class="location">{{ m.location }}</td>
+        <td>{% if m.record.keywords %}<ul class="chips small">{% for k in m.record.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
+        <td class="types">{% for key in m.type_keys %}<span class="type">{{ type_label(key) }}</span>{% endfor %}</td>
+        <td class="date">{{ m.record.updated_at[:10] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
   <div class="cards">
     {% for m in models %}
     <article class="model-card" data-model-id="{{ m.record.id }}">
@@ -16,7 +40,5 @@
     </article>
     {% endfor %}
   </div>
-  {% else %}
-  <p class="empty">No models match.</p>
   {% endif %}
 </div>

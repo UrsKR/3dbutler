@@ -23,7 +23,7 @@ my browser, and stop it again with Ctrl+C.
 | RUN-04 | The command shall print the address of the user interface and how to stop it. | Must |
 | RUN-05 | If the port is already in use by a running 3DButler, the command shall open the browser on the existing instance instead of starting a second one. If it is used by another program, it shall exit with a clear message naming the port. | Should |
 | RUN-06 | Ctrl+C shall stop the server cleanly; writes in progress (sidecar, import) are completed or rolled back, never left half-done. | Must |
-| RUN-07 | The option `--library <path>` shall override the configured library root for this run only (useful for trying out a copy). | Should |
+| RUN-07 | The option `--library <path>` shall override the configured library root for this run only (useful for trying out a copy). A path that does not exist or is not a directory is refused with a message and exit code 1; it is never created (Q-070). | Should |
 | RUN-08 | `3dbutler --version` and `3dbutler --help` shall print version and usage. | Should |
 | RUN-09 | The command shall not need internet access to start (NFR-01). | Must |
 
@@ -32,6 +32,7 @@ my browser, and stop it again with Ctrl+C.
 - **AC-1** (RUN-01, RUN-04): Given a configured library, when `3dbutler` is run, then the server starts, the address is printed and the browser shows the overview.
 - **AC-2** (RUN-03): Given `3dbutler --no-browser`, when started, then no browser opens and the address is printed.
 - **AC-3** (RUN-05): Given a running 3DButler, when `3dbutler` is run a second time, then no second server starts and the browser opens on the first one.
+- **AC-5** (RUN-07): Given `3dbutler --library /tmp/missing`, when started, then the command exits with code 1 and a message naming the path, no server starts and nothing is created.
 - **AC-4** (RUN-07): Given `3dbutler --library /tmp/copy`, when started, then the overview shows the models from `/tmp/copy` and the saved setting is unchanged.
 
 ## Out of scope

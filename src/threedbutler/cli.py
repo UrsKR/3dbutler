@@ -67,6 +67,9 @@ def run_server(app, host: str, port: int) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.library and not args.library.is_dir():  # RUN-07: never created
+        print(f"The library {args.library} does not exist or is not a directory.", file=sys.stderr)
+        return 1
     config_dir = default_config_dir()
     try:
         settings = load_settings(config_dir)
