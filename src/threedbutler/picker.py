@@ -16,16 +16,16 @@ from typing import Protocol
 
 
 class PickerKind(Enum):
+    """What can be picked; only directories since the slicer path was withdrawn (Q-090)."""
+
     DIRECTORY = "directory"
-    APPLICATION = "application"
 
 
 @dataclass
 class PickerEntry:
     name: str
     path: str
-    type: str  # "directory" or "application"
-    selectable: bool  # can be chosen as the result directly (applications)
+    type: str  # "directory"
 
 
 @dataclass
@@ -44,14 +44,8 @@ class PathPicker(Protocol):
 
 
 def default_start(kind: PickerKind, platform: str = sys.platform, home: Path | None = None) -> Path:
-    """SET-11: home for directories; the platform's application directory for applications."""
-    home = home or Path.home()
-    if kind is PickerKind.APPLICATION:
-        if platform == "darwin":
-            return Path("/Applications")
-        if platform == "win32":
-            return Path(os.environ.get("ProgramFiles", "C:\\Program Files"))
-    return home
+    """SET-11: the user's home directory."""
+    return home or Path.home()
 
 
 def windows_drives(exists=os.path.exists) -> list[str]:
@@ -72,22 +66,13 @@ class BrowserPicker:
         self.platform = platform
         self.home = home or Path.home()
 
-    def _is_application(self, entry: os.DirEntry) -> bool:
-        name = entry.name.lower()
-        if self.platform == "darwin":
-            return entry.is_dir() and name.endswith(".app")
-        if self.platform == "win32":
-            return entry.is_file() and name.endswith(".exe")
-        return entry.is_file() and (name.endswith(".appimage") or os.access(entry.path, os.X_OK))
-
     def _start(self, path: Path | None, kind: PickerKind) -> Path:
         if path:
             path = path.expanduser()
-            if path.is_dir() and not (kind is PickerKind.APPLICATION and self.platform == "darwin"
-                                      and path.suffix.lower() == ".app"):
+            if path.is_dir():
                 return path
             if path.exists() and path.parent.is_dir():
-                return path.parent  # an entered application: open its directory
+                return path.parent  # an entered file: open its directory
         return default_start(kind, self.platform, self.home)
 
     def roots(self) -> list[str]:
@@ -105,10 +90,8 @@ class BrowserPicker:
                     try:
                         if not show_hidden and _is_hidden(entry):
                             continue
-                        if kind is PickerKind.APPLICATION and self._is_application(entry):
-                            listing.entries.append(PickerEntry(entry.name, entry.path, "application", True))
-                        elif entry.is_dir():
-                            listing.entries.append(PickerEntry(entry.name, entry.path, "directory", False))
+                        if entry.is_dir():
+                            listing.entries.append(PickerEntry(entry.name, entry.path, "directory"))
                     except OSError:
                         continue
         except OSError as error:

@@ -240,7 +240,7 @@ def test_library_add_without_rescan(library, source, monkeypatch):
 
 @pytest.fixture
 def client(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     return TestClient(create_app(config_dir), base_url=BASE)
 
 

@@ -4,7 +4,7 @@ A locally run manager for 3D printing models.
 
 3DButler keeps a library of models in a configurable directory, records
 metadata (title, keywords, source, license, creator), shows previews of
-printable files and hands models over to a slicer.
+printable files and opens them in their default programs, e.g. the slicer.
 
 The project is developed spec-driven. Start with [specs/README.md](specs/README.md);
 the build order is in [docs/roadmap.md](docs/roadmap.md).

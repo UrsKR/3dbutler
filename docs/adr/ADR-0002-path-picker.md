@@ -38,3 +38,5 @@ reversible, so the code is structured around one seam:
   Listing the whole computer (not only the home directory) is accepted (P-04,
   2026-12-14): libraries on external drives and folder import (ADD-40) need it.
 - On Windows, the picker must offer the drive letters as starting points.
+- 2026-12-14: the application mode (choosing the slicer) was removed together with
+  the slicer setting (SPEC-010 withdrawn, Q-090); the picker chooses folders only.

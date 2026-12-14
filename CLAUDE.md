@@ -25,7 +25,8 @@
 7. **Simplicity first.** When in doubt, choose the simpler solution and defer
    the rest into a separate spec with status `Deferred`.
 
-Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`).
+Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
+`Withdrawn` when the user drops a spec; withdrawn specs stay for traceability).
 
 ## Hard constraints (from the user)
 

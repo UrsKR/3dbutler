@@ -7,13 +7,12 @@ Order approved by the user on 2026-12-13.
 | Step | Content | Specs / requirements | Status |
 |------|---------|----------------------|--------|
 | 1 | Walking skeleton: `3dbutler` command, settings and first start, reading existing models from their sidecars (index), categories derived from location, import dialog, overview with category navigation, keyword filter and text search | SPEC-015, SPEC-011, SPEC-001 (without rename/move), SPEC-002 (record format), SPEC-003 (classification), SPEC-017 (read-only part), SPEC-004 ADD-06, ADD-10 to ADD-13, SPEC-005 | Done, reviewed and approved by the user (2026-12-14) |
-| 1b | Overview additions: grid/list toggle, file type filter, "Without category" / "Without subcategory"; path picker for library and slicer (ADR-0002) | SPEC-005 OVR-07, OVR-08, OVR-14; SPEC-011 SET-09 to SET-14 | Done, reviewed and approved by the user (2026-12-14) |
+| 1b | Overview additions: grid/list toggle, file type filter, "Without category" / "Without subcategory"; path picker for library and slicer (ADR-0002; slicer part removed 2026-12-14) | SPEC-005 OVR-07, OVR-08, OVR-14; SPEC-011 SET-09 to SET-14 | Done, reviewed and approved by the user (2026-12-14) |
 | 1c | Creating a missing library directory: on save in the settings, via "Create it" when missing at start, "New folder" in the picker; `--library` refuses missing paths | SPEC-011 SET-07, SET-15 to SET-19; SPEC-015 RUN-07; SPEC-001 LIB-11 | Done, reviewed and approved by the user (2026-12-14) |
 | 1d | Import folder: copy a single model folder from anywhere on the disk into the library, title and categories proposed from its path | SPEC-004 ADD-40 to ADD-47 | Done, reviewed and approved by the user (2026-12-14) |
-| 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Specs and split approved (2026-12-14); 2a to 2e done; 2f implemented, awaiting user review |
+| 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Specs and split approved (2026-12-14); 2a to 2f done; next: 2g |
 | 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | |
 | 4 | Discovery of new models in the library and bulk import | SPEC-004 ADD-01 to ADD-07, ADD-20 to ADD-26 | |
-| 5 | Slicer handover (Creality Print) | SPEC-010; SPEC-006 DET-07 (Q-079) | |
 | 6 | External systems: technical spike on foundries (Q-019), source links and metadata fetch, license summary; tests on Windows and Linux | SPEC-008, SPEC-028; SPEC-006 DET-08, DET-15 (Q-079) | |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
@@ -28,7 +27,7 @@ dependency can be built in any order; the order below is the proposal.
 | 2c | Editing the record, except the title: description, source links, original title, creator, license; conflict check; warning on unsaved changes | DET-05 (without title), MOD-04, MOD-09, DET-13 | 2b (done, approved by the user 2026-12-14) |
 | 2d | Keywords on the details page: add and remove, autocomplete; category and subcategory shown as keywords | KEY-01 to KEY-04, CAT-11 | 2c (edit form) (done together with 2e, approved by the user 2026-12-14) |
 | 2e | Keywords across all models: rename, merge | KEY-06, KEY-07 | - (done together with 2d, approved by the user 2026-12-14) |
-| 2f | Files: add files, open a file with its default application, show model or file in the file manager | FIL-05, FIL-09, FIL-10, OTH-02, OTH-03, DET-11 | 2b (implemented, all tests pass; awaiting user review) |
+| 2f | Files: add files, open a file with its default application, show model or file in the file manager | FIL-05, FIL-09, FIL-10, OTH-02, OTH-03, DET-11 | 2b (done, approved by the user 2026-12-14) |
 | 2g | Part names: assign, show and group, uniqueness, orphaned part names, rule-0 indicator | PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09 | 2b |
 | 2h | Change category and subcategory: move the model directory, safe move, delete directories left empty | CAT-04, DET-14 (edit), LIB-15, LIB-16, LIB-19, CAT-05 | 2b |
 | 2i | Rename a model: new title renames directory and files (rules 0 to 2), preview with CAD warning, part names kept or created | DET-05 (title), DET-05a, LIB-14, LIB-14a, LIB-16, LIB-19, PRT-02, PRT-07, PRT-10 | 2c, 2g |
@@ -36,6 +35,8 @@ dependency can be built in any order; the order below is the proposal.
 
 Shared code: LIB-16 (safe rename/move) and LIB-19 (delete empty directories)
 are built by whichever of 2h, 2i, 2j comes first and reused by the others.
+
+Step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer.
 
 Deferred: SPEC-012, 013, 014, 016, 019 to 026, 029, 030, 031.
 

@@ -21,7 +21,6 @@ class SettingsError(Exception):
 @dataclass
 class Settings:
     library_root: Path | None
-    slicer_path: Path | None
     port: int = DEFAULT_PORT
 
 
@@ -40,12 +39,11 @@ def _path(value) -> Path | None:
 def load_settings(config_dir: Path) -> Settings:
     path = config_dir / SETTINGS_FILE
     if not path.exists():
-        return Settings(None, None, DEFAULT_PORT)
+        return Settings(None, DEFAULT_PORT)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         return Settings(
-            library_root=_path(data.get("library_root")),
-            slicer_path=_path(data.get("slicer_path")),
+            library_root=_path(data.get("library_root")),  # a former "slicer_path" is ignored (Q-090)
             port=int(data.get("port", DEFAULT_PORT)),
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
@@ -56,7 +54,6 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
     config_dir.mkdir(parents=True, exist_ok=True)
     data = {
         "library_root": str(settings.library_root) if settings.library_root else None,
-        "slicer_path": str(settings.slicer_path) if settings.slicer_path else None,
         "port": settings.port,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
@@ -127,12 +124,3 @@ def create_library_root(path: Path) -> None:
             except OSError:
                 pass
         raise
-
-
-def validate_slicer_path(path: Path | None) -> str | None:
-    """SET-07: optional; must exist when given (an .app bundle is a directory)."""
-    if not path:
-        return None
-    if not path.exists():
-        return f"The slicer {path} does not exist."
-    return None

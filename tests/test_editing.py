@@ -116,7 +116,7 @@ def test_import_refuses_typed_non_web_link(library, tmp_path):
 
 
 def test_import_dialog_refuses_non_web_link(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     client = TestClient(create_app(config_dir), base_url=BASE)
     response = client.post("/models", data={"title": "Clip", "source_urls": "javascript:alert(1)"},
                            files={"files": ("a.stl", STL_BYTES)})
@@ -129,7 +129,7 @@ def test_import_dialog_refuses_non_web_link(config_dir, library):
 
 @pytest.fixture
 def client(config_dir, library, model):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     return TestClient(create_app(config_dir), base_url=BASE)
 
 

@@ -17,7 +17,7 @@ ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 @pytest.fixture
 def client(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     return TestClient(create_app(config_dir), base_url=BASE)
 
 

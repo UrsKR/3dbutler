@@ -38,7 +38,7 @@ def live(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Lid holder", id=ID, files=("lid.stl", "info.pdf"))
     config = tmp_path / "config"
-    save_settings(config, Settings(library, None, 8765))
+    save_settings(config, Settings(library, 8765))
     opener = FakeOpener()
     port = free_port()
     app = create_app(config, opener=opener)
@@ -64,7 +64,7 @@ def test_add_open_and_show(page, live, tmp_path):
 
     page.get_by_role("button", name="Open info.pdf").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    page.get_by_role("button", name="Show lid.stl in file manager").click()
+    expect(page.get_by_role("button", name="Show lid.stl in file manager")).to_have_count(0)
     page.get_by_role("button", name="Show folder in file manager").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    assert opener.calls == [("open", "info.pdf"), ("reveal", "lid.stl"), ("reveal", "Lid holder")]
+    assert opener.calls == [("open", "info.pdf"), ("reveal", "Lid holder")]

@@ -8,7 +8,7 @@
 
 3DButler is a personal, locally run library manager for 3D printing models.
 It replaces "a folder full of downloads" with a browsable, searchable collection
-where every model has metadata, a preview and a one-click path to the slicer.
+where every model has metadata, a preview and a one-click way to open its files, e.g. in the slicer.
 
 ## Users
 
@@ -25,7 +25,7 @@ no remote access. (See Q-001.)
    one directory per model (SPEC-001); grouping deferred (SPEC-014)
 6. Several files of different types per model: FreeCAD (`.FCStd`) as CAD source,
    3MF and STL as printable files (SPEC-003)
-7. Configurable slicer, handover of a model to the slicer (SPEC-010)
+7. ~~Configurable slicer, handover of a model to the slicer (SPEC-010)~~ Withdrawn 2026-12-14: printable files are opened with their default program, which is the slicer (SPEC-006 DET-11)
 8. Model preview for STL and 3MF (SPEC-009); FreeCAD preview deferred (SPEC-012)
 
 ## Non-functional requirements

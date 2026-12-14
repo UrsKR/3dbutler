@@ -69,7 +69,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-010 | CAD-to-printable relation | Not now. | SPEC-003 |
 | Q-015 | Keywords | Flat; no foundry tag import. | KEY-09 (Won't) |
 | Q-017 | 3MF plates | All objects together. | PRV-02 |
-| Q-021 | Several files to slicer | Later (answer given as second "Q-025", to be confirmed). | SLC-08 (Deferred) |
+| Q-021 | Several files to slicer | Later (answer given as second "Q-025", to be confirmed). Obsolete: SPEC-010 withdrawn 2026-12-14. | SLC-08 (Deferred) |
 | Q-025 | Bulk import | Copy. | ADD-32 |
 | Q-057 | "Without subcategory" too | Yes. | OVR-14 |
 | Q-058 | Several file types selected | One of them is enough (OR). | OVR-08 |
@@ -104,6 +104,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-081 | Markdown description | Plain text now; Markdown deferred. | DET-10, SPEC-030 |
 | Q-082 | Sidecar changed while editing | Add the requirement. | MOD-09 |
 | Q-083 | Source link | Opens in a new browser tab. | DET-06 |
+| Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
 | -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

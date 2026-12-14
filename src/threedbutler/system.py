@@ -28,19 +28,18 @@ def open_command(path: Path, platform: str = sys.platform) -> list[str] | None:
     return ["xdg-open", str(path)]
 
 
-def reveal_command(path: Path, platform: str = sys.platform) -> list[str]:
-    """Command that shows path in the file manager; a file is selected where supported."""
-    is_dir = path.is_dir()
+def reveal_command(directory: Path, platform: str = sys.platform) -> list[str]:
+    """Command that opens a directory in the file manager (FIL-09: the model directory only)."""
     if platform == "darwin":
-        return ["open", str(path)] if is_dir else ["open", "-R", str(path)]
+        return ["open", str(directory)]
     if platform == "win32":
-        return ["explorer", str(path)] if is_dir else ["explorer", f"/select,{path}"]
-    return ["xdg-open", str(path if is_dir else path.parent)]
+        return ["explorer", str(directory)]
+    return ["xdg-open", str(directory)]
 
 
 class Opener(Protocol):
     def open(self, path: Path) -> None: ...
-    def reveal(self, path: Path) -> None: ...
+    def reveal(self, directory: Path) -> None: ...
 
 
 class SystemOpener:
@@ -60,5 +59,5 @@ class SystemOpener:
         else:
             self._start(argv)
 
-    def reveal(self, path: Path) -> None:
-        self._start(reveal_command(path, self.platform))
+    def reveal(self, directory: Path) -> None:
+        self._start(reveal_command(directory, self.platform))

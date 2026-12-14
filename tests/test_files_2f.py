@@ -29,13 +29,9 @@ def test_open_commands():
 
 
 def test_reveal_commands(tmp_path):
-    f = tmp_path / "a.stl"
-    f.write_bytes(STL_BYTES)
-    assert reveal_command(f, "darwin") == ["open", "-R", str(f)]
+    """FIL-09: the model directory is opened in the file manager (no per-file selection)."""
     assert reveal_command(tmp_path, "darwin") == ["open", str(tmp_path)]
-    assert reveal_command(f, "win32") == ["explorer", f"/select,{f}"]
     assert reveal_command(tmp_path, "win32") == ["explorer", str(tmp_path)]
-    assert reveal_command(f, "linux") == ["xdg-open", str(tmp_path)]  # no selection on Linux
     assert reveal_command(tmp_path, "linux") == ["xdg-open", str(tmp_path)]
 
 
@@ -162,7 +158,7 @@ def model(library):
 
 @pytest.fixture
 def client(config_dir, library, model, opener):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     return TestClient(create_app(config_dir, opener=opener), base_url=BASE)
 
 
@@ -170,7 +166,7 @@ def test_details_offers_file_actions(client):
     """DET-11, FIL-11 AC-6."""
     page = client.get(f"/models/{ID}").text
     assert page.count('name="action" value="open"') == 2  # lid.stl, info.pdf; not setup.command
-    assert page.count('name="action" value="reveal"') == 4  # three files and the folder
+    assert page.count('name="action" value="reveal"') == 1  # FIL-09 AC-7: the folder only
     assert f'action="/models/{ID}/files"' in page and 'type="file"' in page
 
 
@@ -181,11 +177,18 @@ def test_open_file(client, opener, model):
     assert opener.calls == [("open", model / "info.pdf")]
 
 
-def test_reveal_file_and_folder(client, opener, model):
-    """FIL-09."""
-    client.post(f"/models/{ID}/file-action", data={"action": "reveal", "name": "lid.stl"})
-    client.post(f"/models/{ID}/file-action", data={"action": "reveal", "name": ""})
-    assert opener.calls == [("reveal", model / "lid.stl"), ("reveal", model)]
+def test_reveal_folder(client, opener, model):
+    """FIL-09 AC-7."""
+    response = client.post(f"/models/{ID}/file-action", data={"action": "reveal", "name": ""}, follow_redirects=False)
+    assert response.status_code == 303
+    assert opener.calls == [("reveal", model)]
+
+
+def test_no_reveal_for_single_files(client, opener):
+    """FIL-09: there is no per-file show."""
+    response = client.post(f"/models/{ID}/file-action", data={"action": "reveal", "name": "lid.stl"})
+    assert response.status_code == 400
+    assert opener.calls == []
 
 
 def test_program_file_cannot_be_opened(client, opener):
@@ -209,7 +212,7 @@ def test_unknown_action(client, opener):
 
 
 def test_opener_failure_is_reported(config_dir, library, model):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     client = TestClient(create_app(config_dir, opener=FakeOpener(fail=True)), base_url=BASE)
     response = client.post(f"/models/{ID}/file-action", data={"action": "open", "name": "info.pdf"})
     assert response.status_code == 500

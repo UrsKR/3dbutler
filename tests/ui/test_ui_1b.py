@@ -28,7 +28,7 @@ def live(tmp_path):
     make_model(library, "Home/Battery holder", files=("battery.3mf",))
     make_model(library, "NFC Project", files=("case.FCStd",))
     config = tmp_path / "config"
-    save_settings(config, Settings(library, None, 8765))
+    save_settings(config, Settings(library, 8765))
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
@@ -88,9 +88,7 @@ def folders(tmp_path):
     (base / "Models").mkdir(parents=True)
     (base / ".secret").mkdir()
     (base / "notes.txt").write_text("x")
-    apps = tmp_path / "Applications"
-    (apps / "Creality Print.app").mkdir(parents=True)
-    return base, apps
+    return base, None
 
 
 def test_pick_library_directory(page, live, folders):
@@ -126,28 +124,14 @@ def test_cancel_leaves_field_unchanged(page, live, folders):
     assert not page.locator("dialog.picker").is_visible()
 
 
-def test_pick_slicer_application(page, live, folders):
-    """SET-10 AC-5 (macOS bundle semantics are tested in the backend; here: the flow)."""
-    _, apps = folders
-    page.goto(live + "/settings")
-    field = page.get_by_label("Slicer (optional)")
-    field.fill(str(apps))
-    page.locator('[data-pick="application"]').click()
-    dialog = page.locator("dialog.picker")
-    dialog.wait_for()
-    dialog.locator(".picker-entry", has_text="Creality Print.app").click()
-    expect(dialog.get_by_role("button", name="Choose", exact=True)).to_be_enabled()
-    dialog.get_by_role("button", name="Choose", exact=True).click()
-    assert field.input_value() == str(apps / "Creality Print.app")
-
-
 def test_typed_path_is_validated_immediately(page, live, tmp_path):
     """SET-07."""
+    (tmp_path / "file.txt").write_text("x")
     page.goto(live + "/settings")
-    field = page.get_by_label("Slicer (optional)")
-    field.fill(str(tmp_path / "missing.app"))
+    field = page.get_by_label("Library directory")
+    field.fill(str(tmp_path / "file.txt"))
     field.blur()
-    page.locator(".field-error", has_text="does not exist").wait_for()
+    page.locator(".field-error", has_text="not a directory").wait_for()
 
 
 # --- step 1c -----------------------------------------------------------------------------

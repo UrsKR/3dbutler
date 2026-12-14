@@ -12,7 +12,7 @@ BASE = "http://127.0.0.1:8765"
 
 @pytest.fixture
 def client(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     make_model(library, "Home/Study/A", files=("a.FCStd", "a.stl"), keywords=["desk"])
     make_model(library, "Home/B", files=("b.3mf",))
     make_model(library, "C", files=("c.FCStd",))
@@ -97,7 +97,7 @@ def test_without_subcategory(client):
 def test_settings_page_has_choose_buttons(client):
     page = client.get("/settings")
     assert page.text.count('data-pick="directory"') == 1
-    assert page.text.count('data-pick="application"') == 1
+    assert 'data-pick="application"' not in page.text  # Q-090: no slicer field
     assert '/static/picker.js' in page.text
 
 
@@ -121,6 +121,7 @@ def test_picker_api_lists_directories(client, tmp_path):
 
 def test_picker_api_rejects_unknown_kind(client):
     assert client.get("/api/picker", params={"kind": "files"}).status_code == 400
+    assert client.get("/api/picker", params={"kind": "application"}).status_code == 400  # Q-090
 
 
 def test_picker_api_is_local_only(config_dir):
@@ -136,10 +137,7 @@ def test_validate_api(client, tmp_path):
     (tmp_path / "file.txt").write_text("x")
     bad = client.get("/api/validate", params={"field": "library_root", "path": str(tmp_path / "file.txt")}).json()
     assert "not a directory" in bad["error"]
-    slicer = client.get("/api/validate", params={"field": "slicer_path", "path": ""}).json()
-    assert slicer == {"error": None, "notice": None}
-    missing_slicer = client.get("/api/validate", params={"field": "slicer_path", "path": str(tmp_path / "x.app")}).json()
-    assert "does not exist" in missing_slicer["error"]
+    assert client.get("/api/validate", params={"field": "slicer_path", "path": ""}).status_code == 400  # Q-090
 
 
 def test_picker_script_is_served(client):

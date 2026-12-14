@@ -90,7 +90,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
     """SET-15 AC-8."""
     target = tmp_path / "new" / "3D Models"
     client = TestClient(create_app(config_dir), base_url=BASE)
-    response = client.post("/settings", data={"library_root": str(target), "slicer_path": ""}, follow_redirects=False)
+    response = client.post("/settings", data={"library_root": str(target)}, follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
     assert load_settings(config_dir).library_root == target
@@ -100,7 +100,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
 def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
     """SET-17 AC-9."""
     client = TestClient(create_app(config_dir), base_url=BASE)
-    response = client.post("/settings", data={"library_root": str(readonly_dir / "lib"), "slicer_path": ""})
+    response = client.post("/settings", data={"library_root": str(readonly_dir / "lib")})
     assert response.status_code == 400
     assert "cannot be created" in response.text
     assert load_settings(config_dir).library_root is None
@@ -118,7 +118,7 @@ def test_validate_api_gives_notice(config_dir, tmp_path):
 def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
     """LIB-11, SET-19 AC-10."""
     target = tmp_path / "drive" / "3D Models"
-    save_settings(config_dir, Settings(target, None, 8765))
+    save_settings(config_dir, Settings(target, 8765))
     client = TestClient(create_app(config_dir), base_url=BASE)
     page = client.get("/")
     assert not target.exists()
@@ -131,7 +131,7 @@ def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
 
 
 def test_create_action_refuses_foreign_origin(config_dir, tmp_path):
-    save_settings(config_dir, Settings(tmp_path / "gone", None, 8765))
+    save_settings(config_dir, Settings(tmp_path / "gone", 8765))
     client = TestClient(create_app(config_dir), base_url=BASE)
     assert client.post("/library/create", headers={"Origin": "https://evil.example"}).status_code == 403
     assert not (tmp_path / "gone").exists()
@@ -139,7 +139,7 @@ def test_create_action_refuses_foreign_origin(config_dir, tmp_path):
 
 def test_create_action_for_existing_library_changes_nothing(config_dir, library):
     make_model(library, "Home/A")
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     client = TestClient(create_app(config_dir), base_url=BASE)
     assert client.post("/library/create", follow_redirects=False).status_code == 303
     assert 'id="model-count">1 model<' in client.get("/").text

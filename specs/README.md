@@ -28,7 +28,7 @@
 | [SPEC-007](SPEC-007-keywords.md) | Keywords | Approved (step 2) |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Draft |
-| [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Draft |
+| [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |
 | [SPEC-011](SPEC-011-settings.md) | Settings | Approved (step 1) |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview | Deferred |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |

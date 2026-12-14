@@ -36,7 +36,6 @@ from ..settings import (
     missing_directories,
     save_settings,
     validate_library_root,
-    validate_slicer_path,
 )
 from ..sidecar import read_sidecar
 from ..system import Opener, SystemOpener, is_program_file
@@ -231,9 +230,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         try:
             settings = state.settings()
         except SettingsError as exc:
-            settings, error = Settings(None, None), f"The settings file could not be read: {exc}"
+            settings, error = Settings(None), f"The settings file could not be read: {exc}"
         return render(request, "settings.html", first_start=first_start, error=error,
-                      library_root=settings.library_root or "", slicer_path=settings.slicer_path or "",
+                      library_root=settings.library_root or "",
                       override=state.library_override)
 
     @app.get("/setup")
@@ -248,25 +247,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     async def settings_post(request: Request):
         form = await request.form()
         root_text = str(form.get("library_root", "")).strip()
-        slicer_text = str(form.get("slicer_path", "")).strip()
         root = Path(root_text).expanduser() if root_text else None
-        slicer = Path(slicer_text).expanduser() if slicer_text else None
-        error = validate_library_root(root) or validate_slicer_path(slicer)
+        error = validate_library_root(root)
         if error:
             return render(request, "settings.html", status_code=400, first_start=False, error=error,
-                          library_root=root_text, slicer_path=slicer_text, override=state.library_override)
+                          library_root=root_text, override=state.library_override)
         try:
             port = state.settings().port
         except SettingsError:
-            port = Settings(None, None).port
+            port = Settings(None).port
         if not root.exists():
             try:
                 create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
                 return render(request, "settings.html", status_code=400, first_start=False,
                               error=f"The directory {root} cannot be created: {exc.strerror or exc}",
-                              library_root=root_text, slicer_path=slicer_text, override=state.library_override)
-        save_settings(state.config_dir, Settings(root, slicer, port))
+                              library_root=root_text, override=state.library_override)
+        save_settings(state.config_dir, Settings(root, port))
         if not state.library_override:
             app.state.library_root = root
         return RedirectResponse("/", status_code=303)
@@ -405,6 +402,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         action, name = str(form.get("action", "")), str(form.get("name", ""))
         if action not in ("open", "reveal"):
             return details_page(request, library, model, 400, f"Unknown action {action!r}.")
+        if action == "reveal" and name:  # FIL-09: the model directory only, no per-file show
+            return details_page(request, library, model, 400, "Only the model folder can be shown in the file manager.")
         if name:
             names = {f.name for f in model.files}  # FIL-11: only files directly in the model directory
             if name not in names:
@@ -419,7 +418,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         try:
             (opener.open if action == "open" else opener.reveal)(target)
         except OSError as exc:
-            what = "could not be opened" if action == "open" else "could not be shown in the file manager"
+            what = "could not be opened" if action == "open" else "could not be opened in the file manager"
             return details_page(request, library, model, 500, f"{target.name} {what}: {exc.strerror or exc}")
         return RedirectResponse(f"/models/{model_id}", status_code=303)
 
@@ -578,8 +577,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if field == "library_root":
             error = validate_library_root(value) if value else None
             return {"error": error, "notice": None if error else library_root_notice(value)}
-        if field == "slicer_path":
-            return {"error": validate_slicer_path(value), "notice": None}
         return JSONResponse({"error": f"unknown field {field!r}"}, status_code=400)
 
     # --- health --------------------------------------------------------------------------

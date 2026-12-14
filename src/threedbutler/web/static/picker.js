@@ -24,9 +24,8 @@
 
   function pickPath({ kind, start }) {
     return new Promise((resolve) => {
-      const isApp = kind === "application";
-      const dialog = element("dialog", { class: "picker", "aria-label": isApp ? "Choose an application" : "Choose a folder" });
-      const heading = element("h2", {}, isApp ? "Choose an application" : "Choose a folder");
+      const dialog = element("dialog", { class: "picker", "aria-label": "Choose a folder" });
+      const heading = element("h2", {}, "Choose a folder");
       const roots = element("div", { class: "picker-roots" });
       const nav = element("div", { class: "picker-nav" });
       const up = element("button", { type: "button", class: "picker-up" }, "Up");
@@ -40,13 +39,12 @@
       const footer = element("div", { class: "picker-buttons" });
       const newFolder = element("button", { type: "button", class: "picker-new-folder" }, "New folder");
       const cancel = element("button", { type: "button" }, "Cancel");
-      const choose = element("button", { type: "button", class: "primary" }, isApp ? "Choose" : "Choose this folder");
-      if (!isApp) footer.append(newFolder);
-      footer.append(cancel, choose);
+      const choose = element("button", { type: "button", class: "primary" }, "Choose this folder");
+      footer.append(newFolder, cancel, choose);
       dialog.append(heading, roots, nav, hiddenLabel, list, error, footer);
       document.body.append(dialog);
 
-      let state = { path: null, parent: null, selected: null };
+      let state = { path: null, parent: null };
 
       function finish(result) {
         dialog.close();
@@ -56,7 +54,7 @@
 
       async function show(path) {
         const listing = await fetchListing(kind, path, hiddenBox.checked);
-        state = { path: listing.path, parent: listing.parent, selected: null };
+        state = { path: listing.path, parent: listing.parent };
         current.textContent = listing.path;
         up.disabled = !listing.parent;
         error.textContent = listing.error || "";
@@ -68,21 +66,10 @@
         list.replaceChildren(...listing.entries.map((entry) => {
           const item = element("li");
           const button = element("button", { type: "button", class: "picker-entry " + entry.type, "data-path": entry.path }, entry.name);
-          if (entry.selectable) {
-            button.addEventListener("click", () => {
-              list.querySelectorAll(".picker-entry").forEach((b) => b.setAttribute("aria-pressed", "false"));
-              button.setAttribute("aria-pressed", "true");
-              state.selected = entry.path;
-              choose.disabled = false;
-            });
-            button.addEventListener("dblclick", () => finish(entry.path));
-          } else {
-            button.addEventListener("click", () => show(entry.path));
-          }
+          button.addEventListener("click", () => show(entry.path));
           item.append(button);
           return item;
         }));
-        choose.disabled = isApp;
       }
 
       up.addEventListener("click", () => state.parent && show(state.parent));
@@ -97,7 +84,7 @@
       });
       hiddenBox.addEventListener("change", () => show(state.path));
       cancel.addEventListener("click", () => finish(null));
-      choose.addEventListener("click", () => finish(isApp ? state.selected : state.path));
+      choose.addEventListener("click", () => finish(state.path));
       dialog.addEventListener("cancel", (event) => { event.preventDefault(); finish(null); });
 
       dialog.showModal();

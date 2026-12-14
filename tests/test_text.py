@@ -31,7 +31,7 @@ def test_filesize(size, expected):
 
 def test_problem_summary_singular(config_dir, library):
     """NFR-11 in the overview: "1 problem", not "1 problems"."""
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     make_model(library, "A")
     broken = library / "B"
     broken.mkdir()

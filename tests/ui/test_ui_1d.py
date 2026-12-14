@@ -26,7 +26,7 @@ def live(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Battery holder", files=("battery.3mf",))
     config = tmp_path / "config"
-    save_settings(config, Settings(library, None, 8765))
+    save_settings(config, Settings(library, 8765))
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)

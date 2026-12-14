@@ -1,13 +1,14 @@
 # SPEC-011: Settings
 
 - Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-14: slicer path (SET-03, SET-10 and the slicer parts of SET-05, SET-07, SET-11, SET-14, AC-5) withdrawn with SPEC-010 and removed from the code 2026-12-14 (Q-090); the folder browser lists directories only. An old settings file with a slicer path still loads; the value is ignored.
   Revised 2026-12-13: SET-09 to SET-14 (path picker) added at the user's request and approved (build step 1b). Decision: built-in folder browser (B), reversible, see ADR-0002.
   Revised 2026-12-14: SET-15 to SET-19 (creating a missing library directory) added at the user's request and approved (build step 1c).
 - Related: SPEC-001, SPEC-010
 
 ## Purpose
 
-Collects everything the user configures: library location and slicer.
+Collects everything the user configures: the library location. (The slicer path was withdrawn with SPEC-010.)
 
 ## File picker: the technical constraint
 
@@ -32,13 +33,13 @@ provided by 3DButler's local backend, in one of two ways. Decision (Q-062): **B*
 |----|-------------|----------|
 | SET-01 | The system shall provide a settings page. | Must |
 | SET-02 | The system shall allow setting the library root directory (LIB-01). | Must |
-| SET-03 | The system shall allow setting the slicer path (SLC-01). | Must |
+| SET-03 | ~~The system shall allow setting the slicer path (SLC-01).~~ | Withdrawn 2026-12-14 with SPEC-010; removed from the code (Q-090) |
 | SET-04 | The system shall store settings in a human-readable file in the operating system's standard per-user configuration directory (macOS: `~/Library/Application Support/3DButler/`; Windows and Linux: the platform's equivalent), not in the library. | Must |
 | SET-05 | On first start without settings, the system shall guide the user through choosing a library root (and optionally a slicer) before showing the overview. | Must |
 | SET-06 | When the library root is changed, the system shall rescan the new location; it shall not move existing files automatically. | Must |
 | SET-07 | The system shall accept paths typed or pasted by the user and validate them immediately (slicer: exists; library: exists as a directory or can be created, SET-15). | Must |
 | SET-09 | The settings page and the first-start page shall offer a "Choose ..." button next to the library directory field, which opens a picker for directories (Q-062). The chosen path is written into the field and validated as in SET-07; the user still saves explicitly. | Must |
-| SET-10 | The same shall be offered for the slicer path. The picker shall allow choosing an application: on macOS an `.app` bundle (technically a directory, but selected as one item, not opened), on Windows an `.exe`, on Linux an executable file or AppImage. | Must |
+| SET-10 | ~~The same shall be offered for the slicer path. The picker shall allow choosing an application: on macOS an `.app` bundle (technically a directory, but selected as one item, not opened), on Windows an `.exe`, on Linux an executable file or AppImage.~~ | Withdrawn 2026-12-14 with SPEC-010; removed from the code (Q-090) |
 | SET-11 | The picker shall start in the currently entered path if it exists, otherwise in a sensible default: the user's home directory for the library; the platform's application directory for the slicer (macOS: `/Applications`). | Should |
 | SET-12 | Cancelling the picker shall leave the field unchanged. Typing or pasting a path (SET-07) remains possible. | Must |
 | SET-13 | The picker shall not show hidden directories by default and shall offer a switch to show them (Q-064). | Should |

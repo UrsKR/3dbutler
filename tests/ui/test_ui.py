@@ -28,7 +28,7 @@ def live_server(tmp_path):
     make_model(library, "Home/Kitchen/Lid holder")
     make_model(library, "NFC Project")
     config = tmp_path / "config"
-    save_settings(config, Settings(library, None, 8765))
+    save_settings(config, Settings(library, 8765))
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)

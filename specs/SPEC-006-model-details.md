@@ -11,7 +11,7 @@ all actions on it.
 ## User story
 
 As a maker, I want one page per model where I can see its preview, files,
-origin and license, edit its data and send it to the slicer.
+origin and license, edit its data and open its files, e.g. in the slicer.
 
 ## Layout (proposal)
 
@@ -29,8 +29,8 @@ origin and license, edit its data and send it to the slicer.
 +--------------------------------------------------------------+
 | Files                                                        |
 |  CAD        cable-clip.FCStd   120 KB   [Open in FreeCAD]    |
-|  Printable  cable-clip.3mf     340 KB   [Preview] [Slicer]   |
-|  Printable  cable-clip.stl     1.2 MB   [Preview] [Slicer]   |
+|  Printable  cable-clip.3mf     340 KB   [Preview] [Open]     |
+|  Printable  cable-clip.stl     1.2 MB   [Preview] [Open]     |
 |  [Add files]  [Show in file manager]                         |
 +--------------------------------------------------------------+
 ```
@@ -47,11 +47,11 @@ origin and license, edit its data and send it to the slicer.
 | DET-05b | Source links shall be `http` or `https` addresses, one per line. If any entry is not, nothing is saved and the message names the entries (decision 2026-12-14). | Must |
 | DET-06 | The system shall show the source link as a link that opens in a new browser tab (Q-083). Only `http` and `https` addresses become links; any other entry (e.g. a hand-edited `javascript:` address in the sidecar) is shown as plain text (confirmed by the user 2026-12-14). | Must |
 | DET-05a | Saving a changed title renames the model directory and files (LIB-14); the user sees a preview of the old and new file names before saving (LIB-14a). | Must |
-| DET-07 | The system shall offer "send to slicer" for each printable file and for the model as a whole (SPEC-010). | Must (step 5, Q-079) |
+| DET-07 | ~~The system shall offer "send to slicer" for each printable file and for the model as a whole (SPEC-010).~~ | Withdrawn 2026-12-14 with SPEC-010 |
 | DET-08 | The system shall offer "fetch metadata" when a source link is present (SPEC-008). | Must (step 6, Q-079) |
 | DET-09 | The system shall allow choosing which file is used for the model's thumbnail. | Should (step 3, Q-079) |
 | DET-10 | The system shall show the description as plain text with its line breaks (Q-081). Rendering it as Markdown is deferred (SPEC-030). | Must |
-| DET-11 | The system shall offer "add files" (FIL-05) and "show in file manager" for the model directory and for each file (FIL-09), and "open" for each file with the system's default application (FIL-10, OTH-02). | Should |
+| DET-11 | The system shall offer "add files" (FIL-05), "show in file manager" for the model directory (FIL-09), and "open" for each file with the system's default application (FIL-10, OTH-02, except FIL-11). For printable files the default application is usually the slicer; this replaces SPEC-010 (decided by the user 2026-12-14). | Should |
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |

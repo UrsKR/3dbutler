@@ -42,7 +42,7 @@ def test_port_option(calls):
 def test_port_from_settings(calls, tmp_path, monkeypatch):
     """RUN-02 / SET-08."""
     monkeypatch.setenv("THREEDBUTLER_CONFIG_DIR", str(tmp_path / "cfg"))
-    save_settings(tmp_path / "cfg", Settings(None, None, 9100))
+    save_settings(tmp_path / "cfg", Settings(None, 9100))
     cli.main([])
     assert calls["server"][0][2] == 9100
 
@@ -61,7 +61,7 @@ def test_library_override_does_not_change_settings(calls, tmp_path, monkeypatch)
     configured.mkdir()
     override = tmp_path / "copy"
     override.mkdir()
-    save_settings(tmp_path / "cfg", Settings(configured, None, 8765))
+    save_settings(tmp_path / "cfg", Settings(configured, 8765))
     cli.main(["--library", str(override), "--no-browser"])
     app = calls["server"][0][0]
     assert app.state.library_root == override

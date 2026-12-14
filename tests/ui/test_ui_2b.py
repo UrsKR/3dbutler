@@ -27,7 +27,7 @@ def live(tmp_path):
     make_model(library, "Home/Kitchen/Lid holder", files=("lid.FCStd", "lid.stl", "info.pdf"),
                description="Line 1\nLine 2", source_urls=["https://www.printables.com/model/1"])
     config = tmp_path / "config"
-    save_settings(config, Settings(library, None, 8765))
+    save_settings(config, Settings(library, 8765))
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)

@@ -58,7 +58,6 @@
           <td class="file-actions">
             <form method="post" action="/models/{{ r.id }}/file-action" class="inline">
               <input type="hidden" name="name" value="{{ f.name }}">
-              <button type="submit" name="action" value="reveal" class="small" aria-label="Show {{ f.name }} in file manager">Show</button>
               {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="small" aria-label="Open {{ f.name }}">Open</button>{% endif %}
             </form>
           </td></tr>

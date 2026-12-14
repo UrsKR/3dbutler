@@ -130,7 +130,6 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .picker-entry { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid #eef0f3; padding: .35rem .6rem; background: none; }
 .picker-entry:hover { background: var(--accent-soft); }
 .picker-entry.directory::before { content: "\25B8  "; color: var(--muted); }
-.picker-entry.application { font-weight: 600; }
 .picker-entry[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .picker-error { color: var(--error); font-size: .85rem; min-height: 1em; margin: 0; }
 .picker-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
@@ -156,7 +155,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details .files table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .details .files td { overflow-wrap: anywhere; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
-.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 8.5rem; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 4.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
 .details .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 

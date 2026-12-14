@@ -18,7 +18,7 @@ def client_for(config_dir, library_override=None):
 
 @pytest.fixture
 def configured(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     make_model(library, "Home/Study/Cable Clip", keywords=["desk", "cable"])
     make_model(library, "Home/Kitchen/Lid holder")
     make_model(library, "NFC Project")
@@ -40,13 +40,13 @@ def test_first_start_redirects_to_setup(config_dir):
 def test_settings_page_shows_fields(configured):
     """SET-01 to SET-03."""
     page = configured.get("/settings")
-    assert 'name="library_root"' in page.text and 'name="slicer_path"' in page.text
+    assert 'name="library_root"' in page.text and 'name="slicer_path"' not in page.text  # Q-090
 
 
 def test_invalid_library_root_is_refused(config_dir, tmp_path):
     """SET-07, SET-17: a path below a file can never be created."""
     (tmp_path / "file.txt").write_text("x")
-    response = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "file.txt" / "lib"), "slicer_path": ""})
+    response = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "file.txt" / "lib")})
     assert response.status_code == 400
     assert "cannot be created" in response.text
     assert load_settings(config_dir).library_root is None
@@ -55,7 +55,7 @@ def test_invalid_library_root_is_refused(config_dir, tmp_path):
 def test_saving_settings(config_dir, library):
     """SET-02, SET-04."""
     response = client_for(config_dir).post(
-        "/settings", data={"library_root": str(library), "slicer_path": ""}, follow_redirects=False)
+        "/settings", data={"library_root": str(library)}, follow_redirects=False)
     assert response.status_code == 303
     assert load_settings(config_dir).library_root == library
 
@@ -64,7 +64,7 @@ def test_changing_library_root_shows_other_models(configured, config_dir, tmp_pa
     """SET-06 AC-2."""
     other = tmp_path / "other"
     make_model(other, "Toys/Dragon")
-    configured.post("/settings", data={"library_root": str(other), "slicer_path": ""})
+    configured.post("/settings", data={"library_root": str(other)})
     page = configured.get("/")
     assert "Dragon" in page.text and "Cable Clip" not in page.text
 
@@ -72,7 +72,7 @@ def test_changing_library_root_shows_other_models(configured, config_dir, tmp_pa
 def test_missing_library_root_is_explained(config_dir, tmp_path):
     """LIB-11 AC-10."""
     missing = tmp_path / "unplugged-drive"
-    save_settings(config_dir, Settings(missing, None, 8765))
+    save_settings(config_dir, Settings(missing, 8765))
     page = client_for(config_dir).get("/")
     assert str(missing) in page.text
     assert 'href="/settings"' in page.text
@@ -80,7 +80,7 @@ def test_missing_library_root_is_explained(config_dir, tmp_path):
 
 def test_library_override(config_dir, library, tmp_path):
     """RUN-07."""
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     other = tmp_path / "copy"
     make_model(other, "Copied Model")
     page = client_for(config_dir, library_override=other).get("/")

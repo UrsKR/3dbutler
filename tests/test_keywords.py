@@ -44,7 +44,7 @@ def test_update_model_without_keywords_keeps_them(library):
 
 @pytest.fixture
 def client(config_dir, library):
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     make_model(library, "Home/Kitchen/Lid holder", id=ID, keywords=["gift"])
     make_model(library, "Home/Desk organizer", keywords=["desk", "gridfnity"])
     make_model(library, "Garden/Hook", keywords=["gridfnity", "gridfinity"])

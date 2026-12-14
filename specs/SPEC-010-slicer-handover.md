@@ -1,6 +1,6 @@
 # SPEC-010: Slicer handover
 
-- Status: Draft
+- Status: Withdrawn (2026-12-14, decided by the user). Opening a printable file with its default program ("Open", SPEC-006 DET-11, SPEC-003 FIL-10) already opens it in the slicer, so a configurable slicer and a separate handover are not needed. Kept for traceability; its requirement IDs are not reused.
 - Related: SPEC-003, SPEC-006, SPEC-011
 
 ## Purpose

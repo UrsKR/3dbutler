@@ -55,7 +55,7 @@ def test_type_keys_for_display_unchanged(lib):
 def test_other_files_filter_in_overview(config_dir, library):
     make_model(library, "Home/A", files=("a.stl", "info.pdf"))
     make_model(library, "Home/B", files=("b.3mf",))
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     client = TestClient(create_app(config_dir), base_url=BASE)
     page = client.get("/")
     assert "ft=other" in page.text and "Other files" in page.text
@@ -66,7 +66,7 @@ def test_other_files_filter_in_overview(config_dir, library):
 def test_other_files_filter_hidden_without_other_files(config_dir, library):
     """As for the other types, an entry with 0 models is not offered."""
     make_model(library, "Home/B", files=("b.3mf",))
-    save_settings(config_dir, Settings(library, None, 8765))
+    save_settings(config_dir, Settings(library, 8765))
     assert "ft=other" not in TestClient(create_app(config_dir), base_url=BASE).get("/").text
 
 

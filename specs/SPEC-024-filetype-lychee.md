@@ -14,5 +14,5 @@ Until this spec is implemented, these files are listed as other files (SPEC-018)
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | LYC-01 | Classify `.lys` as slicer project. | Deferred |
-| LYC-02 | Open in Lychee Slicer as second slicer (SLC-09). | Deferred |
+| LYC-02 | ~~Open in Lychee Slicer as second slicer (SLC-09).~~ Opening with the default program (DET-11) covers it. | Withdrawn 2026-12-14 with SPEC-010 |
 | LYC-03 | Add the type to the overview's file type filter (OVR-08). | Deferred |
