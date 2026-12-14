@@ -122,15 +122,20 @@ def scan_library(root: Path) -> ScanResult:
             result.problems.append(Problem(ProblemKind.DUPLICATE_ID, directory, str(seen_ids[record.id])))
             continue
         seen_ids[record.id] = directory
-        folders = [p.strip() for p in parts[:-1]]
-        result.models.append(ModelEntry(
-            record=record,
-            directory=directory,
-            category=folders[0] if len(folders) > 0 else None,
-            subcategory=folders[1] if len(folders) > 1 else None,
-            files=list_files(directory),
-        ))
+        result.models.append(make_entry(root, directory, record))
     return result
+
+
+def make_entry(root: Path, directory: Path, record: ModelRecord) -> ModelEntry:
+    """Index entry for a model directory; category and subcategory from its location (CAT-01)."""
+    folders = [p.strip() for p in directory.relative_to(root).parts[:-1]]
+    return ModelEntry(
+        record=record,
+        directory=directory,
+        category=folders[0] if len(folders) > 0 else None,
+        subcategory=folders[1] if len(folders) > 1 else None,
+        files=list_files(directory),
+    )
 
 
 # --- index -------------------------------------------------------------------------------
@@ -180,6 +185,13 @@ class Library:
         self.models = sorted(result.models, key=lambda m: _sort_key(m.record.title))
         self.problems = result.problems
         self._by_id = {m.record.id: m for m in self.models}
+
+    def add(self, directory: Path) -> ModelEntry:
+        """Add one new model directory to the index without scanning the library (ADD-47)."""
+        entry = make_entry(self.root, directory, read_sidecar(directory))
+        self.models = sorted([*self.models, entry], key=lambda m: _sort_key(m.record.title))
+        self._by_id[entry.record.id] = entry
+        return entry
 
     def get(self, model_id: str) -> ModelEntry | None:
         return self._by_id.get(model_id)

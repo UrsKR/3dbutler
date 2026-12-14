@@ -11,9 +11,10 @@ the build order is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Status
 
-Build steps 1 and 1b: start from the terminal, settings with path picker, reading the
-library, categories, import dialog, overview (grid/list) with search and filters
-by category, keyword and file type.
+Build steps 1 to 1d: start from the terminal, settings with path picker (creates a
+missing library directory), reading the library, categories, import dialog, import of a
+whole folder from anywhere on the disk, overview (grid/list) with search and filters by
+category, keyword and file type.
 
 ## Running
 

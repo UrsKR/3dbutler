@@ -16,8 +16,9 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
-from ..filetypes import type_label
-from ..importer import UploadedFile, import_model
+from ..filetypes import type_key, type_label
+from ..folder_import import import_folder, preview_folder
+from ..importer import ImportRejected, UploadedFile, import_model
 from ..library import Library, LibraryNotFound
 from ..naming import sanitize_name
 from ..picker import BrowserPicker, PathPicker, PickerKind
@@ -79,6 +80,12 @@ class AppState:
         with self._lock:
             if self._library is not None:
                 self._library.refresh()
+
+    def add(self, directory: Path) -> None:
+        """ADD-47: add one new model to the index without a full rescan."""
+        with self._lock:
+            if self._library is not None:
+                self._library.add(directory)
 
 
 def _host_name(host_header: str) -> str:
@@ -272,6 +279,64 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             for upload in uploads:
                 await upload.close()
         state.rescan()
+        return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)
+
+    # --- import folder (SPEC-004 ADD-40 to ADD-47) ---------------------------------------
+
+    def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
+                           status_code: int = 200, error: str | None = None):
+        """Without a path: only the folder field. With a path: the preview (ADD-41) or the refusal."""
+        preview, rejected = None, False
+        if path and not error:
+            try:
+                preview = preview_folder(library.root, Path(path).expanduser(), **(values or {}))
+            except ImportRejected as exc:  # ADD-46
+                error, status_code, rejected = str(exc), 400, True
+            except ValueError as exc:  # e.g. empty title: keep the user's values
+                error, status_code = str(exc), 400
+        fields = preview.__dict__ if preview else values or {}
+        show_fields = preview is not None or (bool(values) and not rejected)
+        return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview,
+                      error=error, fields=fields, show_fields=show_fields, file_type=file_type)
+
+    def file_type(name: str) -> str:
+        key = type_key(name)
+        return type_label(key) if key else "other file"
+
+    def folder_values(data) -> dict | None:
+        """The user's values for the previewed folder; None asks for the proposal (ADD-42)."""
+        if "title" not in data or data.get("previewed") != data.get("path"):
+            return None
+        return {k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}
+
+    @app.get("/models/import-folder")
+    def import_folder_get(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        params = request.query_params
+        return import_folder_page(request, library, params.get("path", "").strip(), folder_values(params))
+
+    @app.post("/models/import-folder")
+    async def import_folder_post(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        path = str(form.get("path", "")).strip()
+        if not path:
+            return import_folder_page(request, library, path, None, 400, "Please choose a folder.")
+        values = folder_values(form)
+        if values is None:  # ADD-41: nothing is written for a folder whose preview was not shown
+            return import_folder_page(request, library, path, None)
+        try:
+            model_dir = await run_in_threadpool(import_folder, library.root, Path(path).expanduser(), **values)
+        except ValueError as exc:  # includes ImportRejected
+            return import_folder_page(request, library, path, values, 400, str(exc))
+        except OSError as exc:  # e.g. unreadable file or full disk; nothing remains (ADD-45)
+            return import_folder_page(request, library, path, values, 400,
+                                      f"The folder could not be imported: {exc.strerror or exc}")
+        state.add(model_dir)
         return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)
 
     # --- details (minimal, step 1) -------------------------------------------------------

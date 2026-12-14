@@ -93,6 +93,12 @@ and gets an answer, before the go for build step 2 is requested.
 | Q-069 | New folder in picker | Yes, Should. | SET-18 |
 | Q-070 | `--library` with missing path | Refused. | RUN-07 |
 | Q-071 | When | Step 1c. | roadmap |
+| Q-072 | Files of a folder to add (2026-12-14) | Only files directly in it, for now. | ADD-43 |
+| Q-073 | Folders in or outside the library | Import from anywhere on the disk (copy); not adoption inside the library. | ADD-40 to ADD-47 |
+| Q-074 | When | Step 1d, before step 2. | roadmap |
+| Q-075 | Picker marks existing models | OK; superseded by Q-077 after Q-073. | Q-077 |
+| Q-076 | Categories from the source path | Parent and grandparent names, always editable; hint for categories that do not exist yet. | ADD-41, ADD-42 |
+| Q-077 | Picker marks folders with model files | Not needed. | - |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
 | -- | Test policy | Tests before production code; code only valid when all tests pass. | CLAUDE.md |

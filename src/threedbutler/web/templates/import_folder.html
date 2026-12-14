@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Import folder - 3DButler{% endblock %}
+{% block scripts %}<script src="/static/picker.js" defer></script>{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Import folder</h1>
+  <p>The files lying directly in the folder are copied into a new model in the library;
+     the folder itself stays unchanged.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/models/import-folder" class="form">
+    <label for="path">Folder</label>
+    <div class="path-field">
+      <input id="path" name="path" value="{{ path }}" required placeholder="/Users/me/Downloads/Cable Clip">
+      <button type="button" data-pick="directory" data-target="path">Choose ...</button>
+    </div>
+
+    {% if show_fields %}
+    <input type="hidden" name="previewed" value="{{ path }}">
+    <label for="title">Title</label>
+    <input id="title" name="title" value="{{ fields.title or '' }}" required>
+
+    <div class="row">
+      <div>
+        <label for="category">Category</label>
+        <input id="category" name="category" value="{{ fields.category or '' }}" autocomplete="off">
+        {% if preview and preview.category_is_new %}<p class="field-notice">new category</p>{% endif %}
+      </div>
+      <div>
+        <label for="subcategory">Subcategory</label>
+        <input id="subcategory" name="subcategory" value="{{ fields.subcategory or '' }}" autocomplete="off">
+        {% if preview and preview.subcategory_is_new %}<p class="field-notice">new subcategory</p>{% endif %}
+      </div>
+    </div>
+    <p class="hint">Proposed from the folder's path; change them as needed.</p>
+    {% endif %}
+
+    {% if preview %}
+    <h2>Will be created</h2>
+    <p class="import-target"><code>{{ preview.target }}</code></p>
+
+    <table class="import-files">
+      <thead><tr><th>File</th><th>Type</th><th>Size</th></tr></thead>
+      <tbody>
+      {% for file in preview.files %}
+        <tr><td>{{ file.name }}</td><td>{{ file_type(file.name) }}</td><td>{{ file.size | filesize }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if preview.skipped_directories %}
+    <p class="hint import-skipped">Not imported (sub-folders):
+      {{ preview.skipped_directories | join(", ") }}</p>
+    {% endif %}
+    {% endif %}
+
+    <div class="buttons">
+      {% if preview %}
+      <button type="submit" class="primary">Import</button>
+      <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update preview</button>
+      {% else %}
+      <button type="submit" formmethod="get" formaction="/models/import-folder" class="primary">Show preview</button>
+      {% endif %}
+      <a href="/">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

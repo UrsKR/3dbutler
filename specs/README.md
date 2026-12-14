@@ -22,7 +22,7 @@
 | [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Approved (step 1) |
 | [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Approved (step 1) |
 | [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Approved (step 1) |
-| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Approved (step 1) |
+| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Approved (step 1; ADD-40 to ADD-47 step 1d) |
 | [SPEC-005](SPEC-005-model-overview.md) | Model overview | Approved (step 1) |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Draft |
 | [SPEC-007](SPEC-007-keywords.md) | Keywords | Draft |

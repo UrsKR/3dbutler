@@ -52,6 +52,25 @@ def _resolve_folder(parent: Path, name: str) -> Path:
     return parent / sanitize_name(name)
 
 
+def plan_target(root: Path, title: str, category: str | None,
+                subcategory: str | None) -> tuple[Path, list[Path]]:
+    """The new model directory and the directories that do not exist yet, outermost first.
+
+    Existing category and subcategory directories are reused ignoring case (CAT-09);
+    the model directory name follows LIB-05 with a collision suffix.
+    """
+    parent = root
+    created: list[Path] = []
+    for folder in (category, subcategory):
+        if folder:
+            parent = _resolve_folder(parent, folder)
+            if not parent.exists():
+                created.append(parent)
+    model_dir = parent / unique_dir_name(parent, sanitize_name(title))
+    created.append(model_dir)
+    return model_dir, created
+
+
 def import_model(root: Path, title: str, files: list[UploadedFile], *, category: str | None = None,
                  subcategory: str | None = None, keywords: list[str] | None = None,
                  description: str = "", source_urls: list[str] | None = None) -> Path:
@@ -67,15 +86,7 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
     if not any(is_model_file(_base_name(f.filename)) for f in selected):
         raise ImportRejected("Please select at least one model file (FCStd, 3MF or STL).")
 
-    parent = root
-    created: list[Path] = []  # directories created by this import, for rollback
-    for folder in (category, subcategory):
-        if folder:
-            parent = _resolve_folder(parent, folder)
-            if not parent.exists():
-                created.append(parent)
-    model_dir = parent / unique_dir_name(parent, sanitize_name(record.title))
-    created.append(model_dir)
+    model_dir, created = plan_target(root, record.title, category, subcategory)
 
     try:
         model_dir.mkdir(parents=True)
