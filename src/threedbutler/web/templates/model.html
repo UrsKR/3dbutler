@@ -5,7 +5,7 @@
 {% set r = model.record %}
 <article class="details">
   <p><a href="/">&larr; Overview</a></p>
-  <h1>{{ r.title }}</h1>
+  <div class="title-row"><h1>{{ r.title }}</h1><a class="button" href="/models/{{ r.id }}/edit">Edit</a></div>
 
   <section class="location" aria-label="Category">
     {% if model.category %}

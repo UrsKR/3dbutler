@@ -17,6 +17,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
+from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, update_model
 from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
@@ -380,6 +381,51 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       sections=[s for s in sections if s[2]], part_names=part_names,
                       has_parts=any(part_names.get(f.name) for f in model.files),
                       is_web_url=is_web_url, format_name=format_name)
+
+    # --- editing (SPEC-006 DET-05, DET-05b, DET-13; SPEC-002 MOD-04, MOD-09) ------------------
+
+    EDIT_FIELDS = ("description", "source_urls", "original_title", "creator_name", "license")
+
+    def edit_page(request: Request, model, values: dict, stamp: str, status_code: int = 200,
+                  error: str | None = None, conflict: bool = False):
+        return render(request, "edit_model.html", status_code=status_code, model=model, values=values,
+                      fingerprint=stamp, error=error, conflict=conflict)
+
+    @app.get("/models/{model_id}/edit")
+    def edit_model(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        r = model.record
+        values = {"description": r.description, "source_urls": "\n".join(r.source_urls),
+                  "original_title": r.original_title or "", "creator_name": r.creator_name or "",
+                  "license": r.license or ""}
+        return edit_page(request, model, values, fingerprint(model.directory))
+
+    @app.post("/models/{model_id}/edit")
+    async def save_model(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        values = {name: str(form.get(name, "")) for name in EDIT_FIELDS}
+        stamp = str(form.get("fingerprint", ""))
+        try:
+            update_model(model.directory, stamp, **values)
+        except InvalidSourceLinks as exc:  # DET-05b
+            return edit_page(request, model, values, stamp, 400, str(exc))
+        except ConcurrentChange:  # MOD-09
+            return edit_page(request, model, values, stamp, 409, conflict=True,
+                             error="This model was changed elsewhere since you opened this page "
+                                   "(another tab or an edit by hand). Nothing was saved.")
+        state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
 
     # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
 

@@ -199,9 +199,13 @@ class Library:
         self._by_id = {m.record.id: m for m in self.models}
 
     def add(self, directory: Path) -> ModelEntry:
-        """Add one new model directory to the index without scanning the library (ADD-47)."""
+        """Add a new or changed model directory to the index without scanning the library (ADD-47).
+
+        An existing entry with the same id is replaced.
+        """
         entry = make_entry(self.root, directory, read_sidecar(directory))
-        self.models = sorted([*self.models, entry], key=lambda m: _sort_key(m.record.title))
+        others = [m for m in self.models if m.record.id != entry.record.id]
+        self.models = sorted([*others, entry], key=lambda m: _sort_key(m.record.title))
         self._by_id[entry.record.id] = entry
         return entry
 

@@ -158,3 +158,4 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
 .details .col-size { width: 10%; } .details .col-date { width: 17%; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
+.details .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }

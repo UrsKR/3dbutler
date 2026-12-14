@@ -43,7 +43,8 @@ origin and license, edit its data and send it to the slicer.
 | DET-02 | The system shall show all fields of the model record (SPEC-002); empty fields are shown as "not set". Timestamps, including file modification dates, are shown in the computer's local time (confirmed by the user 2026-12-14). | Must |
 | DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first printable file. | Must (step 3, Q-079) |
 | DET-04 | The system shall list all files grouped by category with the information from FIL-04. | Must |
-| DET-05 | The system shall allow editing title, description, keywords, source link, original title, creator and license, and saving or discarding the changes. | Must |
+| DET-05 | The system shall allow editing title, description, keywords, source link, original title, creator and license, and saving or discarding the changes. Editing happens on a separate edit page, opened with "Edit" on the details page, with "Save" and "Cancel" (decision 2026-12-14). | Must |
+| DET-05b | Source links shall be `http` or `https` addresses, one per line. If any entry is not, nothing is saved and the message names the entries (decision 2026-12-14). | Must |
 | DET-06 | The system shall show the source link as a link that opens in a new browser tab (Q-083). Only `http` and `https` addresses become links; any other entry (e.g. a hand-edited `javascript:` address in the sidecar) is shown as plain text (confirmed by the user 2026-12-14). | Must |
 | DET-05a | Saving a changed title renames the model directory and files (LIB-14); the user sees a preview of the old and new file names before saving (LIB-14a). | Must |
 | DET-07 | The system shall offer "send to slicer" for each printable file and for the model as a whole (SPEC-010). | Must (step 5, Q-079) |
@@ -64,6 +65,8 @@ origin and license, edit its data and send it to the slicer.
 - **AC-3** (DET-06): Given a source link, when the user clicks it, then it opens in a new browser tab.
 - **AC-4** (DET-03, step 3): Given a model with only a CAD file, when the page opens, then a placeholder is shown.
 - **AC-6** (DET-06): Given the sidecar contains the source link `javascript:alert(1)`, when the page opens, then it is shown as text and is not a link.
+- **AC-7** (DET-05, DET-05b): Given the edit page, when the user enters the creator "Maker Max" and the source link `ftp://example.org/x` and saves, then nothing is saved and the message names `ftp://example.org/x`; when the link is corrected to `https://example.org/x` and saved, then the details page shows both values.
+- **AC-8** (DET-13): Given unsaved changes on the edit page, when the user clicks "Cancel" or leaves the page, then the browser asks for confirmation.
 - **AC-5** (DET-10): Given the description "Line 1\nLine 2 <b>x</b>", when the page opens, then both lines are shown on separate lines and `<b>` appears as text.
 
 ## Open questions

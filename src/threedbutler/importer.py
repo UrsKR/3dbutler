@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import BinaryIO
 
+from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file
 from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
@@ -86,11 +87,14 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
     if not any(is_model_file(_base_name(f.filename)) for f in selected):
         raise ImportRejected("Please select at least one model file (FCStd, 3MF or STL).")
 
+    try:
+        urls = parse_source_links("\n".join(source_urls or []))  # ADD-12, DET-05b
+    except ValueError as error:
+        raise ImportRejected(str(error)) from error
     model_dir, created = plan_target(root, record.title, category, subcategory)
 
     try:
         model_dir.mkdir(parents=True)
-        urls = [u.strip() for u in source_urls or [] if u.strip()]
         names: set[str] = set()
         for upload in selected:
             name = unique_name(names, sanitize_name(_base_name(upload.filename)))

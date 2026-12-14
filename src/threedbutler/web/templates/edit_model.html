@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ model.record.title }} - 3DButler{% endblock %}
+{% block scripts %}<script src="/static/edit.js" defer></script>{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Edit {{ model.record.title }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if conflict %}
+  <p>Your input is still shown below, so you can copy it before reloading.</p>
+  <p><a class="button primary" href="/models/{{ model.record.id }}/edit">Reload the model</a></p>
+  {% endif %}
+
+  <form method="post" action="/models/{{ model.record.id }}/edit" class="form" data-unsaved-warning>
+    <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
+
+    <label for="original_title">Original title</label>
+    <input id="original_title" name="original_title" value="{{ values.original_title }}">
+
+    <label for="creator_name">Creator</label>
+    <input id="creator_name" name="creator_name" value="{{ values.creator_name }}">
+
+    <label for="license">License</label>
+    <input id="license" name="license" value="{{ values.license }}" placeholder="e.g. CC BY 4.0">
+
+    <label for="source_urls">Source links</label>
+    <textarea id="source_urls" name="source_urls" rows="3" placeholder="One link per line, starting with https://">{{ values.source_urls }}</textarea>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="8">{{ values.description }}</textarea>
+
+    <div class="buttons">
+      {% if not conflict %}<button type="submit" class="primary">Save</button>{% endif %}
+      <a href="/models/{{ model.record.id }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
