@@ -145,3 +145,16 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .import-files { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .import-files th, .import-files td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
 .import-target code { word-break: break-all; }
+
+/* Details page (SPEC-006, step 2b) */
+.details .location { color: var(--muted); margin: -.5rem 0 1rem; }
+.details .fields { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
+.details .fields dt { color: var(--muted); }
+.details .fields dd { margin: 0; overflow-wrap: anywhere; }
+.details .unset { color: var(--muted); font-style: italic; }
+.details .description { white-space: pre-wrap; }
+.details .files table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+.details .files td { overflow-wrap: anywhere; }
+.details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; }
+.details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }

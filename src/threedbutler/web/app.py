@@ -6,6 +6,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 
 import threading
 from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 
@@ -16,10 +17,11 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
-from ..filetypes import type_key, type_label
+from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..library import Library, LibraryNotFound
+from ..linkfiles import is_web_url
 from ..naming import sanitize_name
 from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..settings import (
@@ -52,6 +54,22 @@ def filesize(size: int) -> str:
         if size < 1024 or unit == "GB":
             return f"{size:.1f} {unit}"
     return f"{size:.1f} GB"
+
+
+def timestamp(value) -> str:
+    """ISO timestamp or datetime in local time, e.g. "2026-01-02 09:30"; unknown text unchanged."""
+    if not value:
+        return ""
+    try:
+        moment = value if isinstance(value, datetime) else datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return moment.astimezone().strftime("%Y-%m-%d %H:%M")
+
+
+# DET-04, DET-16: sections of the file list, in display order
+FILE_SECTIONS = [(FileCategory.CAD, "cad", "CAD files"), (FileCategory.PRINTABLE, "printable", "Printable files"),
+                 (FileCategory.OTHER, "other", "Other files")]
 
 
 class AppState:
@@ -111,6 +129,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates = Jinja2Templates(directory=WEB_DIR / "templates")
     templates.env.filters["filesize"] = filesize
     templates.env.filters["plural"] = plural  # NFR-11
+    templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
     templates.env.globals["version"] = __version__
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
@@ -354,7 +373,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        return render(request, "model.html", model=model, keywords=library.model_keywords(model))
+        sections = [(css, heading, [f for f in model.files if f.category is category])
+                    for category, css, heading in FILE_SECTIONS]
+        part_names = {name: (info or {}).get("part_name") for name, info in model.record.file_info.items()}
+        return render(request, "model.html", model=model, keywords=library.model_keywords(model),
+                      sections=[s for s in sections if s[2]], part_names=part_names,
+                      has_parts=any(part_names.get(f.name) for f in model.files),
+                      is_web_url=is_web_url, format_name=format_name)
 
     # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
 
