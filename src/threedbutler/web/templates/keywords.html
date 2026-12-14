@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Keywords - 3DButler{% endblock %}
+{% block content %}
+<section class="narrow keywords-page">
+  <p><a href="/">&larr; Overview</a></p>
+  <h1>Keywords</h1>
+  <p class="hint">Categories and subcategories are listed as well; they are changed by moving models.
+     Renaming a keyword to the name of another keyword merges the two.</p>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <table class="keyword-table">
+    <thead><tr><th>Keyword</th><th>Models</th><th>Rename</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr>
+        <td><a class="chip {{ e.kind }}" title="{{ e.kind }}" href="/?{{ e.query|urlencode }}">{{ e.name }}</a></td>
+        <td>{{ e.count }}</td>
+        <td>
+          {% if e.kind == "keyword" %}
+          <form method="post" action="/keywords/rename" class="inline rename">
+            <input type="hidden" name="old" value="{{ e.name }}">
+            <input name="new" value="{{ e.name }}" aria-label="New name for {{ e.name }}" required>
+            <button type="submit">Rename</button>
+          </form>
+          {% else %}<span class="hint">{{ e.kind }}</span>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">No keywords yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

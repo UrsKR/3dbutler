@@ -3,13 +3,12 @@
 SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
 """
 
-import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import BinaryIO
 
-from .editing import parse_source_links
+from .editing import normalize_keywords, parse_source_links
 from .filetypes import is_ignored, is_model_file
 from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
@@ -25,18 +24,6 @@ class ImportRejected(ValueError):
 class UploadedFile:
     filename: str
     stream: BinaryIO
-
-
-def normalize_keywords(keywords: list[str]) -> list[str]:
-    """KEY-02, KEY-03: trim, collapse whitespace, no case-insensitive duplicates."""
-    result: list[str] = []
-    seen: set[str] = set()
-    for keyword in keywords:
-        cleaned = re.sub(r"\s+", " ", keyword).strip()
-        if cleaned and cleaned.casefold() not in seen:
-            seen.add(cleaned.casefold())
-            result.append(cleaned)
-    return result
 
 
 def _base_name(filename: str) -> str:

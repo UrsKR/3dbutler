@@ -42,7 +42,6 @@
         {% endfor %}
       </ul>
     </nav>
-    {% if keyword_counts %}
     <nav class="keyword-filter" aria-label="Keywords">
       <h2>Keywords</h2>
       <ul class="chips">
@@ -52,8 +51,8 @@
                  href="{{ link(kw=(keywords|reject('equalto', name)|list) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
         {% endfor %}
       </ul>
+      <p class="more"><a href="/keywords">All keywords</a></p>
     </nav>
-    {% endif %}
   </aside>
 
   <section class="content">

@@ -66,7 +66,7 @@ Further observations:
 | CAT-07 | The system shall include category and subcategory in the text search and offer them as filters (OVR-13). | Must |
 | CAT-08 | The system shall show models located deeper than category/subcategory as "needs sorting" in the discovery report and not adopt them until the user has moved them (Q-044). | Must |
 | CAT-10 | Subcategories are identified by category and name: `Home / Kitchen` and `Replacements / Kitchen` are different subcategories (Q-045). | Must |
-| CAT-11 | The system shall show category and subcategory in the keyword list of a model and in the list of all keywords (KEY-05), marked as such. They cannot be removed there; changing them is done via CAT-04. | Must |
+| CAT-11 | The system shall show category and subcategory in the keyword list of a model and in the list of all keywords (KEY-05), marked as such. They cannot be removed there; changing them is done via CAT-04. The list of all keywords is the Keywords page; subcategories appear there with their category (`Home / Kitchen`, CAT-10). The overview's keyword filter does not repeat them (decision 2026-12-14). | Must |
 | CAT-12 | An ordinary keyword and a category or subcategory with the same name are different filters; the text search finds models with either (Q-050). | Must |
 | CAT-09 | Category and subcategory names follow the naming rule of LIB-05 (Q-032); comparison ignores case and leading/trailing spaces. | Must |
 

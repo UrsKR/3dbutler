@@ -1,6 +1,7 @@
 # SPEC-007: Keywords
 
 - Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
+  Revised 2026-12-14 (build steps 2d, 2e, decided by the user): editing on the edit page, keywords page, rename and merge details.
 - Related: SPEC-002, SPEC-005, SPEC-006
 
 ## Purpose
@@ -26,10 +27,11 @@ such (CAT-11). Ordinary keywords are many per model and stored in the sidecar.
 | KEY-01 | The system shall allow any number of keywords per model. | Must |
 | KEY-02 | The system shall store keywords as free text, trimmed, with whitespace collapsed. Comparison is case-insensitive; the spelling first used is kept for display. | Must |
 | KEY-03 | The system shall prevent duplicate keywords on the same model (case-insensitive). | Must |
-| KEY-04 | The system shall suggest existing keywords while typing (autocomplete). | Must |
-| KEY-05 | The system shall list all keywords in use with the number of models per keyword. | Should |
-| KEY-06 | The system shall allow renaming a keyword across all models. | Should |
-| KEY-07 | The system shall allow merging two keywords into one across all models. | Could |
+| KEY-04 | The system shall suggest existing keywords while typing (autocomplete). Keywords are edited on the model's edit page (DET-05, with the MOD-09 check): the current keywords are shown as chips with a remove button; typing a keyword and pressing Enter or a comma adds it. Text left in the input is added on saving. | Must |
+| KEY-04a | When a keyword is added to a model and the library already uses it in another spelling (ignoring case), the existing spelling is used (KEY-02). | Must |
+| KEY-05 | The system shall list all keywords in use with the number of models per keyword on a "Keywords" page, reachable from the overview. Each entry links to the overview filtered by it. The overview's keyword filter lists ordinary keywords only. | Should |
+| KEY-06 | The system shall allow renaming a keyword across all models, on the Keywords page. A rename that only changes the spelling (e.g. "desk" to "Desk") is allowed. Afterwards the page reports how many models were changed. | Should |
+| KEY-07 | The system shall allow merging two keywords into one across all models: renaming a keyword to the name of another existing keyword (ignoring case) merges them; a model that had both keeps one. | Could |
 | KEY-08 | Keywords on groups. | Deferred (SPEC-014) |
 | KEY-09 | Import of foundry tags as keywords. | Won't (Q-015) |
 
@@ -38,6 +40,10 @@ such (CAT-11). Ordinary keywords are many per model and stored in the sidecar.
 - **AC-1** (KEY-02, KEY-03): Given a model with keyword "Desk", when the user adds "desk ", then no second keyword is added.
 - **AC-2** (KEY-04): Given keywords "desk" and "design" exist, when the user types "de", then both are suggested.
 - **AC-3** (KEY-06): Given 5 models with "gridfnity", when the keyword is renamed to "gridfinity", then all 5 sidecars contain "gridfinity".
+- **AC-4** (KEY-04, CAT-11): Given model "Lid holder" in `Home / Kitchen` with keyword "gift", when its edit page opens, then "gift" is a removable chip and "Home" and "Kitchen" are marked chips without a remove button.
+- **AC-5** (KEY-04a): Given another model uses "desk", when the user adds "DESK" to a model and saves, then the model's sidecar contains "desk".
+- **AC-6** (KEY-07): Given model A has "gridfnity" and "gridfinity" and model B has "gridfnity", when "gridfnity" is renamed to "gridfinity", then A has "gridfinity" once, B has "gridfinity", and the page reports 2 changed models.
+- **AC-7** (KEY-05, CAT-11): Given models in `Home` and `Home / Kitchen`, when the Keywords page opens, then "Home" (category) and "Home / Kitchen" (subcategory) are listed, marked, with their numbers of models and without a rename action.
 
 ## Open questions
 

@@ -159,3 +159,14 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details .col-size { width: 10%; } .details .col-date { width: 17%; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
 .details .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+
+/* Keywords (SPEC-007, steps 2d and 2e) */
+.keyword-editor .chips { margin: 0 0 .4rem; }
+.chip-remove { border: none; background: none; padding: 0 0 0 .2rem; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--muted); }
+.chip-remove:hover { color: var(--error); }
+.keyword-table { width: 100%; border-collapse: collapse; }
+.keyword-table th, .keyword-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
+.keyword-table form.rename { display: flex; gap: .5rem; }
+.keyword-table a.chip { text-decoration: none; }
+.notice { background: #e8f4ea; padding: .5rem .75rem; border-radius: var(--radius); }
+.sidebar .more { margin: .4rem 0 0; font-size: .85rem; }

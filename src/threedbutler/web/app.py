@@ -21,6 +21,7 @@ from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, update_
 from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
+from ..keywords import apply_spellings, keyword_list, rename_keyword
 from ..library import Library, LibraryNotFound
 from ..linkfiles import is_web_url
 from ..naming import sanitize_name
@@ -386,10 +387,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     EDIT_FIELDS = ("description", "source_urls", "original_title", "creator_name", "license")
 
-    def edit_page(request: Request, model, values: dict, stamp: str, status_code: int = 200,
+    def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
                   error: str | None = None, conflict: bool = False):
+        marked = [(name, kind) for name, kind in library.model_keywords(model) if kind != "keyword"]
         return render(request, "edit_model.html", status_code=status_code, model=model, values=values,
-                      fingerprint=stamp, error=error, conflict=conflict)
+                      fingerprint=stamp, error=error, conflict=conflict, marked=marked,
+                      suggestions=[name for name, _ in library.keyword_counts()])
 
     @app.get("/models/{model_id}/edit")
     def edit_model(request: Request, model_id: str):
@@ -402,8 +405,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         r = model.record
         values = {"description": r.description, "source_urls": "\n".join(r.source_urls),
                   "original_title": r.original_title or "", "creator_name": r.creator_name or "",
-                  "license": r.license or ""}
-        return edit_page(request, model, values, fingerprint(model.directory))
+                  "license": r.license or "", "keywords": list(r.keywords), "new_keywords": ""}
+        return edit_page(request, library, model, values, fingerprint(model.directory))
 
     @app.post("/models/{model_id}/edit")
     async def save_model(request: Request, model_id: str):
@@ -416,16 +419,50 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         values = {name: str(form.get(name, "")) for name in EDIT_FIELDS}
         stamp = str(form.get("fingerprint", ""))
+        typed = [str(k) for k in form.getlist("keywords")] + str(form.get("new_keywords", "")).split(",")
+        keywords = apply_spellings(typed, [name for name, _ in library.keyword_counts()])  # KEY-04, KEY-04a
         try:
-            update_model(model.directory, stamp, **values)
-        except InvalidSourceLinks as exc:  # DET-05b
-            return edit_page(request, model, values, stamp, 400, str(exc))
-        except ConcurrentChange:  # MOD-09
-            return edit_page(request, model, values, stamp, 409, conflict=True,
+            update_model(model.directory, stamp, **values, keywords=keywords)
+        except (InvalidSourceLinks, ConcurrentChange) as exc:
+            values.update(keywords=keywords, new_keywords="")
+            if isinstance(exc, InvalidSourceLinks):  # DET-05b
+                return edit_page(request, library, model, values, stamp, 400, str(exc))
+            return edit_page(request, library, model, values, stamp, 409, conflict=True,  # MOD-09
                              error="This model was changed elsewhere since you opened this page "
                                    "(another tab or an edit by hand). Nothing was saved.")
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------
+
+    def keywords_page(request: Request, library: Library, status_code: int = 200,
+                      message: str | None = None, error: str | None = None):
+        return render(request, "keywords.html", status_code=status_code, entries=keyword_list(library),
+                      message=message, error=error)
+
+    @app.get("/keywords")
+    def keywords_get(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        return keywords_page(request, library)
+
+    @app.post("/keywords/rename")
+    async def keywords_rename(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        old, new = str(form.get("old", "")), str(form.get("new", ""))
+        try:
+            changed = await run_in_threadpool(rename_keyword, library, old, new)
+        except ValueError as exc:
+            return keywords_page(request, library, 400, error=str(exc))
+        for directory in changed:
+            state.add(directory)
+        new = " ".join(new.split())
+        return keywords_page(request, library,
+                             message=f"Renamed \u201c{old}\u201d to \u201c{new}\u201d in {plural(len(changed), 'model')}.")
 
     # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
 

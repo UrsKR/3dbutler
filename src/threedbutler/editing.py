@@ -1,6 +1,7 @@
 """Editing a model's record, except the title (SPEC-006 DET-05, DET-05b; SPEC-002 MOD-04, MOD-09)."""
 
 import hashlib
+import re
 from pathlib import Path
 
 from .linkfiles import is_web_url
@@ -18,6 +19,18 @@ class InvalidSourceLinks(ValueError):
         self.entries = entries
         names = ", ".join(entries)
         super().__init__(f"Source links must start with http:// or https://. Not accepted: {names}")
+
+
+def normalize_keywords(keywords: list[str]) -> list[str]:
+    """KEY-02, KEY-03: trim, collapse whitespace, no case-insensitive duplicates."""
+    result: list[str] = []
+    seen: set[str] = set()
+    for keyword in keywords:
+        cleaned = re.sub(r"\s+", " ", keyword).strip()
+        if cleaned and cleaned.casefold() not in seen:
+            seen.add(cleaned.casefold())
+            result.append(cleaned)
+    return result
 
 
 def fingerprint(directory: Path) -> str:
@@ -39,8 +52,9 @@ def _optional(value: str) -> str | None:
 
 
 def update_model(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
-                 original_title: str, creator_name: str, license: str) -> None:
-    """Save the editable fields; nothing is written if a check fails."""
+                 original_title: str, creator_name: str, license: str,
+                 keywords: list[str] | None = None) -> None:
+    """Save the editable fields; nothing is written if a check fails. keywords=None keeps them."""
     links = parse_source_links(source_urls)
     if fingerprint(directory) != expected_fingerprint:
         raise ConcurrentChange(directory)
@@ -50,5 +64,7 @@ def update_model(directory: Path, expected_fingerprint: str, *, description: str
     record.original_title = _optional(original_title)
     record.creator_name = _optional(creator_name)
     record.license = _optional(license)
+    if keywords is not None:
+        record.keywords = normalize_keywords(keywords)  # KEY-02, KEY-03
     record.updated_at = now_iso()
     write_sidecar(directory, record)
