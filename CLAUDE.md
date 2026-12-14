@@ -58,6 +58,8 @@ Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `D
 
 - Professional tone, no emojis.
 - English for code, specs and documentation.
+- Texts shown to the user are grammatically correct (NFR-11); counts with nouns go through
+  `threedbutler.text.plural` (template filter `plural`), never ad-hoc `"s" if ...`.
 
 ## Repository layout
 

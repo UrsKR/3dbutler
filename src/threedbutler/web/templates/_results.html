@@ -1,6 +1,6 @@
 <div id="results">
   <div class="result-bar">
-    <p class="result-count"><span id="model-count">{{ models|length }} model{{ "s" if models|length != 1 }}</span>
+    <p class="result-count"><span id="model-count">{{ models|length|plural("model") }}</span>
       {% if without_category %} without category{% elif category %} in {{ category }}{% if subcategory %} / {{ subcategory }}{% elif without_subcategory %}, without subcategory{% endif %}{% endif %}</p>
     <nav class="view-toggle" aria-label="View">
       <a href="{{ link(view='grid') }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>

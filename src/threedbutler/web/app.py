@@ -34,6 +34,7 @@ from ..settings import (
     validate_slicer_path,
 )
 from ..sidecar import read_sidecar
+from ..text import plural
 
 WEB_DIR = Path(__file__).parent
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
@@ -44,10 +45,12 @@ SORT_OPTIONS = [("title", "Title"), ("added", "Date added"), ("modified", "Date 
 
 
 def filesize(size: int) -> str:
-    for unit in ("bytes", "KB", "MB", "GB"):
-        if size < 1024 or unit == "GB":
-            return f"{size} {unit}" if unit == "bytes" else f"{size:.1f} {unit}"
+    if size < 1024:
+        return plural(size, "byte")  # NFR-11
+    for unit in ("KB", "MB", "GB"):
         size /= 1024
+        if size < 1024 or unit == "GB":
+            return f"{size:.1f} {unit}"
     return f"{size:.1f} GB"
 
 
@@ -107,6 +110,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     templates = Jinja2Templates(directory=WEB_DIR / "templates")
     templates.env.filters["filesize"] = filesize
+    templates.env.filters["plural"] = plural  # NFR-11
+    app.state.templates = templates
     templates.env.globals["version"] = __version__
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 

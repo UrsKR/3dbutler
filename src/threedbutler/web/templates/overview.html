@@ -76,7 +76,7 @@
 
     {% if library.problems %}
     <details class="problems">
-      <summary>{{ library.problems|length }} problem{{ "s" if library.problems|length != 1 }} found while reading the library</summary>
+      <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>
       <ul>
         {% for p in library.problems %}<li><code>{{ p.path }}</code>: {{ p.kind.value }}{% if p.detail %} ({{ p.detail }}){% endif %}</li>{% endfor %}
       </ul>
