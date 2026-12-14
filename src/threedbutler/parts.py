@@ -78,14 +78,18 @@ def missing_part_names(files: list[FileEntry], names: dict[str, str]) -> tuple[i
 
 
 def is_single_part(files: Iterable[FileEntry]) -> bool:
-    """PRT-11 (Q-094): at least one printable file, and no printable format (extension, case ignored) twice."""
-    formats = [PurePath(f.name).suffix.casefold() for f in files if f.category is FileCategory.PRINTABLE]
-    return bool(formats) and len(formats) == len(set(formats))
+    """PRT-11 (Q-094, Q-098): no CAD format and no printable format (extension, case ignored) occurs twice."""
+    formats = [PurePath(f.name).suffix.casefold() for f in files
+               if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
+    return len(formats) == len(set(formats))
 
 
-def single_part_note(title: str) -> str:
-    """D-6."""
-    return f"This model has a single part, so renaming the model names its files “{title}.<extension>”."
+def single_part_note(files: Iterable[FileEntry], title: str) -> str | None:
+    """D-6; no note when the model has no CAD or printable file."""
+    if not any(f.category in (FileCategory.CAD, FileCategory.PRINTABLE) for f in files):
+        return None
+    return ("This model has a single part, so renaming the model names its CAD and printable files "
+            f"“{title}.<extension>”.")
 
 
 def rule_zero_note(missing: int, total: int, title: str) -> str | None:

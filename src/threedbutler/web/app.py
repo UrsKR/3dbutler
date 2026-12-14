@@ -494,7 +494,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       suggestions=[name for name, _ in library.keyword_counts()],
                       part_files=[] if single else files,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
-                      single_part=single_part_note(model.record.title) if single else None,
+                      single=single, single_part=single_part_note(files, model.record.title) if single else None,
                       rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
                       part_problems=part_problems or {})
 

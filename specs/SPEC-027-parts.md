@@ -33,7 +33,7 @@ from model title and part name (LIB-14, rule 0).
 | PRT-07 | When every CAD and printable file of a model has a part name, renaming the model renames them to `<title> - <part name>.<extension>` (LIB-14, rule 0; Q-051). | Must |
 | PRT-08 | The system shall show, while part names are edited, whether all CAD and printable files have one, i.e. whether rule 0 applies at the next rename. | Should |
 | PRT-09 | Part name plus extension shall be unique within a model; a duplicate is reported when it is entered. | Must |
-| PRT-11 | A model in which no printable format (extension, case ignored) occurs more than once, and which has at least one printable file, is **single-part**: it is assumed to have no sub-parts (Q-094). Part names are not offered or shown for it (D-6, Q-095), and renaming names its files `<title>.<extension>` right away (LIB-14, Q-096). | Must |
+| PRT-11 | A model in which no CAD format and no printable format (extension, case ignored) occurs more than once is **single-part**: it is assumed to have no sub-parts (Q-094, Q-098). Part names are not offered or shown for it (D-6, Q-095), and renaming names its files `<title>.<extension>` right away (LIB-14, Q-096). | Must |
 
 ## Acceptance criteria
 
@@ -45,8 +45,8 @@ from model title and part name (LIB-14, rule 0).
 - **AC-5** (PRT-09): Given `left.stl` with part name "left", when the user enters "Left" for `old.stl` and saves, then nothing is saved and the page names the duplicate; the same duplicate is marked while typing.
 - **AC-6** (PRT-08): Given `a.FCStd` with a part name and `a.stl` without, then the edit page says that 1 of 2 CAD and printable files has a part name; when the user types a part name for `a.stl`, the note changes to say that all have one, without reloading.
 - **AC-7** (PRT-05): Given orphaned part name "bracket" (from `bracket.stl`), when the user assigns it to `bracket_v2.stl` on the edit page and saves, then `bracket_v2.stl` has the part name "bracket" and no orphaned part name remains; when instead the user chooses "Drop", the entry is removed.
-- **AC-9** (PRT-11): Given models with (a) `clip.stl` only, (b) `clip.stl` and `clip.3MF`, (c) `clip.FCStd`, `clip.stl`, `info.pdf`, then each is single-part; given (d) `a.stl` and `b.STL`, or (e) only `a.FCStd` and `b.FCStd`, then it is not.
-- **AC-10** (PRT-11, D-6): Given single-part model "Clip" with `clip.stl` and `clip.3mf`, then the edit page has no part-name fields and says that renaming names its files “Clip.<extension>”; the details page has no Part column, no grouping choice and no orphaned part names, even if the sidecar holds part names; saving the edit page leaves `file_info` untouched.
+- **AC-9** (PRT-11): Given models with (a) `clip.stl` only, (b) `clip.stl` and `clip.3MF`, (c) `clip.FCStd`, `clip.stl`, `info.pdf`, (d) only `clip.FCStd`, then each is single-part; given (e) `a.stl` and `b.STL`, (f) only `a.FCStd` and `b.FCStd`, or (g) `a.FCStd`, `b.FCStd` and `tray.stl`, then it is not.
+- **AC-10** (PRT-11, D-6): Given single-part model "Clip" with `clip.stl` and `clip.3mf`, then the edit page has no part-name fields and says that renaming names its CAD and printable files “Clip.<extension>”; the details page has no Part column, no grouping choice and no orphaned part names, even if the sidecar holds part names; saving the edit page leaves `file_info` untouched.
 - **AC-8** (PRT-03): Given part names on several files, when the user switches the file list to "Group by part", then there is one group row per part name, in alphabetical order, and a last group "Without part name".
 
 ## Decisions for build step 2g (confirmed by the user 2026-12-14, "fine for now")
@@ -57,7 +57,7 @@ from model title and part name (LIB-14, rule 0).
 - **D-4, rule-0 note (PRT-08):** shown in the "Part names" section and updated while typing, e.g. "2 of 3 CAD and printable files have a part name. Renaming the model names them by part only when all have one." or "All 3 CAD and printable files have a part name, so renaming the model will name them `<title> - <part name>`." Models without CAD and printable files show no note.
 - **D-5, orphaned part names (PRT-05):** a `file_info` entry whose file name does not match a file in the model directory (exact spelling) is orphaned. The details page lists them below the file list ("Orphaned part names: bracket (was bracket.stl)") with a pointer to the edit page. The edit page offers per orphaned name: "Keep" (default), "Drop", or "Assign to <file>". Assigning to a file whose part-name field is not empty is refused with a message; assigning moves only the part name, and the orphaned entry is removed.
 
-- **D-6, single-part models (PRT-11; user decision 2026-12-14, Q-095):** the edit page shows, instead of the "Part names" section, the note "This model has a single part, so renaming the model names its files “<title>.<extension>”." The details page shows no Part column, no "Group by" choice and no orphaned part names. Part names already in the sidecar are kept unchanged and become visible again when the model gets a second file of a printable format.
+- **D-6, single-part models (PRT-11; user decision 2026-12-14, Q-095):** the edit page shows, instead of the "Part names" section, the note "This model has a single part, so renaming the model names its CAD and printable files “<title>.<extension>”." (no note if the model has no CAD or printable file). The details page shows no Part column, no "Group by" choice and no orphaned part names. Part names already in the sidecar are kept unchanged and become visible again when the model gets a second file of a CAD or printable format.
 
 ## Open questions
 

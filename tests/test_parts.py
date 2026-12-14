@@ -326,13 +326,14 @@ def test_group_choice_hidden_without_part_names(client, library):
     (("clip.stl",), True),
     (("clip.stl", "clip.3MF"), True),
     (("clip.FCStd", "clip.stl", "info.pdf"), True),
-    (("a.FCStd", "b.FCStd", "a.stl"), True),
+    (("clip.FCStd",), True),
+    (("info.pdf",), True),
     (("a.stl", "b.STL"), False),
-    (("a.FCStd", "b.FCStd"), False),
-    (("info.pdf",), False),
+    (("a.FCStd", "b.fcstd"), False),
+    (("a.FCStd", "b.FCStd", "tray.stl"), False),
 ])
 def test_is_single_part(library, files, single):
-    """AC-9, Q-094."""
+    """AC-9, Q-094, Q-098."""
     assert is_single_part(list_files(make_model(library, "Clip", files=files))) is single
 
 
@@ -348,8 +349,16 @@ def test_single_part_edit_page(clip, config_dir):
     """AC-10, D-6: no part-name fields; a note about renaming instead."""
     page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
     assert 'name="part_name"' not in page and 'name="orphan_action"' not in page
-    assert ("This model has a single part, so renaming the model names its files “Clip.&lt;extension&gt;”."
-            in page)
+    assert ("This model has a single part, so renaming the model names its CAD and printable files "
+            "“Clip.&lt;extension&gt;”." in page)
+
+
+def test_no_note_without_cad_or_printable_files(library, config_dir):
+    """D-6."""
+    make_model(library, "Notes", id=ID, files=("info.pdf",))
+    save_settings(config_dir, Settings(library))
+    page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
+    assert "single part" not in page and 'name="part_name"' not in page
 
 
 def test_single_part_details_page(clip, config_dir):

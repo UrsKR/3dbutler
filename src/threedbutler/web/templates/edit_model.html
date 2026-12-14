@@ -40,8 +40,8 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="8">{{ values.description }}</textarea>
 
-    {% if single_part %}
-    <p class="hint single-part">{{ single_part }}</p>
+    {% if single %}
+    {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
     {% elif part_files or orphans %}
     <fieldset class="part-names" id="part-names" data-title="{{ model.record.title }}">
       <legend>Part names</legend>
