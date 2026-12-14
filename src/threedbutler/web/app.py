@@ -25,6 +25,7 @@ from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, rename_keyword
 from ..library import Library, LibraryNotFound
 from ..linkfiles import is_web_url
+from ..moving import MoveRefused, move_model
 from ..naming import sanitize_name
 from ..parts import (
     InvalidPartNames,
@@ -550,6 +551,44 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                              error="This model was changed elsewhere since you opened this page "
                                    "(another tab or an edit by hand). Nothing was saved.")
         state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --
+
+    def move_page(request: Request, library: Library, model, values: dict, status_code: int = 200,
+                  error: str | None = None):
+        tree = library.category_tree()
+        subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
+        return render(request, "move_model.html", status_code=status_code, model=model, values=values, error=error,
+                      categories=[c.name for c in tree.categories], subcategories=subcategories)
+
+    @app.get("/models/{model_id}/move")
+    def move_get(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        return move_page(request, library, model,
+                         {"category": model.category or "", "subcategory": model.subcategory or ""})
+
+    @app.post("/models/{model_id}/move")
+    async def move_post(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
+        try:
+            target = await run_in_threadpool(move_model, library.root, model.directory,
+                                             values["category"], values["subcategory"])
+        except MoveRefused as exc:
+            return move_page(request, library, model, values, 400, str(exc))
+        state.add(target)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
 
     # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------

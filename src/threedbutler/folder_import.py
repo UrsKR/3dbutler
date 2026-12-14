@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .filetypes import is_ignored, is_model_file
-from .importer import ImportRejected, UploadedFile, _resolve_folder, import_model, plan_target
+from .importer import ImportRejected, UploadedFile, import_model, plan_target, resolve_folder
 from .library import FileEntry, check_root, list_files
 from .naming import names_equal
 
@@ -88,7 +88,7 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
     target, _ = plan_target(root, title, category, subcategory)
     category_is_new = bool(category) and not _exists_ignoring_case(root, category)
     subcategory_is_new = bool(subcategory) and (
-        category_is_new or not _exists_ignoring_case(_resolve_folder(root, category), subcategory))
+        category_is_new or not _exists_ignoring_case(resolve_folder(root, category), subcategory))
     return FolderPreview(
         source=source, title=title, category=category, subcategory=subcategory,
         files=list_files(source),

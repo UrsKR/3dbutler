@@ -35,7 +35,7 @@ def _base_name(filename: str) -> str:
     return re.split(r"[\\/]", filename)[-1]
 
 
-def _resolve_folder(parent: Path, name: str) -> Path:
+def resolve_folder(parent: Path, name: str) -> Path:
     """Use an existing directory whose name matches (CAT-09), otherwise a new sanitized one."""
     if parent.is_dir():
         for entry in parent.iterdir():
@@ -55,7 +55,7 @@ def plan_target(root: Path, title: str, category: str | None,
     created: list[Path] = []
     for folder in (category, subcategory):
         if folder:
-            parent = _resolve_folder(parent, folder)
+            parent = resolve_folder(parent, folder)
             if not parent.exists():
                 created.append(parent)
     model_dir = parent / unique_dir_name(parent, sanitize_name(title))

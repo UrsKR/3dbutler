@@ -78,6 +78,19 @@ Further observations:
 - **AC-4** (CAT-07): Given models in `Home/Kitchen` and `Home/Bathroom`, when the filter "Home" is selected, then both are shown; when "Home / Kitchen" is selected, only the first.
 - **AC-5** (CAT-08): Given a candidate at `<root>/A/B/C/Model/`, when discovery runs, then it is listed as "needs sorting".
 
+- **AC-6** (CAT-04, D-1, D-2): Given "Lid holder" in `Home/Kitchen` and an existing directory `<root>/Garden/`, when the user moves it to category "garden" and no subcategory, then it is at `<root>/Garden/Lid holder/` (existing spelling reused), its details page works under the same address, and the overview counts it under "Garden".
+- **AC-7** (LIB-16, D-3): Given a model directory `<root>/Garden Clip/` (no category), when another model is moved to category "Garden Clip", then nothing is changed and the message says that a model folder cannot contain another model.
+- **AC-8** (LIB-16, D-4): Given the move on disk fails, then the model stays where it was, directories created for the move are removed again, and the message names the reason.
+- **AC-9** (CAT-05, LIB-19, D-5): Given `Home/Kitchen` contains only "Lid holder" and a `.DS_Store`, when the model is moved to `Garden`, then `Home/Kitchen/` is deleted, and `Home/` too if nothing else is in it; a directory that still holds another file or a hidden file such as `.notes` is kept.
+
+## Decisions for build step 2h (to be confirmed by the user)
+
+- **D-1, where (CAT-04, DET-14):** the details page has a "Move" button next to the category line. It opens a page "Move <title>" with the fields Category and Subcategory, prefilled with the current values and offering existing names as suggestions (as on the "New model" page). An empty subcategory means none; both empty means "Without category". Saving moves the model at once; if the location does not change, nothing happens.
+- **D-2, names (CAT-09, LIB-05):** existing category and subcategory directories are reused, ignoring case and leading/trailing spaces; new ones are named by the rule of LIB-05. The model directory keeps its current name: renaming it follows the title (step 2i). Changing only the case of an existing category is renaming a category (CAT-06, step 2j), not a move.
+- **D-3, refusals (LIB-16, LIB-13, CAT-02):** nothing is changed and the reason is shown when: a directory with the model directory's name (case ignored) already exists at the target; the target category or subcategory directory is itself a model directory; a subcategory is given without a category; a name gives no usable directory name; the model directory no longer exists (rescan needed).
+- **D-4, safe move (LIB-16):** the model directory is moved with a single rename on disk, which either happens completely or not at all. If it fails (e.g. a file is open in another program on Windows, or the target is on another drive), directories created for the move are removed again and the reason is shown. There is no copy-and-delete fallback.
+- **D-5, empty directories (CAT-05, LIB-19):** after a successful move, the old subcategory and then the old category directory are deleted if they are now empty. A directory that contains only operating system metadata files (`.DS_Store`, `Thumbs.db`, `desktop.ini`) counts as empty; these files are deleted with it. Any other file, hidden or not, keeps the directory. If deleting fails, the directory stays and is reported as empty at the next scan (ADD-07); the move itself counts as done.
+
 ## Open questions
 
 - Q-043: answered: both optional.

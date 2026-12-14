@@ -262,3 +262,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .group-choice a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .orphans h3 { font-size: .95rem; margin: 1rem 0 .2rem; }
 .orphans ul { margin: .2rem 0 .5rem; }
+
+/* Move (SPEC-017 CAT-04, step 2h) */
+.button.small { padding: .1rem .5rem; font-size: .8rem; }
+.details .location .move { margin-left: .5rem; }
