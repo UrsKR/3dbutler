@@ -42,7 +42,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-01 | The system shall provide a details page for every model, reachable from the overview and via a stable address based on the model's UUID. | Must |
 | DET-02 | The system shall show all fields of the model record (SPEC-002); empty fields are shown as "not set". Timestamps, including file modification dates, are shown in the computer's local time (confirmed by the user 2026-12-14). | Must |
 | DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first printable file. | Must (step 3, Q-079) |
-| DET-04 | The system shall list all files grouped by category with the information from FIL-04. | Must |
+| DET-04 | The system shall list all files in one table, grouped by category (CAD, printable, other) with a slim group row per category that names it and its number of files; empty groups are left out. Each file shows the information from FIL-04. (Decided by the user 2026-12-14: one list instead of one table per category.) | Must |
 | DET-05 | The system shall allow editing title, description, keywords, source link, original title, creator and license, and saving or discarding the changes. Editing happens on a separate edit page, opened with "Edit" on the details page, with "Save" and "Cancel" (decision 2026-12-14). | Must |
 | DET-05b | Source links shall be `http` or `https` addresses, one per line. If any entry is not, nothing is saved and the message names the entries (decision 2026-12-14). | Must |
 | DET-06 | The system shall show the source link as a link that opens in a new browser tab (Q-083). Only `http` and `https` addresses become links; any other entry (e.g. a hand-edited `javascript:` address in the sidecar) is shown as plain text (confirmed by the user 2026-12-14). | Must |
@@ -51,12 +51,12 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-08 | The system shall offer "fetch metadata" when a source link is present (SPEC-008). | Must (step 6, Q-079) |
 | DET-09 | The system shall allow choosing which file is used for the model's thumbnail. | Should (step 3, Q-079) |
 | DET-10 | The system shall show the description as plain text with its line breaks (Q-081). Rendering it as Markdown is deferred (SPEC-030). | Must |
-| DET-11 | The system shall offer "add files" (FIL-05), "show in file manager" for the model directory (FIL-09), and "open" for each file with the system's default application (FIL-10, OTH-02, except FIL-11). For printable files the default application is usually the slicer; this replaces SPEC-010 (decided by the user 2026-12-14). | Should |
+| DET-11 | The system shall offer "add files" (FIL-05) and "show in file manager" for the model directory (FIL-09) together in the header line of the file list (decided by the user 2026-12-14), and "open" for each file with the system's default application (FIL-10, OTH-02, except FIL-11). For printable files the default application is usually the slicer; this replaces SPEC-010 (decided by the user 2026-12-14). | Should |
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |
 | DET-15 | The system shall show the license as a short summary and a link to the license text (SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6, Q-079) |
-| DET-16 | The system shall list other files in their own section (SPEC-018). | Must |
+| DET-16 | The system shall list other files as their own group in the file list (DET-04, SPEC-018). | Must |
 
 ## Acceptance criteria
 
@@ -67,6 +67,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 - **AC-6** (DET-06): Given the sidecar contains the source link `javascript:alert(1)`, when the page opens, then it is shown as text and is not a link.
 - **AC-7** (DET-05, DET-05b): Given the edit page, when the user enters the creator "Maker Max" and the source link `ftp://example.org/x` and saves, then nothing is saved and the message names `ftp://example.org/x`; when the link is corrected to `https://example.org/x` and saved, then the details page shows both values.
 - **AC-8** (DET-13): Given unsaved changes on the edit page, when the user clicks "Cancel" or leaves the page, then the browser asks for confirmation.
+- **AC-9** (DET-04, DET-16, DET-11): Given a model with `lid.FCStd`, `lid.stl`, `lid.3mf` and `info.pdf`, when the details page opens, then one file table shows the group rows "CAD files · 1", "Printable files · 2" and "Other files · 1" in this order, and "Add files" and "Show folder in file manager" are in the header line above the table.
 - **AC-5** (DET-10): Given the description "Line 1\nLine 2 <b>x</b>", when the page opens, then both lines are shown on separate lines and `<b>` appears as text.
 
 ## Open questions

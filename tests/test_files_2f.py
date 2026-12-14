@@ -251,3 +251,9 @@ def test_sidecar_unchanged_by_actions(client, model):
     before = json.loads((model / "3dbutler.json").read_text())
     client.post(f"/models/{ID}/file-action", data={"action": "open", "name": "info.pdf"})
     assert json.loads((model / "3dbutler.json").read_text()) == before
+
+
+def test_show_folder_is_above_the_file_lists(client):
+    """DET-11: the folder button comes before the first file list."""
+    page = client.get(f"/models/{ID}").text
+    assert page.index('aria-label="Show folder in file manager"') < page.index('<table class="files"')

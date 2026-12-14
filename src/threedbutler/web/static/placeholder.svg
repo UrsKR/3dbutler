@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="No preview">
-  <rect width="160" height="120" fill="#eef0f3"/>
-  <g fill="none" stroke="#a7aeb8" stroke-width="3" stroke-linejoin="round">
+  <g fill="none" stroke="#8a929c" stroke-width="3" stroke-linejoin="round">
     <path d="M80 30 L110 46 L110 78 L80 94 L50 78 L50 46 Z"/>
     <path d="M50 46 L80 62 L110 46 M80 62 L80 94"/>
   </g>

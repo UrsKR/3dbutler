@@ -50,6 +50,7 @@
 | [SPEC-029](SPEC-029-system-trash.md) | Removing files and models via the system trash | Deferred |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
+| [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Approved (step 2f+) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

@@ -104,6 +104,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-081 | Markdown description | Plain text now; Markdown deferred. | DET-10, SPEC-030 |
 | Q-082 | Sidecar changed while editing | Add the requirement. | MOD-09 |
 | Q-083 | Source link | Opens in a new browser tab. | DET-06 |
+| Q-091 | Appearance wording | "Light", "Dark", "Follow system". | APP-01 |
+| Q-092 | Appearance storage | Settings file. | APP-04 |
+| Q-093 | Appearance on first start | Settings page only; first start follows the system. | APP-07 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

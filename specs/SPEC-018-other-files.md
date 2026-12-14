@@ -22,7 +22,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| OTH-01 | The system shall list other files on the details page in their own section, with name, extension, size and modification date. | Must |
+| OTH-01 | The system shall list other files on the details page as their own group in the file list (DET-04, DET-16), with name, extension, size and modification date. | Must |
 | OTH-02 | The system shall allow opening an other file with the operating system's default application. | Must |
 | OTH-03 | The system shall allow adding other files to a model (FIL-05). Removing them from 3DButler is deferred (FIL-06, SPEC-029); until then: "Show in file manager" (FIL-09). | Must |
 | OTH-04 | The system shall never extract, convert or modify other files (ZIP files stay as they are, Q-038). | Must |
@@ -31,7 +31,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 
 ## Acceptance criteria
 
-- **AC-1** (OTH-01): Given a model directory with `a.stl`, `info.pdf`, `parts.zip`, when the details page opens, then `info.pdf` and `parts.zip` are listed under "Other files".
+- **AC-1** (OTH-01): Given a model directory with `a.stl`, `info.pdf`, `parts.zip`, when the details page opens, then `info.pdf` and `parts.zip` are listed in the group "Other files".
 - **AC-2** (OTH-02): Given `info.pdf`, when the user chooses "open", then it opens in the default PDF viewer.
 - **AC-3** (OTH-04): Given `parts.zip`, when the model is loaded, edited and saved, then `parts.zip` is unchanged and nothing has been extracted.
 - **AC-4** (OTH-05): Given a directory with only `notes.txt`, when discovery runs, then it is not a candidate.

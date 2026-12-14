@@ -12,6 +12,7 @@ APP_NAME = "3DButler"
 SETTINGS_FILE = "settings.json"
 DEFAULT_PORT = 8765
 CONFIG_DIR_ENV = "THREEDBUTLER_CONFIG_DIR"
+APPEARANCES = ("light", "dark", "system")  # SPEC-032 APP-01; "system" is the default (APP-02)
 
 
 class SettingsError(Exception):
@@ -22,6 +23,7 @@ class SettingsError(Exception):
 class Settings:
     library_root: Path | None
     port: int = DEFAULT_PORT
+    appearance: str = "system"
 
 
 def default_config_dir() -> Path:
@@ -45,6 +47,7 @@ def load_settings(config_dir: Path) -> Settings:
         return Settings(
             library_root=_path(data.get("library_root")),  # a former "slicer_path" is ignored (Q-090)
             port=int(data.get("port", DEFAULT_PORT)),
+            appearance=data.get("appearance") if data.get("appearance") in APPEARANCES else "system",
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
         raise SettingsError(f"{path}: {error}") from error
@@ -55,6 +58,7 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
     data = {
         "library_root": str(settings.library_root) if settings.library_root else None,
         "port": settings.port,
+        "appearance": settings.appearance,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
     try:

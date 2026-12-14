@@ -24,6 +24,14 @@
     <p class="field-error" data-for="library_root" role="status"></p>
     <p class="field-notice" data-for="library_root" role="status"></p>
     <p class="hint">The path can be typed or pasted.</p>
+    {% if not first_start %}
+    <fieldset class="appearance">
+      <legend>Appearance</legend>
+      {% for value, label in [("light", "Light"), ("dark", "Dark"), ("system", "Follow system")] %}
+      <label class="radio"><input type="radio" name="appearance" value="{{ value }}"{% if chosen == value %} checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
     <button type="submit" class="primary">Save</button>
   </form>
 </section>

@@ -46,13 +46,27 @@
   <section class="description">{{ r.description }}</section>
   {% endif %}
 
-  {% for css, heading, files in sections %}
-  <section class="files files-{{ css }}" aria-label="{{ heading }}">
-    <h2>{{ heading }}</h2>
-    <table>
+  <section class="file-list" aria-label="Files">
+    <div class="files-header">
+      <h2>Files</h2>
+      <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
+        <label for="add-files">Add files</label>
+        <input id="add-files" name="files" type="file" multiple required>
+        <button type="submit">Add</button>
+      </form>
+      <form method="post" action="/models/{{ r.id }}/file-action" class="inline reveal">
+        <input type="hidden" name="name" value="">
+        <button type="submit" name="action" value="reveal" aria-label="Show folder in file manager">Show folder in file manager</button>
+      </form>
+    </div>
+    {% set columns = 6 if has_parts else 5 %}
+    {% if sections %}
+    <table class="files">
       <colgroup><col class="col-name">{% if has_parts %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
       <thead><tr><th>Name</th>{% if has_parts %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
-      <tbody>
+      {% for css, heading, files in sections %}
+      <tbody class="files-group files-{{ css }}">
+        <tr class="group-row"><th colspan="{{ columns }}" scope="rowgroup">{{ heading }} · {{ files|length }}</th></tr>
         {% for f in files %}
         <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
@@ -63,23 +77,12 @@
           </td></tr>
         {% endfor %}
       </tbody>
+      {% endfor %}
     </table>
-  </section>
-  {% else %}
-  <p>No files.</p>
-  {% endfor %}
-
-  <section class="file-tools" aria-label="File tools">
-    <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
-      <label for="add-files">Add files</label>
-      <input id="add-files" name="files" type="file" multiple required>
-      <button type="submit">Add</button>
-    </form>
+    {% else %}
+    <p>No files.</p>
+    {% endif %}
     <p class="hint">Added files are copied; existing files are never overwritten. To remove a file, use the file manager and rescan.</p>
-    <form method="post" action="/models/{{ r.id }}/file-action" class="inline">
-      <input type="hidden" name="name" value="">
-      <button type="submit" name="action" value="reveal" aria-label="Show folder in file manager">Show folder in file manager</button>
-    </form>
   </section>
 
   <p class="hint">Directory: <code>{{ model.directory }}</code></p>

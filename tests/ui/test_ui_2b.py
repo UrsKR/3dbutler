@@ -44,9 +44,7 @@ def test_details_page(page, live):
     page.goto(live)
     page.locator(".model-card").first.click()
     expect(page.get_by_role("heading", name="Lid holder", level=1)).to_be_visible()
-    expect(page.get_by_role("heading", name="CAD files")).to_be_visible()
-    expect(page.get_by_role("heading", name="Printable files")).to_be_visible()
-    expect(page.get_by_role("heading", name="Other files")).to_be_visible()
+    expect(page.locator(".group-row")).to_have_text(["CAD files · 1", "Printable files · 1", "Other files · 1"])
 
     description = page.locator(".description")
     assert description.inner_text() == "Line 1\nLine 2"

@@ -42,6 +42,12 @@ def section(page_text, css_class):
     return page_text[start:page_text.index("</section>", start)]
 
 
+def group(page_text, key):
+    """One group of the file list (DET-04): its tbody."""
+    start = page_text.index(f'class="files-group files-{key}"')
+    return page_text[start:page_text.index("</tbody>", start)]
+
+
 # --- DET-01: stable address -----------------------------------------------------------------
 
 def test_reachable_from_overview_by_uuid(client, full):
@@ -126,37 +132,55 @@ def test_without_category(client, library):
 # --- DET-04, DET-16, FIL-04, OTH-01: files ----------------------------------------------------
 
 def test_files_grouped_by_category(client, full):
-    """DET-04, FIL-04: name, format, size, modification date per category."""
+    """DET-04 AC-9, FIL-04: one table, a group per category, in the order CAD, printable, other."""
     text = client.get(f"/models/{ID}").text
-    cad, printable, other = (section(text, f"files files-{c}") for c in ("cad", "printable", "other"))
+    assert text.count("<table class=\"files\"") == 1
+    cad, printable, other = (group(text, c) for c in ("cad", "printable", "other"))
     assert "lid.FCStd" in cad and "FreeCAD document" in cad
     assert "lid.3mf" in printable and "lid.stl" in printable and "lid.FCStd" not in printable
     assert "lid.stl" not in other and "lid.FCStd" not in other
-    assert text.index('class="files files-cad"') < text.index('class="files files-printable"') \
-        < text.index('class="files files-other"')
+    assert text.index("files-group files-cad") < text.index("files-group files-printable") \
+        < text.index("files-group files-other")
     assert "25 bytes" in printable  # STL_BYTES from conftest
-    assert "<th>Modified</th>" in printable
+    assert "<th>Modified</th>" in section(text, "file-list")
 
 
-def test_other_files_in_own_section(client, full):
+def test_group_rows_name_category_and_count(client, full):
+    """DET-04 AC-9: a slim group row with name and number of files."""
+    text = client.get(f"/models/{ID}").text
+    assert 'class="group-row"' in group(text, "cad")
+    assert "CAD files · 1" in group(text, "cad")
+    assert "Printable files · 2" in group(text, "printable")
+    assert "Other files · 3" in group(text, "other")
+
+
+def test_other_files_in_own_group(client, full):
     """DET-16, OTH-01 AC-1; link files are listed too (SPEC-018)."""
-    other = section(client.get(f"/models/{ID}").text, "files files-other")
+    other = group(client.get(f"/models/{ID}").text, "other")
     for name in ("info.pdf", "parts.zip", "Printables.webloc"):
         assert name in other
     assert "PDF" in other and "ZIP" in other
 
 
-def test_empty_sections_are_omitted(client, library):
+def test_empty_groups_are_omitted(client, library):
     make_model(library, "Hook", id=ID, files=("hook.stl",))
     text = client.get(f"/models/{ID}").text
-    assert 'class="files files-printable"' in text
-    assert 'class="files files-cad"' not in text and 'class="files files-other"' not in text
+    assert "files-group files-printable" in text
+    assert "files-group files-cad" not in text and "files-group files-other" not in text
+
+
+def test_file_tools_in_header_line(client, full):
+    """DET-11 AC-9: "Add files" and "Show folder" in the header line, above the table."""
+    text = section(client.get(f"/models/{ID}").text, "file-list")
+    header = text[:text.index("<table")]
+    assert 'aria-label="Show folder in file manager"' in header
+    assert 'type="file"' in header and 'action="/models/' in header
 
 
 def test_part_names_shown_when_present(client, full, library):
     """DET-02 (file_info); the part name column appears only when a part name exists."""
-    printable = section(client.get(f"/models/{ID}").text, "files files-printable")
-    assert "<th>Part</th>" in printable and "holder" in printable
+    text = client.get(f"/models/{ID}").text
+    assert "<th>Part</th>" in section(text, "file-list") and "holder" in group(text, "printable")
     make_model(library, "Hook", id="11111111-2222-3333-4444-555555555555")
     client.post("/rescan")
     other = client.get("/models/11111111-2222-3333-4444-555555555555").text

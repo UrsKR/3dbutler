@@ -28,6 +28,7 @@ from ..linkfiles import is_web_url
 from ..naming import sanitize_name
 from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..settings import (
+    APPEARANCES,
     Settings,
     SettingsError,
     create_library_root,
@@ -138,7 +139,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.globals["version"] = __version__
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
+    def current_appearance() -> str:
+        try:
+            return state.settings().appearance
+        except SettingsError:
+            return "system"
+
     def render(request: Request, name: str, status_code: int = 200, **context):
+        context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
         return templates.TemplateResponse(request, name, context, status_code=status_code)
 
     @app.middleware("http")
@@ -232,7 +240,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except SettingsError as exc:
             settings, error = Settings(None), f"The settings file could not be read: {exc}"
         return render(request, "settings.html", first_start=first_start, error=error,
-                      library_root=settings.library_root or "",
+                      library_root=settings.library_root or "", chosen=settings.appearance,
                       override=state.library_override)
 
     @app.get("/setup")
@@ -248,22 +256,28 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         root_text = str(form.get("library_root", "")).strip()
         root = Path(root_text).expanduser() if root_text else None
+        try:
+            current = state.settings()
+        except SettingsError:
+            current = Settings(None)
+        chosen = str(form.get("appearance") or current.appearance)  # APP-07: absent on first start
+
+        def refused(error: str):
+            return render(request, "settings.html", status_code=400, first_start=False, error=error,
+                          library_root=root_text, chosen=chosen if chosen in APPEARANCES else current.appearance,
+                          override=state.library_override)
+
+        if chosen not in APPEARANCES:
+            return refused(f"Unknown appearance {chosen!r}.")
         error = validate_library_root(root)
         if error:
-            return render(request, "settings.html", status_code=400, first_start=False, error=error,
-                          library_root=root_text, override=state.library_override)
-        try:
-            port = state.settings().port
-        except SettingsError:
-            port = Settings(None).port
+            return refused(error)
         if not root.exists():
             try:
                 create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
-                return render(request, "settings.html", status_code=400, first_start=False,
-                              error=f"The directory {root} cannot be created: {exc.strerror or exc}",
-                              library_root=root_text, override=state.library_override)
-        save_settings(state.config_dir, Settings(root, port))
+                return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
+        save_settings(state.config_dir, Settings(root, current.port, chosen))
         if not state.library_override:
             app.state.library_root = root
         return RedirectResponse("/", status_code=303)
