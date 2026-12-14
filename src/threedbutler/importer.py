@@ -3,9 +3,10 @@
 SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
 """
 
+import re
 import shutil
 from dataclasses import dataclass
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 from typing import BinaryIO
 
 from .editing import normalize_keywords, parse_source_links
@@ -27,8 +28,11 @@ class UploadedFile:
 
 
 def _base_name(filename: str) -> str:
-    """Drop any path components (both / and \\ separators) from an uploaded name."""
-    return PureWindowsPath(filename).name
+    """Drop any path components (both / and \\ separators) from an uploaded name.
+
+    Only separators count; a colon is kept (it is replaced later by sanitize_name).
+    """
+    return re.split(r"[\\/]", filename)[-1]
 
 
 def _resolve_folder(parent: Path, name: str) -> Path:

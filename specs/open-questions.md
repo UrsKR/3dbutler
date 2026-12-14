@@ -8,6 +8,12 @@ affected spec. Answered questions stay here for traceability.
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
 | Q-019 | SPEC-008 | Technical spike on foundry access (anonymous first, else logged in; terms of use). Approved; scheduled for step 6. | | |
+| Q-084 | SPEC-031 (deferred) | Own creations: dedicated field or keyword ("label")? | Dedicated field in the sidecar. | |
+| Q-085 | SPEC-031 (deferred) | Removing the mark: creator empty or restored? | Empty. | |
+| Q-086 | SPEC-031 (deferred) | Marking a model that has a creator: remove on save or refuse? | Remove on save, with a notice. | |
+| Q-087 | SPEC-031 (deferred) | Metadata fetch for own creations: keep the mark, never set a creator? | Yes. | |
+| Q-088 | SPEC-031 (deferred) | Display "Own creation" or a configurable own name? | "Own creation". | |
+| Q-089 | SPEC-031 (deferred) | Marker on overview cards and in the list view? | A small marker. | |
 
 ## Answered
 

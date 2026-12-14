@@ -156,7 +156,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details .files table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .details .files td { overflow-wrap: anywhere; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
-.details .col-size { width: 10%; } .details .col-date { width: 17%; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 8.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border, #ddd); }
 .details .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 
@@ -170,3 +170,12 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .keyword-table a.chip { text-decoration: none; }
 .notice { background: #e8f4ea; padding: .5rem .75rem; border-radius: var(--radius); }
 .sidebar .more { margin: .4rem 0 0; font-size: .85rem; }
+
+/* File actions (step 2f) */
+button.small { padding: .15rem .5rem; font-size: .8rem; }
+.file-actions { white-space: nowrap; text-align: left; }
+.file-tools { margin-top: 1.5rem; display: grid; gap: .5rem; }
+.file-tools .add-files { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.file-tools .add-files input[type=file] { width: auto; flex: 0 1 auto; }
+.file-tools .add-files label { font-weight: 600; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

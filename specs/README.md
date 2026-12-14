@@ -49,6 +49,7 @@
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
 | [SPEC-029](SPEC-029-system-trash.md) | Removing files and models via the system trash | Deferred |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
+| [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

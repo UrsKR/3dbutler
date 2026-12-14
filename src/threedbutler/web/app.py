@@ -18,6 +18,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, update_model
+from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
@@ -38,6 +39,7 @@ from ..settings import (
     validate_slicer_path,
 )
 from ..sidecar import read_sidecar
+from ..system import Opener, SystemOpener, is_program_file
 from ..text import plural
 
 WEB_DIR = Path(__file__).parent
@@ -118,9 +120,10 @@ def _host_name(host_header: str) -> str:
 
 
 def create_app(config_dir: Path, library_override: Path | None = None,
-               picker: PathPicker | None = None) -> FastAPI:
+               picker: PathPicker | None = None, opener: Opener | None = None) -> FastAPI:
     app = FastAPI(title="3DButler", docs_url=None, redoc_url=None, openapi_url=None)
     picker = picker or BrowserPicker()  # ADR-0002: the one place where the picker is chosen
+    opener = opener or SystemOpener()  # FIL-09, FIL-10: platform layer, replaceable in tests
     state = AppState(config_dir, library_override)
     app.state.butler = state
     try:
@@ -375,13 +378,72 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
+        return details_page(request, library, model)
+
+    def details_page(request: Request, library: Library, model, status_code: int = 200, error: str | None = None):
         sections = [(css, heading, [f for f in model.files if f.category is category])
                     for category, css, heading in FILE_SECTIONS]
         part_names = {name: (info or {}).get("part_name") for name, info in model.record.file_info.items()}
-        return render(request, "model.html", model=model, keywords=library.model_keywords(model),
+        return render(request, "model.html", status_code=status_code, model=model,
+                      keywords=library.model_keywords(model),
                       sections=[s for s in sections if s[2]], part_names=part_names,
                       has_parts=any(part_names.get(f.name) for f in model.files),
-                      is_web_url=is_web_url, format_name=format_name)
+                      is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
+                      error=error)
+
+    # --- files (SPEC-003 FIL-05, FIL-05a, FIL-09 to FIL-11; SPEC-018 OTH-02, OTH-03) ---------
+
+    @app.post("/models/{model_id}/file-action")
+    async def file_action(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        action, name = str(form.get("action", "")), str(form.get("name", ""))
+        if action not in ("open", "reveal"):
+            return details_page(request, library, model, 400, f"Unknown action {action!r}.")
+        if name:
+            names = {f.name for f in model.files}  # FIL-11: only files directly in the model directory
+            if name not in names:
+                return render(request, "not_found.html", status_code=404)
+            target = model.directory / name
+        elif action == "reveal":
+            target = model.directory
+        else:
+            return render(request, "not_found.html", status_code=404)
+        if action == "open" and is_program_file(name):
+            return details_page(request, library, model, 400, f"{name} is a program file and is not opened by 3DButler.")
+        try:
+            (opener.open if action == "open" else opener.reveal)(target)
+        except OSError as exc:
+            what = "could not be opened" if action == "open" else "could not be shown in the file manager"
+            return details_page(request, library, model, 500, f"{target.name} {what}: {exc.strerror or exc}")
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    @app.post("/models/{model_id}/files")
+    async def model_add_files(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        selected = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
+        if not selected:
+            return details_page(request, library, model, 400, "Please choose at least one file to add.")
+        try:
+            await run_in_threadpool(add_files, model.directory, [UploadedFile(f.filename, f.file) for f in selected])
+        except OSError as exc:
+            return details_page(request, library, model, 500, f"The files could not be added: {exc.strerror or exc}")
+        finally:
+            for upload in selected:
+                await upload.close()
+        state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
 
     # --- editing (SPEC-006 DET-05, DET-05b, DET-13; SPEC-002 MOD-04, MOD-09) ------------------
 

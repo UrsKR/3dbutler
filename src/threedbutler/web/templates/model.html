@@ -7,6 +7,8 @@
   <p><a href="/">&larr; Overview</a></p>
   <div class="title-row"><h1>{{ r.title }}</h1><a class="button" href="/models/{{ r.id }}/edit">Edit</a></div>
 
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
   <section class="location" aria-label="Category">
     {% if model.category %}
       <a href="/?{{ {'cat': model.category}|urlencode }}">{{ model.category }}</a>
@@ -48,11 +50,18 @@
   <section class="files files-{{ css }}" aria-label="{{ heading }}">
     <h2>{{ heading }}</h2>
     <table>
-      <colgroup><col class="col-name">{% if has_parts %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"></colgroup>
-      <thead><tr><th>Name</th>{% if has_parts %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th></tr></thead>
+      <colgroup><col class="col-name">{% if has_parts %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
+      <thead><tr><th>Name</th>{% if has_parts %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody>
         {% for f in files %}
-        <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td></tr>
+        <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+          <td class="file-actions">
+            <form method="post" action="/models/{{ r.id }}/file-action" class="inline">
+              <input type="hidden" name="name" value="{{ f.name }}">
+              <button type="submit" name="action" value="reveal" class="small" aria-label="Show {{ f.name }} in file manager">Show</button>
+              {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="small" aria-label="Open {{ f.name }}">Open</button>{% endif %}
+            </form>
+          </td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -60,6 +69,19 @@
   {% else %}
   <p>No files.</p>
   {% endfor %}
+
+  <section class="file-tools" aria-label="File tools">
+    <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
+      <label for="add-files">Add files</label>
+      <input id="add-files" name="files" type="file" multiple required>
+      <button type="submit">Add</button>
+    </form>
+    <p class="hint">Added files are copied; existing files are never overwritten. To remove a file, use the file manager and rescan.</p>
+    <form method="post" action="/models/{{ r.id }}/file-action" class="inline">
+      <input type="hidden" name="name" value="">
+      <button type="submit" name="action" value="reveal" aria-label="Show folder in file manager">Show folder in file manager</button>
+    </form>
+  </section>
 
   <p class="hint">Directory: <code>{{ model.directory }}</code></p>
 </article>
