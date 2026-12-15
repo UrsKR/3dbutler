@@ -29,7 +29,9 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-08a | Negated file type filter "without printable file". | Withdrawn (Q-060) |
 | OVR-09 | The system shall show the number of models matching the current search and filters. | Should |
 | OVR-10 | The system shall offer the actions "new model", "discover new models" and "bulk import" (SPEC-004) on the overview. | Must |
-| OVR-11 | The system shall offer a "rescan library" action (LIB-06). | Should |
+| OVR-11 | The system shall offer a "rescan library" action (LIB-06). It is an icon with circling arrows in the top bar of every page, next to the settings icon, with "Rescan library" as accessible name and tooltip. It always rescans the whole library and then shows the page it was started from again, e.g. the same details page or the overview with the same filters (user, 2026-12-15; Q-103). | Should |
+| OVR-15 | The settings page is opened with a gear icon at the right end of the top bar, with "Settings" as accessible name and tooltip (user, 2026-12-15). | Must |
+| OVR-16 | The top bar of every page shows a text link "Overview" next to the app name, without an arrow; on the overview itself it is marked as the current page. It replaces the "← Overview" links on the details page and the Keywords page (user, 2026-12-15). | Must |
 | OVR-13 | The system shall offer navigation by category and subcategory (list with number of models each); selecting one filters the overview, selecting a category includes its subcategories (SPEC-017, Q-034). The file system tree is not shown. | Must |
 | OVR-14 | The category navigation shall contain an entry "Without category" with the number of models directly below the library root; selecting it shows only those models. Within each category that has subcategories and at least one model directly in it, an entry "Without subcategory" shows those models; the entry is not shown when there are none (Q-057, P-01). | Must |
 | OVR-12 | The system shall show models without a thumbnail with a neutral placeholder and never block the page while thumbnails are generated. | Must |
@@ -44,6 +46,8 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-2a** (OVR-04, P-02): Given "clip" was typed into the search without reloading, when the user selects the category "Home", then the overview shows the models in "Home" matching "clip", and the search field still contains "clip".
 - **AC-8** (OVR-14): Given "NFC Project" directly below the root and "Battery holder" in `Home`, when "Without category" is selected, then only "NFC Project" is shown; when "Home / Without subcategory" is selected, then only "Battery holder".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
+
+- **AC-OVR-11** (OVR-11): Given the details page of a model, when the user clicks the rescan icon, then the whole library is rescanned and the same details page is shown again with the current files; given the overview filtered to "Home", the overview is shown again filtered to "Home".
 
 ## Open questions
 

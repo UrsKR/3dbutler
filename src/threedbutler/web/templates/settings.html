@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Settings - 3DButler{% endblock %}
-{% block scripts %}<script src="/static/picker.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static('picker.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   {% if first_start %}

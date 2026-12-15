@@ -116,6 +116,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-096 | Rename of single-part models | Renamed right away to `<title>.<extension>`; no part names are created from old names. | LIB-14, PRT-10 |
 | Q-097 | Other files of single-part models on rename | Unchanged: renamed to `<title> - <part name>.<extension>` with the part name stored, as for all models (user, 2026-12-14). | LIB-14 |
 | Q-098 | Do CAD files count for single-part? | Yes: a model is single-part when no CAD format and no printable format occurs twice. This replaces the condition "at least one printable file" of Q-094 (user, 2026-12-14). | PRT-11 |
+| Q-103 | Rescan on a details page: only that model folder? | No: one icon in the top bar that does different things depending on the page would surprise, and a rescan of one folder would miss changes elsewhere. The icon always rescans the whole library and returns to the page it was used on (user's fallback, 2026-12-15). | OVR-11 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

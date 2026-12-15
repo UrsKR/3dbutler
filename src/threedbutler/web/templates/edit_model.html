@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ model.record.title }} - 3DButler{% endblock %}
-{% block scripts %}<script src="/static/edit.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static('edit.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>Edit {{ model.record.title }}</h1>

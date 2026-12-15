@@ -20,7 +20,7 @@
     <tbody>
       {% for m in models %}
       <tr class="model-row" data-model-id="{{ m.record.id }}">
-        <td><img class="thumbnail small placeholder" src="/static/placeholder.svg" alt="" loading="lazy"></td>
+        <td><img class="thumbnail small placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"></td>
         <td><a class="title" href="/models/{{ m.record.id }}">{{ m.record.title }}</a></td>
         <td class="location">{{ m.location }}</td>
         <td>{% if m.record.keywords %}<ul class="chips small">{% for k in m.record.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
@@ -35,7 +35,7 @@
     {% for m in models %}
     <article class="model-card" data-model-id="{{ m.record.id }}">
       <a href="/models/{{ m.record.id }}">
-        <img class="thumbnail placeholder" src="/static/placeholder.svg" alt="" loading="lazy">
+        <img class="thumbnail placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy">
         <span class="title">{{ m.record.title }}</span>
       </a>
       {% if m.location %}<div class="location">{{ m.location }}</div>{% endif %}

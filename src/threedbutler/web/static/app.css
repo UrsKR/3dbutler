@@ -202,7 +202,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .import-target code { word-break: break-all; }
 
 /* Details page (SPEC-006, step 2b) */
-.details .location { color: var(--muted); margin: -.5rem 0 1rem; }
+.details .location { color: var(--muted); margin: -.5rem 0 1rem; display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
 .details .fields { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
 .details .fields dt { color: var(--muted); }
 .details .fields dd { margin: 0; overflow-wrap: anywhere; }
@@ -213,7 +213,8 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
 .details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 4.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
-.details .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.details .title-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
+.details .title-row h1 { margin: 0; }
 
 /* Keywords (SPEC-007, steps 2d and 2e) */
 .keyword-editor .chips { margin: 0 0 .4rem; }
@@ -265,7 +266,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* Move (SPEC-017 CAT-04, step 2h) */
 .button.small { padding: .1rem .5rem; font-size: .8rem; }
-.details .location .move { margin-left: .5rem; }
+.details .location .move { margin-left: .2rem; }
 
 /* Rename preview (SPEC-001 LIB-14a, step 2i) */
 .rename-preview { margin: .5rem 0 1rem; }
@@ -281,3 +282,16 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 /* Rename category (SPEC-017 CAT-06, step 2j) */
 .result-count .rename-category { display: inline-flex; vertical-align: -1px; margin-left: .35rem; padding: .15rem; border-radius: 4px; color: var(--muted); }
 .result-count .rename-category:hover, .result-count .rename-category:focus-visible { color: var(--accent); background: var(--accent-soft); }
+
+/* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
+.icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }
+.icon-link:hover, .icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
+button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; }
+.topbar .actions .icon-link { padding: .3rem; }
+.topbar .actions form.inline { display: inline-flex; }
+
+/* Main navigation next to the app name (OVR-16) */
+.topbar .site { display: flex; align-items: baseline; gap: 1.25rem; }
+.topbar .nav-link { color: var(--muted); text-decoration: none; }
+.topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); }
+.topbar .nav-link[aria-current] { color: var(--text); font-weight: 600; }

@@ -43,6 +43,7 @@ no remote access. (See Q-001.)
 | NFR-09 | The system shall handle single model files of at least 250 MB (current largest: about 200 MB) and models with at least 100 files (current maximum: 60). | Must |
 | NFR-10 | The system shall handle file and directory names with spaces, umlauts and special characters (`&`, `+`, `'`) correctly on all platforms. | Must |
 | NFR-11 | All texts shown to the user (pages, messages, command line output) shall be grammatically correct English. In particular, a number followed by a noun uses the singular for exactly 1 and the plural otherwise ("1 byte", "0 bytes", "2 models"). | Must |
+| NFR-12 | After 3DButler is updated or restarted with changed pages, the browser shall show the current look and behaviour without a manual reload: style sheets and scripts are requested under addresses that change with their content (user report 2026-12-15: an old style sheet was still in use). | Must |
 
 ## Glossary
 

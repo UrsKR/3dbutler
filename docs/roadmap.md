@@ -33,7 +33,7 @@ dependency can be built in any order; the order below is the proposal.
 | 2g | Part names: assign, show and group, uniqueness, orphaned part names, rule-0 indicator | PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09, PRT-11 | 2b (done, approved by the user 2026-12-14; D-1 to D-5 confirmed 2026-12-14; single-part models PRT-11 and D-6 added) |
 | 2h | Change category and subcategory: move the model directory, safe move, delete directories left empty | CAT-04, DET-14 (edit), LIB-15, LIB-16, LIB-19, CAT-05 | 2b (done, approved by the user 2026-12-14; D-1 to D-5 confirmed) |
 | 2i | Rename a model: new title renames directory and files (rules 0 to 2), preview with CAD warning, part names kept or created | DET-05 (title), DET-05a, LIB-14, LIB-14a, LIB-16, LIB-19, PRT-02, PRT-07, PRT-10 | 2c, 2g (done, approved by the user 2026-12-15; D-1 to D-6 confirmed) |
-| 2j | Rename a category or subcategory (from the overview's category navigation) | CAT-06, LIB-16, LIB-19 | - (implemented, awaiting user review; D-6, D-7, D-9 confirmed; D-8 under discussion) |
+| 2j | Rename a category or subcategory (from the overview's category navigation) | CAT-06, LIB-16, LIB-19 | - (implemented, awaiting user review; D-6 to D-9 confirmed) |
 
 Shared code: LIB-16 (safe rename/move) and LIB-19 (delete empty directories)
 are built by whichever of 2h, 2i, 2j comes first and reused by the others.

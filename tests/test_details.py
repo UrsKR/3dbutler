@@ -177,6 +177,16 @@ def test_file_tools_in_header_line(client, full):
     assert 'type="file"' in header and 'action="/models/' in header
 
 
+def test_edit_and_move_are_icons(client, full):
+    """DET-05, SPEC-017 D-1 (look and feel, 2026-12-15): icons with accessible names, no visible text."""
+    page = client.get(f"/models/{ID}").text
+    row = page[page.index('class="title-row"'):page.index("</div>", page.index('class="title-row"'))]
+    assert f'href="/models/{ID}/edit" aria-label="Edit" title="Edit"' in row and "<svg" in row
+    assert "<h1>Lid holder</h1>" in row  # the pen is next to the heading, not part of its name
+    assert 'aria-label="Move to another category" title="Move to another category"' in section(page, "location")
+    assert ">Edit</a>" not in page and ">Move</a>" not in page
+
+
 def test_part_names_shown_when_present(client, full, library):
     """DET-02 (file_info); the part name column appears only when a part name exists.
     SPEC-027 PRT-11: not for single-part models such as `full` (one STL, one 3MF)."""

@@ -4,6 +4,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 (SPEC-004), minimal details page (OVR-03), local-only protection (NFR-07, ADR-0001).
 """
 
+import hashlib
 import threading
 from dataclasses import asdict
 from datetime import datetime
@@ -91,6 +92,29 @@ FILE_SECTIONS = [(FileCategory.CAD, "cad", "CAD files"), (FileCategory.PRINTABLE
                  (FileCategory.OTHER, "other", "Other files")]
 
 
+_STATIC_VERSIONS: dict[tuple[str, int], str] = {}
+
+
+def static_url(path: str) -> str:
+    """NFR-12: the address of a static file changes with its content, so browsers never keep an old copy."""
+    file = WEB_DIR / "static" / path
+    try:
+        stamp = file.stat().st_mtime_ns
+    except OSError:
+        return f"/static/{path}"
+    key = (path, stamp)
+    if key not in _STATIC_VERSIONS:
+        _STATIC_VERSIONS[key] = hashlib.sha256(file.read_bytes()).hexdigest()[:12]
+    return f"/static/{path}?v={_STATIC_VERSIONS[key]}"
+
+
+def local_target(target: str) -> str:
+    """A path on this server to return to; anything else (other hosts, odd forms) gives the overview."""
+    if target.startswith("/") and not target.startswith(("//", "/\\")) and "\\" not in target:
+        return target
+    return "/"
+
+
 class AppState:
     """Settings and the in-memory library index of the running application."""
 
@@ -151,6 +175,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.filters["plural"] = plural  # NFR-11
     templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
+    templates.env.globals["static"] = static_url
     templates.env.globals["version"] = __version__
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
@@ -242,9 +267,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return response
 
     @app.post("/rescan")
-    def rescan(request: Request):
+    async def rescan(request: Request):
+        """OVR-11: always the whole library; back to the page the rescan was started from."""
+        form = await request.form()
         state.rescan()
-        return RedirectResponse("/", status_code=303)
+        return RedirectResponse(local_target(str(form.get("next", ""))), status_code=303)
 
     # --- settings ------------------------------------------------------------------------
 
