@@ -10,7 +10,7 @@
   "use strict";
 
   document.querySelectorAll("form[data-unsaved-warning]").forEach((form) => {
-    let dirty = false;
+    let dirty = form.dataset.dirty === "true";  // SPEC-001 D-1: input shown again with a rename preview
     const markDirty = () => { dirty = true; };
     form.addEventListener("input", markDirty);
     form.addEventListener("submit", () => { dirty = false; });

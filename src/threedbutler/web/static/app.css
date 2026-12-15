@@ -144,7 +144,7 @@ input, select, textarea {
 .form .row label { display: block; }
 .buttons { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
 .hint { color: var(--muted); font-size: .85rem; margin: .2rem 0; }
-.error { color: var(--error); background: var(--error-bg); padding: .5rem .75rem; border-radius: var(--radius); }
+.error { overflow-wrap: anywhere; color: var(--error); background: var(--error-bg); padding: .5rem .75rem; border-radius: var(--radius); }
 
 .details .description { white-space: pre-wrap; margin: 1rem 0; }
 .files { border-collapse: collapse; width: 100%; background: var(--panel); }
@@ -266,3 +266,14 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 /* Move (SPEC-017 CAT-04, step 2h) */
 .button.small { padding: .1rem .5rem; font-size: .8rem; }
 .details .location .move { margin-left: .5rem; }
+
+/* Rename preview (SPEC-001 LIB-14a, step 2i) */
+.rename-preview { margin: .5rem 0 1rem; }
+.rename-preview h2 { margin-top: 0; }
+.rename-preview .error ul { margin: .3rem 0 0; }
+.warning { background: var(--warn-bg); border: 1px solid var(--warn-line); padding: .5rem .75rem; border-radius: var(--radius); }
+.rename-table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+.rename-table th, .rename-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.rename-table th { color: var(--muted); font-size: .85rem; }
+.rename-table .folder td { font-weight: 600; }
+.rename-table .unchanged { color: var(--muted); font-style: italic; font-weight: normal; }

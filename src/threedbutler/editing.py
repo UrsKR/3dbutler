@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
-from .sidecar import SIDECAR_NAME, now_iso, read_sidecar, write_sidecar
+from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
 
 
 class ConcurrentChange(Exception):
@@ -52,10 +52,15 @@ def _optional(value: str) -> str | None:
     return value.strip() or None
 
 
-def update_model(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
-                 original_title: str, creator_name: str, license: str,
-                 keywords: list[str] | None = None, parts: PartChanges | None = None) -> None:
+def update_model(directory: Path, expected_fingerprint: str, **changes) -> None:
     """Save the editable fields; nothing is written if a check fails. None keeps keywords or part names."""
+    write_sidecar(directory, prepare_update(directory, expected_fingerprint, **changes))
+
+
+def prepare_update(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
+                   original_title: str, creator_name: str, license: str,
+                   keywords: list[str] | None = None, parts: PartChanges | None = None) -> ModelRecord:
+    """The record with the changes applied, not written; raises like update_model (title unchanged)."""
     links = parse_source_links(source_urls)
     if fingerprint(directory) != expected_fingerprint:
         raise ConcurrentChange(directory)
@@ -70,4 +75,4 @@ def update_model(directory: Path, expected_fingerprint: str, *, description: str
     if parts is not None:
         apply_part_changes(record, parts)  # SPEC-027 D-1, D-5; raises before anything is written
     record.updated_at = now_iso()
-    write_sidecar(directory, record)
+    return record

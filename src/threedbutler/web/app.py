@@ -17,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
-from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, update_model
+from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
@@ -40,6 +40,7 @@ from ..parts import (
     sorted_files,
 )
 from ..picker import BrowserPicker, PathPicker, PickerKind
+from ..renaming import RenameFailed, apply_rename, plan_rename
 from ..settings import (
     APPEARANCES,
     Settings,
@@ -51,7 +52,7 @@ from ..settings import (
     save_settings,
     validate_library_root,
 )
-from ..sidecar import read_sidecar
+from ..sidecar import read_sidecar, write_sidecar
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import plural
 
@@ -484,7 +485,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     EDIT_FIELDS = ("description", "source_urls", "original_title", "creator_name", "license")
 
     def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
-                  error: str | None = None, conflict: bool = False, part_problems: dict | None = None):
+                  error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
+                  plan=None):
         marked = [(name, kind) for name, kind in library.model_keywords(model) if kind != "keyword"]
         files = sorted_files(model.files)
         parts = values["parts"]
@@ -496,7 +498,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
                       single=single, single_part=single_part_note(files, model.record.title) if single else None,
                       rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
-                      part_problems=part_problems or {})
+                      part_problems=part_problems or {}, plan=plan)
 
     def part_values(model) -> dict:
         return {"parts": part_names(model.record.file_info), "orphan_actions": {}}
@@ -510,7 +512,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if model is None:
             return render(request, "not_found.html", status_code=404)
         r = model.record
-        values = {"description": r.description, "source_urls": "\n".join(r.source_urls),
+        values = {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
                   "original_title": r.original_title or "", "creator_name": r.creator_name or "",
                   "license": r.license or "", "keywords": list(r.keywords), "new_keywords": "",
                   **part_values(model)}
@@ -537,20 +539,42 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                      strict=False)))
         if is_single_part(model.files):  # PRT-11, SPEC-027 D-6: part names stay as stored
             changes = None
-        try:
-            update_model(model.directory, stamp, **values, keywords=keywords, parts=changes)
-        except (InvalidSourceLinks, InvalidPartNames, ConcurrentChange) as exc:
-            values.update(keywords=keywords, new_keywords="", **part_values(model))
+        # A form without the field keeps the title; an empty field is refused (MOD-02).
+        title = str(form["title"]).strip() if "title" in form else model.record.title
+
+        def again(status_code: int, error: str | None = None, **extra):
+            """The edit page with everything the user typed (DET-05)."""
+            typed_values = dict(values, title=title, keywords=keywords, new_keywords="", **part_values(model))
             if changes:
-                values.update(parts={**values["parts"], **changes.names}, orphan_actions=changes.orphan_actions)
-            if isinstance(exc, InvalidSourceLinks):  # DET-05b
-                return edit_page(request, library, model, values, stamp, 400, str(exc))
-            if isinstance(exc, InvalidPartNames):  # PRT-09, D-3, D-5
-                return edit_page(request, library, model, values, stamp, 400, str(exc), part_problems=exc.problems)
-            return edit_page(request, library, model, values, stamp, 409, conflict=True,  # MOD-09
-                             error="This model was changed elsewhere since you opened this page "
-                                   "(another tab or an edit by hand). Nothing was saved.")
-        state.add(model.directory)
+                typed_values.update(parts={**typed_values["parts"], **changes.names},
+                                    orphan_actions=changes.orphan_actions)
+            return edit_page(request, library, model, typed_values, stamp, status_code, error, **extra)
+
+        if not title:  # MOD-02
+            return again(400, "A model needs a title.")
+        try:
+            record = prepare_update(model.directory, stamp, **values, keywords=keywords, parts=changes)
+        except InvalidSourceLinks as exc:  # DET-05b
+            return again(400, str(exc))
+        except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3, D-5
+            return again(400, str(exc), part_problems=exc.problems)
+        except ConcurrentChange:  # MOD-09
+            return again(409, "This model was changed elsewhere since you opened this page "
+                              "(another tab or an edit by hand). Nothing was saved.", conflict=True)
+        directory = model.directory
+        if title == record.title:
+            write_sidecar(directory, record)
+        else:  # DET-05a, LIB-14, LIB-14a; SPEC-001 D-1
+            plan = plan_rename(directory, record, title)
+            if plan.conflicts:
+                return again(400, plan=plan)  # the conflicts are shown in the preview (D-4)
+            if plan.changes and str(form.get("rename_signature", "")) != plan.signature:
+                return again(200, plan=plan)
+            try:
+                directory = await run_in_threadpool(apply_rename, plan, record)
+            except RenameFailed as exc:  # LIB-16, SPEC-001 D-5
+                return again(500, str(exc))
+        state.add(directory)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
 
     # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --

@@ -14,6 +14,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-087 | SPEC-031 (deferred) | Metadata fetch for own creations: keep the mark, never set a creator? | Yes. | |
 | Q-088 | SPEC-031 (deferred) | Display "Own creation" or a configurable own name? | "Own creation". | |
 | Q-089 | SPEC-031 (deferred) | Marker on overview cards and in the list view? | A small marker. | |
+| Q-099 | SPEC-031 (deferred) | Default state of a new own creation: unpublished or published? | Unpublished. | |
+| Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. original title, metadata fetch)? | To be decided later (user). | |
+| Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
+| Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
 
 ## Answered
 

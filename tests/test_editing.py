@@ -149,7 +149,7 @@ def test_edit_page_is_prefilled(client):
     assert page.status_code == 200
     assert 'value="Old"' in page.text and 'value="CC0"' in page.text
     assert 'name="fingerprint"' in page.text
-    assert 'name="title"' not in page.text  # the title is changed by renaming (step 2i)
+    assert 'name="title" value="Lid holder"' in page.text  # step 2i: the title is edited here too
 
 
 def test_save(client, model):
