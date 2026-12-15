@@ -1,6 +1,6 @@
 # SPEC-009: Model preview
 
-- Status: Draft
+- Status: Approved (2026-12-15)
 - Related: SPEC-003, SPEC-005, SPEC-006, SPEC-012 (FreeCAD preview, deferred)
 
 ## Purpose
@@ -29,6 +29,9 @@ Thumbnails are rendered in the browser with the same three.js viewer that is
 used for the 3D view, then sent to the backend as PNG and cached (LIB-09).
 This avoids a second, server-side rendering stack. Consequence: a thumbnail
 is created the first time a model is shown in the browser, not during import.
+To avoid an overview full of placeholders, the overview renders the missing
+thumbnails of the cards on screen one after another in the background and
+stores them (Q-106).
 
 ## Requirements
 
@@ -37,10 +40,11 @@ is created the first time a model is shown in the browser, not during import.
 | PRV-01 | The system shall render STL files (ASCII and binary) as an interactive 3D view with rotate, zoom and pan. | Must |
 | PRV-02 | The system shall render 3MF files as an interactive 3D view, including all objects contained in the file. | Must |
 | PRV-03 | The system shall show a neutral placeholder for files that are not STL or 3MF, and for models without such a file. | Must |
-| PRV-04 | The system shall generate a thumbnail per model and cache it outside the library; the cache is invalidated when the preview file changes (modification time or size). | Must |
+| PRV-04 | The system shall generate a thumbnail per model and cache it outside the library; the overview generates missing thumbnails of the visible cards in the background, one after another, and shows each as soon as it is ready (Q-106); the cache is invalidated when the preview file changes (modification time or size). | Must |
 | PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL (alphabetical order), otherwise the placeholder. | Must |
 | PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
-| PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above a size limit (proposal: 100 MB; the collection contains STLs of about 200 MB) are previewed only on demand. | Should |
+| PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above 300 MB are previewed only on demand (Q-107; the collection contains STLs of about 200 MB). | Should |
+| PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). | Must |
 | PRV-08 | The system shall offer a "reset view" action. | Could |
 | PRV-09 | Colours/materials from 3MF files. | Deferred |
 | PRV-10 | Images from the model directory as preview / gallery. | Deferred |
@@ -62,3 +66,6 @@ is created the first time a model is shown in the browser, not during import.
 ## Open questions
 
 - Q-017: answered: all objects together.
+- Q-106: answered: thumbnails of visible cards are generated in the background (user, 2026-12-15).
+- Q-107: answered: 300 MB (user, 2026-12-15), after measuring about 0.3 s for 100 MB and 0.6 s for 200 MB on an Apple M1 Pro.
+- Q-108: answered: view at the top right, preview icon per row, thumbnail choice on the edit page (user, 2026-12-15).
