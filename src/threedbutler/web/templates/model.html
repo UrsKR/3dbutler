@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ model.record.title }} - 3DButler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
+{% block scripts %}<script src="{{ static('details.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set r = model.record %}
 <article class="details">
@@ -53,20 +54,19 @@
   <section class="file-list" aria-label="Files">
     <div class="files-header">
       <h2>Files</h2>
+      <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
+        <input id="add-files" name="files" type="file" multiple required hidden>
+        <button type="button" class="icon-link" aria-label="Add files" title="Add files" aria-controls="add-files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9.5 1.5h-6v13h9v-10z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 7.3v5M5.5 9.8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      </form>
       {% if has_parts %}
       <nav class="group-choice" aria-label="Group files">Group by:
         <a href="?group=type"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>
         <a href="?group=part"{% if group == "part" %} aria-current="true"{% endif %}>Part</a>
       </nav>
       {% endif %}
-      <form method="post" action="/models/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
-        <label for="add-files">Add files</label>
-        <input id="add-files" name="files" type="file" multiple required>
-        <button type="submit">Add</button>
-      </form>
       <form method="post" action="/models/{{ r.id }}/file-action" class="inline reveal">
         <input type="hidden" name="name" value="">
-        <button type="submit" name="action" value="reveal" aria-label="Show folder in file manager">Show folder in file manager</button>
+        <button type="submit" name="action" value="reveal" class="icon-link prominent" aria-label="Show folder in file manager" title="Show folder in file manager"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M1.5 12.5v-9h4.2l1.5 1.6h5.3v2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.5 12.5l2-5.4h11l-2 5.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
       </form>
     </div>
     {% set columns = 6 if has_parts else 5 %}

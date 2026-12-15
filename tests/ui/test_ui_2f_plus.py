@@ -151,5 +151,5 @@ def test_single_file_list(page, live):
     expect(page.locator("table.files")).to_have_count(1)
     expect(page.locator(".group-row")).to_have_text(["CAD files · 1", "Printable files · 1", "Other files · 2"])
     header = page.locator(".files-header")
-    expect(header.get_by_label("Add files")).to_be_visible()
+    expect(header.get_by_role("button", name="Add files")).to_be_visible()
     expect(header.get_by_role("button", name="Show folder in file manager")).to_be_visible()

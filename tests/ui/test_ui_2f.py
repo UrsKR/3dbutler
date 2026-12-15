@@ -58,8 +58,9 @@ def test_add_open_and_show(page, live, tmp_path):
     new.parent.mkdir()
     new.write_bytes(STL_BYTES)
     page.goto(f"{url}/models/{ID}")
-    page.get_by_label("Add files").set_input_files([str(new)])
-    page.get_by_role("button", name="Add", exact=True).click()
+    with page.expect_file_chooser() as chooser:  # DET-11: the icon opens the dialog, confirming adds
+        page.get_by_role("button", name="Add files").click()
+    chooser.value.set_files([str(new)])
     expect(page.locator(".files-printable")).to_contain_text("lid (2).stl")
 
     page.get_by_role("button", name="Open info.pdf").click()
@@ -68,3 +69,16 @@ def test_add_open_and_show(page, live, tmp_path):
     page.get_by_role("button", name="Show folder in file manager").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     assert opener.calls == [("open", "info.pdf"), ("reveal", "Lid holder")]
+
+
+def test_cancelled_file_dialog_adds_nothing(page, live):
+    """DET-11: cancelling the dialog leaves the page as it is."""
+    url, _library, _ = live
+    page.goto(f"{url}/models/{ID}")
+    before = page.locator("table.files").inner_text()
+    with page.expect_file_chooser() as chooser:
+        page.get_by_role("button", name="Add files").click()
+    chooser.value.set_files([])
+    expect(page).to_have_url(f"{url}/models/{ID}")
+    expect(page.locator(".error")).to_have_count(0)
+    assert page.locator("table.files").inner_text() == before
