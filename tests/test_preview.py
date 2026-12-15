@@ -310,8 +310,10 @@ def test_automatic_thumbnail_is_marked(client, library):
     """The shown file is the thumbnail source; nothing to choose, nothing to undo."""
     make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
     view = viewer(client.get(f"/models/{ID}").text)
-    assert "thumb-badge" in view and ">Thumbnail<" in view
-    assert "as thumbnail" not in view and ">Automatic<" not in view
+    assert "thumb-badge" in view
+    assert 'role="img" aria-label="Current thumbnail" title="Current thumbnail"' in view  # an icon, no text
+    assert 'class="check"' in view  # the green checkmark (D-7)
+    assert ">Thumbnail<" not in view and "as thumbnail" not in view and ">Automatic<" not in view
 
 
 def test_use_as_thumbnail(client, library):

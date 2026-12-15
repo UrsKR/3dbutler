@@ -15,6 +15,7 @@
   --warn-line: #f0d9a8;
   --warn-text: #8a5a00;
   --success-bg: #e8f4ea;
+  --ok: #1e8a3c;  /* checkmark of the current thumbnail (SPEC-009 D-7) */
   --category-bg: #fff3d6;
   --thumb-bg: #eef0f3;
   --backdrop: rgba(20, 24, 30, .35);
@@ -40,6 +41,7 @@
   --warn-line: #6b5521;
   --warn-text: #f0c36a;
   --success-bg: #1e3a24;
+  --ok: #4cc26a;
   --category-bg: #4a3b16;
   --thumb-bg: #2a2e35;
   --backdrop: rgba(0, 0, 0, .6);
@@ -62,6 +64,7 @@
     --warn-line: #6b5521;
     --warn-text: #f0c36a;
     --success-bg: #1e3a24;
+    --ok: #4cc26a;
     --category-bg: #4a3b16;
     --thumb-bg: #2a2e35;
     --backdrop: rgba(0, 0, 0, .6);
@@ -318,6 +321,7 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .file-actions .preview-link[aria-current="true"] { color: var(--accent); background: var(--accent-soft); }
 .file-actions > * { vertical-align: middle; }
 .viewer:not([data-state="ready"]) .reset-view { visibility: hidden; }
-.thumb-badge { display: inline-flex; align-items: center; gap: .3rem; color: var(--text); white-space: nowrap; }
-.thumb-badge svg { color: var(--accent); }
+.thumb-badge { display: inline-flex; align-items: center; padding: .2rem; color: var(--muted); }
+.thumb-badge .knockout { stroke: var(--panel); }
+.thumb-badge .check { stroke: var(--ok); }
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }

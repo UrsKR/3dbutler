@@ -83,7 +83,8 @@ stores them (Q-106).
   name in its accessible name). One click saves it as the model's preview file at once:
   only this field (and the change time) is written, read fresh from the sidecar, so other
   changes are never overwritten; the page then shows the same file again. When the shown
-  file is the thumbnail source, the bar says "Thumbnail"; if the user chose the file, an
+  file is the thumbnail source, the bar shows the thumbnail (landscape) icon with a green checkmark overlaid at its bottom right, reaching out of the frame
+  (accessible name and tooltip "Current thumbnail", no visible text; user 2026-12-15); if the user chose the file, an
   "Automatic" button next to it removes the choice again (PRV-05 applies). A stored
   preview file that no longer exists or is not STL/3MF is ignored (PRV-05 falls back).
   The edit page has no thumbnail choice.
