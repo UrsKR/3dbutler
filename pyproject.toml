@@ -1,6 +1,6 @@
 [project]
 name = "threedbutler"
-version = "0.3.0"
+version = "0.3.1"
 description = "3DButler: a locally run manager for 3D printing models"
 readme = "README.md"
 requires-python = ">=3.12"
