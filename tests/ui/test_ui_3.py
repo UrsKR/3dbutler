@@ -131,3 +131,18 @@ def test_overview_creates_thumbnails(page, live):
     expect(image).not_to_have_attribute("src", first, timeout=15000)
     expect(image).to_have_attribute("src", THUMBNAIL, timeout=15000)
     assert len(list(cache.rglob("*.png"))) == 1  # D-1: the old one is gone
+
+
+def test_use_as_thumbnail(page, live):
+    """DET-09, D-7: chosen in the 3D view, undone with "Automatic"."""
+    url, directory, _ = live
+    three_mf(directory / "a.3mf")
+    binary_stl(directory / "b.stl", size=10)
+    page.goto(f"{url}/models/{ID}?preview=b.stl")
+    viewer = page.locator(".viewer")
+    viewer.get_by_role("button", name="Use b.stl as thumbnail").click()
+    expect(page).to_have_url(f"{url}/models/{ID}?preview=b.stl")
+    expect(viewer.locator(".thumb-badge")).to_have_text("Thumbnail")
+    expect(viewer.locator(".dimensions")).to_have_text("10 × 10 × 10 mm")
+    viewer.get_by_role("button", name="Automatic").click()
+    expect(viewer.get_by_role("button", name="Use b.stl as thumbnail")).to_be_visible()

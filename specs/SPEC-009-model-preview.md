@@ -44,7 +44,7 @@ stores them (Q-106).
 | PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL (alphabetical order), otherwise the placeholder. | Must |
 | PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
 | PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above 300 MB are previewed only on demand (Q-107; the collection contains STLs of about 200 MB). | Should |
-| PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). | Must |
+| PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). The bar below the view shows the file name, its dimensions, the thumbnail choice (D-7) and "Reset view". | Must |
 | PRV-08 | The system shall offer a "reset view" action. | Could |
 | PRV-09 | Colours/materials from 3MF files. | Deferred |
 | PRV-10 | Images from the model directory as preview / gallery. | Deferred |
@@ -58,7 +58,7 @@ stores them (Q-106).
 - **AC-5** (PRV-04): Given a cached thumbnail, when the preview STL is replaced by a different file, then a new thumbnail is generated on next display.
 - **AC-6** (PRV-05): Given a model with `b.stl` and `a.3mf` and no selected preview file, when the thumbnail is generated, then it is rendered from `a.3mf`.
 
-## Implementation decisions (step 3, proposed by Claude, to be confirmed by the user)
+## Implementation decisions (step 3, proposed by Claude, confirmed by the user 2026-12-15)
 
 - **D-1 Thumbnail cache.** PNG files in the user cache directory of the operating
   system (`3DButler/thumbnails`, outside the library, LIB-09). A file's name is
@@ -78,10 +78,15 @@ stores them (Q-106).
 - **D-6 Choosing the previewed file.** The preview icon in a file row is a link that
   reloads the details page with that file (`?preview=<file>`). Unknown or
   non-previewable names fall back to the default (PRV-05).
-- **D-7 Thumbnail file on the edit page (DET-09).** A selection "Thumbnail file" with
-  "Automatic (first 3MF, otherwise first STL)" and every STL and 3MF file of the
-  model. A stored preview file that no longer exists or is not STL/3MF is
-  ignored (PRV-05 falls back).
+- **D-7 Thumbnail file in the 3D view (DET-09, Q-110).** When the shown file is not the
+  thumbnail source, the bar below the view offers "Use as thumbnail" (icon, with the file
+  name in its accessible name). One click saves it as the model's preview file at once:
+  only this field (and the change time) is written, read fresh from the sidecar, so other
+  changes are never overwritten; the page then shows the same file again. When the shown
+  file is the thumbnail source, the bar says "Thumbnail"; if the user chose the file, an
+  "Automatic" button next to it removes the choice again (PRV-05 applies). A stored
+  preview file that no longer exists or is not STL/3MF is ignored (PRV-05 falls back).
+  The edit page has no thumbnail choice.
 - **D-8 Where thumbnails are made.** Only the overview creates thumbnails (grid and
   list), one after another, for the cards that are on screen. The details page
   does not create them.

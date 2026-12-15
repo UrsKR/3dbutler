@@ -57,8 +57,23 @@
     <p class="viewer-status" role="status">{% if large %}{{ shown.name }} is large and is shown on request.{% else %}Loading {{ shown.name }}&hellip;{% endif %}</p>
     {% if large %}<button type="button" class="show-preview">Show preview ({{ shown.size|filesize }})</button>{% endif %}
     <div class="viewer-bar">
-      <span class="viewer-name">{{ shown.name }}</span>
+      <span class="viewer-name" title="{{ shown.name }}">{{ shown.name }}</span>
       <span class="dimensions"></span>
+      {# DET-09, SPEC-009 D-7 #}
+      {% if thumbnail_file and thumbnail_file.name == shown.name %}
+      <span class="thumb-badge" title="The overview shows this file as the model's picture"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg>Thumbnail</span>
+      {% if r.preview_file == shown.name %}
+      <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
+        <input type="hidden" name="name" value=""><input type="hidden" name="shown" value="{{ shown.name }}">
+        <button type="submit" class="link-button" title="Let 3DButler choose again: first 3MF, otherwise first STL">Automatic</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
+        <input type="hidden" name="name" value="{{ shown.name }}">
+        <button type="submit" class="icon-link" aria-label="Use {{ shown.name }} as thumbnail" title="Use {{ shown.name }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
+      </form>
+      {% endif %}
       <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4.3 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>

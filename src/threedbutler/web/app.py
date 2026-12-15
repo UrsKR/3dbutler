@@ -69,7 +69,7 @@ from ..settings import (
     save_settings,
     validate_library_root,
 )
-from ..sidecar import read_sidecar, write_sidecar
+from ..sidecar import now_iso, read_sidecar, write_sidecar
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import plural
 
@@ -482,6 +482,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=initial_preview(model.record, model.files, preview),  # DET-03, D-6
+                      thumbnail_file=thumbnail_source(model.record, model.files),
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
@@ -497,6 +498,31 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return render(request, "not_found.html", status_code=404)
         return FileResponse(model.directory / name, media_type="application/octet-stream",
                             headers={"Cache-Control": "no-cache"})
+
+    @app.post("/models/{model_id}/thumbnail-file")
+    async def choose_thumbnail_file(request: Request, model_id: str):
+        """DET-09, D-7: saved at once; only this field is written, read fresh from the sidecar."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        name = str(form.get("name", ""))
+        shown = str(form.get("shown", "")) or name
+        if name and not (is_previewable(name) and name in {f.name for f in model.files}):
+            return details_page(request, library, model, 400, f"{name} is not an STL or 3MF file of this model.")
+        try:
+            record = read_sidecar(model.directory)
+            record.preview_file = name or None
+            record.updated_at = now_iso()
+            write_sidecar(model.directory, record)
+        except OSError as exc:
+            return details_page(request, library, model, 500,
+                                f"The thumbnail file could not be saved: {exc.strerror or exc}", preview=shown)
+        state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}?{urlencode({'preview': shown})}", status_code=303)
 
     @app.get("/thumbnails/{model_id}/{key}.png")
     def thumbnail_image(model_id: str, key: str):
@@ -597,8 +623,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
                       single=single, single_part=single_part_note(files, model.record.title) if single else None,
                       rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
-                      part_problems=part_problems or {}, plan=plan,
-                      previewable=[f for f in files if is_previewable(f.name)])  # DET-09, D-7
+                      part_problems=part_problems or {}, plan=plan)
 
     def part_values(model) -> dict:
         return {"parts": part_names(model.record.file_info), "orphan_actions": {}}
@@ -615,7 +640,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         values = {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
                   "creator_name": r.creator_name or "",
                   "license": r.license or "", "keywords": list(r.keywords), "new_keywords": "",
-                  "preview_file": r.preview_file or "", **part_values(model)}
+                  **part_values(model)}
         return edit_page(request, library, model, values, fingerprint(model.directory))
 
     @app.post("/models/{model_id}/edit")
@@ -629,8 +654,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         values = {name: str(form.get(name, "")) for name in EDIT_FIELDS}
         stamp = str(form.get("fingerprint", ""))
-        # DET-09, D-7: a form without the field keeps the thumbnail file; empty means automatic
-        chosen_preview = str(form["preview_file"]) if "preview_file" in form else None
         typed = [str(k) for k in form.getlist("keywords")] + str(form.get("new_keywords", "")).split(",")
         keywords = apply_spellings(typed, [name for name, _ in library.keyword_counts()])  # KEY-04, KEY-04a
         changes = PartChanges(  # SPEC-027 D-1, D-5
@@ -646,9 +669,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
         def again(status_code: int, error: str | None = None, **extra):
             """The edit page with everything the user typed (DET-05)."""
-            typed_values = dict(values, title=title, keywords=keywords, new_keywords="", **part_values(model),
-                                preview_file=(model.record.preview_file or "") if chosen_preview is None
-                                else chosen_preview)
+            typed_values = dict(values, title=title, keywords=keywords, new_keywords="", **part_values(model))
             if changes:
                 typed_values.update(parts={**typed_values["parts"], **changes.names},
                                     orphan_actions=changes.orphan_actions)
@@ -656,8 +677,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
         if not title:  # MOD-02
             return again(400, "A model needs a title.")
-        if chosen_preview and not (is_previewable(chosen_preview) and chosen_preview in {f.name for f in model.files}):
-            return again(400, f"{chosen_preview} is not an STL or 3MF file of this model.")
         try:
             record = prepare_update(model.directory, stamp, **values, keywords=keywords, parts=changes)
         except InvalidSourceLinks as exc:  # DET-05b
@@ -667,8 +686,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except ConcurrentChange:  # MOD-09
             return again(409, "This model was changed elsewhere since you opened this page "
                               "(another tab or an edit by hand). Nothing was saved.", conflict=True)
-        if chosen_preview is not None:
-            record.preview_file = chosen_preview or None
         directory = model.directory
         if title == record.title:
             write_sidecar(directory, record)

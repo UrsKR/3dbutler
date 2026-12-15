@@ -1,6 +1,7 @@
 """Step 3: preview and thumbnails, server side (SPEC-009 PRV-03 to PRV-05, PRV-07, PRV-11;
 SPEC-006 DET-03, DET-09; SPEC-001 LIB-09; decisions D-1 to D-8 of SPEC-009)."""
 
+import json
 import os
 import re
 
@@ -295,48 +296,77 @@ def test_large_file_on_demand(client, library):
     assert 'data-on-demand="false"' in viewer(client.get(f"/models/{other}").text)
 
 
-# --- thumbnail file on the edit page (DET-09, D-7) -------------------------------------------------
+# --- thumbnail file in the 3D view (DET-09, D-7, Q-110) ----------------------------------------------
 
-def edit_form(client, **changes):
-    page = client.get(f"/models/{ID}/edit").text
-    stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
-    data = {"fingerprint": stamp, "title": "Clip", "description": "", "source_urls": "", "creator_name": "",
-            "license": ""}
-    data.update(changes)
-    return data
-
-
-def test_edit_page_offers_thumbnail_file(client, library):
-    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf", "info.pdf"), preview_file="b.stl")
-    page = client.get(f"/models/{ID}/edit").text
-    select = page[page.index('<select id="preview_file"'):page.index("</select>", page.index('id="preview_file"'))]
-    assert '<option value="">Automatic (first 3MF, otherwise first STL)</option>' in select
-    assert '<option value="b.stl" selected>b.stl</option>' in select and '<option value="a.3mf">' in select
-    assert "info.pdf" not in select
+def test_offer_to_use_shown_file(client, library):
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
+    view = viewer(client.get(f"/models/{ID}?preview=b.stl").text)
+    assert f'action="/models/{ID}/thumbnail-file"' in view and 'name="name" value="b.stl"' in view
+    assert 'aria-label="Use b.stl as thumbnail" title="Use b.stl as thumbnail"' in view
+    assert "thumb-badge" not in view
 
 
-def test_no_thumbnail_choice_without_previewable_files(client, library):
-    make_model(library, "Clip", id=ID, files=("lid.FCStd",))
-    assert 'id="preview_file"' not in client.get(f"/models/{ID}/edit").text
+def test_automatic_thumbnail_is_marked(client, library):
+    """The shown file is the thumbnail source; nothing to choose, nothing to undo."""
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
+    view = viewer(client.get(f"/models/{ID}").text)
+    assert "thumb-badge" in view and ">Thumbnail<" in view
+    assert "as thumbnail" not in view and ">Automatic<" not in view
 
 
-def test_save_thumbnail_file(client, library):
+def test_use_as_thumbnail(client, library):
     directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
-    response = client.post(f"/models/{ID}/edit", data=edit_form(client, preview_file="b.stl"), follow_redirects=False)
-    assert response.status_code == 303 and read_sidecar(directory).preview_file == "b.stl"
-    assert f'data-src="/models/{ID}/files/b.stl"' in viewer(client.get(f"/models/{ID}").text)
-    client.post(f"/models/{ID}/edit", data=edit_form(client, preview_file=""))
-    assert read_sidecar(directory).preview_file is None
+    response = client.post(f"/models/{ID}/thumbnail-file", data={"name": "b.stl"}, follow_redirects=False)
+    assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}?preview=b.stl"
+    record = read_sidecar(directory)
+    assert record.preview_file == "b.stl" and record.updated_at != "2026-01-01T00:00:00+00:00"
+    view = viewer(client.get(f"/models/{ID}?preview=b.stl").text)
+    assert "thumb-badge" in view and ">Automatic<" in view and 'name="name" value=""' in view
+    assert f'data-thumb-source="/models/{ID}/files/b.stl"' in card(client.get("/").text, ID)  # PRV-05
 
 
-def test_form_without_field_keeps_thumbnail_file(client, library):
+def test_back_to_automatic(client, library):
     directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="b.stl")
-    client.post(f"/models/{ID}/edit", data=edit_form(client))
-    assert read_sidecar(directory).preview_file == "b.stl"
-
-
-def test_invalid_thumbnail_file_is_refused(client, library):
-    directory = make_model(library, "Clip", id=ID, files=("b.stl", "info.pdf"))
-    response = client.post(f"/models/{ID}/edit", data=edit_form(client, preview_file="info.pdf"))
-    assert response.status_code == 400 and "info.pdf is not an STL or 3MF file of this model." in response.text
+    response = client.post(f"/models/{ID}/thumbnail-file", data={"name": "", "shown": "b.stl"},
+                           follow_redirects=False)
+    assert response.headers["location"] == f"/models/{ID}?preview=b.stl"
     assert read_sidecar(directory).preview_file is None
+
+
+def test_only_the_thumbnail_file_is_written(client, library):
+    """D-7: read fresh, so a change made elsewhere since the page was opened is kept."""
+    directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
+    client.get(f"/models/{ID}")
+    sidecar = directory / "3dbutler.json"
+    data = json.loads(sidecar.read_text(encoding="utf-8"))
+    data.update(description="Written by hand", custom_field=[1, 2])
+    sidecar.write_text(json.dumps(data), encoding="utf-8")
+    client.post(f"/models/{ID}/thumbnail-file", data={"name": "b.stl"})
+    after = json.loads(sidecar.read_text(encoding="utf-8"))
+    assert after["description"] == "Written by hand" and after["custom_field"] == [1, 2]
+    assert after["preview_file"] == "b.stl"
+
+
+@pytest.mark.parametrize("name", ["info.pdf", "missing.stl", "../b.stl"])
+def test_invalid_thumbnail_file_is_refused(client, library, name):
+    directory = make_model(library, "Clip", id=ID, files=("b.stl", "info.pdf"))
+    response = client.post(f"/models/{ID}/thumbnail-file", data={"name": name})
+    assert response.status_code == 400 and f"{name} is not an STL or 3MF file of this model." in response.text
+    assert read_sidecar(directory).preview_file is None
+
+
+def test_unknown_model(client):
+    assert client.post("/models/unknown/thumbnail-file", data={"name": "a.stl"}).status_code == 404
+
+
+def test_edit_page_has_no_thumbnail_choice(client, library):
+    """Q-110: the choice moved to the 3D view; saving the edit page keeps it."""
+    directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="b.stl")
+    page = client.get(f"/models/{ID}/edit").text
+    assert "preview_file" not in page and "Thumbnail file" not in page
+    stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
+    client.post(f"/models/{ID}/edit", data={"fingerprint": stamp, "title": "Clip", "description": "x",
+                                            "source_urls": "", "creator_name": "", "license": "",
+                                            "preview_file": "a.3mf"})
+    record = read_sidecar(directory)
+    assert record.description == "x" and record.preview_file == "b.stl"
