@@ -83,6 +83,10 @@ Further observations:
 - **AC-8** (LIB-16, D-4): Given the move on disk fails, then the model stays where it was, directories created for the move are removed again, and the message names the reason.
 - **AC-9** (CAT-05, LIB-19, D-5): Given `Home/Kitchen` contains only "Lid holder" and a `.DS_Store`, when the model is moved to `Garden`, then `Home/Kitchen/` is deleted, and `Home/` too if nothing else is in it; a directory that still holds another file or a hidden file such as `.notes` is kept.
 
+- **AC-10** (CAT-06, D-6): Given models in `Home/Kitchen`, when the user renames the subcategory "Kitchen" of "Home" to "Cooking", then the folder is `<root>/Home/Cooking/`, the models keep their files, sidecars and addresses, and the overview lists "Cooking" instead of "Kitchen"; `Replacements/Kitchen` is not affected (CAT-10).
+- **AC-11** (CAT-06, LIB-16, D-7): Given categories "Home" and "Garden", when the user renames "Home" to "garden", then nothing is changed and the message says that "Garden" already exists and that models can be moved instead.
+- **AC-12** (CAT-06, D-8): Given category "home", when it is renamed to "Home", then the folder is `<root>/Home/`.
+
 ## Decisions for build step 2h (confirmed by the user 2026-12-14)
 
 - **D-1, where (CAT-04, DET-14):** the details page has a "Move" button next to the category line. It opens a page "Move <title>" with the fields Category and Subcategory, prefilled with the current values and offering existing names as suggestions (as on the "New model" page). An empty subcategory means none; both empty means "Without category". Saving moves the model at once; if the location does not change, nothing happens.
@@ -90,6 +94,13 @@ Further observations:
 - **D-3, refusals (LIB-16, LIB-13, CAT-02):** nothing is changed and the reason is shown when: a directory with the model directory's name (case ignored) already exists at the target; the target category or subcategory directory is itself a model directory; a subcategory is given without a category; a name gives no usable directory name; the model directory no longer exists (rescan needed).
 - **D-4, safe move (LIB-16):** the model directory is moved with a single rename on disk, which either happens completely or not at all. If it fails (e.g. a file is open in another program on Windows, or the target is on another drive), directories created for the move are removed again and the reason is shown. There is no copy-and-delete fallback.
 - **D-5, empty directories (CAT-05, LIB-19):** after a successful move, the old subcategory and then the old category directory are deleted if they are now empty. A directory that contains only operating system metadata files (`.DS_Store`, `Thumbs.db`, `desktop.ini`) counts as empty; these files are deleted with it. Any other file, hidden or not, keeps the directory. If deleting fails, the directory stays and is reported as empty at the next scan (ADD-07); the move itself counts as done.
+
+## Decisions for build step 2j (D-6, D-7, D-9 confirmed by the user 2026-12-15; D-8 under discussion)
+
+- **D-6, where (CAT-06):** when the overview is filtered to a category or a subcategory, the result line ("3 models in Home / Kitchen") shows a small pen icon next to the name (user, 2026-12-15: subtler than a text link). Its accessible name and tooltip are "Rename category" or "Rename subcategory". It opens a page with the field "New name", prefilled with the current name. Saving renames the folder at once and returns to the overview, filtered to the renamed category or subcategory. An unchanged name changes nothing. "Without category" and "Without subcategory" cannot be renamed.
+- **D-7, refusals (LIB-16):** nothing is changed and the reason is shown when: another category (for a subcategory: another subcategory of the same category) has the new name, case ignored (no merging; models can be moved one by one with CAT-04); anything else at that level has the new name, e.g. a model folder or a file; the name gives no usable folder name (LIB-05); the category or subcategory no longer exists (rescan needed). A change of case only is allowed.
+- **D-8, safe rename (LIB-16):** the folder is renamed with a single rename on disk (two steps via a temporary name for a change of case only). If it fails, nothing is changed and the reason is shown.
+- **D-9, what changes:** only the folder name. Sidecars and files are not touched, models keep their addresses, and the index is updated without a full rescan. Ordinary keywords with the old name are not renamed (CAT-12).
 
 ## Open questions
 

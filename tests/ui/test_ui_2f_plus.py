@@ -117,7 +117,7 @@ def test_choice_overrides_system(page, live):
 
 
 PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/move", "/keywords", "/settings", "/models/new",
-         "/models/import-folder", "/models/unknown"]
+         "/models/import-folder", "/models/unknown", "/?cat=Home", "/categories/rename?cat=Home&sub=Kitchen"]
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])

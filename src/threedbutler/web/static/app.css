@@ -277,3 +277,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .rename-table th { color: var(--muted); font-size: .85rem; }
 .rename-table .folder td { font-weight: 600; }
 .rename-table .unchanged { color: var(--muted); font-style: italic; font-weight: normal; }
+
+/* Rename category (SPEC-017 CAT-06, step 2j) */
+.result-count .rename-category { display: inline-flex; vertical-align: -1px; margin-left: .35rem; padding: .15rem; border-radius: 4px; color: var(--muted); }
+.result-count .rename-category:hover, .result-count .rename-category:focus-visible { color: var(--accent); background: var(--accent-soft); }

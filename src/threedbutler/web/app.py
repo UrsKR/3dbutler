@@ -17,6 +17,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
+from ..categories import RenameRefused, category_folder, rename_category
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
@@ -614,6 +615,43 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return move_page(request, library, model, values, 400, str(exc))
         state.add(target)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- renaming categories (SPEC-017 CAT-06, D-6 to D-9; SPEC-001 LIB-16) ------------------
+
+    def category_page(request: Request, category: str, subcategory: str | None, new_name: str,
+                      status_code: int = 200, error: str | None = None):
+        return render(request, "rename_category.html", status_code=status_code, category=category,
+                      subcategory=subcategory, new_name=new_name, error=error)
+
+    @app.get("/categories/rename")
+    def category_rename_get(request: Request, cat: str = "", sub: str = ""):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        try:
+            folder = category_folder(library.root, cat, sub or None)
+        except RenameRefused:
+            return render(request, "not_found.html", status_code=404)
+        category = folder.parent.name if sub else folder.name
+        return category_page(request, category, folder.name if sub else None, folder.name)
+
+    @app.post("/categories/rename")
+    async def category_rename_post(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        cat, sub, new_name = (str(form.get(name, "")) for name in ("cat", "sub", "new_name"))
+        try:
+            old = category_folder(library.root, cat, sub or None)
+            target = await run_in_threadpool(rename_category, library.root, cat, sub or None, new_name)
+        except RenameRefused as exc:
+            return category_page(request, cat, sub or None, new_name, 400, str(exc))
+        for model in list(library.models):  # D-9: index updated without a full rescan
+            if model.directory.is_relative_to(old):
+                state.add(target / model.directory.relative_to(old))
+        query = {"cat": target.parent.name, "sub": target.name} if sub else {"cat": target.name}
+        return RedirectResponse("/?" + urlencode(query), status_code=303)
 
     # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------
 
