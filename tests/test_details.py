@@ -81,6 +81,19 @@ def test_empty_fields_say_not_set(client, library):
     assert "never" in info  # metadata fetch
 
 
+def test_rarely_needed_fields_are_collapsed(client, full):
+    """DET-02a, AC-10: closed by default, everything still in the page."""
+    info = section(client.get(f"/models/{ID}").text, "record-info")
+    start = info.index('<details class="more-info">')
+    end = info.index("</details>", start)
+    more, rest = info[start:end], info[:start] + info[end:]
+    assert "<summary>More information</summary>" in more
+    for name in ("Metadata fetched", "Thumbnail file", "Added", "Changed", "ID"):
+        assert f"<dt>{name}</dt>" in more and f"<dt>{name}</dt>" not in rest
+    for name in ("Creator", "License", "Source links"):
+        assert f"<dt>{name}</dt>" in rest
+
+
 def test_timestamps_in_local_time():
     value = "2026-01-02T08:30:00+00:00"
     expected = datetime.fromisoformat(value).astimezone().strftime("%Y-%m-%d %H:%M")

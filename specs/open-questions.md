@@ -118,6 +118,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-098 | Do CAD files count for single-part? | Yes: a model is single-part when no CAD format and no printable format occurs twice. This replaces the condition "at least one printable file" of Q-094 (user, 2026-12-14). | PRT-11 |
 | Q-103 | Rescan on a details page: only that model folder? | No: one icon in the top bar that does different things depending on the page would surprise, and a rescan of one folder would miss changes elsewhere. The icon always rescans the whole library and returns to the page it was used on (user's fallback, 2026-12-15). | OVR-11 |
 | Q-104 | Original title: keep? | No, not needed (user, 2026-12-15): not shown, edited, fetched or searched. Values in existing sidecars stay untouched (MOD-07). | MOD-04, OVR-04, DET-05, SRC-03 |
+| Q-105 | Details page: collapse the model ID under "More information" as well? | Yes (user, 2026-12-15). | DET-02a |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

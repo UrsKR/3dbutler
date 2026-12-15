@@ -203,9 +203,13 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 
 /* Details page (SPEC-006, step 2b) */
 .details .location { color: var(--muted); margin: -.5rem 0 1rem; display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
-.details .fields { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
+.details .fields { display: grid; grid-template-columns: 9.5rem 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
 .details .fields dt { color: var(--muted); }
 .details .fields dd { margin: 0; overflow-wrap: anywhere; }
+.details .more-info { margin: -.4rem 0 1rem; }
+.details .more-info summary { color: var(--muted); cursor: pointer; width: max-content; }
+.details .more-info summary:hover, .details .more-info summary:focus-visible { color: var(--text); }
+.details .more-info .fields { margin: .5rem 0 0; }
 .details .unset { color: var(--muted); font-style: italic; }
 .details .description { white-space: pre-wrap; }
 .details table.files { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }

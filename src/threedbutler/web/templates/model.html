@@ -32,12 +32,17 @@
       <dd>{% for url in r.source_urls %}
             <div>{% if is_web_url(url) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>{% else %}{{ url }}{% endif %}</div>
           {% else %}{{ value(none) }}{% endfor %}</dd>
-      <dt>Metadata fetched</dt><dd>{% if r.metadata_fetched_at %}{{ r.metadata_fetched_at|timestamp }}{% else %}<span class="unset">never</span>{% endif %}</dd>
-      <dt>Thumbnail file</dt><dd>{{ value(r.preview_file) }}</dd>
-      <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
-      <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>
-      <dt>ID</dt><dd><code>{{ r.id }}</code></dd>
     </dl>
+    <details class="more-info">
+      <summary>More information</summary>
+      <dl class="fields">
+        <dt>Metadata fetched</dt><dd>{% if r.metadata_fetched_at %}{{ r.metadata_fetched_at|timestamp }}{% else %}<span class="unset">never</span>{% endif %}</dd>
+        <dt>Thumbnail file</dt><dd>{{ value(r.preview_file) }}</dd>
+        <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
+        <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>
+        <dt>ID</dt><dd><code>{{ r.id }}</code></dd>
+      </dl>
+    </details>
   </section>
 
   {% if r.description %}
