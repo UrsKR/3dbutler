@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ model.record.title }} - 3DButler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
-{% block scripts %}<script src="{{ static('details.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static('details.js') }}" defer></script>
+<script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block content %}
 {% set r = model.record %}
 <article class="details">
+  <div class="details-head">
+  <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a></div>
 
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -45,6 +48,27 @@
       </dl>
     </details>
   </section>
+  </div>
+
+  {# SPEC-009 PRV-01 to PRV-03, PRV-06 to PRV-08, PRV-11; SPEC-006 DET-03 #}
+  {% if shown %}{% set large = too_large(shown) %}
+  <section class="viewer" aria-label="3D preview" data-src="/models/{{ r.id }}/files/{{ shown.name|urlencode }}" data-format="{{ preview_format(shown.name) }}" data-name="{{ shown.name }}" data-on-demand="{{ 'true' if large else 'false' }}" data-state="{{ 'waiting' if large else 'loading' }}">
+    <canvas aria-label="3D view of {{ shown.name }}"></canvas>
+    <p class="viewer-status" role="status">{% if large %}{{ shown.name }} is large and is shown on request.{% else %}Loading {{ shown.name }}&hellip;{% endif %}</p>
+    {% if large %}<button type="button" class="show-preview">Show preview ({{ shown.size|filesize }})</button>{% endif %}
+    <div class="viewer-bar">
+      <span class="viewer-name">{{ shown.name }}</span>
+      <span class="dimensions"></span>
+      <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4.3 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </section>
+  {% else %}
+  <section class="viewer placeholder-view" aria-label="3D preview">
+    <img src="{{ static('placeholder.svg') }}" alt="">
+    <p class="viewer-status">No 3D preview: this model has no STL or 3MF file.</p>
+  </section>
+  {% endif %}
+  </div>
 
   {% if r.description %}
   <h2>Description</h2>
@@ -80,6 +104,7 @@
         {% for f in files %}
         <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
+            {% if is_previewable(f.name) %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if shown and shown.name == f.name %} aria-current="true"{% endif %} aria-label="Preview {{ f.name }}" title="Preview {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5 14 4.7v6.6L8 14.5 2 11.3V4.7z M2 4.7 8 8l6-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></a>{% endif %}
             <form method="post" action="/models/{{ r.id }}/file-action" class="inline">
               <input type="hidden" name="name" value="{{ f.name }}">
               {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="icon-link" aria-label="Open {{ f.name }}" title="Open {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 2.5H2.5v11h11V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5h5v5M14.5 1.5 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>{% endif %}

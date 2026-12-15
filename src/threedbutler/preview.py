@@ -1,0 +1,104 @@
+"""Preview and thumbnails (SPEC-009 PRV-03 to PRV-05, PRV-07; SPEC-006 DET-03; decisions D-1 to D-3, D-6, D-7).
+
+The browser renders the 3D view and the thumbnails (SPEC-009 technical approach); this module decides
+which file is shown and keeps the thumbnail cache outside the library (LIB-09).
+"""
+
+import hashlib
+import json
+import os
+import re
+import uuid
+from pathlib import Path, PurePath
+
+from .library import FileEntry
+from .sidecar import ModelRecord
+
+PREVIEW_LIMIT = 300 * 1024 * 1024  # PRV-07, Q-107: larger files are previewed only on demand
+MAX_THUMBNAIL = 2 * 1024 * 1024  # D-2
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+_KEY = re.compile(r"[0-9a-f]{32}")
+_FORMATS = {".stl": "stl", ".3mf": "3mf"}
+
+
+class InvalidThumbnail(ValueError):
+    """Not a PNG, too large, or an unusable key (D-2)."""
+
+
+def preview_format(name: str) -> str | None:
+    """'stl' or '3mf' for previewable files (PRV-01, PRV-02), otherwise None."""
+    return _FORMATS.get(PurePath(name).suffix.lower())
+
+
+def is_previewable(name: str) -> bool:
+    return preview_format(name) is not None
+
+
+def too_large(entry: FileEntry) -> bool:
+    return entry.size > PREVIEW_LIMIT
+
+
+def thumbnail_source(record: ModelRecord, files: list[FileEntry]) -> FileEntry | None:
+    """PRV-05: the selected preview file, otherwise the first 3MF, otherwise the first STL (D-7)."""
+    if record.preview_file:
+        chosen = next((f for f in files if f.name == record.preview_file and is_previewable(f.name)), None)
+        if chosen:
+            return chosen
+    for wanted in ("3mf", "stl"):
+        candidates = sorted((f for f in files if preview_format(f.name) == wanted),
+                            key=lambda f: (f.name.casefold(), f.name))
+        if candidates:
+            return candidates[0]
+    return None
+
+
+def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str | None) -> FileEntry | None:
+    """DET-03, D-6: the requested file if it is a previewable file of the model, otherwise PRV-05."""
+    if requested:
+        chosen = next((f for f in files if f.name == requested and is_previewable(f.name)), None)
+        if chosen:
+            return chosen
+    return thumbnail_source(record, files)
+
+
+class ThumbnailCache:
+    """PNG files outside the library (LIB-09, D-1); one per model, named after the model and the source file."""
+
+    def __init__(self, directory: Path):
+        self.directory = directory / "thumbnails"
+
+    @staticmethod
+    def key(model_id: str, entry: FileEntry) -> str:
+        """Changes with the source's name, size and modification time (PRV-04)."""
+        content = json.dumps([model_id, entry.name, entry.size, entry.modified.timestamp()])
+        return hashlib.sha256(content.encode("utf-8")).hexdigest()[:32]
+
+    @staticmethod
+    def _prefix(model_id: str) -> str:
+        return hashlib.sha256(model_id.encode("utf-8")).hexdigest()[:16]
+
+    def _path(self, model_id: str, key: str) -> Path:
+        if not _KEY.fullmatch(key):
+            raise InvalidThumbnail("Unusable thumbnail key.")
+        return self.directory / f"{self._prefix(model_id)}-{key}.png"
+
+    def get(self, model_id: str, key: str) -> Path | None:
+        try:
+            path = self._path(model_id, key)
+        except InvalidThumbnail:
+            return None
+        return path if path.is_file() else None
+
+    def store(self, model_id: str, key: str, data: bytes) -> Path:
+        """Write the thumbnail atomically and delete older ones of the same model (D-1)."""
+        path = self._path(model_id, key)
+        if not data.startswith(PNG_SIGNATURE) or len(data) > MAX_THUMBNAIL:
+            raise InvalidThumbnail("A thumbnail must be a PNG image of at most 2 MB.")
+        self.directory.mkdir(parents=True, exist_ok=True)
+        temporary = self.directory / f".{uuid.uuid4().hex}.tmp"
+        temporary.write_bytes(data)
+        os.replace(temporary, path)
+        for old in self.directory.glob(f"{self._prefix(model_id)}-*.png"):
+            if old != path:
+                old.unlink(missing_ok=True)
+        return path

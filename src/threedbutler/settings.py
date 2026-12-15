@@ -12,6 +12,7 @@ APP_NAME = "3DButler"
 SETTINGS_FILE = "settings.json"
 DEFAULT_PORT = 8765
 CONFIG_DIR_ENV = "THREEDBUTLER_CONFIG_DIR"
+CACHE_DIR_ENV = "THREEDBUTLER_CACHE_DIR"
 APPEARANCES = ("light", "dark", "system")  # SPEC-032 APP-01; "system" is the default (APP-02)
 
 
@@ -32,6 +33,14 @@ def default_config_dir() -> Path:
     if override:
         return Path(override)
     return Path(platformdirs.user_config_dir(APP_NAME, appauthor=False))
+
+
+def default_cache_dir() -> Path:
+    """LIB-09: caches (thumbnails) live outside the library; the environment variable allows isolated runs."""
+    override = os.environ.get(CACHE_DIR_ENV)
+    if override:
+        return Path(override)
+    return Path(platformdirs.user_cache_dir(APP_NAME, appauthor=False))
 
 
 def _path(value) -> Path | None:

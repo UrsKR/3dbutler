@@ -1,0 +1,134 @@
+/*
+ * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08; decisions D-2, D-4, D-5).
+ * Shared by the details page (preview.js) and the overview (thumbnails.js).
+ */
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const VIEW_DIRECTION = new THREE.Vector3(1, -1.3, 0.9).normalize();  // front right, from above
+const MODEL_COLOR = 0x8fa3ba;  // colours from 3MF files are deferred (PRV-09)
+export const THUMBNAIL_WIDTH = 400;  // D-2
+export const THUMBNAIL_HEIGHT = 300;
+
+function material() {
+  return new THREE.MeshStandardMaterial({ color: MODEL_COLOR, roughness: 0.65, metalness: 0.05,
+                                          side: THREE.DoubleSide });
+}
+
+/** Fetch and parse an STL or 3MF file; resolves to a group of meshes in millimetres, Z up (D-4, D-5). */
+export async function loadModel(url, format) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`the file could not be read (${response.status})`);
+  const data = await response.arrayBuffer();
+  const group = new THREE.Group();
+  if (format === "stl") {
+    const geometry = new STLLoader().parse(data);
+    geometry.computeVertexNormals();  // normals stored in STL files are often missing or wrong
+    group.add(new THREE.Mesh(geometry, material()));
+  } else {
+    let parsed = null;
+    try {
+      parsed = new ThreeMFLoader().parse(data);
+    } catch (error) {
+      console.warn(`3DButler: ${url}: ${error.message}`);
+    }
+    if (!parsed) throw new Error("it is not a readable 3MF file");
+    parsed.traverse((node) => {
+      if (!node.isMesh) return;
+      if (!node.geometry.attributes.normal) node.geometry.computeVertexNormals();
+      (Array.isArray(node.material) ? node.material : [node.material]).forEach((m) => m && m.dispose());
+      node.material = material();
+    });
+    group.add(parsed);
+  }
+  let meshes = 0;
+  group.traverse((node) => { if (node.isMesh) meshes += 1; });
+  if (meshes === 0) throw new Error("the file contains no objects");
+  group.userData.meshes = meshes;
+  return group;
+}
+
+export function dispose(object) {
+  object.traverse((node) => {
+    if (node.isMesh) {
+      node.geometry.dispose();
+      node.material.dispose();
+    }
+  });
+}
+
+/** Bounding box size as "20 × 20 × 12.5 mm" (PRV-06, D-4). */
+export function dimensions(object) {
+  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+  const mm = (value) => String(Math.round(value * 10) / 10);
+  return `${mm(size.x)} × ${mm(size.y)} × ${mm(size.z)} mm`;
+}
+
+function stage(object, aspect) {
+  const scene = new THREE.Scene();
+  scene.add(object);
+  const sky = new THREE.HemisphereLight(0xffffff, 0x5a6270, 2.0);
+  sky.position.set(0, 0, 1);
+  scene.add(sky);
+  const camera = new THREE.PerspectiveCamera(35, aspect, 0.1, 1000);
+  camera.up.set(0, 0, 1);
+  const lamp = new THREE.DirectionalLight(0xffffff, 1.6);
+  lamp.position.set(1, 1, 2);
+  camera.add(lamp);  // the light moves with the view
+  scene.add(camera);
+  const sphere = new THREE.Box3().setFromObject(object).getBoundingSphere(new THREE.Sphere());
+  const radius = Math.max(sphere.radius, 0.001);
+  const distance = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.08;
+  camera.position.copy(sphere.center).addScaledVector(VIEW_DIRECTION, distance);
+  camera.near = distance / 100;
+  camera.far = distance * 100;
+  camera.lookAt(sphere.center);
+  camera.updateProjectionMatrix();
+  return { scene, camera, center: sphere.center };
+}
+
+/** Interactive view in canvas: rotate, zoom, pan (PRV-01) and reset (PRV-08). */
+export function showModel(canvas, object) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  const { scene, camera, center } = stage(object, canvas.clientWidth / Math.max(canvas.clientHeight, 1));
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.copy(center);
+  controls.update();
+  controls.saveState();
+  const render = () => renderer.render(scene, camera);
+  const resize = () => {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    render();
+  };
+  controls.addEventListener("change", render);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  return {
+    reset() { controls.reset(); render(); },
+  };
+}
+
+let thumbnailRenderer = null;
+
+/** A PNG of the model in the initial view direction (PRV-04, D-2); disposes the object. */
+export async function thumbnailBlob(object) {
+  if (!thumbnailRenderer) {
+    thumbnailRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    thumbnailRenderer.setPixelRatio(1);
+    thumbnailRenderer.setSize(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, false);
+  }
+  const { scene, camera } = stage(object, THUMBNAIL_WIDTH / THUMBNAIL_HEIGHT);
+  thumbnailRenderer.render(scene, camera);
+  dispose(object);
+  return new Promise((resolve, reject) => {
+    thumbnailRenderer.domElement.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no image"))),
+                                        "image/png");
+  });
+}

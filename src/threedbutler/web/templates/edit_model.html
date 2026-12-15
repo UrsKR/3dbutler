@@ -69,6 +69,15 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="8">{{ values.description }}</textarea>
 
+    {% if previewable %}{# DET-09, SPEC-009 D-7 #}
+    <label for="preview_file">Thumbnail file</label>
+    <select id="preview_file" name="preview_file">
+      <option value="">Automatic (first 3MF, otherwise first STL)</option>
+      {% for f in previewable %}<option value="{{ f.name }}"{% if f.name == values.preview_file %} selected{% endif %}>{{ f.name }}</option>{% endfor %}
+    </select>
+    <p class="hint">The overview shows this file as the model's picture.</p>
+    {% endif %}
+
     {% if single %}
     {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
     {% elif part_files or orphans %}

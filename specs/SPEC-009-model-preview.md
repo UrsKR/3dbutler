@@ -58,6 +58,34 @@ stores them (Q-106).
 - **AC-5** (PRV-04): Given a cached thumbnail, when the preview STL is replaced by a different file, then a new thumbnail is generated on next display.
 - **AC-6** (PRV-05): Given a model with `b.stl` and `a.3mf` and no selected preview file, when the thumbnail is generated, then it is rendered from `a.3mf`.
 
+## Implementation decisions (step 3, proposed by Claude, to be confirmed by the user)
+
+- **D-1 Thumbnail cache.** PNG files in the user cache directory of the operating
+  system (`3DButler/thumbnails`, outside the library, LIB-09). A file's name is
+  derived from the model ID and the thumbnail source's name, size and
+  modification time; a changed source therefore has no cached thumbnail (PRV-04,
+  AC-5). Storing a new thumbnail deletes the older ones of the same model.
+  Thumbnails of models deleted outside 3DButler stay until the cache is cleared.
+- **D-2 Thumbnail image.** 400 x 300 pixels, transparent background (fits light and
+  dark appearance), same view direction as the 3D view. Uploads that are not PNG
+  or larger than 2 MB are refused.
+- **D-3 Large files.** Files above 300 MB get no thumbnail (placeholder); on the
+  details page they show a "Show preview" button with the file size (PRV-07).
+- **D-4 Orientation and dimensions.** Z points up, as in slicers. Dimensions are the
+  bounding box as width x depth x height (X x Y x Z) in mm, rounded to 0.1 mm.
+- **D-5 3MF units.** 3MF files are assumed to use millimetres; the three.js 3MF loader
+  reads the unit attribute but does not convert. Other units are deferred.
+- **D-6 Choosing the previewed file.** The preview icon in a file row is a link that
+  reloads the details page with that file (`?preview=<file>`). Unknown or
+  non-previewable names fall back to the default (PRV-05).
+- **D-7 Thumbnail file on the edit page (DET-09).** A selection "Thumbnail file" with
+  "Automatic (first 3MF, otherwise first STL)" and every STL and 3MF file of the
+  model. A stored preview file that no longer exists or is not STL/3MF is
+  ignored (PRV-05 falls back).
+- **D-8 Where thumbnails are made.** Only the overview creates thumbnails (grid and
+  list), one after another, for the cards that are on screen. The details page
+  does not create them.
+
 ## Out of scope
 
 - FreeCAD preview (SPEC-012)

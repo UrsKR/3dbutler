@@ -1,3 +1,7 @@
+{% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04, SPEC-009 D-8 #}
+{%- if t.url %}<img class="thumbnail{{ ' small' if small }}" src="{{ t.url }}" alt="" loading="lazy">
+{%- else %}<img class="thumbnail{{ ' small' if small }} placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"{% if t.source %} data-thumb-source="{{ t.source }}" data-thumb-format="{{ t.format }}" data-thumb-key="{{ t.key }}"{% endif %}>
+{%- endif %}{% endmacro %}
 <div id="results">
   <div class="result-bar">
     <p class="result-count"><span id="model-count">{{ models|length|plural("model") }}</span>
@@ -20,7 +24,7 @@
     <tbody>
       {% for m in models %}
       <tr class="model-row" data-model-id="{{ m.record.id }}">
-        <td><img class="thumbnail small placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"></td>
+        <td>{{ thumb_img(m, small=True) }}</td>
         <td><a class="title" href="/models/{{ m.record.id }}">{{ m.record.title }}</a></td>
         <td class="location">{{ m.location }}</td>
         <td>{% if m.record.keywords %}<ul class="chips small">{% for k in m.record.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
@@ -35,7 +39,7 @@
     {% for m in models %}
     <article class="model-card" data-model-id="{{ m.record.id }}">
       <a href="/models/{{ m.record.id }}">
-        <img class="thumbnail placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy">
+        {{ thumb_img(m) }}
         <span class="title">{{ m.record.title }}</span>
       </a>
       {% if m.location %}<div class="location">{{ m.location }}</div>{% endif %}

@@ -1,0 +1,75 @@
+"""Real STL and 3MF files for preview tests (SPEC-009): cubes of a given edge length in mm."""
+
+import struct
+import zipfile
+from pathlib import Path
+
+# Corners and triangles (outward-facing) of a unit cube.
+_CORNERS = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
+_FACES = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4),
+          (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
+
+
+def _vertices(size: float, offset=(0, 0, 0)) -> list[tuple[float, float, float]]:
+    return [(x * size + offset[0], y * size + offset[1], z * size + offset[2]) for x, y, z in _CORNERS]
+
+
+def binary_stl(path: Path, size: float = 20.0) -> Path:
+    points = _vertices(size)
+    data = bytearray(b"3DButler test cube".ljust(80, b" ") + struct.pack("<I", len(_FACES)))
+    for face in _FACES:
+        data += struct.pack("<3f", 0, 0, 0)
+        for index in face:
+            data += struct.pack("<3f", *points[index])
+        data += b"\0\0"
+    path.write_bytes(bytes(data))
+    return path
+
+
+def ascii_stl(path: Path, size: float = 20.0) -> Path:
+    points = _vertices(size)
+    lines = ["solid cube"]
+    for face in _FACES:
+        lines += ["  facet normal 0 0 0", "    outer loop"]
+        lines += [f"      vertex {x:g} {y:g} {z:g}" for x, y, z in (points[i] for i in face)]
+        lines += ["    endloop", "  endfacet"]
+    lines.append("endsolid cube")
+    path.write_text("\n".join(lines) + "\n", encoding="ascii")
+    return path
+
+
+_CONTENT_TYPES = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+    "</Types>")
+_RELS = (
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+    'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+    "</Relationships>")
+
+
+def three_mf(path: Path, offsets=((0, 0, 0),), size: float = 20.0) -> Path:
+    """A 3MF with one object (and one build item) per offset."""
+    objects, items = [], []
+    for number, offset in enumerate(offsets, start=1):
+        vertices = "".join(f'<vertex x="{x:g}" y="{y:g}" z="{z:g}"/>' for x, y, z in _vertices(size, offset))
+        triangles = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in _FACES)
+        objects.append(f'<object id="{number}" type="model"><mesh><vertices>{vertices}</vertices>'
+                       f"<triangles>{triangles}</triangles></mesh></object>")
+        items.append(f'<item objectid="{number}"/>')
+    model = ('<?xml version="1.0" encoding="UTF-8"?>'
+             '<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f"<resources>{''.join(objects)}</resources><build>{''.join(items)}</build></model>")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", _CONTENT_TYPES)
+        archive.writestr("_rels/.rels", _RELS)
+        archive.writestr("3D/3dmodel.model", model)
+    return path
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32  # enough for the signature check of the cache

@@ -298,3 +298,23 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .topbar .nav-link { color: var(--muted); text-decoration: none; }
 .topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); }
 .topbar .nav-link[aria-current] { color: var(--text); font-weight: 600; }
+
+/* Step 3: 3D view at the top right of the details page (SPEC-009 PRV-11) */
+.details-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 440px); gap: 0 2rem; align-items: start; }
+@media (max-width: 760px) { .details-head { grid-template-columns: minmax(0, 1fr); } }
+.viewer { position: relative; margin-top: .4rem; border: 1px solid var(--line); border-radius: 8px; background: var(--thumb-bg); overflow: hidden; }
+.viewer canvas { display: block; width: 100%; aspect-ratio: 4 / 3; cursor: grab; touch-action: none; }
+.viewer canvas:active { cursor: grabbing; }
+.viewer-status { position: absolute; inset: 0 0 2.2rem; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; text-align: center; color: var(--muted); pointer-events: none; }
+.viewer-status[hidden] { display: none; }
+.viewer[data-state="error"] .viewer-status { color: var(--error); }
+.viewer .show-preview { position: absolute; left: 50%; top: 58%; transform: translateX(-50%); }
+.viewer-bar { display: flex; align-items: center; gap: .75rem; padding: .3rem .4rem .3rem .75rem; border-top: 1px solid var(--line); background: var(--panel); font-size: .85rem; color: var(--muted); }
+.viewer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-bar .dimensions { margin-left: auto; white-space: nowrap; color: var(--text); }
+.placeholder-view { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+.placeholder-view img { width: 40%; }
+.placeholder-view .viewer-status { position: static; padding: .5rem 0 0; }
+.file-actions .preview-link[aria-current="true"] { color: var(--accent); background: var(--accent-soft); }
+.file-actions > * { vertical-align: middle; }
+.viewer:not([data-state="ready"]) .reset-view { visibility: hidden; }

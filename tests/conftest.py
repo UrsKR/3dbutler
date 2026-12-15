@@ -56,5 +56,6 @@ def config_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture(autouse=True)
 def isolated_config(tmp_path: Path, monkeypatch):
-    """Make sure no test can read or write the real user configuration."""
+    """Make sure no test can read or write the real user configuration or cache."""
     monkeypatch.setenv("THREEDBUTLER_CONFIG_DIR", str(tmp_path / "isolated-config"))
+    monkeypatch.setenv("THREEDBUTLER_CACHE_DIR", str(tmp_path / "isolated-cache"))  # LIB-09

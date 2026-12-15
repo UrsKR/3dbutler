@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block scripts %}<script src="{{ static('overview.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
+<script type="module" src="{{ static('thumbnails.js') }}"></script>{% endblock %}
 {% block actions %}
   <a class="button primary" href="/models/new">New model</a>
   <a class="button" href="/models/import-folder">Import folder</a>
