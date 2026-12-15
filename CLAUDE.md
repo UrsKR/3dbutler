@@ -27,6 +27,8 @@
 
 Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
 `Withdrawn` when the user drops a spec; withdrawn specs stay for traceability).
+`Partly implemented` marks a spec whose requirements are spread over several build
+steps and not all built yet; the status line names what is still open (user, 2026-12-15).
 
 ## Hard constraints (from the user)
 

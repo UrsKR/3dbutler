@@ -1,6 +1,6 @@
 # SPEC-018: Other files
 
-- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
 - Related: SPEC-003, SPEC-006, SPEC-019 (license and readme files, deferred), SPEC-020 to SPEC-026 (further file types, deferred)
 
 ## Purpose

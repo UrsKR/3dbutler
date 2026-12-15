@@ -1,6 +1,6 @@
 # SPEC-009: Model preview
 
-- Status: Approved (2026-12-15)
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-15)
 - Related: SPEC-003, SPEC-005, SPEC-006, SPEC-012 (FreeCAD preview, deferred)
 
 ## Purpose

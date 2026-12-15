@@ -1,6 +1,6 @@
 # SPEC-011: Settings
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-14: slicer path (SET-03, SET-10 and the slicer parts of SET-05, SET-07, SET-11, SET-14, AC-5) withdrawn with SPEC-010 and removed from the code 2026-12-14 (Q-090); the folder browser lists directories only. An old settings file with a slicer path still loads; the value is ignored.
   Revised 2026-12-13: SET-09 to SET-14 (path picker) added at the user's request and approved (build step 1b). Decision: built-in folder browser (B), reversible, see ADR-0002.
   Revised 2026-12-14: SET-15 to SET-19 (creating a missing library directory) added at the user's request and approved (build step 1c).

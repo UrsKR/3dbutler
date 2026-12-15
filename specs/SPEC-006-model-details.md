@@ -1,6 +1,6 @@
 # SPEC-006: Model details page
 
-- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
+- Status: Partly implemented (steps 2 and 3; DET-08 and DET-15 follow in step 6). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
 - Related: SPEC-002, SPEC-003, SPEC-007, SPEC-008, SPEC-009, SPEC-010
 
 ## Purpose

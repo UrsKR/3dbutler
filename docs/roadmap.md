@@ -11,9 +11,11 @@ Order approved by the user on 2026-12-13.
 | 1c | Creating a missing library directory: on save in the settings, via "Create it" when missing at start, "New folder" in the picker; `--library` refuses missing paths | SPEC-011 SET-07, SET-15 to SET-19; SPEC-015 RUN-07; SPEC-001 LIB-11 | Done, reviewed and approved by the user (2026-12-14) |
 | 1d | Import folder: copy a single model folder from anywhere on the disk into the library, title and categories proposed from its path | SPEC-004 ADD-40 to ADD-47 | Done, reviewed and approved by the user (2026-12-14) |
 | 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Done, reviewed and approved by the user (2026-12-15); look-and-feel round on the details page and top bar included. Released as version 0.2.0 |
-| 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | Done, reviewed and approved by the user (2026-12-15); decisions D-1 to D-8 of SPEC-009 confirmed |
-| 4 | Discovery of new models in the library and bulk import | SPEC-004 ADD-01 to ADD-07, ADD-20 to ADD-26 | |
+| 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | Done, reviewed and approved by the user (2026-12-15); decisions D-1 to D-8 of SPEC-009 confirmed; thumbnail choice revised (Q-110, Q-111). Released as version 0.3.0 |
+| 3+ | Follow-ups from step 3, done before step 4 (user, 2026-12-15): 3a 3MF files in other units than millimetres; 3b removing cached thumbnails of models that no longer exist; 3c finding out why some 3MF files load slowly | SPEC-009 (D-1, D-5, PRV-07) | To be specified |
+| 4 | Discovery of new models in the library and bulk import | SPEC-004 ADD-01 to ADD-07, ADD-20 to ADD-26 | SPEC-004 to be reviewed with the user first (2026-12-15); proposed split into 4a (discover and adopt) and 4b (bulk import) |
 | 6 | External systems: technical spike on foundries (Q-019), source links and metadata fetch, license summary; tests on Windows and Linux | SPEC-008, SPEC-028; SPEC-006 DET-08, DET-15 (Q-079) | |
+| 7 | Own creations: published and unpublished, overview filter (after step 6, user 2026-12-15) | SPEC-031 (to be refined first: Q-084 to Q-089, Q-099 to Q-102) | |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 
@@ -40,8 +42,8 @@ are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 Step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer.
 
-Deferred: SPEC-012, 013, 014, 016, 019 to 026, 029, 030, 031.
+Deferred: SPEC-012, 013, 014, 016, 019 to 026, 029, 030.
 
 To be refined and scheduled (requested by the user 2026-12-14):
 
-- SPEC-031 Own creations: mark a model as an own creation instead of a creator name; overview filter "Own creations". Open questions Q-084 to Q-089. Natural place once refined: after step 2 (it extends the edit page and the overview filters).
+- SPEC-031 Own creations: scheduled as step 7, after step 6 (user, 2026-12-15); to be refined before it starts.

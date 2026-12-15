@@ -1,6 +1,6 @@
 # SPEC-004: Adding, discovering and importing models
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Partly implemented (step 1, 1d; discovery and bulk import follow in step 4). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-14: ADD-40 to ADD-47 (importing a single folder from anywhere on the disk) added at the user's request and approved 2026-12-14 (build step 1d).
 - Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)
 

@@ -1,6 +1,6 @@
 # SPEC-027: Parts (part names for files)
 
-- Status: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). (derived from the user's remark on Q-042, 2026-12-13)
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). (derived from the user's remark on Q-042, 2026-12-13)
 - Related: SPEC-001 (LIB-14), SPEC-002, SPEC-003, SPEC-006
 
 ## Purpose

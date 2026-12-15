@@ -1,6 +1,6 @@
 # SPEC-002: Model record (metadata)
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-14: MOD-08 deferred to SPEC-029 (Q-080); MOD-09 added (Q-082); approved 2026-12-14.
 - Related: SPEC-001, SPEC-003, SPEC-007, SPEC-008
 

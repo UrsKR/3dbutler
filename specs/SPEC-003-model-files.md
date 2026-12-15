@@ -1,6 +1,6 @@
 # SPEC-003: Model files and file types
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-14: FIL-06 deferred to SPEC-029; FIL-09 extended to "show in file manager" as the replacement for now (Q-080); approved 2026-12-14.
 - Related: SPEC-001, SPEC-009, SPEC-010
 

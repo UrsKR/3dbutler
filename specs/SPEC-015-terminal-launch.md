@@ -1,6 +1,6 @@
 # SPEC-015: Starting 3DButler from the terminal
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-011, ADR-0001, SPEC-016 (launchers, deferred)
 
 ## Purpose

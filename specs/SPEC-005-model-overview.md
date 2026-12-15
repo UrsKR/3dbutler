@@ -1,6 +1,6 @@
 # SPEC-005: Model overview
 
-- Status: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-13: OVR-07, OVR-08 and OVR-14 detailed / added at the user's request and approved (build step 1b); OVR-08a withdrawn.
   Revised 2026-12-14: OVR-14 aligned with the implementation (P-01); OVR-04 keeps the search text when filtering (P-02, build step 2).
 - Related: SPEC-006, SPEC-007, SPEC-009
