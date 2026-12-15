@@ -19,7 +19,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 +--------------------------------------------------------------+
 | < Overview        Cable Clip                     [Edit]      |
 +-------------------------------+------------------------------+
-|                               | Original title, creator      |
+|                               | Creator                      |
 |   3D preview (SPEC-009)       | License                      |
 |   file selector below         | Source link (opens browser)  |
 |                               | [Fetch metadata]             |
@@ -43,7 +43,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-02 | The system shall show all fields of the model record (SPEC-002); empty fields are shown as "not set". Timestamps, including file modification dates, are shown in the computer's local time (confirmed by the user 2026-12-14). | Must |
 | DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first printable file. | Must (step 3, Q-079) |
 | DET-04 | The system shall list all files in one table, grouped by category (CAD, printable, other) with a slim group row per category that names it and its number of files; empty groups are left out. Each file shows the information from FIL-04. (Decided by the user 2026-12-14: one list instead of one table per category.) | Must |
-| DET-05 | The system shall allow editing title, description, keywords, source link, original title, creator and license, and saving or discarding the changes. Editing happens on a separate edit page, opened with "Edit" on the details page, with "Save" and "Cancel" (decision 2026-12-14). "Edit" is a pen icon directly after the title, with "Edit" as accessible name and tooltip (user, 2026-12-15). | Must |
+| DET-05 | The system shall allow editing title, description, keywords, source link, creator and license (original title dropped 2026-12-15, Q-104), and saving or discarding the changes. Editing happens on a separate edit page, opened with "Edit" on the details page, with "Save" and "Cancel" (decision 2026-12-14). "Edit" is a pen icon directly after the title, with "Edit" as accessible name and tooltip (user, 2026-12-15). | Must |
 | DET-05b | Source links shall be `http` or `https` addresses, one per line. If any entry is not, nothing is saved and the message names the entries (decision 2026-12-14). | Must |
 | DET-06 | The system shall show the source link as a link that opens in a new browser tab (Q-083). Only `http` and `https` addresses become links; any other entry (e.g. a hand-edited `javascript:` address in the sidecar) is shown as plain text (confirmed by the user 2026-12-14). | Must |
 | DET-05a | Saving a changed title renames the model directory and files (LIB-14); the user sees a preview of the old and new file names before saving (LIB-14a). | Must |

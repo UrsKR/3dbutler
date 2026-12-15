@@ -17,7 +17,7 @@ Defines which information 3DButler keeps per model and how it is stored.
 | description | text (Markdown) | no | user | Free notes, e.g. print settings that worked. |
 | keywords | list of text | no | user | See SPEC-007. |
 | source_urls | list of URLs | no | user / discovered | Links to foundry pages (original, remixes). The first one is the main link used for the metadata fetch. See SPEC-008, ADD-06. |
-| original_title | text | no | fetched / user | Title on the foundry. |
+| ~~original_title~~ | text | no | - | Withdrawn 2026-12-15 (Q-104): no longer shown, edited, fetched or searched. A value already in a sidecar is kept untouched like any unknown field (MOD-07). |
 | creator_name | text | no | fetched / user | Creator on the foundry. |
 | license | text | no | fetched / user | License as stated on the foundry (e.g. "CC BY 4.0"). |
 | metadata_fetched_at | timestamp | no | system | Time of the last successful fetch. |
@@ -33,7 +33,7 @@ Defines which information 3DButler keeps per model and how it is stored.
 | MOD-01 | The system shall store the fields above for every model in the model's sidecar file (LIB-04). | Must |
 | MOD-02 | The system shall require a non-empty title for every model. | Must |
 | MOD-03 | The system shall assign every model a UUID at creation time that never changes. | Must |
-| MOD-04 | The system shall allow the user to edit all user-editable fields, including the fetched fields (original title, creator, license). Changing the title renames the model directory (LIB-14). | Must |
+| MOD-04 | The system shall allow the user to edit all user-editable fields, including the fetched fields (creator, license). Changing the title renames the model directory (LIB-14). | Must |
 | MOD-05 | The system shall write the sidecar file atomically (write to a temporary file, then rename), so that a crash cannot leave a corrupt file. | Must |
 | MOD-06 | The sidecar file shall contain a schema version number, so that future format changes can be migrated. | Must |
 | MOD-07 | The system shall ignore unknown fields in a sidecar file and preserve them when writing. | Should |

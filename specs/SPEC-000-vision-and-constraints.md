@@ -19,7 +19,7 @@ no remote access. (See Q-001.)
 
 1. Overview of all known models (SPEC-005)
 2. Details page per model (SPEC-006)
-3. Optional source link per model; fetch of license, creator and original title (SPEC-008)
+3. Optional source link per model; fetch of license and creator (SPEC-008; original title dropped 2026-12-15, Q-104)
 4. Keywords per model (SPEC-007)
 5. Local storage in a configurable parent directory with a defined structure,
    one directory per model (SPEC-001); grouping deferred (SPEC-014)

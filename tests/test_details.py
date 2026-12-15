@@ -65,7 +65,8 @@ def test_unknown_model(client):
 def test_all_fields_are_shown(client, full):
     """DET-02."""
     text = client.get(f"/models/{ID}").text
-    for expected in ("Lid holder", "Pot Lid Holder", "Maker Max", "CC BY 4.0", "kitchen", "gift",
+    assert "Original title" not in text and "Pot Lid Holder" not in text  # Q-104: dropped, value kept in the file
+    for expected in ("Lid holder", "Maker Max", "CC BY 4.0", "kitchen", "gift",
                      "https://www.printables.com/model/1", "lid.stl", ID,
                      timestamp("2026-01-02T08:30:00+00:00"), timestamp("2026-02-03T09:45:00+00:00"),
                      timestamp("2026-03-01T10:00:00+00:00")):
@@ -76,7 +77,7 @@ def test_empty_fields_say_not_set(client, library):
     """DET-02: fields without a value are visible as such."""
     make_model(library, "Hook", id=ID)
     info = section(client.get(f"/models/{ID}").text, "record-info")
-    assert info.count("not set") == 5  # original title, creator, license, source links, thumbnail file
+    assert info.count("not set") == 4  # creator, license, source links, thumbnail file
     assert "never" in info  # metadata fetch
 
 

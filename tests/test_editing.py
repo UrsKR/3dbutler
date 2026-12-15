@@ -16,7 +16,7 @@ from threedbutler.web.app import create_app
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 CHANGES = {"description": "Printed in PETG.\nNeeds screws.", "source_urls": "https://example.org/a\n\nhttps://example.org/b\n",
-           "original_title": "Pot Lid Holder", "creator_name": "Maker Max", "license": "CC BY 4.0"}
+           "creator_name": "Maker Max", "license": "CC BY 4.0"}
 
 
 @pytest.fixture
@@ -38,7 +38,8 @@ def test_update_saves_fields(model):
     data = sidecar(model)
     assert data["description"] == "Printed in PETG.\nNeeds screws."
     assert data["source_urls"] == ["https://example.org/a", "https://example.org/b"]
-    assert (data["original_title"], data["creator_name"], data["license"]) == ("Pot Lid Holder", "Maker Max", "CC BY 4.0")
+    assert (data["creator_name"], data["license"]) == ("Maker Max", "CC BY 4.0")
+    assert data["original_title"] == "Old"  # Q-104: no longer edited, kept untouched (MOD-07)
 
 
 def test_update_keeps_everything_else(model):
@@ -52,11 +53,11 @@ def test_update_keeps_everything_else(model):
 
 
 def test_empty_values_are_cleared(model):
-    update_model(model, fingerprint(model), description="  ", source_urls="", original_title=" ",
+    update_model(model, fingerprint(model), description="  ", source_urls="",
                  creator_name="", license="")
     data = sidecar(model)
     assert data["description"] == "" and data["source_urls"] == []
-    assert data["original_title"] is None and data["creator_name"] is None and data["license"] is None
+    assert data["creator_name"] is None and data["license"] is None
 
 
 def test_duplicate_source_links_are_merged(model):
@@ -147,7 +148,8 @@ def test_details_page_has_edit_link(client):
 def test_edit_page_is_prefilled(client):
     page = client.get(f"/models/{ID}/edit")
     assert page.status_code == 200
-    assert 'value="Old"' in page.text and 'value="CC0"' in page.text
+    assert 'value="CC0"' in page.text
+    assert "Original title" not in page.text and 'name="original_title"' not in page.text  # Q-104
     assert 'name="fingerprint"' in page.text
     assert 'name="title" value="Lid holder"' in page.text  # step 2i: the title is edited here too
 

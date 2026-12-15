@@ -21,7 +21,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-01 | The system shall show all models of the library on one overview page. | Must |
 | OVR-02 | The system shall show each model as a card with thumbnail (SPEC-009), title, category / subcategory and keywords. | Must |
 | OVR-03 | The system shall open the details page (SPEC-006) when a card is selected. | Must |
-| OVR-04 | The system shall provide a text search over title, original title, creator, description and keywords. Search is case-insensitive and updates while typing. Selecting a category, keyword or file type keeps the current search text, also when it was typed without reloading the page (P-02). | Must |
+| OVR-04 | The system shall provide a text search over title, creator, description and keywords (original title dropped 2026-12-15, Q-104). Search is case-insensitive and updates while typing. Selecting a category, keyword or file type keeps the current search text, also when it was typed without reloading the page (P-02). | Must |
 | OVR-05 | The system shall allow filtering by one or more keywords (models must have all selected keywords). | Must |
 | OVR-06 | The system shall allow sorting by title, date added and date modified. | Should |
 | OVR-07 | The system shall offer a toggle between a grid view (cards, as in OVR-02) and a compact list view (one row per model: small thumbnail, title, category / subcategory, keywords, file types, date modified). The toggle keeps search, filters and sorting. The last chosen view is remembered in the browser (cookie, Q-059). | Must |

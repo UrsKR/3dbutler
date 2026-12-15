@@ -42,7 +42,6 @@ def test_roundtrip_keeps_all_fields(tmp_path):
     record.description = "Printed in **PETG**"
     record.keywords = ["desk", "cable"]
     record.source_urls = ["https://www.printables.com/model/1", "https://makerworld.com/x"]
-    record.original_title = "Clip"
     record.creator_name = "Someone"
     record.license = "CC BY 4.0"
     record.preview_file = "clip.stl"
@@ -50,6 +49,18 @@ def test_roundtrip_keeps_all_fields(tmp_path):
     write_sidecar(tmp_path, record)
     loaded = read_sidecar(tmp_path)
     assert loaded == record
+
+
+def test_original_title_is_kept_as_unknown_field(tmp_path):
+    """Q-104, MOD-07: the dropped field survives reading and writing unchanged."""
+    record = ModelRecord.new("Cable Clip")
+    record.extra = {"original_title": "Clip"}
+    write_sidecar(tmp_path, record)
+    loaded = read_sidecar(tmp_path)
+    assert loaded.extra == {"original_title": "Clip"}
+    assert not hasattr(loaded, "original_title")
+    write_sidecar(tmp_path, loaded)
+    assert '"original_title": "Clip"' in (tmp_path / "3dbutler.json").read_text(encoding="utf-8")
 
 
 def test_file_is_human_readable_json_with_schema_version(tmp_path):

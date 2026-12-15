@@ -47,6 +47,6 @@ designs apart from downloaded ones and list only my own designs.
 - Q-088: Display: the fixed text "Own creation", or a configurable own name (new setting)? Proposal: "Own creation".
 - Q-089: Should own creations be marked on overview cards and in the list view? Proposal: a small marker.
 - Q-099: Default state when a model is marked as own creation: unpublished or published? Proposal: unpublished. Storage form follows Q-084 (e.g. `own_creation: "unpublished"` or `"published"`).
-- Q-100: Which other fields does an unpublished own creation not need? Candidates: original title, metadata fetch (SPEC-008). To be decided later (user, 2026-12-15).
+- Q-100: Which other fields does an unpublished own creation not need? Candidates: metadata fetch (SPEC-008); the original title was dropped for all models (Q-104). To be decided later (user, 2026-12-15).
 - Q-101: Setting a creation with license or source links to unpublished: remove the values on saving (with a notice, as in Q-086), or keep them hidden so they come back when it is published? Proposal: keep them hidden.
 - Q-102: Should the overview filter (OWN-03) also distinguish published and unpublished creations? Proposal: no, not in the first version.

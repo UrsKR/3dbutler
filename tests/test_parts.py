@@ -26,7 +26,7 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-FIELDS = {"description": "", "source_urls": "", "original_title": "", "creator_name": "", "license": ""}
+FIELDS = {"description": "", "source_urls": "", "creator_name": "", "license": ""}
 
 
 def sidecar(directory):

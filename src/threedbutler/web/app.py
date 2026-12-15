@@ -510,7 +510,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- editing (SPEC-006 DET-05, DET-05b, DET-13; SPEC-002 MOD-04, MOD-09) ------------------
 
-    EDIT_FIELDS = ("description", "source_urls", "original_title", "creator_name", "license")
+    EDIT_FIELDS = ("description", "source_urls", "creator_name", "license")
 
     def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
                   error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
@@ -541,7 +541,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return render(request, "not_found.html", status_code=404)
         r = model.record
         values = {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
-                  "original_title": r.original_title or "", "creator_name": r.creator_name or "",
+                  "creator_name": r.creator_name or "",
                   "license": r.license or "", "keywords": list(r.keywords), "new_keywords": "",
                   **part_values(model)}
         return edit_page(request, library, model, values, fingerprint(model.directory))

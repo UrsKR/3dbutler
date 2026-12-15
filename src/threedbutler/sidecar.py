@@ -11,9 +11,10 @@ from pathlib import Path
 SIDECAR_NAME = "3dbutler.json"
 SCHEMA_VERSION = 1
 
-# Fields this version knows; everything else is preserved untouched (MOD-07).
+# Fields this version knows; everything else is preserved untouched (MOD-07),
+# including original_title, which was dropped on 2026-12-15 (Q-104).
 _KNOWN = (
-    "id", "title", "description", "keywords", "source_urls", "original_title", "creator_name",
+    "id", "title", "description", "keywords", "source_urls", "creator_name",
     "license", "metadata_fetched_at", "preview_file", "file_info", "created_at", "updated_at",
 )
 
@@ -33,7 +34,6 @@ class ModelRecord:
     description: str = ""
     keywords: list[str] = field(default_factory=list)
     source_urls: list[str] = field(default_factory=list)
-    original_title: str | None = None
     creator_name: str | None = None
     license: str | None = None
     metadata_fetched_at: str | None = None

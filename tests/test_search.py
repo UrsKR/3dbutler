@@ -17,7 +17,7 @@ def lib(library):
     make_model(library, "Replacements/Kitchen/Hinge")
     make_model(library, "Replacements/Spare Knob", keywords=["Kitchen"])
     make_model(library, "NFC Project", description="Tag reader with an ESP32",
-               original_title="Tag Reader", creator_name="Maker Joe")
+               original_title="Badge Scanner", creator_name="Maker Joe")
     return Library(library)
 
 
@@ -36,9 +36,14 @@ def test_text_search_on_title(lib):
     assert titles(lib.search(text="CLIP")) == ["Cable Clip"]
 
 
-@pytest.mark.parametrize("text", ["esp32", "tag reader", "maker joe"])
-def test_text_search_on_description_original_title_creator(lib, text):
+@pytest.mark.parametrize("text", ["esp32", "maker joe"])
+def test_text_search_on_description_creator(lib, text):
     assert titles(lib.search(text=text)) == ["NFC Project"]
+
+
+def test_original_title_is_not_searched(lib):
+    """OVR-04, Q-104: a value left in a sidecar does not make a model match."""
+    assert lib.search(text="badge scanner") == []
 
 
 def test_text_search_on_keywords_and_categories(lib):

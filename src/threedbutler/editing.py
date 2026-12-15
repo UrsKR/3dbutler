@@ -58,7 +58,7 @@ def update_model(directory: Path, expected_fingerprint: str, **changes) -> None:
 
 
 def prepare_update(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
-                   original_title: str, creator_name: str, license: str,
+                   creator_name: str, license: str,
                    keywords: list[str] | None = None, parts: PartChanges | None = None) -> ModelRecord:
     """The record with the changes applied, not written; raises like update_model (title unchanged)."""
     links = parse_source_links(source_urls)
@@ -67,7 +67,6 @@ def prepare_update(directory: Path, expected_fingerprint: str, *, description: s
     record = read_sidecar(directory)
     record.description = description.strip()
     record.source_urls = links
-    record.original_title = _optional(original_title)
     record.creator_name = _optional(creator_name)
     record.license = _optional(license)
     if keywords is not None:

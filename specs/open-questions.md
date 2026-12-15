@@ -15,7 +15,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-088 | SPEC-031 (deferred) | Display "Own creation" or a configurable own name? | "Own creation". | |
 | Q-089 | SPEC-031 (deferred) | Marker on overview cards and in the list view? | A small marker. | |
 | Q-099 | SPEC-031 (deferred) | Default state of a new own creation: unpublished or published? | Unpublished. | |
-| Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. original title, metadata fetch)? | To be decided later (user). | |
+| Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. metadata fetch)? | To be decided later (user). | |
 | Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
 | Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
 
@@ -117,6 +117,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-097 | Other files of single-part models on rename | Unchanged: renamed to `<title> - <part name>.<extension>` with the part name stored, as for all models (user, 2026-12-14). | LIB-14 |
 | Q-098 | Do CAD files count for single-part? | Yes: a model is single-part when no CAD format and no printable format occurs twice. This replaces the condition "at least one printable file" of Q-094 (user, 2026-12-14). | PRT-11 |
 | Q-103 | Rescan on a details page: only that model folder? | No: one icon in the top bar that does different things depending on the page would surprise, and a rescan of one folder would miss changes elsewhere. The icon always rescans the whole library and returns to the page it was used on (user's fallback, 2026-12-15). | OVR-11 |
+| Q-104 | Original title: keep? | No, not needed (user, 2026-12-15): not shown, edited, fetched or searched. Values in existing sidecars stay untouched (MOD-07). | MOD-04, OVR-04, DET-05, SRC-03 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

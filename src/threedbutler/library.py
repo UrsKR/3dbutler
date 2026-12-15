@@ -178,7 +178,7 @@ def _sort_key(text: str) -> str:
 
 def _matches_text(model: ModelEntry, needle: str) -> bool:
     record = model.record
-    haystack = [record.title, record.original_title, record.creator_name, record.description,
+    haystack = [record.title, record.creator_name, record.description,
                 model.category, model.subcategory, *record.keywords]
     return any(needle in value.casefold() for value in haystack if value)
 
