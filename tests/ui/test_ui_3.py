@@ -134,16 +134,19 @@ def test_overview_creates_thumbnails(page, live):
 
 
 def test_use_as_thumbnail(page, live):
-    """DET-09, D-7: chosen in the 3D view, undone with "Automatic"."""
+    """DET-09, D-7: chosen in the 3D view, marked in the file list, undone in its header line."""
     url, directory, _ = live
     three_mf(directory / "a.3mf")
     binary_stl(directory / "b.stl", size=10)
     page.goto(f"{url}/models/{ID}?preview=b.stl")
-    viewer = page.locator(".viewer")
-    viewer.get_by_role("button", name="Use b.stl as thumbnail").click()
+    expect(page.locator("tr", has_text="a.3mf").get_by_role("img", name="Current thumbnail")).to_be_visible()
+    expect(page.get_by_role("img", name="The thumbnail is chosen automatically")).to_be_visible()
+    page.locator(".viewer").get_by_role("button", name="Use b.stl as thumbnail").click()
     expect(page).to_have_url(f"{url}/models/{ID}?preview=b.stl")
-    expect(viewer.get_by_role("img", name="Current thumbnail")).to_be_visible()
-    expect(viewer.locator(".thumb-badge")).to_have_text("")
-    expect(viewer.locator(".dimensions")).to_have_text("10 × 10 × 10 mm")
-    viewer.get_by_role("button", name="Automatic").click()
-    expect(viewer.get_by_role("button", name="Use b.stl as thumbnail")).to_be_visible()
+    expect(page.locator("tr", has_text="b.stl").get_by_role("img", name="Current thumbnail")).to_be_visible()
+    expect(page.locator("tr", has_text="a.3mf").get_by_role("img", name="Current thumbnail")).to_have_count(0)
+    expect(page.locator(".viewer").get_by_role("button", name="Use b.stl as thumbnail")).to_have_count(0)
+    page.locator(".files-header").get_by_role("button", name="Choose the thumbnail automatically").click()
+    expect(page).to_have_url(f"{url}/models/{ID}?preview=b.stl")
+    expect(page.locator("tr", has_text="a.3mf").get_by_role("img", name="Current thumbnail")).to_be_visible()
+    expect(page.locator(".viewer").get_by_role("button", name="Use b.stl as thumbnail")).to_be_visible()

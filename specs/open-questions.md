@@ -124,6 +124,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-108 | Layout of the 3D view and choosing the previewed file? | View at the top right of the details page; preview icon per STL/3MF row; thumbnail file chosen on the edit page (user, 2026-12-15). | PRV-11, DET-03, DET-09 |
 | Q-107 | Size limit above which an STL or 3MF is previewed only on demand? | 300 MB (user, 2026-12-15). Measured on an Apple M1 Pro: about 0.3 s for 100 MB, 0.6 s for 200 MB; memory is the larger concern. | PRV-07 |
 | Q-110 | Choose the thumbnail file in the 3D view instead of on the edit page? | Yes: "Use as thumbnail" in the bar below the view, saved at once; "Automatic" removes the choice; the edit page no longer offers it (user, 2026-12-15). | DET-09, PRV-11, SPEC-009 D-7 |
+| Q-111 | Where do "current thumbnail" and "automatic" go; when is "automatic" shown? | File list: the current-thumbnail icon in the thumbnail's row, left of its preview icon; the automatic icon always in the file list's header line, active when the choice is automatic, a button otherwise (user, 2026-12-15). | SPEC-009 D-7, DET-09 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |

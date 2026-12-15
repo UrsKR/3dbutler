@@ -25,6 +25,8 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
+AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL)"
+AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL"
 
 
 def source(library, files, **fields):
@@ -296,24 +298,70 @@ def test_large_file_on_demand(client, library):
     assert 'data-on-demand="false"' in viewer(client.get(f"/models/{other}").text)
 
 
-# --- thumbnail file in the 3D view (DET-09, D-7, Q-110) ----------------------------------------------
+# --- choosing the thumbnail file (DET-09, D-7, Q-110, Q-111) -----------------------------------------
+
+def files_header(page_text):
+    start = page_text.index('class="files-header"')
+    return page_text[start:page_text.index("<table", start)]
+
+
+def row(page_text, name):
+    start = page_text.index(f"<tr><td>{name}</td>")
+    return page_text[start:page_text.index("</tr>", start)]
+
 
 def test_offer_to_use_shown_file(client, library):
     make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
     view = viewer(client.get(f"/models/{ID}?preview=b.stl").text)
     assert f'action="/models/{ID}/thumbnail-file"' in view and 'name="name" value="b.stl"' in view
     assert 'aria-label="Use b.stl as thumbnail" title="Use b.stl as thumbnail"' in view
-    assert "thumb-badge" not in view
 
 
-def test_automatic_thumbnail_is_marked(client, library):
-    """The shown file is the thumbnail source; nothing to choose, nothing to undo."""
-    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
+def test_bar_has_no_marker_for_the_thumbnail(client, library):
+    """Q-111: the markers live in the file list."""
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="a.3mf")
     view = viewer(client.get(f"/models/{ID}").text)
-    assert "thumb-badge" in view
-    assert 'role="img" aria-label="Current thumbnail" title="Current thumbnail"' in view  # an icon, no text
-    assert 'class="check"' in view  # the green checkmark (D-7)
-    assert ">Thumbnail<" not in view and "as thumbnail" not in view and ">Automatic<" not in view
+    assert "as thumbnail" not in view and "Current thumbnail" not in view and "automatically" not in view
+
+
+def test_current_thumbnail_marked_in_its_row(client, library):
+    """D-7: the icon with the checkmark, left of the preview icon; only in that row."""
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf", "info.pdf"))
+    text = client.get(f"/models/{ID}?preview=b.stl").text
+    marked = row(text, "a.3mf")
+    assert 'role="img" aria-label="Current thumbnail" title="Current thumbnail"' in marked  # an icon, no text
+    assert 'class="check"' in marked  # the green checkmark
+    assert marked.index("Current thumbnail") < marked.index("Preview a.3mf")
+    assert "Current thumbnail" not in row(text, "b.stl") and "Current thumbnail" not in row(text, "info.pdf")
+
+
+def test_automatic_choice_shown_as_active(client, library):
+    """D-7: always in the header line; active and not clickable while automatic."""
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
+    header = files_header(client.get(f"/models/{ID}").text)
+    assert f'aria-label="{AUTOMATIC_ACTIVE}" title="{AUTOMATIC_ACTIVE}"' in header
+    assert 'class="auto-thumbnail active" role="img"' in header
+    assert "thumbnail-file" not in header
+
+
+def test_chosen_file_offers_automatic(client, library):
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="b.stl")
+    text = client.get(f"/models/{ID}?preview=a.3mf").text  # whichever file is shown
+    header = files_header(text)
+    assert f'aria-label="{AUTOMATIC}" title="{AUTOMATIC}"' in header and ">Automatic<" not in header
+    assert f'action="/models/{ID}/thumbnail-file"' in header and 'name="name" value=""' in header
+    assert 'name="shown" value="a.3mf"' in header
+    assert "Current thumbnail" in row(text, "b.stl")
+
+
+def test_no_automatic_icon_without_previewable_files(client, library):
+    make_model(library, "Clip", id=ID, files=("lid.FCStd",))
+    assert "auto-thumbnail" not in client.get(f"/models/{ID}").text
+
+
+def test_stale_choice_counts_as_automatic(client, library):
+    make_model(library, "Clip", id=ID, files=("b.stl",), preview_file="gone.stl")
+    assert AUTOMATIC_ACTIVE in files_header(client.get(f"/models/{ID}").text)
 
 
 def test_use_as_thumbnail(client, library):
@@ -322,8 +370,8 @@ def test_use_as_thumbnail(client, library):
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}?preview=b.stl"
     record = read_sidecar(directory)
     assert record.preview_file == "b.stl" and record.updated_at != "2026-01-01T00:00:00+00:00"
-    view = viewer(client.get(f"/models/{ID}?preview=b.stl").text)
-    assert "thumb-badge" in view and ">Automatic<" in view and 'name="name" value=""' in view
+    text = client.get(f"/models/{ID}?preview=b.stl").text
+    assert "Current thumbnail" in row(text, "b.stl") and AUTOMATIC in files_header(text)
     assert f'data-thumb-source="/models/{ID}/files/b.stl"' in card(client.get("/").text, ID)  # PRV-05
 
 

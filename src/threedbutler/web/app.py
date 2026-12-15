@@ -483,6 +483,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=initial_preview(model.record, model.files, preview),  # DET-03, D-6
                       thumbnail_file=thumbnail_source(model.record, model.files),
+                      thumbnail_chosen=bool(model.record.preview_file) and any(
+                          f.name == model.record.preview_file and is_previewable(f.name) for f in model.files),
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------

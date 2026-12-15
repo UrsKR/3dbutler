@@ -44,7 +44,7 @@ stores them (Q-106).
 | PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL (alphabetical order), otherwise the placeholder. | Must |
 | PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
 | PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above 300 MB are previewed only on demand (Q-107; the collection contains STLs of about 200 MB). | Should |
-| PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). The bar below the view shows the file name, its dimensions, the thumbnail choice (D-7) and "Reset view". | Must |
+| PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). The bar below the view shows the file name, its dimensions, "Use as thumbnail" (D-7) and "Reset view". | Must |
 | PRV-08 | The system shall offer a "reset view" action. | Could |
 | PRV-09 | Colours/materials from 3MF files. | Deferred |
 | PRV-10 | Images from the model directory as preview / gallery. | Deferred |
@@ -78,16 +78,25 @@ stores them (Q-106).
 - **D-6 Choosing the previewed file.** The preview icon in a file row is a link that
   reloads the details page with that file (`?preview=<file>`). Unknown or
   non-previewable names fall back to the default (PRV-05).
-- **D-7 Thumbnail file in the 3D view (DET-09, Q-110).** When the shown file is not the
-  thumbnail source, the bar below the view offers "Use as thumbnail" (icon, with the file
-  name in its accessible name). One click saves it as the model's preview file at once:
-  only this field (and the change time) is written, read fresh from the sidecar, so other
-  changes are never overwritten; the page then shows the same file again. When the shown
-  file is the thumbnail source, the bar shows the thumbnail (landscape) icon with a green checkmark overlaid at its bottom right, reaching out of the frame
-  (accessible name and tooltip "Current thumbnail", no visible text; user 2026-12-15); if the user chose the file, an
-  "Automatic" button next to it removes the choice again (PRV-05 applies). A stored
-  preview file that no longer exists or is not STL/3MF is ignored (PRV-05 falls back).
-  The edit page has no thumbnail choice.
+- **D-7 Choosing the thumbnail file (DET-09, Q-110, Q-111).**
+  - In the bar below the 3D view: when the shown file is not the thumbnail source,
+    "Use as thumbnail" (icon, with the file name in its accessible name). One click
+    saves it as the model's preview file at once: only this field (and the change
+    time) is written, read fresh from the sidecar, so other changes are never
+    overwritten; the page then shows the same file again.
+  - In the file list: the row of the thumbnail source shows the "current thumbnail"
+    icon (thumbnail icon with a green checkmark at its bottom right, accessible name
+    and tooltip "Current thumbnail") to the left of the row's preview icon.
+  - In the header line of the file list, next to "Add files", whenever the model has
+    an STL or 3MF file: the "automatic" icon (thumbnail icon with a bot head at its
+    bottom right). With the automatic choice it is shown as active (accent colour,
+    not clickable), tooltip "The thumbnail is chosen automatically: first 3MF,
+    otherwise first STL". With a file chosen by the user it is a button, tooltip
+    "Choose the thumbnail automatically (first 3MF, otherwise first STL)", that
+    removes the choice (PRV-05 applies).
+  - A stored preview file that no longer exists or is not STL/3MF is ignored (PRV-05
+    falls back) and counts as the automatic choice. The edit page has no thumbnail
+    choice. (Icons decided by the user 2026-12-15.)
 - **D-8 Where thumbnails are made.** Only the overview creates thumbnails (grid and
   list), one after another, for the cards that are on screen. The details page
   does not create them.

@@ -201,7 +201,8 @@ def test_file_tools_in_header_line(client, full):
     assert 'aria-label="Add files" title="Add files"' in header and "<svg" in header
     assert ">Add files<" not in header and ">Add<" not in header
     assert 'aria-label="Show folder in file manager" title="Show folder in file manager"' in header
-    assert ">Show folder in file manager<" not in header and header.count("<svg") == 2
+    assert ">Show folder in file manager<" not in header
+    assert header.count("<svg") == 3  # add files, automatic thumbnail (SPEC-009 D-7), show folder
     # the add icon directly after the heading, the folder icon at the end
     assert header.index("</h2>") < header.index('class="add-files"') < header.index("reveal")
 

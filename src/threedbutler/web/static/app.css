@@ -218,7 +218,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details table.files { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .details .files td { overflow-wrap: anywhere; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
-.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 4.5rem; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 6.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
 .details .title-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
 .details .title-row h1 { margin: 0; }
@@ -236,13 +236,14 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 
 /* File actions (step 2f) */
 button.small { padding: .15rem .5rem; font-size: .8rem; }
-.file-actions { white-space: nowrap; text-align: left; }
+.file-actions { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Single file list with group rows (DET-04, DET-11; step 2f++) */
 .files-header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0 .5rem; }
 .files-header h2 { margin: 0; }
-.files-header .add-files { display: flex; align-items: center; margin: 0 auto 0 -.6rem; }
+.files-header .files-tools { display: flex; align-items: center; gap: .15rem; margin: 0 auto 0 -.6rem; }
+.files-header .add-files { display: flex; align-items: center; }
 .icon-link.prominent { color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .3rem; }
 .details .files tr.group-row th { background: var(--accent-soft); color: var(--text); font-size: .85rem; padding-top: .35rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
@@ -324,4 +325,10 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .thumb-badge { display: inline-flex; align-items: center; padding: .2rem; color: var(--muted); }
 .thumb-badge .knockout { stroke: var(--panel); }
 .thumb-badge .check { stroke: var(--ok); }
-.link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.auto-thumbnail .knockout { fill: var(--panel); }
+.auto-thumbnail:hover .knockout, .auto-thumbnail:focus-visible .knockout { fill: var(--accent-soft); }
+.auto-thumbnail .bot { color: var(--accent); }
+.auto-thumbnail.active { display: inline-flex; padding: .2rem; border-radius: 6px; color: var(--accent); background: var(--accent-soft); }
+.auto-thumbnail.active .knockout { fill: var(--accent-soft); }
+.details .files td.file-actions { text-align: right; }
+.file-actions .thumb-badge { vertical-align: middle; }
