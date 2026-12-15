@@ -183,6 +183,14 @@ def test_empty_groups_are_omitted(client, library):
     assert "files-group files-cad" not in text and "files-group files-other" not in text
 
 
+def test_open_is_an_icon(client, full):
+    """DET-11: one icon per file row, named after the file, no visible text."""
+    text = section(client.get(f"/models/{ID}").text, "file-list")
+    table = text[text.index("<table"):text.index("</table>")]
+    assert 'aria-label="Open info.pdf" title="Open info.pdf"' in table
+    assert ">Open<" not in table
+
+
 def test_file_tools_in_header_line(client, full):
     """DET-11 AC-9: "Add files" and "Show folder" in the header line, above the table."""
     text = section(client.get(f"/models/{ID}").text, "file-list")
