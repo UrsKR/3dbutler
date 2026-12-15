@@ -45,6 +45,8 @@ stores them (Q-106).
 | PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
 | PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above 300 MB are previewed only on demand (Q-107; the collection contains STLs of about 200 MB). | Should |
 | PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). The bar below the view shows the file name, its dimensions, "Use as thumbnail" (D-7) and "Reset view". | Must |
+| PRV-12 | The system shall show 3MF files in the unit declared in the file's main model part (`unit` of `<model>`: micron, millimeter, centimeter, inch, foot or meter; default millimeter, 3MF Core Specification section 3.4), converted to millimetres; unknown values count as millimetres (task 3a, user 2026-12-15). | Should |
+| PRV-13 | When the library is rescanned, the system shall delete cached thumbnails of models that are no longer in the library, and leftovers of interrupted writes (task 3b, user 2026-12-15). | Should |
 | PRV-08 | The system shall offer a "reset view" action. | Could |
 | PRV-09 | Colours/materials from 3MF files. | Deferred |
 | PRV-10 | Images from the model directory as preview / gallery. | Deferred |
@@ -56,6 +58,8 @@ stores them (Q-106).
 - **AC-3** (PRV-02): Given a 3MF containing two objects, when previewed, then both objects are shown.
 - **AC-4** (PRV-03): Given a model with only an FCStd file, when the overview opens, then its card shows the placeholder.
 - **AC-5** (PRV-04): Given a cached thumbnail, when the preview STL is replaced by a different file, then a new thumbnail is generated on next display.
+- **AC-8** (PRV-12): Given a 3MF declaring `unit="centimeter"` with a cube of edge 2, when previewed, then the dimensions show 20 × 20 × 20 mm; with `unit="inch"` and edge 1, 25.4 × 25.4 × 25.4 mm.
+- **AC-7** (PRV-13): Given cached thumbnails of models A and B, when B's folder is deleted outside 3DButler and the library is rescanned, then only A's thumbnail remains.
 - **AC-6** (PRV-05): Given a model with `b.stl` and `a.3mf` and no selected preview file, when the thumbnail is generated, then it is rendered from `a.3mf`.
 
 ## Implementation decisions (step 3, proposed by Claude, confirmed by the user 2026-12-15)
@@ -73,8 +77,10 @@ stores them (Q-106).
   details page they show a "Show preview" button with the file size (PRV-07).
 - **D-4 Orientation and dimensions.** Z points up, as in slicers. Dimensions are the
   bounding box as width x depth x height (X x Y x Z) in mm, rounded to 0.1 mm.
-- **D-5 3MF units.** 3MF files are assumed to use millimetres; the three.js 3MF loader
-  reads the unit attribute but does not convert. Other units are deferred.
+- **D-5 3MF units.** Revised 2026-12-15 (task 3a, PRV-12): the unit of the main model
+  part applies to the whole file. The specifications do not say how a unit declared
+  in another model part (slicer projects) is to be combined; all 100 3MF files of the
+  user's collection use millimetres in every part (checked read-only 2026-12-15).
 - **D-6 Choosing the previewed file.** The preview icon in a file row is a link that
   reloads the details page with that file (`?preview=<file>`). Unknown or
   non-previewable names fall back to the default (PRV-05).

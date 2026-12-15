@@ -1,4 +1,5 @@
-"""Preview and thumbnails (SPEC-009 PRV-03 to PRV-05, PRV-07; SPEC-006 DET-03; decisions D-1 to D-3, D-6, D-7).
+"""Preview and thumbnails (SPEC-009 PRV-03 to PRV-05, PRV-07, PRV-13; SPEC-006 DET-03; SPEC-012 FCP-01 to FCP-03;
+decisions D-1 to D-3, D-6, D-7 of SPEC-009).
 
 The browser renders the 3D view and the thumbnails (SPEC-009 technical approach); this module decides
 which file is shown and keeps the thumbnail cache outside the library (LIB-09).
@@ -9,6 +10,7 @@ import json
 import os
 import re
 import uuid
+import zipfile
 from pathlib import Path, PurePath
 
 from .library import FileEntry
@@ -19,6 +21,7 @@ MAX_THUMBNAIL = 2 * 1024 * 1024  # D-2
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 _KEY = re.compile(r"[0-9a-f]{32}")
 _FORMATS = {".stl": "stl", ".3mf": "3mf"}
+FREECAD_PICTURE = "thumbnails/Thumbnail.png"  # SPEC-012: where FreeCAD stores its preview picture
 
 
 class InvalidThumbnail(ValueError):
@@ -61,6 +64,28 @@ def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str 
     return thumbnail_source(record, files)
 
 
+def freecad_picture(path: Path) -> bytes | None:
+    """FCP-03: the PNG FreeCAD stored in the file, or None (no picture, not a PNG, too large, unreadable)."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            info = archive.getinfo(FREECAD_PICTURE)
+            if info.file_size > MAX_THUMBNAIL:
+                return None
+            data = archive.read(info)
+    except (OSError, KeyError, zipfile.BadZipFile, RuntimeError, ValueError, EOFError):
+        return None
+    return data if data.startswith(PNG_SIGNATURE) else None
+
+
+def freecad_picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
+    """FCP-01: for models without STL and 3MF files, the first FCStd file (case ignored) with a picture."""
+    if any(is_previewable(f.name) for f in files):
+        return None
+    candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == ".fcstd"),
+                        key=lambda f: (f.name.casefold(), f.name))
+    return next((f for f in candidates if freecad_picture(directory / f.name) is not None), None)
+
+
 class ThumbnailCache:
     """PNG files outside the library (LIB-09, D-1); one per model, named after the model and the source file."""
 
@@ -88,6 +113,19 @@ class ThumbnailCache:
         except InvalidThumbnail:
             return None
         return path if path.is_file() else None
+
+    def prune(self, model_ids) -> int:
+        """PRV-13: delete thumbnails of other models and leftovers of interrupted writes; returns the count."""
+        if not self.directory.is_dir():
+            return 0
+        keep = {self._prefix(model_id) for model_id in model_ids}
+        removed = 0
+        for path in self.directory.iterdir():
+            stale = path.name.endswith(".tmp") or (path.suffix == ".png" and path.name.split("-")[0] not in keep)
+            if stale and path.is_file():
+                path.unlink(missing_ok=True)
+                removed += 1
+        return removed
 
     def store(self, model_id: str, key: str, data: bytes) -> Path:
         """Write the thumbnail atomically and delete older ones of the same model (D-1)."""

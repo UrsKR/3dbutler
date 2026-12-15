@@ -332,3 +332,6 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .auto-thumbnail.active .knockout { fill: var(--accent-soft); }
 .details .files td.file-actions { text-align: right; }
 .file-actions .thumb-badge { vertical-align: middle; }
+.picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.picture-note { margin-left: auto; white-space: nowrap; }
+.thumbnail[src*="/freecad-picture/"] { object-fit: contain; }  /* square pictures, shown whole (SPEC-012) */

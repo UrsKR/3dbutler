@@ -52,8 +52,8 @@ _RELS = (
     "</Relationships>")
 
 
-def three_mf(path: Path, offsets=((0, 0, 0),), size: float = 20.0) -> Path:
-    """A 3MF with one object (and one build item) per offset."""
+def three_mf(path: Path, offsets=((0, 0, 0),), size: float = 20.0, unit: str | None = "millimeter") -> Path:
+    """A 3MF with one object (and one build item) per offset; unit None leaves the attribute out."""
     objects, items = [], []
     for number, offset in enumerate(offsets, start=1):
         vertices = "".join(f'<vertex x="{x:g}" y="{y:g}" z="{z:g}"/>' for x, y, z in _vertices(size, offset))
@@ -62,7 +62,7 @@ def three_mf(path: Path, offsets=((0, 0, 0),), size: float = 20.0) -> Path:
                        f"<triangles>{triangles}</triangles></mesh></object>")
         items.append(f'<item objectid="{number}"/>')
     model = ('<?xml version="1.0" encoding="UTF-8"?>'
-             '<model unit="millimeter" xml:lang="en-US" '
+             f"<model {f'unit=\"{unit}\" ' if unit else ''}xml:lang=\"en-US\" "
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              f"<resources>{''.join(objects)}</resources><build>{''.join(items)}</build></model>")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -73,3 +73,24 @@ def three_mf(path: Path, offsets=((0, 0, 0),), size: float = 20.0) -> Path:
 
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32  # enough for the signature check of the cache
+
+
+def png_image(width: int = 4, height: int = 4, rgb=(40, 120, 200)) -> bytes:
+    """A real, small PNG (for pictures that a browser has to display)."""
+    import zlib
+    raw = b"".join(b"\0" + bytes(rgb) * width for _ in range(height))
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def fcstd(path: Path, picture: bytes | None = None) -> Path:
+    """A FreeCAD file as FreeCAD writes it: a zip archive, optionally with its preview picture (SPEC-012)."""
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("Document.xml", '<?xml version="1.0" encoding="utf-8"?><Document SchemaVersion="4"/>')
+        if picture is not None:
+            archive.writestr("thumbnails/Thumbnail.png", picture)
+    return path

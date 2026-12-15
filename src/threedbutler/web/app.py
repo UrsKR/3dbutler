@@ -8,7 +8,7 @@ import hashlib
 import threading
 from dataclasses import asdict
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePath
 from urllib.parse import quote, urlencode, urlparse
 
 from fastapi import FastAPI, Request
@@ -17,6 +17,7 @@ from fastapi.responses import (
     JSONResponse,
     PlainTextResponse,
     RedirectResponse,
+    Response,
 )
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -50,6 +51,8 @@ from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..preview import (
     InvalidThumbnail,
     ThumbnailCache,
+    freecad_picture,
+    freecad_picture_source,
     initial_preview,
     is_previewable,
     preview_format,
@@ -199,7 +202,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def thumbnail(model) -> dict:
         """PRV-04, PRV-05, D-3, D-8: the cached thumbnail, or what the overview has to render."""
         source = thumbnail_source(model.record, model.files)
-        if source is None or too_large(source):
+        if source is None:
+            picture = freecad_picture_source(model.directory, model.files)  # SPEC-012 FCP-01
+            return {"url": freecad_picture_url(model, picture)} if picture else {}
+        if too_large(source):
             return {}
         key = thumbnails.key(model.record.id, source)
         if thumbnails.get(model.record.id, key):
@@ -208,6 +214,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 "key": key}
 
     templates.env.globals["thumbnail"] = thumbnail
+
+    def freecad_picture_url(model, entry) -> str:
+        """FCP-01, FCP-02: versioned by the file's name, size and time, so a changed file shows its new picture."""
+        return f"/models/{model.record.id}/freecad-picture/{quote(entry.name)}?v={thumbnails.key(model.record.id, entry)}"
 
     def current_appearance() -> str:
         try:
@@ -301,6 +311,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         """OVR-11: always the whole library; back to the page the rescan was started from."""
         form = await request.form()
         state.rescan()
+        try:  # PRV-13
+            thumbnails.prune([m.record.id for m in state.library().models])
+        except (LibraryNotFound, SettingsError, OSError):
+            pass
         return RedirectResponse(local_target(str(form.get("next", ""))), status_code=303)
 
     # --- settings ------------------------------------------------------------------------
@@ -483,6 +497,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=initial_preview(model.record, model.files, preview),  # DET-03, D-6
                       thumbnail_file=thumbnail_source(model.record, model.files),
+                      freecad=freecad_picture_source(model.directory, model.files),  # SPEC-012 FCP-02
+                      freecad_picture_url=freecad_picture_url,
                       thumbnail_chosen=bool(model.record.preview_file) and any(
                           f.name == model.record.preview_file and is_previewable(f.name) for f in model.files),
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
@@ -525,6 +541,20 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                 f"The thumbnail file could not be saved: {exc.strerror or exc}", preview=shown)
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}?{urlencode({'preview': shown})}", status_code=303)
+
+    @app.get("/models/{model_id}/freecad-picture/{name}")
+    def freecad_picture_image(request: Request, model_id: str, name: str):
+        """SPEC-012 FCP-02, FCP-03: the picture stored in an FCStd file of the model, read on demand."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None or PurePath(name).suffix.lower() != ".fcstd" or name not in {f.name for f in model.files}:
+            return PlainTextResponse("No such picture.", status_code=404)
+        data = freecad_picture(model.directory / name)
+        if data is None:
+            return PlainTextResponse("No such picture.", status_code=404)
+        return Response(data, media_type="image/png", headers={"Cache-Control": "max-age=31536000, immutable"})
 
     @app.get("/thumbnails/{model_id}/{key}.png")
     def thumbnail_image(model_id: str, key: str):

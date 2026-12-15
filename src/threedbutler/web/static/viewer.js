@@ -1,16 +1,45 @@
 /*
- * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08; decisions D-2, D-4, D-5).
+ * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08, PRV-12; decisions D-2, D-4, D-5).
  * Shared by the details page (preview.js) and the overview (thumbnails.js).
  */
 import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { unzipSync } from "three/addons/libs/fflate.module.js";
 
 const VIEW_DIRECTION = new THREE.Vector3(1, -1.3, 0.9).normalize();  // front right, from above
 const MODEL_COLOR = 0x8fa3ba;  // colours from 3MF files are deferred (PRV-09)
 export const THUMBNAIL_WIDTH = 400;  // D-2
 export const THUMBNAIL_HEIGHT = 300;
+
+// PRV-12: values of <model unit> (3MF Core Specification 3.4), in millimetres
+const MM_PER_UNIT = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
+
+/** Millimetres per unit of the 3MF's main model part (D-5); 1 if missing, unknown or unreadable. */
+function threeMfScale(data) {
+  try {
+    const bytes = new Uint8Array(data);
+    const text = (entry) => new TextDecoder().decode(entry);
+    let target = "3D/3dmodel.model";
+    const rels = unzipSync(bytes, { filter: (file) => file.name === "_rels/.rels" })["_rels/.rels"];
+    if (rels) {
+      for (const [relationship] of text(rels).matchAll(/<Relationship\b[^>]*>/g)) {
+        const type = /\bType="([^"]*)"/.exec(relationship);
+        const found = /\bTarget="\/?([^"]+)"/.exec(relationship);
+        if (type && found && type[1].endsWith("/3dmodel")) target = found[1];
+      }
+    }
+    const part = unzipSync(bytes, { filter: (file) => file.name === target })[target];
+    if (!part) return 1;
+    const unit = /<model\b[^>]*?\bunit="([^"]*)"/.exec(text(part.subarray(0, 8192)));
+    if (!unit) return 1;
+    if (!(unit[1] in MM_PER_UNIT)) console.warn(`3DButler: unknown 3MF unit "${unit[1]}", millimetres assumed`);
+    return MM_PER_UNIT[unit[1]] ?? 1;
+  } catch (error) {
+    return 1;
+  }
+}
 
 function material() {
   return new THREE.MeshStandardMaterial({ color: MODEL_COLOR, roughness: 0.65, metalness: 0.05,
@@ -42,6 +71,8 @@ export async function loadModel(url, format) {
       node.material = material();
     });
     group.add(parsed);
+    group.scale.setScalar(threeMfScale(data));  // PRV-12
+    group.updateMatrixWorld(true);
   }
   let meshes = 0;
   group.traverse((node) => { if (node.isMesh) meshes += 1; });

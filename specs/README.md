@@ -30,7 +30,7 @@
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Implemented |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
-| [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview | Deferred |
+| [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Deferred |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
@@ -51,6 +51,7 @@
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
+| [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

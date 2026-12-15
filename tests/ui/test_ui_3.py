@@ -150,3 +150,20 @@ def test_use_as_thumbnail(page, live):
     expect(page).to_have_url(f"{url}/models/{ID}?preview=b.stl")
     expect(page.locator("tr", has_text="a.3mf").get_by_role("img", name="Current thumbnail")).to_be_visible()
     expect(page.locator(".viewer").get_by_role("button", name="Use b.stl as thumbnail")).to_be_visible()
+
+
+@pytest.mark.parametrize(("unit", "size", "expected"), [
+    ("centimeter", 2, "20 × 20 × 20 mm"),
+    ("inch", 1, "25.4 × 25.4 × 25.4 mm"),
+    ("micron", 20000, "20 × 20 × 20 mm"),
+    ("meter", 0.02, "20 × 20 × 20 mm"),
+    ("foot", 0.1, "30.5 × 30.5 × 30.5 mm"),
+    (None, 20, "20 × 20 × 20 mm"),  # default: millimetre
+    ("parsec", 20, "20 × 20 × 20 mm"),  # unknown values count as millimetres
+])
+def test_3mf_units(page, live, unit, size, expected):
+    """AC-8, PRV-12 (task 3a)."""
+    url, directory, _ = live
+    three_mf(directory / "cube.3mf", size=size, unit=unit)
+    viewer = open_viewer(page, f"{url}/models/{ID}")
+    expect(viewer.locator(".dimensions")).to_have_text(expected)
