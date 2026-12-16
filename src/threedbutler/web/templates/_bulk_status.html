@@ -21,6 +21,6 @@
   <h3>Imported</h3>
   <ul class="bulk-imported">{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code></li>{% endfor %}</ul>
   {% endif %}
-  <div class="buttons"><a class="button primary" href="/">To the overview</a><a href="/models/bulk-import">Another bulk import</a></div>
+  <div class="buttons"><a class="button primary" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
   {% endif %}
 </div>

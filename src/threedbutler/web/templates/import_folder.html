@@ -2,12 +2,25 @@
 {% block title %}Import folder - 3DButler{% endblock %}
 {% block scripts %}<script src="{{ static('picker.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
-  <p>The files lying directly in the folder are copied into a new model in the library;
-     the folder itself stays unchanged.</p>
+  <p>If the folder has FCStd, 3MF or STL files directly in it, it becomes one model. Otherwise every folder
+     below it with such files becomes a model, labelled &ldquo;auto-adopted&rdquo;. The files are copied into the
+     library; the chosen folder stays unchanged.</p>
+  {% if last and last.finished %}<p class="hint"><a href="/models/bulk-import/progress">Result of the last import of several folders</a></p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
+  {% if listing %}{# SPEC-004 ADD-48 #}
+  <form method="get" action="/models/import-folder" class="form">
+    <label for="path">Folder</label>
+    <div class="path-field">
+      <input id="path" name="path" value="{{ path }}" required>
+      <button type="button" data-pick="directory" data-target="path">Choose ...</button>
+    </div>
+    <div class="buttons"><button type="submit">Show preview</button><a href="/">Cancel</a></div>
+  </form>
+  {% include "_import_list.html" %}
+  {% else %}
   <form method="post" action="/models/import-folder" class="form">
     <label for="path">Folder</label>
     <div class="path-field">
@@ -63,5 +76,6 @@
       <a href="/">Cancel</a>
     </div>
   </form>
+  {% endif %}
 </section>
 {% endblock %}

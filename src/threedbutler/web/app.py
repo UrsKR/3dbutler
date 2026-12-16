@@ -30,7 +30,7 @@ from ..deleting import DeleteFailed, delete_file, delete_model
 from ..discovery import LABEL, AdoptionReport
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
-from ..filetypes import FileCategory, format_name, type_key, type_label
+from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
@@ -451,7 +451,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         fields = preview.__dict__ if preview else values or {}
         show_fields = preview is not None or (bool(values) and not rejected)
         return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview,
-                      error=error, fields=fields, show_fields=show_fields, file_type=file_type)
+                      error=error, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
+                      last=state.bulk_job)
 
     def file_type(name: str) -> str:
         key = type_key(name)
@@ -463,13 +464,27 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return None
         return {k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}
 
+    def has_model_files(path: str) -> bool:
+        """ADD-48: a folder with model files directly in it becomes one model; otherwise the list."""
+        folder = Path(path).expanduser()
+        try:
+            return folder.is_dir() and any(e.is_file() and is_model_file(e.name) and not is_ignored(e.name)
+                                           for e in folder.iterdir())
+        except OSError:
+            return True  # the single-model preview explains why it cannot be read (ADD-46 a)
+
     @app.get("/models/import-folder")
     def import_folder_get(request: Request):
         library, response = library_or_page(request)
         if response:
             return response
         params = request.query_params
-        return import_folder_page(request, library, params.get("path", "").strip(), folder_values(params))
+        path = params.get("path", "").strip()
+        if bulk_running():
+            return RedirectResponse("/models/bulk-import/progress", status_code=303)
+        if path and Path(path).expanduser().is_dir() and not has_model_files(path):  # ADD-48: the list
+            return bulk_page(request, path, params.get("category", ""), params.get("subcategory", ""))
+        return import_folder_page(request, library, path, folder_values(params))
 
     @app.post("/models/import-folder")
     async def import_folder_post(request: Request):
@@ -500,27 +515,29 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def bulk_page(request: Request, path: str, category: str, subcategory: str, status_code: int = 200,
                   error: str | None = None):
-        preview = None
+        listing = None
         if path and not error:
             try:
-                preview = preview_bulk(state.library().root, Path(path).expanduser(), category, subcategory)
+                listing = preview_bulk(state.library().root, Path(path).expanduser(), category, subcategory)
             except ValueError as exc:  # includes ImportRejected
                 error, status_code = str(exc), 400
             except OSError as exc:
                 error, status_code = f"The folder could not be read: {exc.strerror or exc}", 400
-        return render(request, "bulk_import.html", status_code=status_code, path=path, category=category,
-                      subcategory=subcategory, preview=preview, error=error, last=state.bulk_job)
+            if listing and not listing.candidates and not listing.skipped:  # ADD-46 c
+                listing, status_code = None, 400
+                error = (f"The folder {path} contains no model file (FCStd, 3MF or STL), neither directly in it "
+                         "nor in a folder below it.")
+        return render(request, "import_folder.html", status_code=status_code, path=path, category=category,
+                      subcategory=subcategory, listing=listing, error=error, last=state.bulk_job,
+                      preview=None, fields={}, show_fields=False, file_type=file_type)
 
     @app.get("/models/bulk-import")
     def bulk_get(request: Request):
-        _, response = library_or_page(request)
-        if response:
-            return response
+        """ADD-48: there is one "Import folder" page; this address only forwards to it."""
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
-        params = request.query_params
-        return bulk_page(request, params.get("path", "").strip(), params.get("category", ""),
-                         params.get("subcategory", ""))
+        query = urlencode([(k, v) for k, v in request.query_params.multi_items()])
+        return RedirectResponse("/models/import-folder" + (f"?{query}" if query else ""), status_code=303)
 
     @app.post("/models/bulk-import")
     async def bulk_post(request: Request):
@@ -539,9 +556,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return bulk_page(request, path, category, subcategory, 400, str(exc))
         chosen = [c for c in preview.candidates if c.relative in selected]
         if not chosen:
-            return render(request, "bulk_import.html", status_code=400, path=path, category=category,
-                          subcategory=subcategory, preview=preview, error="Please select at least one folder.",
-                          last=state.bulk_job)
+            return render(request, "import_folder.html", status_code=400, path=path, category=category,
+                          subcategory=subcategory, listing=preview, error="Please select at least one folder.",
+                          last=state.bulk_job, preview=None, fields={}, show_fields=False, file_type=file_type)
         spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
         job = BulkJob(library.root, chosen, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
                       on_imported=state.add, skipped=preview.skipped,

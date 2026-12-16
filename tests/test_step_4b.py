@@ -198,15 +198,11 @@ def wait_until_finished(client):
     raise AssertionError("bulk import did not finish")
 
 
-def test_overview_offers_bulk_import(client):
-    assert 'href="/models/bulk-import"' in client.get("/").text
-
-
 def test_preview_lists_candidates_with_checkboxes(client, source):
     """ADD-21, ADD-22."""
     folder(source, "Home/clip")
     folder(source, "A/B/C/Deep")
-    page = client.get("/models/bulk-import", params={"path": str(source)}).text
+    page = client.get("/models/import-folder", params={"path": str(source)}).text  # ADD-48
     assert 'name="selected" value="Home/clip" checked' in page
     assert "A/B/C/Deep" in page and "deeper than category / subcategory" in page
 
@@ -242,7 +238,7 @@ def test_nothing_selected(client, source):
 def test_source_inside_library_refused_on_page(client, library):
     """AC-8."""
     inside = folder(library, "Home/new")
-    page = client.get("/models/bulk-import", params={"path": str(inside)})
+    page = client.get("/models/import-folder", params={"path": str(inside)})
     assert page.status_code == 400 and "rescan" in page.text
 
 

@@ -1,6 +1,6 @@
 # SPEC-004: Adding, discovering and importing models
 
-- Status: Partly implemented (steps 1, 1d, 4a, 4b; 2026-12-16). Revised 2026-12-16 at the user's request: folder import and bulk import merged into one "Import folder" action (ADD-48, Q-120), In Review. Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (steps 1, 1d, 4a, 4b, 4c; 2026-12-16; deferred and withdrawn requirements excluded). Revised 2026-12-16 at the user's request: folder import and bulk import merged into one "Import folder" action (ADD-48, Q-120), approved by the user 2026-12-16. Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-15 for step 4 (review with the user): discovery adopts automatically on rescan (Q-112); ADD-04, ADD-05 withdrawn; ADD-08, ADD-09 added; bulk import categories as in step 1d. The revised step-4 part was approved by the user on 2026-12-15.
   Revised 2026-12-14: ADD-40 to ADD-47 (importing a single folder from anywhere on the disk) added at the user's request and approved 2026-12-14 (build step 1d).
 - Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)

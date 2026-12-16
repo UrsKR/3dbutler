@@ -51,6 +51,7 @@ def test_import_folder_end_to_end(page, live, source):
     """ADD-40 to ADD-42, ADD-45, ADD-47, AC-9, AC-10."""
     url, library = live
     page.goto(url)
+    page.get_by_text("Import", exact=True).click()  # SPEC-005 OVR-17: in the "Import" menu
     page.get_by_role("link", name="Import folder").click()
     page.get_by_label("Folder").fill(str(source))
     page.get_by_role("button", name="Show preview").click()

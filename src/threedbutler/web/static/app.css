@@ -361,8 +361,6 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .keyword-table .chip, .keyword-table button { white-space: nowrap; }
 
 /* Step 4b: bulk import (SPEC-004 ADD-20 to ADD-28) */
-.bulk-import { max-width: 60rem; }
-.bulk-import .narrow-form { max-width: 40rem; }
 .bulk-target { border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .9rem .8rem; margin: .5rem 0 1rem; }
 .bulk-target legend { font-weight: 600; padding: 0 .3rem; }
 .bulk-list { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -370,3 +368,16 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .bulk-list th { color: var(--muted); font-size: .85rem; }
 .bulk-list td:first-child { width: 2rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
+
+/* Step 4c: "Import" menu (SPEC-005 OVR-17) and the merged import page (SPEC-004 ADD-48) */
+details.menu { position: relative; }
+details.menu > summary { list-style: none; cursor: pointer; }
+details.menu > summary::-webkit-details-marker { display: none; }
+details.menu > summary::after { content: ""; display: inline-block; margin-left: .45rem; vertical-align: .15em;
+  border: .3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+details.menu .menu-items { position: absolute; right: 0; top: calc(100% + .3rem); z-index: 20; min-width: 12rem;
+  margin: 0; padding: .3rem; list-style: none; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 6px 20px rgb(0 0 0 / .15); }
+details.menu .menu-items a { display: block; padding: .45rem .7rem; border-radius: 6px; color: var(--text); text-decoration: none; }
+details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.narrow.import-page.wide { max-width: 60rem; }
