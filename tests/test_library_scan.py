@@ -49,8 +49,9 @@ def test_category_names_are_trimmed(library):
 
 
 def test_models_deeper_than_two_levels_need_sorting(library):
-    """CAT-08 / LIB-02: not listed, reported."""
-    make_model(library, "Toys & Gaming/Miniatures/Demon Lord/Cloud")
+    """CAT-08 / LIB-02: not listed, reported. Five levels: at four, the folder above would be a group
+    (SPEC-014 GRP-11)."""
+    make_model(library, "Toys & Gaming/Miniatures/Demon Lord/Parts/Cloud")
     result = scan_library(library)
     assert result.models == []
     assert [(p.kind, p.path.name) for p in result.problems] == [(ProblemKind.NEEDS_SORTING, "Cloud")]

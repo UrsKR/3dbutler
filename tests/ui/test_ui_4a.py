@@ -55,12 +55,12 @@ def test_rescan_adopts_and_reports(page, live):
     url, library = live
     page.goto(f"{url}/")
     hook = drop(library, "Home/Hook")
-    drop(library, "A/B/C/Deep")
+    drop(library, "A/B/C/D/Deep")
     page.get_by_role("button", name="Rescan library").click()
     expect(page.get_by_text("1 model was adopted")).to_be_visible()
     expect(page.get_by_text("1 folder could not be adopted")).to_be_visible()
     problems = page.locator("details.problems")
-    expect(problems.locator("li", has_text="A/B/C/Deep")).to_be_visible()  # open right after the rescan
+    expect(problems.locator("li", has_text="A/B/C/D/Deep")).to_be_visible()  # open right after the rescan
     assert json.loads((hook / "3dbutler.json").read_text(encoding="utf-8"))["keywords"] == ["auto-adopted"]
     page.get_by_role("link", name="Show them").click()
     expect(page.locator(".model-card")).to_have_count(1)

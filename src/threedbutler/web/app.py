@@ -341,7 +341,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             pass
         target = local_target(str(form.get("next", "")))
         report = state.last_rescan
-        if report and (report.adopted or report.not_adopted):  # ADD-09, D-12: something to report
+        if report and report.anything:  # ADD-09, D-12, GRP-25, GRP-26: something to report
             target += ("&" if "?" in target else "?") + "rescanned=1"
         return RedirectResponse(target, status_code=303)
 

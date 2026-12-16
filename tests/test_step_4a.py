@@ -161,7 +161,7 @@ def test_nested_and_deep_candidates_are_not_adopted(library):
     """AC-3; SPEC-001 AC-12; SPEC-017 AC-5."""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    folder(library, "A/B/C/Model", "m.stl")
+    folder(library, "A/B/C/D/Model", "m.stl")
     before = snapshot(library)
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -228,7 +228,7 @@ def test_files_in_subfolders_of_models_are_not_reported(library):
 
 def test_problems_are_reported_at_start_too(library):
     """Reading the library reports the same, without adopting (ADD-07, LIB-12)."""
-    folder(library, "A/B/C/Model", "m.stl")
+    folder(library, "A/B/C/D/Model", "m.stl")
     assert kinds(scan_library(library).problems) == [("NEEDS_SORTING", "Model")]
 
 
@@ -266,17 +266,17 @@ def test_warnings_grouped_and_open_after_rescan(client, library):
     """AC-3, D-12."""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    folder(library, "A/B/C/Model", "m.stl")
+    folder(library, "A/B/C/D/Model", "m.stl")
     page = rescan(client).text
     assert re.search(r'<details class="problems"[^>]* open>', page)
     assert "3 folders could not be adopted" in page
-    assert "Home/Shelf/Variant" in page and "A/B/C/Model" in page
+    assert "Home/Shelf/Variant" in page and "A/B/C/D/Model" in page
     assert not re.search(r'<details class="problems"[^>]* open>', client.get("/").text)  # only right after it
 
 
 def test_message_counts_are_grammatical(client, library):
     """NFR-11."""
-    folder(library, "A/B/C/Model", "m.stl")
+    folder(library, "A/B/C/D/Model", "m.stl")
     assert "1 folder could not be adopted" in rescan(client).text
 
 

@@ -1,6 +1,6 @@
 # SPEC-014: Groups of models
 
-- Status: Approved (user, 2026-12-16, for build step 5). Revised 2026-12-16 at the user's suggestion (Q-127): members are models with a sidecar of their own; the group record is minimal. Empty groups removed (Q-128). Earlier: Draft (resumed 2026-12-16); Deferred 2026-12-13 (start with single models only).
+- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b open). Approved by the user 2026-12-16 for build step 5. Revised 2026-12-16 at the user's suggestion (Q-127): members are models with a sidecar of their own; the group record is minimal. Empty groups removed (Q-128). Earlier: Draft (resumed 2026-12-16); Deferred 2026-12-13 (start with single models only).
 - Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose

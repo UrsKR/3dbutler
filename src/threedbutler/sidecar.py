@@ -86,15 +86,19 @@ def read_sidecar(directory: Path) -> ModelRecord:
 
 
 def write_sidecar(directory: Path, record: ModelRecord) -> None:
+    write_json(directory, SIDECAR_NAME, record.to_dict())
+
+
+def write_json(directory: Path, name: str, data: dict) -> None:
     """Write atomically: temporary file in the same directory, then rename (MOD-05)."""
-    text = json.dumps(record.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     handle, temp_name = tempfile.mkstemp(prefix=".3dbutler-", suffix=".tmp", dir=directory)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(text)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temp_name, directory / SIDECAR_NAME)
+        os.replace(temp_name, directory / name)
     except BaseException:
         Path(temp_name).unlink(missing_ok=True)
         raise

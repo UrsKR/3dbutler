@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
-from . import discovery
+from . import discovery, groups
 from .discovery import LABEL, AdoptionReport
 from .filetypes import FileCategory, classify, filter_types, is_ignored, is_model_file, type_key
+from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
 from .text import plural
@@ -31,10 +32,12 @@ class ProblemKind(Enum):
     NEEDS_SORTING (CAT-08), ADOPTION_FAILED (ADD-07)."""
 
     NESTED = "Model folder inside another model folder, or containing one"
+    NESTED_GROUP = "Group folder inside a group or model folder"  # SPEC-014 GRP-10, Q-115
     NEEDS_SORTING = "Deeper than category / subcategory, needs sorting"
     ADOPTION_FAILED = "Could not be adopted"
     INVALID_SIDECAR = "Invalid sidecar file"
     DUPLICATE_ID = "Same id as another model (copied directory?)"
+    GROUP_WITHOUT_MEMBERS = "Group without members"  # SPEC-014 GRP-26
     LOOSE_FILES = "Files outside any model folder"
     ONLY_OTHER_FILES = "Folder with only other files, no FCStd, 3MF or STL"
     EMPTY_FOLDER = "Empty folder"
@@ -67,6 +70,7 @@ class ModelEntry:
     category: str | None
     subcategory: str | None
     files: list[FileEntry]
+    group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
 
     @property
     def location(self) -> str:
@@ -88,11 +92,30 @@ class ModelEntry:
 
 
 @dataclass
+class GroupEntry:
+    """A group folder (SPEC-014 GRP-01); its members are models (Q-127)."""
+
+    record: GroupRecord
+    directory: Path
+    category: str | None
+    subcategory: str | None
+    files: list[FileEntry]  # the group's own files
+    members: list[str] = field(default_factory=list)  # model ids
+
+    @property
+    def location(self) -> str:
+        return " / ".join(p for p in (self.category, self.subcategory) if p)
+
+
+@dataclass
 class ScanResult:
     models: list[ModelEntry] = field(default_factory=list)
     problems: list[Problem] = field(default_factory=list)
     candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts (SPEC-004 ADD-02)
     not_adoptable: int = 0  # candidates reported as nested or too deep (ADD-07 a, b)
+    groups: list[GroupEntry] = field(default_factory=list)
+    group_candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts as group (GRP-11)
+    empty_groups: list[GroupEntry] = field(default_factory=list)  # a rescan removes them (GRP-26)
 
 
 def check_root(root: Path) -> None:
@@ -104,7 +127,7 @@ def list_files(directory: Path) -> list[FileEntry]:
     """Files directly in a model directory, without sidecar and hidden files (FIL-03)."""
     entries = []
     for entry in os.scandir(directory):
-        if not entry.is_file() or entry.name == SIDECAR_NAME or is_ignored(entry.name):
+        if not entry.is_file() or entry.name in RECORD_NAMES or is_ignored(entry.name):
             continue
         stat = entry.stat()
         entries.append(FileEntry(
@@ -116,10 +139,14 @@ def list_files(directory: Path) -> list[FileEntry]:
     return sorted(entries, key=lambda f: f.name.casefold())
 
 
+RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME}
+
+
 @dataclass
 class _Folder:
     path: Path
     sidecar: bool
+    group: bool  # has a group record (SPEC-014 GRP-09)
     model_files: int
     other_files: int
     subfolders: int
@@ -134,26 +161,48 @@ def _odd_name(name: str) -> bool:
 
 
 def scan_library(root: Path) -> ScanResult:
-    """Read the library: models (directories with a sidecar), candidates for adoption (directories with
-    model files but no sidecar, SPEC-004 ADD-01, ADD-02) and everything to report (ADD-07). Only reads."""
+    """Read the library: models (directories with a sidecar), groups (SPEC-014), candidates for adoption
+    (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02; group folders, GRP-11) and
+    everything to report (ADD-07). Only reads."""
     check_root(root)
     folders: list[_Folder] = []
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
-        visible = [f for f in files if not is_ignored(f) and f != SIDECAR_NAME]
+        visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES]
         count = sum(1 for f in visible if is_model_file(f))
-        folders.append(_Folder(Path(current), SIDECAR_NAME in files, count, len(visible) - count, len(dirs)))
+        folders.append(_Folder(Path(current), SIDECAR_NAME in files, GROUP_RECORD_NAME in files,
+                               count, len(visible) - count, len(dirs)))
 
-    result = ScanResult()
-    models = {f.path for f in folders if f.path != root and f.sidecar}
-    units = models | {f.path for f in folders if f.path != root and f.model_files}  # models and candidates
-    around: set[Path] = set()  # folders that contain a model or candidate
-    for unit in units:
-        around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
+    def depth(path: Path) -> int:
+        return len(path.relative_to(root).parts)
 
     def inside(path: Path, outer: set[Path]) -> bool:
         return any(p in outer for p in path.parents if p.is_relative_to(root) and p != root)
 
+    below = [f for f in folders if f.path != root]
+    children: dict[Path, list[_Folder]] = {}
+    for f in below:
+        children.setdefault(f.path.parent, []).append(f)
+    models = {f.path for f in below if f.sidecar}
+    records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
+    proposed = {f.path for f in below  # GRP-11: third level, model folders directly in it
+                if depth(f.path) == 3 and not f.sidecar and not f.group
+                and any(c.sidecar or c.model_files for c in children.get(f.path, []))}
+
+    def units_without(group_folders: set[Path]) -> set[Path]:
+        """Models and candidates; the files of a group folder do not make it one (GRP-09, G-3)."""
+        return models | {f.path for f in below if f.model_files and f.path not in group_folders}
+
+    first = units_without(records | proposed)
+    group_like = {p for p in records | proposed  # GRP-08, GRP-10, Q-115
+                  if depth(p) <= 3 and not inside(p, first) and not inside(p, records | proposed)}
+    units = units_without(group_like)
+    around: set[Path] = set()  # folders that contain a model or candidate
+    for unit in units:
+        around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
+
+    result = ScanResult()
+    group_dirs: dict[Path, GroupEntry] = {}
     seen_ids: dict[str, Path] = {}
     for folder in folders:
         path = folder.path
@@ -162,6 +211,35 @@ def scan_library(root: Path) -> ScanResult:
                 result.problems.append(Problem(ProblemKind.LOOSE_FILES, path,
                                                plural(folder.model_files + folder.other_files, "file")))
             continue
+        if path in records:
+            if path not in group_like:
+                nested = inside(path, units | records | proposed)
+                result.problems.append(Problem(ProblemKind.NESTED_GROUP if nested else ProblemKind.NEEDS_SORTING, path))
+                continue
+            if _odd_name(path.name):
+                result.problems.append(Problem(ProblemKind.ODD_NAME, path))
+            try:
+                group_record = read_group_record(path)
+            except SidecarError as error:
+                result.problems.append(Problem(ProblemKind.INVALID_SIDECAR, path, str(error)))
+                continue
+            if group_record.id in seen_ids:
+                result.problems.append(Problem(ProblemKind.DUPLICATE_ID, path, str(seen_ids[group_record.id])))
+                continue
+            seen_ids[group_record.id] = path
+            entry = make_group_entry(root, path, group_record)
+            result.groups.append(entry)
+            group_dirs[path] = entry
+            if not folder.model_files and not folder.other_files and not folder.subfolders:
+                result.empty_groups.append(entry)  # GRP-26
+            continue
+        if path in group_like:  # GRP-11: adopted as group by a rescan
+            if _odd_name(path.name):
+                result.problems.append(Problem(ProblemKind.ODD_NAME, path))
+            result.group_candidates.append(path)
+            continue
+        group_dir = path.parent if path.parent in group_like else None  # a member (GRP-08, GRP-10)
+        deepest = depth(path.parent) + 1 if group_dir else 3  # CAT-08
         # LIB-13: a model counts as nested only inside another model, a candidate inside either
         if inside(path, models if folder.sidecar else units):
             if folder.sidecar or folder.model_files:
@@ -171,7 +249,7 @@ def scan_library(root: Path) -> ScanResult:
         if _odd_name(path.name):
             result.problems.append(Problem(ProblemKind.ODD_NAME, path))
         if folder.sidecar:
-            if len(path.relative_to(root).parts) > 3:
+            if depth(path) > deepest:
                 result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path))
                 continue
             try:
@@ -183,12 +261,12 @@ def scan_library(root: Path) -> ScanResult:
                 result.problems.append(Problem(ProblemKind.DUPLICATE_ID, path, str(seen_ids[record.id])))
                 continue
             seen_ids[record.id] = path
-            result.models.append(make_entry(root, path, record))
+            result.models.append(make_entry(root, path, record, group_dir))
         elif folder.model_files:
             if path in around:  # LIB-13
                 result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted"))
                 result.not_adoptable += 1
-            elif len(path.relative_to(root).parts) > 3:  # CAT-08
+            elif depth(path) > deepest:  # CAT-08
                 result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path, "not adopted"))
                 result.not_adoptable += 1
             else:
@@ -198,12 +276,31 @@ def scan_library(root: Path) -> ScanResult:
             result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
         elif not folder.subfolders:
             result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path))
+    for model in result.models:
+        group = group_dirs.get(model.directory.parent)
+        if group:
+            model.group = group.record.id
+            group.members.append(model.record.id)
+    result.problems.extend(Problem(ProblemKind.GROUP_WITHOUT_MEMBERS, g.directory)
+                           for g in result.groups if not g.members)  # GRP-26
     return result
 
 
-def make_entry(root: Path, directory: Path, record: ModelRecord) -> ModelEntry:
-    """Index entry for a model directory; category and subcategory from its location (CAT-01)."""
+def _location(root: Path, directory: Path) -> tuple[str | None, str | None]:
+    """Category and subcategory from the folders above (CAT-01)."""
     folders = [p.strip() for p in directory.relative_to(root).parts[:-1]]
+    return (folders[0] if folders else None), (folders[1] if len(folders) > 1 else None)
+
+
+def make_group_entry(root: Path, directory: Path, record: GroupRecord) -> GroupEntry:
+    category, subcategory = _location(root, directory)
+    return GroupEntry(record, directory, category, subcategory, list_files(directory))
+
+
+def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path | None = None) -> ModelEntry:
+    """Index entry for a model directory; category and subcategory from its location (CAT-01), for a member
+    from its group's (SPEC-014 GRP-08)."""
+    folders = [p.strip() for p in (group_dir or directory).relative_to(root).parts[:-1]]
     return ModelEntry(
         record=record,
         directory=directory,
@@ -255,6 +352,7 @@ class Library:
     def __init__(self, root: Path):
         self.root = root
         self.models: list[ModelEntry] = []
+        self.groups: list[GroupEntry] = []
         self.problems: list[Problem] = []
         self.refresh()
 
@@ -263,17 +361,35 @@ class Library:
         that can be adopted get a sidecar first (ADD-03)."""
         result = scan_library(self.root)
         report = AdoptionReport(not_adoptable=result.not_adoptable)
-        if adopt and result.candidates:
+        if adopt and (result.candidates or result.group_candidates or result.empty_groups):
+            failed_groups: set[Path] = set()
+            for directory in result.group_candidates:  # before their members (SPEC-014 GRP-11)
+                try:
+                    report.adopted_groups.append(groups.adopt_group(directory).id)
+                except (OSError, ValueError) as error:
+                    reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
+                    report.failed.append(Problem(ProblemKind.ADOPTION_FAILED, directory, reason))
+                    failed_groups.add(directory)
             spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
             label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
             for directory in result.candidates:
+                if directory.parent in failed_groups:
+                    continue  # adopted with their group at a later rescan
                 try:
                     report.adopted.append(discovery.adopt(directory, label).id)
                 except (OSError, ValueError) as error:
                     reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
                     report.failed.append(Problem(ProblemKind.ADOPTION_FAILED, directory, reason))
+            for group in result.empty_groups:  # GRP-26
+                try:
+                    if groups.remove_empty_group(self.root, group.directory):
+                        report.removed_groups.append(group.record.title)
+                except OSError:
+                    pass  # stays, and is reported as a group without members
             result = scan_library(self.root)
         self.models = sorted(result.models, key=lambda m: _sort_key(m.record.title))
+        self.groups = sorted(result.groups, key=lambda g: _sort_key(g.record.title))
+        self._groups_by_id = {g.record.id: g for g in self.groups}
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self._by_id = {m.record.id: m for m in self.models}
         return report
@@ -290,7 +406,12 @@ class Library:
 
         An existing entry with the same id is replaced.
         """
-        entry = make_entry(self.root, directory, read_sidecar(directory))
+        group = next((g for g in self.groups if g.directory == directory.parent), None)  # GRP-10
+        entry = make_entry(self.root, directory, read_sidecar(directory), group.directory if group else None)
+        if group:
+            entry.group = group.record.id
+            if entry.record.id not in group.members:
+                group.members.append(entry.record.id)
         others = [m for m in self.models if m.record.id != entry.record.id]
         self.models = sorted([*others, entry], key=lambda m: _sort_key(m.record.title))
         self._by_id[entry.record.id] = entry
@@ -300,9 +421,15 @@ class Library:
         """A model deleted by 3DButler leaves the index without a scan (SPEC-029 TRS-02)."""
         self.models = [m for m in self.models if m.record.id != model_id]
         self._by_id.pop(model_id, None)
+        for group in self.groups:
+            if model_id in group.members:
+                group.members.remove(model_id)
 
     def get(self, model_id: str) -> ModelEntry | None:
         return self._by_id.get(model_id)
+
+    def get_group(self, group_id: str) -> GroupEntry | None:
+        return self._groups_by_id.get(group_id)
 
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
