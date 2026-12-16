@@ -26,6 +26,7 @@ from .sidecar import ModelRecord, now_iso
 _rename = os.rename
 
 _SEPARATORS = " -_"
+_WORD_BREAKS = " -_."  # Q-131: a part name with one of these has more than one word
 
 
 class RenameFailed(Exception):
@@ -112,6 +113,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
     relevant = [f for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
     rule_zero = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
     per_type = Counter(split_name(f.name)[1].casefold() for f in relevant)
+    per_other = Counter(split_name(f.name)[1].casefold() for f in files if f not in relevant)
 
     renames: list[FileRename] = []
     for entry in files:
@@ -130,7 +132,11 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
             if part is None:
                 rest = _without_title(stem, forms)
                 part = (stem if rest is None else rest).lstrip(_SEPARATORS) or None
-            new, after = (f"{title} - {part}{extension}" if part else f"{title}{extension}"), part
+            if (single and part and per_other[extension.casefold()] == 1
+                    and any(c in part for c in _WORD_BREAKS)):  # Q-131: a long name becomes the title
+                new, after = f"{title}{extension}", None
+            else:
+                new, after = (f"{title} - {part}{extension}" if part else f"{title}{extension}"), part
         renames.append(FileRename(entry.name, sanitize_name(new), entry.category, after))
 
     plan = RenamePlan(directory, directory.parent / title, new_title.strip(), renames, noun=noun(record))

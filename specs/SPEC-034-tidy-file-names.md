@@ -1,6 +1,6 @@
 # SPEC-034: Tidying file names
 
-- Status: Implemented (2026-12-16, build step 3++); change for Q-131 approved by the user 2026-12-16, to be built in step 5e. Earlier: Approved (2026-12-16).
+- Status: Implemented (2026-12-16, build step 3++); change for Q-131 approved by the user 2026-12-16, built in step 5e and approved by the user 2026-12-16 (version 0.5.1). Earlier: Approved (2026-12-16).
 - Owner: (user)
 - Related: SPEC-001 (LIB-05, LIB-14, LIB-14a, LIB-16), SPEC-006, SPEC-027 (part names)
 

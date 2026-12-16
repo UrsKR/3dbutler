@@ -1,6 +1,6 @@
 # SPEC-001: Library storage and directory structure
 
-- Status: Implemented (2026-12-15; change for Q-131 to LIB-14 approved by the user 2026-12-16, to be built in step 5e; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Implemented (2026-12-15; change for Q-131 to LIB-14 approved by the user 2026-12-16, built in step 5e and approved by the user 2026-12-16 (version 0.5.1); deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-002, SPEC-003, SPEC-004, SPEC-011, SPEC-017 (categories), SPEC-014 (groups, deferred)
 
 ## Purpose
@@ -125,4 +125,4 @@ Groups are deferred to SPEC-014.
 - Q-042, Q-047: answered, see LIB-14, LIB-14a.
 - Q-049, Q-051: answered, see LIB-14.
 - Q-053, Q-055: answered, see LIB-14.
-- Q-131: change approved by the user 2026-12-16, step 5e (LIB-14 exception for other files of single-part models, AC-23).
+- Q-131: change approved and built in step 5e (2026-12-16) (LIB-14 exception for other files of single-part models, AC-23).
