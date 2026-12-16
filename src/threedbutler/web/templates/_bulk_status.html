@@ -7,7 +7,8 @@
   <p class="hint">You can leave this page; the import goes on.</p>
   {% else %}
   <h2>Import finished</h2>
-  <p role="status">{{ job.imported|length|plural("model") }} {{ "was" if job.imported|length == 1 else "were" }} imported{% if job.imported %} and labelled &ldquo;auto-adopted&rdquo;{% endif %}.
+  <p role="status">{% if job.imported_groups %}{# SPEC-014 GRP-31 #}{{ job.imported_groups|length|plural("group") }} {{ "was" if job.imported_groups|length == 1 else "were" }} imported: {% for rel, directory, members in job.imported_groups %}{{ directory.name }} ({{ members|plural("member") }}){{ ", " if not loop.last }}{% endfor %}. Their members are labelled &ldquo;auto-adopted&rdquo;.{% endif %}
+    {% if job.imported or not job.imported_groups %}{{ job.imported|length|plural("model") }} {{ "was" if job.imported|length == 1 else "were" }} imported{% if job.imported %} and labelled &ldquo;auto-adopted&rdquo;{% endif %}.{% endif %}
     {% if job.not_selected %}{{ job.not_selected|plural("folder") }} {{ "was" if job.not_selected == 1 else "were" }} not selected.{% endif %}</p>
   {% if job.errors %}
   <div class="error" role="alert"><p>{{ job.errors|length|plural("folder") }} could not be imported:</p>
@@ -17,9 +18,9 @@
   <p>Not imported:</p>
   <ul>{% for rel, reason in job.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
   {% endif %}
-  {% if job.imported %}
+  {% if job.imported or job.imported_groups %}
   <h3>Imported</h3>
-  <ul class="bulk-imported">{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code></li>{% endfor %}</ul>
+  <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code></li>{% endfor %}</ul>
   {% endif %}
   <div class="buttons"><a class="button primary" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
   {% endif %}

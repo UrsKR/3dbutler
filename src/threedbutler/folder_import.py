@@ -77,6 +77,14 @@ def _exists_ignoring_case(parent: Path, name: str) -> bool:
     return parent.is_dir() and any(e.is_dir() and names_equal(e.name, name) for e in parent.iterdir())
 
 
+def category_flags(root: Path, category: str | None, subcategory: str | None) -> tuple[bool, bool]:
+    """Whether the category and subcategory would be created (shown as "new" in the preview)."""
+    category_is_new = bool(category) and not _exists_ignoring_case(root, category)
+    subcategory_is_new = bool(subcategory) and (
+        category_is_new or not _exists_ignoring_case(resolve_folder(root, category), subcategory))
+    return category_is_new, subcategory_is_new
+
+
 def preview_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
                    subcategory: str | None = None) -> FolderPreview:
     """ADD-41, ADD-42: the proposal (or the user's values) and the resulting model directory."""
@@ -86,9 +94,7 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
     if not title:
         raise ValueError("Please enter a title.")
     target, _ = plan_target(root, title, category, subcategory)
-    category_is_new = bool(category) and not _exists_ignoring_case(root, category)
-    subcategory_is_new = bool(subcategory) and (
-        category_is_new or not _exists_ignoring_case(resolve_folder(root, category), subcategory))
+    category_is_new, subcategory_is_new = category_flags(root, category, subcategory)
     return FolderPreview(
         source=source, title=title, category=category, subcategory=subcategory,
         files=list_files(source),

@@ -417,6 +417,16 @@ class Library:
         self._by_id[entry.record.id] = entry
         return entry
 
+    def add_group(self, directory: Path) -> GroupEntry:
+        """A group imported by 3DButler, with its members, joins the index without a scan (SPEC-014 GRP-31)."""
+        entry = make_group_entry(self.root, directory, read_group_record(directory))
+        self.groups = sorted([*(g for g in self.groups if g.record.id != entry.record.id), entry],
+                             key=lambda g: _sort_key(g.record.title))
+        self._groups_by_id[entry.record.id] = entry
+        for member in sorted(p for p in directory.iterdir() if (p / SIDECAR_NAME).is_file()):
+            self.add(member)
+        return entry
+
     def remove(self, model_id: str) -> None:
         """A model deleted by 3DButler leaves the index without a scan (SPEC-029 TRS-02)."""
         self.models = [m for m in self.models if m.record.id != model_id]

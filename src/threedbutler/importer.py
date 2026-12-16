@@ -83,26 +83,33 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
     except ValueError as error:
         raise ImportRejected(str(error)) from error
     model_dir, created = plan_target(root, record.title, category, subcategory)
-
     try:
-        model_dir.mkdir(parents=True)
-        names: set[str] = set()
-        for upload in selected:
-            name = unique_name(names, sanitize_name(_base_name(upload.filename)))
-            names.add(name)
-            target = model_dir / name
-            with target.open("xb") as out:
-                shutil.copyfileobj(upload.stream, out, length=1024 * 1024)
-            if is_link_file(name):
-                url = read_link_file(target)
-                if url:
-                    urls.append(url)
-        record.source_urls = list(dict.fromkeys(u for u in urls if is_web_url(u)))
-        record.keywords = normalize_keywords(keywords or [])
-        record.description = description.strip()
-        write_sidecar(model_dir, record)
+        write_model(model_dir, record, selected, urls, keywords, description)
     except BaseException:
         for directory in reversed(created):
             shutil.rmtree(directory, ignore_errors=True)
         raise
     return model_dir
+
+
+def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile], urls: list[str],
+                keywords: list[str] | None = None, description: str = "") -> None:
+    """Create model_dir (and missing folders above it) with copies of the files and the sidecar. The caller
+    removes what was created if this fails (ADD-45)."""
+    model_dir.mkdir(parents=True)
+    names: set[str] = set()
+    urls = list(urls)
+    for upload in files:
+        name = unique_name(names, sanitize_name(_base_name(upload.filename)))
+        names.add(name)
+        target = model_dir / name
+        with target.open("xb") as out:
+            shutil.copyfileobj(upload.stream, out, length=1024 * 1024)
+        if is_link_file(name):
+            url = read_link_file(target)
+            if url:
+                urls.append(url)
+    record.source_urls = list(dict.fromkeys(u for u in urls if is_web_url(u)))
+    record.keywords = normalize_keywords(keywords or [])
+    record.description = description.strip()
+    write_sidecar(model_dir, record)

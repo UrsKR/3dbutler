@@ -24,7 +24,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
-from ..bulk_import import BulkJob, preview_bulk
+from ..bulk_import import BulkGroup, BulkJob, preview_bulk
 from ..categories import RenameRefused, category_folder, rename_category
 from ..deleting import DeleteFailed, delete_file, delete_model
 from ..discovery import LABEL, AdoptionReport
@@ -32,6 +32,8 @@ from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
 from ..folder_import import import_folder, preview_folder
+from ..group_import import is_group_folder, preview_group
+from ..groups import GROUP_RECORD_NAME
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import Library, LibraryNotFound
@@ -176,10 +178,13 @@ class AppState:
                 self.last_rescan = report
 
     def add(self, directory: Path) -> None:
-        """ADD-47: add one new model to the index without a full rescan."""
+        """ADD-47: add one new model to the index without a full rescan; a group with its members (GRP-31)."""
         with self._lock:
             if self._library is not None:
-                self._library.add(directory)
+                if (directory / GROUP_RECORD_NAME).is_file():
+                    self._library.add_group(directory)
+                else:
+                    self._library.add(directory)
 
     def remove(self, model_id: str) -> None:
         """SPEC-029 TRS-02."""
@@ -437,13 +442,17 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- import folder (SPEC-004 ADD-40 to ADD-47) ---------------------------------------
 
+    NOT_A_MEMBER = "no model files directly in it, or below a member"  # SPEC-014 GRP-27
+
     def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
                            status_code: int = 200, error: str | None = None):
         """Without a path: only the folder field. With a path: the preview (ADD-41) or the refusal."""
         preview, rejected = None, False
         if path and not error:
+            source = Path(path).expanduser()
+            make_preview = preview_group if is_group_folder(source) else preview_folder  # GRP-27
             try:
-                preview = preview_folder(library.root, Path(path).expanduser(), **(values or {}))
+                preview = make_preview(library.root, source, **(values or {}))
             except ImportRejected as exc:  # ADD-46
                 error, status_code, rejected = str(exc), 400, True
             except ValueError as exc:  # e.g. empty title: keep the user's values
@@ -483,7 +492,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
         if path and Path(path).expanduser().is_dir() and not has_model_files(path):  # ADD-48: the list
-            return bulk_page(request, path, params.get("category", ""), params.get("subcategory", ""))
+            return bulk_page(request, path, list_values(params, path))
         return import_folder_page(request, library, path, folder_values(params))
 
     @app.post("/models/import-folder")
@@ -498,6 +507,17 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         values = folder_values(form)
         if values is None:  # ADD-41: nothing is written for a folder whose preview was not shown
             return import_folder_page(request, library, path, None)
+        source = Path(path).expanduser()
+        if is_group_folder(source):  # SPEC-014 GRP-27, GRP-31: runs as the list import does
+            if bulk_running():
+                return RedirectResponse("/models/bulk-import/progress", status_code=303)
+            try:
+                preview = preview_group(library.root, source, **values)
+            except ValueError as exc:
+                return import_folder_page(request, library, path, values, 400, str(exc))
+            group = BulkGroup(source, source.name, preview.title, preview.category, preview.subcategory,
+                              len(preview.files), preview.members, preview.target)
+            return start_import(library, [group], [(d, NOT_A_MEMBER) for d in preview.skipped_directories], 0)
         try:
             model_dir = await run_in_threadpool(import_folder, library.root, Path(path).expanduser(), **values)
         except ValueError as exc:  # includes ImportRejected
@@ -513,23 +533,40 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def bulk_running() -> bool:
         return state.bulk_job is not None and not state.bulk_job.finished
 
-    def bulk_page(request: Request, path: str, category: str, subcategory: str, status_code: int = 200,
-                  error: str | None = None):
-        listing = None
+    def list_values(data, path: str) -> dict:
+        """The list's settings (Q-119 B), or the one group's values (GRP-28; None: proposed as in ADD-42)."""
+        if data.get("as_group") == "1":
+            if data.get("grouped") == path and "title" in data:
+                return {"as_group": True, **{k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}}
+            return {"as_group": True}
+        return {"category": str(data.get("category", "")), "subcategory": str(data.get("subcategory", ""))}
+
+    def bulk_page(request: Request, path: str, values: dict, status_code: int = 200, error: str | None = None,
+                  listing=None):
         if path and not error:
             try:
-                listing = preview_bulk(state.library().root, Path(path).expanduser(), category, subcategory)
+                listing = preview_bulk(state.library().root, Path(path).expanduser(), **values)
             except ValueError as exc:  # includes ImportRejected
                 error, status_code = str(exc), 400
             except OSError as exc:
                 error, status_code = f"The folder could not be read: {exc.strerror or exc}", 400
-            if listing and not listing.candidates and not listing.skipped:  # ADD-46 c
+            if listing and not listing.rows and not listing.skipped:  # ADD-46 c
                 listing, status_code = None, 400
                 error = (f"The folder {path} contains no model file (FCStd, 3MF or STL), neither directly in it "
                          "nor in a folder below it.")
-        return render(request, "import_folder.html", status_code=status_code, path=path, category=category,
-                      subcategory=subcategory, listing=listing, error=error, last=state.bulk_job,
-                      preview=None, fields={}, show_fields=False, file_type=file_type)
+        return render(request, "import_folder.html", status_code=status_code, path=path,
+                      category=values.get("category") or "", subcategory=values.get("subcategory") or "",
+                      listing=listing, error=error, last=state.bulk_job, preview=None, fields={}, show_fields=False,
+                      file_type=file_type)
+
+    def start_import(library: Library, items: list, skipped: list, not_selected: int):
+        """ADD-28, GRP-31: one import at a time, in the background."""
+        spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
+        job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
+                      on_imported=state.add, skipped=skipped, not_selected=not_selected)
+        state.bulk_job = job
+        threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
+        return RedirectResponse("/models/bulk-import/progress", status_code=303)
 
     @app.get("/models/bulk-import")
     def bulk_get(request: Request):
@@ -548,24 +585,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
         form = await request.form()
         path = str(form.get("path", "")).strip()
-        category, subcategory = str(form.get("category", "")), str(form.get("subcategory", ""))
+        values = list_values(form, path)
         selected = {str(v) for v in form.getlist("selected")}
         try:  # computed again: only folders the user saw and selected are imported (ADD-22)
-            preview = preview_bulk(library.root, Path(path).expanduser(), category, subcategory)
+            preview = preview_bulk(library.root, Path(path).expanduser(), **values)
         except ValueError as exc:
-            return bulk_page(request, path, category, subcategory, 400, str(exc))
-        chosen = [c for c in preview.candidates if c.relative in selected]
-        if not chosen:
-            return render(request, "import_folder.html", status_code=400, path=path, category=category,
-                          subcategory=subcategory, listing=preview, error="Please select at least one folder.",
-                          last=state.bulk_job, preview=None, fields={}, show_fields=False, file_type=file_type)
-        spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
-        job = BulkJob(library.root, chosen, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
-                      on_imported=state.add, skipped=preview.skipped,
-                      not_selected=len(preview.candidates) - len(chosen))
-        state.bulk_job = job
-        threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
-        return RedirectResponse("/models/bulk-import/progress", status_code=303)
+            return bulk_page(request, path, values, 400, str(exc))
+        if preview.as_group:  # GRP-28: the selected folders become the members
+            chosen = [c for c in preview.candidates if c.relative in selected]
+            group = preview.as_group
+            group.members = [m for m in group.members if m.source in {c.source for c in chosen}]
+            items, not_selected = ([group] if chosen else []), len(preview.candidates) - len(chosen)
+        else:
+            items = [r for r in preview.rows if r.relative in selected]
+            not_selected = len(preview.rows) - len(items)
+        if not items:
+            return bulk_page(request, path, values, 400, "Please select at least one folder.", listing=preview)
+        return start_import(library, items, preview.skipped, not_selected)
 
     @app.get("/models/bulk-import/progress")
     def bulk_progress(request: Request):
