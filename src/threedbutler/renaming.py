@@ -64,7 +64,7 @@ class RenamePlan:
         return hashlib.sha256(json.dumps(content).encode("utf-8")).hexdigest()[:32]
 
 
-def _split(name: str) -> tuple[str, str]:
+def split_name(name: str) -> tuple[str, str]:
     extension = PurePath(name).suffix
     return (name[:-len(extension)] if extension else name), extension
 
@@ -96,11 +96,11 @@ def plan_rename(directory: Path, record: ModelRecord, new_title: str) -> RenameP
     single = is_single_part(files)
     relevant = [f for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
     rule_zero = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
-    per_type = Counter(_split(f.name)[1].casefold() for f in relevant)
+    per_type = Counter(split_name(f.name)[1].casefold() for f in relevant)
 
     renames: list[FileRename] = []
     for entry in files:
-        stem, extension = _split(entry.name)
+        stem, extension = split_name(entry.name)
         part = names.get(entry.name)
         if entry.category in (FileCategory.CAD, FileCategory.PRINTABLE):
             if rule_zero:  # rule 0, PRT-07
@@ -119,11 +119,11 @@ def plan_rename(directory: Path, record: ModelRecord, new_title: str) -> RenameP
         renames.append(FileRename(entry.name, sanitize_name(new), entry.category, after))
 
     plan = RenamePlan(directory, directory.parent / title, new_title.strip(), renames)
-    plan.conflicts = _conflicts(plan, directory)
+    plan.conflicts = conflicts(plan, directory)
     return plan
 
 
-def _conflicts(plan: RenamePlan, directory: Path) -> list[str]:
+def conflicts(plan: RenamePlan, directory: Path) -> list[str]:
     """D-4."""
     conflicts: list[str] = []
     by_name: dict[str, list[str]] = {}

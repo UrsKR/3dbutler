@@ -1,0 +1,13 @@
+{# Old and new names of a rename plan: title change (LIB-14a) and tidying (SPEC-034 TDY-03). #}
+      {% if plan.cad_affected %}
+      <p class="warning">CAD files are renamed. CAD documents can refer to other files by name, for example an assembly to its parts; such references may have to be fixed in the CAD program.</p>
+      {% endif %}
+      <table class="rename-table">
+        <thead><tr><th>Now</th><th>After renaming</th></tr></thead>
+        <tbody>
+          <tr class="folder"><td>Folder {{ plan.directory.name }}</td><td>{% if plan.folder_changed %}Folder {{ plan.new_directory.name }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
+          {% for f in plan.files %}
+          <tr><td>{{ f.old }}</td><td>{% if f.changed %}{{ f.new }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>

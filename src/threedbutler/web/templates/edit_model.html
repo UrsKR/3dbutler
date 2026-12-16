@@ -25,18 +25,7 @@
       <p class="notice" role="status">Saving renames the model folder and files as shown here. Check the names, then click &ldquo;Rename and save&rdquo;.</p>
       <input type="hidden" name="rename_signature" value="{{ plan.signature }}">
       {% endif %}
-      {% if plan.cad_affected %}
-      <p class="warning">CAD files are renamed. CAD documents can refer to other files by name, for example an assembly to its parts; such references may have to be fixed in the CAD program.</p>
-      {% endif %}
-      <table class="rename-table">
-        <thead><tr><th>Now</th><th>After renaming</th></tr></thead>
-        <tbody>
-          <tr class="folder"><td>Folder {{ plan.directory.name }}</td><td>{% if plan.folder_changed %}Folder {{ plan.new_directory.name }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
-          {% for f in plan.files %}
-          <tr><td>{{ f.old }}</td><td>{% if f.changed %}{{ f.new }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      {% include "_rename_table.html" %}
     </section>
     {% endif %}
 
@@ -71,14 +60,28 @@
 
 
     {% if single %}
-    {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
+    {% if files %}
+    <fieldset class="file-names" id="files">{# SPEC-029 D-1: single-part models have no part names list #}
+      <legend>Files</legend>
+      {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
+      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
+      <table class="part-table">
+        <tbody>
+          {% for f in files %}
+          <tr><td>{{ f.name }}</td><td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-confirm="Delete {{ f.name }} for good? It cannot be restored." data-confirm-action="Delete" aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </fieldset>
+    {% endif %}
     {% elif part_files or orphans %}
     <fieldset class="part-names" id="part-names" data-title="{{ model.record.title }}">
       <legend>Part names</legend>
       {% if rule_zero %}<p class="rule-zero hint" role="status">{{ rule_zero }}</p>{% endif %}
+      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
       {% if part_files %}
       <table class="part-table">
-        <thead><tr><th>File</th><th>Part name</th></tr></thead>
+        <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
           {% for f in part_files %}{% set problem = part_problems.get(f.name) %}
           <tr data-category="{{ f.category.name|lower }}" data-file="{{ f.name }}">
@@ -86,6 +89,7 @@
             <td><input name="part_name" value="{{ values.parts.get(f.name) or '' }}" aria-label="Part name for {{ f.name }}"
                        autocomplete="off"{% if problem %} aria-invalid="true"{% endif %} aria-describedby="part-error-{{ loop.index }}">
               <p class="part-error" id="part-error-{{ loop.index }}">{{ problem or '' }}</p></td>
+            <td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-confirm="Delete {{ f.name }} for good? It cannot be restored." data-confirm-action="Delete" aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
           </tr>
           {% endfor %}
         </tbody>
@@ -118,5 +122,11 @@
       <a href="/models/{{ model.record.id }}">Cancel</a>
     </div>
   </form>
+  <form id="delete-file" method="post" action="/models/{{ model.record.id }}/delete-file" data-needs-saved></form>
+  {% if not conflict %}
+  <div class="danger-zone">{# SPEC-029 D-2: set apart from saving #}
+    <a class="button danger" href="/models/{{ model.record.id }}/delete" data-needs-saved>Delete model</a>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}

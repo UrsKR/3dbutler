@@ -14,6 +14,15 @@
     const markDirty = () => { dirty = true; };
     form.addEventListener("input", markDirty);
     form.addEventListener("submit", () => { dirty = false; });
+    // SPEC-029 D-1, SPEC-034 D-2: deleting and tidying leave the page; unsaved input is saved first.
+    const saveFirst = (event) => {
+      if (!dirty || !event.target.closest("[data-needs-saved]")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.threedbutler.tell("Save or cancel your changes first.");
+    };
+    document.addEventListener("submit", saveFirst, true);  // before the confirmation (confirm.js)
+    document.addEventListener("click", (event) => { if (event.target.closest("a[data-needs-saved]")) saveFirst(event); }, true);
     window.addEventListener("beforeunload", (event) => {
       if (!dirty) return;
       event.preventDefault();

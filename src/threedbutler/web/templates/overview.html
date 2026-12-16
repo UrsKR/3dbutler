@@ -74,6 +74,8 @@
       <noscript><button type="submit">Search</button></noscript>
     </form>
 
+    {% if deleted %}<p class="notice" role="status">&ldquo;{{ deleted }}&rdquo; was deleted with its files.</p>{% endif %}{# SPEC-029 TRS-02b #}
+    {% if removed %}<p class="notice" role="status">&ldquo;{{ removed }}&rdquo; was removed from 3DButler; its files are still in the library folder.</p>{% endif %}
     {% if library.problems %}
     <details class="problems">
       <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>

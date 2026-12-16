@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Tidy file names of {{ model.record.title }} - 3DButler{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Tidy file names of {{ model.record.title }}</h1>
+  {# SPEC-034 TDY-02, TDY-03, D-3 #}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if plan.conflicts %}
+  <div class="error" role="alert">
+    <p>The file names cannot be tidied:</p>
+    <ul>{% for c in plan.conflicts %}<li>{{ c }}</li>{% endfor %}</ul>
+  </div>
+  {% elif not plan.changes %}
+  <p class="notice" role="status">All file names are already tidy.</p>
+  {% else %}
+  <p>The files are renamed as if the title &ldquo;{{ model.record.title }}&rdquo; had just been given. The title stays as it is.</p>
+  {% endif %}
+  {% include "_rename_table.html" %}
+  <form method="post" action="/models/{{ model.record.id }}/tidy" class="form">
+    <input type="hidden" name="signature" value="{{ plan.signature }}">
+    <div class="buttons">
+      {% if plan.changes and not plan.conflicts %}<button type="submit" class="primary">Tidy file names</button>{% endif %}
+      <a href="/models/{{ model.record.id }}/edit">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,6 +1,6 @@
 # SPEC-034: Tidying file names
 
-- Status: Approved (2026-12-16, build step 3++ before step 4)
+- Status: Implemented (2026-12-16, build step 3++). Earlier: Approved (2026-12-16).
 - Owner: (user)
 - Related: SPEC-001 (LIB-05, LIB-14, LIB-14a, LIB-16), SPEC-006, SPEC-027 (part names)
 
@@ -24,7 +24,7 @@ and forth, and I want to do the same for a single file.
 | TDY-01 | The edit page shall offer "Tidy file names" when the model is single-part (PRT-11) or every CAD and printable file has a part name (rule 0 of LIB-14), and at least one file name would change. | Must |
 | TDY-02 | "Tidy file names" applies the renaming of a title change (LIB-14, all rules, other files included) with the current title, as if the title had been changed away and back. The title stays unchanged. If the model folder's name differs from the name the title gives under LIB-05, it is renamed as well (D-1). | Must |
 | TDY-03 | Before anything is renamed, the system shall show the old and new names and the CAD warning, as for a title change (LIB-14a); the user confirms or cancels. Conflicts block the rename (LIB-16, AC-17 of SPEC-001). | Must |
-| TDY-04 | The details page shall offer per file a "Tidy name" action, shown only when the file's tidy name differs from its current name. The tidy name is the name TDY-02 would give this file (LIB-14 with the current title), so both actions always agree. | Must |
+| TDY-04 | The details page shall offer per file a "Tidy name" action, shown only when the file's tidy name differs from its current name. The tidy name is `<title> - <part name>.<extension>` if the file has a part name (in a multi-part model); otherwise the name TDY-02 would give this file (LIB-14 with the current title). Corrected 2026-12-16 during implementation: the earlier wording ("always the name of TDY-02") contradicted AC-4, because LIB-14 renames by part name only when all files have one. | Must |
 | TDY-05 | "Tidy name" asks for confirmation naming the old and new name (with the CAD warning for CAD files) and renames only that file. A file of that name already existing (case ignored) blocks it. | Must |
 | TDY-06 | Renames under TDY-02 and TDY-05 are safe (LIB-16): all or nothing, the part names stay with their files (PRT-02), a chosen thumbnail file keeps being the thumbnail (SPEC-009), and the model's `updated_at` is set. | Must |
 
@@ -50,7 +50,8 @@ and forth, and I want to do the same for a single file.
   of SPEC-027). "Tidy name" as an icon in the file row of the details page, next
   to the open icon. Unsaved changes on the edit page must be saved first.
 - **D-3 Confirmation:** a separate confirmation page (like the rename preview of
-  LIB-14a) for the whole model; a browser confirmation dialog for a single file.
+  LIB-14a) for the whole model; for a single file a confirmation dialog drawn by the page
+  and titled "3DButler", as in SPEC-029 D-1 (user, 2026-12-16).
 
 ## Out of scope
 

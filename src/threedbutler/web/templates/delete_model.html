@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ model.record.title }} - 3DButler{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Delete {{ model.record.title }}</h1>
+  {# SPEC-029 TRS-02, TRS-02a, D-2 #}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p class="hint">Folder: <code>{{ model.directory }}</code></p>
+  <form method="post" action="/models/{{ model.record.id }}/delete" class="form delete-choices">
+    <div class="choice">
+      <button type="submit" name="choice" value="all" class="danger">Delete model and files</button>
+      <p class="hint">Deletes the folder with {{ model.files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+    </div>
+    <div class="choice">
+      <button type="submit" name="choice" value="sidecar">Remove from 3DButler only</button>
+      <p class="hint">Deletes only the model information (<code>3dbutler.json</code>); the files stay in the folder.{% if has_model_files %} The next rescan of the library adds the folder again, because it contains model files.{% endif %}</p>
+    </div>
+    <div class="buttons"><a href="/models/{{ model.record.id }}/edit">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

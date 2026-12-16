@@ -25,6 +25,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
 from ..categories import RenameRefused, category_folder, rename_category
+from ..deleting import DeleteFailed, delete_file, delete_model
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
@@ -75,6 +76,7 @@ from ..settings import (
 from ..sidecar import now_iso, read_sidecar, write_sidecar
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import plural
+from ..tidying import plan_tidy, plan_tidy_file, tidy_names, tidy_offered
 
 WEB_DIR = Path(__file__).parent
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
@@ -168,6 +170,12 @@ class AppState:
         with self._lock:
             if self._library is not None:
                 self._library.add(directory)
+
+    def remove(self, model_id: str) -> None:
+        """SPEC-029 TRS-02."""
+        with self._lock:
+            if self._library is not None:
+                self._library.remove(model_id)
 
 
 def _host_name(host_header: str) -> str:
@@ -298,6 +306,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
+            "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
             "selected_keywords": {k.casefold() for k in keywords},
         }
         template = "_results.html" if request.headers.get("hx-request") else "overview.html"
@@ -501,7 +510,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       freecad_picture_url=freecad_picture_url,
                       thumbnail_chosen=bool(model.record.preview_file) and any(
                           f.name == model.record.preview_file and is_previewable(f.name) for f in model.files),
-                      is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
+                      is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
+                      tidy=tidy_names(model.directory, model.record))  # SPEC-034 TDY-04
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
 
@@ -655,10 +665,19 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
                       single=single, single_part=single_part_note(files, model.record.title) if single else None,
                       rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
-                      part_problems=part_problems or {}, plan=plan)
+                      part_problems=part_problems or {}, plan=plan,
+                      files=files,  # SPEC-029 D-1: delete icons
+                      tidy=tidy_offered(files, model.record, plan_tidy(model.directory, model.record)))  # TDY-01
 
     def part_values(model) -> dict:
         return {"parts": part_names(model.record.file_info), "orphan_actions": {}}
+
+    def stored_values(model) -> dict:
+        """The edit form as stored in the sidecar."""
+        r = model.record
+        return {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
+                "creator_name": r.creator_name or "", "license": r.license or "", "keywords": list(r.keywords),
+                "new_keywords": "", **part_values(model)}
 
     @app.get("/models/{model_id}/edit")
     def edit_model(request: Request, model_id: str):
@@ -668,12 +687,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        r = model.record
-        values = {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
-                  "creator_name": r.creator_name or "",
-                  "license": r.license or "", "keywords": list(r.keywords), "new_keywords": "",
-                  **part_values(model)}
-        return edit_page(request, library, model, values, fingerprint(model.directory))
+        return edit_page(request, library, model, stored_values(model), fingerprint(model.directory))
 
     @app.post("/models/{model_id}/edit")
     async def save_model(request: Request, model_id: str):
@@ -733,6 +747,131 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return again(500, str(exc))
         state.add(directory)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- tidying file names (SPEC-034 TDY-01 to TDY-06, D-2, D-3) --------------------------------
+
+    def tidy_page(request: Request, model, plan, status_code: int = 200, error: str | None = None):
+        return render(request, "tidy.html", status_code=status_code, model=model, plan=plan, error=error)
+
+    @app.get("/models/{model_id}/tidy")
+    def tidy_get(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        return tidy_page(request, model, plan_tidy(model.directory, read_sidecar(model.directory)))
+
+    @app.post("/models/{model_id}/tidy")
+    async def tidy_post(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        record = read_sidecar(model.directory)
+        plan = plan_tidy(model.directory, record)
+        if plan.conflicts:
+            return tidy_page(request, model, plan, 400)
+        if str(form.get("signature", "")) != plan.signature:  # TDY-03: only what the user saw
+            return tidy_page(request, model, plan, 409, "The files have changed since the names were shown. "
+                                                         "Please check the new names.")
+        try:
+            directory = await run_in_threadpool(apply_rename, plan, record)
+        except RenameFailed as exc:  # LIB-16
+            return tidy_page(request, model, plan, 500, str(exc))
+        state.add(directory)
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    @app.post("/models/{model_id}/tidy-file")
+    async def tidy_file(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        name, new_name = str(form.get("name", "")), str(form.get("new_name", ""))
+        record = read_sidecar(model.directory)
+        plan = plan_tidy_file(model.directory, record, name)
+        if plan is None:
+            return render(request, "not_found.html", status_code=404)
+        if plan.files[0].new != new_name:  # TDY-05: only the name the user confirmed
+            return details_page(request, library, model, 409,
+                                f"The tidy name of {name} has changed to “{plan.files[0].new}”. Please try again.")
+        if plan.conflicts:
+            return details_page(request, library, model, 400, " ".join(plan.conflicts))
+        try:
+            await run_in_threadpool(apply_rename, plan, record)
+        except RenameFailed as exc:
+            return details_page(request, library, model, 500, str(exc).replace("The model could not be renamed",
+                                                                              f"{name} could not be renamed"))
+        state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- deleting files and models (SPEC-029 TRS-01 to TRS-04, D-1, D-2) -------------------------
+
+    @app.post("/models/{model_id}/delete-file")
+    async def delete_file_post(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        try:
+            await run_in_threadpool(delete_file, model.directory, str(form.get("name", "")))
+        except DeleteFailed as exc:
+            state.add(model.directory)  # the sidecar may be unchanged, the file list not
+            model = library.get(model_id)
+            return edit_page(request, library, model, stored_values(model), fingerprint(model.directory), 400,
+                             str(exc))
+        state.add(model.directory)
+        return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
+
+    def delete_page(request: Request, model, status_code: int = 200, error: str | None = None):
+        return render(request, "delete_model.html", status_code=status_code, model=model, error=error,
+                      has_model_files=any(f.category is not FileCategory.OTHER for f in model.files))
+
+    @app.get("/models/{model_id}/delete")
+    def delete_get(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        return delete_page(request, model)
+
+    @app.post("/models/{model_id}/delete")
+    async def delete_post(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        choice = str(form.get("choice", ""))
+        if choice not in ("all", "sidecar"):
+            return delete_page(request, model, 400, "Please choose what to delete.")
+        try:
+            await run_in_threadpool(delete_model, library.root, model.directory, choice == "sidecar")
+        except DeleteFailed as exc:  # TRS-04
+            state.rescan()
+            return delete_page(request, model, 500, str(exc))
+        state.remove(model_id)
+        try:  # TRS-02b, PRV-13
+            thumbnails.prune([m.record.id for m in state.library().models])
+        except (LibraryNotFound, SettingsError, OSError):
+            pass
+        key = "deleted" if choice == "all" else "removed"
+        return RedirectResponse("/?" + urlencode({key: model.record.title}), status_code=303)
 
     # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --
 

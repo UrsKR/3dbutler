@@ -209,6 +209,11 @@ class Library:
         self._by_id[entry.record.id] = entry
         return entry
 
+    def remove(self, model_id: str) -> None:
+        """A model deleted by 3DButler leaves the index without a scan (SPEC-029 TRS-02)."""
+        self.models = [m for m in self.models if m.record.id != model_id]
+        self._by_id.pop(model_id, None)
+
     def get(self, model_id: str) -> ModelEntry | None:
         return self._by_id.get(model_id)
 

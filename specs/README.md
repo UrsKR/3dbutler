@@ -47,12 +47,12 @@
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
-| [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Approved (step 3++) |
+| [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
-| [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Approved (step 3++) |
+| [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

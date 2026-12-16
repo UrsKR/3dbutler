@@ -218,7 +218,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .details table.files { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .details .files td { overflow-wrap: anywhere; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
-.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 6.5rem; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 8.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
 .details .title-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
 .details .title-row h1 { margin: 0; }
@@ -255,8 +255,8 @@ fieldset.appearance legend { font-weight: 600; padding: 0 .3rem; }
 input[type=radio] { width: auto; margin: 0; }
 
 /* Part names (SPEC-027, step 2g) */
-fieldset.part-names { border: 1px solid var(--line); border-radius: var(--radius); margin: 1rem 0 0; padding: .4rem .9rem .8rem; }
-fieldset.part-names legend { font-weight: 600; padding: 0 .3rem; }
+fieldset.part-names, fieldset.file-names { border: 1px solid var(--line); border-radius: var(--radius); margin: 1rem 0 0; padding: .4rem .9rem .8rem; }
+fieldset.part-names legend, fieldset.file-names legend { font-weight: 600; padding: 0 .3rem; }
 fieldset.part-names h3 { font-size: .95rem; margin: 1rem 0 .2rem; }
 .part-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .part-table th, .part-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -335,3 +335,19 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 .picture-note { margin-left: auto; white-space: nowrap; }
 .thumbnail[src*="/freecad-picture/"] { object-fit: contain; }  /* square pictures, shown whole (SPEC-012) */
+
+/* Step 3++: deleting (SPEC-029 D-1, D-2) and tidying (SPEC-034 D-2) */
+button.danger, .button.danger { color: var(--error); border-color: var(--error); background: var(--panel); }
+button.danger:hover, .button.danger:hover { background: var(--error-bg); }
+.danger-zone { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.delete-choices .choice { margin: 1rem 0; }
+.delete-choices .choice .hint { margin: .35rem 0 0; }
+.part-table td.file-actions { width: 2.5rem; text-align: right; padding-top: .55rem; }
+.file-names .part-table td:first-child { width: auto; padding-top: .55rem; }
+.icon-link.delete-file:hover, .icon-link.delete-file:focus-visible { color: var(--error); background: var(--error-bg); }
+.button.tidy { display: inline-block; margin: .25rem 0 .75rem; }
+.app-dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); padding: 1rem 1.25rem; max-width: 30rem; }
+.app-dialog::backdrop { background: rgb(0 0 0 / .35); }
+.app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.app-dialog p { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.app-dialog .buttons { display: flex; gap: .5rem; justify-content: flex-end; }

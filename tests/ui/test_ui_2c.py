@@ -44,7 +44,7 @@ def test_edit_and_save(page, live):
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
     page.goto(f"{live}/models/{ID}")
-    page.get_by_role("link", name="Edit").click()
+    page.get_by_role("link", name="Edit", exact=True).click()
     page.get_by_label("Creator").fill("Maker Max")
     page.get_by_label("Source links").fill("https://example.org/x")
     page.get_by_role("button", name="Save").click()

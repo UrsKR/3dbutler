@@ -1,6 +1,6 @@
 # SPEC-029: Deleting files and models
 
-- Status: Approved (2026-12-16, build step 3++; option A, deleting on the edit page). Resumed 2026-12-16 at the user's request. Earlier: Deferred (2026-12-14, Q-080)
+- Status: Implemented (2026-12-16, build step 3++). Earlier: Approved (2026-12-16; option A, deleting on the edit page). Resumed 2026-12-16 at the user's request. Earlier: Deferred (2026-12-14, Q-080)
 - Related: SPEC-000 (NFR-06), SPEC-001 (LIB-16, LIB-19), SPEC-002 (MOD-08), SPEC-003 (FIL-06, FIL-09), SPEC-009, SPEC-018 (OTH-03)
 
 ## Purpose
@@ -54,7 +54,8 @@ Tests run only on temporary directories (CLAUDE.md).
 - **D-1 Deleting a file (user: on the edit page, for consistency):** a delete icon per
   file on the edit page: in the "Part names" list, and for single-part models (which
   have no such list, SPEC-027 D-6) in a plain "Files" list in its place.
-  Confirmation by a browser dialog naming the file. Deleting is its own action;
+  Confirmation by a dialog naming the file, drawn by the page and titled "3DButler"
+  (not the browser's own dialog, which shows the server address; user, 2026-12-16). Deleting is its own action;
   unsaved changes on the edit page must be saved first (as SPEC-034 D-2).
 - **D-2 Deleting a model:** a "Delete model" button at the bottom of the edit page,
   set apart from "Save", leading to a confirmation page with the two choices of TRS-02.
