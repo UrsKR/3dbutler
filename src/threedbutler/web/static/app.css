@@ -381,3 +381,14 @@ details.menu .menu-items { position: absolute; right: 0; top: calc(100% + .3rem)
 details.menu .menu-items a { display: block; padding: .45rem .7rem; border-radius: 6px; color: var(--text); text-decoration: none; }
 details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { background: var(--accent-soft); color: var(--accent); }
 .narrow.import-page.wide { max-width: 60rem; }
+
+/* SPEC-014 GRP-04, GRP-13, GRP-15: groups */
+.group-mark { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 999px;
+  padding: .05rem .55rem; font-size: .8rem; font-weight: 600; }
+.model-card .group-mark { margin: .1rem 0 .2rem; }
+.title-row .group-mark { align-self: center; }
+.member-of { color: var(--muted); margin-left: .6rem; }
+.members { margin-top: 1.5rem; }
+.members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
+.members .member h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.members .member .fields { margin: 0 0 .5rem; }

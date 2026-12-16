@@ -71,10 +71,42 @@ class ModelEntry:
     subcategory: str | None
     files: list[FileEntry]
     group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
+    is_group = False
 
     @property
     def location(self) -> str:
         return " / ".join(p for p in (self.category, self.subcategory) if p)
+
+    # What the overview shows and searches; a group offers the same (SPEC-014 GRP-04).
+    @property
+    def id(self) -> str:
+        return self.record.id
+
+    @property
+    def url(self) -> str:
+        return f"/models/{self.record.id}"
+
+    @property
+    def title(self) -> str:
+        return self.record.title
+
+    @property
+    def keywords(self) -> list[str]:
+        return self.record.keywords
+
+    @property
+    def created_at(self) -> str:
+        return self.record.created_at
+
+    @property
+    def updated_at(self) -> str:
+        return self.record.updated_at
+
+    @property
+    def search_texts(self) -> list[str]:
+        record = self.record
+        return [t for t in (record.title, record.creator_name, record.description, self.category,
+                            self.subcategory, *record.keywords) if t]
 
     @property
     def type_keys(self) -> list[str]:
@@ -101,10 +133,70 @@ class GroupEntry:
     subcategory: str | None
     files: list[FileEntry]  # the group's own files
     members: list[str] = field(default_factory=list)  # model ids
+    member_models: list["ModelEntry"] = field(default_factory=list)  # in title order, kept by the Library
+    is_group = True
 
     @property
     def location(self) -> str:
         return " / ".join(p for p in (self.category, self.subcategory) if p)
+
+    # GRP-04: the card of a group; search and filters see the group and its members together.
+    @property
+    def id(self) -> str:
+        return self.record.id
+
+    @property
+    def url(self) -> str:
+        return f"/groups/{self.record.id}"
+
+    @property
+    def title(self) -> str:
+        return self.record.title
+
+    @property
+    def keywords(self) -> list[str]:
+        """The keywords of the members (Q-127: a group has none of its own)."""
+        seen: dict[str, str] = {}
+        for member in self.member_models:
+            for keyword in member.record.keywords:
+                seen.setdefault(keyword.casefold(), keyword)
+        return list(seen.values())
+
+    @property
+    def member_files(self) -> list[FileEntry]:
+        """The members' files, named by their path in the group folder (e.g. "Core/frame.stl")."""
+        return [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified)
+                for m in sorted(self.member_models, key=lambda m: m.directory.name.casefold()) for f in m.files]
+
+    @property
+    def all_files(self) -> list[FileEntry]:
+        return [*self.files, *self.member_files]
+
+    @property
+    def type_keys(self) -> list[str]:
+        present = {type_key(f.name) for f in self.all_files} - {None}
+        return [key for key, _ in filter_types() if key in present]
+
+    @property
+    def filter_keys(self) -> set[str]:
+        keys = set(self.type_keys)
+        if any(f.category is FileCategory.OTHER for f in self.all_files):
+            keys.add(OTHER_FILES)
+        return keys
+
+    @property
+    def created_at(self) -> str:
+        return self.record.created_at
+
+    @property
+    def updated_at(self) -> str:
+        """GRP-04: the latest change of the group or any member."""
+        return max([self.record.updated_at, *(m.record.updated_at for m in self.member_models)])
+
+    @property
+    def search_texts(self) -> list[str]:
+        own = [t for t in (self.record.title, self.record.description, self.category, self.subcategory) if t]
+        return own + [t for m in self.member_models for t in m.search_texts]
 
 
 @dataclass
@@ -336,11 +428,8 @@ def _sort_key(text: str) -> str:
     return text.casefold()
 
 
-def _matches_text(model: ModelEntry, needle: str) -> bool:
-    record = model.record
-    haystack = [record.title, record.creator_name, record.description,
-                model.category, model.subcategory, *record.keywords]
-    return any(needle in value.casefold() for value in haystack if value)
+def _matches_text(entry, needle: str) -> bool:
+    return any(needle in value.casefold() for value in entry.search_texts)
 
 
 _KIND_ORDER = {kind: index for index, kind in enumerate(ProblemKind)}
@@ -392,7 +481,18 @@ class Library:
         self._groups_by_id = {g.record.id: g for g in self.groups}
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self._by_id = {m.record.id: m for m in self.models}
+        self._link_groups()
         return report
+
+    def _link_groups(self) -> None:
+        for group in self.groups:
+            group.member_models = sorted((self._by_id[i] for i in group.members if i in self._by_id),
+                                         key=lambda m: _sort_key(m.record.title))
+
+    @property
+    def cards(self) -> list:
+        """GRP-04: what the overview lists: models that are no member, and groups, in title order."""
+        return sorted([*(m for m in self.models if not m.group), *self.groups], key=lambda e: _sort_key(e.title))
 
     def problem_groups(self) -> list[tuple[ProblemKind, list[Problem]]]:
         """D-12: problems grouped by reason, in the order of ProblemKind."""
@@ -415,6 +515,7 @@ class Library:
         others = [m for m in self.models if m.record.id != entry.record.id]
         self.models = sorted([*others, entry], key=lambda m: _sort_key(m.record.title))
         self._by_id[entry.record.id] = entry
+        self._link_groups()
         return entry
 
     def add_group(self, directory: Path) -> GroupEntry:
@@ -434,6 +535,7 @@ class Library:
         for group in self.groups:
             if model_id in group.members:
                 group.members.remove(model_id)
+        self._link_groups()
 
     def get(self, model_id: str) -> ModelEntry | None:
         return self._by_id.get(model_id)
@@ -444,40 +546,43 @@ class Library:
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
                without_category: bool = False, without_subcategory: bool = False,
-               ids: set[str] | None = None) -> list[ModelEntry]:
+               ids: set[str] | None = None) -> list:
+        """The overview's cards (GRP-04): models that are no member, and groups, which match with what they and
+        their members have."""
         needle = (text or "").strip().casefold()
         wanted = [k.strip().casefold() for k in keywords or [] if k.strip()]
         types = {t.strip().casefold() for t in file_types or [] if t.strip()}
         found = []
-        for model in self.models:
-            if ids is not None and model.record.id not in ids:  # SPEC-004 ADD-09
+        for entry in self.cards:
+            if ids is not None and entry.id not in ids and not (  # SPEC-004 ADD-09
+                    entry.is_group and any(m.id in ids for m in entry.member_models)):
                 continue
-            if without_category and model.category:
+            if without_category and entry.category:
                 continue
-            if without_subcategory and model.subcategory:
+            if without_subcategory and entry.subcategory:
                 continue
-            if types and not types & model.filter_keys:  # one of the selected types (Q-058)
+            if types and not types & entry.filter_keys:  # one of the selected types (Q-058)
                 continue
-            if needle and not _matches_text(model, needle):
+            if needle and not _matches_text(entry, needle):
                 continue
-            own = {k.casefold() for k in model.record.keywords}
+            own = {k.casefold() for k in entry.keywords}
             if any(k not in own for k in wanted):
                 continue
-            if category and not (model.category and names_equal(model.category, category)):
+            if category and not (entry.category and names_equal(entry.category, category)):
                 continue
-            if subcategory and not (model.subcategory and names_equal(model.subcategory, subcategory)):
+            if subcategory and not (entry.subcategory and names_equal(entry.subcategory, subcategory)):
                 continue
-            found.append(model)
+            found.append(entry)
         if sort == "added":
-            found.sort(key=lambda m: m.record.created_at, reverse=True)
+            found.sort(key=lambda e: e.created_at, reverse=True)
         elif sort == "modified":
-            found.sort(key=lambda m: m.record.updated_at, reverse=True)
+            found.sort(key=lambda e: e.updated_at, reverse=True)
         return found
 
     def category_tree(self) -> CategoryTree:
         categories: dict[str, dict] = {}
         uncategorized = 0
-        for model in self.models:
+        for model in self.cards:  # Q-130: a group counts once
             if not model.category:
                 uncategorized += 1
                 continue
@@ -499,7 +604,7 @@ class Library:
     def file_type_counts(self) -> list[tuple[str, str, int]]:
         """(key, label, number of models) for the file type filter (OVR-08)."""
         offered = [*filter_types(), (OTHER_FILES, OTHER_FILES_LABEL)]  # OTH-06: other files last
-        return [(key, label, sum(1 for m in self.models if key in m.filter_keys)) for key, label in offered]
+        return [(key, label, sum(1 for m in self.cards if key in m.filter_keys)) for key, label in offered]
 
     def keyword_counts(self) -> list[tuple[str, int]]:
         """Ordinary keywords in use; the spelling first met is kept (KEY-02)."""

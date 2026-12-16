@@ -36,7 +36,7 @@ from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
-from ..library import Library, LibraryNotFound
+from ..library import FileEntry, Library, LibraryNotFound
 from ..linkfiles import is_web_url
 from ..moving import MoveRefused, move_model
 from ..naming import sanitize_name
@@ -58,6 +58,7 @@ from ..preview import (
     ThumbnailCache,
     freecad_picture,
     freecad_picture_source,
+    group_thumbnail_source,
     initial_preview,
     is_previewable,
     preview_format,
@@ -224,6 +225,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def thumbnail(model) -> dict:
         """PRV-04, PRV-05, D-3, D-8: the cached thumbnail, or what the overview has to render."""
+        if model.is_group:  # SPEC-014 GRP-14
+            source = group_thumbnail_source(model)
+            if source is None or too_large(source):
+                return {}
+            key = thumbnails.key(model.id, source)
+            if thumbnails.get(model.id, key):
+                return {"url": f"/thumbnails/{model.id}/{key}.png"}
+            return {"source": f"/groups/{model.id}/files/{quote(source.name)}", "format": preview_format(source.name),
+                    "key": key}
         source = thumbnail_source(model.record, model.files)
         if source is None:
             picture = freecad_picture_source(model.directory, model.files)  # SPEC-012 FCP-01
@@ -237,6 +247,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 "key": key}
 
     templates.env.globals["thumbnail"] = thumbnail
+
+    def card_count(entries) -> str:
+        """Q-130: the result count names models and groups."""
+        groups = sum(1 for e in entries if e.is_group)
+        models = len(entries) - groups
+        if not groups:
+            return plural(models, "model")
+        return plural(groups, "group") if not models else f"{plural(models, 'model')} and {plural(groups, 'group')}"
+
+    templates.env.globals["card_count"] = card_count
+
+    def thumbnail_ids() -> list[str]:
+        """PRV-13: models and groups have thumbnails."""
+        library = state.library()
+        return [m.record.id for m in library.models] + [g.record.id for g in library.groups]
 
     def freecad_picture_url(model, entry) -> str:
         """FCP-01, FCP-02: versioned by the file's name, size and time, so a changed file shows its new picture."""
@@ -341,7 +366,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         try:
             state.rescan(adopt=True)  # SPEC-004 ADD-01
-            thumbnails.prune([m.record.id for m in state.library().models])  # PRV-13
+            thumbnails.prune(thumbnail_ids())  # PRV-13
         except (LibraryNotFound, SettingsError, OSError):
             pass
         target = local_target(str(form.get("next", "")))
@@ -611,6 +636,69 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         template = "_bulk_status.html" if request.headers.get("hx-request") else "bulk_progress.html"
         return render(request, template, job=state.bulk_job)
 
+    # --- groups (SPEC-014 GRP-13, GRP-14) ------------------------------------------------------
+
+    def group_or_404(request: Request, group_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return None, response
+        group = library.get_group(group_id)
+        if group is None:
+            return None, render(request, "not_found.html", status_code=404)
+        return group, None
+
+    def group_page(request: Request, group, status_code: int = 200, error: str | None = None,
+                   preview: str | None = None):
+        files = group.all_files
+        shown = next((f for f in files if preview and f.name == preview and is_previewable(f.name)), None)
+        members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
+                   for m in group.member_models]
+        return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
+                      shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
+                      is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
+                      is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
+
+    @app.get("/groups/{group_id}")
+    def group_details(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return group_page(request, group, preview=request.query_params.get("preview"))
+
+    @app.get("/groups/{group_id}/files/{name:path}")
+    def group_file(request: Request, group_id: str, name: str):
+        """An STL or 3MF file of the group or of a member, for the 3D view and the thumbnail."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        if not is_previewable(name) or name not in {f.name for f in group.all_files}:
+            return render(request, "not_found.html", status_code=404)
+        return FileResponse(group.directory / name, media_type="application/octet-stream",
+                            headers={"Cache-Control": "no-cache"})
+
+    @app.post("/groups/{group_id}/file-action")
+    async def group_file_action(request: Request, group_id: str):
+        """FIL-09, FIL-10 for groups: open a file of the group or a member; show the group folder."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        action, name = str(form.get("action", "")), str(form.get("name", ""))
+        if action == "reveal" and not name:
+            target = group.directory
+        elif action == "open" and name in {f.name for f in group.all_files}:
+            if is_program_file(name):
+                return group_page(request, group, 400, f"{name} is a program file and is not opened by 3DButler.")
+            target = group.directory / name
+        else:
+            return render(request, "not_found.html", status_code=404)
+        try:
+            (opener.open if action == "open" else opener.reveal)(target)
+        except OSError as exc:
+            what = "could not be opened" if action == "open" else "could not be opened in the file manager"
+            return group_page(request, group, 500, f"{target.name} {what}: {exc.strerror or exc}")
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
     # --- details (minimal, step 1) -------------------------------------------------------
 
     @app.get("/models/{model_id}")
@@ -636,6 +724,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             sections = [(css, heading, sorted_files(f for f in model.files if f.category is category))
                         for category, css, heading in FILE_SECTIONS]
         return render(request, "model.html", status_code=status_code, model=model,
+                      member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       keywords=library.model_keywords(model),
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts,
@@ -716,10 +805,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         library, response = library_or_page(request)
         if response:
             return response
-        model = library.get(model_id)
+        model = library.get(model_id) or library.get_group(model_id)  # SPEC-014 GRP-14
         if model is None:
             return PlainTextResponse("Unknown model.", status_code=404)
-        source = thumbnail_source(model.record, model.files)
+        source = group_thumbnail_source(model) if model.is_group else thumbnail_source(model.record, model.files)
         if source is None or thumbnails.key(model_id, source) != key:  # AC-5: made from an older file
             return PlainTextResponse("The thumbnail source has changed.", status_code=409)
         try:
@@ -1004,7 +1093,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return delete_page(request, model, 500, str(exc))
         state.remove(model_id)
         try:  # TRS-02b, PRV-13
-            thumbnails.prune([m.record.id for m in state.library().models])
+            thumbnails.prune(thumbnail_ids())
         except (LibraryNotFound, SettingsError, OSError):
             pass
         key = "deleted" if choice == "all" else "removed"
@@ -1019,6 +1108,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "move_model.html", status_code=status_code, model=model, values=values, error=error,
                       categories=[c.name for c in tree.categories], subcategories=subcategories)
 
+    def member_not_moved(request: Request, library: Library, model):
+        """SPEC-014 GRP-15: a member moves with its group; moving it out of the group is GRP-02 (deferred)."""
+        group = library.get_group(model.group)
+        return details_page(request, library, model, 400,
+                            f"“{model.record.title}” is a member of the group “{group.record.title if group else ''}” "
+                            "and moves with it. Moving a model out of a group is not available yet.")
+
     @app.get("/models/{model_id}/move")
     def move_get(request: Request, model_id: str):
         library, response = library_or_page(request)
@@ -1027,6 +1123,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
+        if model.group:
+            return member_not_moved(request, library, model)
         return move_page(request, library, model,
                          {"category": model.category or "", "subcategory": model.subcategory or ""})
 
@@ -1038,6 +1136,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
+        if model.group:
+            return member_not_moved(request, library, model)
         form = await request.form()
         values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
         try:

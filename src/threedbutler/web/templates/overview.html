@@ -17,7 +17,7 @@
     <nav class="categories" aria-label="Categories">
       <h2>Categories</h2>
       <ul>
-        <li><a href="{{ link(cat=None, sub=None, nosub=None, nocat=None) }}" {% if not category and not without_category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.models|length }}</span></a></li>
+        <li><a href="{{ link(cat=None, sub=None, nosub=None, nocat=None) }}" {% if not category and not without_category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.cards|length }}</span></a></li>
         {% for c in tree.categories %}
         <li>
           <a href="{{ link(cat=c.name, sub=None, nosub=None, nocat=None) }}" {% if category and c.name|lower == category|trim|lower and not subcategory and not without_subcategory %}aria-current="page"{% endif %}>{{ c.name }} <span class="count">{{ c.count }}</span></a>

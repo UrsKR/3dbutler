@@ -55,6 +55,27 @@ def thumbnail_source(record: ModelRecord, files: list[FileEntry]) -> FileEntry |
     return None
 
 
+def _first_printable(files: list[FileEntry]) -> FileEntry | None:
+    for wanted in ("3mf", "stl"):
+        candidates = sorted((f for f in files if preview_format(f.name) == wanted),
+                            key=lambda f: (f.name.casefold(), f.name))
+        if candidates:
+            return candidates[0]
+    return None
+
+
+def group_thumbnail_source(group) -> FileEntry | None:
+    """SPEC-014 GRP-14: the chosen file (it may be a member's); otherwise the group's own first 3MF, then STL;
+    otherwise the same over the members' files, by member folder and file. Names are paths in the group folder."""
+    files = group.all_files
+    chosen = group.record.preview_file
+    if chosen:
+        match = next((f for f in files if f.name == chosen and is_previewable(f.name)), None)
+        if match:
+            return match
+    return _first_printable(group.files) or _first_printable(group.member_files)
+
+
 def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str | None) -> FileEntry | None:
     """DET-03, D-6: the requested file if it is a previewable file of the model, otherwise PRV-05."""
     if requested:

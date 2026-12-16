@@ -358,9 +358,9 @@ def test_report_names_removed_groups(client, library):
     assert "1 empty group was removed: Shelf" in page
 
 
-def test_members_are_shown_in_the_overview_until_5b(client, library):
-    """Roadmap 5a: members are listed as models until step 5b."""
+def test_adopted_group_is_one_card(client, library):
+    """Since step 5c (GRP-04): the adopted group is one card; its members have none of their own."""
     shelf(library)
     rescan(client)
     page = client.get("/").text
-    assert ">Cloud<" in page and "3 models" in page
+    assert ">Shelf<" in page and ">Cloud<" not in page and "1 group" in page
