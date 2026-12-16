@@ -1,6 +1,6 @@
 # SPEC-014: Groups of models
 
-- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b open). Approved by the user 2026-12-16 for build step 5. Revised 2026-12-16 at the user's suggestion (Q-127): members are models with a sidecar of their own; the group record is minimal. Empty groups removed (Q-128). Earlier: Draft (resumed 2026-12-16); Deferred 2026-12-13 (start with single models only).
+- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part). Revised 2026-12-16 (Q-129, importing groups: GRP-27 to GRP-31, step 5b), approved by the user 2026-12-16; step 5c (pages) open. Approved by the user 2026-12-16 for build step 5.
 - Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose
@@ -32,6 +32,7 @@ model with its own record; the overview shows the group as one entry.
 - **Q-123:** groups at other levels are deferred (GRP-19).
 - **Q-126:** the metadata fetch for members is decided with SPEC-008 in step 6 (GRP-23).
 - **Confirmed additions:** GRP-04, GRP-12, GRP-17 and GRP-18 (user, 2026-12-16), adjusted to Q-127.
+- **Q-129, importing groups (user, 2026-12-16):** "Import folder" recognises groups: a folder with model files and model sub-folders is imported as a group (GRP-27); a list of folders directly in the chosen folder can be imported as one group (GRP-28); deeper in a list, the rule of GRP-11 applies relative to the chosen folder (GRP-29). Built next, as step 5b; the group pages become step 5c.
 - **Q-128, empty groups:** removed instead of kept (user, 2026-12-16): only when no member and no own file is left, after a deletion in the app and on a rescan (GRP-26).
 - **Scope of step 5:** recognising and adopting groups and their members, the group on the
   overview, the group's details and edit pages, and the members' pages. Moving models into
@@ -65,7 +66,7 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 |----|-------------|----------|--------|
 | GRP-01 | The system shall support groups as defined above: a group folder with the group record, members, and optionally files of its own. | Must | LIB-03, Q-004 |
 | GRP-02 | Move models into, out of and between groups in the app. (By hand in the file manager it works through GRP-10.) | Deferred (user, 2026-12-16) | LIB-08 |
-| GRP-03 | Choose a group when creating or importing a model; recognise groups in a folder import (SPEC-004 ADD-48), which until then reports their members as too deep. | Deferred (user, 2026-12-16) | ADD-06 (old) |
+| GRP-03 | Choose an existing group when creating or importing a model. (Importing groups: GRP-27 to GRP-31.) | Deferred (user, 2026-12-16) | ADD-06 (old) |
 | GRP-04 | The overview shows a group as one card: thumbnail (GRP-14), title, category / subcategory, and the keywords of its members, marked as group, with the number of its members. Members get no card of their own. A group matches search and filters (category, file type, keyword) when the group itself or any of its members matches, e.g. by a member's title or creator; wherever the overview would list a member, it lists the member's group once. For sorting, the group's date is the latest change of the group or any member. | Must | OVR-02, OVR-08, Q-114, Q-127 |
 | GRP-05 | Show other models of the same group on the details page. | Withdrawn (user, 2026-12-16): the member's page links to its group (GRP-15), and the group page lists all members (GRP-13). | DET-12 |
 | GRP-06 | Keywords on groups. | Withdrawn (Q-127): keywords belong to the members; the group card shows them (GRP-04). | KEY-08 |
@@ -89,6 +90,11 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 | GRP-24 | When a member's folder or files are renamed in the app, and the group's chosen thumbnail is among them, the group record follows the new name (as TDY-06 for models). | Must | Q-127 |
 | GRP-25 | The rescan report (SPEC-004 ADD-09) counts adopted groups separately from adopted models, e.g. "1 group and 3 models were adopted"; adopted members count as models. Groups removed under GRP-26 are named in the report. | Must | Q-127 |
 | GRP-26 | An empty group is removed: a group folder that holds no member and no files except the group record (and system files such as `.DS_Store`, as for LIB-19) is deleted with its record, and category and subcategory folders that become empty go too (LIB-19). This happens right after the app deletes the group's last member, and on a rescan that finds such a group (e.g. its last member moved out by hand). A group without members that still holds files of its own is not removed; it is reported as a problem "Group without members". | Must | user, 2026-12-16 |
+| GRP-27 | "Import folder" (SPEC-004 ADD-48) imports the chosen folder as a group when it has model files directly in it and at least one non-hidden sub-folder with model files directly in it (case G-3). The preview shows the group's title (proposed from the folder name), category and subcategory (proposed as in ADD-42), all editable; the resulting group folder (LIB-05, with collision suffix); the group's own files; and the members, one per such sub-folder, with their file counts. Sub-folders without model files, and folders below a member, are listed as not imported. | Must | user, 2026-12-16 (Q-129) |
+| GRP-28 | In the list of "Import folder" (ADD-21, ADD-48), when every listed folder lies directly in the chosen folder, the user can choose "Import as one group named <folder name>". The group's title, category and subcategory are then proposed as in GRP-27 and editable, in place of "Category for all"; the selected folders become its members. | Must | user, 2026-12-16 (Q-129) |
+| GRP-29 | In the list of "Import folder", a folder at the third level of the path inside the chosen folder (category / subcategory / folder) with at least one sub-folder with model files directly in it is listed as one group row, naming its members; it is imported as a group with these members and its own files (the rule of GRP-11, relative to the chosen folder). Without it, such members would be listed as too deep. With "Category for all", the group goes into that category. | Must | user, 2026-12-16 (Q-129) |
+| GRP-30 | Importing a group copies the files directly in the group folder as its own files, and the files directly in each member folder into a member folder of the same name (ADD-43 per folder). It writes the group record (title, GRP-09) and a sidecar per member: title from the folder name, keyword "auto-adopted" (ADD-27), source links from the member's link files (ADD-06). A group is imported all or nothing (ADD-45); an error in one group does not stop the others (ADD-24). | Must | user, 2026-12-16 (Q-129) |
+| GRP-31 | Imports with a group run as the list import does, with progress and result (ADD-24, ADD-28); the result names the imported groups and the number of their members. | Must | user, 2026-12-16 (Q-129) |
 
 ## Acceptance criteria
 
@@ -109,7 +115,11 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 - **AC-15** (GRP-24): Given "Shelf" with a chosen thumbnail in `Cloud/`, when the member "Cloud" is renamed to "Cloud shelf" in the app, then the group's thumbnail is still that file under its new path.
 - **AC-16** (GRP-26): Given the group "Shelf" with one member and no own files, when the user deletes that member and confirms, then the folder `Shelf/` is gone; given the same group with its member moved out by hand, the next rescan removes `Shelf/` and the report names it.
 - **AC-17** (GRP-26): Given "Dummy13" whose members were all deleted, then `dummy13.3mf` and the group remain, and the problem list shows "Group without members" for it.
+- **AC-18** (GRP-27, GRP-30): Given `Dummy13/` outside the library with `dummy13.3mf` and the sub-folders `Core/`, `Feminine Torso/` and `Gym Equipment/` with STLs, when the user imports it with category "Toys & Gaming" and subcategory "Miniatures", then the library contains `Toys & Gaming/Miniatures/Dummy13/` with the group record, `dummy13.3mf` and three member folders, each with its files and a sidecar labelled "auto-adopted"; the source folder is unchanged.
+- **AC-19** (GRP-28): Given `Shelf/` outside the library with three sub-folders holding STLs and no files of its own, when the user chooses "Import as one group named Shelf" and imports, then one group "Shelf" with three members is created; without that choice, three separate models are created as before.
+- **AC-20** (GRP-29): Given a source folder with `Home/Skadis/Shelf/` holding three model sub-folders and `Home/hook/` with an STL, when the user opens it in "Import folder", then the list shows "hook" as a model row and "Shelf" as one group row with three members, and nothing is listed as too deep.
+- **AC-21** (GRP-30): Given a group import where copying one member's file fails, then nothing of that group remains in the library, the error is reported, and the other selected folders are imported.
 
 ## Open questions
 
-None. Q-127 (this revision) and Q-128 (empty groups) were decided by the user on 2026-12-16.
+None. Q-127 (this revision), Q-128 (empty groups) and Q-129 (importing groups) were decided by the user on 2026-12-16.
