@@ -1,6 +1,6 @@
 # SPEC-014: Groups of models
 
-- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16; step 5c built 2026-12-16: GRP-04, GRP-13, GRP-14, GRP-15, awaiting the user's review). Step 5d (editing) open. Approved by the user 2026-12-16 for build step 5.
+- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16; step 5c built 2026-12-16: GRP-04, GRP-13, GRP-14, GRP-15, approved by the user 2026-12-16). Step 5d (editing) open. Approved by the user 2026-12-16 for build step 5.
 - Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose

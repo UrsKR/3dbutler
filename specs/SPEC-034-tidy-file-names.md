@@ -1,6 +1,6 @@
 # SPEC-034: Tidying file names
 
-- Status: Implemented (2026-12-16, build step 3++). Earlier: Approved (2026-12-16).
+- Status: Implemented (2026-12-16, build step 3++); change for Q-131 approved by the user 2026-12-16, to be built in step 5e. Earlier: Approved (2026-12-16).
 - Owner: (user)
 - Related: SPEC-001 (LIB-05, LIB-14, LIB-14a, LIB-16), SPEC-006, SPEC-027 (part names)
 
@@ -36,6 +36,7 @@ and forth, and I want to do the same for a single file.
 - **AC-4** (TDY-04, TDY-05): Given model "Shelf" with `bracket_final2.stl` (part "bracket") and `shelf.stl` (no part name), when the user chooses "Tidy name" in its row and confirms, then the file is `Shelf - bracket.stl` and no other file changed.
 - **AC-5** (TDY-04): Given a file whose name already is its tidy name, then its row offers no "Tidy name"; given `readme.pdf` without part name in model "Shelf", then its row offers "Tidy name" with the new name `Shelf - readme.pdf`.
 - **AC-6** (TDY-05, TDY-06): Given model "Shelf" contains `Shelf - Bracket.stl` without part name and `b2.stl` with part "bracket", when `b2.stl` is tidied, then nothing is renamed and the message names the conflict.
+- **AC-8** (TDY-02, TDY-04, Q-131): Given single-part model "Gym Equipment" with `gym.stl` and `gym equipment for lucky_dummy 13 by maker _ Printables.com.webloc`, then the edit page offers "Tidy file names" and the webloc row offers "Tidy name" with the new name `Gym Equipment.webloc`; after confirming, the files are `Gym Equipment.stl` and `Gym Equipment.webloc` (LIB-14, SPEC-001 AC-23).
 - **AC-7** (TDY-06): Given the thumbnail file is `bracket_final2.stl`, when it is tidied, then `Shelf - bracket.stl` is the thumbnail file.
 
 ## Decisions (confirmed by the user 2026-12-16)
@@ -62,3 +63,4 @@ and forth, and I want to do the same for a single file.
 
 - Q-116: D-1 decided by the user; D-2, D-3 confirmed ("good", 2026-12-16).
 - Q-117: answered: not at this point.
+- Q-131: answered by the user 2026-12-16; change to LIB-14 approved 2026-12-16, step 5e (SPEC-001 AC-23, AC-8 here).
