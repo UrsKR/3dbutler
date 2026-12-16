@@ -30,6 +30,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-09 | The system shall show the number of models matching the current search and filters. | Should |
 | OVR-10 | The system shall offer the actions "new model", "discover new models" and "bulk import" (SPEC-004) on the overview. | Must |
 | OVR-11 | The system shall offer a "rescan library" action (LIB-06). It is an icon with circling arrows in the top bar of every page, next to the settings icon, with "Rescan library" as accessible name and tooltip. It always rescans the whole library and then shows the page it was started from again, e.g. the same details page or the overview with the same filters (user, 2026-12-15; Q-103). | Should |
+| OVR-17 | The overview's top bar shows one button "Import" instead of separate buttons for adding models. It opens a menu with "New model" (choose files, SPEC-004 ADD-10) and "Import folder" (one or many folders, SPEC-004 ADD-48). The menu can be used with the keyboard and closes with Escape or a click outside (user, 2026-12-16). | Must |
 | OVR-15 | The settings page is opened with a gear icon at the right end of the top bar, with "Settings" as accessible name and tooltip (user, 2026-12-15). | Must |
 | OVR-16 | The top bar of every page shows a text link "Overview" next to the app name, without an arrow; on the overview itself it is marked as the current page. It replaces the "← Overview" links on the details page and the Keywords page (user, 2026-12-15). | Must |
 | OVR-13 | The system shall offer navigation by category and subcategory (list with number of models each); selecting one filters the overview, selecting a category includes its subcategories (SPEC-017, Q-034). The file system tree is not shown. | Must |
@@ -44,6 +45,7 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-5** (OVR-07): Given the overview filtered by "clip" in grid view, when the user switches to list view, then the same models are shown as rows and the filter is still active; after reloading the page, the list view is still selected.
 - **AC-6** (OVR-08): Given model A with `a.FCStd` and `a.stl`, model B with `b.3mf`, model C with `c.FCStd`, when filtering by FCStd, then A and C are shown; when filtering by STL and 3MF, then A and B.
 - **AC-2a** (OVR-04, P-02): Given "clip" was typed into the search without reloading, when the user selects the category "Home", then the overview shows the models in "Home" matching "clip", and the search field still contains "clip".
+- **AC-9** (OVR-17): Given the overview, when the user clicks "Import", then a menu with "New model" and "Import folder" opens; choosing an entry opens that page; Escape closes the menu.
 - **AC-8** (OVR-14): Given "NFC Project" directly below the root and "Battery holder" in `Home`, when "Without category" is selected, then only "NFC Project" is shown; when "Home / Without subcategory" is selected, then only "Battery holder".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
 

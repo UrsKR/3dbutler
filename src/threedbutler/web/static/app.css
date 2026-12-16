@@ -359,3 +359,14 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .problems ul { margin: 0; padding-left: 1.25rem; font-size: .9rem; }
 .narrow.keywords-page { max-width: 54rem; }
 .keyword-table .chip, .keyword-table button { white-space: nowrap; }
+
+/* Step 4b: bulk import (SPEC-004 ADD-20 to ADD-28) */
+.bulk-import { max-width: 60rem; }
+.bulk-import .narrow-form { max-width: 40rem; }
+.bulk-target { border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .9rem .8rem; margin: .5rem 0 1rem; }
+.bulk-target legend { font-weight: 600; padding: 0 .3rem; }
+.bulk-list { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.bulk-list th, .bulk-list td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+.bulk-list th { color: var(--muted); font-size: .85rem; }
+.bulk-list td:first-child { width: 2rem; }
+#bulk-status progress { width: 100%; max-width: 30rem; }

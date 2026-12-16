@@ -98,7 +98,7 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
 
 
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                  subcategory: str | None = None) -> Path:
+                  subcategory: str | None = None, keywords: list[str] | None = None) -> Path:
     """ADD-43 to ADD-45: copy the files directly in source into a new model directory."""
     check_root(root)
     check_source(root, source)
@@ -106,4 +106,5 @@ def import_folder(root: Path, source: Path, title: str | None = None, category: 
     with ExitStack() as stack:
         uploads = [UploadedFile(f.name, stack.enter_context((source / f.name).open("rb")))
                    for f in list_files(source)]
-        return import_model(root, title, uploads, category=category, subcategory=subcategory)
+        return import_model(root, title, uploads, category=category, subcategory=subcategory,
+                            keywords=keywords)

@@ -22,8 +22,8 @@
 | [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Implemented |
 | [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Implemented |
 | [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Implemented |
-| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Partly implemented (4a built; 4b open) |
-| [SPEC-005](SPEC-005-model-overview.md) | Model overview | Implemented |
+| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Implemented; ADD-48 In Review (step 4c) |
+| [SPEC-005](SPEC-005-model-overview.md) | Model overview | Implemented; OVR-17 In Review (step 4c) |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Partly implemented |
 | [SPEC-007](SPEC-007-keywords.md) | Keywords | Implemented |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |

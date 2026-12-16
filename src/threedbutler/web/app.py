@@ -24,9 +24,10 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
+from ..bulk_import import BulkJob, preview_bulk
 from ..categories import RenameRefused, category_folder, rename_category
 from ..deleting import DeleteFailed, delete_file, delete_model
-from ..discovery import AdoptionReport
+from ..discovery import LABEL, AdoptionReport
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
@@ -145,6 +146,7 @@ class AppState:
         self._library: Library | None = None
         self._lock = threading.Lock()
         self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
+        self.bulk_job: BulkJob | None = None  # SPEC-004 ADD-28: one at a time, kept until the next
 
     def settings(self) -> Settings:
         return load_settings(self.config_dir)
@@ -490,6 +492,71 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                       f"The folder could not be imported: {exc.strerror or exc}")
         state.add(model_dir)
         return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)
+
+    # --- bulk import (SPEC-004 ADD-20 to ADD-25, ADD-27, ADD-28; Q-119 option B) ------------------
+
+    def bulk_running() -> bool:
+        return state.bulk_job is not None and not state.bulk_job.finished
+
+    def bulk_page(request: Request, path: str, category: str, subcategory: str, status_code: int = 200,
+                  error: str | None = None):
+        preview = None
+        if path and not error:
+            try:
+                preview = preview_bulk(state.library().root, Path(path).expanduser(), category, subcategory)
+            except ValueError as exc:  # includes ImportRejected
+                error, status_code = str(exc), 400
+            except OSError as exc:
+                error, status_code = f"The folder could not be read: {exc.strerror or exc}", 400
+        return render(request, "bulk_import.html", status_code=status_code, path=path, category=category,
+                      subcategory=subcategory, preview=preview, error=error, last=state.bulk_job)
+
+    @app.get("/models/bulk-import")
+    def bulk_get(request: Request):
+        _, response = library_or_page(request)
+        if response:
+            return response
+        if bulk_running():
+            return RedirectResponse("/models/bulk-import/progress", status_code=303)
+        params = request.query_params
+        return bulk_page(request, params.get("path", "").strip(), params.get("category", ""),
+                         params.get("subcategory", ""))
+
+    @app.post("/models/bulk-import")
+    async def bulk_post(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        if bulk_running():
+            return RedirectResponse("/models/bulk-import/progress", status_code=303)
+        form = await request.form()
+        path = str(form.get("path", "")).strip()
+        category, subcategory = str(form.get("category", "")), str(form.get("subcategory", ""))
+        selected = {str(v) for v in form.getlist("selected")}
+        try:  # computed again: only folders the user saw and selected are imported (ADD-22)
+            preview = preview_bulk(library.root, Path(path).expanduser(), category, subcategory)
+        except ValueError as exc:
+            return bulk_page(request, path, category, subcategory, 400, str(exc))
+        chosen = [c for c in preview.candidates if c.relative in selected]
+        if not chosen:
+            return render(request, "bulk_import.html", status_code=400, path=path, category=category,
+                          subcategory=subcategory, preview=preview, error="Please select at least one folder.",
+                          last=state.bulk_job)
+        spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
+        job = BulkJob(library.root, chosen, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
+                      on_imported=state.add, skipped=preview.skipped,
+                      not_selected=len(preview.candidates) - len(chosen))
+        state.bulk_job = job
+        threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
+        return RedirectResponse("/models/bulk-import/progress", status_code=303)
+
+    @app.get("/models/bulk-import/progress")
+    def bulk_progress(request: Request):
+        """ADD-28; the status part is fetched again every second while the import runs (htmx)."""
+        if state.bulk_job is None:
+            return RedirectResponse("/models/bulk-import", status_code=303)
+        template = "_bulk_status.html" if request.headers.get("hx-request") else "bulk_progress.html"
+        return render(request, template, job=state.bulk_job)
 
     # --- details (minimal, step 1) -------------------------------------------------------
 
