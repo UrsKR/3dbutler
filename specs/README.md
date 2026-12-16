@@ -32,7 +32,7 @@
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
-| [SPEC-014](SPEC-014-groups.md) | Groups of models | Partly implemented (5a, 5b, 5c done; 5d built, in review) |
+| [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 with step 6) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
@@ -53,6 +53,7 @@
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
+| [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Approved (step 5f) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
