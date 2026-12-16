@@ -86,10 +86,12 @@ warnings. Starting the application only reads the library and adopts nothing.
 | ADD-20 | The system shall offer a "bulk import" action in which the user specifies a source directory outside the library, typed or chosen with the path picker (SET-09, Q-063). | Must |
 | ADD-21 | The system shall scan the source directory recursively and list every candidate directory found, with a preview of the resulting model directory name. | Must |
 | ADD-22 | The user shall be able to deselect candidates before the import starts. | Must |
-| ADD-23 | The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. The user assigns category and subcategory per candidate or for all at once. Category and subcategory are proposed as in the folder import (ADD-42), from the path relative to the source directory: `<source>/<category>/<subcategory>/<model>`; existing categories are reused ignoring case (user, 2026-12-15). Nested and too deep candidates are handled as in ADD-02 and ADD-07. | Must |
+| ADD-23 | The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. Category and subcategory are taken as in the folder import (ADD-42), from the path relative to the source directory: `<source>/<category>/<subcategory>/<model>`; existing categories are reused ignoring case (user, 2026-12-15). The list shows them per candidate, not editable; one optional setting above the list puts all candidates into a given category and subcategory instead. Single models are corrected after the import with "Move" (CAT-04) (Q-119, option B, user 2026-12-16). Nested and too deep candidates are handled as in ADD-02 and ADD-07. | Must |
 | ADD-24 | The system shall report the result: imported models, skipped candidates and errors (e.g. unreadable files), and continue with the remaining candidates after an error. | Must |
-| ADD-25 | The system shall refuse a source directory that lies inside the library root (use discovery instead). | Must |
+| ADD-25 | The system shall refuse a source directory that lies inside the library root, with the hint to put new folders into the library and rescan instead (ADD-01; reworded 2026-12-16). | Must |
 | ADD-26 | The system shall warn when a candidate appears to be already in the library (same file names and sizes). | Deferred (user, 2026-12-15) |
+| ADD-27 | Models created by a bulk import get the keyword "auto-adopted", as on a rescan (ADD-08, D-10), so they can be found for cleanup (user, 2026-12-16). | Must |
+| ADD-28 | While a bulk import copies files, the system shall show its progress: folders done of folders selected, and the folder being copied. The page may be reloaded or left and opened again without affecting the import. A running import cannot be cancelled (user, 2026-12-16). | Must |
 
 ### Import folder (single folder from anywhere)
 
@@ -128,7 +130,9 @@ The source folder is only read, never changed.
 - **AC-5** (ADD-13): Given the dialog, when only `readme.pdf` is selected, then the import is refused with the message that at least one model file is required.
 - **AC-6** (ADD-21, ADD-23): Given a source directory with sub-directories `a/` (with `a.stl`) and `b/` (with `b.3mf`), when the user runs bulk import and confirms, then two models `a` and `b` exist in the library.
 - **AC-7** (ADD-24): Given one of three candidates contains an unreadable file, when bulk import runs, then the other two are imported and the error is reported.
-- **AC-8** (ADD-25): Given a source directory inside the library root, when the user starts bulk import, then it is refused with a hint to use discovery.
+- **AC-8** (ADD-25): Given a source directory inside the library root, when the user starts bulk import, then it is refused with the hint to put the folders into the library and rescan.
+- **AC-19** (ADD-27): Given a bulk import of `a/` and `b/`, then both new models have the keyword "auto-adopted".
+- **AC-20** (ADD-28): Given a bulk import of several folders is running, when the import page is opened, then it shows how many of the selected folders are done and which folder is being copied; when all are done, it shows the result (ADD-24).
 
 - **AC-9** (ADD-40 to ADD-42, ADD-45): Given `<src>/Home/Kitchen/Lid holder/` outside the library with `lid.stl`, `lid.FCStd` and `photo.jpg`, when the user chooses this folder with "Import folder", then the preview shows title "Lid holder", category "Home", subcategory "Kitchen" and the three files; when the user confirms, then `<root>/Home/Kitchen/Lid holder/` contains the three files and `3dbutler.json` with title "Lid holder", the source folder is unchanged, and the details page shows the model.
 - **AC-10** (ADD-41): Given the preview of AC-9, when the user changes the category to "Kitchenware" and clears the subcategory, then the model is created at `<root>/Kitchenware/Lid holder/`; when the user cancels instead, then nothing in the library has changed.

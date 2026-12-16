@@ -132,6 +132,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |
+| Q-119 | Bulk import of large collections: category per folder editable in the list (A), or proposals from the path, one optional setting for all, corrections afterwards with "Move" (B)? | B (user, 2026-12-16). No cancelling of a running import. Label (ADD-27, "auto-adopted"), progress (ADD-28) and the wording of ADD-25 decided by the user 2026-12-16. | SPEC-004 ADD-23, ADD-27, ADD-28 |
 | Q-090 | Remove the slicer setting from the code | Yes, removed (2026-12-14). | SPEC-011, ADR-0002 |
 | -- | Category concept | Folders above a model are category and subcategory, acting as special keywords. | SPEC-017 |
 | -- | Technology stack | Accepted. | ADR-0001 |
