@@ -1,6 +1,6 @@
 # SPEC-014: Groups of models
 
-- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16). Step 5c (pages) open. Approved by the user 2026-12-16 for build step 5.
+- Status: Partly implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16). Steps 5c (overview, viewing) and 5d (editing) open. Approved by the user 2026-12-16 for build step 5.
 - Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose
@@ -32,6 +32,7 @@ model with its own record; the overview shows the group as one entry.
 - **Q-123:** groups at other levels are deferred (GRP-19).
 - **Q-126:** the metadata fetch for members is decided with SPEC-008 in step 6 (GRP-23).
 - **Confirmed additions:** GRP-04, GRP-12, GRP-17 and GRP-18 (user, 2026-12-16), adjusted to Q-127.
+- **Q-130, counts and split (user, 2026-12-16):** overview counts count cards, a group once (GRP-04). The pages are built in two steps: 5c overview and viewing, 5d editing.
 - **Q-129, importing groups (user, 2026-12-16):** "Import folder" recognises groups: a folder with model files and model sub-folders is imported as a group (GRP-27); a list of folders directly in the chosen folder can be imported as one group (GRP-28); deeper in a list, the rule of GRP-11 applies relative to the chosen folder (GRP-29). Built next, as step 5b; the group pages become step 5c.
 - **Q-128, empty groups:** removed instead of kept (user, 2026-12-16): only when no member and no own file is left, after a deletion in the app and on a rescan (GRP-26).
 - **Scope of step 5:** recognising and adopting groups and their members, the group on the
@@ -67,7 +68,7 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 | GRP-01 | The system shall support groups as defined above: a group folder with the group record, members, and optionally files of its own. | Must | LIB-03, Q-004 |
 | GRP-02 | Move models into, out of and between groups in the app. (By hand in the file manager it works through GRP-10.) | Deferred (user, 2026-12-16) | LIB-08 |
 | GRP-03 | Choose an existing group when creating or importing a model. (Importing groups: GRP-27 to GRP-31.) | Deferred (user, 2026-12-16) | ADD-06 (old) |
-| GRP-04 | The overview shows a group as one card: thumbnail (GRP-14), title, category / subcategory, and the keywords of its members, marked as group, with the number of its members. Members get no card of their own. A group matches search and filters (category, file type, keyword) when the group itself or any of its members matches, e.g. by a member's title or creator; wherever the overview would list a member, it lists the member's group once. For sorting, the group's date is the latest change of the group or any member. | Must | OVR-02, OVR-08, Q-114, Q-127 |
+| GRP-04 | The overview shows a group as one card: thumbnail (GRP-14), title, category / subcategory, and the keywords of its members, marked as group, with the number of its members. Members get no card of their own. A group matches search and filters (category, file type, keyword) when the group itself or any of its members matches, e.g. by a member's title or creator; wherever the overview would list a member, it lists the member's group once. For sorting, the group's date is the latest change of the group or any member. Counts in the overview count cards: a group counts once, in the result count (e.g. "95 models and 3 groups"), the category tree and the file type filter (Q-130); the Keywords page keeps counting models. | Must | OVR-02, OVR-08, Q-114, Q-127 |
 | GRP-05 | Show other models of the same group on the details page. | Withdrawn (user, 2026-12-16): the member's page links to its group (GRP-15), and the group page lists all members (GRP-13). | DET-12 |
 | GRP-06 | Keywords on groups. | Withdrawn (Q-127): keywords belong to the members; the group card shows them (GRP-04). | KEY-08 |
 | GRP-07 | Overview: one card per group or a flat list with a group label? | Decided: one card per group (GRP-04). | Q-014 |
@@ -122,4 +123,4 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 
 ## Open questions
 
-None. Q-127 (this revision), Q-128 (empty groups) and Q-129 (importing groups) were decided by the user on 2026-12-16.
+None. Q-127 (this revision), Q-128 (empty groups), Q-129 (importing groups) and Q-130 (counts) were decided by the user on 2026-12-16.
