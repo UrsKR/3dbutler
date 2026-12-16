@@ -1,69 +1,115 @@
 # SPEC-014: Groups of models
 
-- Status: Draft (resumed 2026-12-16 for build step 5, before step 6; earlier: Deferred 2026-12-13, start with single models only)
-- Related: SPEC-001, SPEC-004, SPEC-005, SPEC-006, SPEC-007
+- Status: Approved (user, 2026-12-16, for build step 5). Revised 2026-12-16 at the user's suggestion (Q-127): members are models with a sidecar of their own; the group record is minimal. Empty groups removed (Q-128). Earlier: Draft (resumed 2026-12-16); Deferred 2026-12-13 (start with single models only).
+- Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose
 
-Some models belong together (parts of one project, a set of variants) and are
-better stored and shown as a group.
+Some models belong together: parts of one project, a base model and its add-ons,
+or a set of variants. They are kept in one group folder. Each member is an ordinary
+model with its own record; the overview shows the group as one entry.
 
-## Options (from the original SPEC-001 draft, former Q-004)
+## Decisions (user, 2026-12-16)
 
-- **A:** A group directory contains one sub-directory per model, plus a group
-  metadata file (`3dbutler-group.json`).
-  ```
-  <root>/desk-organizer/
-    3dbutler-group.json
-    pen-holder/   3dbutler.json, pen-holder.stl
-    drawer/       3dbutler.json, drawer.3mf
-  ```
-- **B:** One directory holds the files of several models; the sidecar assigns
-  files to models.
-- Open: may groups be nested?
+- **Q-004, storage:** option A. A group folder holds the group record
+  `3dbutler-group.json`, one model folder per member, and optionally files of its own.
+  Option B (several models' files in one folder) does not fit the cases below.
+- **Q-127, members are models (revises Q-114, Q-121, Q-124, Q-125):** each member folder has
+  an ordinary model sidecar `3dbutler.json` (SPEC-002), with its own title, source links,
+  creator, licence, keywords and part names. A model folder directly inside a group folder
+  is a member; nothing else marks membership (no keyword). Moving a member folder out of
+  the group folder by hand makes it a normal model at the next rescan, and moving a model
+  folder in makes it a member. The group record holds only id, title, description, the
+  chosen thumbnail, the part names of the group's own files and timestamps. Members have
+  the usual details and edit pages; their title can be changed, which renames the member
+  folder and its files as for any model.
+- **Q-113, recognition:** automatic at the third level only (category / subcategory /
+  group). A folder like `Home/Shelf` with model folders below could equally be a
+  subcategory, so groups at other levels are not recognised automatically (GRP-19, deferred).
+- **Q-114 (still valid in part):** members do not appear as cards of their own in the
+  overview; the group's thumbnail comes from the group's own files first.
+- **Q-115:** no nesting. A group contains members and its own files, never another group.
+- **Q-123:** groups at other levels are deferred (GRP-19).
+- **Q-126:** the metadata fetch for members is decided with SPEC-008 in step 6 (GRP-23).
+- **Confirmed additions:** GRP-04, GRP-12, GRP-17 and GRP-18 (user, 2026-12-16), adjusted to Q-127.
+- **Q-128, empty groups:** removed instead of kept (user, 2026-12-16): only when no member and no own file is left, after a deletion in the app and on a rescan (GRP-26).
+- **Scope of step 5:** recognising and adopting groups and their members, the group on the
+  overview, the group's details and edit pages, and the members' pages. Moving models into
+  or out of groups in the app (GRP-02) and choosing a group on creation or import (GRP-03)
+  are deferred.
 
 ## Cases from the user's collection (2026-12-16)
 
-The user confirmed that these folders are groups (2026-12-16). Paths are relative
-to the library root; they are the cases that step 4a reports as "not adopted".
+These are the folders the user confirmed as groups. Paths are relative to the library
+root; step 4a reports all three as "not adopted". None of the folders holds a sidecar.
 
-- **G-1 Variants without own files:** `Home/Skadis/Shelf/` contains no model files
-  itself, only model folders: `4dot8mm Hooks Clearance/`, `5dot0mm Hooks Clearance/`,
-  `Cloud/`. The group sits where a model would sit (category/subcategory/group), so
-  its members are one level deeper than CAT-08 allows.
+- **G-1 Variants without own files:** `Home/Skadis/Shelf/` contains only member folders:
+  `4dot8mm Hooks Clearance/`, `5dot0mm Hooks Clearance/` (about 40 STLs) and `Cloud/`.
 - **G-2 Base model and add-on:** `Toys & Gaming/Board Games/Etherfields/` contains
-  `Etherfields Token Organizer - 4671040/` and `AddOn Remix/`. It has the same structure as G-1.
+  `Etherfields Token Organizer - 4671040/` (STLs, a 3MF, a ZIP, a .webloc, README, LICENSE)
+  and `AddOn Remix/` (STLs, README, LICENSE). The add-on is a remix with its own licence.
 - **G-3 Group with its own files:** `Toys & Gaming/Miniatures/Dummy13/` contains
-  model folders `Core/`, `Feminine Torso/`, `Gym Equipment/` and, directly in the
-  group folder, a 3MF that combines parts from the member folders into one print
-  project (user, 2026-12-16). Option A as drafted above has no place for such files.
+  `dummy13.3mf` directly in the group folder, which combines parts of the members into one
+  print project, and the members `Core/`, `Feminine Torso/` (STLs, a PDF) and
+  `Gym Equipment/` (an STL, a .webloc).
 
-## Requirements (draft, moved from other specs)
+## Terms
+
+- **Group folder:** a folder with the group record `3dbutler-group.json`.
+- **Member:** a model whose folder lies directly in a group folder.
+- **Group's own files:** the files directly in the group folder, except the group record.
+
+## Requirements
 
 | ID | Requirement | Priority | Origin |
 |----|-------------|----------|--------|
-| GRP-01 | Support groups of related models. | Deferred | LIB-03 |
-| GRP-02 | Move models into, out of and between groups. | Deferred | LIB-08 |
-| GRP-03 | Choose group when creating a model. | Deferred | ADD-06 (old) |
-| GRP-04 | Show group membership on overview cards; filter by group. | Deferred | OVR-02, OVR-08 |
-| GRP-05 | Show other models of the same group on the details page. | Deferred | DET-12 |
-| GRP-06 | Keywords on groups. | Deferred | KEY-08 |
-| GRP-07 | Overview: one card per group or flat list with group label. | Deferred | Q-014 |
-| GRP-08 | A group directory may sit where a model directory may sit (`<root>/<category>/<subcategory>/<group>/`, or higher). Its model directories are members of the group; the group level does not count as a category level (CAT-01, CAT-08), so members keep the group's category and subcategory. | Draft | G-1, G-2 |
-| GRP-09 | A group directory may contain files of its own besides its model directories, e.g. a 3MF that combines parts of several members into one print project. These files belong to the group, not to any member, and are shown with the group. | Draft | G-3 |
-| GRP-10 | A group directory is not a model directory: LIB-13 (no model inside a model) stays in force for models; a model directory inside a group directory is not a conflict. | Draft | G-1 to G-3 |
-| GRP-11 | A rescan (SPEC-004 ADD-01) shall recognise existing group folders such as G-1 to G-3; how (automatically, or by the user marking a folder as group) is open (Q-113). | Draft | G-1 to G-3 |
+| GRP-01 | The system shall support groups as defined above: a group folder with the group record, members, and optionally files of its own. | Must | LIB-03, Q-004 |
+| GRP-02 | Move models into, out of and between groups in the app. (By hand in the file manager it works through GRP-10.) | Deferred (user, 2026-12-16) | LIB-08 |
+| GRP-03 | Choose a group when creating or importing a model; recognise groups in a folder import (SPEC-004 ADD-48), which until then reports their members as too deep. | Deferred (user, 2026-12-16) | ADD-06 (old) |
+| GRP-04 | The overview shows a group as one card: thumbnail (GRP-14), title, category / subcategory, and the keywords of its members, marked as group, with the number of its members. Members get no card of their own. A group matches search and filters (category, file type, keyword) when the group itself or any of its members matches, e.g. by a member's title or creator; wherever the overview would list a member, it lists the member's group once. For sorting, the group's date is the latest change of the group or any member. | Must | OVR-02, OVR-08, Q-114, Q-127 |
+| GRP-05 | Show other models of the same group on the details page. | Withdrawn (user, 2026-12-16): the member's page links to its group (GRP-15), and the group page lists all members (GRP-13). | DET-12 |
+| GRP-06 | Keywords on groups. | Withdrawn (Q-127): keywords belong to the members; the group card shows them (GRP-04). | KEY-08 |
+| GRP-07 | Overview: one card per group or a flat list with a group label? | Decided: one card per group (GRP-04). | Q-014 |
+| GRP-08 | A group folder sits where a model folder may sit (`<root>/<category>/<subcategory>/<group>/`). Members take the group's category and subcategory; the group level does not count as a category level (CAT-01, CAT-08). | Must | G-1 to G-3 |
+| GRP-09 | The group record holds: id, title, description, the chosen thumbnail file (`preview_file`, a path relative to the group folder, GRP-14), the part names of the group's own files (`file_info`, SPEC-027), `created_at` and `updated_at`. It holds nothing about the members. | Must | Q-127 |
+| GRP-10 | Membership follows the location: a model folder directly in a group folder is a member, at every rescan. A group folder is not a model folder; member folders inside it are no conflict under LIB-13. A group folder inside a group folder or a model folder is reported as a problem (Q-115). | Must | Q-127 |
+| GRP-11 | A rescan that adopts (SPEC-004 ADD-01) adopts a folder as a group when all of these hold: it is at the third level below the root (category / subcategory / folder); it has no sidecar and no group record; at least one non-hidden folder directly in it contains model files (FCStd, 3MF or STL) or a sidecar. Model files directly in the folder do not prevent this (G-3). The group record gets the folder name as title. Each folder directly in it with model files and no sidecar is adopted as a member, like any candidate (ADD-03, ADD-06): title from the folder name, keyword "auto-adopted", source links from its own link files. Link files directly in the group folder stay as the group's own files. Nothing is renamed. | Must | Q-113, Q-127 |
+| GRP-12 | Below a member, LIB-13 applies as for any model: a folder with model files inside a member folder is reported as nested, and the rest of the group is adopted and shown. | Must | Q-115 |
+| GRP-13 | The details page of a group shows title, category / subcategory, description, the 3D view, the group's own files (with the actions of a model's file list), and then one section per member, in alphabetical order of title: the member's title as a link to its page, its creator, licence and source links as far as set, and its files with preview icon, Open and Show in folder. | Must | Q-127 |
+| GRP-14 | The thumbnail source of a group (PRV-05 for groups): the chosen thumbnail file (DET-09; it may be a file of a member); otherwise the first 3MF, then the first STL among the group's own files; otherwise the same rule over the members, in alphabetical order of member folder and then file; otherwise the placeholder. The 3D view on the group page starts with this file (Q-109). If the chosen file no longer exists, the automatic choice applies. | Must | Q-114 |
+| GRP-15 | A member has the details and edit pages of a model (SPEC-006), with "Member of <group>" linking to the group. Its edit page has no category fields (moving out of a group is GRP-02). Changing its title renames the member folder and its files inside the group folder (LIB-05, LIB-14). Its own thumbnail follows PRV-05 and is used on its own page only. | Must | Q-127 |
+| GRP-16 | The edit page of a group has title and description, and the group's own files with the actions of a model's edit page (delete, rename, add, part names, "Tidy file names"), named after the group's title. Changing the group's title renames the group folder and the group's own files (LIB-14); members keep their folders and file names. The single-part setting (SPEC-027 PRT-11) is not offered for groups. | Must | Q-121, Q-127 |
+| GRP-17 | Changing a group's category or subcategory moves the group folder with all members (LIB-15); changing its title renames the group folder (LIB-05). | Must | LIB-05, LIB-15 |
+| GRP-18 | Deleting a group (SPEC-029 TRS-02) deletes the group folder with all members; the confirmation names the number of members and files. | Must | SPEC-029 |
+| GRP-19 | Marking a folder at another level as group (for groups outside the third level). Until then, such folders stay in the problem list. | Deferred (user, 2026-12-16; Q-123) | Q-113 |
+| GRP-20 | Each member has its own source links, creator and licence, in its own sidecar (SPEC-002). | Must | Q-124, Q-127 |
+| GRP-21 | Orphaned member entries in the group record. | Withdrawn (Q-127): the group record holds no member data. | Q-125 |
+| GRP-22 | Creating a new member folder in the app. (Renaming members: GRP-15.) | Deferred with GRP-03 (user, 2026-12-16; Q-122, Q-127) | Q-122 |
+| GRP-23 | Metadata fetch for members. As members are models, the fetch of SPEC-008 may work on a member's page as on any model's. | To be decided in step 6, with SPEC-008 (user, 2026-12-16; Q-126) | Q-126 |
+| GRP-24 | When a member's folder or files are renamed in the app, and the group's chosen thumbnail is among them, the group record follows the new name (as TDY-06 for models). | Must | Q-127 |
+| GRP-25 | The rescan report (SPEC-004 ADD-09) counts adopted groups separately from adopted models, e.g. "1 group and 3 models were adopted"; adopted members count as models. Groups removed under GRP-26 are named in the report. | Must | Q-127 |
+| GRP-26 | An empty group is removed: a group folder that holds no member and no files except the group record (and system files such as `.DS_Store`, as for LIB-19) is deleted with its record, and category and subcategory folders that become empty go too (LIB-19). This happens right after the app deletes the group's last member, and on a rescan that finds such a group (e.g. its last member moved out by hand). A group without members that still holds files of its own is not removed; it is reported as a problem "Group without members". | Must | user, 2026-12-16 |
+
+## Acceptance criteria
+
+- **AC-1** (GRP-11, G-1): Given `Home/Skadis/Shelf/` with three member folders holding STLs, when the user rescans, then `3dbutler-group.json` is written in `Shelf/` with title "Shelf", each member folder gets a `3dbutler.json` with its folder name as title and the keyword "auto-adopted", nothing is renamed, and the report says "1 group and 3 models were adopted".
+- **AC-2** (GRP-11, G-3): Given `Toys & Gaming/Miniatures/Dummy13/` with `dummy13.3mf` and member folders, when the user rescans, then it is adopted as one group with three members.
+- **AC-3** (GRP-11): Given `Home/Shelf/Variant/` (second level) with STLs in both, when the user rescans, then no group is adopted and the folder is still reported as nested.
+- **AC-4** (GRP-11, GRP-20, ADD-06): Given a `.webloc` file in the member folder `Gym Equipment/`, when the group is adopted, then its URL is a source link of the member "Gym Equipment".
+- **AC-5** (GRP-04): Given the group "Dummy13" with three members, when the overview opens, then it shows one card "Dummy13" marked as group with "3 members", and no card for "Core".
+- **AC-6** (GRP-04): Given the group "Dummy13", when the user searches for "Feminine Torso", then the card of "Dummy13" is shown once.
+- **AC-7** (GRP-14): Given "Dummy13", the group's thumbnail is rendered from `dummy13.3mf`; given "Shelf" (no own files), from the first STL of `4dot8mm Hooks Clearance/`.
+- **AC-8** (GRP-13): Given "Dummy13", when its details page opens, then `dummy13.3mf` is listed first, followed by the sections "Core", "Feminine Torso" and "Gym Equipment", each linking to the member's page.
+- **AC-9** (GRP-15, GRP-20): Given the member "AddOn Remix", when the user sets its creator, licence and a source link on its edit page and saves, then they are stored in `AddOn Remix/3dbutler.json`, and the group page shows them in the section "AddOn Remix".
+- **AC-10** (GRP-15): Given the member "Core", when its title is changed to "Core parts", then its folder is `Dummy13/Core parts/`, its files are renamed by LIB-14, and it is still a member of "Dummy13".
+- **AC-11** (GRP-10): Given the member folder `Cloud/` moved by hand to `Home/Skadis/Cloud/`, when the user rescans, then "Cloud" is a normal model with a card of its own and "Shelf" has two members; moving it back makes it a member again.
+- **AC-12** (GRP-10, GRP-12): Given a group folder inside a group folder, or a folder with model files inside a member folder, then a problem is reported for that folder and the group is still shown.
+- **AC-13** (GRP-16, GRP-17): Given the group "Shelf", when its title is changed to "Skadis Shelf", then the group folder is renamed, and no member folder or member file is renamed; when its category is changed, the group folder with all members is at the new place and all pages work under the same addresses.
+- **AC-14** (GRP-18): Given a group with three members, when the user deletes the group and confirms, then the group folder with all members is gone.
+- **AC-15** (GRP-24): Given "Shelf" with a chosen thumbnail in `Cloud/`, when the member "Cloud" is renamed to "Cloud shelf" in the app, then the group's thumbnail is still that file under its new path.
+- **AC-16** (GRP-26): Given the group "Shelf" with one member and no own files, when the user deletes that member and confirms, then the folder `Shelf/` is gone; given the same group with its member moved out by hand, the next rescan removes `Shelf/` and the report names it.
+- **AC-17** (GRP-26): Given "Dummy13" whose members were all deleted, then `dummy13.3mf` and the group remain, and the problem list shows "Group without members" for it.
 
 ## Open questions
 
-- Q-004: how groups work. Option A (one folder per member, group file in the group folder) fits G-1 to G-3, extended by GRP-09; option B does not fit them. To be confirmed.
-- Q-113: how are existing group folders recognised on a rescan: automatically (a folder without a sidecar whose sub-folders hold model files is adopted as a group), or only after the user marks it as group?
-- Q-114: group files (GRP-09): which metadata does a group carry (title, description, source links, keywords as GRP-06), and are its own files shown like a model's file list, with preview and thumbnail?
-- Q-115: may groups be nested (a group inside a group)? None of G-1 to G-3 needs it.
-
-## Note
-
-Until this spec is resumed, a model may still lie at any depth below the
-library root (LIB-02), so an existing collection organised in sub-directories
-remains usable; the intermediate directories simply have no meaning for
-3DButler yet.
+None. Q-127 (this revision) and Q-128 (empty groups) were decided by the user on 2026-12-16.

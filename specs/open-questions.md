@@ -18,6 +18,11 @@ affected spec. Answered questions stay here for traceability.
 | Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. metadata fetch)? | To be decided later (user). | |
 | Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
 | Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
+| Q-126 | SPEC-014, SPEC-008 | Metadata fetch per member of a group, from the member's first source link? | Decide with SPEC-008 (user, 2026-12-16). | |
+
+## To ask again before step 6 starts
+
+- Q-126: metadata fetch per group member (SPEC-014 GRP-23), together with SPEC-008 and Q-019.
 
 ## Answered
 
@@ -25,7 +30,7 @@ affected spec. Answered questions stay here for traceability.
 |----|----------|---------------------|--------|
 | Q-002 | Platforms | macOS, Windows and Linux from the start. | NFR-04 |
 | Q-003 | Library size | Determined from the collection: ~115 models, 827 files, 5 GB, largest file ~200 MB, up to 60 files per model. | NFR-08 to NFR-10 |
-| Q-004 | How should groups work? | Unsure; defer, single models first. | SPEC-014 (Deferred) |
+| Q-004 | How should groups work? | 2026-12-13: unsure; defer, single models first. 2026-12-16: option A, a group folder with one sub-folder per member and the record 3dbutler-group.json; the group folder may hold files of its own (user). | SPEC-014 GRP-01, GRP-09 |
 | Q-006 | Rename directory on title change? | Renaming and reordering on disk is a must. | LIB-14, LIB-15, LIB-16 |
 | Q-007 | Existing collection? | Yes, structured like the proposed structure, intentionally usable without the app. | SPEC-001, SPEC-004 |
 | Q-011 | Files in sub-directories? | No; all files of a model in one directory. | FIL-03 |
@@ -126,9 +131,16 @@ affected spec. Answered questions stay here for traceability.
 | Q-110 | Choose the thumbnail file in the 3D view instead of on the edit page? | Yes: "Use as thumbnail" in the bar below the view, saved at once; "Automatic" removes the choice; the edit page no longer offers it (user, 2026-12-15). | DET-09, PRV-11, SPEC-009 D-7 |
 | Q-111 | Where do "current thumbnail" and "automatic" go; when is "automatic" shown? | File list: the current-thumbnail icon in the thumbnail's row, left of its preview icon; the automatic icon always in the file list's header line, active when the choice is automatic, a button otherwise (user, 2026-12-15). | SPEC-009 D-7, DET-09 |
 | Q-112 | Discovery: adopt candidates automatically? (revisits Q-013 "on-demand discovery") | Yes: a rescan started with the rescan button adopts every candidate that can be adopted; adopted models are labelled for later cleanup; candidates that cannot be adopted (nested, too deep) are shown as warnings. App start adopts nothing. Ignore list not needed (ADD-05 withdrawn); link-file URLs stored directly; no folder renames on adoption; bulk import proposes categories as the folder import; duplicate warning (ADD-26) deferred; groups (SPEC-014) come before step 6 (user, 2026-12-15). Label: keyword "auto-adopted"; "Remove from all models" on the Keywords page (KEY-10), both in step 4a (SPEC-004 D-10, D-11, confirmed by the user). | SPEC-004 ADD-01 to ADD-09, ADD-23, ADD-26; LIB-13; CAT-08 |
-| Q-113 | Groups: how are existing group folders recognised on a rescan? | Open (2026-12-16). Cases G-1 to G-3 in SPEC-014. | SPEC-014 GRP-11 |
-| Q-114 | Groups: metadata and own files of a group (e.g. a combined 3MF)? | Open (2026-12-16). | SPEC-014 GRP-09 |
-| Q-115 | Groups: may groups be nested? | Open (2026-12-16); not needed by G-1 to G-3. | SPEC-014 |
+| Q-113 | Groups: how are existing group folders recognised on a rescan? | Automatically at the third level (category / subcategory / group) only, labelled "auto-adopted"; groups at other levels need marking by the user (user, 2026-12-16; marking: Q-123). | SPEC-014 GRP-11, GRP-19 |
+| Q-114 | Groups: metadata and own files of a group (e.g. a combined 3MF)? | One record with the fields of a model; member folders are not models and not shown in the overview, but sections of the file list; thumbnail from the group's own files first. File actions in member folders: delete, rename, add, tidy (user, 2026-12-16). Revised by Q-127. | SPEC-014 GRP-04, GRP-09, GRP-13 to GRP-16 |
+| Q-115 | Groups: may groups be nested? | No (user, 2026-12-16). | SPEC-014 GRP-10 |
+| Q-124 | Groups: separate source links and licence per member? | Yes: source links, creator and licence per member, stored in the group record keyed by member folder name (user, 2026-12-16). Revised by Q-127. | SPEC-014 GRP-20, GRP-21 |
+| Q-121 | Groups: names of files in member folders on tidying and title change? | Members have names of their own, and tidying applies them; in step 5 the name is the folder name (user, 2026-12-16). A title change of the group leaves member files unchanged (proposal in SPEC-014 GRP-16, to be approved with the spec). Revised by Q-127. | SPEC-014 GRP-16, GRP-22 |
+| Q-122 | Groups: rename or create member folders? | Not now (user, 2026-12-16). Revised by Q-127. | SPEC-014 GRP-22 |
+| Q-123 | Groups: mark folders at other levels as group? | Deferred (user, 2026-12-16). | SPEC-014 GRP-19 |
+| Q-125 | Groups: orphaned member entry? | "Assign to folder" and "Drop" in the problem list (user, 2026-12-16). Revised by Q-127. | SPEC-014 GRP-21 |
+| Q-127 | Groups: store member data in the group record, or give each member its own file? | Each member folder has an ordinary model sidecar; membership follows the location (no keyword); the group record holds id, title, description, thumbnail, part names of the group's own files and timestamps; members have their own details and edit pages; their title can be changed, which renames their folder (user, 2026-12-16). | SPEC-014 GRP-04, GRP-09 to GRP-16, GRP-20 to GRP-25 |
+| Q-128 | Groups: keep or remove a group whose last member is gone? | Remove it, but only when no member and no own file is left; right after a deletion in the app and on a rescan. A group with only its own files left is reported as "Group without members" (user, 2026-12-16). | SPEC-014 GRP-18, GRP-26 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |

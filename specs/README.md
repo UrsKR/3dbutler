@@ -32,7 +32,7 @@
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
-| [SPEC-014](SPEC-014-groups.md) | Groups of models | Draft (step 5) |
+| [SPEC-014](SPEC-014-groups.md) | Groups of models | Approved (step 5) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
