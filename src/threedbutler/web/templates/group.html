@@ -22,6 +22,7 @@
   <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/groups/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a><span class="group-mark">Group · {{ group.member_models|length|plural("member") }}</span></div>
 
+  {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <section class="location" aria-label="Category">
@@ -113,7 +114,14 @@
   </section>
 
   <section class="members" aria-label="Members">
-    <h2>Members · {{ members|length }}</h2>
+    <div class="files-header">
+      <h2>Members · {{ members|length }}</h2>
+      <div class="files-tools add-member">{# SPEC-035 MEM-05 #}
+        <a class="button" href="/models/new?group={{ r.id }}">New model in this group</a>
+        <a class="button" href="/models/import-folder?group={{ r.id }}">Import a folder into this group</a>
+      </div>
+    </div>
+    <p class="hint">To add an existing model, open its page and move it into this group.</p>
     {% for m, files in members %}{% set mr = m.record %}
     <section class="member">
       <h3><a href="/models/{{ mr.id }}">{{ mr.title }}</a></h3>

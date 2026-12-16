@@ -47,6 +47,17 @@
       </div>
     </div>
     <p class="hint">Proposed from the folder's path; change them as needed.</p>
+    {% if not (preview and preview.is_group is defined) %}
+    {% if groups %}{# SPEC-035 MEM-04 #}
+    <label for="group">Group</label>
+    <select id="group" name="group">
+      <option value="">No group</option>
+      {% for id, label in groups %}<option value="{{ id }}"{% if group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category; the category fields are not used.</p>
+    {% endif %}
+    {% endif %}
+    {% elif group %}<input type="hidden" name="group" value="{{ group }}">
     {% endif %}
 
     {% if preview %}

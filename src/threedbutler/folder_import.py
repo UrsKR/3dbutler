@@ -86,15 +86,15 @@ def category_flags(root: Path, category: str | None, subcategory: str | None) ->
 
 
 def preview_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                   subcategory: str | None = None) -> FolderPreview:
+                   subcategory: str | None = None, group_dir: Path | None = None) -> FolderPreview:
     """ADD-41, ADD-42: the proposal (or the user's values) and the resulting model directory."""
     check_root(root)
     entries = check_source(root, source)
     title, category, subcategory = _values(source, title, category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")
-    target, _ = plan_target(root, title, category, subcategory)
-    category_is_new, subcategory_is_new = category_flags(root, category, subcategory)
+    target, _ = plan_target(root, title, category, subcategory, group_dir)  # SPEC-035 MEM-04
+    category_is_new, subcategory_is_new = (False, False) if group_dir else category_flags(root, category, subcategory)
     return FolderPreview(
         source=source, title=title, category=category, subcategory=subcategory,
         files=list_files(source),
@@ -104,7 +104,8 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
 
 
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                  subcategory: str | None = None, keywords: list[str] | None = None) -> Path:
+                  subcategory: str | None = None, keywords: list[str] | None = None,
+                  group_dir: Path | None = None) -> Path:
     """ADD-43 to ADD-45: copy the files directly in source into a new model directory."""
     check_root(root)
     check_source(root, source)
@@ -113,4 +114,4 @@ def import_folder(root: Path, source: Path, title: str | None = None, category: 
         uploads = [UploadedFile(f.name, stack.enter_context((source / f.name).open("rb")))
                    for f in list_files(source)]
         return import_model(root, title, uploads, category=category, subcategory=subcategory,
-                            keywords=keywords)
+                            keywords=keywords, group_dir=group_dir)

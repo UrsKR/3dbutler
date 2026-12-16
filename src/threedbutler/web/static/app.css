@@ -392,3 +392,9 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
 .members .member h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
 .members .member .fields { margin: 0 0 .5rem; }
+
+/* SPEC-035 Q-133: the targets of the move page */
+.move-target { margin-bottom: 1.25rem; }
+.move-target .choice-label { display: flex; align-items: center; gap: 0.4rem; margin-top: 0; }
+.move-target .choice-label input { margin: 0; }
+.move-target.unavailable .choice-label { color: var(--muted, #6b7280); }

@@ -1,6 +1,6 @@
 # SPEC-035: Managing group membership
 
-- Status: Approved (user, 2026-12-16), to be built in step 5f
+- Status: Built in step 5f (2026-12-17), awaiting the user's review. Approved by the user 2026-12-16
 - Owner: (user)
 - Related: SPEC-014 (groups; takes over GRP-02, GRP-03, GRP-22), SPEC-017 (moving, CAT-04, CAT-05), SPEC-001 (LIB-13, LIB-15, LIB-16, LIB-19), SPEC-004 (creating and importing)
 
@@ -27,11 +27,12 @@ leaving 3DButler, so that my library stays organised as it grows.
 
 | ID | Requirement | Priority | Source |
 |----|-------------|----------|--------|
-| MEM-01 | **Start a group from a model.** For a model that is no member, the move page offers "Into a new group" with a title (proposed: the model's title). The group folder is created where the model is now (same category and subcategory), named after the group title (LIB-05), with a group record (GRP-09); the model folder moves into it unchanged and is its first member. Title, files and record of the model stay as they are. | Must | Q-132 |
+| MEM-01 | **Start a group from a model.** The move page offers "Create new group and move into it" with a title (proposed: the model's title). The group folder is created where the model is now (same category and subcategory), named after the group title (LIB-05), with a group record (GRP-09); the model folder moves into it unchanged and is its first member. For a member, the new group is created next to its current group (that group's category and subcategory), and the model leaves its group (MEM-03); groups are not nested. Title, files and record of the model stay as they are. | Must | Q-132, Q-135 |
 | MEM-02 | **Move a model into an existing group** (was GRP-02). The move page of a model offers the existing groups as target. The model folder moves into the group folder unchanged and takes the group's category and subcategory (GRP-08). | Must | GRP-02 |
 | MEM-03 | **Move a member out of its group or into another group** (was GRP-02). A member's move page offers a category / subcategory or another group as target; this replaces the refusal of step 5c (GRP-15). A group left without members and own files is removed (GRP-26). | Must | GRP-02 |
 | MEM-04 | **Create or import a model into a group** (was GRP-03, GRP-22). "New model" and "Import folder" (single model) offer an existing group as target instead of category and subcategory; the new model folder is created in the group folder. Importing a group into a group is not offered (Q-115). | Must | GRP-03, GRP-22 |
 | MEM-05 | **Add models from the group page.** The group page offers "New model in this group" and "Import a folder into this group", which open MEM-04 with the group chosen. Existing models are moved in from their own move page (MEM-02). | Must | user, 2026-12-16 |
+| MEM-08 | **The move page shows every target** (Q-135, principle of least surprise): "Move into a category" (for a member: "Move out of “<group>” into a category"), "Move into existing group" and "Create new group and move into it" are always listed. A target that is not possible is shown disabled with the reason: no other group exists; a group cannot be placed in a group. | Must | user, 2026-12-17 |
 | MEM-06 | All moves follow LIB-15 and LIB-16: a folder of the same name at the target (case ignored) refuses the move and nothing changes; category folders left empty are removed (LIB-19). A group cannot become a member, and a group folder is never offered as category (Q-115, GRP-17). | Must | LIB-15, LIB-16 |
 | MEM-07 | A move that changes membership keeps the group's chosen thumbnail valid where possible: when the chosen thumbnail of a group (GRP-14) is a file of a model that leaves the group, the choice is cleared (automatic again). | Should | GRP-24 |
 
@@ -56,4 +57,5 @@ leaving 3DButler, so that my library stays organised as it grows.
 
 - Q-132: answered (a) and (A), see Decisions.
 - Q-133: answered: yes (user, 2026-12-16). Is the move page the right place for "Into a new group" and "Into a group" (one page with three kinds of target: category / subcategory, existing group, new group)? Proposal: yes; the details page keeps its single move icon.
+- Q-135: answered by the user 2026-12-17: all targets are always shown, unavailable ones disabled with the reason (MEM-08); members can also start a new group, created next to their current group (MEM-01; place confirmed by the user 2026-12-17). Changed during the review of step 5f.
 - Q-134: answered: yes (user, 2026-12-16). Is MEM-05 enough for "add models from the group page", with existing models moved in from their own move page? Proposal: yes; a model picker on the group page is deferred.

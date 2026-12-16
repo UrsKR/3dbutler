@@ -39,12 +39,12 @@ from ..files import add_files
 from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..group_import import is_group_folder, preview_group
-from ..groups import GROUP_RECORD_NAME, read_group_record, write_group_record
+from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import FileEntry, Library, LibraryNotFound
 from ..linkfiles import is_web_url
-from ..moving import MoveRefused, move_model
+from ..moving import MoveRefused, move_into_group, move_model, start_group
 from ..naming import sanitize_name
 from ..parts import (
     InvalidPartNames,
@@ -445,14 +445,24 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         tree = library.category_tree()
         subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
         return render(request, "new_model.html", status_code=status_code, error=error, values=values or {},
-                      categories=[c.name for c in tree.categories], subcategories=subcategories)
+                      categories=[c.name for c in tree.categories], subcategories=subcategories,
+                      groups=group_choices(library))  # SPEC-035 MEM-04
+
+    def chosen_group(library: Library, group_id: str):
+        """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
+        if not group_id:
+            return None
+        group = library.get_group(group_id)
+        if group is None:
+            raise ValueError("The chosen group no longer exists. Please choose another one.")
+        return group.directory
 
     @app.get("/models/new")
     def new_model(request: Request):
         library, response = library_or_page(request)
         if response:
             return response
-        return new_model_page(request, library)
+        return new_model_page(request, library, values={"group": request.query_params.get("group", "")})
 
     @app.post("/models")
     async def create_model(request: Request):
@@ -461,7 +471,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         form = await request.form()
         values = {k: str(form.get(k, "")) for k in ("title", "category", "subcategory", "keywords",
-                                                    "description", "source_urls")}
+                                                    "description", "source_urls", "group")}
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
         try:
             model_dir = await run_in_threadpool(
@@ -469,7 +479,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 [UploadedFile(f.filename, f.file) for f in uploads],
                 category=values["category"], subcategory=values["subcategory"],
                 keywords=values["keywords"].split(","), description=values["description"],
-                source_urls=values["source_urls"].splitlines())
+                source_urls=values["source_urls"].splitlines(),
+                group_dir=chosen_group(library, values["group"]))
         except ValueError as error:  # includes ImportRejected
             return new_model_page(request, library, 400, str(error), values)
         finally:
@@ -482,15 +493,24 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     NOT_A_MEMBER = "no model files directly in it, or below a member"  # SPEC-014 GRP-27
 
+    def not_into_group(path: str) -> str:
+        """SPEC-035 MEM-04: only a single model can be imported into a group (no nested groups, Q-115)."""
+        return (f"The folder {path} cannot be imported into a group: only a folder that becomes one model can. "
+                "Groups are not nested, and a list of folders is imported without a group.")
+
     def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
-                           status_code: int = 200, error: str | None = None):
-        """Without a path: only the folder field. With a path: the preview (ADD-41) or the refusal."""
+                           status_code: int = 200, error: str | None = None, group: str = ""):
+        """Without a path: only the folder field. With a path: the preview (ADD-41) or the refusal. group: the
+        group to import into (SPEC-035 MEM-04)."""
         preview, rejected = None, False
         if path and not error:
             source = Path(path).expanduser()
             make_preview = preview_group if is_group_folder(source) else preview_folder  # GRP-27
             try:
-                preview = make_preview(library.root, source, **(values or {}))
+                if group and make_preview is preview_group:
+                    raise ImportRejected(not_into_group(path))
+                extra = {"group_dir": chosen_group(library, group)} if group else {}
+                preview = make_preview(library.root, source, **(values or {}), **extra)
             except ImportRejected as exc:  # ADD-46
                 error, status_code, rejected = str(exc), 400, True
             except ValueError as exc:  # e.g. empty title: keep the user's values
@@ -499,7 +519,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         show_fields = preview is not None or (bool(values) and not rejected)
         return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview,
                       error=error, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
-                      last=state.bulk_job)
+                      last=state.bulk_job, group=group, groups=group_choices(library))
 
     def file_type(name: str) -> str:
         key = type_key(name)
@@ -527,11 +547,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         params = request.query_params
         path = params.get("path", "").strip()
+        group = params.get("group", "")
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
         if path and Path(path).expanduser().is_dir() and not has_model_files(path):  # ADD-48: the list
+            if group:  # SPEC-035 MEM-04
+                return import_folder_page(request, library, path, None, 400, not_into_group(path), group)
             return bulk_page(request, path, list_values(params, path))
-        return import_folder_page(request, library, path, folder_values(params))
+        return import_folder_page(request, library, path, folder_values(params), group=group)
 
     @app.post("/models/import-folder")
     async def import_folder_post(request: Request):
@@ -540,12 +563,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         form = await request.form()
         path = str(form.get("path", "")).strip()
+        group = str(form.get("group", ""))
         if not path:
-            return import_folder_page(request, library, path, None, 400, "Please choose a folder.")
+            return import_folder_page(request, library, path, None, 400, "Please choose a folder.", group)
         values = folder_values(form)
         if values is None:  # ADD-41: nothing is written for a folder whose preview was not shown
-            return import_folder_page(request, library, path, None)
+            return import_folder_page(request, library, path, None, group=group)
         source = Path(path).expanduser()
+        if group and (is_group_folder(source) or not has_model_files(path)):  # SPEC-035 MEM-04
+            return import_folder_page(request, library, path, values, 400, not_into_group(path), group)
         if is_group_folder(source):  # SPEC-014 GRP-27, GRP-31: runs as the list import does
             if bulk_running():
                 return RedirectResponse("/models/bulk-import/progress", status_code=303)
@@ -557,12 +583,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                               len(preview.files), preview.members, preview.target)
             return start_import(library, [group], [(d, NOT_A_MEMBER) for d in preview.skipped_directories], 0)
         try:
-            model_dir = await run_in_threadpool(import_folder, library.root, Path(path).expanduser(), **values)
+            model_dir = await run_in_threadpool(import_folder, library.root, Path(path).expanduser(), **values,
+                                                group_dir=chosen_group(library, group))
         except ValueError as exc:  # includes ImportRejected
-            return import_folder_page(request, library, path, values, 400, str(exc))
+            return import_folder_page(request, library, path, values, 400, str(exc), group)
         except OSError as exc:  # e.g. unreadable file or full disk; nothing remains (ADD-45)
             return import_folder_page(request, library, path, values, 400,
-                                      f"The folder could not be imported: {exc.strerror or exc}")
+                                      f"The folder could not be imported: {exc.strerror or exc}", group)
         state.add(model_dir)
         return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)
 
@@ -668,6 +695,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                    for m in group.member_models]
         chosen = group.record.preview_file
         return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
+                      group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
                       thumbnail_chosen=bool(chosen) and any(f.name == chosen and is_previewable(f.name) for f in files),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
@@ -895,6 +923,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         library = state.library()
         form = await request.form()
         values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
+        if str(form.get("target", "category")) != "category":  # SPEC-035 MEM-06
+            return move_page(request, library, group, values, 400, "A group cannot become a member of a group.")
         try:
             target = await run_in_threadpool(move_model, library.root, group.directory,
                                              values["category"], values["subcategory"])
@@ -959,6 +989,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             sections = [(css, heading, sorted_files(f for f in model.files if f.category is category))
                         for category, css, heading in FILE_SECTIONS]
         return render(request, "model.html", status_code=status_code, model=model,
+                      group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       keywords=library.model_keywords(model),
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
@@ -1346,21 +1377,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --
 
+    def group_choices(library: Library, exclude: str | None = None) -> list[tuple[str, str]]:
+        """SPEC-035 MEM-02, MEM-04: the groups to choose from, e.g. ("<id>", "Shelf (Home / Skadis)")."""
+        return [(g.record.id, f"{g.record.title} ({g.location or 'Without category'})")
+                for g in library.groups if g.record.id != exclude]
+
     def move_page(request: Request, library: Library, entry, values: dict, status_code: int = 200,
                   error: str | None = None):
-        """For a model or a group (GRP-17)."""
+        """For a model or a group (GRP-17). A model can also go into a group or start one (SPEC-035, Q-133)."""
         tree = library.category_tree()
         subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
+        model = None if entry.is_group else entry
+        values = {"target": "category", "group": "", "group_title": entry.title, **values}
         return render(request, "move_model.html", status_code=status_code, model=entry, values=values, error=error,
                       categories=[c.name for c in tree.categories], subcategories=subcategories, base=entry.url,
-                      members=len(entry.member_models) if entry.is_group else None)
-
-    def member_not_moved(request: Request, library: Library, model):
-        """SPEC-014 GRP-15: a member moves with its group; moving it out of the group is GRP-02 (deferred)."""
-        group = library.get_group(model.group)
-        return details_page(request, library, model, 400,
-                            f"“{model.record.title}” is a member of the group “{group.record.title if group else ''}” "
-                            "and moves with it. Moving a model out of a group is not available yet.")
+                      members=len(entry.member_models) if entry.is_group else None,
+                      groups=group_choices(library, model.group) if model else [],  # MEM-06: no group in a group
+                      member_of=library.get_group(model.group) if model and model.group else None)  # MEM-03
 
     @app.get("/models/{model_id}/move")
     def move_get(request: Request, model_id: str):
@@ -1370,8 +1403,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        if model.group:
-            return member_not_moved(request, library, model)
         return move_page(request, library, model,
                          {"category": model.category or "", "subcategory": model.subcategory or ""})
 
@@ -1383,17 +1414,39 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        if model.group:
-            return member_not_moved(request, library, model)
         form = await request.form()
-        values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
+        values = {name: str(form.get(name, "")) for name in ("category", "subcategory", "group", "group_title")}
+        values["target"] = str(form.get("target", "")) or "category"
+        old_group = library.get_group(model.group) if model.group else None
         try:
-            target = await run_in_threadpool(move_model, library.root, model.directory,
-                                             values["category"], values["subcategory"])
-        except MoveRefused as exc:
+            new_group = None
+            if values["target"] == "new-group":  # SPEC-035 MEM-01; for a member next to its group (Q-135)
+                new_group = await run_in_threadpool(start_group, library.root, model.directory, values["group_title"])
+                target = new_group / model.directory.name
+            elif values["target"] == "group":  # MEM-02, MEM-03
+                group = library.get_group(values["group"])
+                if group is None:
+                    raise MoveRefused("Please choose one of the groups.")
+                target = await run_in_threadpool(move_into_group, library.root, model.directory, group.directory)
+            else:
+                target = await run_in_threadpool(move_model, library.root, model.directory,
+                                                 values["category"], values["subcategory"])
+        except (MoveRefused, ValueError) as exc:
             return move_page(request, library, model, values, 400, str(exc))
-        state.add(target)
-        return RedirectResponse(f"/models/{model_id}", status_code=303)
+        state.add(new_group or target)
+        params = {}
+        if old_group and target.parent != old_group.directory:  # MEM-03: it left its group
+            forget_member(old_group.directory, model.directory.name)  # MEM-07
+            if not old_group.members:  # GRP-26
+                if remove_if_empty(library.root, old_group.directory):
+                    state.remove_group(old_group.record.id)
+                    params["group_removed"] = old_group.record.title
+                else:
+                    state.rescan()  # reported as "Group without members"
+            else:
+                state.add(old_group.directory)
+        page = f"/groups/{read_group_record(new_group).id}" if new_group else f"/models/{model_id}"
+        return RedirectResponse(page + (f"?{urlencode(params)}" if params else ""), status_code=303)
 
     # --- renaming categories (SPEC-017 CAT-06, D-6 to D-9; SPEC-001 LIB-16) ------------------
 

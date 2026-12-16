@@ -53,7 +53,7 @@
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
-| [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Approved (step 5f) |
+| [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Built (step 5f), in review |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

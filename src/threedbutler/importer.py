@@ -45,15 +45,16 @@ def resolve_folder(parent: Path, name: str) -> Path:
 
 
 def plan_target(root: Path, title: str, category: str | None,
-                subcategory: str | None) -> tuple[Path, list[Path]]:
+                subcategory: str | None, group_dir: Path | None = None) -> tuple[Path, list[Path]]:
     """The new model directory and the directories that do not exist yet, outermost first.
 
     Existing category and subcategory directories are reused ignoring case (CAT-09);
-    the model directory name follows LIB-05 with a collision suffix.
+    the model directory name follows LIB-05 with a collision suffix. With group_dir, the model is created in
+    that group folder and category and subcategory are not used (SPEC-035 MEM-04).
     """
-    parent = root
+    parent = group_dir or root
     created: list[Path] = []
-    for folder in (category, subcategory):
+    for folder in (() if group_dir else (category, subcategory)):
         if folder:
             parent = resolve_folder(parent, folder)
             if not parent.exists():
@@ -65,8 +66,10 @@ def plan_target(root: Path, title: str, category: str | None,
 
 def import_model(root: Path, title: str, files: list[UploadedFile], *, category: str | None = None,
                  subcategory: str | None = None, keywords: list[str] | None = None,
-                 description: str = "", source_urls: list[str] | None = None) -> Path:
-    """Create a new model directory with copies of the given files. Returns the directory."""
+                 description: str = "", source_urls: list[str] | None = None,
+                 group_dir: Path | None = None) -> Path:
+    """Create a new model directory with copies of the given files. Returns the directory. With group_dir,
+    in that group folder (SPEC-035 MEM-04)."""
     check_root(root)
     record = ModelRecord.new(title)  # raises ValueError for an empty title (MOD-02)
     category = (category or "").strip() or None
@@ -82,7 +85,7 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
         urls = parse_source_links("\n".join(source_urls or []))  # ADD-12, DET-05b
     except ValueError as error:
         raise ImportRejected(str(error)) from error
-    model_dir, created = plan_target(root, record.title, category, subcategory)
+    model_dir, created = plan_target(root, record.title, category, subcategory, group_dir)
     try:
         write_model(model_dir, record, selected, urls, keywords, description)
     except BaseException:

@@ -512,6 +512,9 @@ class Library:
             entry.group = group.record.id
             if entry.record.id not in group.members:
                 group.members.append(entry.record.id)
+        for other in self.groups:  # SPEC-035 MEM-03: it left its former group
+            if other is not group and entry.record.id in other.members:
+                other.members.remove(entry.record.id)
         others = [m for m in self.models if m.record.id != entry.record.id]
         self.models = sorted([*others, entry], key=lambda m: _sort_key(m.record.title))
         self._by_id[entry.record.id] = entry

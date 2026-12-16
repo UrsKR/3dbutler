@@ -217,15 +217,17 @@ def test_open_and_show_folder(client, collection, opener):
 def test_member_page_links_its_group(client):
     page = client.get(f"/models/{GYM}").text
     assert "Member of" in page and f'href="/groups/{G_DUMMY}"' in page
-    assert f'/models/{GYM}/move' not in page  # GRP-02 is deferred
+    assert f'/models/{GYM}/move' in page  # SPEC-035 MEM-03 (before step 5f: no move link)
     assert "Toys &amp; Gaming" in page
 
 
-def test_member_cannot_be_moved(client, collection):
-    assert client.get(f"/models/{GYM}/move").status_code == 400
-    response = client.post(f"/models/{GYM}/move", data={"category": "Home", "subcategory": ""})
-    assert response.status_code == 400
-    assert (collection / "Toys & Gaming" / "Miniatures" / "Dummy13" / "Gym Equipment").is_dir()
+def test_member_can_be_moved_out(client, collection):
+    """Before step 5f a member could not be moved; SPEC-035 MEM-03 allows it."""
+    assert client.get(f"/models/{GYM}/move").status_code == 200
+    response = client.post(f"/models/{GYM}/move", data={"category": "Home", "subcategory": ""},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    assert (collection / "Home" / "Gym Equipment").is_dir()
 
 
 def test_member_title_change_stays_in_the_group(client, collection):

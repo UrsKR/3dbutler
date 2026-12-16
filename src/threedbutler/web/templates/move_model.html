@@ -1,25 +1,46 @@
 {% extends "base.html" %}
 {% block title %}Move {{ model.record.title }} - 3DButler{% endblock %}
+{% block scripts %}<script src="{{ static('move.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>Move {{ model.record.title }}</h1>
   <p class="hint">Now in: <code>{{ model.directory }}</code></p>
   {% if members is not none %}<p class="hint">The group moves with its {{ members|plural("member") }}.</p>{% endif %}{# SPEC-014 GRP-17 #}
+  {% if member_of %}<p class="hint">Member of the group &ldquo;{{ member_of.record.title }}&rdquo;.</p>{% endif %}{# SPEC-035 MEM-03 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="{{ base }}/move" class="form">
-    <div class="row">
-      <div>
-        <label for="category">Category</label>
-        <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off">
-        <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    {# SPEC-035 Q-133, MEM-08: every target is listed; one that is not possible is disabled with the reason #}
+    {% set is_group = members is not none %}
+    {% set group_reason = "A group cannot be placed in a group." if is_group else ("There is no other group yet." if not groups else "") %}
+    <div class="move-target">
+      <label class="choice-label"><input type="radio" name="target" value="category"{% if values.target == "category" or group_reason and values.target == "group" %} checked{% endif %}> {% if member_of %}Move out of &ldquo;{{ member_of.record.title }}&rdquo; into a category{% else %}Move into a category{% endif %}</label>
+      <div class="row">
+        <div>
+          <label for="category">Category</label>
+          <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off">
+          <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+        </div>
+        <div>
+          <label for="subcategory">Subcategory</label>
+          <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off">
+          <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
+        </div>
       </div>
-      <div>
-        <label for="subcategory">Subcategory</label>
-        <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off">
-        <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
-      </div>
+      <p class="hint">Leave the subcategory empty for none, and both empty for "Without category". Existing categories are reused regardless of case; folders left empty are deleted.</p>
     </div>
-    <p class="hint">Leave the subcategory empty for none, and both empty for "Without category". Existing categories are reused regardless of case; folders left empty are deleted.</p>
+    <div class="move-target{% if group_reason %} unavailable{% endif %}">{# MEM-02, MEM-03 #}
+      <label class="choice-label"><input type="radio" name="target" value="group"{% if group_reason %} disabled{% elif values.target == "group" %} checked{% endif %}> Move into existing group</label>
+      <select name="group" aria-label="Group"{% if group_reason %} disabled{% endif %}>
+        <option value="">Choose a group</option>
+        {% for id, label in groups %}<option value="{{ id }}"{% if values.group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <p class="hint">{% if group_reason %}{{ group_reason }}{% else %}The model folder moves into the group folder unchanged; the model takes the group's category.{% endif %}</p>
+    </div>
+    <div class="move-target{% if is_group %} unavailable{% endif %}">{# MEM-01 #}
+      <label class="choice-label"><input type="radio" name="target" value="new-group"{% if is_group %} disabled{% elif values.target == "new-group" %} checked{% endif %}> Create new group and move into it</label>
+      <input id="group_title" name="group_title" value="{{ values.group_title }}" aria-label="Title of the new group" placeholder="Title of the new group"{% if is_group %} disabled{% endif %}>
+      <p class="hint">{% if is_group %}A group cannot be placed in a group.{% elif member_of %}The new group is created next to &ldquo;{{ member_of.record.title }}&rdquo;, in the same category; the model leaves &ldquo;{{ member_of.record.title }}&rdquo; and becomes the first member of the new group, unchanged.{% else %}A group folder with this title takes the model's place; the model becomes its first member, unchanged.{% endif %}</p>
+    </div>
     <div class="buttons">
       <button type="submit" class="primary">Move</button>
       <a href="{{ base }}">Cancel</a>

@@ -213,7 +213,8 @@ def test_edit_and_move_are_icons(client, full):
     row = page[page.index('class="title-row"'):page.index("</div>", page.index('class="title-row"'))]
     assert f'href="/models/{ID}/edit" aria-label="Edit" title="Edit"' in row and "<svg" in row
     assert "<h1>Lid holder</h1>" in row  # the pen is next to the heading, not part of its name
-    assert 'aria-label="Move to another category" title="Move to another category"' in section(page, "location")
+    assert ('aria-label="Move to another category or group" title="Move to another category or group"'
+            in section(page, "location"))  # SPEC-035: groups are targets too
     assert ">Edit</a>" not in page and ">Move</a>" not in page
 
 

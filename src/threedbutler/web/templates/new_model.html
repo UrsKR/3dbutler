@@ -24,6 +24,15 @@
       </div>
     </div>
 
+{% if groups %}{# SPEC-035 MEM-04 #}
+    <label for="group">Group</label>
+    <select id="group" name="group">
+      <option value="">No group</option>
+      {% for id, label in groups %}<option value="{{ id }}"{% if values.group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category; the category fields are not used.</p>
+    {% endif %}
+
     <label for="files">Files</label>
     <input id="files" name="files" type="file" multiple required>
     <p class="hint">At least one model file (FCStd, 3MF or STL). Other files are copied as well;
