@@ -6,7 +6,16 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .sidecar import SCHEMA_VERSION, SidecarError, now_iso, write_json
+from .sidecar import (
+    SCHEMA_VERSION,
+    SIDECAR_NAME,
+    ModelRecord,
+    SidecarError,
+    now_iso,
+    read_sidecar,
+    write_json,
+    write_sidecar,
+)
 
 GROUP_RECORD_NAME = "3dbutler-group.json"
 
@@ -97,3 +106,44 @@ def remove_empty_group(root: Path, directory: Path) -> bool:
     (directory / GROUP_RECORD_NAME).unlink()
     remove_empty_directories(root, directory)
     return True
+
+
+# --- a model's sidecar or a group's record, where both are handled alike (GRP-16) ---------------------
+
+def record_name(record: "GroupRecord | ModelRecord") -> str:
+    return GROUP_RECORD_NAME if isinstance(record, GroupRecord) else SIDECAR_NAME
+
+
+def noun(record: "GroupRecord | ModelRecord") -> str:
+    """For messages: "group" or "model"."""
+    return "group" if isinstance(record, GroupRecord) else "model"
+
+
+def read_record(directory: Path) -> "GroupRecord | ModelRecord":
+    """The group record of a group folder, otherwise the model's sidecar."""
+    if (directory / GROUP_RECORD_NAME).is_file():
+        return read_group_record(directory)
+    return read_sidecar(directory)
+
+
+def write_record(directory: Path, record: "GroupRecord | ModelRecord") -> None:
+    if isinstance(record, GroupRecord):
+        write_group_record(directory, record)
+    else:
+        write_sidecar(directory, record)
+
+
+def follow_member_rename(group_dir: Path, old_name: str, new_name: str, files: dict[str, str]) -> None:
+    """GRP-24: the group's chosen thumbnail follows a renamed member folder and its renamed files
+    (files: old name -> new name). Nothing is written if the thumbnail is not affected. Raises OSError."""
+    record = read_group_record(group_dir)
+    if not record.preview_file or "/" not in record.preview_file:
+        return
+    folder, name = record.preview_file.split("/", 1)
+    if folder != old_name:
+        return
+    chosen = f"{new_name}/{files.get(name, name)}"
+    if chosen != record.preview_file:
+        record.preview_file = chosen
+        record.updated_at = now_iso()
+        write_group_record(group_dir, record)

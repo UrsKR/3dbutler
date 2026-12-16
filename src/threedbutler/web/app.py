@@ -26,14 +26,20 @@ from starlette.concurrency import run_in_threadpool
 from .. import __version__
 from ..bulk_import import BulkGroup, BulkJob, preview_bulk
 from ..categories import RenameRefused, category_folder, rename_category
-from ..deleting import DeleteFailed, delete_file, delete_model
+from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
 from ..discovery import LABEL, AdoptionReport
-from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
+from ..editing import (
+    ConcurrentChange,
+    InvalidSourceLinks,
+    fingerprint,
+    prepare_group_update,
+    prepare_update,
+)
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..group_import import is_group_folder, preview_group
-from ..groups import GROUP_RECORD_NAME
+from ..groups import GROUP_RECORD_NAME, read_group_record, write_group_record
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import FileEntry, Library, LibraryNotFound
@@ -193,6 +199,12 @@ class AppState:
             if self._library is not None:
                 self._library.remove(model_id)
 
+    def remove_group(self, group_id: str) -> None:
+        """SPEC-014 GRP-18, GRP-26."""
+        with self._lock:
+            if self._library is not None:
+                self._library.remove_group(group_id)
+
 
 def _host_name(host_header: str) -> str:
     if host_header.startswith("["):
@@ -351,6 +363,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
             "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
+            "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
             "adopted_filter": adopted,
             "selected_keywords": {k.casefold() for k in keywords},
         }
@@ -653,8 +666,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         shown = next((f for f in files if preview and f.name == preview and is_previewable(f.name)), None)
         members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                    for m in group.member_models]
+        chosen = group.record.preview_file
         return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
                       shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
+                      thumbnail_chosen=bool(chosen) and any(f.name == chosen and is_previewable(f.name) for f in files),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
@@ -698,6 +713,226 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             what = "could not be opened" if action == "open" else "could not be opened in the file manager"
             return group_page(request, group, 500, f"{target.name} {what}: {exc.strerror or exc}")
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    # --- editing groups (SPEC-014 GRP-14, GRP-16 to GRP-18, GRP-26) -------------------------------
+
+    @app.post("/groups/{group_id}/thumbnail-file")
+    async def group_thumbnail_file(request: Request, group_id: str):
+        """GRP-14, DET-09 for groups: an STL or 3MF of the group or of a member; empty for the automatic choice."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        name = str(form.get("name", ""))
+        shown = str(form.get("shown", "")) or name
+        if name and not (is_previewable(name) and name in {f.name for f in group.all_files}):
+            return group_page(request, group, 400, f"{name} is not an STL or 3MF file of this group.")
+        try:
+            record = read_group_record(group.directory)
+            record.preview_file = name or None
+            record.updated_at = now_iso()
+            write_group_record(group.directory, record)
+        except OSError as exc:
+            return group_page(request, group, 500, f"The thumbnail file could not be saved: {exc.strerror or exc}",
+                              preview=shown)
+        state.add(group.directory)
+        target = f"/groups/{group_id}" + (f"?{urlencode({'preview': shown})}" if shown else "")
+        return RedirectResponse(target, status_code=303)
+
+    @app.post("/groups/{group_id}/files")
+    async def group_add_files(request: Request, group_id: str):
+        """GRP-16: files of the group itself; never into a member."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        selected = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
+        if not selected:
+            return group_page(request, group, 400, "Please choose at least one file to add.")
+        try:
+            await run_in_threadpool(add_files, group.directory, [UploadedFile(f.filename, f.file) for f in selected])
+        except OSError as exc:
+            return group_page(request, group, 500, f"The files could not be added: {exc.strerror or exc}")
+        finally:
+            for upload in selected:
+                await upload.close()
+        state.add(group.directory)
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    def group_values(record) -> dict:
+        return {"title": record.title, "description": record.description,
+                "parts": part_names(record.file_info), "orphan_actions": {}}
+
+    def group_edit_page(request: Request, group, values: dict, stamp: str, status_code: int = 200,
+                        error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
+                        plan=None):
+        """GRP-16: title, description and the group's own files with part names (never single-part)."""
+        files = sorted_files(group.files)
+        record = group.record
+        return render(request, "edit_group.html", status_code=status_code, group=group, values=values,
+                      fingerprint=stamp, error=error, conflict=conflict, plan=plan, files=files,
+                      orphans=orphaned_parts(record.file_info, [f.name for f in files]),
+                      rule_zero=rule_zero_note(*missing_part_names(files, values["parts"]), record.title, "group"),
+                      part_problems=part_problems or {},
+                      tidy=tidy_offered(files, record, plan_tidy(group.directory, record)))
+
+    @app.get("/groups/{group_id}/edit")
+    def group_edit(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return group_edit_page(request, group, group_values(group.record),
+                               fingerprint(group.directory, GROUP_RECORD_NAME))
+
+    @app.post("/groups/{group_id}/edit")
+    async def group_save(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        description = str(form.get("description", ""))
+        stamp = str(form.get("fingerprint", ""))
+        title = str(form["title"]).strip() if "title" in form else group.record.title
+        changes = PartChanges(  # SPEC-027 D-1, D-5
+            [f.name for f in group.files],
+            dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
+                     strict=False)),
+            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
+                     strict=False)))
+
+        def again(status_code: int, error: str | None = None, **extra):
+            values = dict(group_values(group.record), title=title, description=description,
+                          orphan_actions=changes.orphan_actions)
+            values["parts"] = {**values["parts"], **changes.names}
+            return group_edit_page(request, group, values, stamp, status_code, error, **extra)
+
+        if not title:
+            return again(400, "A group needs a title.")
+        try:
+            record = prepare_group_update(group.directory, stamp, description=description, parts=changes)
+        except InvalidPartNames as exc:
+            return again(400, str(exc), part_problems=exc.problems)
+        except ConcurrentChange:  # MOD-09
+            return again(409, "This group was changed elsewhere since you opened this page "
+                              "(another tab or an edit by hand). Nothing was saved.", conflict=True)
+        directory = group.directory
+        if title == record.title:
+            write_group_record(directory, record)
+        else:  # GRP-16, LIB-14, LIB-14a: the group folder and its own files; members keep their names
+            plan = plan_rename(directory, record, title)
+            if plan.conflicts:
+                return again(400, plan=plan)
+            if plan.changes and str(form.get("rename_signature", "")) != plan.signature:
+                return again(200, plan=plan)
+            try:
+                directory = await run_in_threadpool(apply_rename, plan, record)
+            except RenameFailed as exc:
+                return again(500, str(exc))
+        state.add(directory)
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    @app.post("/groups/{group_id}/delete-file")
+    async def group_delete_file(request: Request, group_id: str):
+        """GRP-16: one of the group's own files; GRP-26: a group with nothing left goes."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        try:
+            await run_in_threadpool(delete_file, group.directory, str(form.get("name", "")))
+        except DeleteFailed as exc:
+            state.add(group.directory)
+            group = state.library().get_group(group_id)
+            return group_edit_page(request, group, group_values(group.record),
+                                   fingerprint(group.directory, GROUP_RECORD_NAME), 400, str(exc))
+        if not group.members and remove_if_empty(state.library().root, group.directory):
+            state.remove_group(group_id)
+            return RedirectResponse("/?" + urlencode({"group_removed": group.record.title}), status_code=303)
+        state.add(group.directory)
+        return RedirectResponse(f"/groups/{group_id}/edit", status_code=303)
+
+    @app.get("/groups/{group_id}/tidy")
+    def group_tidy_get(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return tidy_page(request, group, plan_tidy(group.directory, read_group_record(group.directory)))
+
+    @app.post("/groups/{group_id}/tidy")
+    async def group_tidy_post(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        record = read_group_record(group.directory)
+        plan = plan_tidy(group.directory, record)
+        if plan.conflicts:
+            return tidy_page(request, group, plan, 400)
+        if str(form.get("signature", "")) != plan.signature:
+            return tidy_page(request, group, plan, 409, "The files have changed since the names were shown. "
+                                                         "Please check the new names.")
+        try:
+            directory = await run_in_threadpool(apply_rename, plan, record)
+        except RenameFailed as exc:
+            return tidy_page(request, group, plan, 500, str(exc))
+        state.add(directory)
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    @app.get("/groups/{group_id}/move")
+    def group_move_get(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return move_page(request, state.library(), group,
+                         {"category": group.category or "", "subcategory": group.subcategory or ""})
+
+    @app.post("/groups/{group_id}/move")
+    async def group_move_post(request: Request, group_id: str):
+        """GRP-17: the group folder moves with all members."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        library = state.library()
+        form = await request.form()
+        values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
+        try:
+            target = await run_in_threadpool(move_model, library.root, group.directory,
+                                             values["category"], values["subcategory"])
+        except MoveRefused as exc:
+            return move_page(request, library, group, values, 400, str(exc))
+        state.add(target)
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    def group_delete_page(request: Request, group, status_code: int = 200, error: str | None = None):
+        return render(request, "delete_group.html", status_code=status_code, group=group, error=error)
+
+    @app.get("/groups/{group_id}/delete")
+    def group_delete_get(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return group_delete_page(request, group)
+
+    @app.post("/groups/{group_id}/delete")
+    async def group_delete_post(request: Request, group_id: str):
+        """GRP-18: the group folder with all members, after confirmation."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        form = await request.form()
+        if str(form.get("confirm", "")) != "yes":
+            return group_delete_page(request, group, 400, "Please confirm the deletion.")
+        try:
+            await run_in_threadpool(delete_group, state.library().root, group.directory)
+        except DeleteFailed as exc:  # TRS-04
+            state.rescan()
+            return group_delete_page(request, group, 500, str(exc))
+        state.remove_group(group_id)
+        try:  # PRV-13
+            thumbnails.prune(thumbnail_ids())
+        except (LibraryNotFound, SettingsError, OSError):
+            pass
+        return RedirectResponse("/?" + urlencode({"deleted": group.record.title}), status_code=303)
 
     # --- details (minimal, step 1) -------------------------------------------------------
 
@@ -976,8 +1211,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- tidying file names (SPEC-034 TDY-01 to TDY-06, D-2, D-3) --------------------------------
 
-    def tidy_page(request: Request, model, plan, status_code: int = 200, error: str | None = None):
-        return render(request, "tidy.html", status_code=status_code, model=model, plan=plan, error=error)
+    def tidy_page(request: Request, entry, plan, status_code: int = 200, error: str | None = None):
+        """SPEC-034 D-3; for a model or a group (GRP-16)."""
+        return render(request, "tidy.html", status_code=status_code, model=entry, plan=plan, error=error,
+                      base=entry.url)
 
     @app.get("/models/{model_id}/tidy")
     def tidy_get(request: Request, model_id: str):
@@ -1092,21 +1329,31 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             state.rescan()
             return delete_page(request, model, 500, str(exc))
         state.remove(model_id)
+        key = "deleted" if choice == "all" else "removed"
+        params = {key: model.record.title}
+        group = library.get_group(model.group) if model.group else None
+        if group and not group.members:  # SPEC-014 GRP-26: the last member is gone
+            if remove_if_empty(library.root, group.directory):
+                state.remove_group(group.record.id)
+                params["group_removed"] = group.record.title
+            else:
+                state.rescan()  # reported as "Group without members"
         try:  # TRS-02b, PRV-13
             thumbnails.prune(thumbnail_ids())
         except (LibraryNotFound, SettingsError, OSError):
             pass
-        key = "deleted" if choice == "all" else "removed"
-        return RedirectResponse("/?" + urlencode({key: model.record.title}), status_code=303)
+        return RedirectResponse("/?" + urlencode(params), status_code=303)
 
     # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --
 
-    def move_page(request: Request, library: Library, model, values: dict, status_code: int = 200,
+    def move_page(request: Request, library: Library, entry, values: dict, status_code: int = 200,
                   error: str | None = None):
+        """For a model or a group (GRP-17)."""
         tree = library.category_tree()
         subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
-        return render(request, "move_model.html", status_code=status_code, model=model, values=values, error=error,
-                      categories=[c.name for c in tree.categories], subcategories=subcategories)
+        return render(request, "move_model.html", status_code=status_code, model=entry, values=values, error=error,
+                      categories=[c.name for c in tree.categories], subcategories=subcategories, base=entry.url,
+                      members=len(entry.member_models) if entry.is_group else None)
 
     def member_not_moved(request: Request, library: Library, model):
         """SPEC-014 GRP-15: a member moves with its group; moving it out of the group is GRP-02 (deferred)."""

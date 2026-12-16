@@ -81,6 +81,7 @@
     </form>
 
     {% if deleted %}<p class="notice" role="status">&ldquo;{{ deleted }}&rdquo; was deleted with its files.</p>{% endif %}{# SPEC-029 TRS-02b #}
+    {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
     {% if removed %}<p class="notice" role="status">&ldquo;{{ removed }}&rdquo; was removed from 3DButler; its files are still in the library folder.</p>{% endif %}
     {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# SPEC-004 ADD-09 #}
     {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan #}

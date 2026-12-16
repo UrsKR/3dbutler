@@ -92,16 +92,16 @@ def single_part_note(files: Iterable[FileEntry], title: str) -> str | None:
             f"“{title}.<extension>”.")
 
 
-def rule_zero_note(missing: int, total: int, title: str) -> str | None:
-    """D-4; the browser repeats this wording in edit.js."""
+def rule_zero_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
+    """D-4; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
     if total == 0:
         return None
     if missing == 0:
-        return ("Every CAD and printable file has a part name, so renaming the model "
+        return (f"Every CAD and printable file has a part name, so renaming the {noun} "
                 f"will use the pattern “{title} - part name”.")
     verb = "has" if missing == 1 else "have"
     return (f"{plural(missing, 'CAD or printable file')} {verb} no part name yet. "
-            "Renaming the model names files by part name only when all have one.")
+            f"Renaming the {noun} names files by part name only when all have one.")
 
 
 def sorted_files(files: Iterable[FileEntry]) -> list[FileEntry]:

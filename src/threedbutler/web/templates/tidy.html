@@ -16,11 +16,11 @@
   <p>The files are renamed as if the title &ldquo;{{ model.record.title }}&rdquo; had just been given. The title stays as it is.</p>
   {% endif %}
   {% include "_rename_table.html" %}
-  <form method="post" action="/models/{{ model.record.id }}/tidy" class="form">
+  <form method="post" action="{{ base }}/tidy" class="form">
     <input type="hidden" name="signature" value="{{ plan.signature }}">
     <div class="buttons">
       {% if plan.changes and not plan.conflicts %}<button type="submit" class="primary">Tidy file names</button>{% endif %}
-      <a href="/models/{{ model.record.id }}/edit">Cancel</a>
+      <a href="{{ base }}/edit">Cancel</a>
     </div>
   </form>
 </section>

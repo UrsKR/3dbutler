@@ -537,6 +537,17 @@ class Library:
                 group.members.remove(model_id)
         self._link_groups()
 
+    def remove_group(self, group_id: str) -> None:
+        """A group deleted or removed by 3DButler leaves the index with its members (SPEC-014 GRP-18, GRP-26)."""
+        group = self._groups_by_id.pop(group_id, None)
+        if group is None:
+            return
+        self.groups = [g for g in self.groups if g.record.id != group_id]
+        gone = set(group.members)
+        self.models = [m for m in self.models if m.record.id not in gone]
+        for model_id in gone:
+            self._by_id.pop(model_id, None)
+
     def get(self, model_id: str) -> ModelEntry | None:
         return self._by_id.get(model_id)
 

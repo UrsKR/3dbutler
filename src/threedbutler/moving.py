@@ -4,6 +4,7 @@ LIB-19; decisions D-1 to D-5 of SPEC-017)."""
 import os
 from pathlib import Path
 
+from .groups import GROUP_RECORD_NAME
 from .importer import resolve_folder
 from .naming import names_equal
 from .sidecar import SIDECAR_NAME
@@ -34,6 +35,8 @@ def _target_parent(root: Path, category: str, subcategory: str) -> Path:
             raise MoveRefused(f"{parent} already exists and is not a folder.")
         if (parent / SIDECAR_NAME).exists():
             raise MoveRefused(f"{parent} is a model folder; a model folder cannot contain another model (LIB-13).")
+        if (parent / GROUP_RECORD_NAME).exists():  # SPEC-014: only the rescan and import make members
+            raise MoveRefused(f"{parent} is a group folder, not a category.")
     return parent
 
 
@@ -42,7 +45,8 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
 
     Raises MoveRefused and leaves everything unchanged if the move is not possible (LIB-16).
     """
-    if not (directory / SIDECAR_NAME).is_file():
+    what = "group" if (directory / GROUP_RECORD_NAME).is_file() else "model"  # SPEC-014 GRP-17
+    if what == "model" and not (directory / SIDECAR_NAME).is_file():
         raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.")
     category, subcategory = (category or "").strip(), (subcategory or "").strip()
     if subcategory and not category:
@@ -68,7 +72,7 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
                 folder.rmdir()
             except OSError:
                 pass
-        raise MoveRefused(f"The model could not be moved: {exc.strerror or exc}. Nothing was changed.") from None
+        raise MoveRefused(f"The {what} could not be moved: {exc.strerror or exc}. Nothing was changed.") from None
     remove_empty_directories(root, directory.parent)
     return target
 

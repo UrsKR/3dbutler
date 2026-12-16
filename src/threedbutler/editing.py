@@ -4,6 +4,7 @@ import hashlib
 import re
 from pathlib import Path
 
+from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
@@ -34,9 +35,9 @@ def normalize_keywords(keywords: list[str]) -> list[str]:
     return result
 
 
-def fingerprint(directory: Path) -> str:
-    """MOD-09: identifies the exact content of the sidecar file."""
-    return hashlib.sha256((directory / SIDECAR_NAME).read_bytes()).hexdigest()
+def fingerprint(directory: Path, name: str = SIDECAR_NAME) -> str:
+    """MOD-09: identifies the exact content of the sidecar file (or of a group record, name)."""
+    return hashlib.sha256((directory / name).read_bytes()).hexdigest()
 
 
 def parse_source_links(text: str) -> list[str]:
@@ -73,5 +74,19 @@ def prepare_update(directory: Path, expected_fingerprint: str, *, description: s
         record.keywords = normalize_keywords(keywords)  # KEY-02, KEY-03
     if parts is not None:
         apply_part_changes(record, parts)  # SPEC-027 D-1, D-5; raises before anything is written
+    record.updated_at = now_iso()
+    return record
+
+
+def prepare_group_update(directory: Path, expected_fingerprint: str, *, description: str,
+                         parts: PartChanges | None = None) -> GroupRecord:
+    """SPEC-014 GRP-16: the group record with description and part names of its own files changed, not written;
+    the title is changed by renaming. Raises ConcurrentChange, InvalidPartNames."""
+    if fingerprint(directory, GROUP_RECORD_NAME) != expected_fingerprint:
+        raise ConcurrentChange(directory)
+    record = read_group_record(directory)
+    record.description = description.strip()
+    if parts is not None:
+        apply_part_changes(record, parts)
     record.updated_at = now_iso()
     return record

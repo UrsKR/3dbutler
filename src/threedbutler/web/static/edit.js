@@ -79,6 +79,7 @@
     const rows = Array.from(fieldset.querySelectorAll("tr[data-file]"));
     const note = fieldset.querySelector(".rule-zero");
     const title = fieldset.dataset.title;
+    const noun = fieldset.dataset.noun || "model"; // SPEC-014 GRP-16: "group" on a group's edit page
     const normalize = (text) => text.replace(/\s+/g, " ").trim();
     // LIB-05 naming rule, as in threedbutler.naming.sanitize_name.
     const fileNamePart = (text) => text.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "-").replace(/^[ .]+|[ .]+$/g, "");
@@ -118,11 +119,11 @@
       });
       if (note) {
         if (missing === 0) {
-          note.textContent = "Every CAD and printable file has a part name, so renaming the model " +
+          note.textContent = "Every CAD and printable file has a part name, so renaming the " + noun + " " +
             "will use the pattern “" + title + " - part name”.";
         } else {
           const files = missing === 1 ? "1 CAD or printable file has" : missing + " CAD or printable files have";
-          note.textContent = files + " no part name yet. Renaming the model names files by part name only when all have one.";
+          note.textContent = files + " no part name yet. Renaming the " + noun + " names files by part name only when all have one.";
         }
       }
     }
