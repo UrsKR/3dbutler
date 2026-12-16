@@ -22,17 +22,17 @@
 | [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Implemented |
 | [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Implemented |
 | [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Implemented |
-| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Partly implemented |
+| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Partly implemented; step-4 part approved (2026-12-15) |
 | [SPEC-005](SPEC-005-model-overview.md) | Model overview | Implemented |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Partly implemented |
-| [SPEC-007](SPEC-007-keywords.md) | Keywords | Implemented |
+| [SPEC-007](SPEC-007-keywords.md) | Keywords | Partly implemented (KEY-10 in step 4a) |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Implemented |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
-| [SPEC-014](SPEC-014-groups.md) | Groups of models | Deferred |
+| [SPEC-014](SPEC-014-groups.md) | Groups of models | Draft (step 5) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
@@ -47,11 +47,12 @@
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
-| [SPEC-029](SPEC-029-system-trash.md) | Removing files and models via the system trash | Deferred |
+| [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Approved (step 3++) |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
+| [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Approved (step 3++) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

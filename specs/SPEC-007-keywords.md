@@ -1,6 +1,6 @@
 # SPEC-007: Keywords
 
-- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
+- Status: Partly implemented (KEY-10 added 2026-12-15 for step 4a, approved by the user; everything else implemented 2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
   Revised 2026-12-14 (build steps 2d, 2e, decided by the user): editing on the edit page, keywords page, rename and merge details.
 - Related: SPEC-002, SPEC-005, SPEC-006
 
@@ -34,6 +34,7 @@ such (CAT-11). Ordinary keywords are many per model and stored in the sidecar.
 | KEY-07 | The system shall allow merging two keywords into one across all models: renaming a keyword to the name of another existing keyword (ignoring case) merges them; a model that had both keeps one. | Could |
 | KEY-08 | Keywords on groups. | Deferred (SPEC-014) |
 | KEY-09 | Import of foundry tags as keywords. | Won't (Q-015) |
+| KEY-10 | The system shall allow removing a keyword from all models at once, on the Keywords page. Before anything is changed, the user confirms a question that names the keyword and the number of models affected. Afterwards the page reports how many models were changed. Categories and subcategories cannot be removed this way (CAT-11). Use case: clearing the label "auto-adopted" after cleanup (SPEC-004 ADD-08, D-11; user, 2026-12-15). | Must |
 
 ## Acceptance criteria
 
@@ -43,6 +44,7 @@ such (CAT-11). Ordinary keywords are many per model and stored in the sidecar.
 - **AC-4** (KEY-04, CAT-11): Given model "Lid holder" in `Home / Kitchen` with keyword "gift", when its edit page opens, then "gift" is a removable chip and "Home" and "Kitchen" are marked chips without a remove button.
 - **AC-5** (KEY-04a): Given another model uses "desk", when the user adds "DESK" to a model and saves, then the model's sidecar contains "desk".
 - **AC-6** (KEY-07): Given model A has "gridfnity" and "gridfinity" and model B has "gridfnity", when "gridfnity" is renamed to "gridfinity", then A has "gridfinity" once, B has "gridfinity", and the page reports 2 changed models.
+- **AC-8** (KEY-10): Given 3 models with "auto-adopted", when the user removes the keyword from all models and confirms, then no sidecar contains "auto-adopted" any more, the keyword is no longer listed, and the page reports 3 changed models; when the user cancels instead, nothing changes.
 - **AC-7** (KEY-05, CAT-11): Given models in `Home` and `Home / Kitchen`, when the Keywords page opens, then "Home" (category) and "Home / Kitchen" (subcategory) are listed, marked, with their numbers of models and without a rename action.
 
 ## Open questions

@@ -13,7 +13,10 @@ Order approved by the user on 2026-12-13.
 | 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Done, reviewed and approved by the user (2026-12-15); look-and-feel round on the details page and top bar included. Released as version 0.2.0 |
 | 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | Done, reviewed and approved by the user (2026-12-15); decisions D-1 to D-8 of SPEC-009 confirmed; thumbnail choice revised (Q-110, Q-111). Released as version 0.3.0 |
 | 3+ | Follow-ups from step 3, done before step 4 (user, 2026-12-15): 3a 3MF files in other units than millimetres; 3b removing cached thumbnails of models that no longer exist; 3c finding out why some 3MF files load slowly; 3d showing the picture stored in FreeCAD files for models without STL or 3MF | SPEC-009 (D-1, D-5, PRV-07, PRV-13), SPEC-012 (narrowed 2026-12-15) | Done, reviewed and approved by the user (2026-12-15): 3a, 3b, 3d built; 3c: three.js loader kept, own reader deferred (SPEC-033). Released as version 0.3.1 |
-| 4 | Discovery of new models in the library and bulk import | SPEC-004 ADD-01 to ADD-07, ADD-20 to ADD-26 | SPEC-004 to be reviewed with the user first (2026-12-15); proposed split into 4a (discover and adopt) and 4b (bulk import) |
+| 3++ | Clean-up before step 4 (user, 2026-12-16): tidy the file names of a model or of a single file with the current title (LIB-14 rules); delete a file or a model on the edit page | SPEC-034 TDY-01 to TDY-06; SPEC-029 TRS-01 to TRS-04 | Specs approved by the user (2026-12-16) |
+| 4a | Discovery: the rescan button adopts new model folders automatically, labels them, warns about folders it cannot adopt (Q-112) | SPEC-004 ADD-01 to ADD-03, ADD-06 to ADD-09; SPEC-001 LIB-13; SPEC-017 CAT-08; SPEC-007 KEY-10 (D-11) | Specs approved by the user (2026-12-15) |
+| 4b | Bulk import: copy many model folders from a source directory, categories from the relative path | SPEC-004 ADD-20 to ADD-25 (ADD-26 deferred) | Specs approved by the user (2026-12-15) |
+| 5 | Groups (before step 6, user 2026-12-15); cases from the collection: Skadis/Shelf, Etherfields, Dummy13 (SPEC-014 G-1 to G-3) | SPEC-014 (Draft; Q-004, Q-113 to Q-115 open) | |
 | 6 | External systems: technical spike on foundries (Q-019), source links and metadata fetch, license summary; tests on Windows and Linux | SPEC-008, SPEC-028; SPEC-006 DET-08, DET-15 (Q-079) | |
 | 7 | Own creations: published and unpublished, overview filter (after step 6, user 2026-12-15) | SPEC-031 (to be refined first: Q-084 to Q-089, Q-099 to Q-102) | |
 
@@ -40,9 +43,9 @@ dependency can be built in any order; the order below is the proposal.
 Shared code: LIB-16 (safe rename/move) and LIB-19 (delete empty directories)
 are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
-Step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer.
+The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
 
-Deferred: SPEC-013, 014, 016, 019 to 026, 029, 030.
+Deferred: SPEC-013, 016, 019 to 026, 029, 030.
 
 To be refined and scheduled (requested by the user 2026-12-14):
 

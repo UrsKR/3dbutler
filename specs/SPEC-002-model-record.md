@@ -37,7 +37,7 @@ Defines which information 3DButler keeps per model and how it is stored.
 | MOD-05 | The system shall write the sidecar file atomically (write to a temporary file, then rename), so that a crash cannot leave a corrupt file. | Must |
 | MOD-06 | The sidecar file shall contain a schema version number, so that future format changes can be migrated. | Must |
 | MOD-07 | The system shall ignore unknown fields in a sidecar file and preserve them when writing. | Should |
-| MOD-08 | The system shall allow deleting a model. The user chooses whether the files are moved to the system trash or only the metadata is removed. | Deferred (SPEC-029, Q-080) |
+| MOD-08 | The system shall allow deleting a model. The user chooses whether the files are moved to the system trash or only the metadata is removed. | Moved to SPEC-029 TRS-02 (Draft, step 3++, Q-118) |
 | MOD-09 | When the user saves changes to a model, the system shall check whether the sidecar has changed since the edit form was opened (e.g. in a second browser tab or by hand). If so, nothing is saved and the user is asked to reload the model (Q-082). The check compares the complete content of the sidecar file at opening and at saving, so that hand edits are detected even when they do not change `updated_at` (decision 2026-12-14). | Must |
 
 ## Acceptance criteria

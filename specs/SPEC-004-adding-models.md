@@ -1,6 +1,7 @@
 # SPEC-004: Adding, discovering and importing models
 
-- Status: Partly implemented (step 1, 1d; discovery and bulk import follow in step 4). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Partly implemented (step 1, 1d; discovery and bulk import follow in steps 4a and 4b). Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+  Revised 2026-12-15 for step 4 (review with the user): discovery adopts automatically on rescan (Q-112); ADD-04, ADD-05 withdrawn; ADD-08, ADD-09 added; bulk import categories as in step 1d. The revised step-4 part was approved by the user on 2026-12-15.
   Revised 2026-12-14: ADD-40 to ADD-47 (importing a single folder from anywhere on the disk) added at the user's request and approved 2026-12-14 (build step 1d).
 - Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)
 
@@ -10,7 +11,8 @@ Defines how models get into the library. The first version has three ways
 (confirmed by the user, Q-013):
 
 1. **Discovery:** the user puts model directories into the library by hand
-   (e.g. via Finder); 3DButler finds them on demand.
+   (e.g. via Finder); when the user rescans the library, 3DButler finds them and
+   adopts them automatically where possible (Q-112).
 2. **Import dialog:** the user creates one model from files located anywhere
    on the computer.
 3. **Bulk import:** the user imports all models below a given directory.
@@ -35,7 +37,8 @@ A fourth way, requested by the user on 2026-12-14 with priority (build step 1d):
 ## User stories
 
 - As a maker, I want to drop downloaded model folders into my library with
-  Finder and have 3DButler pick them up when I ask it to.
+  Finder and have 3DButler pick them up when I rescan, and see clearly what it
+  adopted and what it could not.
 - As a maker, I want to create a model from files anywhere on my disk without
   first moving them into the library by hand.
 - As a maker, I want to import a whole existing folder of models in one go.
@@ -51,15 +54,21 @@ pastes the source directory path, which the backend reads directly.
 
 ### Discovery (in the library)
 
+Decided by the user 2026-12-15 (Q-112): a rescan started with the rescan button
+adopts every candidate it can; candidates it cannot adopt are reported as
+warnings. Starting the application only reads the library and adopts nothing.
+
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-01 | The system shall offer a "discover new models" action that scans the library root for candidate directories. The scan runs only when the user triggers it; there is no background or continuous scanning. | Must |
-| ADD-02 | The system shall show the discovered candidates as a list (directory path, number and types of files) and let the user select which ones to adopt. | Must |
-| ADD-03 | When a candidate is adopted, the system shall create a sidecar file in the directory, using the directory name (trimmed) as the initial title. Files are neither moved nor renamed, and the directory is not renamed, even if its name does not follow LIB-05. | Must |
-| ADD-04 | The system shall allow adopting all candidates at once. | Should |
-| ADD-05 | The system shall allow marking a candidate as "ignore", so that it is not offered again. (Storage of the ignore list: outside the library, LIB-09.) | Could |
-| ADD-06 | When adopting or importing a directory, the system shall read link files (`.webloc` on macOS, `.url` on Windows, `.desktop` link entries on Linux) and pre-fill their URLs as source links, for the user to confirm (Q-035). The link files themselves stay in place. | Must |
-| ADD-07 | Discovery shall report, besides candidates, everything that needs the user's attention, without changing it (Q-039): (a) nested candidates or models (LIB-13); (b) candidates deeper than category/subcategory (CAT-08); (c) files lying outside any model directory, e.g. in the library root or in category directories; (d) empty directories; (e) directory names with leading/trailing spaces or characters invalid on other platforms; (f) directories with only other files (e.g. only OBJ). | Must |
+| ADD-01 | When the user rescans the library with the rescan button (OVR-11), the system shall look for candidate directories below the library root and adopt every candidate that can be adopted (ADD-03). Nothing is adopted at any other time: not at start, not in the background, not while the user works (no file system watching). | Must |
+| ADD-02 | A candidate can be adopted when it lies at most at category/subcategory/model depth (CAT-08) and neither contains nor lies inside another candidate or model (LIB-13). All other candidates are not adopted (ADD-07). | Must |
+| ADD-03 | Adopting a candidate creates a sidecar file in it, with the directory name (trimmed) as the initial title. Files are neither moved nor renamed, and the directory is not renamed, even if its name does not follow LIB-05. The sidecar is the only thing written (LIB-12). | Must |
+| ADD-04 | ~~The system shall allow adopting all candidates at once.~~ | Withdrawn 2026-12-15: adoption is automatic (Q-112) |
+| ADD-05 | ~~Ignore list for candidates.~~ | Withdrawn 2026-12-15: not needed (user) |
+| ADD-06 | When adopting or importing a directory, the system shall read link files (`.webloc` on macOS, `.url` on Windows, `.desktop` link entries on Linux) and store their http(s) URLs as source links (Q-035). On adoption they are stored without asking (user, 2026-12-15); they can be changed on the edit page. The link files themselves stay in place. | Must |
+| ADD-07 | After the rescan, the system shall show a warning for every candidate that could not be adopted, with its path and the reason: (a) nested candidates or models (LIB-13); (b) deeper than category/subcategory (CAT-08). Without changing anything, it shall also report: (c) files lying outside any model directory, e.g. in the library root or in category directories; (d) empty directories; (e) directory names with leading/trailing spaces or characters invalid on other platforms (the model is still adopted, its title trimmed); (f) directories with only other files (e.g. only OBJ). | Must |
+| ADD-08 | Automatically adopted models are labelled so the user can find them for cleanup (user, 2026-12-15): see D-10. | Must |
+| ADD-09 | After a rescan that adopted models, the overview shows how many were adopted, with a link that shows exactly these models (ADD-08). | Must |
 
 ### Import dialog (single model, from anywhere)
 
@@ -77,10 +86,10 @@ pastes the source directory path, which the backend reads directly.
 | ADD-20 | The system shall offer a "bulk import" action in which the user specifies a source directory outside the library, typed or chosen with the path picker (SET-09, Q-063). | Must |
 | ADD-21 | The system shall scan the source directory recursively and list every candidate directory found, with a preview of the resulting model directory name. | Must |
 | ADD-22 | The user shall be able to deselect candidates before the import starts. | Must |
-| ADD-23 | The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. The user assigns category and subcategory per candidate or for all at once; as a default, the first two directory levels below the source directory are proposed as category and subcategory. | Must |
+| ADD-23 | The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. The user assigns category and subcategory per candidate or for all at once. Category and subcategory are proposed as in the folder import (ADD-42), from the path relative to the source directory: `<source>/<category>/<subcategory>/<model>`; existing categories are reused ignoring case (user, 2026-12-15). Nested and too deep candidates are handled as in ADD-02 and ADD-07. | Must |
 | ADD-24 | The system shall report the result: imported models, skipped candidates and errors (e.g. unreadable files), and continue with the remaining candidates after an error. | Must |
 | ADD-25 | The system shall refuse a source directory that lies inside the library root (use discovery instead). | Must |
-| ADD-26 | The system shall warn when a candidate appears to be already in the library (same file names and sizes). | Could |
+| ADD-26 | The system shall warn when a candidate appears to be already in the library (same file names and sizes). | Deferred (user, 2026-12-15) |
 
 ### Import folder (single folder from anywhere)
 
@@ -110,9 +119,11 @@ The source folder is only read, never changed.
 
 ## Acceptance criteria
 
-- **AC-1** (ADD-01, ADD-02): Given the library contains a new directory `<root>/hook/` with `hook.stl` and no sidecar, when the user runs "discover new models", then `hook` is listed as a candidate.
-- **AC-2** (ADD-01): Given no user action, when files are added to the library via Finder, then 3DButler does not change anything in the library.
-- **AC-3** (ADD-03): Given the candidate `hook`, when the user adopts it, then `<root>/hook/3dbutler.json` exists with title "hook", and `hook.stl` is unchanged and in the same place.
+- **AC-1** (ADD-01, ADD-03, ADD-09): Given the library contains a new directory `<root>/hook/` with `hook.stl` and no sidecar, when the user clicks the rescan button, then `<root>/hook/3dbutler.json` exists with title "hook", `hook.stl` is unchanged and in the same place, the model is in the overview, and the overview says that 1 model was adopted.
+- **AC-2** (ADD-01): Given new folders are added to the library via Finder, when 3DButler is started or pages are opened without using the rescan button, then nothing in the library changes.
+- **AC-3** (ADD-02, ADD-07): Given `<root>/Home/Shelf/` with `a.stl` and its sub-directory `Variant/` with `b.stl`, and `<root>/A/B/C/Model/` with `m.stl`, when the user rescans, then none of them is adopted, and the overview shows a warning for each with its reason.
+- **AC-17** (ADD-06): Given `<root>/hook/` also contains `Printables.webloc` with an https URL, when it is adopted, then the URL is a source link of the model.
+- **AC-18** (ADD-08): Given models were adopted automatically, when the user filters for the label, then exactly these models are shown; when the user removes the label from a model, then it no longer appears there.
 - **AC-4** (ADD-10, ADD-11): Given the "new model" dialog, when the user enters "Cable Clip" and selects `~/Downloads/clip.stl`, then `<root>/cable-clip/clip.stl` and `<root>/cable-clip/3dbutler.json` exist, and `~/Downloads/clip.stl` is unchanged.
 - **AC-5** (ADD-13): Given the dialog, when only `readme.pdf` is selected, then the import is refused with the message that at least one model file is required.
 - **AC-6** (ADD-21, ADD-23): Given a source directory with sub-directories `a/` (with `a.stl`) and `b/` (with `b.3mf`), when the user runs bulk import and confirms, then two models `a` and `b` exist in the library.
@@ -127,6 +138,21 @@ The source folder is only read, never changed.
 - **AC-14** (ADD-41, ADD-42): Given the library already has `<root>/home/Kitchen/Lid holder/`, when the folder of AC-9 is imported, then the existing category `home` is reused and the new model directory is `<root>/home/Kitchen/Lid holder (2)/`.
 - **AC-15** (ADD-45): Given copying fails after the first file, when the import runs, then no new directory remains in the library and the error is shown.
 - **AC-16** (ADD-11, ADD-45, P-05): Given an import (dialog or folder) is interrupted while copying (Ctrl+C, KeyboardInterrupt), then no new directory remains in the library.
+
+## Decisions for step 4 (proposed by Claude, confirmed by the user 2026-12-15)
+
+- **D-10 Label.** Automatically adopted models get the keyword "auto-adopted" (wording by the user)
+  (stored in the sidecar like any keyword, KEY-01). It shows on the cards, can be used
+  as a filter in the sidebar (OVR-05), and is removed per model on its edit page.
+  Rationale: it uses what exists and keeps working without 3DButler.
+- **D-11 Removing the label from all models.** The Keywords page gets "Remove from
+  all models" for any keyword, with a confirmation naming the number of models
+  (KEY-10 in SPEC-007), so the label can be cleared in one step after cleanup.
+- **D-12 Where the warnings are shown.** In the existing "problems found while reading
+  the library" section of the overview (open after a rescan with warnings), grouped
+  by reason.
+- **D-13 Split.** Step 4a: discovery and automatic adoption (ADD-01 to ADD-03,
+  ADD-06 to ADD-09). Step 4b: bulk import (ADD-20 to ADD-25).
 
 ## Out of scope
 
@@ -147,3 +173,4 @@ The source folder is only read, never changed.
 - Q-074: answered: build step 1d.
 - Q-076: answered: parent and grandparent names, editable, with a hint for new categories.
 - Q-077: answered: no marking in the picker.
+- Q-112: answered 2026-12-15: discovery adopts automatically on a rescan started with the rescan button; candidates that cannot be adopted are shown as warnings; adopted models are labelled.
