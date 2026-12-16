@@ -26,6 +26,12 @@
       <a class="icon-link" href="/settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.6 2.2h2.8l.4 2.1 1.5.9 2-.8 1.4 2.4-1.6 1.4v1.6l1.6 1.4-1.4 2.4-2-.8-1.5.9-.4 2.1H8.6l-.4-2.1-1.5-.9-2 .8-1.4-2.4 1.6-1.4V9.2L3.3 7.8l1.4-2.4 2 .8 1.5-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>{# OVR-15 #}
     </nav>
   </header>
+  {% if rescan and (rescan.adopted or rescan.not_adopted) %}{# SPEC-004 ADD-07, ADD-09 #}
+  <div class="rescan-report">
+    {% if rescan.adopted %}<p class="notice" role="status">{{ rescan.adopted|length|plural("model") }} {{ "was" if rescan.adopted|length == 1 else "were" }} adopted and labelled &ldquo;auto-adopted&rdquo;. <a href="/?adopted=last">Show them</a></p>{% endif %}
+    {% if rescan.not_adopted %}<p class="warning" role="status">{{ rescan.not_adopted|plural("folder") }} could not be adopted. {% if request.url.path == "/" %}See the list below.{% else %}<a href="/?rescanned=1#problems">See the list in the overview</a>{% endif %}</p>{% endif %}
+  </div>
+  {% endif %}
   <main>{% block content %}{% endblock %}</main>
   <footer>3DButler {{ version }}</footer>
 </body>

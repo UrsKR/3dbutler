@@ -1,6 +1,6 @@
 # SPEC-007: Keywords
 
-- Status: Partly implemented (KEY-10 added 2026-12-15 for step 4a, approved by the user; everything else implemented 2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
+- Status: Implemented (KEY-10 in step 4a, 2026-12-16; everything else 2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md).
   Revised 2026-12-14 (build steps 2d, 2e, decided by the user): editing on the edit page, keywords page, rename and merge details.
 - Related: SPEC-002, SPEC-005, SPEC-006
 

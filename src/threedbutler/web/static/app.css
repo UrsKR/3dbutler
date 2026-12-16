@@ -351,3 +351,11 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .app-dialog p { margin: 0 0 1rem; overflow-wrap: anywhere; }
 .app-dialog .buttons { display: flex; gap: .5rem; justify-content: flex-end; }
+
+/* Step 4a: rescan report (SPEC-004 ADD-07, ADD-09, D-12) */
+.rescan-report { padding: 1rem 1.5rem 0; display: grid; gap: .5rem; }
+.rescan-report p { margin: 0; }
+.problems h3 { font-size: .9rem; margin: .75rem 0 .25rem; }
+.problems ul { margin: 0; padding-left: 1.25rem; font-size: .9rem; }
+.narrow.keywords-page { max-width: 54rem; }
+.keyword-table .chip, .keyword-table button { white-space: nowrap; }

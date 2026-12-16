@@ -22,10 +22,10 @@
 | [SPEC-001](SPEC-001-library-storage.md) | Library storage and directory structure | Implemented |
 | [SPEC-002](SPEC-002-model-record.md) | Model record (metadata) | Implemented |
 | [SPEC-003](SPEC-003-model-files.md) | Model files and file types | Implemented |
-| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Partly implemented; step-4 part approved (2026-12-15) |
+| [SPEC-004](SPEC-004-adding-models.md) | Adding, discovering and importing models | Partly implemented (4a built; 4b open) |
 | [SPEC-005](SPEC-005-model-overview.md) | Model overview | Implemented |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Partly implemented |
-| [SPEC-007](SPEC-007-keywords.md) | Keywords | Partly implemented (KEY-10 in step 4a) |
+| [SPEC-007](SPEC-007-keywords.md) | Keywords | Implemented |
 | [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Implemented |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |

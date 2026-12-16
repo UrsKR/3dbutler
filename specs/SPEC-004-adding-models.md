@@ -1,6 +1,6 @@
 # SPEC-004: Adding, discovering and importing models
 
-- Status: Partly implemented (step 1, 1d; discovery and bulk import follow in steps 4a and 4b). Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Partly implemented (step 1, 1d, 4a; bulk import follows in step 4b). Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-15 for step 4 (review with the user): discovery adopts automatically on rescan (Q-112); ADD-04, ADD-05 withdrawn; ADD-08, ADD-09 added; bulk import categories as in step 1d. The revised step-4 part was approved by the user on 2026-12-15.
   Revised 2026-12-14: ADD-40 to ADD-47 (importing a single folder from anywhere on the disk) added at the user's request and approved 2026-12-14 (build step 1d).
 - Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)
@@ -151,6 +151,18 @@ The source folder is only read, never changed.
 - **D-12 Where the warnings are shown.** In the existing "problems found while reading
   the library" section of the overview (open after a rescan with warnings), grouped
   by reason.
+- **D-14 Where the rescan result is shown (decided during step 4a, confirmed by the user 2026-12-16).**
+  OVR-11 returns to the page the rescan was started from, and ADD-09 asks for a message on
+  the overview. Both hold: the message ("N models were adopted", with "Show them";
+  "N folders could not be adopted") appears below the top bar of the page the user returns
+  to; from other pages it links to the warnings in the overview. The address gets
+  `rescanned=1` only when there is something to report. "Show them" filters the overview
+  to the models of the last rescan (`?adopted=last`), kept in memory until the next rescan.
+- **D-15 Notes at every read (decided during step 4a, confirmed by the user 2026-12-16).** The reports of ADD-07 are made
+  whenever the library is read, also at start; reading never writes (LIB-12). Only the
+  rescan button adopts. Reasons are listed in this order: nested, too deep, adoption
+  failed, invalid sidecar, duplicate id, loose files, folders with only other files,
+  empty folders, odd names.
 - **D-13 Split.** Step 4a: discovery and automatic adoption (ADD-01 to ADD-03,
   ADD-06 to ADD-09). Step 4b: bulk import (ADD-20 to ADD-25).
 

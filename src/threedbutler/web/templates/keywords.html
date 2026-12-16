@@ -9,7 +9,7 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <table class="keyword-table">
-    <thead><tr><th>Keyword</th><th>Models</th><th>Rename</th></tr></thead>
+    <thead><tr><th>Keyword</th><th>Models</th><th>Rename</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
     <tbody>
     {% for e in entries %}
       <tr>
@@ -24,9 +24,17 @@
           </form>
           {% else %}<span class="hint">{{ e.kind }}</span>{% endif %}
         </td>
+        <td>
+          {% if e.kind == "keyword" %}{# SPEC-007 KEY-10 #}
+          <form method="post" action="/keywords/remove" class="inline" data-confirm-action="Remove" data-confirm="Remove “{{ e.name }}” from {{ e.count|plural('model') }}? The models themselves stay.">
+            <input type="hidden" name="name" value="{{ e.name }}">
+            <button type="submit">Remove from all models</button>
+          </form>
+          {% endif %}
+        </td>
       </tr>
     {% else %}
-      <tr><td colspan="3">No keywords yet.</td></tr>
+      <tr><td colspan="4">No keywords yet.</td></tr>
     {% endfor %}
     </tbody>
   </table>

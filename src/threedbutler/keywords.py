@@ -62,3 +62,23 @@ def rename_keyword(library: Library, old: str, new: str) -> list[Path]:
         write_sidecar(model.directory, record)
         changed.append(model.directory)
     return changed
+
+
+def remove_keyword(library: Library, name: str) -> list[Path]:
+    """KEY-10: remove the keyword from every model that has it (case ignored); returns the changed
+    model directories. Categories and subcategories are not keywords and cannot be removed (CAT-11)."""
+    wanted = _clean(name).casefold()
+    holders = [m for m in library.models if any(k.casefold() == wanted for k in m.record.keywords)]
+    if not wanted or not holders:
+        raise ValueError(f"No model has the keyword “{_clean(name)}”.")
+    changed = []
+    for model in holders:
+        record = read_sidecar(model.directory)  # current content, not the index
+        kept = [k for k in record.keywords if k.casefold() != wanted]
+        if kept == record.keywords:
+            continue
+        record.keywords = kept
+        record.updated_at = now_iso()
+        write_sidecar(model.directory, record)
+        changed.append(model.directory)
+    return changed

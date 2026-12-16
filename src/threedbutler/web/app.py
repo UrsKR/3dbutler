@@ -26,12 +26,13 @@ from starlette.concurrency import run_in_threadpool
 from .. import __version__
 from ..categories import RenameRefused, category_folder, rename_category
 from ..deleting import DeleteFailed, delete_file, delete_model
+from ..discovery import AdoptionReport
 from ..editing import ConcurrentChange, InvalidSourceLinks, fingerprint, prepare_update
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, type_key, type_label
 from ..folder_import import import_folder, preview_folder
 from ..importer import ImportRejected, UploadedFile, import_model
-from ..keywords import apply_spellings, keyword_list, rename_keyword
+from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import Library, LibraryNotFound
 from ..linkfiles import is_web_url
 from ..moving import MoveRefused, move_model
@@ -143,6 +144,7 @@ class AppState:
         self.library_override = library_override
         self._library: Library | None = None
         self._lock = threading.Lock()
+        self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
 
     def settings(self) -> Settings:
         return load_settings(self.config_dir)
@@ -160,10 +162,16 @@ class AppState:
                 self._library = Library(root)
             return self._library
 
-    def rescan(self) -> None:
+    def rescan(self, adopt: bool = False) -> None:
+        """adopt only for the rescan button (SPEC-004 ADD-01)."""
+        if adopt:
+            self.library()  # build the index first if no page has been shown yet
         with self._lock:
-            if self._library is not None:
-                self._library.refresh()
+            if self._library is None:
+                return
+            report = self._library.refresh(adopt=adopt)
+            if adopt:
+                self.last_rescan = report
 
     def add(self, directory: Path) -> None:
         """ADD-47: add one new model to the index without a full rescan."""
@@ -235,6 +243,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def render(request: Request, name: str, status_code: int = 200, **context):
         context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
+        if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
+            context.setdefault("rescan", state.last_rescan)
         return templates.TemplateResponse(request, name, context, status_code=status_code)
 
     @app.middleware("http")
@@ -285,9 +295,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         requested_view = params.get("view")
         view = requested_view if requested_view in VIEWS else request.cookies.get(VIEW_COOKIE)
         view = view if view in VIEWS else "grid"
+        adopted = params.get("adopted") == "last"  # SPEC-004 ADD-09
         models = library.search(text=text, keywords=keywords, category=category, subcategory=subcategory,
                                 sort=sort, file_types=file_types, without_category=without_category,
-                                without_subcategory=without_subcategory)
+                                without_subcategory=without_subcategory,
+                                ids=set(state.last_rescan.adopted if state.last_rescan else []) if adopted else None)
 
         def link(**changes) -> str:
             query = {"q": text, "cat": category, "sub": subcategory, "nosub": "1" if without_subcategory else None,
@@ -307,6 +319,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
             "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
+            "adopted_filter": adopted,
             "selected_keywords": {k.casefold() for k in keywords},
         }
         template = "_results.html" if request.headers.get("hx-request") else "overview.html"
@@ -319,12 +332,16 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     async def rescan(request: Request):
         """OVR-11: always the whole library; back to the page the rescan was started from."""
         form = await request.form()
-        state.rescan()
-        try:  # PRV-13
-            thumbnails.prune([m.record.id for m in state.library().models])
+        try:
+            state.rescan(adopt=True)  # SPEC-004 ADD-01
+            thumbnails.prune([m.record.id for m in state.library().models])  # PRV-13
         except (LibraryNotFound, SettingsError, OSError):
             pass
-        return RedirectResponse(local_target(str(form.get("next", ""))), status_code=303)
+        target = local_target(str(form.get("next", "")))
+        report = state.last_rescan
+        if report and (report.adopted or report.not_adopted):  # ADD-09, D-12: something to report
+            target += ("&" if "?" in target else "?") + "rescanned=1"
+        return RedirectResponse(target, status_code=303)
 
     # --- settings ------------------------------------------------------------------------
 
@@ -978,6 +995,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         new = " ".join(new.split())
         return keywords_page(request, library,
                              message=f"Renamed \u201c{old}\u201d to \u201c{new}\u201d in {plural(len(changed), 'model')}.")
+
+    @app.post("/keywords/remove")
+    async def keywords_remove(request: Request):
+        """SPEC-007 KEY-10; the confirmation is asked on the page (confirm.js)."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        name = " ".join(str(form.get("name", "")).split())
+        try:
+            changed = await run_in_threadpool(remove_keyword, library, name)
+        except ValueError as exc:
+            return keywords_page(request, library, 400, error=str(exc))
+        for directory in changed:
+            state.add(directory)
+        return keywords_page(request, library,
+                             message=f"Removed \u201c{name}\u201d from {plural(len(changed), 'model')}.")
 
     # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
 

@@ -10,9 +10,12 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
-from .filetypes import FileCategory, classify, filter_types, is_ignored, type_key
-from .naming import names_equal
+from . import discovery
+from .discovery import LABEL, AdoptionReport
+from .filetypes import FileCategory, classify, filter_types, is_ignored, is_model_file, type_key
+from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
+from .text import plural
 
 
 class LibraryNotFound(Exception):
@@ -24,10 +27,18 @@ class LibraryNotFound(Exception):
 
 
 class ProblemKind(Enum):
-    INVALID_SIDECAR = "invalid sidecar file"
-    NEEDS_SORTING = "deeper than category / subcategory, needs sorting"
-    NESTED = "model directory inside another model directory"
-    DUPLICATE_ID = "same id as another model (copied directory?)"
+    """In display order (SPEC-004 D-12). The first ones keep folders out of the library: NESTED (LIB-13),
+    NEEDS_SORTING (CAT-08), ADOPTION_FAILED (ADD-07)."""
+
+    NESTED = "Model folder inside another model folder, or containing one"
+    NEEDS_SORTING = "Deeper than category / subcategory, needs sorting"
+    ADOPTION_FAILED = "Could not be adopted"
+    INVALID_SIDECAR = "Invalid sidecar file"
+    DUPLICATE_ID = "Same id as another model (copied directory?)"
+    LOOSE_FILES = "Files outside any model folder"
+    ONLY_OTHER_FILES = "Folder with only other files, no FCStd, 3MF or STL"
+    EMPTY_FOLDER = "Empty folder"
+    ODD_NAME = "Folder name with leading or trailing spaces, or characters not allowed on other systems"
 
 
 @dataclass
@@ -80,6 +91,8 @@ class ModelEntry:
 class ScanResult:
     models: list[ModelEntry] = field(default_factory=list)
     problems: list[Problem] = field(default_factory=list)
+    candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts (SPEC-004 ADD-02)
+    not_adoptable: int = 0  # candidates reported as nested or too deep (ADD-07 a, b)
 
 
 def check_root(root: Path) -> None:
@@ -103,38 +116,88 @@ def list_files(directory: Path) -> list[FileEntry]:
     return sorted(entries, key=lambda f: f.name.casefold())
 
 
-def scan_library(root: Path) -> ScanResult:
-    """Find all model directories (directories with a sidecar) below root."""
-    check_root(root)
-    result = ScanResult()
-    seen_ids: dict[str, Path] = {}
-    model_dirs: list[Path] = []
+@dataclass
+class _Folder:
+    path: Path
+    sidecar: bool
+    model_files: int
+    other_files: int
+    subfolders: int
 
+
+def _odd_name(name: str) -> bool:
+    """ADD-07 (e): the name is not valid on all platforms as it is (LIB-05)."""
+    try:
+        return sanitize_name(name) != name
+    except ValueError:
+        return True
+
+
+def scan_library(root: Path) -> ScanResult:
+    """Read the library: models (directories with a sidecar), candidates for adoption (directories with
+    model files but no sidecar, SPEC-004 ADD-01, ADD-02) and everything to report (ADD-07). Only reads."""
+    check_root(root)
+    folders: list[_Folder] = []
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
-        if SIDECAR_NAME not in files:
+        visible = [f for f in files if not is_ignored(f) and f != SIDECAR_NAME]
+        count = sum(1 for f in visible if is_model_file(f))
+        folders.append(_Folder(Path(current), SIDECAR_NAME in files, count, len(visible) - count, len(dirs)))
+
+    result = ScanResult()
+    models = {f.path for f in folders if f.path != root and f.sidecar}
+    units = models | {f.path for f in folders if f.path != root and f.model_files}  # models and candidates
+    around: set[Path] = set()  # folders that contain a model or candidate
+    for unit in units:
+        around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
+
+    def inside(path: Path, outer: set[Path]) -> bool:
+        return any(p in outer for p in path.parents if p.is_relative_to(root) and p != root)
+
+    seen_ids: dict[str, Path] = {}
+    for folder in folders:
+        path = folder.path
+        if path == root:
+            if folder.model_files or folder.other_files:
+                result.problems.append(Problem(ProblemKind.LOOSE_FILES, path,
+                                               plural(folder.model_files + folder.other_files, "file")))
             continue
-        directory = Path(current)
-        if directory == root:
-            continue  # the root itself is never a model
-        if any(directory.is_relative_to(outer) for outer in model_dirs):
-            result.problems.append(Problem(ProblemKind.NESTED, directory))
-            continue
-        model_dirs.append(directory)
-        parts = directory.relative_to(root).parts
-        if len(parts) > 3:
-            result.problems.append(Problem(ProblemKind.NEEDS_SORTING, directory))
-            continue
-        try:
-            record = read_sidecar(directory)
-        except SidecarError as error:
-            result.problems.append(Problem(ProblemKind.INVALID_SIDECAR, directory, str(error)))
-            continue
-        if record.id in seen_ids:
-            result.problems.append(Problem(ProblemKind.DUPLICATE_ID, directory, str(seen_ids[record.id])))
-            continue
-        seen_ids[record.id] = directory
-        result.models.append(make_entry(root, directory, record))
+        # LIB-13: a model counts as nested only inside another model, a candidate inside either
+        if inside(path, models if folder.sidecar else units):
+            if folder.sidecar or folder.model_files:
+                result.problems.append(Problem(ProblemKind.NESTED, path, "" if folder.sidecar else "not adopted"))
+                result.not_adoptable += not folder.sidecar
+            continue  # anything else in a model folder belongs to the model
+        if _odd_name(path.name):
+            result.problems.append(Problem(ProblemKind.ODD_NAME, path))
+        if folder.sidecar:
+            if len(path.relative_to(root).parts) > 3:
+                result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path))
+                continue
+            try:
+                record = read_sidecar(path)
+            except SidecarError as error:
+                result.problems.append(Problem(ProblemKind.INVALID_SIDECAR, path, str(error)))
+                continue
+            if record.id in seen_ids:
+                result.problems.append(Problem(ProblemKind.DUPLICATE_ID, path, str(seen_ids[record.id])))
+                continue
+            seen_ids[record.id] = path
+            result.models.append(make_entry(root, path, record))
+        elif folder.model_files:
+            if path in around:  # LIB-13
+                result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted"))
+                result.not_adoptable += 1
+            elif len(path.relative_to(root).parts) > 3:  # CAT-08
+                result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path, "not adopted"))
+                result.not_adoptable += 1
+            else:
+                result.candidates.append(path)
+        elif folder.other_files:
+            kind = ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES
+            result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
+        elif not folder.subfolders:
+            result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path))
     return result
 
 
@@ -183,6 +246,9 @@ def _matches_text(model: ModelEntry, needle: str) -> bool:
     return any(needle in value.casefold() for value in haystack if value)
 
 
+_KIND_ORDER = {kind: index for index, kind in enumerate(ProblemKind)}
+
+
 class Library:
     """In-memory index of one library root, rebuilt on refresh (ADR-0001 amendment)."""
 
@@ -192,11 +258,32 @@ class Library:
         self.problems: list[Problem] = []
         self.refresh()
 
-    def refresh(self) -> None:
+    def refresh(self, adopt: bool = False) -> AdoptionReport:
+        """Read the library again. With adopt (only the rescan button, SPEC-004 ADD-01), new model folders
+        that can be adopted get a sidecar first (ADD-03)."""
         result = scan_library(self.root)
+        report = AdoptionReport(not_adoptable=result.not_adoptable)
+        if adopt and result.candidates:
+            spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
+            label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
+            for directory in result.candidates:
+                try:
+                    report.adopted.append(discovery.adopt(directory, label).id)
+                except (OSError, ValueError) as error:
+                    reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
+                    report.failed.append(Problem(ProblemKind.ADOPTION_FAILED, directory, reason))
+            result = scan_library(self.root)
         self.models = sorted(result.models, key=lambda m: _sort_key(m.record.title))
-        self.problems = result.problems
+        self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self._by_id = {m.record.id: m for m in self.models}
+        return report
+
+    def problem_groups(self) -> list[tuple[ProblemKind, list[Problem]]]:
+        """D-12: problems grouped by reason, in the order of ProblemKind."""
+        groups: dict[ProblemKind, list[Problem]] = {}
+        for problem in self.problems:
+            groups.setdefault(problem.kind, []).append(problem)
+        return list(groups.items())
 
     def add(self, directory: Path) -> ModelEntry:
         """Add a new or changed model directory to the index without scanning the library (ADD-47).
@@ -219,12 +306,15 @@ class Library:
 
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
-               without_category: bool = False, without_subcategory: bool = False) -> list[ModelEntry]:
+               without_category: bool = False, without_subcategory: bool = False,
+               ids: set[str] | None = None) -> list[ModelEntry]:
         needle = (text or "").strip().casefold()
         wanted = [k.strip().casefold() for k in keywords or [] if k.strip()]
         types = {t.strip().casefold() for t in file_types or [] if t.strip()}
         found = []
         for model in self.models:
+            if ids is not None and model.record.id not in ids:  # SPEC-004 ADD-09
+                continue
             if without_category and model.category:
                 continue
             if without_subcategory and model.subcategory:
