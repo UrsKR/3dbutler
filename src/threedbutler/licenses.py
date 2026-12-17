@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from .text import loose_key
+
 CC_BASE = "https://creativecommons.org/licenses/"
 CC0_LINK = "https://creativecommons.org/publicdomain/zero/1.0/"
 CC_VERSIONS = ("2.0", "2.5", "3.0", "4.0")  # LCS-05
@@ -43,16 +45,11 @@ class License:
     foundry_button: bool = False  # own button with the foundry's initial (LCS-12)
 
 
-def _normalise(value: str) -> str:
-    """Case, spaces and hyphens are ignored (LCS-05)."""
-    return re.sub(r"[\s-]+", "", value).casefold()
-
-
 def recognise(value: str | None) -> License | None:
     """The list entry a license value matches, or None: then it is shown as text only (LCS-03)."""
     if not value:
         return None
-    key = _normalise(value)
+    key = loose_key(value)  # LCS-05
     found = _VERSION.match(key)
     base, version = (found.group(1), found.group(2)) if found else (key, None)
     for path, spellings in _CREATIVE_COMMONS.items():

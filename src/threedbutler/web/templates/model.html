@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import own_icon %}
 {% block title %}{{ model.record.title }} - 3DButler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
@@ -36,7 +37,7 @@
     {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
     {% if license and license.button %}{% set button_src = "/static/vendor/" ~ license.button %}{% elif license and license.foundry_button %}{% set initial = r.source_urls|foundry_initial %}{% set button_src = "/license-buttons/standard-license/" ~ initial ~ ".svg" if initial else "/static/standard-license.svg" %}{% else %}{% set button_src = none %}{% endif %}
     <dl class="fields{% if button_src %} with-badge{% endif %}">
-      <dt>Creator</dt><dd class="beside-badge">{{ value(r.creator_name) }}</dd>
+      <dt>Creator</dt><dd class="beside-badge">{% if r.creator_name is own_creation %}{{ own_icon(decorative=True) }} {{ own_creation }}{% else %}{{ value(r.creator_name) }}{% endif %}</dd>{# SPEC-031 OWN-03 #}
       {% if button_src %}{% set img %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endset %}{# SPEC-036 LCS-10 to LCS-14: to the right of Creator and License; the name is the accessible link #}
       <dd class="license-badge" aria-hidden="true">{% if license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer" tabindex="-1">{{ img }}</a>{% else %}{{ img }}{% endif %}</dd>
       {% endif %}

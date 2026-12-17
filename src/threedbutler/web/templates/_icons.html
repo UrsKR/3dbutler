@@ -1,0 +1,5 @@
+{# SPEC-031 OWN-05: the own-creation icon, a hammer in the style of the line icons. With a name for
+   cards and rows; decorative where the text "Own creation" stands next to it (OWN-03). #}
+{% macro own_icon(decorative=False) -%}
+<svg class="own-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"{% if decorative %} aria-hidden="true"{% else %} role="img" aria-label="Own creation"{% endif %}>{% if not decorative %}<title>Own creation</title>{% endif %}<path d="M6.3 6.3 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 1.2 9.6 4 4 9.6 1.2 6.8z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+{%- endmacro %}

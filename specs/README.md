@@ -49,7 +49,7 @@
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Implemented (step 6a, version 0.6.0) |
 | [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
-| [SPEC-031](SPEC-031-own-creations.md) | Own creations | In Review (refined 2026-12-17 for step 7) |
+| [SPEC-031](SPEC-031-own-creations.md) | Own creations | Approved, built (step 7), awaiting review |
 | [SPEC-032](SPEC-032-appearance.md) | Appearance (light, dark, follow system) | Implemented (step 2f+) |
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |

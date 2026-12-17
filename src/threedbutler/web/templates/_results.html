@@ -1,3 +1,4 @@
+{% from "_icons.html" import own_icon %}
 {% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04, SPEC-009 D-8 #}
 {%- if t.url %}<img class="thumbnail{{ ' small' if small }}" src="{{ t.url }}" alt="" loading="lazy">
 {%- else %}<img class="thumbnail{{ ' small' if small }} placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"{% if t.source %} data-thumb-source="{{ t.source }}" data-thumb-format="{{ t.format }}" data-thumb-key="{{ t.key }}"{% endif %}>
@@ -25,7 +26,7 @@
       {% for m in models %}
       <tr class="model-row" data-model-id="{{ m.id }}">
         <td>{{ thumb_img(m, small=True) }}</td>
-        <td><a class="title" href="{{ m.url }}">{{ m.title }}</a>{% if m.is_group %} <span class="group-mark">Group · {{ m.member_models|length|plural("member") }}</span>{% endif %}</td>
+        <td><a class="title" href="{{ m.url }}">{{ m.title }}</a>{% if m.is_own_creation %} {{ own_icon() }}{% endif %}{% if m.is_group %} <span class="group-mark">Group · {{ m.member_models|length|plural("member") }}</span>{% endif %}</td>
         <td class="location">{{ m.location }}</td>
         <td>{% if m.keywords %}<ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
         <td class="types">{% for key in m.type_keys %}<span class="type">{{ type_label(key) }}</span>{% endfor %}</td>
@@ -40,7 +41,7 @@
     <article class="model-card{{ ' group-card' if m.is_group }}" data-model-id="{{ m.id }}">
       <a href="{{ m.url }}">
         {{ thumb_img(m) }}
-        <span class="title">{{ m.title }}</span>
+        <span class="card-title"><span class="title">{{ m.title }}</span>{% if m.is_own_creation %}{{ own_icon() }}{% endif %}</span>{# SPEC-031 OWN-05 #}
       </a>
       {% if m.is_group %}<div class="group-mark">Group · {{ m.member_models|length|plural("member") }}</div>{% endif %}{# SPEC-014 GRP-04 #}
       {% if m.location %}<div class="location">{{ m.location }}</div>{% endif %}

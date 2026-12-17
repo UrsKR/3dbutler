@@ -164,7 +164,7 @@ input, select, textarea {
 .view-toggle a { padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel); font-size: .85rem; }
 .view-toggle a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .categories a.without { font-style: italic; color: var(--muted); }
-.filetype-filter { margin-top: 1.5rem; }
+.filetype-filter, .own-filter { margin-top: 1.5rem; }
 .model-list { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .model-list th, .model-list td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .model-list th { color: var(--muted); font-weight: 600; font-size: .8rem; }
@@ -411,3 +411,10 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .details .fields.with-badge dd.license-badge { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
 .license-badge a, .license-badge img { display: block; }
 .license-button { width: 88px; height: 31px; }
+
+/* SPEC-031 OWN-05: the own-creation icon (hammer) */
+.own-icon { width: 1em; height: 1em; vertical-align: -.15em; color: var(--muted); flex: none; }
+.chip .own-icon { margin-right: .3em; }
+.model-card .card-title { display: flex; align-items: flex-start; gap: .35rem; }
+.model-card .card-title .own-icon { margin-top: .2em; }
+.details .fields .own-icon { margin-right: .15em; }

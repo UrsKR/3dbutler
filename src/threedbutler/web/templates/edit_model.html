@@ -47,7 +47,8 @@
 
 
     <label for="creator_name">Creator</label>
-    <input id="creator_name" name="creator_name" value="{{ values.creator_name }}">
+    <input id="creator_name" name="creator_name" value="{{ values.creator_name }}" list="creator-list" autocomplete="off">
+    <datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# SPEC-031 OWN-02 #}
 
     <label for="license">License</label>
     <input id="license" name="license" value="{{ values.license }}" placeholder="e.g. CC BY 4.0" list="license-list" autocomplete="off">

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import own_icon %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
 <script src="{{ static('menu.js') }}" defer></script>
 <script type="module" src="{{ static('thumbnails.js') }}"></script>{% endblock %}
@@ -48,6 +49,14 @@
         {% endfor %}
       </ul>
     </nav>
+    {% if own_count or own %}{# SPEC-031 OWN-04 #}
+    <nav class="own-filter" aria-label="Creator">
+      <h2>Creator</h2>
+      <ul class="chips">
+        <li><a class="chip{% if own %} selected{% endif %}" href="{{ link(own=None if own else '1') }}">{{ own_icon(decorative=True) }}Own creations <span class="count">{{ own_count }}</span></a></li>
+      </ul>
+    </nav>
+    {% endif %}
     <nav class="keyword-filter" aria-label="Keywords">
       <h2>Keywords</h2>
       <ul class="chips">
@@ -72,6 +81,7 @@
       {% for f in file_types %}<input type="hidden" name="ft" value="{{ f }}">{% endfor %}
       {% if without_category %}<input type="hidden" name="nocat" value="1">{% endif %}
       {% if without_subcategory %}<input type="hidden" name="nosub" value="1">{% endif %}
+      {% if own %}<input type="hidden" name="own" value="1">{% endif %}
       <label>Sort
         <select name="sort" hx-get="/" hx-trigger="change" hx-target="#results" hx-swap="outerHTML" hx-include="#filters" hx-push-url="true">
           {% for value, label in sort_options %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}

@@ -11,6 +11,7 @@ from enum import Enum
 from pathlib import Path
 
 from . import discovery, groups
+from .creators import is_own_creation
 from .discovery import LABEL, AdoptionReport
 from .filetypes import FileCategory, classify, filter_types, is_ignored, is_model_file, type_key
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
@@ -109,6 +110,11 @@ class ModelEntry:
                             self.subcategory, *record.keywords) if t]
 
     @property
+    def is_own_creation(self) -> bool:
+        """SPEC-031 OWN-01: the creator is the reserved value."""
+        return is_own_creation(self.record.creator_name)
+
+    @property
     def type_keys(self) -> list[str]:
         """Supported file types present in this model, in registry order."""
         present = {type_key(f.name) for f in self.files} - {None}
@@ -192,6 +198,11 @@ class GroupEntry:
     def updated_at(self) -> str:
         """GRP-04: the latest change of the group or any member."""
         return max([self.record.updated_at, *(m.record.updated_at for m in self.member_models)])
+
+    @property
+    def is_own_creation(self) -> bool:
+        """SPEC-031 OWN-09, Q-150: at least one member is an own creation."""
+        return any(m.is_own_creation for m in self.member_models)
 
     @property
     def search_texts(self) -> list[str]:
@@ -560,7 +571,7 @@ class Library:
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
                without_category: bool = False, without_subcategory: bool = False,
-               ids: set[str] | None = None) -> list:
+               ids: set[str] | None = None, own: bool = False) -> list:
         """The overview's cards (GRP-04): models that are no member, and groups, which match with what they and
         their members have."""
         needle = (text or "").strip().casefold()
@@ -573,14 +584,16 @@ class Library:
                 continue
             if without_category and entry.category:
                 continue
+            if own and not entry.is_own_creation:  # SPEC-031 OWN-04
+                continue
             if without_subcategory and entry.subcategory:
                 continue
             if types and not types & entry.filter_keys:  # one of the selected types (Q-058)
                 continue
             if needle and not _matches_text(entry, needle):
                 continue
-            own = {k.casefold() for k in entry.keywords}
-            if any(k not in own for k in wanted):
+            entry_keywords = {k.casefold() for k in entry.keywords}
+            if any(k not in entry_keywords for k in wanted):
                 continue
             if category and not (entry.category and names_equal(entry.category, category)):
                 continue
@@ -619,6 +632,10 @@ class Library:
         """(key, label, number of models) for the file type filter (OVR-08)."""
         offered = [*filter_types(), (OTHER_FILES, OTHER_FILES_LABEL)]  # OTH-06: other files last
         return [(key, label, sum(1 for m in self.cards if key in m.filter_keys)) for key, label in offered]
+
+    def own_creation_count(self) -> int:
+        """Cards of own creations for the filter (SPEC-031 OWN-04; a group counts once, Q-130)."""
+        return sum(1 for card in self.cards if card.is_own_creation)
 
     def keyword_counts(self) -> list[tuple[str, int]]:
         """Ordinary keywords in use; the spelling first met is kept (KEY-02)."""

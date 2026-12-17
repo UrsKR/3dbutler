@@ -1,5 +1,6 @@
-"""Texts shown to the user (NFR-11, NFR-13)."""
+"""Texts shown to the user (NFR-11, NFR-13) and how typed values are compared."""
 
+import re
 from pathlib import PurePath
 
 
@@ -12,3 +13,8 @@ def plural(count: int, singular: str, plural_form: str | None = None) -> str:
 def inner_path(path: PurePath, root: PurePath) -> str:
     """A path inside the library or a folder, with "/" on all platforms (NFR-13)."""
     return path.relative_to(root).as_posix()
+
+
+def loose_key(value: str) -> str:
+    """A typed value for comparison: case, spaces and hyphens ignored (SPEC-036 LCS-05, SPEC-031 OWN-01)."""
+    return re.sub(r"[\s-]+", "", value).casefold()

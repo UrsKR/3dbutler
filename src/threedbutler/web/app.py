@@ -27,6 +27,7 @@ from starlette.concurrency import run_in_threadpool
 from .. import __version__
 from ..bulk_import import BulkGroup, BulkJob, preview_bulk
 from ..categories import RenameRefused, category_folder, rename_category
+from ..creators import OWN_CREATION, is_own_creation
 from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
 from ..discovery import LABEL, AdoptionReport
 from ..editing import (
@@ -236,6 +237,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.filters["inner_path"] = inner_path  # NFR-13
     templates.env.filters["license_info"] = recognise_license  # SPEC-036 LCS-01
     templates.env.filters["foundry_initial"] = foundry_initial  # SPEC-036 LCS-12
+    templates.env.tests["own_creation"] = is_own_creation  # SPEC-031 OWN-01
+    templates.env.globals["own_creation"] = OWN_CREATION  # SPEC-031 OWN-02, OWN-03
     templates.env.globals["license_suggestions"] = LICENSE_SUGGESTIONS  # SPEC-036 LCS-06
     templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
@@ -353,6 +356,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         category = None if without_category else params.get("cat") or None
         subcategory = params.get("sub") or None
         without_subcategory = bool(category) and params.get("nosub") == "1"
+        own = params.get("own") == "1"  # SPEC-031 OWN-04
         sort = params.get("sort", "title")
         requested_view = params.get("view")
         view = requested_view if requested_view in VIEWS else request.cookies.get(VIEW_COOKIE)
@@ -360,12 +364,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         adopted = params.get("adopted") == "last"  # SPEC-004 ADD-09
         models = library.search(text=text, keywords=keywords, category=category, subcategory=subcategory,
                                 sort=sort, file_types=file_types, without_category=without_category,
-                                without_subcategory=without_subcategory,
+                                without_subcategory=without_subcategory, own=own,
                                 ids=set(state.last_rescan.adopted if state.last_rescan else []) if adopted else None)
 
         def link(**changes) -> str:
             query = {"q": text, "cat": category, "sub": subcategory, "nosub": "1" if without_subcategory else None,
-                     "nocat": "1" if without_category else None, "kw": keywords, "ft": file_types, "sort": sort}
+                     "nocat": "1" if without_category else None, "kw": keywords, "ft": file_types, "sort": sort,
+                     "own": "1" if own else None}
             query.update(changes)
             pairs = [(k, v) for k, value in query.items()
                      for v in (value if isinstance(value, list) else [value])
@@ -383,6 +388,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
             "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
             "adopted_filter": adopted,
+            "own": own, "own_count": library.own_creation_count(),  # SPEC-031 OWN-04
             "selected_keywords": {k.casefold() for k in keywords},
         }
         template = "_results.html" if request.headers.get("hx-request") else "overview.html"

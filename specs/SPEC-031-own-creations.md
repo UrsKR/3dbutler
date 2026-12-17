@@ -1,7 +1,7 @@
 # SPEC-031: Own creations
 
-- Status: In Review (requested by the user 2026-12-14; refined 2026-12-17 for build step 7: the mark is a
-  reserved creator value, Q-084; published / unpublished withdrawn in favour of keywords, Q-151)
+- Status: Approved by the user 2026-12-17; built 2026-12-17 in step 7, awaiting review by the user (refined
+  2026-12-17: the mark is a reserved creator value, Q-084; published / unpublished withdrawn in favour of keywords, Q-151)
 - Related: SPEC-002 (record, `creator_name`), SPEC-005 (overview filters, OVR-04 search, OVR-07 list view),
   SPEC-006 (details and edit page), SPEC-007 (keywords), SPEC-014 GRP-04 (groups in filters), SPEC-036 (same
   matching rule as LCS-05)
