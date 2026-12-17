@@ -1,6 +1,6 @@
 # SPEC-036: License links and suggestions
 
-- Status: Approved, built 2026-12-17 in step 6b, awaiting review by the user; license buttons (LCS-10 to LCS-14) added and built 2026-12-17 on the user's instruction (2026-12-17 as "License summary"; revised the same day: summaries dropped, list limited to common licenses; revision approved by the user 2026-12-17, Q-147; build step 6b)
+- Status: Implemented (step 6b, version 0.6.0; reviewed and approved by the user 2026-12-17; license buttons LCS-10 to LCS-14 added during the review, Q-148, Q-149). Spec approved by the user 2026-12-17 (as "License summary"; revised the same day: summaries dropped, list limited to common licenses, Q-147)
 - Owner: (user)
 - Related: SPEC-002 (license field), SPEC-006 DET-05, DET-15, SPEC-008 (withdrawn; origin of SRC-12), SPEC-019
 
@@ -35,7 +35,7 @@ licenses in a consistent spelling, so that I can check what I may do with a mode
 | LCS-11 | For Public Domain, the details page shows the Creative Commons "Public Domain" 88x31 button (SVG), without link (LCS-09); place: LCS-14. (User 2026-12-17, Q-148.) | Should |
 | LCS-12 | For the Standard Digital File License, the details page shows a 3DButler button in the style of the CC0 button: the initial of the foundry in the circle instead of the 0, "STANDARD LICENSE" instead of "PUBLIC DOMAIN". The foundry is the host of the model's first source link (SPEC-002 `source_urls`) without a leading "www."; its first letter or digit, upper case. Without a source link, the button is shown with an empty circle (user 2026-12-17). The button is an SVG file of the application (`static/standard-license.svg`, empty circle); the application serves it with the initial filled in at `/license-buttons/standard-license/<initial>.svg` (initial: one character A-Z or 0-9). It is drawn by 3DButler and contains no Creative Commons mark. (User 2026-12-17, Q-148.) | Should |
 | LCS-13 | The Creative Commons buttons are downloaded once from the Creative Commons website and bundled with the application (`static/vendor/cc/`, NFR-01, NFR-02); no image is loaded from the internet. They are used only to describe the license of a model, as the Creative Commons Trademark Policy requires. The buttons are decorative (empty alternative text): the license name stands next to them. | Must |
-| LCS-14 | The button stands to the right of the fields Creator and License, spanning both rows, so that the rows keep their height. It follows directly after the longer of the two values (user 2026-12-17); a note of the license (LCS-07, LCS-08) runs below the button, over the full width, and does not push it to the right (user 2026-12-17); with too little room the values wrap and keep the remaining width; the other fields use the full width. Without a button, the fields keep the full width. The button repeats the license link (for screen readers and keyboard, the license name is the link; the button is hidden from them). (User 2026-12-17, option A of Q-149; to be reviewed in the app.) | Should |
+| LCS-14 | The button stands to the right of the fields Creator and License, spanning both rows, so that the rows keep their height. It follows directly after the longer of the two values (user 2026-12-17); a note of the license (LCS-07, LCS-08) runs below the button, over the full width, and does not push it to the right (user 2026-12-17); with too little room the values wrap and keep the remaining width; the other fields use the full width. Without a button, the fields keep the full width. The button repeats the license link (for screen readers and keyboard, the license name is the link; the button is hidden from them). (User 2026-12-17, option A of Q-149.) | Should |
 
 ## Acceptance criteria
 
@@ -119,6 +119,6 @@ Sources:
   Standard Digital File License an own button in the style of the CC0 button with the foundry's
   initial and "STANDARD LICENSE" (user, 2026-12-17). Without a source link the button with an empty circle;
   the button is an SVG file like the CC buttons (user, 2026-12-17).
-- Q-149: answered for now: place of the button: option A (to the right of Creator and License, spanning
+- Q-149: answered: place of the button: option A (to the right of Creator and License, spanning
   both rows) is built first for review; the small 80x15 buttons (B) and a place next to the title (C)
   stay options; below the fields (D) is out (user, 2026-12-17).

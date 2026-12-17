@@ -46,7 +46,7 @@
 | [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred |
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
-| [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Implemented (step 6a) |
+| [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Implemented (step 6a, version 0.6.0) |
 | [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |
@@ -54,7 +54,7 @@
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
 | [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Implemented (step 5f, version 0.5.5) |
-| [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Approved |
+| [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Implemented (step 6b, version 0.6.0) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
