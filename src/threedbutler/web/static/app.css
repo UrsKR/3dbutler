@@ -412,9 +412,8 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .license-badge a, .license-badge img { display: block; }
 .license-button { width: 88px; height: 31px; }
 
-/* SPEC-031 OWN-05: the own-creation icon (hammer) */
-.own-icon { width: 1em; height: 1em; vertical-align: -.15em; color: var(--muted); flex: none; }
+/* SPEC-031 OWN-05: the own-creation icon (hammer); about cap height, standing on the baseline */
+.own-icon { width: .8em; height: .8em; vertical-align: baseline; color: var(--muted); }
 .chip .own-icon { margin-right: .3em; }
-.model-card .card-title { display: flex; align-items: flex-start; gap: .35rem; }
-.model-card .card-title .own-icon { margin-top: .2em; }
 .details .fields .own-icon { margin-right: .15em; }
+.model-card .card-title .own-icon, .model-list .own-icon { margin-left: .3em; }

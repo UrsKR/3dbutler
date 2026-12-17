@@ -26,7 +26,7 @@
       {% for m in models %}
       <tr class="model-row" data-model-id="{{ m.id }}">
         <td>{{ thumb_img(m, small=True) }}</td>
-        <td><a class="title" href="{{ m.url }}">{{ m.title }}</a>{% if m.is_own_creation %} {{ own_icon() }}{% endif %}{% if m.is_group %} <span class="group-mark">Group · {{ m.member_models|length|plural("member") }}</span>{% endif %}</td>
+        <td><a class="title" href="{{ m.url }}">{{ m.title }}</a>{% if m.is_own_creation %}{{ own_icon() }}{% endif %}{% if m.is_group %} <span class="group-mark">Group · {{ m.member_models|length|plural("member") }}</span>{% endif %}</td>
         <td class="location">{{ m.location }}</td>
         <td>{% if m.keywords %}<ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
         <td class="types">{% for key in m.type_keys %}<span class="type">{{ type_label(key) }}</span>{% endfor %}</td>

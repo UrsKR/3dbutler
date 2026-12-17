@@ -62,3 +62,21 @@ def test_creator_suggestion(page, live):
     creator = page.locator("#creator_name")
     expect(creator).to_have_attribute("list", "creator-list")
     expect(page.locator("#creator-list option")).to_have_attribute("value", "Own creation")
+
+
+BASELINE = """icon => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    icon.parentElement.insertBefore(probe, icon);
+    const baseline = probe.getBoundingClientRect().top;
+    probe.remove();
+    return {baseline, bottom: icon.getBoundingClientRect().bottom};
+}"""
+
+
+@pytest.mark.parametrize("view", ["grid", "list"])
+def test_icon_stays_above_the_baseline(page, live, view):
+    """OWN-05 (user, 2026-12-17): the icon does not reach below the letters' baseline."""
+    page.goto(f"{live}/?view={view}")
+    found = page.locator(f'[data-model-id="{TRAY}"] .own-icon').evaluate(BASELINE)
+    assert found["bottom"] <= found["baseline"] + 0.5
