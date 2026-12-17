@@ -12,10 +12,11 @@ SIDECAR_NAME = "3dbutler.json"
 SCHEMA_VERSION = 1
 
 # Fields this version knows; everything else is preserved untouched (MOD-07),
-# including original_title, which was dropped on 2026-12-15 (Q-104).
+# including original_title, dropped on 2026-12-15 (Q-104), and metadata_fetched_at,
+# dropped on 2026-12-17 (SPEC-002 MOD-10, Q-137).
 _KNOWN = (
     "id", "title", "description", "keywords", "source_urls", "creator_name",
-    "license", "metadata_fetched_at", "preview_file", "file_info", "created_at", "updated_at",
+    "license", "preview_file", "file_info", "created_at", "updated_at",
 )
 
 
@@ -36,7 +37,6 @@ class ModelRecord:
     source_urls: list[str] = field(default_factory=list)
     creator_name: str | None = None
     license: str | None = None
-    metadata_fetched_at: str | None = None
     preview_file: str | None = None
     file_info: dict[str, dict] = field(default_factory=dict)
     created_at: str = ""

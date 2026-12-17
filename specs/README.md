@@ -46,7 +46,7 @@
 | [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred |
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
-| [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Draft |
+| [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Approved |
 | [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Deferred |
 | [SPEC-031](SPEC-031-own-creations.md) | Own creations | Deferred (to be refined) |

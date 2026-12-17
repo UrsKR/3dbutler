@@ -68,9 +68,9 @@ def test_all_fields_are_shown(client, full):
     assert "Original title" not in text and "Pot Lid Holder" not in text  # Q-104: dropped, value kept in the file
     for expected in ("Lid holder", "Maker Max", "CC BY 4.0", "kitchen", "gift",
                      "https://www.printables.com/model/1", "lid.stl", ID,
-                     timestamp("2026-01-02T08:30:00+00:00"), timestamp("2026-02-03T09:45:00+00:00"),
-                     timestamp("2026-03-01T10:00:00+00:00")):
+                     timestamp("2026-01-02T08:30:00+00:00"), timestamp("2026-02-03T09:45:00+00:00")):
         assert html.escape(expected) in text, expected
+    assert html.escape(timestamp("2026-03-01T10:00:00+00:00")) not in text  # Q-137: metadata fetch dropped
 
 
 def test_empty_fields_say_not_set(client, library):
@@ -78,7 +78,7 @@ def test_empty_fields_say_not_set(client, library):
     make_model(library, "Hook", id=ID)
     info = section(client.get(f"/models/{ID}").text, "record-info")
     assert info.count("not set") == 4  # creator, license, source links, thumbnail file
-    assert "never" in info  # metadata fetch
+    assert "never" not in info  # Q-137: no metadata fetch row
 
 
 def test_rarely_needed_fields_are_collapsed(client, full):
@@ -88,8 +88,9 @@ def test_rarely_needed_fields_are_collapsed(client, full):
     end = info.index("</details>", start)
     more, rest = info[start:end], info[:start] + info[end:]
     assert "<summary>More information</summary>" in more
-    for name in ("Metadata fetched", "Thumbnail file", "Added", "Changed", "ID"):
+    for name in ("Thumbnail file", "Added", "Changed", "ID"):
         assert f"<dt>{name}</dt>" in more and f"<dt>{name}</dt>" not in rest
+    assert "Metadata fetched" not in info  # Q-137: row removed
     for name in ("Creator", "License", "Source links"):
         assert f"<dt>{name}</dt>" in rest
 

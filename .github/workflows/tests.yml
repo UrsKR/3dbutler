@@ -1,0 +1,55 @@
+# SPEC-028: automated tests on Linux, Windows and macOS (XPT-01 to XPT-08).
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# XPT-06: no secrets, read access to the repository only.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false  # XPT-03: every platform reports its own result
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]  # XPT-01, XPT-04
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Python 3.13 from .python-version; dependencies exactly as locked (XPT-05)
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check
+
+      - name: Backend tests
+        run: uv run pytest -m "not ui"
+
+      - name: Install the Playwright browser (Linux, with system libraries)
+        if: runner.os == 'Linux'
+        run: uv run playwright install --with-deps chromium
+
+      - name: Install the Playwright browser
+        if: runner.os != 'Linux'
+        run: uv run playwright install chromium
+
+      - name: UI acceptance tests
+        run: uv run pytest -m ui
+
+  build:
+    # XPT-08: packaging check only; releases are made manually (Q-141)
+    name: Package build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build wheel and source distribution
+        run: uv build

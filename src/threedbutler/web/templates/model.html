@@ -44,7 +44,6 @@
     <details class="more-info">
       <summary>More information</summary>
       <dl class="fields">
-        <dt>Metadata fetched</dt><dd>{% if r.metadata_fetched_at %}{{ r.metadata_fetched_at|timestamp }}{% else %}<span class="unset">never</span>{% endif %}</dd>
         <dt>Thumbnail file</dt><dd>{{ value(r.preview_file) }}</dd>
         <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
         <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>

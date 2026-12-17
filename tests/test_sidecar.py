@@ -63,6 +63,22 @@ def test_original_title_is_kept_as_unknown_field(tmp_path):
     assert '"original_title": "Clip"' in (tmp_path / "3dbutler.json").read_text(encoding="utf-8")
 
 
+def test_new_sidecar_has_no_metadata_fetched_at(tmp_path):
+    """SPEC-002 MOD-10, AC-6: the withdrawn field is not written."""
+    write_sidecar(tmp_path, ModelRecord.new("Cable Clip"))
+    assert "metadata_fetched_at" not in json.loads((tmp_path / SIDECAR_NAME).read_text(encoding="utf-8"))
+    assert not hasattr(ModelRecord.new("Cable Clip"), "metadata_fetched_at")
+
+
+def test_metadata_fetched_at_is_kept_as_unknown_field(tmp_path):
+    """SPEC-002 MOD-10, AC-6: an old value is treated like any unknown field (MOD-07)."""
+    record = ModelRecord.new("Cable Clip")
+    record.extra = {"metadata_fetched_at": "2026-03-01T10:00:00+00:00"}
+    write_sidecar(tmp_path, record)
+    loaded = read_sidecar(tmp_path)
+    assert loaded.extra == {"metadata_fetched_at": "2026-03-01T10:00:00+00:00"}
+
+
 def test_file_is_human_readable_json_with_schema_version(tmp_path):
     """LIB-04, MOD-06."""
     write_sidecar(tmp_path, ModelRecord.new("Cable Clip"))

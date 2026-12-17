@@ -44,10 +44,10 @@ def test_more_information_on_demand(page, live):
     page.goto(f"{live}/models/{ID}")
     info = page.locator(".record-info")
     expect(info.get_by_text("Maker Max")).to_be_visible()
-    for name in ("Metadata fetched", "Thumbnail file", "Added", "Changed", "ID"):
+    for name in ("Thumbnail file", "Added", "Changed", "ID"):
         expect(info.get_by_text(name, exact=True)).to_be_hidden()
     page.get_by_text("More information").click()
-    for name in ("Metadata fetched", "Thumbnail file", "Added", "Changed", "ID"):
+    for name in ("Thumbnail file", "Added", "Changed", "ID"):
         expect(info.get_by_text(name, exact=True)).to_be_visible()
     page.reload()
     expect(info.get_by_text("Added", exact=True)).to_be_hidden()

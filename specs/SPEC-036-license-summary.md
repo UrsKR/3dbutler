@@ -1,6 +1,6 @@
 # SPEC-036: License summary
 
-- Status: Approved (user, 2026-12-17; build step 6a)
+- Status: Approved (user, 2026-12-17; build step 6b)
 - Owner: (user)
 - Related: SPEC-002 (license field), SPEC-006 DET-05, DET-15, SPEC-008 (withdrawn; origin of SRC-12), SPEC-019
 

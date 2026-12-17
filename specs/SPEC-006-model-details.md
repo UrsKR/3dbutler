@@ -1,6 +1,6 @@
 # SPEC-006: Model details page
 
-- Status: Partly implemented (steps 2 and 3; DET-08 withdrawn 2026-12-17 with SPEC-008; DET-15 kept, now SPEC-036, step 6a, Q-136). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
+- Status: Partly implemented (steps 2 and 3; DET-08 withdrawn 2026-12-17 with SPEC-008; DET-15 kept, now SPEC-036, step 6b, Q-136). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
 - Related: SPEC-002, SPEC-003, SPEC-007, SPEC-008, SPEC-009, SPEC-010
 
 ## Purpose
@@ -56,7 +56,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |
-| DET-15 | The system shall show the license as a short summary and a link to the license text (SPEC-036, formerly SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6a, Q-079, Q-136) |
+| DET-15 | The system shall show the license as a short summary and a link to the license text (SPEC-036, formerly SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6b, Q-079, Q-136) |
 | DET-16 | The system shall list other files as their own group in the file list (DET-04, SPEC-018). | Must |
 
 ## Acceptance criteria
