@@ -49,8 +49,8 @@ steps and not all built yet; the status line names what is still open (user, 202
   (file loads, dimensions correct); the user reports visual defects manually.
 - Target platforms from the start: macOS, Windows, Linux (Q-002). Platform-
   specific behaviour (paths, launching programs) goes behind a small platform
-  layer. Tests currently run on macOS only; Windows/Linux test runs follow in
-  build step 6 (SPEC-028).
+  layer. Tests run locally on macOS and on GitHub Actions on Linux, Windows and
+  macOS for every push (SPEC-028).
 - Build order and current step: `docs/roadmap.md`.
 - Before asking for the go on a build step, check `specs/open-questions.md` for a
   section "To ask again before step N starts" and raise every point in it.

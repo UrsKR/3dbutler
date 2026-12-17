@@ -1,7 +1,7 @@
 # SPEC-019: Showing README and LICENSE file contents
 
 - Status: Deferred (decision 2026-12-13, Q-041: no use case yet)
-- Related: SPEC-018, SPEC-036 (license summary)
+- Related: SPEC-018, SPEC-036 (license links)
 
 ## Purpose
 
@@ -18,4 +18,4 @@ be shown on the details page.
 
 ## Note
 
-The license itself is shown as summary and link by SPEC-036 (formerly SPEC-008 SRC-12).
+A recognised license is shown with a link to its text by SPEC-036 (formerly SPEC-008 SRC-12).

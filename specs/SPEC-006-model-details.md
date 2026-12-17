@@ -56,7 +56,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |
-| DET-15 | The system shall show the license as a short summary and a link to the license text (SPEC-036, formerly SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6b, Q-079, Q-136) |
+| DET-15 | The system shall show a link to the license text for recognised licenses (SPEC-036, formerly SRC-12; summaries dropped 2026-12-17). Until then the license is an editable text field (DET-05). | Must (step 6b, Q-079, Q-136) |
 | DET-16 | The system shall list other files as their own group in the file list (DET-04, SPEC-018). | Must |
 
 ## Acceptance criteria

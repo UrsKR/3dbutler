@@ -43,6 +43,8 @@ from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import FileEntry, Library, LibraryNotFound
+from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
+from ..licenses import recognise as recognise_license
 from ..linkfiles import is_web_url
 from ..moving import MoveRefused, move_into_group, move_model, start_group
 from ..naming import sanitize_name
@@ -230,6 +232,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.filters["filesize"] = filesize
     templates.env.filters["plural"] = plural  # NFR-11
     templates.env.filters["inner_path"] = inner_path  # NFR-13
+    templates.env.filters["license_info"] = recognise_license  # SPEC-036 LCS-01
+    templates.env.globals["license_suggestions"] = LICENSE_SUGGESTIONS  # SPEC-036 LCS-06
     templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
     templates.env.globals["static"] = static_url

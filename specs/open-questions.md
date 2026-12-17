@@ -151,6 +151,11 @@ affected spec. Answered questions stay here for traceability.
 | Q-140 | Suggest the known licenses on the edit page while typing? | Yes; free text stays possible (user, 2026-12-17). | SPEC-036 LCS-06 |
 | Q-141 | Scope of the "build process"? | Tests plus `uv build` on Linux; releases stay manual for now (user, 2026-12-17). | SPEC-028 XPT-08 |
 | Q-142 | License of the project? | GNU GPL version 3, file `LICENSE.md` (user, 2026-12-17; first CC BY-NC-SA 4.0, changed the same day). | LICENSE.md |
+| Q-143 | Link for CC values without a version? | Version-less address (leads to 4.0) with a note (user, 2026-12-17). | SPEC-036 LCS-07 |
+| Q-144 | Link for licenses whose terms differ by foundry? | No link, with a note (user, 2026-12-17). | SPEC-036 LCS-08 |
+| Q-145 | Public Domain and BSD without license text? | No summaries at all; summaries dropped (user, 2026-12-17). | SPEC-036 LCS-09 |
+| Q-146 | Approve the license list? | Okay; less common licenses left out, no summaries (user, 2026-12-17). | SPEC-036 |
+| Q-147 | Which licenses are left out as less common? | GPL, LGPL, BSD and both Commercial Use licenses; the list keeps the six CC licenses, CC0, Public Domain and the Standard Digital File License (user, 2026-12-17). | SPEC-036 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |

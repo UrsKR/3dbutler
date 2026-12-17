@@ -35,7 +35,8 @@
   <section class="record-info" aria-label="Information">
     <dl class="fields">
       <dt>Creator</dt><dd>{{ value(r.creator_name) }}</dd>
-      <dt>License</dt><dd>{{ value(r.license) }}</dd>
+      {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
+      <dt>License</dt><dd>{% if license and license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ r.license }}</a>{% else %}{{ value(r.license) }}{% endif %}{% if license and license.note %}<div class="hint">{{ license.note }}</div>{% endif %}</dd>
       <dt>Source links</dt>
       <dd>{% for url in r.source_urls %}
             <div>{% if is_web_url(url) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>{% else %}{{ url }}{% endif %}</div>

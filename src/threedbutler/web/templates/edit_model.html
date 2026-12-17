@@ -50,7 +50,8 @@
     <input id="creator_name" name="creator_name" value="{{ values.creator_name }}">
 
     <label for="license">License</label>
-    <input id="license" name="license" value="{{ values.license }}" placeholder="e.g. CC BY 4.0">
+    <input id="license" name="license" value="{{ values.license }}" placeholder="e.g. CC BY 4.0" list="license-list" autocomplete="off">
+    <datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# SPEC-036 LCS-06 #}
 
     <label for="source_urls">Source links</label>
     <textarea id="source_urls" name="source_urls" rows="3" placeholder="One link per line, starting with https://">{{ values.source_urls }}</textarea>

@@ -1,6 +1,6 @@
 # SPEC-028: Automated tests on Windows and Linux
 
-- Status: Approved, built 2026-12-17 (all jobs green on Linux, Windows and macOS, AC-3); awaiting review by the user (build step 6a; GitHub Actions with a public repository, Q-138, user 2026-12-17)
+- Status: Implemented (build step 6a, 2026-12-17; all jobs green on Linux, Windows and macOS; approved by the user 2026-12-17). GitHub Actions with a public repository (Q-138).
 - Related: NFR-04, ADR-0001
 
 ## Purpose
