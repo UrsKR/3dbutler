@@ -90,7 +90,7 @@
       {% for kind, problems in library.problem_groups() %}
       <h3>{{ kind.value }} · {{ problems|length }}</h3>
       <ul>
-        {% for p in problems %}<li><code>{{ p.path.relative_to(library.root) if p.path != library.root else "(library folder)" }}</code>{% if p.detail %}: {{ p.detail }}{% endif %}</li>{% endfor %}
+        {% for p in problems %}<li><code>{{ p.path|inner_path(library.root) if p.path != library.root else "(library folder)" }}</code>{% if p.detail %}: {{ p.detail }}{% endif %}</li>{% endfor %}
       </ul>
       {% endfor %}
     </details>

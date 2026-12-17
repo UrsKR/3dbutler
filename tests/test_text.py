@@ -45,3 +45,23 @@ def test_plural_filter_available_in_templates(config_dir):
     app = create_app(config_dir)
     route_env = app.state.templates.env
     assert route_env.filters["plural"](1, "file") == "1 file"
+
+
+# --- NFR-13: paths inside the library with "/" on all platforms ------------------------------------
+
+def test_inner_path_uses_slashes_on_windows():
+    from pathlib import PureWindowsPath
+
+    from threedbutler.text import inner_path
+
+    root = PureWindowsPath(r"C:\Users\me\3DLib")
+    assert inner_path(root / "Home" / "Shelf" / "Variant", root) == "Home/Shelf/Variant"
+
+
+def test_inner_path_on_posix():
+    from pathlib import PurePosixPath
+
+    from threedbutler.text import inner_path
+
+    root = PurePosixPath("/lib")
+    assert inner_path(root / "Home" / "Shelf", root) == "Home/Shelf"

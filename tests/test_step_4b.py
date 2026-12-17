@@ -1,7 +1,6 @@
 """Step 4b: bulk import below a source directory (SPEC-004 ADD-20 to ADD-25, ADD-27, ADD-28; Q-119 B)."""
 
 import json
-import os
 import time
 
 import pytest
@@ -144,16 +143,13 @@ def test_import_into_categories_reuses_existing_ones(library, source):
     assert (library / "home" / "Kitchen" / "Lid holder" / "3dbutler.json").exists()
 
 
-def test_error_does_not_stop_the_import(library, source):
+def test_error_does_not_stop_the_import(library, source, unreadable):
     """AC-7 (ADD-24)."""
     folder(source, "a")
     bad = folder(source, "b", "b.stl", "locked.stl")
     folder(source, "c")
-    os.chmod(bad / "locked.stl", 0)
-    try:
-        job = run(library, source)
-    finally:
-        os.chmod(bad / "locked.stl", 0o644)
+    unreadable(bad / "locked.stl")
+    job = run(library, source)
     assert sorted(path.name for _, path in job.imported) == ["a", "c"]
     assert [rel for rel, _ in job.errors] == ["b"]
     assert not (library / "b").exists()  # nothing half-imported (ADD-45)

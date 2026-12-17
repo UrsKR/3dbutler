@@ -5,14 +5,17 @@ D-10, D-12; SPEC-001 LIB-13 AC-12; SPEC-017 CAT-08 AC-5) and removing a keyword 
 import json
 import plistlib
 import re
+import sys
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
+from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, snapshot
 from fastapi.testclient import TestClient
 
 from threedbutler.library import Library, ProblemKind, scan_library
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
+
+WINDOWS = sys.platform == "win32"
 
 BASE = "http://127.0.0.1:8765"
 LABEL = "auto-adopted"
@@ -78,6 +81,7 @@ def test_library_read_adopts_nothing(library):
     assert snapshot(library) == before
 
 
+@NEEDS_SPACED_NAMES
 def test_adoption_writes_only_the_sidecar(library):
     """ADD-03, LIB-12: no renames, even for names not following LIB-05."""
     folder(library, "Home/ hook v2 ", "Hook_final.STL", "readme.txt")
@@ -207,15 +211,17 @@ def test_notes_on_the_library(library):
     (library / "Home" / "notes.pdf").write_bytes(b"x")  # (c) in a category folder
     (library / "Home" / "Empty").mkdir()  # (d)
     (library / "Home" / "Empty" / ".DS_Store").write_bytes(b"x")  # hidden files do not count (LIB-18)
-    folder(library, "Home/ Spaced ", "x.stl")  # (e), still adopted
+    if not WINDOWS:  # (e), still adopted; such a name cannot exist on Windows
+        folder(library, "Home/ Spaced ", "x.stl")
     obj = library / "Home" / "Obj only"
     obj.mkdir()
     (obj / "model.obj").write_bytes(b"x")  # (f)
     lib = Library(library)
     report = lib.refresh(adopt=True)
-    assert len(report.adopted) == 1
-    assert kinds(lib.problems) == [("EMPTY_FOLDER", "Empty"), ("LOOSE_FILES", "Home"),
-                                   ("ODD_NAME", " Spaced "), ("ONLY_OTHER_FILES", "Obj only")]
+    assert len(report.adopted) == (0 if WINDOWS else 1)
+    expected = [("EMPTY_FOLDER", "Empty"), ("LOOSE_FILES", "Home"), ("ODD_NAME", " Spaced "),
+                ("ONLY_OTHER_FILES", "Obj only")]
+    assert kinds(lib.problems) == [k for k in expected if not (WINDOWS and k[0] == "ODD_NAME")]
 
 
 def test_files_in_subfolders_of_models_are_not_reported(library):

@@ -68,7 +68,7 @@ def test_not_program_files(name):
 def uploads(tmp_path, *names):
     result = []
     for name in names:
-        source = tmp_path / "upload" / Path(name).name
+        source = tmp_path / "upload" / Path(name.replace(":", "_")).name  # ":" is not allowed on Windows
         source.parent.mkdir(exist_ok=True)
         source.write_bytes(b"new " + name.encode())
         result.append(UploadedFile(name, source.open("rb")))
@@ -95,7 +95,7 @@ def test_add_never_overwrites(library, tmp_path):
 
 def test_add_sanitizes_and_skips_hidden(library, tmp_path):
     model = make_model(library, "A")
-    added = add_files(model, uploads(tmp_path, "a:b.stl", ".DS_Store") + [UploadedFile("../../evil.stl", (tmp_path / "upload" / "a:b.stl").open("rb"))])
+    added = add_files(model, uploads(tmp_path, "a:b.stl", ".DS_Store") + [UploadedFile("../../evil.stl", (tmp_path / "upload" / "a_b.stl").open("rb"))])
     assert added == ["a-b.stl", "evil.stl"]
     assert not (library / "evil.stl").exists()
 

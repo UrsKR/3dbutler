@@ -7,6 +7,7 @@ from .groups import GROUP_RECORD_NAME, noun, read_record, remove_empty_group, wr
 from .library import list_files
 from .moving import remove_empty_directories
 from .sidecar import SIDECAR_NAME, now_iso
+from .text import inner_path
 
 # Replaceable in tests to simulate locked files (TRS-01b, TRS-04).
 _unlink = os.unlink
@@ -84,6 +85,6 @@ def _delete_tree(root: Path, directory: Path, what: str) -> None:
         except OSError:
             pass
     if directory.exists():
-        left = sorted(str(p.relative_to(directory)) for p in directory.rglob("*") if not p.is_dir())
+        left = sorted(inner_path(p, directory) for p in directory.rglob("*") if not p.is_dir())
         raise DeleteFailed(f"The {what} was not deleted completely. Left in {directory}: {', '.join(left)}.")
     remove_empty_directories(root, directory.parent)

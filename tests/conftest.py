@@ -4,7 +4,11 @@ Tests never touch the user's real collection or real settings (CLAUDE.md):
 every test gets a temporary library and a temporary configuration directory.
 """
 
+import builtins
+import io
 import json
+import os
+import sys
 import uuid
 from pathlib import Path
 
@@ -12,6 +16,26 @@ import pytest
 
 SIDECAR = "3dbutler.json"
 STL_BYTES = b"solid cube\nendsolid cube\n"
+
+# SPEC-028: folder names with leading or trailing spaces cannot be created on Windows.
+NEEDS_SPACED_NAMES = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows does not allow leading or trailing spaces in folder names")
+
+
+@pytest.fixture
+def unreadable(monkeypatch):
+    """Make reading the given files fail, on every platform (SPEC-028; chmod has no effect on Windows)."""
+    locked: set[str] = set()
+    original = io.open
+
+    def guarded_open(file, mode="r", *args, **kwargs):
+        if isinstance(file, (str, os.PathLike)) and os.path.abspath(os.fspath(file)) in locked and "r" in mode:
+            raise PermissionError(13, "Permission denied", os.fspath(file))
+        return original(file, mode, *args, **kwargs)
+
+    monkeypatch.setattr(io, "open", guarded_open)
+    monkeypatch.setattr(builtins, "open", guarded_open)
+    return lambda *paths: locked.update(os.path.abspath(p) for p in paths)
 
 
 def make_model(root: Path, rel: str, title: str | None = None, files=("model.stl",), **fields) -> Path:

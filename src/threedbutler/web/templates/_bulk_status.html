@@ -20,7 +20,7 @@
   {% endif %}
   {% if job.imported or job.imported_groups %}
   <h3>Imported</h3>
-  <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory.relative_to(job.root) }}</code></li>{% endfor %}</ul>
+  <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code></li>{% endfor %}</ul>
   {% endif %}
   <div class="buttons"><a class="button primary" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
   {% endif %}

@@ -2,7 +2,6 @@
 Q-129)."""
 
 import json
-import os
 import plistlib
 import time
 
@@ -127,16 +126,13 @@ def test_import_group_with_chosen_members(library, outside):
     assert sorted(p.name for p in group.iterdir() if p.is_dir()) == ["4dot8mm Hooks Clearance", "Cloud"]
 
 
-def test_import_group_all_or_nothing(library, outside):
+def test_import_group_all_or_nothing(library, outside, unreadable):
     """AC-21 (ADD-45): nothing of the group remains, not even new category folders."""
     source = dummy13(outside)
     locked = source / "Gym Equipment" / "gym setup.stl"
-    os.chmod(locked, 0)
-    try:
-        with pytest.raises(OSError):
-            import_group(library, source, "Dummy13", "Toys & Gaming", "Miniatures", label=LABEL)
-    finally:
-        os.chmod(locked, 0o644)
+    unreadable(locked)
+    with pytest.raises(OSError):
+        import_group(library, source, "Dummy13", "Toys & Gaming", "Miniatures", label=LABEL)
     assert list(library.iterdir()) == []
 
 
@@ -214,18 +210,15 @@ def test_one_group_not_offered_for_deeper_folders(library, outside):
 
 # --- running the import (GRP-30, GRP-31) ---------------------------------------------------------
 
-def test_job_with_groups_and_models(library, outside):
+def test_job_with_groups_and_models(library, outside, unreadable):
     """AC-21 (ADD-24): a failing group does not stop the others."""
     shelf(outside)
     folder(outside, "Home/hook")
     bad = dummy13(outside)
     preview = preview_bulk(library, outside)
-    os.chmod(bad / "Core" / "runner, frame.stl", 0)
-    try:
-        job = BulkJob(library, [*preview.candidates, *preview.groups], label=LABEL)
-        job.run()
-    finally:
-        os.chmod(bad / "Core" / "runner, frame.stl", 0o644)
+    unreadable(bad / "Core" / "runner, frame.stl")
+    job = BulkJob(library, [*preview.candidates, *preview.groups], label=LABEL)
+    job.run()
     assert job.total == 3 and job.done == 3
     assert [rel for rel, _ in job.imported] == ["Home/hook"]
     assert [(rel, members) for rel, _, members in job.imported_groups] == [("Home/Skadis/Shelf", 3)]

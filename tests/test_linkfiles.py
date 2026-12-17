@@ -10,7 +10,7 @@ URL = "https://www.printables.com/model/328841-stand-for-flyers-10x15cm"
 
 
 def test_webloc_xml(tmp_path):
-    path = tmp_path / "Stand | Printables.com.webloc"
+    path = tmp_path / "Stand - Printables.com.webloc"
     path.write_bytes(plistlib.dumps({"URL": URL}, fmt=plistlib.FMT_XML))
     assert read_link_file(path) == URL
 

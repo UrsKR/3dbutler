@@ -3,7 +3,7 @@
 import shutil
 
 import pytest
-from conftest import make_model, snapshot
+from conftest import NEEDS_SPACED_NAMES, make_model, snapshot
 
 from threedbutler.filetypes import FileCategory
 from threedbutler.library import LibraryNotFound, ProblemKind, scan_library
@@ -41,6 +41,7 @@ def test_plain_directories_are_not_models(library):
     assert [m.record.title for m in scan_library(library).models] == ["Lid holder"]
 
 
+@NEEDS_SPACED_NAMES
 def test_category_names_are_trimmed(library):
     """CAT-09: 'Deck Boxes ' (trailing space) is shown as 'Deck Boxes'."""
     make_model(library, "Toys & Gaming/Deck Boxes /Uno Box v2")

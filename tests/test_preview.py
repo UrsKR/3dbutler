@@ -88,7 +88,7 @@ def test_cache_directory_is_separate(monkeypatch, tmp_path):
     monkeypatch.setenv("THREEDBUTLER_CACHE_DIR", str(tmp_path / "cache"))
     assert default_cache_dir() == tmp_path / "cache"
     monkeypatch.delenv("THREEDBUTLER_CACHE_DIR")
-    assert default_cache_dir().name == "3DButler"
+    assert "3DButler" in default_cache_dir().parts  # Windows: ...\\3DButler\\Cache (platformdirs)
 
 
 def test_store_and_get(tmp_path, clip):

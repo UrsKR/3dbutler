@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
+from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, snapshot
 from fastapi.testclient import TestClient
 
 from threedbutler import importer
@@ -43,6 +43,7 @@ def test_preview_proposes_title_and_categories_from_path(library, source):
     assert preview.target == library / "Home" / "Kitchen" / "Lid holder"
 
 
+@NEEDS_SPACED_NAMES
 def test_preview_title_is_trimmed(library, tmp_path):
     folder = tmp_path / "src" / " Hook "
     folder.mkdir(parents=True)

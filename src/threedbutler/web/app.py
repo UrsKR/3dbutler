@@ -86,7 +86,7 @@ from ..settings import (
 )
 from ..sidecar import now_iso, read_sidecar, write_sidecar
 from ..system import Opener, SystemOpener, is_program_file
-from ..text import plural
+from ..text import inner_path, plural
 from ..tidying import plan_tidy, plan_tidy_file, tidy_names, tidy_offered
 
 WEB_DIR = Path(__file__).parent
@@ -229,6 +229,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates = Jinja2Templates(directory=WEB_DIR / "templates")
     templates.env.filters["filesize"] = filesize
     templates.env.filters["plural"] = plural  # NFR-11
+    templates.env.filters["inner_path"] = inner_path  # NFR-13
     templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
     templates.env.globals["static"] = static_url

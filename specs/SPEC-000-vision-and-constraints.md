@@ -44,6 +44,7 @@ no remote access. (See Q-001.)
 | NFR-10 | The system shall handle file and directory names with spaces, umlauts and special characters (`&`, `+`, `'`) correctly on all platforms. | Must |
 | NFR-11 | All texts shown to the user (pages, messages, command line output) shall be grammatically correct English. In particular, a number followed by a noun uses the singular for exactly 1 and the plural otherwise ("1 byte", "0 bytes", "2 models"). | Must |
 | NFR-12 | After 3DButler is updated or restarted with changed pages, the browser shall show the current look and behaviour without a manual reload: style sheets and scripts are requested under addresses that change with their content (user report 2026-12-15: an old style sheet was still in use). | Must |
+| NFR-13 | Paths inside the library or inside a folder (e.g. `Home/Shelf/Variant`) shall be shown with `/` on all platforms. Full paths (e.g. "Now in:" on the move page) are shown in the platform's own form. (User, 2026-12-17; found by the Windows tests, SPEC-028.) | Must |
 
 ## Glossary
 
