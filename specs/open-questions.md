@@ -7,16 +7,6 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-084 | SPEC-031 (deferred) | Own creations: dedicated field or keyword ("label")? | Dedicated field in the sidecar. | |
-| Q-085 | SPEC-031 (deferred) | Removing the mark: creator empty or restored? | Empty. | |
-| Q-086 | SPEC-031 (deferred) | Marking a model that has a creator: remove on save or refuse? | Remove on save, with a notice. | |
-| Q-087 | SPEC-031 (deferred) | Metadata fetch for own creations: keep the mark, never set a creator? | Yes. | |
-| Q-088 | SPEC-031 (deferred) | Display "Own creation" or a configurable own name? | "Own creation". | |
-| Q-089 | SPEC-031 (deferred) | Marker on overview cards and in the list view? | A small marker. | |
-| Q-099 | SPEC-031 (deferred) | Default state of a new own creation: unpublished or published? | Unpublished. | |
-| Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. metadata fetch)? | To be decided later (user). | |
-| Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
-| Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
 
 ## Answered
 
@@ -158,6 +148,20 @@ affected spec. Answered questions stay here for traceability.
 | Q-147 | Which licenses are left out as less common? | GPL, LGPL, BSD and both Commercial Use licenses; the list keeps the six CC licenses, CC0, Public Domain and the Standard Digital File License (user, 2026-12-17). | SPEC-036 |
 | Q-148 | License logos on the details page? | CC 88x31 buttons as SVG for the six CC licenses and CC0; the CC "Public Domain" button for Public Domain; for the Standard Digital File License an own button in the style of the CC0 button, with the foundry's initial instead of the 0 and "STANDARD LICENSE" (user, 2026-12-17). Without a source link the button with an empty circle; the button is an SVG file (user, 2026-12-17). | SPEC-036 LCS-10 to LCS-13 |
 | Q-149 | Where does the license button go, so that it does not push the rows apart? | A: to the right of Creator and License, spanning both rows, directly after the longer value; the note runs below the button (approved by the user 2026-12-17). B (small 80x15 buttons) and C (next to the title) were not chosen; D (below the fields) is out (user, 2026-12-17). | SPEC-036 LCS-14 |
+| Q-084 | Own creations: dedicated field or keyword? | Neither: the reserved creator value "Own creation" (user, 2026-12-17). | SPEC-031 OWN-01 |
+| Q-085 | Removing the own-creation mark: creator empty or restored? | Empty; the user replaces or clears the value (user, 2026-12-17). | SPEC-031 OWN-02 |
+| Q-086 | Marking a model that has a creator: remove on save or refuse? | Replace; entering the reserved value does that, no notice needed (user, 2026-12-17). | SPEC-031 OWN-02 |
+| Q-087 | Metadata fetch for own creations | Moot: SPEC-008 withdrawn (2026-12-17). | SPEC-031 |
+| Q-088 | Display "Own creation" or a configurable own name? | "Own creation" (user, 2026-12-17). | SPEC-031 OWN-03 |
+| Q-089 | Marker on overview cards and in the list view? | Yes, a tool-like icon, a hammer (user, 2026-12-17). | SPEC-031 OWN-05 |
+| Q-099 | Default state of a new own creation? | Moot (Q-151). | SPEC-031 |
+| Q-100 | Fields an unpublished creation does not need? | None; published creations need license and source links too (user, 2026-12-17). | SPEC-031 |
+| Q-101 | Setting to unpublished: remove or hide license and links? | Neither; unpublished creations may have them, e.g. remodels (user, 2026-12-17). | SPEC-031 |
+| Q-102 | Filter by published / unpublished? | No (user, 2026-12-17); moot after Q-151. | SPEC-031 |
+| Q-150 | Own creations and groups? | The mark is set on members; a group card shows the icon and matches the filter when at least one member is an own creation (user, 2026-12-17). | SPEC-031 OWN-04, OWN-05, OWN-09 |
+| Q-151 | How are mark and published / unpublished set on the edit page? | Published / unpublished is not modelled; keywords suffice (user, 2026-12-17). Former OWN-06 to OWN-08 withdrawn. | SPEC-031 |
+| Q-152 | Search: should "own creation" find own creations? | Yes, no exception: the reserved creator value is searched like any creator name (user, 2026-12-17; first answered "no" before Q-084). | SPEC-031 OWN-07 |
+| Q-153 | Set the own-creation mark during import? | No, edit page only (user, 2026-12-17). | SPEC-031 OWN-08 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |
