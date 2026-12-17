@@ -92,6 +92,15 @@ def client(config_dir, library):
 def license_field(client):
     page = client.get(f"/models/{ID}").text
     start = page.index("<dt>License</dt>")
+    return page[start:page.index("<dt>Source links</dt>", start)]  # the value and its note (LCS-14)
+
+
+def badge(client):
+    """LCS-14: the cell with the license button, or None."""
+    page = client.get(f"/models/{ID}").text
+    if '<dd class="license-badge"' not in page:
+        return None
+    start = page.index('<dd class="license-badge"')
     return page[start:page.index("</dd>", start)]
 
 
@@ -202,38 +211,50 @@ def test_buttons_are_bundled(name):
 
 
 def test_details_cc_button(client, library):
-    """AC-10: the button inside the link, in front of the name; decorative (LCS-13)."""
+    """AC-10, LCS-14: the button in its own cell, linked to the license text; hidden from screen readers
+    and keyboard, because the license name is the same link (LCS-13)."""
     make_model(library, "Home/Hook", id=ID, license="CC BY-SA 4.0")
+    page = client.get(f"/models/{ID}").text
+    assert '<dl class="fields with-badge">' in page
+    cell = badge(client)
+    assert cell.startswith('<dd class="license-badge" aria-hidden="true">')
+    assert f'<a href="{CC}by-sa/4.0/" target="_blank" rel="noopener noreferrer" tabindex="-1">' \
+           '<img class="license-button" src="/static/vendor/cc/by-sa.svg" alt="" width="88" height="31"></a>' in cell
     field = license_field(client)
-    link = field[field.index("<a "):field.index("</a>")]
-    assert f'href="{CC}by-sa/4.0/"' in link
-    assert link.index('<img class="license-button" src="/static/vendor/cc/by-sa.svg" alt="" width="88" height="31">') \
-        < link.index("CC BY-SA 4.0")
+    assert "license-button" not in field and f'href="{CC}by-sa/4.0/"' in field  # the name stays the link
     assert client.get("/static/vendor/cc/by-sa.svg").status_code == 200
+
+
+def test_badge_spans_creator_and_license(client, library):
+    """AC-14: the cell comes right after the Creator value, before the License field."""
+    make_model(library, "Home/Hook", id=ID, license="CC BY 4.0", creator_name="Ann")
+    page = client.get(f"/models/{ID}").text
+    assert page.index("<dt>Creator</dt>") < page.index('<dd class="license-badge"') < page.index("<dt>License</dt>")
 
 
 def test_details_public_domain_button(client, library):
     """AC-11: button without link."""
     make_model(library, "Home/Hook", id=ID, license="Public Domain")
-    field = license_field(client)
-    assert 'src="/static/vendor/cc/publicdomain.svg"' in field and "<a " not in field
+    cell = badge(client)
+    assert 'src="/static/vendor/cc/publicdomain.svg"' in cell and "<a " not in cell
 
 
 def test_details_standard_license_button(client, library):
     """AC-12: own button with the foundry's initial, as an image like the CC buttons."""
     make_model(library, "Home/Hook", id=ID, license="Standard Digital File License",
                source_urls=["https://makerworld.com/en/models/123"])
-    field = html.unescape(license_field(client))
+    cell = badge(client)
     assert '<img class="license-button" src="/license-buttons/standard-license/M.svg" alt="" width="88" height="31">' \
-        in field
-    assert "/static/vendor/cc/" not in field and "<svg" not in field and FOUNDRY in field
+        in cell
+    assert "/static/vendor/cc/" not in cell and "<a " not in cell
+    assert FOUNDRY in html.unescape(license_field(client))
 
 
 def test_details_standard_license_without_source(client, library):
     """AC-12: without a source link, the button with an empty circle."""
     make_model(library, "Home/Hook", id=ID, license="Standard Digital File License")
-    field = license_field(client)
-    assert '<img class="license-button" src="/static/standard-license.svg" alt="" width="88" height="31">' in field
+    assert '<img class="license-button" src="/static/standard-license.svg" alt="" width="88" height="31">' \
+        in badge(client)
 
 
 def test_standard_license_file():
@@ -261,6 +282,14 @@ def test_standard_license_rejects_other_initials(client, initial):
 
 
 def test_details_unknown_without_button(client, library):
-    """AC-13: a value outside the list shows no button."""
+    """AC-13, LCS-14: a value outside the list shows no button; the fields keep the full width."""
     make_model(library, "Home/Hook", id=ID, license="My own terms")
-    assert "license-button" not in license_field(client)
+    assert badge(client) is None
+    assert "with-badge" not in client.get(f"/models/{ID}").text
+
+
+def test_note_in_its_own_row(client, library):
+    """LCS-14: the note is its own cell after the license value, so that it can run below the button."""
+    make_model(library, "Home/Hook", id=ID, license="Standard Digital File License")
+    field = html.unescape(license_field(client))
+    assert f'</dd>\n      <dd class="license-note hint">{FOUNDRY}</dd>' in field

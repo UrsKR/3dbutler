@@ -1,6 +1,6 @@
 # SPEC-036: License links and suggestions
 
-- Status: Approved, built 2026-12-17 in step 6b, awaiting review by the user; license buttons (LCS-10 to LCS-13) added and built 2026-12-17 on the user's instruction (2026-12-17 as "License summary"; revised the same day: summaries dropped, list limited to common licenses; revision approved by the user 2026-12-17, Q-147; build step 6b)
+- Status: Approved, built 2026-12-17 in step 6b, awaiting review by the user; license buttons (LCS-10 to LCS-14) added and built 2026-12-17 on the user's instruction (2026-12-17 as "License summary"; revised the same day: summaries dropped, list limited to common licenses; revision approved by the user 2026-12-17, Q-147; build step 6b)
 - Owner: (user)
 - Related: SPEC-002 (license field), SPEC-006 DET-05, DET-15, SPEC-008 (withdrawn; origin of SRC-12), SPEC-019
 
@@ -31,10 +31,11 @@ licenses in a consistent spelling, so that I can check what I may do with a mode
 | LCS-07 | For a Creative Commons value without a version, the link goes to the version-less address, which leads to the current version, with the note "Version not stated; the link shows the current version." (Q-143) | Must |
 | LCS-08 | For the Standard Digital File License, whose terms differ by foundry, no link is shown, but the note "Terms set by the foundry; see the model's source page." (Q-144) | Must |
 | LCS-09 | Public Domain has no license text: it is recognised (suggested while typing) but shown without link and without note (Q-145). | Must |
-| LCS-10 | For the six Creative Commons licenses and CC0, the details page shows the official Creative Commons 88x31 button (SVG) in front of the license name, inside the link to the license text; also for a value without version (LCS-07). (User 2026-12-17, Q-148.) | Should |
-| LCS-11 | For Public Domain, the details page shows the Creative Commons "Public Domain" 88x31 button (SVG) in front of the value, without link (LCS-09). (User 2026-12-17, Q-148.) | Should |
+| LCS-10 | For the six Creative Commons licenses and CC0, the details page shows the official Creative Commons 88x31 button (SVG), linked to the license text like the name; also for a value without version (LCS-07). (User 2026-12-17, Q-148; place: LCS-14.) | Should |
+| LCS-11 | For Public Domain, the details page shows the Creative Commons "Public Domain" 88x31 button (SVG), without link (LCS-09); place: LCS-14. (User 2026-12-17, Q-148.) | Should |
 | LCS-12 | For the Standard Digital File License, the details page shows a 3DButler button in the style of the CC0 button: the initial of the foundry in the circle instead of the 0, "STANDARD LICENSE" instead of "PUBLIC DOMAIN". The foundry is the host of the model's first source link (SPEC-002 `source_urls`) without a leading "www."; its first letter or digit, upper case. Without a source link, the button is shown with an empty circle (user 2026-12-17). The button is an SVG file of the application (`static/standard-license.svg`, empty circle); the application serves it with the initial filled in at `/license-buttons/standard-license/<initial>.svg` (initial: one character A-Z or 0-9). It is drawn by 3DButler and contains no Creative Commons mark. (User 2026-12-17, Q-148.) | Should |
 | LCS-13 | The Creative Commons buttons are downloaded once from the Creative Commons website and bundled with the application (`static/vendor/cc/`, NFR-01, NFR-02); no image is loaded from the internet. They are used only to describe the license of a model, as the Creative Commons Trademark Policy requires. The buttons are decorative (empty alternative text): the license name stands next to them. | Must |
+| LCS-14 | The button stands to the right of the fields Creator and License, spanning both rows, so that the rows keep their height. It follows directly after the longer of the two values (user 2026-12-17); a note of the license (LCS-07, LCS-08) runs below the button, over the full width, and does not push it to the right (user 2026-12-17); with too little room the values wrap and keep the remaining width; the other fields use the full width. Without a button, the fields keep the full width. The button repeats the license link (for screen readers and keyboard, the license name is the link; the button is hidden from them). (User 2026-12-17, option A of Q-149; to be reviewed in the app.) | Should |
 
 ## Acceptance criteria
 
@@ -47,10 +48,11 @@ licenses in a consistent spelling, so that I can check what I may do with a mode
 - **AC-7** (LCS-07): Given the license "Creative Commons - Attribution - Non-Commercial - No Derivatives", then the link goes to https://creativecommons.org/licenses/by-nc-nd/ and the note "Version not stated; the link shows the current version." is shown.
 - **AC-8** (LCS-08): Given the license "Standard Digital File License", then no link is shown, and the note "Terms set by the foundry; see the model's source page." is shown.
 - **AC-9** (LCS-09): Given the license "Public Domain", then it is shown as text, without link and note.
-- **AC-10** (LCS-10): Given the license "CC BY-SA 4.0" (or "Creative Commons - Attribution - Share Alike"), when the details page opens, then the button `by-sa.svg` is shown inside the link to the license text, in front of the name. "CC0 1.0" shows `cc-zero.svg`.
+- **AC-10** (LCS-10): Given the license "CC BY-SA 4.0" (or "Creative Commons - Attribution - Share Alike"), when the details page opens, then the button `by-sa.svg` is shown, linked to the license text. "CC0 1.0" shows `cc-zero.svg`.
 - **AC-11** (LCS-11): Given the license "Public Domain", then the button `publicdomain.svg` is shown, without link.
 - **AC-12** (LCS-12): Given the license "Standard Digital File License" and the first source link https://makerworld.com/en/models/123, then the button `/license-buttons/standard-license/M.svg` is shown, an SVG with the letter "M" and the text "STANDARD LICENSE"; with https://www.printables.com/model/1 the letter is "P"; without a source link the button `standard-license.svg` with an empty circle is shown.
 - **AC-13** (LCS-13): The buttons are files of the application; no request leaves the machine when the page opens (as AC-3). A license value outside the list shows no button.
+- **AC-14** (LCS-14): Given a license with a button, when the details page opens, then the button is directly to the right of the longer of the Creator and License values, and the License row is no taller than the Creator row. Given the license "Standard Digital File License", the note stands below the button, and the button follows directly after the license name.
 
 ## License list
 
@@ -117,3 +119,6 @@ Sources:
   Standard Digital File License an own button in the style of the CC0 button with the foundry's
   initial and "STANDARD LICENSE" (user, 2026-12-17). Without a source link the button with an empty circle;
   the button is an SVG file like the CC buttons (user, 2026-12-17).
+- Q-149: answered for now: place of the button: option A (to the right of Creator and License, spanning
+  both rows) is built first for review; the small 80x15 buttons (B) and a place next to the title (C)
+  stay options; below the fields (D) is out (user, 2026-12-17).

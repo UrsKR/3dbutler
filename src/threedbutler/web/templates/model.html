@@ -33,12 +33,15 @@
   {% endif %}
 
   <section class="record-info" aria-label="Information">
-    <dl class="fields">
-      <dt>Creator</dt><dd>{{ value(r.creator_name) }}</dd>
-      {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
-      {% if license and license.button %}{% set button_src = "/static/vendor/" ~ license.button %}{% elif license and license.foundry_button %}{% set initial = r.source_urls|foundry_initial %}{% set button_src = "/license-buttons/standard-license/" ~ initial ~ ".svg" if initial else "/static/standard-license.svg" %}{% else %}{% set button_src = none %}{% endif %}
-      {% set button %}{% if button_src %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endif %}{% endset %}{# SPEC-036 LCS-10 to LCS-13 #}
-      <dt>License</dt><dd>{% if license and license.link %}<a class="license" href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ button }}{{ r.license }}</a>{% elif button %}<span class="license">{{ button }}{{ r.license }}</span>{% else %}{{ value(r.license) }}{% endif %}{% if license and license.note %}<div class="hint">{{ license.note }}</div>{% endif %}</dd>
+    {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
+    {% if license and license.button %}{% set button_src = "/static/vendor/" ~ license.button %}{% elif license and license.foundry_button %}{% set initial = r.source_urls|foundry_initial %}{% set button_src = "/license-buttons/standard-license/" ~ initial ~ ".svg" if initial else "/static/standard-license.svg" %}{% else %}{% set button_src = none %}{% endif %}
+    <dl class="fields{% if button_src %} with-badge{% endif %}">
+      <dt>Creator</dt><dd class="beside-badge">{{ value(r.creator_name) }}</dd>
+      {% if button_src %}{% set img %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endset %}{# SPEC-036 LCS-10 to LCS-14: to the right of Creator and License; the name is the accessible link #}
+      <dd class="license-badge" aria-hidden="true">{% if license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer" tabindex="-1">{{ img }}</a>{% else %}{{ img }}{% endif %}</dd>
+      {% endif %}
+      <dt>License</dt><dd class="beside-badge">{% if license and license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ r.license }}</a>{% else %}{{ value(r.license) }}{% endif %}</dd>
+      {% if license and license.note %}<dd class="license-note hint">{{ license.note }}</dd>{% endif %}{# LCS-14: below the button #}
       <dt>Source links</dt>
       <dd>{% for url in r.source_urls %}
             <div>{% if is_web_url(url) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>{% else %}{{ url }}{% endif %}</div>

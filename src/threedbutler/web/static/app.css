@@ -403,6 +403,11 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .form input:disabled, .form select:disabled { color: var(--muted); background: var(--bg); border-style: dashed; cursor: not-allowed; }
 .form div:has(> input:disabled) > label, .form label:has(+ input:disabled) { color: var(--muted); font-weight: 400; }
 
-/* SPEC-036 LCS-10 to LCS-12: license button in front of the license name */
-.license { display: inline-flex; align-items: center; gap: .5rem; }
-.license-button { flex: none; width: 88px; height: 31px; }
+/* SPEC-036 LCS-14: license button to the right of Creator and License, spanning both rows */
+.details .fields.with-badge { grid-template-columns: 9.5rem minmax(0, max-content) auto 1fr; }
+.details .fields.with-badge dt { grid-column: 1; }
+.details .fields.with-badge dd { grid-column: 2 / -1; }
+.details .fields.with-badge dd.beside-badge { grid-column: 2; }
+.details .fields.with-badge dd.license-badge { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+.license-badge a, .license-badge img { display: block; }
+.license-button { width: 88px; height: 31px; }
