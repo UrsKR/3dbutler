@@ -82,6 +82,17 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="New model in this group").click()
     expect(page.get_by_label("Group", exact=True)).to_have_value(GROUP)
+    expect(page.get_by_label("Category", exact=True)).to_be_disabled()  # MEM-04 (2026-12-17)
+    header = page.locator('label[for="category"]')
+    grey = header.evaluate("e => getComputedStyle(e).color")
+    assert grey == page.locator('label[for="subcategory"]').evaluate("e => getComputedStyle(e).color")
+    assert grey != page.locator('label[for="title"]').evaluate("e => getComputedStyle(e).color")  # headers greyed
+    page.get_by_label("Group", exact=True).select_option("")
+    expect(page.get_by_label("Category", exact=True)).to_be_enabled()
+    expect(page.get_by_label("Subcategory")).to_be_enabled()
+    assert header.evaluate("e => getComputedStyle(e).color") != grey  # normal again
+    page.get_by_label("Group", exact=True).select_option(GROUP)
+    expect(page.get_by_label("Subcategory")).to_be_disabled()
     page.get_by_label("Title").fill("Bin")
     stl = tmp_path / "bin.stl"
     binary_stl(stl)

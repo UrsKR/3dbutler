@@ -529,7 +529,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         """The user's values for the previewed folder; None asks for the proposal (ADD-42)."""
         if "title" not in data or data.get("previewed") != data.get("path"):
             return None
-        return {k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}
+        # A disabled category field (a group was chosen, SPEC-035 MEM-04) is not sent: the proposal stays.
+        return {"title": str(data.get("title", "")),
+                **{k: str(data[k]) if k in data else None for k in ("category", "subcategory")}}
 
     def has_model_files(path: str) -> bool:
         """ADD-48: a folder with model files directly in it becomes one model; otherwise the list."""
@@ -698,7 +700,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
                       thumbnail_chosen=bool(chosen) and any(f.name == chosen and is_previewable(f.name) for f in files),
-                      is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
+                      format_name=format_name, is_program_file=is_program_file,
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
     @app.get("/groups/{group_id}")

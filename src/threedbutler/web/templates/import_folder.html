@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Import folder - 3DButler{% endblock %}
-{% block scripts %}<script src="{{ static('picker.js') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ static('picker.js') }}" defer></script>
+<script src="{{ static('group-choice.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
@@ -37,12 +38,12 @@
     <div class="row">
       <div>
         <label for="category">Category</label>
-        <input id="category" name="category" value="{{ fields.category or '' }}" autocomplete="off">
+        <input id="category" name="category" value="{{ fields.category or '' }}" autocomplete="off"{% if group %} disabled{% endif %}>
         {% if preview and preview.category_is_new %}<p class="field-notice">new category</p>{% endif %}
       </div>
       <div>
         <label for="subcategory">Subcategory</label>
-        <input id="subcategory" name="subcategory" value="{{ fields.subcategory or '' }}" autocomplete="off">
+        <input id="subcategory" name="subcategory" value="{{ fields.subcategory or '' }}" autocomplete="off"{% if group %} disabled{% endif %}>
         {% if preview and preview.subcategory_is_new %}<p class="field-notice">new subcategory</p>{% endif %}
       </div>
     </div>
@@ -50,11 +51,11 @@
     {% if not (preview and preview.is_group is defined) %}
     {% if groups %}{# SPEC-035 MEM-04 #}
     <label for="group">Group</label>
-    <select id="group" name="group">
+    <select id="group" name="group" data-group-choice>
       <option value="">No group</option>
       {% for id, label in groups %}<option value="{{ id }}"{% if group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <p class="hint">With a group, the model is created in the group folder and takes the group's category; the category fields are not used.</p>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category and subcategory.</p>
     {% endif %}
     {% endif %}
     {% elif group %}<input type="hidden" name="group" value="{{ group }}">

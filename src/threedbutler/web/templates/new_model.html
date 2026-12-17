@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}New model - 3DButler{% endblock %}
+{% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>New model</h1>
@@ -14,23 +15,23 @@
     <div class="row">
       <div>
         <label for="category">Category</label>
-        <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off">
+        <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off"{% if values.group %} disabled{% endif %}>
         <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
       </div>
       <div>
         <label for="subcategory">Subcategory</label>
-        <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off">
+        <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off"{% if values.group %} disabled{% endif %}>
         <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
       </div>
     </div>
 
 {% if groups %}{# SPEC-035 MEM-04 #}
     <label for="group">Group</label>
-    <select id="group" name="group">
+    <select id="group" name="group" data-group-choice>
       <option value="">No group</option>
       {% for id, label in groups %}<option value="{{ id }}"{% if values.group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <p class="hint">With a group, the model is created in the group folder and takes the group's category; the category fields are not used.</p>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category and subcategory.</p>
     {% endif %}
 
     <label for="files">Files</label>

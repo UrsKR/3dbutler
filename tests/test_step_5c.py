@@ -188,13 +188,12 @@ def test_group_page(client):
     assert 'data-src="/groups/' + G_DUMMY + '/files/dummy13.3mf"' in page  # the 3D view starts with GRP-14
 
 
-def test_member_section_shows_origin(client):
-    """AC-9 (viewing part): creator, licence and source links of a member, as far as set."""
+def test_member_section_shows_no_origin(client):
+    """AC-9 (changed 2026-12-17): creator, licence and source links are on the member's page, not the group's."""
     page = client.get(f"/groups/{G_DUMMY}").text
     section = page[page.index(">Gym Equipment<"):]
-    assert "Polish guy" in section and "CC BY" in section and "https://www.printables.com/model/2" in section
-    core = page[page.index(">Core<"):page.index(">Feminine Torso<")]
-    assert "not set" not in core
+    assert "Polish guy" not in section and "CC BY" not in section and "printables.com/model/2" not in section
+    assert "Polish guy" in client.get(f"/models/{GYM}").text
 
 
 def test_preview_of_a_member_file(client):
