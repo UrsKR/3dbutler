@@ -1,6 +1,7 @@
 # SPEC-031: Own creations
 
-- Status: Approved by the user 2026-12-17; built 2026-12-17 in step 7, awaiting review by the user (refined
+- Status: Implemented (step 7, version 0.7.0; reviewed and approved by the user 2026-12-17; the icon stands on the
+  text baseline, user 2026-12-17). Spec approved by the user 2026-12-17 (refined
   2026-12-17: the mark is a reserved creator value, Q-084; published / unpublished withdrawn in favour of keywords, Q-151)
 - Related: SPEC-002 (record, `creator_name`), SPEC-005 (overview filters, OVR-04 search, OVR-07 list view),
   SPEC-006 (details and edit page), SPEC-007 (keywords), SPEC-014 GRP-04 (groups in filters), SPEC-036 (same
