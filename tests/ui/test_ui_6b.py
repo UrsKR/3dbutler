@@ -1,4 +1,4 @@
-"""Step 6b in a real browser: the license link opens nothing by itself (SPEC-036 AC-3, LCS-02)."""
+"""Step 6b in a real browser: the license link opens nothing by itself (SPEC-036 AC-3, LCS-02; buttons AC-10, AC-13)."""
 
 import socket
 import threading
@@ -48,6 +48,10 @@ def test_license_link_without_requests(page, live):
     page.goto(f"{live}/models/{ID}")
     expect(page.get_by_role("link", name="CC BY-NC 4.0")).to_have_attribute(
         "href", "https://creativecommons.org/licenses/by-nc/4.0/")
+    # AC-10, AC-13: the bundled button is loaded and drawn
+    button = page.locator("img.license-button")
+    expect(button).to_be_visible()
+    assert button.evaluate("img => img.complete && img.naturalWidth > 0")
     page.goto(f"{live}/models/{ID}/edit")
     page.locator("#license").fill("CC BY")
     assert hosts == {"127.0.0.1"}

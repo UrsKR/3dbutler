@@ -402,3 +402,7 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 /* SPEC-035 MEM-04: fields not used while a group is chosen are greyed out, with their headers */
 .form input:disabled, .form select:disabled { color: var(--muted); background: var(--bg); border-style: dashed; cursor: not-allowed; }
 .form div:has(> input:disabled) > label, .form label:has(+ input:disabled) { color: var(--muted); font-weight: 400; }
+
+/* SPEC-036 LCS-10 to LCS-12: license button in front of the license name */
+.license { display: inline-flex; align-items: center; gap: .5rem; }
+.license-button { flex: none; width: 88px; height: 31px; }

@@ -22,6 +22,9 @@ Bundled third-party files keep their own licenses:
 
 - three.js (MIT License): `src/threedbutler/web/static/vendor/three/LICENSE`
 - htmx (Zero-Clause BSD): `src/threedbutler/web/static/vendor/htmx.LICENSE`
+- Creative Commons license buttons: `src/threedbutler/web/static/vendor/cc/`. Not covered by
+  the GPL; trademarks of Creative Commons, used under the Creative Commons Trademark Policy
+  (https://creativecommons.org/policies/) solely to describe a model's license.
 
 ## GNU General Public License, version 3
 

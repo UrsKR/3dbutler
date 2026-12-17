@@ -1,13 +1,14 @@
-"""Step 6b: license links and suggestions (SPEC-036 LCS-01 to LCS-09, AC-1 to AC-9; SPEC-006 DET-15)."""
+"""Step 6b: license links, suggestions and buttons (SPEC-036 LCS-01 to LCS-13, AC-1 to AC-13; SPEC-006 DET-15)."""
 
 import html
 import json
+from pathlib import Path
 
 import pytest
 from conftest import make_model
 from fastapi.testclient import TestClient
 
-from threedbutler.licenses import SUGGESTIONS, recognise
+from threedbutler.licenses import SUGGESTIONS, foundry_initial, recognise
 from threedbutler.settings import Settings, save_settings
 
 BASE = "http://127.0.0.1:8765"
@@ -98,7 +99,9 @@ def test_details_link(client, library):
     """AC-1."""
     make_model(library, "Home/Hook", id=ID, license="CC BY-NC 4.0")
     field = license_field(client)
-    assert f'<a href="{CC}by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>' in field
+    link = field[field.index("<a "):field.index("</a>") + 4]
+    assert f'href="{CC}by-nc/4.0/" target="_blank" rel="noopener noreferrer">' in link
+    assert link.endswith("CC BY-NC 4.0</a>")
 
 
 def test_details_unknown_as_text(client, library):
@@ -147,3 +150,117 @@ def test_edit_page_suggests_licenses(client, library):
     options = page[start:page.index("</datalist>", start)]
     for suggestion in SUGGESTIONS:
         assert f'<option value="{suggestion}">' in options
+
+
+# --- license buttons (LCS-10 to LCS-13, AC-10 to AC-13, Q-148) -------------------------------------
+
+STATIC = Path(__file__).parent.parent / "src" / "threedbutler" / "web" / "static"
+CC_BUTTONS = ["by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd", "cc-zero", "publicdomain"]
+
+
+@pytest.mark.parametrize(("value", "button"), [
+    ("CC BY 4.0", "cc/by.svg"),
+    ("CC BY-SA 4.0", "cc/by-sa.svg"),  # AC-10
+    ("Creative Commons - Attribution - Share Alike", "cc/by-sa.svg"),  # AC-10, without version
+    ("CC BY-NC 3.0", "cc/by-nc.svg"),
+    ("CC BY-NC-SA 4.0", "cc/by-nc-sa.svg"),
+    ("CC BY-ND 4.0", "cc/by-nd.svg"),
+    ("CC BY-NC-ND 2.0", "cc/by-nc-nd.svg"),
+    ("CC0 1.0", "cc/cc-zero.svg"),  # AC-10
+    ("Public Domain", "cc/publicdomain.svg"),  # AC-11
+])
+def test_cc_buttons(value, button):
+    """LCS-10, LCS-11."""
+    assert recognise(value).button == button
+
+
+def test_standard_license_uses_own_button():
+    """LCS-12: no Creative Commons button, but the own foundry button."""
+    found = recognise("Standard Digital File License")
+    assert found.button is None and found.foundry_button
+
+
+@pytest.mark.parametrize(("urls", "initial"), [
+    (["https://makerworld.com/en/models/123"], "M"),  # AC-12
+    (["https://www.printables.com/model/1", "https://makerworld.com/x"], "P"),  # AC-12, first link counts
+    (["https://cults3d.com/en/3d-model/x"], "C"),
+    (["https://3dexport.com/item"], "3"),
+    ([], None),  # AC-12: no source link, no button
+    (None, None),
+    (["not a link"], None),
+])
+def test_foundry_initial(urls, initial):
+    """LCS-12."""
+    assert foundry_initial(urls) == initial
+
+
+@pytest.mark.parametrize("name", CC_BUTTONS)
+def test_buttons_are_bundled(name):
+    """LCS-13, AC-13: the buttons are application files, plain SVG without scripts or external references."""
+    text = (STATIC / "vendor" / "cc" / f"{name}.svg").read_text(encoding="utf-8")
+    assert "<svg" in text and "<script" not in text.lower() and 'href="http' not in text
+
+
+def test_details_cc_button(client, library):
+    """AC-10: the button inside the link, in front of the name; decorative (LCS-13)."""
+    make_model(library, "Home/Hook", id=ID, license="CC BY-SA 4.0")
+    field = license_field(client)
+    link = field[field.index("<a "):field.index("</a>")]
+    assert f'href="{CC}by-sa/4.0/"' in link
+    assert link.index('<img class="license-button" src="/static/vendor/cc/by-sa.svg" alt="" width="88" height="31">') \
+        < link.index("CC BY-SA 4.0")
+    assert client.get("/static/vendor/cc/by-sa.svg").status_code == 200
+
+
+def test_details_public_domain_button(client, library):
+    """AC-11: button without link."""
+    make_model(library, "Home/Hook", id=ID, license="Public Domain")
+    field = license_field(client)
+    assert 'src="/static/vendor/cc/publicdomain.svg"' in field and "<a " not in field
+
+
+def test_details_standard_license_button(client, library):
+    """AC-12: own button with the foundry's initial, as an image like the CC buttons."""
+    make_model(library, "Home/Hook", id=ID, license="Standard Digital File License",
+               source_urls=["https://makerworld.com/en/models/123"])
+    field = html.unescape(license_field(client))
+    assert '<img class="license-button" src="/license-buttons/standard-license/M.svg" alt="" width="88" height="31">' \
+        in field
+    assert "/static/vendor/cc/" not in field and "<svg" not in field and FOUNDRY in field
+
+
+def test_details_standard_license_without_source(client, library):
+    """AC-12: without a source link, the button with an empty circle."""
+    make_model(library, "Home/Hook", id=ID, license="Standard Digital File License")
+    field = license_field(client)
+    assert '<img class="license-button" src="/static/standard-license.svg" alt="" width="88" height="31">' in field
+
+
+def test_standard_license_file():
+    """LCS-12: a plain SVG file, empty circle, own drawing without Creative Commons material."""
+    text = (STATIC / "standard-license.svg").read_text(encoding="utf-8")
+    assert text.startswith("<svg") and ">STANDARD</text>" in text and ">LICENSE</text>" in text
+    assert '<text id="initial"' in text and "></text>" in text
+    assert "<script" not in text.lower() and 'href="http' not in text
+
+
+@pytest.mark.parametrize("initial", ["M", "P", "3"])
+def test_standard_license_with_initial(client, initial):
+    """LCS-12, AC-12: the file with the initial filled in."""
+    response = client.get(f"/license-buttons/standard-license/{initial}.svg")
+    assert response.status_code == 200 and response.headers["content-type"].startswith("image/svg+xml")
+    plain = (STATIC / "standard-license.svg").read_text(encoding="utf-8")
+    assert f">{initial}</text>" in response.text
+    assert response.text.replace(f">{initial}</text>", "></text>", 1) == plain  # only the initial differs
+
+
+@pytest.mark.parametrize("initial", ["m", "MM", "%3C", "-"])
+def test_standard_license_rejects_other_initials(client, initial):
+    """LCS-12: only one character A-Z or 0-9."""
+    assert client.get(f"/license-buttons/standard-license/{initial}.svg").status_code == 404
+
+
+def test_details_unknown_without_button(client, library):
+    """AC-13: a value outside the list shows no button."""
+    make_model(library, "Home/Hook", id=ID, license="My own terms")
+    assert "license-button" not in license_field(client)

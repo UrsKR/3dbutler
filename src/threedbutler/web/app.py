@@ -5,6 +5,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 """
 
 import hashlib
+import re
 import threading
 from dataclasses import asdict
 from datetime import datetime
@@ -44,6 +45,7 @@ from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..library import FileEntry, Library, LibraryNotFound
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
+from ..licenses import foundry_initial
 from ..licenses import recognise as recognise_license
 from ..linkfiles import is_web_url
 from ..moving import MoveRefused, move_into_group, move_model, start_group
@@ -233,12 +235,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.filters["plural"] = plural  # NFR-11
     templates.env.filters["inner_path"] = inner_path  # NFR-13
     templates.env.filters["license_info"] = recognise_license  # SPEC-036 LCS-01
+    templates.env.filters["foundry_initial"] = foundry_initial  # SPEC-036 LCS-12
     templates.env.globals["license_suggestions"] = LICENSE_SUGGESTIONS  # SPEC-036 LCS-06
     templates.env.filters["timestamp"] = timestamp
     app.state.templates = templates
     templates.env.globals["static"] = static_url
     templates.env.globals["version"] = __version__
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
+
+    @app.get("/license-buttons/standard-license/{initial}.svg")
+    def standard_license_button(initial: str):
+        """SPEC-036 LCS-12: the Standard License button with the foundry's initial in the circle."""
+        if not re.fullmatch(r"[A-Z0-9]", initial):
+            return PlainTextResponse("Not found", status_code=404)
+        plain = (WEB_DIR / "static" / "standard-license.svg").read_text(encoding="utf-8")
+        start = plain.index('<text id="initial"')
+        end = plain.index("></text>", start) + 1
+        return Response(plain[:end] + initial + plain[end:], media_type="image/svg+xml")
 
     def thumbnail(model) -> dict:
         """PRV-04, PRV-05, D-3, D-8: the cached thumbnail, or what the overview has to render."""

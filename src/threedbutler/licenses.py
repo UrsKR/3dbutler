@@ -5,6 +5,7 @@ Bundled with the application; recognising a license needs no internet access (LC
 
 import re
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 CC_BASE = "https://creativecommons.org/licenses/"
 CC0_LINK = "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -38,6 +39,8 @@ class License:
 
     link: str | None = None
     note: str | None = None
+    button: str | None = None  # Creative Commons button below static/vendor/ (LCS-10, LCS-11, LCS-13)
+    foundry_button: bool = False  # own button with the foundry's initial (LCS-12)
 
 
 def _normalise(value: str) -> str:
@@ -55,14 +58,23 @@ def recognise(value: str | None) -> License | None:
     for path, spellings in _CREATIVE_COMMONS.items():
         if base in spellings:
             if version is None:
-                return License(f"{CC_BASE}{path}/", NO_VERSION)  # LCS-07
+                return License(f"{CC_BASE}{path}/", NO_VERSION, f"cc/{path}.svg")  # LCS-07, LCS-10
             if version in CC_VERSIONS:
-                return License(f"{CC_BASE}{path}/{version}/")
+                return License(f"{CC_BASE}{path}/{version}/", button=f"cc/{path}.svg")
             return None
     if base in _CC0 and version in (None, "1.0"):
-        return License(CC0_LINK)
+        return License(CC0_LINK, button="cc/cc-zero.svg")
     if version is None and key in _PUBLIC_DOMAIN:
-        return License()
+        return License(button="cc/publicdomain.svg")  # LCS-11
     if version is None and key in _STANDARD_DIGITAL_FILE:
-        return License(note=FOUNDRY_TERMS)
+        return License(note=FOUNDRY_TERMS, foundry_button=True)  # LCS-12
     return None
+
+
+def foundry_initial(source_urls: list[str] | None) -> str | None:
+    """The initial of the foundry of the first source link, upper case, or None (LCS-12)."""
+    if not source_urls:
+        return None
+    host = urlsplit(source_urls[0].strip()).hostname or ""
+    host = host.removeprefix("www.")
+    return next((c.upper() for c in host if c.isalnum()), None)
