@@ -31,10 +31,10 @@
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
-| [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
+| [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Withdrawn (2026-12-17) |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 withdrawn) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
-| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
+| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Draft (step 8) |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |

@@ -28,6 +28,8 @@ Order approved by the user on 2026-12-13.
 | 6a | Tests on Windows and Linux | SPEC-028 (GitHub Actions, public repository, Q-138) | Built 2026-12-17: workflow `.github/workflows/tests.yml`; first green run on Linux, Windows and macOS (run 50019918715, commit 7d8947f). Fixes: three.js was git-ignored; tests made platform-independent; NFR-13 (paths with `/`). Done, reviewed and approved by the user (2026-12-17). Released as version 0.6.0 |
 | 6b | License links and suggestions (go given by the user 2026-12-17): built-in list of common licenses with a link to the license text, suggestions while typing, offline; no summaries (user, 2026-12-17; Q-136, Q-147); license buttons (LCS-10 to LCS-13, Q-148) | SPEC-036; SPEC-006 DET-15 | Built 2026-12-17 (965 tests green, including the license buttons; button placement LCS-14 built for review, Q-149); reviewed and approved by the user (2026-12-17). Released as version 0.6.0 |
 | 7 | Own creations: reserved creator value "Own creation", overview filter and icon; published / unpublished via keywords (after step 6, user 2026-12-15; refined 2026-12-17, Q-084, Q-151) | SPEC-031 OWN-01 to OWN-09 | Spec approved by the user (2026-12-17). Built 2026-12-17 (998 tests green). Done, reviewed and approved by the user (2026-12-17). Released as version 0.7.0 |
+| 8 | Launchers: start 3DButler without a terminal on macOS, Windows and Linux; sub-steps per system as required (user, 2026-12-17) | SPEC-016 (draft refined 2026-12-17; sub-steps 8a common + macOS, 8b Windows, 8c Linux) | Spec in draft |
+| 9 | More file types; sub-steps per file type as required (user, 2026-12-17) | SPEC-020 to SPEC-026 (to be refined first) | |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 
@@ -54,7 +56,7 @@ are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
 
-Deferred: SPEC-013, 016, 019 to 026, 029, 030.
+Deferred: SPEC-019 to 026, 029, 030. Withdrawn: SPEC-008, SPEC-013 (2026-12-17).
 
 To be refined and scheduled (requested by the user 2026-12-14):
 

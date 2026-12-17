@@ -1,6 +1,6 @@
 # SPEC-013: Import from foundry sites
 
-- Status: Deferred (decision 2026-12-13: possible feature of a later version). Note 2026-12-17: SPEC-008 was withdrawn; its spike found anonymous automated access blocked at all three foundries (Q-019), so FIM-02 and FIM-06 would need a new approach.
+- Status: Withdrawn (user, 2026-12-17). Reason: the SPEC-008 spike (Q-019, 2026-12-17) found anonymous automated access blocked by bot protection at printables.com, makerworld.com and thingiverse.com; the app has no network feature (CLAUDE.md, NFR-01). Earlier: Deferred (decision 2026-12-13: possible feature of a later version).
 - Related: SPEC-004, SPEC-008
 
 ## Purpose
