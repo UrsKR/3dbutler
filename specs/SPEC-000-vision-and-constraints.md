@@ -19,7 +19,7 @@ no remote access. (See Q-001.)
 
 1. Overview of all known models (SPEC-005)
 2. Details page per model (SPEC-006)
-3. Optional source link per model; fetch of license and creator (SPEC-008; original title dropped 2026-12-15, Q-104)
+3. Optional source links per model; license and creator entered by hand (the fetch of SPEC-008 was withdrawn 2026-12-17; original title dropped 2026-12-15, Q-104)
 4. Keywords per model (SPEC-007)
 5. Local storage in a configurable parent directory with a defined structure,
    one directory per model (SPEC-001); grouping deferred (SPEC-014)
@@ -32,7 +32,7 @@ no remote access. (See Q-001.)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| NFR-01 | The system shall run entirely on the local machine and provide all functions except the metadata fetch (SPEC-008) without internet access. | Must |
+| NFR-01 | The system shall run entirely on the local machine and provide all functions without internet access (the metadata fetch of SPEC-008, the only exception, was withdrawn 2026-12-17). | Must |
 | NFR-02 | The system shall not load any resources (scripts, fonts, styles) from the internet; all assets are bundled. | Must |
 | NFR-03 | The system shall not send any telemetry or usage data. | Must |
 | NFR-04 | The system shall run on macOS, Windows and Linux from the first version (Q-002, confirmed). Platform-specific behaviour (default paths, launching programs, file manager) is encapsulated. | Must |

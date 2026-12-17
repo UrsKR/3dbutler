@@ -26,13 +26,13 @@
 | [SPEC-005](SPEC-005-model-overview.md) | Model overview | Implemented (OVR-17 in step 4c) |
 | [SPEC-006](SPEC-006-model-details.md) | Model details page | Partly implemented |
 | [SPEC-007](SPEC-007-keywords.md) | Keywords | Implemented |
-| [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Draft |
+| [SPEC-008](SPEC-008-source-link-metadata.md) | Source link and metadata fetch | Withdrawn (2026-12-17) |
 | [SPEC-009](SPEC-009-model-preview.md) | Model preview (STL, 3MF) | Implemented |
 | [SPEC-010](SPEC-010-slicer-handover.md) | Slicer handover | Withdrawn (2026-12-14) |
 | [SPEC-011](SPEC-011-settings.md) | Settings | Implemented |
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Deferred |
-| [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 with step 6) |
+| [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 withdrawn) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Deferred |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |

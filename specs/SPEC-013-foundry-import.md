@@ -1,6 +1,6 @@
 # SPEC-013: Import from foundry sites
 
-- Status: Deferred (decision 2026-12-13: possible feature of a later version)
+- Status: Deferred (decision 2026-12-13: possible feature of a later version). Note 2026-12-17: SPEC-008 was withdrawn; its spike found anonymous automated access blocked at all three foundries (Q-019), so FIM-02 and FIM-06 would need a new approach.
 - Related: SPEC-004, SPEC-008
 
 ## Purpose

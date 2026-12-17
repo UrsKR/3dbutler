@@ -1,6 +1,6 @@
 # SPEC-008: Source link and metadata fetch
 
-- Status: Draft
+- Status: Withdrawn (2026-12-17, user: "Drop the entire feature. Manual is good enough."). Creator, licence and source links stay manual fields (SPEC-002, SPEC-006). SRC-12 (offline licence summary) is not network-dependent; whether it is kept is open (Q-136).
 - Related: SPEC-002, SPEC-004, SPEC-006, NFR-01
 
 ## Purpose
@@ -57,6 +57,13 @@ their terms of use must be checked.
 
 - Downloading model files from the foundry (Q-012)
 - Login to foundry accounts
+
+## Spike result (Q-019, 2026-12-17)
+
+- printables.com, makerworld.com and thingiverse.com answer requests from a non-browser client with a bot-protection challenge page (HTTP 403, "Just a moment..."). Anonymous automated fetching is therefore not possible without disguising the client as a browser, which 3DButler will not do.
+- robots.txt: Printables and MakerWorld allow access to model pages; the robots.txt of Thingiverse is itself behind the challenge.
+- Offline alternative examined: 53 of the 62 link files in the collection carry the creator in their file name (Printables 42, Thingiverse 7, MakerWorld 4). Not pursued: the user dropped the feature.
+- Consequence: the spec is withdrawn; no ADR is needed.
 
 ## Open questions
 

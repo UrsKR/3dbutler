@@ -25,7 +25,7 @@ user's browser on `127.0.0.1`.
 | 3D preview | three.js with its STL and 3MF loaders, bundled in the repository (no CDN) |
 | Metadata storage | JSON sidecar per model (source of truth, LIB-04) |
 | Index / search | In-memory index, rebuilt from the sidecars at start and on rescan (LIB-06). SQLite in the application data directory only when needed (e.g. thumbnail cache, step 3). Amendment 2026-12-13, approved by the user. |
-| HTTP client (SPEC-008) | httpx, used only by the foundry adapters |
+| HTTP client (SPEC-008) | None: SPEC-008 was withdrawn 2026-12-17. httpx stays a development dependency for the test client only. |
 | Packaging / tooling | uv for dependencies and running (Python 3.13 managed by uv); pytest for tests; ruff for linting |
 | Settings | JSON file in the OS-specific user configuration directory (platformdirs) |
 | Start | A command `3dbutler` that starts the server and opens the browser (SPEC-015) |

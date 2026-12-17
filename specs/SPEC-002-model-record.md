@@ -16,7 +16,7 @@ Defines which information 3DButler keeps per model and how it is stored.
 | title | text | yes | user | Display name in 3DButler. |
 | description | text (Markdown) | no | user | Free notes, e.g. print settings that worked. |
 | keywords | list of text | no | user | See SPEC-007. |
-| source_urls | list of URLs | no | user / discovered | Links to foundry pages (original, remixes). The first one is the main link used for the metadata fetch. See SPEC-008, ADD-06. |
+| source_urls | list of URLs | no | user / discovered | Links to foundry pages (original, remixes). The first one is the main link. See ADD-06 (the metadata fetch of SPEC-008 was withdrawn 2026-12-17). |
 | ~~original_title~~ | text | no | - | Withdrawn 2026-12-15 (Q-104): no longer shown, edited, fetched or searched. A value already in a sidecar is kept untouched like any unknown field (MOD-07). |
 | creator_name | text | no | fetched / user | Creator on the foundry. |
 | license | text | no | fetched / user | License as stated on the foundry (e.g. "CC BY 4.0"). |

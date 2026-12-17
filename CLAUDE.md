@@ -32,9 +32,8 @@ steps and not all built yet; the status line names what is still open (user, 202
 
 ## Hard constraints (from the user)
 
-- Runs entirely locally. No internet access required for any core function.
-  The only network feature is the optional, user-triggered metadata fetch from
-  foundry sites (SPEC-008); the app must work fully without it.
+- Runs entirely locally. No internet access required for any function; the app
+  has no network feature (the metadata fetch of SPEC-008 was withdrawn 2026-12-17).
 - Technology stack: `docs/adr/ADR-0001-technology-stack.md` (status: Accepted).
   Local web app, UI in the user's browser.
 - The library directory structure must stay usable without 3DButler running

@@ -7,7 +7,6 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-019 | SPEC-008 | Technical spike on foundry access (anonymous first, else logged in; terms of use). Approved; scheduled for step 6. | | |
 | Q-084 | SPEC-031 (deferred) | Own creations: dedicated field or keyword ("label")? | Dedicated field in the sidecar. | |
 | Q-085 | SPEC-031 (deferred) | Removing the mark: creator empty or restored? | Empty. | |
 | Q-086 | SPEC-031 (deferred) | Marking a model that has a creator: remove on save or refuse? | Remove on save, with a notice. | |
@@ -18,11 +17,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. metadata fetch)? | To be decided later (user). | |
 | Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
 | Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
-| Q-126 | SPEC-014, SPEC-008 | Metadata fetch per member of a group, from the member's first source link? | Decide with SPEC-008 (user, 2026-12-16). | |
+| Q-136 | SPEC-008 SRC-12, SPEC-006 DET-15, SPEC-019 | Keep the offline license summary (built-in list of common licences with a short summary and a link to the text), now that the fetch is withdrawn? | | |
+| Q-137 | SPEC-002, SPEC-006 DET-02a | The record field `metadata_fetched_at` and the row "Metadata fetched" under "More information" have no purpose any more. Remove the row; keep the field in existing sidecars untouched? | Remove the row; keep reading and writing the field unchanged, so existing sidecars stay valid. | |
 
 ## To ask again before step 6 starts
 
-- Q-126: metadata fetch per group member (SPEC-014 GRP-23), together with SPEC-008 and Q-019.
+- SPEC-028 (open question there): which service runs the Windows and Linux tests; it requires a hosted repository.
 
 ## Answered
 
@@ -148,6 +148,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-133 | Move page as the one place for "Into a new group" and "Into a group" (targets: category / subcategory, existing group, new group)? | Yes: one move page with three kinds of target; the details page keeps its single move icon (user, 2026-12-16). | SPEC-035 |
 | Q-134 | Is "New model in this group" / "Import a folder into this group" on the group page enough, with existing models moved in from their own move page? | Yes: the group page offers new model and import into the group; existing models are moved in from their own move page; a model picker is deferred (user, 2026-12-16). | SPEC-035 |
 | Q-135 | Move page: hide targets that are not possible? May a member start a new group? | No hiding: every target is shown, unavailable ones disabled with the reason (principle of least surprise). Members can start a new group; it is created next to their current group, as groups are not nested (user, 2026-12-17; place confirmed). | SPEC-035 MEM-01, MEM-08 |
+| Q-019 | Technical spike on foundry access | Done 2026-12-17: all three foundries answer non-browser clients with a bot-protection challenge (403); the client is not disguised as a browser. The user then withdrew the metadata fetch ("Manual is good enough.", 2026-12-17). | SPEC-008 Withdrawn |
+| Q-126 | Metadata fetch per group member? | Moot: the fetch was withdrawn (user, 2026-12-17). | SPEC-014 GRP-23 Withdrawn |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |

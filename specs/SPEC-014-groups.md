@@ -1,6 +1,6 @@
 # SPEC-014: Groups of models
 
-- Status: Implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16; step 5c built 2026-12-16: GRP-04, GRP-13, GRP-14, GRP-15, approved by the user 2026-12-16; step 5d built 2026-12-16: GRP-16, GRP-17, GRP-18, GRP-24, GRP-26 deletion part, choosing the thumbnail of GRP-14, approved by the user 2026-12-16). Implemented; released as version 0.5.0. Deferred and withdrawn requirements excluded; GRP-23 follows with SPEC-008 in step 6. Approved by the user 2026-12-16 for build step 5.
+- Status: Implemented (step 5a built 2026-12-16: GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26 rescan part; step 5b built 2026-12-16: GRP-27 to GRP-31, added by Q-129 and approved by the user 2026-12-16; step 5c built 2026-12-16: GRP-04, GRP-13, GRP-14, GRP-15, approved by the user 2026-12-16; step 5d built 2026-12-16: GRP-16, GRP-17, GRP-18, GRP-24, GRP-26 deletion part, choosing the thumbnail of GRP-14, approved by the user 2026-12-16). Implemented; released as version 0.5.0. Deferred and withdrawn requirements excluded; GRP-23 withdrawn 2026-12-17 with SPEC-008. Approved by the user 2026-12-16 for build step 5.
 - Related: SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-006, SPEC-007, SPEC-009, SPEC-017, SPEC-027, SPEC-029, SPEC-034
 
 ## Purpose
@@ -30,7 +30,7 @@ model with its own record; the overview shows the group as one entry.
   overview; the group's thumbnail comes from the group's own files first.
 - **Q-115:** no nesting. A group contains members and its own files, never another group.
 - **Q-123:** groups at other levels are deferred (GRP-19).
-- **Q-126:** the metadata fetch for members is decided with SPEC-008 in step 6 (GRP-23).
+- **Q-126:** moot; the metadata fetch was withdrawn with SPEC-008 (user, 2026-12-17; GRP-23).
 - **Confirmed additions:** GRP-04, GRP-12, GRP-17 and GRP-18 (user, 2026-12-16), adjusted to Q-127.
 - **Q-130, counts and split (user, 2026-12-16):** overview counts count cards, a group once (GRP-04). The pages are built in two steps: 5c overview and viewing, 5d editing.
 - **Q-129, importing groups (user, 2026-12-16):** "Import folder" recognises groups: a folder with model files and model sub-folders is imported as a group (GRP-27); a list of folders directly in the chosen folder can be imported as one group (GRP-28); deeper in a list, the rule of GRP-11 applies relative to the chosen folder (GRP-29). Built next, as step 5b; the group pages become step 5c.
@@ -87,7 +87,7 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 | GRP-20 | Each member has its own source links, creator and licence, in its own sidecar (SPEC-002). | Must | Q-124, Q-127 |
 | GRP-21 | Orphaned member entries in the group record. | Withdrawn (Q-127): the group record holds no member data. | Q-125 |
 | GRP-22 | Creating a new member folder in the app. (Renaming members: GRP-15.) | Moved to SPEC-035 MEM-04, MEM-05 (user, 2026-12-16) | Q-122 |
-| GRP-23 | Metadata fetch for members. As members are models, the fetch of SPEC-008 may work on a member's page as on any model's. | To be decided in step 6, with SPEC-008 (user, 2026-12-16; Q-126) | Q-126 |
+| GRP-23 | ~~Metadata fetch for members. As members are models, the fetch of SPEC-008 may work on a member's page as on any model's.~~ | Withdrawn (2026-12-17, with SPEC-008) | Q-126 |
 | GRP-24 | When a member's folder or files are renamed in the app, and the group's chosen thumbnail is among them, the group record follows the new name (as TDY-06 for models). | Must | Q-127 |
 | GRP-25 | The rescan report (SPEC-004 ADD-09) counts adopted groups separately from adopted models, e.g. "1 group and 3 models were adopted"; adopted members count as models. Groups removed under GRP-26 are named in the report. | Must | Q-127 |
 | GRP-26 | An empty group is removed: a group folder that holds no member and no files except the group record (and system files such as `.DS_Store`, as for LIB-19) is deleted with its record, and category and subcategory folders that become empty go too (LIB-19). This happens right after the app deletes the group's last member, and on a rescan that finds such a group (e.g. its last member moved out by hand). A group without members that still holds files of its own is not removed; it is reported as a problem "Group without members". | Must | user, 2026-12-16 |

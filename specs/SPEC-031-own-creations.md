@@ -43,7 +43,7 @@ designs apart from downloaded ones and list only my own designs.
 - Q-084: Dedicated field or a keyword ("label")? Proposal: a dedicated field in the sidecar (e.g. `own_creation: true`), not a keyword.
 - Q-085: When the mark is removed again: creator field empty, or the creator from before restored? Proposal: empty.
 - Q-086: Marking a model that has a creator: remove the creator on saving (with a notice), or refuse until the field is emptied? Proposal: remove on saving, with a notice on the edit page.
-- Q-087: Metadata fetch (SPEC-008) for own creations published on a foundry: should the fetch leave the mark alone and not set a creator? Proposal: yes.
+- Q-087 (moot since SPEC-008 was withdrawn 2026-12-17): Metadata fetch (SPEC-008) for own creations published on a foundry: should the fetch leave the mark alone and not set a creator? Proposal: yes.
 - Q-088: Display: the fixed text "Own creation", or a configurable own name (new setting)? Proposal: "Own creation".
 - Q-089: Should own creations be marked on overview cards and in the list view? Proposal: a small marker.
 - Q-099: Default state when a model is marked as own creation: unpublished or published? Proposal: unpublished. Storage form follows Q-084 (e.g. `own_creation: "unpublished"` or `"published"`).
