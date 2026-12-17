@@ -54,6 +54,7 @@
 | [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
 | [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Implemented (step 5f, version 0.5.5) |
+| [SPEC-036](SPEC-036-license-summary.md) | License summary | Approved |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

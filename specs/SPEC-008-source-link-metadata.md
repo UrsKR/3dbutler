@@ -1,6 +1,6 @@
 # SPEC-008: Source link and metadata fetch
 
-- Status: Withdrawn (2026-12-17, user: "Drop the entire feature. Manual is good enough."). Creator, licence and source links stay manual fields (SPEC-002, SPEC-006). SRC-12 (offline licence summary) is not network-dependent; whether it is kept is open (Q-136).
+- Status: Withdrawn (2026-12-17, user: "Drop the entire feature. Manual is good enough."). Creator, licence and source links stay manual fields (SPEC-002, SPEC-006). SRC-12 (offline license summary) is kept and moved to SPEC-036 (user, 2026-12-17, Q-136).
 - Related: SPEC-002, SPEC-004, SPEC-006, NFR-01
 
 ## Purpose

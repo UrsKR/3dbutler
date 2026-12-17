@@ -1,6 +1,6 @@
 # SPEC-006: Model details page
 
-- Status: Partly implemented (steps 2 and 3; DET-08 withdrawn 2026-12-17 with SPEC-008; DET-15 open, Q-136). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
+- Status: Partly implemented (steps 2 and 3; DET-08 withdrawn 2026-12-17 with SPEC-008; DET-15 kept, now SPEC-036, step 6a, Q-136). Earlier: Approved (2026-12-14, scope of build step 2 per docs/roadmap.md). Revised 2026-12-14: split into build steps 2a to 2j (Q-078); DET-03, DET-09 moved to step 3, DET-07 to step 5, DET-08, DET-15 to step 6 (Q-079); DET-06, DET-10, DET-11 reworded (Q-080, Q-081, Q-083).
 - Related: SPEC-002, SPEC-003, SPEC-007, SPEC-008, SPEC-009, SPEC-010
 
 ## Purpose
@@ -41,7 +41,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 |----|-------------|----------|
 | DET-01 | The system shall provide a details page for every model, reachable from the overview and via a stable address based on the model's UUID. | Must |
 | DET-02 | The system shall show all fields of the model record (SPEC-002); empty fields are shown as "not set". Timestamps, including file modification dates, are shown in the computer's local time (confirmed by the user 2026-12-14). | Must |
-| DET-02a | Fields of little general interest (metadata fetched, thumbnail file, added, changed, ID; ID added per Q-105) are collapsed under "More information" and shown on demand. The section is closed each time the page opens; its state is not remembered (user, 2026-12-15). | Should |
+| DET-02a | Fields of little general interest (thumbnail file, added, changed, ID; ID added per Q-105; "metadata fetched" removed 2026-12-17, Q-137) are collapsed under "More information" and shown on demand. The section is closed each time the page opens; its state is not remembered (user, 2026-12-15). | Should |
 | DET-03 | The system shall show the preview of a selected file (SPEC-009); initially the model's preview file, otherwise the first 3MF, otherwise the first STL, as in PRV-05 (Q-109, user 2026-12-15). Another STL or 3MF file is chosen with its "preview" icon in the file list (PRV-11). | Must (step 3, Q-079) |
 | DET-04 | The system shall list all files in one table, grouped by category (CAD, printable, other) with a slim group row per category that names it and its number of files; empty groups are left out. Each file shows the information from FIL-04. (Decided by the user 2026-12-14: one list instead of one table per category.) | Must |
 | DET-05 | The system shall allow editing title, description, keywords, source link, creator and license (original title dropped 2026-12-15, Q-104), and saving or discarding the changes. Editing happens on a separate edit page, opened with "Edit" on the details page, with "Save" and "Cancel" (decision 2026-12-14). "Edit" is a pen icon directly after the title, with "Edit" as accessible name and tooltip (user, 2026-12-15). | Must |
@@ -56,7 +56,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 | DET-12 | Other models of the same group. | Deferred (SPEC-014) |
 | DET-13 | The system shall warn before leaving the page with unsaved changes. | Should |
 | DET-14 | The system shall show the model's category and subcategory and allow changing them (CAT-04). | Must |
-| DET-15 | The system shall show the license as a short summary and a link to the license text (SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6, Q-079) |
+| DET-15 | The system shall show the license as a short summary and a link to the license text (SPEC-036, formerly SRC-12). Until then the license is an editable text field (DET-05). | Must (step 6a, Q-079, Q-136) |
 | DET-16 | The system shall list other files as their own group in the file list (DET-04, SPEC-018). | Must |
 
 ## Acceptance criteria
@@ -69,7 +69,7 @@ origin and license, edit its data and open its files, e.g. in the slicer.
 - **AC-7** (DET-05, DET-05b): Given the edit page, when the user enters the creator "Maker Max" and the source link `ftp://example.org/x` and saves, then nothing is saved and the message names `ftp://example.org/x`; when the link is corrected to `https://example.org/x` and saved, then the details page shows both values.
 - **AC-8** (DET-13): Given unsaved changes on the edit page, when the user clicks "Cancel" or leaves the page, then the browser asks for confirmation.
 - **AC-9** (DET-04, DET-16, DET-11): Given a model with `lid.FCStd`, `lid.stl`, `lid.3mf` and `info.pdf`, when the details page opens, then one file table shows the group rows "CAD files · 1", "Printable files · 2" and "Other files · 1" in this order, and "Add files" and "Show folder in file manager" are in the header line above the table.
-- **AC-10** (DET-02a): Given a model, when the details page opens, then creator, license and source links are visible and "Metadata fetched", "Thumbnail file", "Added", "Changed" and "ID" are not; when the user opens "More information", then they are visible.
+- **AC-10** (DET-02a): Given a model, when the details page opens, then creator, license and source links are visible and "Thumbnail file", "Added", "Changed" and "ID" are not; when the user opens "More information", then they are visible.
 - **AC-5** (DET-10): Given the description "Line 1\nLine 2 <b>x</b>", when the page opens, then both lines are shown on separate lines and `<b>` appears as text.
 
 ## Open questions

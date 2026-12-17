@@ -17,12 +17,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-100 | SPEC-031 (deferred) | Further fields an unpublished creation does not need (e.g. metadata fetch)? | To be decided later (user). | |
 | Q-101 | SPEC-031 (deferred) | Setting to unpublished: remove license and links, or keep them hidden? | Keep them hidden. | |
 | Q-102 | SPEC-031 (deferred) | Filter by published / unpublished? | Not in the first version. | |
-| Q-136 | SPEC-008 SRC-12, SPEC-006 DET-15, SPEC-019 | Keep the offline license summary (built-in list of common licences with a short summary and a link to the text), now that the fetch is withdrawn? | | |
-| Q-137 | SPEC-002, SPEC-006 DET-02a | The record field `metadata_fetched_at` and the row "Metadata fetched" under "More information" have no purpose any more. Remove the row; keep the field in existing sidecars untouched? | Remove the row; keep reading and writing the field unchanged, so existing sidecars stay valid. | |
-
-## To ask again before step 6 starts
-
-- SPEC-028 (open question there): which service runs the Windows and Linux tests; it requires a hosted repository.
 
 ## Answered
 
@@ -150,6 +144,13 @@ affected spec. Answered questions stay here for traceability.
 | Q-135 | Move page: hide targets that are not possible? May a member start a new group? | No hiding: every target is shown, unavailable ones disabled with the reason (principle of least surprise). Members can start a new group; it is created next to their current group, as groups are not nested (user, 2026-12-17; place confirmed). | SPEC-035 MEM-01, MEM-08 |
 | Q-019 | Technical spike on foundry access | Done 2026-12-17: all three foundries answer non-browser clients with a bot-protection challenge (403); the client is not disguised as a browser. The user then withdrew the metadata fetch ("Manual is good enough.", 2026-12-17). | SPEC-008 Withdrawn |
 | Q-126 | Metadata fetch per group member? | Moot: the fetch was withdrawn (user, 2026-12-17). | SPEC-014 GRP-23 Withdrawn |
+| Q-136 | Keep the offline license summary (SRC-12) after the fetch was withdrawn? | Keep it and put it on the roadmap (user, 2026-12-17). | SPEC-036; roadmap step 6a |
+| Q-137 | Field `metadata_fetched_at` and the row "Metadata fetched"? | Remove both; one-time cleanup of the sidecars, then forget the field ever existed ("we are in trial mode and unpublished"; user, 2026-12-17). | SPEC-002 MOD-10, SPEC-006 DET-02a |
+| Q-138 | Where do the Windows and Linux tests run? | GitHub Actions, public repository; the user creates the repository and connects the remote (user, 2026-12-17). | SPEC-028 |
+| Q-139 | Matching a license value to the built-in list? | A few accepted spellings per entry, compared ignoring case, spaces and hyphens; taken from the collection (user, 2026-12-17). | SPEC-036 LCS-05 |
+| Q-140 | Suggest the known licenses on the edit page while typing? | Yes; free text stays possible (user, 2026-12-17). | SPEC-036 LCS-06 |
+| Q-141 | Scope of the "build process"? | Tests plus `uv build` on Linux; releases stay manual for now (user, 2026-12-17). | SPEC-028 XPT-08 |
+| Q-142 | License of the project? | GNU GPL version 3, file `LICENSE.md` (user, 2026-12-17; first CC BY-NC-SA 4.0, changed the same day). | LICENSE.md |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |
