@@ -14,7 +14,8 @@ in the file manager. Offer the fix directly in the problems list.
 ## User story
 
 As a maker tidying my library, I want to fix "Files outside any model folder" and "Empty folder" with
-one action in the problems list, so that I don't have to switch to the file manager.
+one action in the problems list, so that I don't have to switch to the file manager; and for any other warning, I want to open its
+folder in the file manager with one click.
 
 ## Requirements (draft; the user's suggestions, with Claude's proposals marked)
 
@@ -25,6 +26,7 @@ one action in the problems list, so that I don't have to switch to the file mana
 | FIX-03 | (Proposal) Both actions ask for confirmation, naming the files or the folder, and the list is updated afterwards without a full rescan, or by one (Q-187). | Should |
 | FIX-04 | (Proposal) "Delete all empty folders" for all reported empty folders at once (Q-186). | Could |
 | FIX-05 | (Proposal) ADD-07 changes from "without changing anything" to "reports, and offers FIX-01 and FIX-02"; nothing is changed without the user's action. | Must |
+| FIX-06 | Every warning in the problems list, of every kind (not only those of FIX-01 and FIX-02), offers "Show folder": the folder the warning names opens in the system's file manager (Finder, Explorer, the desktop's file manager), with the same mechanism and error message as FIL-09. Only folders inside the library are opened; the action is not offered when the folder no longer exists. (User, 2026-12-18) | Must |
 
 ## Acceptance criteria (draft)
 
@@ -52,12 +54,16 @@ one action in the problems list, so that I don't have to switch to the file mana
   `.DS_Store`; to verify in the scan). Deleting removes those hidden files with the folder. Deleting is
   permanent, as in SPEC-029; the confirmation says so. A parent that becomes empty is reported at the
   next rescan rather than deleted along (simpler, nothing deleted unasked).
-- **Order of work:** FIX-02 is small and independent; FIX-01 needs the import logic of ADD (sidecar,
-  naming) and is larger. Building FIX-02 first is possible.
+- **Show folder (FIX-06):** the building block exists (FIL-09, `reveal_command`); for a warning about
+  files the folder containing them is opened. In the Linux Flatpak it goes through the portal, like
+  FIL-09 (part of the check of 8f).
+- **Order of work:** FIX-06 and FIX-02 are small and independent; FIX-01 needs the import logic of
+  ADD (sidecar, naming) and is larger. Building FIX-06 and FIX-02 first is possible.
 
 ## Out of scope
 
-- Other problem kinds (nested folders, too deep, odd names, invalid sidecars); possible later.
+- Fix actions for other problem kinds (nested folders, too deep, odd names, invalid sidecars);
+  possible later. "Show folder" (FIX-06) covers them all.
 - Moving files between existing models.
 
 ## Open questions
