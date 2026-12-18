@@ -152,7 +152,7 @@ def test_launcher_python():
 @pytest.fixture
 def no_server(monkeypatch):
     started = []
-    monkeypatch.setattr(cli, "run_server", lambda *args: started.append(args))
+    monkeypatch.setattr(cli, "run_server", lambda *args, **kwargs: started.append((args, kwargs)))
     monkeypatch.setattr(cli, "open_browser", lambda url: started.append(url))
     monkeypatch.setattr(cli, "probe_port", lambda host, port: "free")
     return started
@@ -352,7 +352,7 @@ def test_running_instance_keeps_its_log(launched, monkeypatch):
 def test_unexpected_error_reported(launched, monkeypatch):
     log, dialogs = launched
 
-    def broken(*args):
+    def broken(*args, **kwargs):
         raise RuntimeError("boom")
 
     monkeypatch.setattr(cli, "run_server", broken)
@@ -381,7 +381,7 @@ def test_dialog_command(platform):
         assert command is None  # Windows: a message box through the system library; Linux: 8c
 
 
-# --- the server can be stopped (LCH-04, LCH-08, AC-7) ---------------------------------------------
+# --- the server can be stopped; the Dock on macOS (LCH-04, LCH-08, AC-7, Q-179) ---------------------------------------------
 
 def free_port():
     with socket.socket() as s:
@@ -404,8 +404,8 @@ def test_server_stops_on_request(config_dir, library, mac):
     assert not thread.is_alive()
 
 
-class FakeTray:
-    """Blocks in run() until stopped, like a real tray; `action` plays the user's menu choice."""
+class FakeLoop:
+    """Blocks in run() until stopped, like the macOS event loop; `action` plays the user's Dock choice."""
 
     def __init__(self, open_page, quit, action):
         self.open_page, self.quit, self.action = open_page, quit, action
@@ -414,7 +414,7 @@ class FakeTray:
     def run(self, on_ready):
         on_ready()
         self.action(self)
-        assert self.stopped.wait(10), "the tray was not stopped"
+        assert self.stopped.wait(10), "the event loop was not stopped"
 
     def stop(self):
         self.stopped.set()
@@ -431,61 +431,82 @@ class FakeServer:
         self.stopped.set()
 
 
-def tray_playing(action, trays):
-    def make_tray(open_page, quit):
-        trays.append(FakeTray(open_page, quit, action))
-        return trays[-1]
-    return make_tray
+def loop_playing(action, loops):
+    def make_loop(open_page, quit):
+        loops.append(FakeLoop(open_page, quit, action))
+        return loops[-1]
+    return make_loop
 
 
-def test_serve_with_tray_quit():
-    """LCH-04, AC-7: "Quit 3DButler" in the tray stops the server, then the tray icon."""
-    server, trays = FakeServer(), []
-    cli.serve(server, "http://127.0.0.1:1/", tray_playing(lambda tray: tray.quit(), trays))
-    assert server.stopped.is_set() and trays[0].stopped.is_set()
+def test_serve_dock_quit():
+    """LCH-04, AC-7: "Quit" in the Dock menu stops the server, then the event loop."""
+    server, loops = FakeServer(), []
+    cli.serve(server, "http://127.0.0.1:1/", loop_playing(lambda loop: loop.quit(), loops))
+    assert server.stopped.is_set() and loops[0].stopped.is_set()
 
 
-def test_serve_web_quit_removes_tray():
-    """AC-7, LCH-08: when the server stops (web interface), the tray icon goes too."""
-    server, trays = FakeServer(), []
-    cli.serve(server, "http://127.0.0.1:1/", tray_playing(lambda tray: server.stop(), trays))
-    assert trays[0].stopped.is_set()
+def test_serve_web_quit_ends_loop():
+    """AC-7, LCH-08: when the server stops (web interface), the process ends too."""
+    server, loops = FakeServer(), []
+    cli.serve(server, "http://127.0.0.1:1/", loop_playing(lambda loop: server.stop(), loops))
+    assert loops[0].stopped.is_set()
 
 
-def test_serve_tray_open_page(monkeypatch):
-    """LCH-04: "Open 3DButler" opens the start page."""
-    opened, trays = [], []
+def test_serve_dock_click_opens_page(monkeypatch):
+    """LCH-04, LCH-10: a click on the Dock icon opens the start page."""
+    opened, loops = [], []
     monkeypatch.setattr(cli.webbrowser, "open", opened.append)
     cli.serve(FakeServer(), "http://127.0.0.1:1/",
-              tray_playing(lambda tray: (tray.open_page(), tray.quit()), trays))
+              loop_playing(lambda loop: (loop.open_page(), loop.quit()), loops))
     assert opened == ["http://127.0.0.1:1/"]
 
 
-def test_serve_without_tray():
-    """Q-163: where no tray is available, the server runs alone; Quit in the web interface remains."""
+def test_serve_without_loop():
+    """Windows, Linux and a start from the terminal: the server runs alone (Q-179)."""
     server = FakeServer()
     threading.Timer(0.1, server.stop).start()
     cli.serve(server, "http://127.0.0.1:1/", None)
     assert server.stopped.is_set()
 
 
-def test_serve_tray_failure_falls_back(capsys):
+def test_serve_loop_failure_falls_back(capsys):
     server = FakeServer()
 
     def broken(open_page, quit):
-        raise RuntimeError("no tray here")
+        raise RuntimeError("no Dock here")
 
     threading.Timer(0.1, server.stop).start()
     cli.serve(server, "http://127.0.0.1:1/", broken)
     assert server.stopped.is_set()
-    assert "The tray icon is not available: no tray here" in capsys.readouterr().err
+    assert "The Dock integration is not available: no Dock here" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("platform,expected", [("darwin", True), ("win32", False), ("linux", False)])
-def test_tray_switched_on(platform, expected):
-    """Decision 8a: macOS now; Windows and Linux in 8b and 8c."""
-    from threedbutler.tray import tray_factory
-    assert (tray_factory(platform) is not None) == expected
+@pytest.mark.parametrize("platform,launched,expected", [
+    ("darwin", True, True), ("darwin", False, False), ("win32", True, False), ("linux", True, False)])
+def test_event_loop_only_for_macos_launcher(platform, launched, expected):
+    """Q-179: the Dock integration on macOS, for a start from the launcher; no tray icon anywhere."""
+    from threedbutler.dock import event_loop_factory
+    assert (event_loop_factory(platform, launched) is not None) == expected
+
+
+def test_launched_start_uses_event_loop(launched, no_server):
+    cli.main(["--launched"])
+    assert [kwargs for args, kwargs in filter(lambda c: isinstance(c, tuple), no_server)] == [{"launched": True}]
+
+
+def test_terminal_start_without_event_loop(tmp_path, monkeypatch, no_server):
+    monkeypatch.setenv("THREEDBUTLER_CONFIG_DIR", str(tmp_path / "cfg"))
+    cli.main([])
+    assert [kwargs for args, kwargs in filter(lambda c: isinstance(c, tuple), no_server)] == [{"launched": False}]
+
+
+def test_no_tray_dependencies():
+    """Q-179: pystray and Pillow are gone; PyObjC only on macOS."""
+    from importlib.metadata import requires
+    names = {r.split(";")[0].split(">")[0].split("=")[0].split("<")[0].strip().lower(): r for r in requires("threedbutler")}
+    assert "pystray" not in names and "pillow" not in names
+    marker = names["pyobjc-framework-cocoa"].replace("'", '"')
+    assert 'sys_platform == "darwin"' in marker
 
 
 def test_runs_as_module():
@@ -497,17 +518,20 @@ def test_runs_as_module():
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="the application delegate exists on macOS only")
 def test_mac_delegate():
-    """RUN-06, LCH-10: a request to terminate stops the server first; the Dock icon opens the start page."""
+    """RUN-06, LCH-10: the server starts with the event loop; a request to terminate stops the server
+    first; the Dock icon opens the start page."""
     import AppKit
 
-    from threedbutler.tray import _mac_delegate_class
+    from threedbutler.dock import _mac_delegate_class
 
     calls = []
     delegate = _mac_delegate_class().alloc().init()
+    delegate.on_ready = lambda: calls.append("ready")
     delegate.on_quit = lambda: calls.append("quit")
     delegate.on_reopen = lambda: calls.append("open")
     delegate.terminating = False
+    delegate.applicationDidFinishLaunching_(None)
     assert delegate.applicationShouldTerminate_(None) == AppKit.NSTerminateLater
     assert delegate.terminating
     assert not delegate.applicationShouldHandleReopen_hasVisibleWindows_(None, False)
-    assert calls == ["quit", "open"]
+    assert calls == ["ready", "quit", "open"]

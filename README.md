@@ -37,9 +37,9 @@ Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadma
    `3DButler.app` in the Applications folder of your home directory; drag it into the Dock if you
    like. Launchers for Windows and Linux follow in a later version.
 
-While 3DButler runs, its icon in the menu bar (macOS) has the entries "Open 3DButler" and
-"Quit 3DButler"; every page also has a quit icon in the top bar. Started from a launcher, 3DButler
-writes its messages to `3dbutler.log` in its configuration directory.
+To stop 3DButler, use the quit icon in the top bar of any page; on macOS, "Quit" in its Dock menu
+works too. Started from a launcher, 3DButler writes its messages to `3dbutler.log` in its
+configuration directory.
 
 To update, run `uv tool install --reinstall .` in the folder with the new version. To uninstall,
 run `3dbutler --remove-launcher`, then `uv tool uninstall threedbutler`.

@@ -16,7 +16,7 @@ from threedbutler.settings import Settings, load_settings, save_settings
 def calls(monkeypatch):
     """Replace server start and browser opening with recorders."""
     recorded = {"server": [], "browser": []}
-    monkeypatch.setattr(cli, "run_server", lambda app, host, port: recorded["server"].append((app, host, port)))
+    monkeypatch.setattr(cli, "run_server", lambda app, host, port, **kwargs: recorded["server"].append((app, host, port)))
     monkeypatch.setattr(cli, "open_browser", lambda url: recorded["browser"].append(url))
     monkeypatch.setattr(cli, "probe_port", lambda host, port: "free")
     return recorded

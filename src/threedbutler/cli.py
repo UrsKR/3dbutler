@@ -1,4 +1,4 @@
-"""The `3dbutler` command (SPEC-015; launchers, log file and tray: SPEC-016)."""
+"""The `3dbutler` command (SPEC-015; launchers, log file and the Dock on macOS: SPEC-016)."""
 
 import argparse
 import io
@@ -14,10 +14,10 @@ import webbrowser
 from pathlib import Path
 
 from . import __version__
+from .dock import event_loop_factory
 from .launchers import LauncherError, Launchers
 from .settings import SettingsError, default_config_dir, load_settings
 from .system import show_error_dialog
-from .tray import tray_factory
 
 HOST = "127.0.0.1"  # NFR-07: loopback only
 LOG_NAME = "3dbutler.log"  # SPEC-016 LCH-09
@@ -90,40 +90,38 @@ class AppServer:
         self._server.should_exit = True
 
 
-def serve(server, url: str, make_tray) -> None:
-    """Runs the server; with a tray icon (LCH-04), the icon runs on the main thread, the server beside it.
-
-    Where no tray is available, the server runs alone and "Quit" in the web interface remains (Q-163).
-    """
-    tray = None
-    if make_tray is not None:
+def serve(server, url: str, make_loop) -> None:
+    """Runs the server; on macOS from the launcher, the event loop for the Dock (LCH-04) runs on the main
+    thread and the server beside it. Elsewhere the server runs alone (Q-179)."""
+    loop = None
+    if make_loop is not None:
         try:
-            tray = make_tray(lambda: webbrowser.open(url), server.stop)
-        except Exception as error:  # noqa: BLE001 - any failure of the system's tray means: no tray
-            print(f"The tray icon is not available: {error}", file=sys.stderr, flush=True)
-    if tray is None:
+            loop = make_loop(lambda: webbrowser.open(url), server.stop)
+        except Exception as error:  # noqa: BLE001 - without the Dock, "Quit" in the web interface remains
+            print(f"The Dock integration is not available: {error}", file=sys.stderr, flush=True)
+    if loop is None:
         server.run()
         return
 
-    def run_then_remove_tray():
+    def run_then_end_loop():
         try:
             server.run()
         finally:
-            tray.stop()  # AC-7: the icon goes with the server
+            loop.stop()  # AC-7: the process ends with the server
 
-    thread = threading.Thread(target=run_then_remove_tray, name="3dbutler-server")
+    thread = threading.Thread(target=run_then_end_loop, name="3dbutler-server")
     try:
-        tray.run(thread.start)
+        loop.run(thread.start)
     except Exception as error:  # noqa: BLE001
-        print(f"The tray icon is not available: {error}", file=sys.stderr, flush=True)
-    if thread.ident is None:  # the tray failed before the server started
+        print(f"The Dock integration is not available: {error}", file=sys.stderr, flush=True)
+    if thread.ident is None:  # the loop failed before the server started
         server.run()
     else:
         thread.join()
 
 
-def run_server(app, host: str, port: int) -> None:
-    serve(AppServer(app, host, port), f"http://{host}:{port}/", tray_factory())
+def run_server(app, host: str, port: int, launched: bool = False) -> None:
+    serve(AppServer(app, host, port), f"http://{host}:{port}/", event_loop_factory(launched=launched))
 
 
 def launchers() -> Launchers:
@@ -229,13 +227,13 @@ def start(args, log: LaunchLog | None = None) -> int:
     app = create_app(config_dir, library_override=args.library)
     print(f"3DButler is running at {url}", flush=True)
     if log:  # LCH-09: no terminal, so no Ctrl+C
-        where = " or in the menu bar / tray icon" if tray_factory() else ""
+        where = ' or with "Quit" in its Dock menu' if event_loop_factory(launched=True) else ""
         print(f'Stop it with "Quit 3DButler" in the web interface{where}.', flush=True)
     else:
         print("Press Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         open_browser(url)
-    run_server(app, HOST, port)
+    run_server(app, HOST, port, launched=log is not None)
     return 0
 
 

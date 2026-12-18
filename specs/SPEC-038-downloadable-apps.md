@@ -2,7 +2,7 @@
 
 - Status: Draft (user, 2026-12-18: built in step 8 after the launchers of SPEC-016 work, Q-154)
 - Owner: (user)
-- Related: SPEC-016 (launchers, tray, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
+- Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
   (starting), Q-141 (releases are made manually), ADR-0001 (stack)
 
 ## Purpose
@@ -22,7 +22,7 @@ any other application and start it from the Dock, the Start menu or the applicat
 | APP-01 | For each release made by the user (Q-141), GitHub Actions builds one application per system, each containing Python, 3DButler and its libraries, so that nothing else has to be installed: macOS, Windows, Linux. Formats: Q-170. | Must |
 | APP-02 | The applications are attached to the GitHub release. They are built only for a release, not for every push (SPEC-028 keeps testing every push). | Must |
 | APP-03 | Installing the application creates the system's entry (Dock-able app, Start menu entry, applications menu entry) with the application icon (SPEC-016 LCH-11); the settings page's "Create launcher" (LCH-06) is not shown in a downloaded application. | Must |
-| APP-04 | A downloaded application behaves like 3DButler started from a launcher: tray icon (LCH-04), "Quit" (LCH-08), log file and failure dialog (LCH-09), one instance (LCH-10). | Must |
+| APP-04 | A downloaded application behaves like 3DButler started from a launcher: Dock integration on macOS (LCH-04), "Quit" (LCH-08), log file and failure dialog (LCH-09), one instance (LCH-10). | Must |
 | APP-05 | Each built application is checked automatically before it is attached: it starts, answers on its local address (the health check of RUN-05) and stops again. | Must |
 | APP-06 | The README explains, per system, how to download, install and start the application, including what to do about the system's warning for an unsigned application (Q-169). | Must |
 | APP-07 | The application needs no internet access (NFR-01) and checks for no updates. | Must |

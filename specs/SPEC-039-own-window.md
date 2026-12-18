@@ -25,7 +25,7 @@ open 3DButler instead of adding browser tabs.
 | WIN-02 | Starting 3DButler, a launcher or clicking its Dock icon while it runs brings that window to the front; no second window and no browser tab open. | Must |
 | WIN-03 | Links to other sites (source links, license links) open in the default browser, not in the window. | Must |
 | WIN-04 | The 3D preview (SPEC-009), the confirmation dialogs and the path picker (ADR-0002) work in the window as in the browser (to verify per system). | Must |
-| WIN-05 | What closing the window does (quit 3DButler, or keep it running with the tray icon) is decided in Q-176. | Must |
+| WIN-05 | What closing the window does (quit 3DButler, or keep it running in the background) is decided in Q-176. A program with a window has a taskbar button on Windows and Linux, which 3DButler lacks without it (SPEC-016 Q-179). | Must |
 | WIN-06 | Whether 3DButler stays usable in the browser as well is decided in Q-177. | Should |
 
 ## Acceptance criteria (to be written with the refined requirements)
@@ -39,7 +39,8 @@ open 3DButler instead of adding browser tabs.
   as are its license, its maintenance and WebGL support in each engine.
 - On Linux the web view may need system packages (GTK or Qt); this affects the install
   instructions (SPEC-016 LCH-13) and the downloadable applications (SPEC-038).
-- The server and the tray icon (SPEC-016 LCH-04) stay; the window replaces the browser tab.
+- The server and the Dock integration on macOS (SPEC-016 LCH-04) stay; the window replaces the browser tab.
+  There is no tray icon (SPEC-016 Q-179); whether the window brings one back is part of Q-176.
 
 ## Out of scope
 
@@ -50,10 +51,10 @@ open 3DButler instead of adding browser tabs.
 
 - Q-175: Which library (pywebview or another)? Proposal: a spike at the start of the step on all three
   systems (3D preview, links, path picker), recorded in an ADR.
-- Q-176: Closing the window: quit 3DButler, or keep it running with the tray icon? Proposal: quit,
-  as most applications on Windows and Linux do; on macOS, keep it running in the menu bar until "Quit".
-- Q-177: Keep the browser as an option (e.g. "Open in browser" in the tray menu)? Proposal: yes,
-  "Open 3DButler" shows the window, a second entry opens the browser.
+- Q-176: Closing the window: quit 3DButler, or keep it running in the background (which on Windows and
+  Linux would need a tray icon again)? Proposal: quit on Windows and Linux; on macOS keep it running
+  in the Dock until "Quit", as macOS applications do.
+- Q-177: Keep the browser as an option? Proposal: yes, e.g. a menu entry "Open in browser".
 - Q-178: Order: build it as step 10 (after the file types), or before or together with the
   downloadable applications (SPEC-038), whose packaging would then include the window? Proposal:
   decide after SPEC-038's packaging spike (Q-168).

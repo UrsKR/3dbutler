@@ -34,7 +34,7 @@
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Withdrawn (2026-12-17) |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 withdrawn) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
-| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, tray) | Approved (step 8; 8a done, 8b and 8c open) |
+| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, applications menu) | Approved (step 8; 8a done, 8b and 8c open) |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
@@ -55,7 +55,7 @@
 | [SPEC-034](SPEC-034-tidy-file-names.md) | Tidying file names | Implemented |
 | [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Implemented (step 5f, version 0.5.5) |
 | [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Implemented (step 6b, version 0.6.0) |
-| [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins, tray icon) | Deferred |
+| [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins) | Deferred |
 | [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Draft (step 8, after SPEC-016) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
 

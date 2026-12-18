@@ -10,8 +10,7 @@ dependencies = [
     "jinja2",
     "python-multipart",
     "platformdirs",
-    "pystray>=0.19.5",
-    "pillow>=13.0.0",
+    "pyobjc-framework-cocoa>=13.1 ; sys_platform == 'darwin'",
 ]
 
 [project.scripts]
