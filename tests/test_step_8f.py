@@ -76,3 +76,36 @@ def test_readme_linux_download():
     assert "flatpak install --user" in section
     assert "applications menu" in section
     assert "quit icon" in section
+
+
+# --- findings of the user's check on KDE (2026-12-18) --------------------------------------------------
+
+METAINFO = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+
+
+def test_flatpak_opens_the_browser_without_a_display():
+    """Python's webbrowser only looks for graphical browsers with DISPLAY or WAYLAND_DISPLAY, which the
+    sandbox lacks; BROWSER is honoured without them."""
+    assert flatpak_config()["finish_arg"]["env=BROWSER=xdg-open"] is True
+
+
+def test_metainfo_for_the_software_centre():
+    """Name and version shown by the software centre (AppStream metadata)."""
+    import xml.etree.ElementTree as ET
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    component = ET.parse(METAINFO).getroot()
+    assert component.get("type") == "desktop-application"
+    assert component.findtext("id") == "io.github.urskr.threedbutler-app"
+    assert component.findtext("name") == "3DButler"
+    assert component.findtext("project_license") == project["project"]["license"]
+    assert component.find("launchable").text == "io.github.urskr.threedbutler-app.desktop"
+    versions = [release.get("version") for release in component.iter("release")]
+    assert versions[0] == project["project"]["version"]  # the newest release first
+
+
+def test_metainfo_installed_by_the_flatpak_build():
+    extra = flatpak_config()["modules_extra_content"]
+    assert "src/app/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml" in extra
+    assert "/app/share/metainfo/io.github.urskr.threedbutler-app.metainfo.xml" in extra
+    assert "appstreamcli validate" in linux_job()

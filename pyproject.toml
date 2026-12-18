@@ -67,6 +67,19 @@ finish_arg."share=ipc" = false
 finish_arg."device=dri" = false
 finish_arg."socket=pulseaudio" = false
 finish_arg."socket=session-bus" = false
+# Python's webbrowser looks for a graphical browser only with DISPLAY or WAYLAND_DISPLAY, which the
+# sandbox lacks; BROWSER is always honoured, and xdg-open asks the system through its portal.
+finish_arg."env=BROWSER=xdg-open" = true
+# AppStream metadata, so that the software centre shows name and version (check of 8f).
+modules_extra_content = """
+  - name: metainfo
+    buildsystem: simple
+    build-commands:
+      - install -D io.github.urskr.threedbutler-app.metainfo.xml /app/share/metainfo/io.github.urskr.threedbutler-app.metainfo.xml
+    sources:
+      - type: file
+        path: src/app/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml
+"""
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

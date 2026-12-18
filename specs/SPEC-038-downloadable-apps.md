@@ -119,6 +119,17 @@ PyInstaller documentation; Briefcase documentation.
     the log file only.
   - Settings, log and cache live in the Flatpak's own folder `~/.var/app/io.github.urskr.threedbutler-app`;
     a 3DButler installed with uv has its own settings.
+- Findings of the user's check on KDE (2026-12-18, v0.8.0), fixed:
+  - The software centre showed the name "threedbutler-app" and "No version information": Briefcase's
+    Flatpak has no AppStream metadata. The application now brings
+    `io.github.urskr.threedbutler-app.metainfo.xml` (name "3DButler", summary, license, homepage, the
+    release's version), installed by an extra module of the Flatpak build (`modules_extra_content`) and
+    checked with `appstreamcli validate` in the release workflow. Its release version must match
+    the project's version (a test checks this); a new release adds a `<release>` line.
+  - "Open" seemed to do nothing: 3DButler started, but Python's `webbrowser` looks for a graphical
+    browser only when `DISPLAY` or `WAYLAND_DISPLAY` is set, which the sandbox (without X11 and
+    Wayland) does not have. The Flatpak now sets `BROWSER=xdg-open` (`--env`), so the browser is
+    opened through the system's portal, as files are.
 - Icons: Briefcase wants PNG files named by size; the workflow copies them from the existing hicolor
   icons before building, so the repository keeps one set.
 - Release workflow: a third job on `ubuntu-latest` installs `flatpak` and `flatpak-builder`, builds,

@@ -72,8 +72,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      - name: Install Flatpak and its builder
-        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
+      - name: Install Flatpak, its builder and the AppStream checker
+        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream
+
+      # The software centre's name and version for 3DButler (SPEC-038, check of 8f)
+      - name: Check the AppStream metadata
+        run: appstreamcli validate --no-net src/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml
 
       # Briefcase wants the icons as PNG files named by size (SPEC-038 decisions for 8f)
       - name: Prepare the icons
