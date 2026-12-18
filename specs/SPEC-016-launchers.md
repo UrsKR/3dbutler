@@ -2,7 +2,8 @@
 
 - Status: Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
   Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
-  including the withdrawal of the menu bar icon); 8b, 8c open.
+  including the withdrawal of the menu bar icon); 8b built, awaiting the Windows tests on GitHub
+  Actions and the check by hand; 8c open.
   Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
   2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)
@@ -126,6 +127,24 @@ Decisions for 8a (implementation details, recorded for the review):
 - Creating replaces and removing deletes a `3DButler.app` only if its Info.plist carries this
   identifier; any other `3DButler.app` is left alone with a message.
 - (Withdrawn 2026-12-18, Q-179: the tray icon for macOS in 8a and for Windows and Linux in 8b, 8c.)
+
+Decisions for 8b (Windows; implementation details, recorded for the review):
+- The Start menu entry is the shortcut `3DButler.lnk` in the user's Start menu programs folder,
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs` (Microsoft Learn, KNOWNFOLDERID,
+  FOLDERID_Programs). Target `pythonw.exe` of the creating environment, arguments
+  `-m threedbutler --launched`, icon `icons/3dbutler.ico` inside the installed package, working
+  directory the user's home directory, description "3DButler".
+- The shortcut is written by Windows PowerShell (part of Windows) with the system's scripting
+  component (WScript.Shell); the paths are passed as environment variables, not in the command text.
+  A single command passed with `-Command` is allowed by every default execution policy ("Restricted
+  permits individual commands", Microsoft Learn, about_Execution_Policies). Without PowerShell,
+  creating the launcher fails with a message. No console window opens (CREATE_NO_WINDOW).
+- A shortcut counts as created by 3DButler if its arguments contain `-m threedbutler --launched`;
+  another `3DButler.lnk` is left alone with a message, as on macOS.
+- If the Python environment no longer exists, Windows itself reports the missing target of the
+  shortcut when it is started (3DButler cannot run then).
+- Checked automatically on GitHub Actions (Windows): a shortcut is written to a temporary folder and
+  read back (target, arguments, icon); `pythonw.exe` exists next to `python.exe` in a uv environment.
 
 ## Sub-steps (Q-160)
 

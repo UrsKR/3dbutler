@@ -132,9 +132,9 @@ def test_foreign_bundle_left_alone(mac, home):
     assert (contents / "Info.plist").exists()
 
 
-@pytest.mark.parametrize("platform", ["win32", "linux"])
+@pytest.mark.parametrize("platform", ["linux"])
 def test_other_systems_follow(home, platform):
-    """Sub-steps 8b, 8c: until then, no launcher and a clear message."""
+    """Sub-step 8c: until then, no launcher and a clear message (Windows: 8b, test_step_8b)."""
     launchers = Launchers(platform=platform, home=home, python=Path("/env/python"))
     assert not launchers.supported() and launchers.location() is None and not launchers.exists()
     with pytest.raises(LauncherError, match="later version"):

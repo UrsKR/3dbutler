@@ -46,8 +46,7 @@
     {% else %}
     {% set exists = launcher.exists() %}
     {% if exists %}<p>A launcher exists: {{ launcher.location() }}</p>{% else %}<p>There is no launcher yet.</p>{% endif %}
-    <p class="hint">A launcher starts 3DButler without a terminal. It is created as {{ launcher.location().name }} in the
-       Applications folder of your home directory and can be placed in the Dock. It starts 3DButler with
+    <p class="hint">A launcher starts 3DButler without a terminal. {{ launcher.place_description() }} It starts 3DButler with
        {{ launcher.python }}; if 3DButler is later installed elsewhere, create the launcher again.</p>
     <form method="post" action="/settings/launcher" class="buttons">
       <button type="submit" name="action" value="create">Create launcher</button>
