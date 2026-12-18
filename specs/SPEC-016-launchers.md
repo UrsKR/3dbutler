@@ -1,8 +1,8 @@
 # SPEC-016: Launchers (Dock, Start menu, applications menu)
 
 - Status: Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
-  Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18), the
-  withdrawal of the menu bar icon is to be checked; 8b, 8c open.
+  Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
+  including the withdrawal of the menu bar icon); 8b, 8c open.
   Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
   2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)
