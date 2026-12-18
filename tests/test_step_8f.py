@@ -100,6 +100,9 @@ def test_metainfo_for_the_software_centre():
     assert component.findtext("name") == "3D Butler"
     assert component.findtext("project_license") == project["project"]["license"]
     assert component.find("launchable").text == "io.github.urskr.threedbutler-app.desktop"
+    # Flatpak's appstreamcli compose needs a valid main category ("no-valid-category", v0.8.1); Briefcase's
+    # desktop entry has none, so the metainfo names those of the launcher of 8c
+    assert [c.text for c in component.iter("category")] == ["Graphics", "Viewer", "Engineering"]  # Q-189
     versions = [release.get("version") for release in component.iter("release")]
     assert versions[0] == project["project"]["version"]  # the newest release first
 

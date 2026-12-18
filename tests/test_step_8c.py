@@ -94,7 +94,7 @@ def test_create_entry(linux, data_home):
     assert entry["Name"] == "3D Butler"
     assert entry["Icon"] == "3dbutler"
     assert entry["Terminal"] == "false"
-    assert entry["Categories"] == "Graphics;3DGraphics;"
+    assert entry["Categories"] == "Graphics;Viewer;Engineering;"  # Q-189
     assert "TryExec" not in entry
     assert unquote_exec(entry["Exec"]) == [str(linux.python), "-m", "threedbutler", "--launched"]
     assert linux.exists()

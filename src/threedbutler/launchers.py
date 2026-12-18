@@ -102,7 +102,7 @@ def desktop_entry(python: Path) -> str:
             f"Exec={exec_quote(str(python))} {ARGUMENTS}\n"
             "Icon=3dbutler\n"
             "Terminal=false\n"
-            "Categories=Graphics;3DGraphics;\n")
+            "Categories=Graphics;Viewer;Engineering;\n")  # Q-189
 
 
 def _default_data_home(home: Path) -> Path:

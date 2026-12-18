@@ -152,7 +152,7 @@ Decisions for 8c (Linux; implementation details, recorded for the review):
 - The desktop entry `3dbutler.desktop` is written to `$XDG_DATA_HOME/applications` (default
   `~/.local/share/applications`) with `Type=Application`, `Name=3D Butler`, a `Comment`,
   `Exec="<python>" -m threedbutler --launched`, `Icon=3dbutler`, `Terminal=false` and
-  `Categories=Graphics;3DGraphics;`. The path in `Exec` is quoted and escaped as the Desktop Entry
+  `Categories=Graphics;Viewer;Engineering;` (Q-189; before: `Graphics;3DGraphics;`). The path in `Exec` is quoted and escaped as the Desktop Entry
   Specification requires (to verify with `desktop-file-validate` where available).
 - The icon is installed as `$XDG_DATA_HOME/icons/hicolor/<size>/apps/3dbutler.png` for every size in
   `src/threedbutler/icons/hicolor`. Removing deletes the desktop entry and those icon files whose

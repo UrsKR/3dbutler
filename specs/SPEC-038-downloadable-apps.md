@@ -126,6 +126,9 @@ PyInstaller documentation; Briefcase documentation.
     release's version), installed by an extra module of the Flatpak build (`modules_extra_content`) and
     checked with `appstreamcli validate` in the release workflow. Its release version must match
     the project's version (a test checks this); a new release adds a `<release>` line.
+    It also names the menu categories `Graphics`, `Viewer` and `Engineering` (Q-189): Flatpak's
+    `appstreamcli compose` refuses metadata without a valid main category, and Briefcase's desktop
+    entry has none (build of v0.8.1 failed with "no-valid-category", 2026-12-18).
   - "Open" seemed to do nothing: 3D Butler started, but Python's `webbrowser` looks for a graphical
     browser only when `DISPLAY` or `WAYLAND_DISPLAY` is set, which the sandbox (without X11 and
     Wayland) does not have. The Flatpak now sets `BROWSER=xdg-open` (`--env`), so the browser is
