@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   macos:
-    name: macOS application (8d)
+    name: macOS application
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +45,7 @@ jobs:
         run: gh release upload "$TAG" dist/3D-Butler-*.dmg
 
   windows:
-    name: Windows application (8e)
+    name: Windows application
     runs-on: windows-latest
     defaults:
       run:
@@ -78,7 +78,7 @@ jobs:
         run: gh release upload "$TAG" dist/3D-Butler-*.msi
 
   linux:
-    name: Linux application (8f)
+    name: Linux application
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
