@@ -17,6 +17,8 @@ PACKAGE = Path(__file__).parent
 BUNDLE_ID = "io.github.urskr.3dbutler"
 BUNDLE_NAME = "3DButler.app"
 SHORTCUT_NAME = "3DButler.lnk"
+DESKTOP_NAME = "3dbutler.desktop"
+ICON_NAME = "3dbutler.png"
 ARGUMENTS = "-m threedbutler --launched"  # LCH-07, AC-3
 
 
@@ -76,6 +78,37 @@ def _default_start_menu() -> Path | None:
     return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
 
 
+# --- Linux: the desktop entry (decision 8c) ----------------------------------------------------------
+
+_EXEC_RESERVED = set(' \t\n"\'\\><~|&;$*?#()`')
+
+
+def exec_quote(argument: str) -> str:
+    """One argument of an Exec key (Desktop Entry Specification): quoted if it has reserved characters,
+    with ", `, $ and \\ escaped inside the quotes, % doubled, then the string-level escaping of \\."""
+    text = argument.replace("%", "%%")
+    if any(c in _EXEC_RESERVED for c in argument) or not argument:
+        text = '"' + "".join("\\" + c if c in '"`$\\' else c for c in text) + '"'
+    return text.replace("\\", "\\\\")
+
+
+def desktop_entry(python: Path) -> str:
+    return ("[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=3DButler\n"
+            "Comment=Manage your 3D printing models\n"
+            f"Exec={exec_quote(str(python))} {ARGUMENTS}\n"
+            "Icon=3dbutler\n"
+            "Terminal=false\n"
+            "Categories=Graphics;3DGraphics;\n")
+
+
+def _default_data_home(home: Path) -> Path:
+    """XDG Base Directory Specification: $XDG_DATA_HOME, else ~/.local/share."""
+    value = os.environ.get("XDG_DATA_HOME")
+    return Path(value) if value and Path(value).is_absolute() else home / ".local" / "share"
+
+
 @dataclass(frozen=True)
 class Launchers:
     """The launcher of one system, for one home directory and one Python environment."""
@@ -84,10 +117,11 @@ class Launchers:
     home: Path = field(default_factory=Path.home)
     python: Path = field(default_factory=lambda: launcher_python(Path(sys.executable)))
     start_menu: Path | None = None  # Windows; default from APPDATA
+    data_home: Path | None = None  # Linux; default from XDG_DATA_HOME
     write_shortcut: Callable[[Path, Path, str, Path, Path], None] = write_windows_shortcut
 
     def supported(self) -> bool:
-        return self.platform in ("darwin", "win32")
+        return self.platform in ("darwin", "win32", "linux")
 
     def location(self) -> Path | None:
         """LCH-01, LCH-02: where the launcher is (or would be) created; None where not yet supported."""
@@ -96,7 +130,18 @@ class Launchers:
         if self.platform == "win32":
             folder = self.start_menu or _default_start_menu()
             return folder / SHORTCUT_NAME if folder else None
+        if self.platform == "linux":
+            return self._data_home() / "applications" / DESKTOP_NAME
         return None
+
+    def _data_home(self) -> Path:
+        return self.data_home or _default_data_home(self.home)
+
+    def _icons(self):
+        """Pairs of (package icon, installed icon) for the user's hicolor theme (LCH-03)."""
+        for source in sorted((PACKAGE / "icons" / "hicolor").glob(f"*/apps/{ICON_NAME}")):
+            size = source.parent.parent.name
+            yield source, self._data_home() / "icons" / "hicolor" / size / "apps" / ICON_NAME
 
     def place_description(self) -> str:
         """For the settings page: where the launcher goes and what the user can do with it."""
@@ -105,9 +150,17 @@ class Launchers:
                     "placed in the Dock.")
         if self.platform == "win32":
             return "It is created as the entry “3DButler” in your Start menu and can be pinned to Start or the taskbar."
+        if self.platform == "linux":
+            return "It is created as the entry “3DButler” in your applications menu."
         return ""
 
     def _ours(self, location: Path) -> bool:
+        if self.platform == "linux":
+            try:
+                lines = location.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                return False
+            return any(line.startswith("Exec=") and ARGUMENTS in line for line in lines)
         if self.platform == "win32":
             try:
                 data = location.read_bytes()
@@ -139,6 +192,12 @@ class Launchers:
             if self.platform == "win32":
                 location.parent.mkdir(parents=True, exist_ok=True)
                 self.write_shortcut(location, self.python, ARGUMENTS, PACKAGE / "icons" / "3dbutler.ico", self.home)
+            elif self.platform == "linux":
+                for source, target in self._icons():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                location.parent.mkdir(parents=True, exist_ok=True)
+                location.write_text(desktop_entry(self.python), encoding="utf-8", newline="\n")
             else:
                 self._create_bundle(location)
         except OSError as error:
@@ -170,6 +229,10 @@ class Launchers:
                 shutil.rmtree(location)
             else:
                 location.unlink()
+            if self.platform == "linux":  # only icon files that are still 3DButler's
+                for source, target in self._icons():
+                    if target.is_file() and target.read_bytes() == source.read_bytes():
+                        target.unlink()
         except OSError as error:
             raise LauncherError(f"The launcher could not be removed: {error.strerror or error}") from error
         return location

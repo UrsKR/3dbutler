@@ -134,12 +134,6 @@ def test_place_description(win, tmp_path):
     assert "Applications folder" in mac.place_description() and "Dock" in mac.place_description()
 
 
-def test_linux_follows(tmp_path):
-    """Sub-step 8c."""
-    with pytest.raises(LauncherError, match="later version"):
-        Launchers(platform="linux", home=tmp_path, python=Path("/p")).create()
-
-
 # --- settings page and command option (LCH-06, AC-1, AC-2) ------------------------------------------
 
 def test_settings_page(config_dir, tmp_path, win, start_menu):

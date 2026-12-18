@@ -132,9 +132,9 @@ def test_foreign_bundle_left_alone(mac, home):
     assert (contents / "Info.plist").exists()
 
 
-@pytest.mark.parametrize("platform", ["linux"])
+@pytest.mark.parametrize("platform", ["freebsd14"])
 def test_other_systems_follow(home, platform):
-    """Sub-step 8c: until then, no launcher and a clear message (Windows: 8b, test_step_8b)."""
+    """Systems without a launcher get a clear message (Windows: test_step_8b, Linux: test_step_8c)."""
     launchers = Launchers(platform=platform, home=home, python=Path("/env/python"))
     assert not launchers.supported() and launchers.location() is None and not launchers.exists()
     with pytest.raises(LauncherError, match="later version"):
@@ -176,7 +176,7 @@ def test_remove_launcher_option_without_launcher(no_server, mac, monkeypatch, ca
 
 
 def test_launcher_option_failure(no_server, home, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "launchers", lambda: Launchers(platform="linux", home=home, python=Path("/p")))
+    monkeypatch.setattr(cli, "launchers", lambda: Launchers(platform="freebsd14", home=home, python=Path("/p")))
     assert cli.main(["--create-launcher"]) == 1
     assert "later version" in capsys.readouterr().err
 
@@ -243,7 +243,7 @@ def test_settings_launcher_error(config_dir, library, mac, home):
 
 
 def test_settings_unsupported_system(config_dir, library, home):
-    section = launcher_section(client_for(config_dir, library, Launchers("linux", home, Path("/p"))).get(
+    section = launcher_section(client_for(config_dir, library, Launchers("freebsd14", home, Path("/p"))).get(
         "/settings").text)
     assert "Launchers for this system follow in a later version." in section
     assert "<button" not in section
@@ -369,7 +369,7 @@ def test_terminal_start_has_no_log(tmp_path, monkeypatch, no_server):
     assert not (tmp_path / "cfg" / "3dbutler.log").exists()
 
 
-@pytest.mark.parametrize("platform", ["darwin", "win32", "linux"])
+@pytest.mark.parametrize("platform", ["darwin", "win32"])
 def test_dialog_command(platform):
     """LCH-09: macOS through osascript; quotes and backslashes are escaped."""
     from threedbutler.system import error_dialog_command
@@ -378,7 +378,7 @@ def test_dialog_command(platform):
         assert command[:2] == ["osascript", "-e"]
         assert 'display dialog "Port \\"8765\\" \\\\ used" with title "3DButler"' in command[2]
     else:
-        assert command is None  # Windows: a message box through the system library; Linux: 8c
+        assert command is None  # Windows: a message box through the system library; Linux: test_step_8c
 
 
 # --- the server can be stopped; the Dock on macOS (LCH-04, LCH-08, AC-7, Q-179) ---------------------------------------------

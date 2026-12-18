@@ -5,7 +5,9 @@ macOS commands are verified; the Windows and Linux commands are tested only with
 simulated platforms until SPEC-028 (to verify, P-03).
 """
 
+import html
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path, PurePath
@@ -67,13 +69,18 @@ class SystemOpener:
 def error_dialog_command(message: str, platform: str = sys.platform) -> list[str] | None:
     """SPEC-016 LCH-09: command showing a failed start in a system dialog.
 
-    None on Windows (a message box through the system library, see show_error_dialog) and on Linux,
-    where the dialog program is chosen in sub-step 8c.
+    None on Windows (a message box through the system library, see show_error_dialog) and where no dialog
+    program is installed.
     """
     if platform == "darwin":
         text = message.replace("\\", "\\\\").replace('"', '\\"')
         script = f'display dialog "{text}" with title "3DButler" buttons {{"OK"}} default button "OK" with icon stop'
         return ["osascript", "-e", script]
+    if platform == "linux":  # decision 8c: KDE's dialog program, else GNOME's; none means the log file only
+        if shutil.which("kdialog"):
+            return ["kdialog", "--title", "3DButler", "--error", message]
+        if shutil.which("zenity"):
+            return ["zenity", "--error", "--title=3DButler", f"--text={html.escape(message, quote=False)}"]
     return None
 
 

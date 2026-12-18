@@ -2,8 +2,9 @@
 
 - Status: Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
   Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
-  including the withdrawal of the menu bar icon); 8b built, awaiting the Windows tests on GitHub
-  Actions and the check by hand; 8c open.
+  including the withdrawal of the menu bar icon); 8b built, Windows tests green on GitHub Actions
+  (run 50310720774, commit 69476ed; real shortcut read back, pythonw.exe present); awaiting the check
+  by hand (Q-160); 8c built, awaiting GitHub Actions and the check by hand.
   Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
   2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)
@@ -145,6 +146,21 @@ Decisions for 8b (Windows; implementation details, recorded for the review):
   shortcut when it is started (3DButler cannot run then).
 - Checked automatically on GitHub Actions (Windows): a shortcut is written to a temporary folder and
   read back (target, arguments, icon); `pythonw.exe` exists next to `python.exe` in a uv environment.
+
+Decisions for 8c (Linux; implementation details, recorded for the review):
+- The desktop entry `3dbutler.desktop` is written to `$XDG_DATA_HOME/applications` (default
+  `~/.local/share/applications`) with `Type=Application`, `Name=3DButler`, a `Comment`,
+  `Exec="<python>" -m threedbutler --launched`, `Icon=3dbutler`, `Terminal=false` and
+  `Categories=Graphics;3DGraphics;`. The path in `Exec` is quoted and escaped as the Desktop Entry
+  Specification requires (to verify with `desktop-file-validate` where available).
+- The icon is installed as `$XDG_DATA_HOME/icons/hicolor/<size>/apps/3dbutler.png` for every size in
+  `src/threedbutler/icons/hicolor`. Removing deletes the desktop entry and those icon files whose
+  content is 3DButler's.
+- A desktop entry counts as created by 3DButler if its `Exec` line contains `-m threedbutler --launched`.
+- The system dialog (LCH-09) uses `kdialog` (KDE) and else `zenity`, whichever is installed; without
+  either, the log file alone has the message.
+- No `TryExec`: it would hide the entry silently once the Python environment is gone; instead the
+  desktop reports the missing program when the entry is started (to verify by the user).
 
 ## Sub-steps (Q-160)
 

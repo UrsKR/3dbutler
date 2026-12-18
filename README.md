@@ -36,7 +36,7 @@ Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadma
    section "Launcher", or with `3dbutler --create-launcher`. On macOS this creates
    `3DButler.app` in the Applications folder of your home directory; drag it into the Dock if you
    like. On Windows it creates the entry "3DButler" in your Start menu, which you can pin to Start
-   or the taskbar. Launchers for Linux follow in a later version.
+   or the taskbar. On Linux it creates the entry "3DButler" in your applications menu.
 
 To stop 3DButler, use the quit icon in the top bar of any page; on macOS, "Quit" in its Dock menu
 works too. Started from a launcher, 3DButler writes its messages to `3dbutler.log` in its
