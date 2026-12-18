@@ -1,9 +1,9 @@
 # SPEC-038: Downloadable applications
 
 - Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
-  by the user, release workflow run by hand, 2026-12-18); 8e built, awaiting the release workflow on
-  Windows and the check by hand; 8f open. Built in step 8 as 8d to 8f after the launchers of SPEC-016
-  (Q-154)
+  by the user, release workflow run by hand, 2026-12-18); 8e built, release workflow green on Windows,
+  awaiting the check by hand; 8f refined (Flatpak, Q-180), decisions awaiting approval, Q-181 open.
+  Built in step 8 as 8d to 8f after the launchers of SPEC-016 (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
   (starting), Q-141 (releases are made manually), ADR-0001 (stack), ADR-0003 (packaging tool: Briefcase)
@@ -91,6 +91,37 @@ PyInstaller documentation; Briefcase documentation.
 - README: a section "Downloading the application (Windows)" with the warning "Windows protected your
   PC" (APP-06); the exact wording of the dialog and its buttons is to verify in the check by hand.
 
+## Decisions for 8f (Linux; draft, awaiting the user's approval)
+
+- Format: a Flatpak bundle (Q-180, ADR-0003), named `3DButler-<version>-x86_64.flatpak`, installed
+  with the system's software centre or `flatpak install --user`. Installing creates the applications
+  menu entry with the icon (APP-03). Installing needs the Flatpak runtime from Flathub once (internet
+  at installation, not when 3DButler runs; NFR-01).
+- Runtime `org.freedesktop.Platform` 25.08 with `org.freedesktop.Sdk`, the values Briefcase 0.4.8 uses
+  for new projects without a GUI toolkit. Which Python this gives is to verify in the first build
+  (3DButler needs 3.12 or newer).
+- A Flatpak runs in a sandbox. Permissions (Briefcase's defaults changed):
+  - `share=network` stays: the browser outside the sandbox reaches the server inside it.
+  - File access for the library: Q-181.
+  - Removed, as 3DButler draws no window and plays no sound: `socket=x11`, `share=ipc`, `device=dri`,
+    `socket=pulseaudio`; also `socket=session-bus` (full access to the user's session bus would let the
+    application leave the sandbox).
+- What the sandbox changes for the user (to verify in the check by hand on KDE):
+  - Opening files in their default programs, showing a folder and opening the browser go through
+    `xdg-open`, which inside a Flatpak asks the system via a portal; the system may ask which program
+    to use.
+  - The failure dialog of LCH-09 is not available (no dialog program in the sandbox); failures are in
+    the log file only.
+  - Settings, log and cache live in the Flatpak's own folder `~/.var/app/io.github.urskr.threedbutler-app`;
+    a 3DButler installed with uv has its own settings.
+- Icons: Briefcase wants PNG files named by size; the workflow copies them from the existing hicolor
+  icons before building, so the repository keeps one set.
+- Release workflow: a third job on `ubuntu-latest` installs `flatpak` and `flatpak-builder`, builds,
+  installs the bundle for the runner's user and runs the start check through `flatpak run` (its
+  temporary folders under the runner's home, as the sandbox has its own `/tmp`), then attaches the
+  bundle to the release.
+- README: a section "Downloading the application (Linux)".
+
 ## Sub-steps (Q-171)
 
 - 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
@@ -99,6 +130,10 @@ PyInstaller documentation; Briefcase documentation.
 
 ## Open questions
 
+- Q-181: open: which folders may the Linux application read and write (the library can be anywhere)?
+- Q-180: answered: an AppImage is one executable file without an installation step and creates no
+  applications menu entry by itself (APP-03); the Linux application is a Flatpak instead, which is
+  installed and creates the entry (user, 2026-12-18; ADR-0003 amended).
 - Q-168: answered: a short spike at the start of 8d decides between PyInstaller, Briefcase or another
   tool (does the application start, serve its pages, handle the Dock on macOS; how large is it);
   recorded in an ADR (user, 2026-12-18). Spike done 2026-12-18: Briefcase, accepted by the

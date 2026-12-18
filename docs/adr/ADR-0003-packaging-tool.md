@@ -1,6 +1,7 @@
 # ADR-0003: Packaging tool for the downloadable applications
 
-- Status: Accepted (user, 2026-12-18; spike of sub-step 8d, Q-168)
+- Status: Accepted (user, 2026-12-18; spike of sub-step 8d, Q-168). Amended 2026-12-18 (Q-180): Linux format
+  Flatpak instead of AppImage
 - Related: SPEC-038 (APP-01 to APP-07, Q-168, Q-170), SPEC-016 (LCH-04, LCH-09, LCH-10), SPEC-039
   (own window, Q-178), ADR-0001
 
@@ -26,8 +27,8 @@ application, "Quit" in the web interface.
 | Configuration | command options or a spec file | a `[tool.briefcase]` section in `pyproject.toml` |
 | Signing | ad-hoc signature on macOS | ad-hoc signature on macOS |
 
-Not checked in the spike (to verify in 8e and 8f): Windows and Linux builds of either tool; whether
-Briefcase builds AppImages on GitHub's Linux runners (it uses Docker by default, `--no-docker` exists).
+Not checked in the spike (to verify in 8e and 8f): Windows and Linux builds of either tool. The Windows
+build with Briefcase works on GitHub's runner (8e, 2026-12-18).
 
 ## Decision
 
@@ -35,7 +36,7 @@ Briefcase (accepted by the user 2026-12-18).
 
 ## Rationale
 
-- It produces the one file per system that Q-170 asks for (DMG, MSI, AppImage) from one
+- It produces the one file per system that Q-170 asks for (DMG, MSI, Flatpak) from one
   configuration, without a further tool per system; with PyInstaller, 8e and 8f would each need an
   additional packaging tool and its configuration.
 - Short builds; no unexplained waiting.
@@ -62,3 +63,13 @@ Briefcase (accepted by the user 2026-12-18).
 
 - **PyInstaller:** smaller download, widely used; but no package formats of its own, and its build
   waited for ten minutes without a known cause.
+
+## Amendment 2026-12-18: Flatpak instead of AppImage on Linux (Q-180)
+
+At the start of 8f: Briefcase 0.4.8 warns "Use of AppImage is not recommended!", calling AppImage
+"highly unreliable as a distribution platform" and suggesting system packages or Flatpak. An AppImage
+also has no installation step, so it creates no applications menu entry (APP-03). The user chose
+Flatpak (Q-180): a single `.flatpak` bundle, installed by the user, with the menu entry. Consequences:
+3DButler runs in Flatpak's sandbox with only the permissions it is given (SPEC-038 decisions for 8f,
+Q-181); installing needs the Flatpak runtime from Flathub once; Flatpaks cannot be built inside Docker
+(Briefcase documentation), so the release job builds directly on the runner.
