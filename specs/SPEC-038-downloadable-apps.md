@@ -99,8 +99,11 @@ PyInstaller documentation; Briefcase documentation.
   menu entry with the icon (APP-03). Installing needs the Flatpak runtime from Flathub once (internet
   at installation, not when 3DButler runs; NFR-01).
 - Runtime `org.freedesktop.Platform` 25.08 with `org.freedesktop.Sdk`, the values Briefcase 0.4.8 uses
-  for new projects without a GUI toolkit. Which Python this gives is to verify in the first build
-  (3DButler needs 3.12 or newer).
+  for new projects without a GUI toolkit. The application brings its own Python 3.13 (Briefcase's
+  support package; seen in the first build, 2026-12-18).
+- The Briefcase requirement for 3DButler itself is written `./`, not `.`: only with a path separator
+  does Briefcase treat it as a local path and write it as an absolute one; the Flatpak build moves the
+  requirements file, so `.` failed there (first build, 2026-12-18).
 - A Flatpak runs in a sandbox. Permissions (Briefcase's defaults changed):
   - `share=network` stays: the browser outside the sandbox reaches the server inside it.
   - File access: the whole system (`filesystem=host`; Q-181), so a library on a NAS works wherever it

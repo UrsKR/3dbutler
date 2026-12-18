@@ -85,7 +85,10 @@ def test_briefcase_configuration():
     assert briefcase["bundle"] == "io.github.urskr"
     assert app["formal_name"] == "3DButler"
     assert app["sources"] == ["src/threedbutler_app"]
-    assert app["requires"] == ["."]  # 3DButler and its dependencies, from this repository
+    # 3DButler and its dependencies, from this repository. With a path separator, so that Briefcase
+    # recognises a local path and writes it as an absolute one (the Flatpak build moves the
+    # requirements file; a plain "." failed there in 8f).
+    assert app["requires"] == ["./"]
     icon = ROOT / app["icon"]
     assert icon.with_suffix(".icns").is_file() and icon.with_suffix(".ico").is_file()
     assert project["project"]["license"] == "GPL-3.0-or-later"

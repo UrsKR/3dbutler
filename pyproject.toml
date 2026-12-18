@@ -43,7 +43,7 @@ url = "https://github.com/UrsKR/3dbutler"
 [tool.briefcase.app.threedbutler-app]
 formal_name = "3DButler"
 sources = ["src/threedbutler_app"]
-requires = ["."]
+requires = ["./"]  # a path separator, so Briefcase treats it as a local path (Flatpak, 8f)
 icon = "src/threedbutler/icons/3dbutler"
 
 # SPEC-038 decision 8e: the installer installs for the current user only
