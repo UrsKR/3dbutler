@@ -11,7 +11,7 @@ the build order is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Status
 
-Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadmap.md](docs/roadmap.md).
+See [docs/roadmap.md](docs/roadmap.md).
 
 ## Downloading the application (macOS)
 
