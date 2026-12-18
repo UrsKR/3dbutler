@@ -1,7 +1,7 @@
 [project]
 name = "threedbutler"
-version = "0.8.0"
-description = "3DButler: a locally run manager for 3D printing models"
+version = "0.8.1"
+description = "3D Butler: a locally run manager for 3D printing models"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -36,12 +36,12 @@ packages = ["src/threedbutler"]
 
 # SPEC-038, ADR-0003: the downloadable applications, built by .github/workflows/release.yml
 [tool.briefcase]
-project_name = "3DButler"
+project_name = "3D Butler"
 bundle = "io.github.urskr"
 url = "https://github.com/UrsKR/3dbutler"
 
 [tool.briefcase.app.threedbutler-app]
-formal_name = "3DButler"
+formal_name = "3D Butler"
 sources = ["src/threedbutler_app"]
 requires = ["./"]  # a path separator, so Briefcase treats it as a local path (Flatpak, 8f)
 icon = "src/threedbutler/icons/3dbutler"

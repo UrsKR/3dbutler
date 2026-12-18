@@ -34,7 +34,7 @@ function threeMfScale(data) {
     if (!part) return 1;
     const unit = /<model\b[^>]*?\bunit="([^"]*)"/.exec(text(part.subarray(0, 8192)));
     if (!unit) return 1;
-    if (!(unit[1] in MM_PER_UNIT)) console.warn(`3DButler: unknown 3MF unit "${unit[1]}", millimetres assumed`);
+    if (!(unit[1] in MM_PER_UNIT)) console.warn(`3D Butler: unknown 3MF unit "${unit[1]}", millimetres assumed`);
     return MM_PER_UNIT[unit[1]] ?? 1;
   } catch (error) {
     return 1;
@@ -61,7 +61,7 @@ export async function loadModel(url, format) {
     try {
       parsed = new ThreeMFLoader().parse(data);
     } catch (error) {
-      console.warn(`3DButler: ${url}: ${error.message}`);
+      console.warn(`3D Butler: ${url}: ${error.message}`);
     }
     if (!parsed) throw new Error("it is not a readable 3MF file");
     parsed.traverse((node) => {

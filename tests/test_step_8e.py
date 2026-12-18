@@ -28,10 +28,10 @@ def test_release_workflow_windows_job():
     assert "briefcase==0.4.8" in job  # the same pinned version as on macOS (ADR-0003)
     assert "package windows app -p msi --adhoc-sign" in job
     assert "smoke_test_app.py" in job
-    assert "build/threedbutler-app/windows/app/src/3DButler.exe" in job
+    assert "build/threedbutler-app/windows/app/src/3D Butler.exe" in job
     assert "--no-browser" in job
     assert "if: github.event_name == 'release'" in job
-    assert "gh release upload" in job and "dist/*.msi" in job
+    assert "gh release upload" in job and "dist/3D-Butler-*.msi" in job
     assert job.index("smoke_test_app.py") < job.index("gh release upload")
 
 
@@ -39,7 +39,7 @@ def test_readme_windows_download():
     """APP-06: download, install, the system's warning, start and stop."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     section = readme.split("## Downloading the application (Windows)", 1)[1].split("\n## ", 1)[0]
-    assert "3DButler-<version>.msi" in section
+    assert "3D-Butler-<version>.msi" in section
     assert "Windows protected your PC" in section
     assert "Start menu" in section
     assert "quit icon" in section

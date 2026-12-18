@@ -72,7 +72,7 @@ def test_readme_linux_download():
     """APP-06."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     section = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
-    assert "3DButler-<version>-x86_64.flatpak" in section
+    assert "3D-Butler-<version>-x86_64.flatpak" in section
     assert "flatpak install --user" in section
     assert "applications menu" in section
     assert "quit icon" in section
@@ -97,7 +97,7 @@ def test_metainfo_for_the_software_centre():
     component = ET.parse(METAINFO).getroot()
     assert component.get("type") == "desktop-application"
     assert component.findtext("id") == "io.github.urskr.threedbutler-app"
-    assert component.findtext("name") == "3DButler"
+    assert component.findtext("name") == "3D Butler"
     assert component.findtext("project_license") == project["project"]["license"]
     assert component.find("launchable").text == "io.github.urskr.threedbutler-app.desktop"
     versions = [release.get("version") for release in component.iter("release")]

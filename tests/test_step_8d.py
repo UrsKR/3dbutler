@@ -24,7 +24,7 @@ def test_entry_module_starts_as_launched(monkeypatch):
     """APP-04: like a launcher (log file, dialog, Dock); APP-03: as the downloaded application."""
     calls = []
     monkeypatch.setattr(cli, "main", lambda argv: calls.append(argv) or 0)
-    monkeypatch.setattr(sys, "argv", ["3DButler"])
+    monkeypatch.setattr(sys, "argv", ["3D Butler"])
     with pytest.raises(SystemExit) as exit_info:
         runpy.run_path(str(ROOT / "src" / "threedbutler_app" / "__main__.py"), run_name="__main__")
     assert exit_info.value.code == 0
@@ -83,9 +83,9 @@ def test_briefcase_configuration():
     briefcase = project["tool"]["briefcase"]
     app = briefcase["app"]["threedbutler-app"]
     assert briefcase["bundle"] == "io.github.urskr"
-    assert app["formal_name"] == "3DButler"
+    assert app["formal_name"] == "3D Butler"
     assert app["sources"] == ["src/threedbutler_app"]
-    # 3DButler and its dependencies, from this repository. With a path separator, so that Briefcase
+    # 3D Butler and its dependencies, from this repository. With a path separator, so that Briefcase
     # recognises a local path and writes it as an absolute one (the Flatpak build moves the
     # requirements file; a plain "." failed there in 8f).
     assert app["requires"] == ["./"]
@@ -97,12 +97,12 @@ def test_briefcase_configuration():
 # --- the start check of a built application (APP-05) --------------------------------------------------
 
 def test_smoke_test_script(tmp_path):
-    """APP-05: starts a 3DButler, waits for the health check, quits it in the web interface."""
+    """APP-05: starts a 3D Butler, waits for the health check, quits it in the web interface."""
     result = subprocess.run([sys.executable, str(ROOT / ".github" / "scripts" / "smoke_test_app.py"), "--",
                              sys.executable, "-m", "threedbutler", "--no-browser"],
                             capture_output=True, text=True, check=False, timeout=180)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "3DButler answered" in result.stdout and "3DButler stopped" in result.stdout
+    assert "3D Butler answered" in result.stdout and "3D Butler stopped" in result.stdout
 
 
 def test_smoke_test_script_fails_for_broken_app(tmp_path):

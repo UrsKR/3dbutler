@@ -6,7 +6,7 @@
 ## Context
 
 The UI runs in a browser, which never reveals full paths of user-selected
-files or folders. 3DButler needs paths (library root, slicer, later the bulk
+files or folders. 3D Butler needs paths (library root, slicer, later the bulk
 import source). Options: A, the operating system's native dialog opened by the
 backend; B, a folder browser built into the page, fed by the backend.
 

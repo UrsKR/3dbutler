@@ -10,7 +10,7 @@
 ## Purpose
 
 The user also designs models. Such a model carries the reserved creator value "Own creation"
-instead of a creator name; 3DButler recognises it, marks such models in the overview and can show
+instead of a creator name; 3D Butler recognises it, marks such models in the overview and can show
 only them. Whether a creation is published is expressed with keywords (user, 2026-12-17, Q-151).
 
 ## User story
@@ -22,7 +22,7 @@ downloaded ones and list only my own designs.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| OWN-01 | A model is an own creation when its creator (`creator_name`, SPEC-002) is the reserved value "Own creation". The value matches ignoring case, spaces and hyphens, as license values do (SPEC-036 LCS-05); "own creation" and "OwnCreation" match, "Own creations" does not. No other field is added to the sidecar; the mark stays readable without 3DButler (NFR-05). (Q-084) | Must |
+| OWN-01 | A model is an own creation when its creator (`creator_name`, SPEC-002) is the reserved value "Own creation". The value matches ignoring case, spaces and hyphens, as license values do (SPEC-036 LCS-05); "own creation" and "OwnCreation" match, "Own creations" does not. No other field is added to the sidecar; the mark stays readable without 3D Butler (NFR-05). (Q-084) | Must |
 | OWN-02 | The creator field on the edit page suggests "Own creation" while typing, as the license field suggests licenses (SPEC-036 LCS-06); any other text can still be entered. Marking a model means entering the value, which replaces a previous creator name; removing the mark means replacing or clearing the value (Q-085, Q-086). | Must |
 | OWN-03 | The details page shows the creator of an own creation as "Own creation", in this spelling whatever the stored spelling, preceded by the own-creation icon (OWN-05). (Q-088) | Must |
 | OWN-04 | The overview offers a filter "Own creations" in the side bar, below the file type filter, with the number of matching cards. It shows only own creations and combines with search, category, file type and keyword filters. A group matches when at least one member is an own creation (GRP-04). (Q-150) | Must |

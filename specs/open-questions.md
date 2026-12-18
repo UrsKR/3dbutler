@@ -13,6 +13,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
+| Q-185 | SPEC-041 | Which loose files form one model, and what is its title? | One model per file name without extension; title = that name. | |
+| Q-186 | SPEC-041 | Also "Delete all empty folders" at once? | Yes, with one confirmation listing them. | |
+| Q-187 | SPEC-041 | After a fix, update the problems list directly or rescan? | Rescan. | |
 
 ## Answered
 
@@ -168,14 +171,14 @@ affected spec. Answered questions stay here for traceability.
 | Q-151 | How are mark and published / unpublished set on the edit page? | Published / unpublished is not modelled; keywords suffice (user, 2026-12-17). Former OWN-06 to OWN-08 withdrawn. | SPEC-031 |
 | Q-152 | Search: should "own creation" find own creations? | Yes, no exception: the reserved creator value is searched like any creator name (user, 2026-12-17; first answered "no" before Q-084). | SPEC-031 OWN-07 |
 | Q-153 | Set the own-creation mark during import? | No, edit page only (user, 2026-12-17). | SPEC-031 OWN-08 |
-| Q-154 | What does a launcher start? | The installed 3DButler: the Python environment it runs in (user, 2026-12-17). Revisited 2026-12-18: both, launchers first (SPEC-016), then downloadable applications (SPEC-038). | SPEC-016 LCH-07; SPEC-038 |
+| Q-154 | What does a launcher start? | The installed 3D Butler: the Python environment it runs in (user, 2026-12-17). Revisited 2026-12-18: both, launchers first (SPEC-016), then downloadable applications (SPEC-038). | SPEC-016 LCH-07; SPEC-038 |
 | Q-155 | How is a launcher created and removed? | Both: settings page and command options (user, 2026-12-17). | SPEC-016 LCH-06 |
-| Q-156 | How is 3DButler stopped without a terminal? | "Quit" in the web interface (user, 2026-12-17); also in the tray menu. | SPEC-016 LCH-08 |
+| Q-156 | How is 3D Butler stopped without a terminal? | "Quit" in the web interface (user, 2026-12-17); also in the tray menu. | SPEC-016 LCH-08 |
 | Q-157 | Where do terminal messages go from a launcher? | Log file; system dialog for a failed start (user, 2026-12-17). | SPEC-016 LCH-09 |
 | Q-158 | Tray icon and start at login in step 8? | Tray icon (LCH-04) in step 8; start at login (LCH-05) deferred (user, 2026-12-17). | SPEC-016 LCH-04, LCH-05 |
 | Q-159 | Application icon? | Own simple icon; requirements for a final icon listed in the spec (user, 2026-12-17). | SPEC-016 LCH-11 |
 | Q-160 | Sub-steps and manual checks? | 8a common + macOS, 8b Windows, 8c Linux; Linux checked by the user, Windows by a friend of the user (user, 2026-12-17). | SPEC-016 |
-| Q-161 | Launcher while 3DButler runs? | Opens the browser on the running instance (user, 2026-12-17). | SPEC-016 LCH-10 |
+| Q-161 | Launcher while 3D Butler runs? | Opens the browser on the running instance (user, 2026-12-17). | SPEC-016 LCH-10 |
 | Q-162 | Tray icon also when started from the terminal? | Yes, always; no option (user, 2026-12-17). | SPEC-016 LCH-04 |
 | Q-163 | New dependencies pystray and Pillow? | Accepted (user, 2026-12-17); ADR-0001 amended in 8a. | SPEC-016 LCH-04, ADR-0001 |
 | Q-164 | Linux desktop for the manual check? | KDE Plasma (user, 2026-12-17). | SPEC-016 AC-6 |
@@ -183,11 +186,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-166 | Prepare the macOS bundle at build time? | Fixed parts prepared in the package, path written on creation; downloadable bundles in SPEC-038 (user, 2026-12-18). | SPEC-016 LCH-01, LCH-07 |
 | Q-167 | Tray and menu bar without a monochrome icon? | Use the coloured icon; refinements deferred in SPEC-037 (user, 2026-12-18). | SPEC-016 LCH-11, SPEC-037 |
 | Q-172 | Dock click while running opens a new tab each time; what should it do? | It keeps opening a tab; a page cannot bring its tab to the front. Pages left open show a notice (LCH-14); an own window is SPEC-039, a step of its own (user, 2026-12-18). | SPEC-016 LCH-10; SPEC-039 |
-| Q-173 | Pages left open after 3DButler stops? | A notice; "Reload" once it runs again; no automatic reload (user, 2026-12-18). | SPEC-016 LCH-14, AC-11 |
-| Q-174 | What does the page show after "Quit" in the web interface? | The same notice and behaviour as a page that finds 3DButler stopped by other means (user, 2026-12-18). | SPEC-016 LCH-08, AC-8 |
+| Q-173 | Pages left open after 3D Butler stops? | A notice; "Reload" once it runs again; no automatic reload (user, 2026-12-18). | SPEC-016 LCH-14, AC-11 |
+| Q-174 | What does the page show after "Quit" in the web interface? | The same notice and behaviour as a page that finds 3D Butler stopped by other means (user, 2026-12-18). | SPEC-016 LCH-08, AC-8 |
 | Q-179 | Keep a menu bar / tray icon? | No, on no system; macOS keeps the Dock integration with its own event loop; pystray and Pillow removed; proper handling with the own window (user, 2026-12-18). | SPEC-016 LCH-04, LCH-11; ADR-0001 |
 | Q-180 | Linux application: an AppImage creates no applications menu entry (APP-03); how does the entry come about? | Flatpak instead of AppImage; it is installed and creates the entry (user, 2026-12-18). | SPEC-038 APP-03; ADR-0003 |
-| Q-181 | Linux Flatpak: which folders may 3DButler read and write in its sandbox? | The whole system (`filesystem=host`), so a library on a NAS works wherever it is mounted; session bus, X11, sound and GPU access removed (user, 2026-12-18). | SPEC-038 decisions for 8f |
+| Q-181 | Linux Flatpak: which folders may 3D Butler read and write in its sandbox? | The whole system (`filesystem=host`), so a library on a NAS works wherever it is mounted; session bus, X11, sound and GPU access removed (user, 2026-12-18). | SPEC-038 decisions for 8f |
+| Q-184 | Name shown to people: "3DButler" or "3D Butler"? | "3D Butler" with a space in every readable text (pages, dialogs, application and menu names, README, specs); technical names stay (command `3dbutler`, package, settings folder `3DButler`, log file, bundle identifiers, repository). Launchers created under the old name are replaced; downloads are named `3D-Butler-<version>…` (user, 2026-12-18). | All specs; SPEC-016 LCH-06; SPEC-038 |
 | Q-168 | Packaging tool for the downloadable applications? | A spike at the start of 8d decides (PyInstaller, Briefcase or another); recorded in an ADR (user, 2026-12-18). | SPEC-038 |
 | Q-169 | Sign the applications? | Unsigned at first; the README explains the warnings; signing when public interest shows (user, 2026-12-18). | SPEC-038 APP-06 |
 | Q-170 | Download formats? | Decided with the spike; one file per system (user, 2026-12-18). | SPEC-038 APP-01 |

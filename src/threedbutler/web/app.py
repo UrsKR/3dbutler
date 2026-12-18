@@ -224,7 +224,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                picker: PathPicker | None = None, opener: Opener | None = None,
                cache_dir: Path | None = None, launchers: Launchers | None = None,
                packaged: bool = False) -> FastAPI:
-    app = FastAPI(title="3DButler", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="3D Butler", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.launchers = launchers or Launchers()  # SPEC-016 LCH-06, LCH-12: platform layer, replaceable in tests
     app.state.quit = None  # LCH-08: set by the server that runs this app (cli.AppServer)
     app.state.packaged = packaged  # SPEC-038 APP-03: the downloaded application has no launcher to create
@@ -251,7 +251,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     app.state.templates = templates
     templates.env.globals["static"] = static_url
     templates.env.globals["version"] = __version__
-    instance = secrets.token_hex(16)  # SPEC-016 LCH-14: tells a restarted 3DButler from one out of reach
+    instance = secrets.token_hex(16)  # SPEC-016 LCH-14: tells a restarted 3D Butler from one out of reach
     templates.env.globals["instance"] = instance
     templates.env.globals["liveness_interval"] = 5000  # LCH-14: milliseconds between checks
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
@@ -327,7 +327,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         """Reject foreign Host headers (DNS rebinding) and cross-site writes (CSRF)."""
         host = request.headers.get("host", "")
         if _host_name(host) not in LOCAL_HOSTS:
-            return PlainTextResponse("3DButler only answers requests for 127.0.0.1.", status_code=400)
+            return PlainTextResponse("3D Butler only answers requests for 127.0.0.1.", status_code=400)
         if request.method not in SAFE_METHODS:
             origin = request.headers.get("origin")
             if origin and urlparse(origin).netloc != host:
@@ -796,7 +796,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             target = group.directory
         elif action == "open" and name in {f.name for f in group.all_files}:
             if is_program_file(name):
-                return group_page(request, group, 400, f"{name} is a program file and is not opened by 3DButler.")
+                return group_page(request, group, 400, f"{name} is a program file and is not opened by 3D Butler.")
             target = group.directory / name
         else:
             return render(request, "not_found.html", status_code=404)
@@ -1174,7 +1174,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         else:
             return render(request, "not_found.html", status_code=404)
         if action == "open" and is_program_file(name):
-            return details_page(request, library, model, 400, f"{name} is a program file and is not opened by 3DButler.")
+            return details_page(request, library, model, 400, f"{name} is a program file and is not opened by 3D Butler.")
         try:
             (opener.open if action == "open" else opener.reveal)(target)
         except OSError as exc:

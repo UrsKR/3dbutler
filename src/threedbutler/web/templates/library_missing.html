@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Library not found - 3DButler{% endblock %}
+{% block title %}Library not found - 3D Butler{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>Library not found</h1>
@@ -9,7 +9,7 @@
   <p><a class="button" href="/">Try again</a> <a class="button" href="/settings">Change the library directory</a></p>
   {% if can_create %}
   <h2>The directory really is gone?</h2>
-  <p>Only if it is not on a disconnected drive: 3DButler can create an empty library here. These directories will be created:</p>
+  <p>Only if it is not on a disconnected drive: 3D Butler can create an empty library here. These directories will be created:</p>
   <ul>{% for d in to_create %}<li><code>{{ d }}</code></li>{% endfor %}</ul>
   <form method="post" action="/library/create"><button type="submit">Create it</button></form>
   {% endif %}

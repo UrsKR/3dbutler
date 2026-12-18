@@ -352,7 +352,7 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .app-dialog p { margin: 0 0 1rem; overflow-wrap: anywhere; }
 .app-dialog .buttons { display: flex; gap: .5rem; justify-content: flex-end; }
-.app-dialog .buttons[hidden] { display: none; }  /* SPEC-016 LCH-14: no "Reload" while 3DButler is stopped */
+.app-dialog .buttons[hidden] { display: none; }  /* SPEC-016 LCH-14: no "Reload" while 3D Butler is stopped */
 
 /* Step 4a: rescan report (SPEC-004 ADD-07, ADD-09, D-12) */
 .rescan-report { padding: 1rem 1.5rem 0; display: grid; gap: .5rem; }

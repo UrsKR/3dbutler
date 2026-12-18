@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31">
-  <!-- SPEC-036 LCS-12: 3DButler's own button for the Standard Digital File License, in the style
-       of the CC0 88x31 button. Drawn for 3DButler; contains no Creative Commons mark. The circle is
+  <!-- SPEC-036 LCS-12: 3D Butler's own button for the Standard Digital File License, in the style
+       of the CC0 88x31 button. Drawn for 3D Butler; contains no Creative Commons mark. The circle is
        empty; the application fills in the foundry's initial (/license-buttons/standard-license/<initial>.svg). -->
   <rect x="0.5" y="0.5" width="87" height="30" rx="2" fill="#fff" stroke="#000"/>
   <path d="M23.5,4 A14.8,14.8 0 0 1 23.5,27 H87 V4 Z" fill="#000"/>

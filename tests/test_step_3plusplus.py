@@ -332,7 +332,7 @@ def test_remove_model_from_3dbutler_only_via_web(config_dir, library):
     response = client.post(f"/models/{ID}/delete", data={"choice": "sidecar"}, follow_redirects=False)
     assert names(model) == ["lid.stl"]
     overview = client.get(response.headers["location"]).text
-    assert "removed from 3DButler" in overview
+    assert "removed from 3D Butler" in overview
     assert client.get(f"/models/{ID}").status_code == 404
 
 

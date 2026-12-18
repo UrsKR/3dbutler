@@ -5,7 +5,7 @@
 
 ## Purpose
 
-3DButler targets macOS, Windows and Linux (NFR-04), but development runs on
+3D Butler targets macOS, Windows and Linux (NFR-04), but development runs on
 macOS only. Until this spec is implemented, Windows and Linux support is built
 with care but not verified by tests.
 

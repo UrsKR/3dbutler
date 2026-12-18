@@ -1,7 +1,7 @@
 # Application icon (SPEC-016 LCH-11)
 
-By Urs Reupke, the author of 3DButler; published under the GNU GPL version 3 or later, like
-the rest of 3DButler (user, 2026-12-18; see `LICENSE.md`). Planned refinements: SPEC-037.
+By Urs Reupke, the author of 3D Butler; published under the GNU GPL version 3 or later, like
+the rest of 3D Butler (user, 2026-12-18; see `LICENSE.md`). Planned refinements: SPEC-037.
 
 Supplied by the user on 2026-12-18 as one Windows icon file (`3db.ico`, ten PNG images:
 16, 24, 32, 48, 64, 96, 128, 256, 512 and 1024 px). The files here were built from those

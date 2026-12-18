@@ -3,7 +3,7 @@
      summary and version a software centre shows. Each release adds a <release> line at the top. -->
 <component type="desktop-application">
   <id>io.github.urskr.threedbutler-app</id>
-  <name>3DButler</name>
+  <name>3D Butler</name>
   <summary>Manage your 3D printing models</summary>
   <developer id="io.github.urskr">
     <name>Urs Reupke</name>
@@ -12,7 +12,7 @@
   <project_license>GPL-3.0-or-later</project_license>
   <description>
     <p>
-      3DButler keeps a library of 3D printing models in a folder of your choice, records title,
+      3D Butler keeps a library of 3D printing models in a folder of your choice, records title,
       keywords, source, license and creator, shows previews of printable files and opens them in
       their default programs, such as the slicer. It runs locally and needs no internet access.
     </p>
@@ -21,6 +21,7 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.1" date="2026-12-18"/>
     <release version="0.8.0" date="2026-12-18"/>
   </releases>
 </component>

@@ -533,7 +533,7 @@ class Library:
         return entry
 
     def add_group(self, directory: Path) -> GroupEntry:
-        """A group imported by 3DButler, with its members, joins the index without a scan (SPEC-014 GRP-31)."""
+        """A group imported by 3D Butler, with its members, joins the index without a scan (SPEC-014 GRP-31)."""
         entry = make_group_entry(self.root, directory, read_group_record(directory))
         self.groups = sorted([*(g for g in self.groups if g.record.id != entry.record.id), entry],
                              key=lambda g: _sort_key(g.record.title))
@@ -543,7 +543,7 @@ class Library:
         return entry
 
     def remove(self, model_id: str) -> None:
-        """A model deleted by 3DButler leaves the index without a scan (SPEC-029 TRS-02)."""
+        """A model deleted by 3D Butler leaves the index without a scan (SPEC-029 TRS-02)."""
         self.models = [m for m in self.models if m.record.id != model_id]
         self._by_id.pop(model_id, None)
         for group in self.groups:
@@ -552,7 +552,7 @@ class Library:
         self._link_groups()
 
     def remove_group(self, group_id: str) -> None:
-        """A group deleted or removed by 3DButler leaves the index with its members (SPEC-014 GRP-18, GRP-26)."""
+        """A group deleted or removed by 3D Butler leaves the index with its members (SPEC-014 GRP-18, GRP-26)."""
         group = self._groups_by_id.pop(group_id, None)
         if group is None:
             return

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Settings - 3DButler{% endblock %}
+{% block title %}Settings - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('picker.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   {% if first_start %}
-  <h1>Welcome to 3DButler</h1>
-  <p>Choose the directory that holds your models. 3DButler reads it and only writes there when you
+  <h1>Welcome to 3D Butler</h1>
+  <p>Choose the directory that holds your models. 3D Butler reads it and only writes there when you
      create or change a model.</p>
   {% else %}
   <h1>Settings</h1>
@@ -44,10 +44,10 @@
     {% if not launcher.supported() %}
     <p class="hint">Launchers for this system follow in a later version.</p>
     {% else %}
-    {% set exists = launcher.exists() %}
-    {% if exists %}<p>A launcher exists: {{ launcher.location() }}</p>{% else %}<p>There is no launcher yet.</p>{% endif %}
-    <p class="hint">A launcher starts 3DButler without a terminal. {{ launcher.place_description() }} It starts 3DButler with
-       {{ launcher.python }}; if 3DButler is later installed elsewhere, create the launcher again.</p>
+    {% set existing = launcher.existing() %}{% set exists = existing is not none %}
+    {% if exists %}<p>A launcher exists: {{ existing }}</p>{% else %}<p>There is no launcher yet.</p>{% endif %}
+    <p class="hint">A launcher starts 3D Butler without a terminal. {{ launcher.place_description() }} It starts 3D Butler with
+       {{ launcher.python }}; if 3D Butler is later installed elsewhere, create the launcher again.</p>
     <form method="post" action="/settings/launcher" class="buttons">
       <button type="submit" name="action" value="create">Create launcher</button>
       {% if exists %}<button type="submit" name="action" value="remove">Remove launcher</button>{% endif %}

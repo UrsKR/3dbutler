@@ -6,27 +6,27 @@
 
 ## Purpose
 
-Let people on macOS who use Homebrew install and update 3DButler with `brew` instead of downloading
+Let people on macOS who use Homebrew install and update 3D Butler with `brew` instead of downloading
 the disk image by hand.
 
 ## User story
 
-As a maker on macOS who uses Homebrew, I want to install 3DButler with one command and update it with
+As a maker on macOS who uses Homebrew, I want to install 3D Butler with one command and update it with
 `brew upgrade`, so that I don't have to download each new version myself.
 
 ## Requirements (draft)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| BRW-01 | A public tap repository of the project on GitHub (name: Q-183) holds a cask for the macOS application of SPEC-038: it downloads the release's DMG from GitHub and installs `3DButler.app` into the Applications folder. | Must |
+| BRW-01 | A public tap repository of the project on GitHub (name: Q-183) holds a cask for the macOS application of SPEC-038: it downloads the release's DMG from GitHub and installs `3D Butler.app` into the Applications folder. | Must |
 | BRW-02 | For each release, the cask names the release's version and the checksum of its DMG (how: Q-182). | Must |
 | BRW-03 | The README explains installing, updating and uninstalling with Homebrew, including that macOS still asks for "Open Anyway" once, because the application is unsigned (Q-169). | Must |
-| BRW-04 | The cask uses only the files of the GitHub release; 3DButler itself stays without network access (NFR-01). | Must |
+| BRW-04 | The cask uses only the files of the GitHub release; 3D Butler itself stays without network access (NFR-01). | Must |
 
 ## Acceptance criteria (draft)
 
 - **AC-1** (BRW-01, BRW-03): Given Homebrew on macOS, when the user runs the command from the README, then
-  `3DButler.app` is in the Applications folder and starts after "Open Anyway".
+  `3D Butler.app` is in the Applications folder and starts after "Open Anyway".
 - **AC-2** (BRW-02): Given a new release, when the user runs `brew upgrade`, then the new version is
   installed.
 
@@ -40,14 +40,14 @@ As a maker on macOS who uses Homebrew, I want to install 3DButler with one comma
 - A tap is a GitHub repository; Homebrew recommends a name starting with `homebrew-`, and casks go in
   a top-level folder `Casks` (Homebrew documentation, "How to Create and Maintain a Tap").
 - Homebrew 7.0.21 has no option to skip macOS's download quarantine (`brew install --help`, checked
-  locally); a cask-installed 3DButler therefore needs "Open Anyway" once, like the DMG.
+  locally); a cask-installed 3D Butler therefore needs "Open Anyway" once, like the DMG.
 - To verify: the exact install command for a cask from a tap (expected
   `brew install --cask <user>/<tap>/<cask>`).
 
 ## Out of scope
 
 - The official `homebrew/cask` repository (see constraints).
-- A Homebrew formula building 3DButler from source.
+- A Homebrew formula building 3D Butler from source.
 - Windows and Linux (SPEC-038 covers them).
 
 ## Open questions

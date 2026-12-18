@@ -6,7 +6,7 @@
 
 ## Vision
 
-3DButler is a personal, locally run library manager for 3D printing models.
+3D Butler is a personal, locally run library manager for 3D printing models.
 It replaces "a folder full of downloads" with a browsable, searchable collection
 where every model has metadata, a preview and a one-click way to open its files, e.g. in the slicer.
 
@@ -36,21 +36,21 @@ no remote access. (See Q-001.)
 | NFR-02 | The system shall not load any resources (scripts, fonts, styles) from the internet; all assets are bundled. | Must |
 | NFR-03 | The system shall not send any telemetry or usage data. | Must |
 | NFR-04 | The system shall run on macOS, Windows and Linux from the first version (Q-002, confirmed). Platform-specific behaviour (default paths, launching programs, file manager) is encapsulated. | Must |
-| NFR-05 | The model files and their metadata in the library directory shall remain usable without 3DButler (plain directories and files, human-readable metadata). | Should |
+| NFR-05 | The model files and their metadata in the library directory shall remain usable without 3D Butler (plain directories and files, human-readable metadata). | Should |
 | NFR-06 | The system shall never delete or overwrite model files without an explicit user confirmation. | Must |
 | NFR-07 | When accessible via a local web server, the system shall bind to the loopback interface (127.0.0.1) only by default. | Must |
 | NFR-08 | The overview shall remain responsive for a library of at least 1,000 models (current collection: about 115 models, 827 files, 5 GB; Q-003). | Should |
 | NFR-09 | The system shall handle single model files of at least 250 MB (current largest: about 200 MB) and models with at least 100 files (current maximum: 60). | Must |
 | NFR-10 | The system shall handle file and directory names with spaces, umlauts and special characters (`&`, `+`, `'`) correctly on all platforms. | Must |
 | NFR-11 | All texts shown to the user (pages, messages, command line output) shall be grammatically correct English. In particular, a number followed by a noun uses the singular for exactly 1 and the plural otherwise ("1 byte", "0 bytes", "2 models"). | Must |
-| NFR-12 | After 3DButler is updated or restarted with changed pages, the browser shall show the current look and behaviour without a manual reload: style sheets and scripts are requested under addresses that change with their content (user report 2026-12-15: an old style sheet was still in use). | Must |
+| NFR-12 | After 3D Butler is updated or restarted with changed pages, the browser shall show the current look and behaviour without a manual reload: style sheets and scripts are requested under addresses that change with their content (user report 2026-12-15: an old style sheet was still in use). | Must |
 | NFR-13 | Paths inside the library or inside a folder (e.g. `Home/Shelf/Variant`) shall be shown with `/` on all platforms. Full paths (e.g. "Now in:" on the move page) are shown in the platform's own form. (User, 2026-12-17; found by the Windows tests, SPEC-028.) | Must |
 
 ## Glossary
 
 | Term | Meaning |
 |------|---------|
-| Library | The configurable parent directory that holds all models managed by 3DButler. |
+| Library | The configurable parent directory that holds all models managed by 3D Butler. |
 | Model | One printable thing (e.g. "cable clip") with its metadata and files. |
 | Model directory | Directory that holds all files of one model plus its sidecar file. |
 | Category | First directory level below the library root (e.g. `Home`); classifies a model (SPEC-017). |

@@ -28,7 +28,7 @@ def folder(root, rel, *files):
 
 
 def make_group(root, rel, title=None, **fields):
-    """A group folder with its record, as 3DButler writes it (GRP-09)."""
+    """A group folder with its record, as 3D Butler writes it (GRP-09)."""
     directory = root / rel
     directory.mkdir(parents=True, exist_ok=True)
     data = {"schema_version": 1, "id": fields.pop("id", f"group-{rel}"),

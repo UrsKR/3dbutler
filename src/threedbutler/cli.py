@@ -25,11 +25,11 @@ LOG_NAME = "3dbutler.log"  # SPEC-016 LCH-09
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="3dbutler", description="Start 3DButler and open it in the browser.")
+        prog="3dbutler", description="Start 3D Butler and open it in the browser.")
     parser.add_argument("--port", type=int, help="port of the local user interface (default: from settings, else 8765)")
     parser.add_argument("--no-browser", action="store_true", help="start without opening a browser")
     parser.add_argument("--library", type=Path, help="use this library directory for this run only")
-    parser.add_argument("--version", action="version", version=f"3DButler {__version__}")
+    parser.add_argument("--version", action="version", version=f"3D Butler {__version__}")
     launcher = parser.add_mutually_exclusive_group()  # SPEC-016 LCH-06
     launcher.add_argument("--create-launcher", action="store_true",
                           help="create (or replace) the launcher for this system and exit")
@@ -40,7 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def probe_port(host: str, port: int) -> str:
-    """'free', '3dbutler' (a 3DButler is already running there) or 'other' (RUN-05)."""
+    """'free', '3dbutler' (a 3D Butler is already running there) or 'other' (RUN-05)."""
     try:
         with socket.create_connection((host, port), timeout=0.5):
             pass
@@ -78,7 +78,7 @@ class AppServer:
         import uvicorn
 
         self._server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
-        app.state.quit = self.stop  # LCH-08: "Quit 3DButler" in the web interface
+        app.state.quit = self.stop  # LCH-08: "Quit 3D Butler" in the web interface
 
     @property
     def started(self) -> bool:
@@ -135,7 +135,7 @@ def launcher_command(args) -> int:
     try:
         if args.create_launcher:
             print(f"Launcher created: {place.create()}")
-            print(f"It starts 3DButler with {place.python}.")
+            print(f"It starts 3D Butler with {place.python}.")
         else:
             removed = place.remove()
             print(f"Launcher removed: {removed}" if removed else "There is no launcher to remove.")
@@ -149,7 +149,7 @@ class LaunchLog:
     """LCH-09: without a terminal, output goes to the log file, replaced at each start.
 
     Output is held back until it is clear that this start runs a server or fails; a start that only
-    opens the browser on a running 3DButler (LCH-10) leaves that instance's log alone.
+    opens the browser on a running 3D Butler (LCH-10) leaves that instance's log alone.
     """
 
     def __init__(self, path: Path):
@@ -183,11 +183,11 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:  # noqa: BLE001 - LCH-09: whatever stops a launched start is reported
         log.open()
         traceback.print_exc()
-        show_error_dialog(f"3DButler stopped because of an error. Details are in {log.path}.")
+        show_error_dialog(f"3D Butler stopped because of an error. Details are in {log.path}.")
         return 1
     if code != 0:
         log.open()
-        show_error_dialog(f"3DButler cannot start: {log.failure or 'see the log file'}. "
+        show_error_dialog(f"3D Butler cannot start: {log.failure or 'see the log file'}. "
                           f"Details are in {log.path}.")
     return code
 
@@ -210,7 +210,7 @@ def start(args, log: LaunchLog | None = None) -> int:
 
     state = probe_port(HOST, port)
     if state == "3dbutler":
-        print(f"3DButler is already running at {url}")
+        print(f"3D Butler is already running at {url}")
         if not args.no_browser:
             open_browser(url)
         return 0
@@ -226,10 +226,10 @@ def start(args, log: LaunchLog | None = None) -> int:
     from .web.app import create_app
 
     app = create_app(config_dir, library_override=args.library, packaged=args.packaged)
-    print(f"3DButler is running at {url}", flush=True)
+    print(f"3D Butler is running at {url}", flush=True)
     if log:  # LCH-09: no terminal, so no Ctrl+C
         where = ' or with "Quit" in its Dock menu' if event_loop_factory(launched=True) else ""
-        print(f'Stop it with "Quit 3DButler" in the web interface{where}.', flush=True)
+        print(f'Stop it with "Quit 3D Butler" in the web interface{where}.', flush=True)
     else:
         print("Press Ctrl+C to stop.", flush=True)
     if not args.no_browser:

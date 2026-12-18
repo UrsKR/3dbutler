@@ -33,7 +33,7 @@
 | [SPEC-012](SPEC-012-freecad-preview.md) | FreeCAD (FCStd) preview picture | Approved |
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Withdrawn (2026-12-17) |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 withdrawn) |
-| [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3DButler from the terminal | Implemented |
+| [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3D Butler from the terminal | Implemented |
 | [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, applications menu) | Approved (step 8; 8a done, 8b and 8c open) |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
@@ -59,6 +59,7 @@
 | [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8: 8d to 8f) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
+| [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Draft (after the release issues of step 8) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

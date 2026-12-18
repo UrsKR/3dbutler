@@ -7,7 +7,7 @@
 ## Purpose
 
 Models that only have FreeCAD files currently show a placeholder (PRV-03). FreeCAD
-can store a preview picture inside an `.FCStd` file when saving it. 3DButler shows
+can store a preview picture inside an `.FCStd` file when saving it. 3D Butler shows
 that picture for such models. A 3D view of FCStd files is not part of this spec.
 
 ## Facts (checked against the user's collection, read-only, 2026-12-15)

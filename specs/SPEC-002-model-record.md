@@ -6,21 +6,21 @@
 
 ## Purpose
 
-Defines which information 3DButler keeps per model and how it is stored.
+Defines which information 3D Butler keeps per model and how it is stored.
 
 ## Fields
 
 | Field | Type | Required | Source | Notes |
 |-------|------|----------|--------|-------|
 | id | UUID | yes | generated | Stable, never changes, survives renames and moves. |
-| title | text | yes | user | Display name in 3DButler. |
+| title | text | yes | user | Display name in 3D Butler. |
 | description | text (Markdown) | no | user | Free notes, e.g. print settings that worked. |
 | keywords | list of text | no | user | See SPEC-007. |
 | source_urls | list of URLs | no | user / discovered | Links to foundry pages (original, remixes). The first one is the main link. See ADD-06 (the metadata fetch of SPEC-008 was withdrawn 2026-12-17). |
 | ~~original_title~~ | text | no | - | Withdrawn 2026-12-15 (Q-104): no longer shown, edited, fetched or searched. A value already in a sidecar is kept untouched like any unknown field (MOD-07). The user's library was cleaned of it once by hand (user, 2026-12-17). |
 | creator_name | text | no | fetched / user | Creator on the foundry. |
 | license | text | no | fetched / user | License as stated on the foundry (e.g. "CC BY 4.0"). |
-| ~~metadata_fetched_at~~ | timestamp | no | - | Withdrawn 2026-12-17 with SPEC-008 (Q-137): removed from the code (MOD-10); the user's library was cleaned once by hand (2026-12-17). Afterwards the field is unknown to 3DButler like any other (MOD-07). |
+| ~~metadata_fetched_at~~ | timestamp | no | - | Withdrawn 2026-12-17 with SPEC-008 (Q-137): removed from the code (MOD-10); the user's library was cleaned once by hand (2026-12-17). Afterwards the field is unknown to 3D Butler like any other (MOD-07). |
 | files | list | derived | system | See SPEC-003. |
 | preview_file | file reference | no | user | File used for the thumbnail (SPEC-009). |
 | file_info | map file name -> {part_name} | no | user | Per-file information, currently the part name (SPEC-027). Kept in step when files are renamed. |

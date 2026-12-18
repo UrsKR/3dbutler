@@ -8,29 +8,29 @@
 
 ## Purpose
 
-3DButler shows its pages in a browser tab. A click on its Dock icon cannot bring that tab to the
-front, so each click opens another tab (Q-172). In its own window, 3DButler behaves like other
+3D Butler shows its pages in a browser tab. A click on its Dock icon cannot bring that tab to the
+front, so each click opens another tab (Q-172). In its own window, 3D Butler behaves like other
 desktop applications: the Dock, Start menu or launcher brings the one window to the front.
 
 ## User story
 
-As a maker, I want 3DButler to open in its own window, so that clicking its icon shows me the
-open 3DButler instead of adding browser tabs.
+As a maker, I want 3D Butler to open in its own window, so that clicking its icon shows me the
+open 3D Butler instead of adding browser tabs.
 
 ## Requirements (proposal, to be refined)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| WIN-01 | 3DButler shows its pages in a window of its own, with its name and icon, on macOS, Windows and Linux; the pages are the same as in the browser. | Must |
-| WIN-02 | Starting 3DButler, a launcher or clicking its Dock icon while it runs brings that window to the front; no second window and no browser tab open. | Must |
+| WIN-01 | 3D Butler shows its pages in a window of its own, with its name and icon, on macOS, Windows and Linux; the pages are the same as in the browser. | Must |
+| WIN-02 | Starting 3D Butler, a launcher or clicking its Dock icon while it runs brings that window to the front; no second window and no browser tab open. | Must |
 | WIN-03 | Links to other sites (source links, license links) open in the default browser, not in the window. | Must |
 | WIN-04 | The 3D preview (SPEC-009), the confirmation dialogs and the path picker (ADR-0002) work in the window as in the browser (to verify per system). | Must |
-| WIN-05 | What closing the window does (quit 3DButler, or keep it running in the background) is decided in Q-176. A program with a window has a taskbar button on Windows and Linux, which 3DButler lacks without it (SPEC-016 Q-179). | Must |
-| WIN-06 | Whether 3DButler stays usable in the browser as well is decided in Q-177. | Should |
+| WIN-05 | What closing the window does (quit 3D Butler, or keep it running in the background) is decided in Q-176. A program with a window has a taskbar button on Windows and Linux, which 3D Butler lacks without it (SPEC-016 Q-179). | Must |
+| WIN-06 | Whether 3D Butler stays usable in the browser as well is decided in Q-177. | Should |
 
 ## Acceptance criteria (to be written with the refined requirements)
 
-- **AC-1** (WIN-02): Given 3DButler runs with its window behind other windows, when its Dock icon is clicked, then the window comes to the front and no browser tab opens.
+- **AC-1** (WIN-02): Given 3D Butler runs with its window behind other windows, when its Dock icon is clicked, then the window comes to the front and no browser tab opens.
 
 ## Technical notes (to verify)
 
@@ -51,7 +51,7 @@ open 3DButler instead of adding browser tabs.
 
 - Q-175: Which library (pywebview or another)? Proposal: a spike at the start of the step on all three
   systems (3D preview, links, path picker), recorded in an ADR.
-- Q-176: Closing the window: quit 3DButler, or keep it running in the background (which on Windows and
+- Q-176: Closing the window: quit 3D Butler, or keep it running in the background (which on Windows and
   Linux would need a tray icon again)? Proposal: quit on Windows and Linux; on macOS keep it running
   in the Dock until "Quit", as macOS applications do.
 - Q-177: Keep the browser as an option? Proposal: yes, e.g. a menu entry "Open in browser".

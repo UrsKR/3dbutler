@@ -16,7 +16,7 @@ def _vertices(size: float, offset=(0, 0, 0)) -> list[tuple[float, float, float]]
 
 def binary_stl(path: Path, size: float = 20.0) -> Path:
     points = _vertices(size)
-    data = bytearray(b"3DButler test cube".ljust(80, b" ") + struct.pack("<I", len(_FACES)))
+    data = bytearray(b"3D Butler test cube".ljust(80, b" ") + struct.pack("<I", len(_FACES)))
     for face in _FACES:
         data += struct.pack("<3f", 0, 0, 0)
         for index in face:

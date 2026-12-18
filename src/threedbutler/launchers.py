@@ -1,4 +1,4 @@
-"""Launchers: start 3DButler without a terminal (SPEC-016 LCH-01 to LCH-03, LCH-06, LCH-07, LCH-12).
+"""Launchers: start 3D Butler without a terminal (SPEC-016 LCH-01 to LCH-03, LCH-06, LCH-07, LCH-12).
 
 Part of the platform layer (NFR-04). Everything is written below the given home directory or Start
 menu folder, so tests use temporary ones (CLAUDE.md). macOS: sub-step 8a; Windows: 8b; Linux: 8c.
@@ -15,8 +15,10 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).parent
 BUNDLE_ID = "io.github.urskr.3dbutler"
-BUNDLE_NAME = "3DButler.app"
-SHORTCUT_NAME = "3DButler.lnk"
+BUNDLE_NAME = "3D Butler.app"
+SHORTCUT_NAME = "3D Butler.lnk"
+# Q-184: launchers created before the rename to "3D Butler"; replaced when found (LCH-06, AC-12)
+OLD_NAMES = {"darwin": "3DButler.app", "win32": "3DButler.lnk"}
 DESKTOP_NAME = "3dbutler.desktop"
 ICON_NAME = "3dbutler.png"
 ARGUMENTS = "-m threedbutler --launched"  # LCH-07, AC-3
@@ -46,7 +48,7 @@ _SHORTCUT_SCRIPT = (
     "$s.Arguments = $env:THREEDBUTLER_ARGUMENTS; "
     "$s.IconLocation = $env:THREEDBUTLER_ICON + ',0'; "
     "$s.WorkingDirectory = $env:THREEDBUTLER_WORKDIR; "
-    "$s.Description = '3DButler'; "
+    "$s.Description = '3D Butler'; "
     "$s.Save()"
 )
 
@@ -95,7 +97,7 @@ def exec_quote(argument: str) -> str:
 def desktop_entry(python: Path) -> str:
     return ("[Desktop Entry]\n"
             "Type=Application\n"
-            "Name=3DButler\n"
+            "Name=3D Butler\n"
             "Comment=Manage your 3D printing models\n"
             f"Exec={exec_quote(str(python))} {ARGUMENTS}\n"
             "Icon=3dbutler\n"
@@ -149,9 +151,9 @@ class Launchers:
             return (f"It is created as {BUNDLE_NAME} in the Applications folder of your home directory and can be "
                     "placed in the Dock.")
         if self.platform == "win32":
-            return "It is created as the entry “3DButler” in your Start menu and can be pinned to Start or the taskbar."
+            return "It is created as the entry “3D Butler” in your Start menu and can be pinned to Start or the taskbar."
         if self.platform == "linux":
-            return "It is created as the entry “3DButler” in your applications menu."
+            return "It is created as the entry “3D Butler” in your applications menu."
         return ""
 
     def _ours(self, location: Path) -> bool:
@@ -175,12 +177,33 @@ class Launchers:
 
     def _check_ours(self, location: Path) -> None:
         if (location.exists() or location.is_symlink()) and not self._ours(location):
-            raise LauncherError(f"{location} was not created by 3DButler and is left alone. "
+            raise LauncherError(f"{location} was not created by 3D Butler and is left alone. "
                                 "Move or rename it to create the launcher.")
 
-    def exists(self) -> bool:
+    def _old_location(self) -> Path | None:
         location = self.location()
-        return location is not None and self._ours(location)
+        old = OLD_NAMES.get(self.platform)
+        return location.with_name(old) if location is not None and old else None
+
+    def existing(self) -> Path | None:
+        """Where 3D Butler's launcher is: the current name, else the earlier one (Q-184)."""
+        for location in (self.location(), self._old_location()):
+            if location is not None and self._ours(location):
+                return location
+        return None
+
+    def exists(self) -> bool:
+        return self.existing() is not None
+
+    def _remove_old(self) -> Path | None:
+        old = self._old_location()
+        if old is None or not (old.exists() or old.is_symlink()) or not self._ours(old):
+            return None  # an unrelated file of the earlier name is left alone
+        if old.is_dir():
+            shutil.rmtree(old)
+        else:
+            old.unlink()
+        return old
 
     def create(self) -> Path:
         """LCH-06: creates the launcher, replacing one created earlier."""
@@ -200,6 +223,7 @@ class Launchers:
                 location.write_text(desktop_entry(self.python), encoding="utf-8", newline="\n")
             else:
                 self._create_bundle(location)
+            self._remove_old()
         except OSError as error:
             raise LauncherError(f"The launcher could not be created: {error.strerror or error}") from error
         return location
@@ -219,17 +243,23 @@ class Launchers:
         start.chmod(0o755)
 
     def remove(self) -> Path | None:
-        """LCH-06: deletes only a launcher 3DButler created; None if there is none."""
+        """LCH-06: deletes only a launcher 3D Butler created; None if there is none."""
         location = self.location()
-        if location is None or not (location.exists() or location.is_symlink()):
+        if location is None:
             return None
+        if not (location.exists() or location.is_symlink()):
+            try:
+                return self._remove_old()
+            except OSError as error:
+                raise LauncherError(f"The launcher could not be removed: {error.strerror or error}") from error
         self._check_ours(location)
         try:
+            self._remove_old()
             if location.is_dir():
                 shutil.rmtree(location)
             else:
                 location.unlink()
-            if self.platform == "linux":  # only icon files that are still 3DButler's
+            if self.platform == "linux":  # only icon files that are still 3D Butler's
                 for source, target in self._icons():
                     if target.is_file() and target.read_bytes() == source.read_bytes():
                         target.unlink()

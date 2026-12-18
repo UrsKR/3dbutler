@@ -1,6 +1,6 @@
-# 3DButler – Working Agreements for Claude
+# 3D Butler – Working Agreements for Claude
 
-3DButler is a locally run application for managing 3D printing models
+3D Butler is a locally run application for managing 3D printing models
 (CAD sources and printable files). This file records how we work on it.
 
 ## Process: spec-driven development
@@ -36,7 +36,7 @@ steps and not all built yet; the status line names what is still open (user, 202
   has no network feature (the metadata fetch of SPEC-008 was withdrawn 2026-12-17).
 - Technology stack: `docs/adr/ADR-0001-technology-stack.md` (status: Accepted).
   Local web app, UI in the user's browser.
-- The library directory structure must stay usable without 3DButler running
+- The library directory structure must stay usable without 3D Butler running
   (the user already keeps a collection in this structure).
 - **The user's real collection at `~/Documents/3D Models` is read-only for all
   development work.** Claude may list and read it to check assumptions, but

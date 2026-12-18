@@ -1,7 +1,7 @@
-"""The Dock on macOS while 3DButler runs from its launcher (SPEC-016 LCH-04, Q-179; platform layer, NFR-04).
+"""The Dock on macOS while 3D Butler runs from its launcher (SPEC-016 LCH-04, Q-179; platform layer, NFR-04).
 
 The bundle's process runs the macOS event loop on the main thread, so that the Dock's "Quit" and a
-click on the Dock icon reach 3DButler; the server runs beside it. There is no menu bar or tray icon,
+click on the Dock icon reach 3D Butler; the server runs beside it. There is no menu bar or tray icon,
 and nothing of this kind on Windows and Linux (Q-179).
 
 An event loop has run(on_ready), which blocks until stop() is called, and stop(). on_ready is called

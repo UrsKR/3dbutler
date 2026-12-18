@@ -15,7 +15,7 @@ Collects everything the user configures: the library location. (The slicer path 
 The user interface runs in a browser (ADR-0001). For security reasons, a browser
 never tells a web page the full path of a file or folder the user selects; it
 only hands over the file contents. A picker for *paths* therefore has to be
-provided by 3DButler's local backend, in one of two ways. Decision (Q-062): **B**, structured so that it can be switched to A later (ADR-0002).
+provided by 3D Butler's local backend, in one of two ways. Decision (Q-062): **B**, structured so that it can be switched to A later (ADR-0002).
 
 - **A: Native dialog.** The backend opens the operating system's own folder /
   file dialog on the computer, and returns the chosen path to the page.
@@ -23,7 +23,7 @@ provided by 3DButler's local backend, in one of two ways. Decision (Q-062): **B*
   platform needs its own mechanism (to verify per platform: e.g. AppleScript
   on macOS, a PowerShell dialog on Windows, zenity/kdialog on Linux, or Tk as
   a common fallback if available in the Python build).
-- **B: Built-in folder browser.** 3DButler shows its own dialog inside the page,
+- **B: Built-in folder browser.** 3D Butler shows its own dialog inside the page,
   listing directories (read-only) from the backend. Same behaviour on all
   platforms and easy to test; looks different from the system dialog.
 
@@ -53,9 +53,9 @@ provided by 3DButler's local backend, in one of two ways. Decision (Q-062): **B*
 
 ## Acceptance criteria
 
-- **AC-1** (SET-05): Given no settings file, when 3DButler starts, then the first-start dialog asks for the library root.
+- **AC-1** (SET-05): Given no settings file, when 3D Butler starts, then the first-start dialog asks for the library root.
 - **AC-2** (SET-02, SET-06): Given a library at path A, when the root is changed to path B containing other models, then the overview shows the models of B and the files in A are untouched.
-- **AC-3** (SET-04): Given saved settings, when 3DButler is restarted, then the settings are still in effect.
+- **AC-3** (SET-04): Given saved settings, when 3D Butler is restarted, then the settings are still in effect.
 
 - **AC-4** (SET-09, SET-12): Given the settings page, when the user chooses "Choose ..." next to the library field and selects a directory, then its full path appears in the field and is validated; when the user cancels instead, then the field is unchanged.
 - **AC-5** (SET-10): Given macOS and the slicer picker opened in `/Applications`, when the user selects `Creality Print.app`, then the field contains `/Applications/Creality Print.app` (the bundle is selected, not opened).

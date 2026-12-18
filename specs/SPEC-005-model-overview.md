@@ -7,7 +7,7 @@
 
 ## Purpose
 
-The start page of 3DButler: a browsable overview of all models known to it.
+The start page of 3D Butler: a browsable overview of all models known to it.
 
 ## User story
 

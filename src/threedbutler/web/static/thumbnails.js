@@ -50,7 +50,7 @@ async function work() {
     try {
       await make(image);
     } catch (error) {
-      console.warn(`3DButler: no thumbnail for ${image.dataset.thumbSource}: ${error.message}`);
+      console.warn(`3D Butler: no thumbnail for ${image.dataset.thumbSource}: ${error.message}`);
     }
   }
   busy = false;

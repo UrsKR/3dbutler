@@ -4,9 +4,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>3DButler</string>
+	<string>3D Butler</string>
 	<key>CFBundleDisplayName</key>
-	<string>3DButler</string>
+	<string>3D Butler</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.urskr.3dbutler</string>
 	<key>CFBundleExecutable</key>

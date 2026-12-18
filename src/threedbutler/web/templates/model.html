@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% block title %}{{ model.record.title }} - 3DButler{% endblock %}
+{% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}

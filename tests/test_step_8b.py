@@ -53,7 +53,7 @@ def win(tmp_path, start_menu, writer):
 def test_location(win, start_menu):
     """LCH-02: in the user's Start menu."""
     assert win.supported()
-    assert win.location() == start_menu / "3DButler.lnk"
+    assert win.location() == start_menu / "3D Butler.lnk"
     assert not win.exists()
 
 
@@ -62,14 +62,14 @@ def test_default_start_menu(monkeypatch, tmp_path):
     monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
     launchers = Launchers(platform="win32", home=tmp_path, python=Path("C:/p/pythonw.exe"))
     assert launchers.location() == tmp_path / "Roaming" / "Microsoft" / "Windows" / "Start Menu" / "Programs" / \
-        "3DButler.lnk"
+        "3D Butler.lnk"
 
 
 def test_create(win, writer, start_menu, tmp_path):
     """AC-3, AC-5: target pythonw.exe, arguments, the ICO icon, the home directory."""
-    assert win.create() == start_menu / "3DButler.lnk"
+    assert win.create() == start_menu / "3D Butler.lnk"
     (link, target, arguments, icon, working_directory), = writer.calls
-    assert link == start_menu / "3DButler.lnk"
+    assert link == start_menu / "3D Butler.lnk"
     assert target == Path("C:/env/Scripts/pythonw.exe")
     assert arguments == ARGUMENTS
     assert icon.read_bytes() == ICO.read_bytes()
@@ -85,19 +85,19 @@ def test_create_again_replaces(win, writer):
 
 def test_remove(win, start_menu):
     win.create()
-    assert win.remove() == start_menu / "3DButler.lnk"
-    assert not (start_menu / "3DButler.lnk").exists()
+    assert win.remove() == start_menu / "3D Butler.lnk"
+    assert not (start_menu / "3D Butler.lnk").exists()
     assert win.remove() is None
 
 
 def test_foreign_shortcut_left_alone(win, start_menu, writer):
-    """LCH-06: only what 3DButler created is replaced or removed."""
-    foreign = start_menu / "3DButler.lnk"
-    foreign.write_bytes(b"L\0\0\0" + "C:\\Other\\3DButler.exe".encode("utf-16-le"))
+    """LCH-06: only what 3D Butler created is replaced or removed."""
+    foreign = start_menu / "3D Butler.lnk"
+    foreign.write_bytes(b"L\0\0\0" + "C:\\Other\\3D Butler.exe".encode("utf-16-le"))
     assert not win.exists()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         win.create()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         win.remove()
     assert foreign.exists() and writer.calls == []
 
@@ -114,7 +114,7 @@ def test_writer_failure(tmp_path, start_menu):
 
 def test_shortcut_command():
     """Decision 8b: Windows PowerShell with WScript.Shell; the paths go in the environment, not the command."""
-    link, target = Path("C:/Users/O'Neil/Start Menu/3DButler.lnk"), Path("C:/env/Scripts/pythonw.exe")
+    link, target = Path("C:/Users/O'Neil/Start Menu/3D Butler.lnk"), Path("C:/env/Scripts/pythonw.exe")
     argv, env = shortcut_command(link, target, ARGUMENTS, Path("C:/env/icons/3dbutler.ico"), Path("C:/Users/O'Neil"))
     assert argv[:4] == ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"]
     script = argv[4]
@@ -143,13 +143,13 @@ def test_settings_page(config_dir, tmp_path, win, start_menu):
     client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache", launchers=win), base_url=BASE)
     assert "in your Start menu" in client.get("/settings").text
     client.post("/settings/launcher", data={"action": "create"})
-    assert f"A launcher exists: {start_menu / '3DButler.lnk'}" in client.get("/settings").text
+    assert f"A launcher exists: {start_menu / '3D Butler.lnk'}" in client.get("/settings").text
 
 
 def test_create_launcher_option(win, start_menu, monkeypatch, capsys):
     monkeypatch.setattr(cli, "launchers", lambda: win)
     assert cli.main(["--create-launcher"]) == 0
-    assert f"Launcher created: {start_menu / '3DButler.lnk'}" in capsys.readouterr().out
+    assert f"Launcher created: {start_menu / '3D Butler.lnk'}" in capsys.readouterr().out
 
 
 # --- on Windows itself (GitHub Actions; AC-5 by hand, Q-160) ------------------------------------------
@@ -167,7 +167,7 @@ def read_shortcut(link: Path) -> dict:
 
 @WINDOWS_ONLY
 def test_real_shortcut(tmp_path, start_menu):
-    """AC-5: a real shortcut, read back by Windows; recognised as 3DButler's own."""
+    """AC-5: a real shortcut, read back by Windows; recognised as 3D Butler's own."""
     python = launcher_python(Path(sys.executable))
     launchers = Launchers(platform="win32", home=tmp_path, python=python, start_menu=start_menu)
     link = launchers.create()

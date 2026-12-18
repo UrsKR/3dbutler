@@ -15,7 +15,7 @@
       box.setAttribute("aria-labelledby", "app-dialog-title");
       const title = document.createElement("h2");
       title.id = "app-dialog-title";
-      title.textContent = "3DButler";
+      title.textContent = "3D Butler";
       const text = document.createElement("p");
       text.textContent = message;
       const buttons = document.createElement("div");

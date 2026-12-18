@@ -5,7 +5,7 @@
 
 ## Purpose
 
-The goal of every model is to be printed. 3DButler opens printable files
+The goal of every model is to be printed. 3D Butler opens printable files
 directly in the user's slicer.
 
 ## User story

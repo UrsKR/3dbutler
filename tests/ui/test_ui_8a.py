@@ -15,8 +15,8 @@ from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
-STOPPED = "3DButler has stopped. Start it again to continue."
-AGAIN = "3DButler is running again."
+STOPPED = "3D Butler has stopped. Start it again to continue."
+AGAIN = "3D Butler is running again."
 
 
 def free_port():
@@ -26,7 +26,7 @@ def free_port():
 
 
 class Live:
-    """A 3DButler that can be stopped and started again on the same port."""
+    """A 3D Butler that can be stopped and started again on the same port."""
 
     def __init__(self, tmp_path):
         library = tmp_path / "library"
@@ -61,15 +61,15 @@ def live(tmp_path):
 
 
 def quit_from(page):
-    page.get_by_role("button", name="Quit 3DButler").click()
+    page.get_by_role("button", name="Quit 3D Butler").click()
     page.get_by_role("dialog").get_by_role("button", name="Quit").click()
 
 
 def test_cancel_keeps_running(page, live):
     page.goto(live.url)
-    page.get_by_role("button", name="Quit 3DButler").click()
+    page.get_by_role("button", name="Quit 3D Butler").click()
     dialog = page.get_by_role("dialog")
-    expect(dialog).to_contain_text("Quit 3DButler?")
+    expect(dialog).to_contain_text("Quit 3D Butler?")
     dialog.get_by_role("button", name="Cancel").click()
     expect(page.get_by_role("dialog")).to_have_count(0)
     page.wait_for_timeout(800)
@@ -88,7 +88,7 @@ def test_quit_shows_notice_in_place(page, live):
     live.thread.join(timeout=10)
     assert not live.thread.is_alive()
     page.wait_for_timeout(1000)
-    expect(notice).to_contain_text(STOPPED)  # stays while 3DButler is stopped
+    expect(notice).to_contain_text(STOPPED)  # stays while 3D Butler is stopped
     live.start()
     expect(notice).to_contain_text(AGAIN)
     notice.get_by_role("button", name="Reload").click()
@@ -97,7 +97,7 @@ def test_quit_shows_notice_in_place(page, live):
 
 
 def test_other_tab_notices(context, live):
-    """AC-11: a second page shows the notice when 3DButler is stopped from the first."""
+    """AC-11: a second page shows the notice when 3D Butler is stopped from the first."""
     first, second = context.new_page(), context.new_page()
     first.goto(live.url)
     second.goto(f"{live.url}/settings")

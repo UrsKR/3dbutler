@@ -25,10 +25,10 @@ from model title and part name (LIB-14, rule 0).
 |----|-------------|----------|
 | PRT-01 | The system shall allow assigning an optional part name to every file of a model: CAD, printable and other files (Q-056). Whether rule 0 of LIB-14 applies depends only on the CAD and printable files. | Must |
 | PRT-10 | When a rename gives a file a name that no longer contains its old name, the old name (without extension) is kept as part name, unless the file already has one (LIB-14; Q-053, Q-055). Not for CAD and printable files of single-part models (PRT-11, Q-096). | Must |
-| PRT-02 | The system shall store part names in the sidecar and keep them assigned to the right file when files are renamed by 3DButler (LIB-14). | Must |
+| PRT-02 | The system shall store part names in the sidecar and keep them assigned to the right file when files are renamed by 3D Butler (LIB-14). | Must |
 | PRT-03 | The system shall show the part name in the file list of the details page and allow sorting/grouping the file list by part. | Must |
 | PRT-04 | The system shall allow the same part name on several files (e.g. CAD and printable file of the same part). | Must |
-| PRT-05 | When a file is renamed or removed outside 3DButler, the system shall show its part name as orphaned after a rescan and let the user re-assign or drop it, instead of silently losing it. | Should |
+| PRT-05 | When a file is renamed or removed outside 3D Butler, the system shall show its part name as orphaned after a rescan and let the user re-assign or drop it, instead of silently losing it. | Should |
 | PRT-06 | The system shall propose a part name derived from the file name (e.g. `madebya2-paper-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
 | PRT-07 | When every CAD and printable file of a model has a part name, renaming the model renames them to `<title> - <part name>.<extension>` (LIB-14, rule 0; Q-051). | Must |
 | PRT-08 | The system shall show, while part names are edited, whether all CAD and printable files have one, i.e. whether rule 0 applies at the next rename. | Should |

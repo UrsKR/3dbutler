@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Delete single files or whole models from within 3DButler, instead of going
+Delete single files or whole models from within 3D Butler, instead of going
 through the file manager and rescanning.
 
 ## How files are deleted (Q-118: option A, decided by the user 2026-12-16)
@@ -15,7 +15,7 @@ files to the system trash on all three platforms. Deleting files for good needs 
 extra package (`Path.unlink`, `shutil.rmtree`). Two options:
 
 - **A, delete for good (chosen):** standard library only, no new
-  dependency. A deleted file cannot be restored from 3DButler or the trash; the
+  dependency. A deleted file cannot be restored from 3D Butler or the trash; the
   confirmation (NFR-06) is the only safeguard.
 - **B, system trash (not chosen):** package Send2Trash (PyPI, checked 2026-12-16: version 2.2.0
   of 2026-11-12, BSD-3-Clause, no required dependencies), recorded as an amendment
@@ -31,7 +31,7 @@ No new dependency is added.
 | TRS-01 | The system shall allow deleting a file of a model on the edit page, after a confirmation that names the file (formerly FIL-06; NFR-06). The sidecar cannot be deleted this way. | Must |
 | TRS-01a | After a file is deleted, its entry is dropped from `file_info`; if it was the chosen thumbnail file, the thumbnail choice returns to automatic (SPEC-009); `updated_at` is set. | Must |
 | TRS-01b | If a file cannot be deleted (e.g. locked by another program), nothing is changed and the reason is shown. | Must |
-| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Remove from 3DButler only": only the sidecar is deleted, the files stay. The confirmation names the model and the number of files that would be deleted. | Must |
+| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Remove from 3D Butler only": only the sidecar is deleted, the files stay. The confirmation names the model and the number of files that would be deleted. | Must |
 | TRS-02a | Option (b) leaves a folder with model files and no sidecar, which the next rescan would adopt again (SPEC-004 ADD-01). The confirmation says so. | Must |
 | TRS-02b | After a model is deleted, the overview is shown with a message naming the model; its cached thumbnail is removed (PRV-13). | Must |
 | TRS-03 | Category and subcategory directories that become empty through TRS-02 are deleted (LIB-19). | Must |
@@ -43,7 +43,7 @@ No new dependency is added.
 - **AC-2** (TRS-01a): Given `old.stl` is the chosen thumbnail file, when it is deleted, then the thumbnail choice is automatic.
 - **AC-3** (TRS-01b): Given deleting the file fails, then the file is still in place and the message names the reason.
 - **AC-4** (TRS-02, TRS-03): Given model "Lid holder" is the only model in `Home/Kitchen`, when the user deletes it with "Delete model and files" and confirms, then `<root>/Home/Kitchen/` no longer exists and the model is not in the overview.
-- **AC-5** (TRS-02, TRS-02a): Given model "Lid holder" with `lid.stl`, when the user chooses "Remove from 3DButler only" and confirms, then `3dbutler.json` is gone, `lid.stl` is still there, and the model is not in the overview until the next rescan.
+- **AC-5** (TRS-02, TRS-02a): Given model "Lid holder" with `lid.stl`, when the user chooses "Remove from 3D Butler only" and confirms, then `3dbutler.json` is gone, `lid.stl` is still there, and the model is not in the overview until the next rescan.
 - **AC-6** (TRS-02): Given the user cancels the confirmation, then nothing changes.
 - **AC-7** (TRS-01, D-1): Given single-part model "Clip" with `clip.stl` and `notes.txt`, then its edit page lists both files with a delete icon, and the details page offers no delete action.
 
@@ -54,7 +54,7 @@ Tests run only on temporary directories (CLAUDE.md).
 - **D-1 Deleting a file (user: on the edit page, for consistency):** a delete icon per
   file on the edit page: in the "Part names" list, and for single-part models (which
   have no such list, SPEC-027 D-6) in a plain "Files" list in its place.
-  Confirmation by a dialog naming the file, drawn by the page and titled "3DButler"
+  Confirmation by a dialog naming the file, drawn by the page and titled "3D Butler"
   (not the browser's own dialog, which shows the server address; user, 2026-12-16). Deleting is its own action;
   unsaved changes on the edit page must be saved first (as SPEC-034 D-2).
 - **D-2 Deleting a model:** a "Delete model" button at the bottom of the edit page,

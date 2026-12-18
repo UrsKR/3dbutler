@@ -52,7 +52,7 @@ and forth, and I want to do the same for a single file.
   to the open icon. Unsaved changes on the edit page must be saved first.
 - **D-3 Confirmation:** a separate confirmation page (like the rename preview of
   LIB-14a) for the whole model; for a single file a confirmation dialog drawn by the page
-  and titled "3DButler", as in SPEC-029 D-1 (user, 2026-12-16).
+  and titled "3D Butler", as in SPEC-029 D-1 (user, 2026-12-16).
 
 ## Out of scope
 

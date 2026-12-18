@@ -11,7 +11,7 @@ Defines how models get into the library. The first version has three ways
 (confirmed by the user, Q-013):
 
 1. **Discovery:** the user puts model directories into the library by hand
-   (e.g. via Finder); when the user rescans the library, 3DButler finds them and
+   (e.g. via Finder); when the user rescans the library, 3D Butler finds them and
    adopts them automatically where possible (Q-112).
 2. **Import dialog:** the user creates one model from files located anywhere
    on the computer.
@@ -22,7 +22,7 @@ Import from foundry sites is specified separately in SPEC-013 (deferred).
 A fourth way, requested by the user on 2026-12-14 with priority (build step 1d):
 
 4. **Import folder:** the user picks one model folder anywhere on the disk;
-   3DButler copies its files into a new model directory in the library, with
+   3D Butler copies its files into a new model directory in the library, with
    title and categories proposed from the folder's path. This is the
    single-folder case of bulk import (3); step 4 builds bulk import on it.
 
@@ -37,7 +37,7 @@ A fourth way, requested by the user on 2026-12-14 with priority (build step 1d):
 ## User stories
 
 - As a maker, I want to drop downloaded model folders into my library with
-  Finder and have 3DButler pick them up when I rescan, and see clearly what it
+  Finder and have 3D Butler pick them up when I rescan, and see clearly what it
   adopted and what it could not.
 - As a maker, I want to create a model from files anywhere on my disk without
   first moving them into the library by hand.
@@ -95,7 +95,7 @@ warnings. Starting the application only reads the library and adopts nothing.
 
 ### Import folder (single folder from anywhere)
 
-Possible because the path picker is built into 3DButler (ADR-0002, option B):
+Possible because the path picker is built into 3D Butler (ADR-0002, option B):
 the browser's own folder dialog would not reveal the folder's path, and the
 backend reads the files directly from disk, without uploading them.
 The source folder is only read, never changed.
@@ -123,7 +123,7 @@ The source folder is only read, never changed.
 ## Acceptance criteria
 
 - **AC-1** (ADD-01, ADD-03, ADD-09): Given the library contains a new directory `<root>/hook/` with `hook.stl` and no sidecar, when the user clicks the rescan button, then `<root>/hook/3dbutler.json` exists with title "hook", `hook.stl` is unchanged and in the same place, the model is in the overview, and the overview says that 1 model was adopted.
-- **AC-2** (ADD-01): Given new folders are added to the library via Finder, when 3DButler is started or pages are opened without using the rescan button, then nothing in the library changes.
+- **AC-2** (ADD-01): Given new folders are added to the library via Finder, when 3D Butler is started or pages are opened without using the rescan button, then nothing in the library changes.
 - **AC-3** (ADD-02, ADD-07): Given `<root>/Home/Shelf/` with `a.stl` and its sub-directory `Variant/` with `b.stl`, and `<root>/A/B/C/Model/` with `m.stl`, when the user rescans, then none of them is adopted, and the overview shows a warning for each with its reason.
 - **AC-17** (ADD-06): Given `<root>/hook/` also contains `Printables.webloc` with an https URL, when it is adopted, then the URL is a source link of the model.
 - **AC-18** (ADD-08): Given models were adopted automatically, when the user filters for the label, then exactly these models are shown; when the user removes the label from a model, then it no longer appears there.
@@ -151,7 +151,7 @@ The source folder is only read, never changed.
 - **D-10 Label.** Automatically adopted models get the keyword "auto-adopted" (wording by the user)
   (stored in the sidecar like any keyword, KEY-01). It shows on the cards, can be used
   as a filter in the sidebar (OVR-05), and is removed per model on its edit page.
-  Rationale: it uses what exists and keeps working without 3DButler.
+  Rationale: it uses what exists and keeps working without 3D Butler.
 - **D-11 Removing the label from all models.** The Keywords page gets "Remove from
   all models" for any keyword, with a confirmation naming the number of models
   (KEY-10 in SPEC-007), so the label can be cleared in one step after cleanup.

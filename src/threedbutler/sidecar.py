@@ -61,7 +61,7 @@ class ModelRecord:
     def from_dict(cls, data: dict) -> "ModelRecord":
         version = data.get("schema_version", 1)
         if not isinstance(version, int) or version > SCHEMA_VERSION:
-            raise SidecarError(f"written by a newer 3DButler (schema version {version})")
+            raise SidecarError(f"written by a newer 3D Butler (schema version {version})")
         if not isinstance(data.get("id"), str) or not data["id"]:
             raise SidecarError("missing id")
         if not isinstance(data.get("title"), str) or not data["title"].strip():

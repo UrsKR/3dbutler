@@ -13,7 +13,7 @@ of and between groups, and add models to a group from the group page.
 ## User story
 
 As a collector, I want to put models that belong together into a group, and take them out again, without
-leaving 3DButler, so that my library stays organised as it grows.
+leaving 3D Butler, so that my library stays organised as it grows.
 
 ## Decisions (user, 2026-12-16)
 

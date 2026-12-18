@@ -29,14 +29,20 @@ jobs:
       - name: Start check
         run: >
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --
-          "build/threedbutler-app/macos/app/3DButler.app/Contents/MacOS/3DButler"
+          "build/threedbutler-app/macos/app/3D Butler.app/Contents/MacOS/3D Butler"
+
+      # Q-184: one naming scheme without spaces for all downloads (Briefcase uses the name "3D Butler")
+      - name: Name the file 3D-Butler-<version>.dmg
+        run: |
+          for file in dist/3D[\ _]Butler-*.dmg; do mv "$file" "dist/3D-Butler-${file#dist/3D?Butler-}"; done
+          ls dist/3D-Butler-*.dmg
 
       - name: Attach the disk image to the release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/*.dmg
+        run: gh release upload "$TAG" dist/3D-Butler-*.dmg
 
   windows:
     name: Windows application (8e)
@@ -56,14 +62,20 @@ jobs:
       - name: Start check
         run: >
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --
-          "build/threedbutler-app/windows/app/src/3DButler.exe" --no-browser
+          "build/threedbutler-app/windows/app/src/3D Butler.exe" --no-browser
+
+      # Q-184: one naming scheme without spaces for all downloads (Briefcase uses the name "3D Butler")
+      - name: Name the file 3D-Butler-<version>.msi
+        run: |
+          for file in dist/3D[\ _]Butler-*.msi; do mv "$file" "dist/3D-Butler-${file#dist/3D?Butler-}"; done
+          ls dist/3D-Butler-*.msi
 
       - name: Attach the installer to the release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/*.msi
+        run: gh release upload "$TAG" dist/3D-Butler-*.msi
 
   linux:
     name: Linux application (8f)
@@ -75,7 +87,7 @@ jobs:
       - name: Install Flatpak, its builder and the AppStream checker
         run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream
 
-      # The software centre's name and version for 3DButler (SPEC-038, check of 8f)
+      # The software centre's name and version for 3D Butler (SPEC-038, check of 8f)
       - name: Check the AppStream metadata
         run: appstreamcli validate --no-net src/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml
 
@@ -108,9 +120,15 @@ jobs:
           sh -c 'exec flatpak run --env=THREEDBUTLER_CONFIG_DIR="$THREEDBUTLER_CONFIG_DIR"
           --env=THREEDBUTLER_CACHE_DIR="$THREEDBUTLER_CACHE_DIR" io.github.urskr.threedbutler-app --no-browser'
 
+      # Q-184: one naming scheme without spaces for all downloads (Briefcase uses the name "3D Butler")
+      - name: Name the file 3D-Butler-<version>.flatpak
+        run: |
+          for file in dist/3D[\ _]Butler-*.flatpak; do mv "$file" "dist/3D-Butler-${file#dist/3D?Butler-}"; done
+          ls dist/3D-Butler-*.flatpak
+
       - name: Attach the bundle to the release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/*.flatpak
+        run: gh release upload "$TAG" dist/3D-Butler-*.flatpak

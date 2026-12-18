@@ -8,7 +8,7 @@
 ## Context
 
 SPEC-038 asks for one ready-to-run application per system, with Python included, built by GitHub
-Actions for each release, one download file per system (Q-170). The spike on 2026-12-18 built 3DButler
+Actions for each release, one download file per system (Q-170). The spike on 2026-12-18 built 3D Butler
 0.7.0 on macOS (Apple silicon) with two tools. Both started from a small entry module that calls
 `threedbutler.cli.main(["--launched"])`. Each application was started with `open`, with isolated
 settings, and checked: health check, start page, three.js, log file, browser opened, registration
@@ -52,9 +52,9 @@ Briefcase (accepted by the user 2026-12-18).
 - Briefcase writes the application name into the bundle identifier as it is; Apple allows only
   letters, digits, hyphens and periods there. The application is therefore named `threedbutler-app`
   (Python module `threedbutler_app`), giving `io.github.urskr.threedbutler-app`; the launcher of
-  SPEC-016 uses `io.github.urskr.3dbutler`. Both are 3DButler; for macOS they are separate
+  SPEC-016 uses `io.github.urskr.3dbutler`. Both are 3D Butler; for macOS they are separate
   applications.
-- A downloaded application has to tell 3DButler that it is one, so that the settings page hides
+- A downloaded application has to tell 3D Butler that it is one, so that the settings page hides
   "Create launcher" (APP-03).
 - The applications stay unsigned (Q-169); the ad-hoc signature does not avoid Gatekeeper's warning for
   downloaded files.
@@ -70,6 +70,6 @@ At the start of 8f: Briefcase 0.4.8 warns "Use of AppImage is not recommended!",
 "highly unreliable as a distribution platform" and suggesting system packages or Flatpak. An AppImage
 also has no installation step, so it creates no applications menu entry (APP-03). The user chose
 Flatpak (Q-180): a single `.flatpak` bundle, installed by the user, with the menu entry. Consequences:
-3DButler runs in Flatpak's sandbox with only the permissions it is given (SPEC-038 decisions for 8f,
+3D Butler runs in Flatpak's sandbox with only the permissions it is given (SPEC-038 decisions for 8f,
 Q-181); installing needs the Flatpak runtime from Flathub once; Flatpaks cannot be built inside Docker
 (Briefcase documentation), so the release job builds directly on the runner.

@@ -32,9 +32,9 @@ def test_icons_on_every_page(client, path):
     bar = topbar(client.get(path).text)
     assert 'href="/settings" aria-label="Settings" title="Settings"' in bar
     assert 'aria-label="Rescan library" title="Rescan library"' in bar
-    assert 'aria-label="Quit 3DButler" title="Quit 3DButler"' in bar
+    assert 'aria-label="Quit 3D Butler" title="Quit 3D Butler"' in bar
     assert bar.count("<svg") == 3
-    assert ">Settings<" not in bar and ">Rescan library<" not in bar and ">Quit 3DButler<" not in bar
+    assert ">Settings<" not in bar and ">Rescan library<" not in bar and ">Quit 3D Butler<" not in bar
 
 
 @pytest.mark.parametrize("path", PAGES)

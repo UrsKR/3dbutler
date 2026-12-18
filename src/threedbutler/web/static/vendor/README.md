@@ -1,6 +1,6 @@
 # Vendored frontend libraries
 
-Bundled locally so that 3DButler never loads resources from the internet (NFR-02).
+Bundled locally so that 3D Butler never loads resources from the internet (NFR-02).
 
 | File | Library | Version | License |
 |------|---------|---------|---------|

@@ -6,7 +6,7 @@
 ## Purpose
 
 Model directories contain more than model files: PDFs of the download page,
-READMEs, licenses, ZIP archives, slicer projects, source links. 3DButler lists
+READMEs, licenses, ZIP archives, slicer projects, source links. 3D Butler lists
 them so that the user sees everything that belongs to a model, without
 interpreting them yet.
 
@@ -24,7 +24,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 |----|-------------|----------|
 | OTH-01 | The system shall list other files on the details page as their own group in the file list (DET-04, DET-16), with name, extension, size and modification date. | Must |
 | OTH-02 | The system shall allow opening an other file with the operating system's default application. | Must |
-| OTH-03 | The system shall allow adding other files to a model (FIL-05). Deleting them from 3DButler: SPEC-029 TRS-01 (step 3++). | Must |
+| OTH-03 | The system shall allow adding other files to a model (FIL-05). Deleting them from 3D Butler: SPEC-029 TRS-01 (step 3++). | Must |
 | OTH-04 | The system shall never extract, convert or modify other files (ZIP files stay as they are, Q-038). | Must |
 | OTH-05 | Other files shall not count as model files: a directory with only other files is not a discovery candidate (ADD-01). | Must |
 | OTH-06 | The overview's file type filter (OVR-08) shall offer "other files". | Should |

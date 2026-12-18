@@ -59,7 +59,7 @@ stores them (Q-106).
 - **AC-4** (PRV-03): Given a model with only an FCStd file, when the overview opens, then its card shows the placeholder.
 - **AC-5** (PRV-04): Given a cached thumbnail, when the preview STL is replaced by a different file, then a new thumbnail is generated on next display.
 - **AC-8** (PRV-12): Given a 3MF declaring `unit="centimeter"` with a cube of edge 2, when previewed, then the dimensions show 20 × 20 × 20 mm; with `unit="inch"` and edge 1, 25.4 × 25.4 × 25.4 mm.
-- **AC-7** (PRV-13): Given cached thumbnails of models A and B, when B's folder is deleted outside 3DButler and the library is rescanned, then only A's thumbnail remains.
+- **AC-7** (PRV-13): Given cached thumbnails of models A and B, when B's folder is deleted outside 3D Butler and the library is rescanned, then only A's thumbnail remains.
 - **AC-6** (PRV-05): Given a model with `b.stl` and `a.3mf` and no selected preview file, when the thumbnail is generated, then it is rendered from `a.3mf`.
 
 ## Implementation decisions (step 3, proposed by Claude, confirmed by the user 2026-12-15)
@@ -69,7 +69,7 @@ stores them (Q-106).
   derived from the model ID and the thumbnail source's name, size and
   modification time; a changed source therefore has no cached thumbnail (PRV-04,
   AC-5). Storing a new thumbnail deletes the older ones of the same model.
-  Thumbnails of models deleted outside 3DButler stay until the cache is cleared.
+  Thumbnails of models deleted outside 3D Butler stay until the cache is cleared.
 - **D-2 Thumbnail image.** 400 x 300 pixels, transparent background (fits light and
   dark appearance), same view direction as the 3D view. Uploads that are not PNG
   or larger than 2 MB are refused.

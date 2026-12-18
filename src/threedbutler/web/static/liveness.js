@@ -1,15 +1,15 @@
 /*
- * Pages notice when 3DButler has stopped (SPEC-016 LCH-14) and quitting keeps the page (LCH-08, Q-174).
+ * Pages notice when 3D Butler has stopped (SPEC-016 LCH-14) and quitting keeps the page (LCH-08, Q-174).
  * Every few seconds, and when the window gets focus, the page asks /api/health. If there is no
- * answer, a notice covers the page; when a newly started 3DButler answers (another instance), the
+ * answer, a notice covers the page; when a newly started 3D Butler answers (another instance), the
  * notice offers "Reload". Nothing reloads by itself, so unsaved input stays. If the same instance
  * answers again (e.g. after the computer slept), the notice simply goes away.
  */
 (function () {
   "use strict";
 
-  const STOPPED = "3DButler has stopped. Start it again to continue.";
-  const AGAIN = "3DButler is running again.";
+  const STOPPED = "3D Butler has stopped. Start it again to continue.";
+  const AGAIN = "3D Butler is running again.";
   const body = document.body;
   const instance = body.dataset.instance;
   const interval = Number(body.dataset.livenessInterval) || 5000;
@@ -25,7 +25,7 @@
       notice.addEventListener("cancel", (event) => event.preventDefault());  // cannot be dismissed
       const title = document.createElement("h2");
       title.id = "liveness-title";
-      title.textContent = "3DButler";
+      title.textContent = "3D Butler";
       const text = document.createElement("p");
       text.setAttribute("role", "status");
       const buttons = document.createElement("div");

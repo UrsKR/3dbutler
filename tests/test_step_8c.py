@@ -91,7 +91,7 @@ def test_create_entry(linux, data_home):
     assert linux.create() == data_home / "applications" / "3dbutler.desktop"
     entry = entry_of(linux.location())
     assert entry["Type"] == "Application"
-    assert entry["Name"] == "3DButler"
+    assert entry["Name"] == "3D Butler"
     assert entry["Icon"] == "3dbutler"
     assert entry["Terminal"] == "false"
     assert entry["Categories"] == "Graphics;3DGraphics;"
@@ -128,7 +128,7 @@ def test_create_again_replaces(linux, data_home):
 
 
 def test_remove(linux, data_home):
-    """LCH-06: the entry and 3DButler's icons go; other files stay."""
+    """LCH-06: the entry and 3D Butler's icons go; other files stay."""
     linux.create()
     other_icon = data_home / "icons" / "hicolor" / "48x48" / "apps" / "other.png"
     other_icon.write_bytes(b"other")
@@ -142,7 +142,7 @@ def test_remove(linux, data_home):
 
 
 def test_remove_keeps_changed_icon(linux, data_home):
-    """Only icon files whose content is 3DButler's are deleted."""
+    """Only icon files whose content is 3D Butler's are deleted."""
     linux.create()
     changed = data_home / "icons" / "hicolor" / "64x64" / "apps" / "3dbutler.png"
     changed.write_bytes(b"someone else's icon")
@@ -155,9 +155,9 @@ def test_foreign_entry_left_alone(linux, data_home):
     foreign.parent.mkdir(parents=True)
     foreign.write_text("[Desktop Entry]\nType=Application\nName=Other\nExec=other-program\n", encoding="utf-8")
     assert not linux.exists()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         linux.create()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         linux.remove()
     assert "other-program" in foreign.read_text(encoding="utf-8")
 
@@ -203,13 +203,13 @@ def test_create_launcher_option(linux, monkeypatch, capsys):
 def test_dialog_kdialog(monkeypatch):
     monkeypatch.setattr(system.shutil, "which", lambda name: f"/usr/bin/{name}" if name == "kdialog" else None)
     assert error_dialog_command("Port 8765 is used", "linux") == \
-        ["kdialog", "--title", "3DButler", "--error", "Port 8765 is used"]
+        ["kdialog", "--title", "3D Butler", "--error", "Port 8765 is used"]
 
 
 def test_dialog_zenity(monkeypatch):
     monkeypatch.setattr(system.shutil, "which", lambda name: f"/usr/bin/{name}" if name == "zenity" else None)
     assert error_dialog_command("A <b> & c", "linux") == \
-        ["zenity", "--error", "--title=3DButler", "--text=A &lt;b&gt; &amp; c"]  # zenity reads markup
+        ["zenity", "--error", "--title=3D Butler", "--text=A &lt;b&gt; &amp; c"]  # zenity reads markup
 
 
 def test_dialog_none(monkeypatch):

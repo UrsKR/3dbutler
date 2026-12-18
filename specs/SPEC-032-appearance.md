@@ -10,7 +10,7 @@ operating system's setting.
 
 ## User story
 
-As a maker, I want 3DButler to appear dark when my system is dark (or always,
+As a maker, I want 3D Butler to appear dark when my system is dark (or always,
 if I choose so), so that it is comfortable to use in the evening and fits my
 other programs.
 
@@ -29,7 +29,7 @@ other programs.
 ## Acceptance criteria
 
 - **AC-1** (APP-01, APP-04): Given the settings page, when the user chooses "Dark" and saves, then `settings.json` contains the choice and every page is shown dark.
-- **AC-2** (APP-02): Given a settings file without the setting, when 3DButler starts, then "Follow system" is selected.
+- **AC-2** (APP-02): Given a settings file without the setting, when 3D Butler starts, then "Follow system" is selected.
 - **AC-3** (APP-03): Given "Follow system" and the browser reports dark mode, when a page opens, then it is dark; when the system switches to light, then the page turns light without reloading.
 - **AC-4** (APP-05): Given each appearance, when the main pages are checked automatically, then text contrast is at least 4.5:1.
 

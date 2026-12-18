@@ -7,14 +7,14 @@
 
 All models live as plain files in one configurable parent directory, in a
 predictable structure, so that the collection stays usable and backupable
-independently of 3DButler. The user already keeps a collection in this kind
-of structure on purpose (Q-007); 3DButler must fit into it, not replace it.
+independently of 3D Butler. The user already keeps a collection in this kind
+of structure on purpose (Q-007); 3D Butler must fit into it, not replace it.
 
 ## User story
 
 As a maker, I want all my models stored in one directory tree that I choose
 and organise into folders, with one directory per model, and I want to rename
-and reorganise them from 3DButler, so that the structure on disk always
+and reorganise them from 3D Butler, so that the structure on disk always
 matches what I see.
 
 ## Observed structure of the existing collection (2026-12-13, read-only check)
@@ -65,14 +65,14 @@ Groups are deferred to SPEC-014.
 | LIB-07 | Directories with model files but without a sidecar are found by the on-demand discovery (ADD-01). | Must |
 | LIB-08 | Moving models between groups. | Deferred (SPEC-014) |
 | LIB-09 | The system shall keep caches (thumbnails, index database, ignore list) outside the library root, in the application's data directory, so that the library contains only user data. | Must |
-| LIB-10 | The system shall tolerate changes made to the library outside 3DButler (files added, renamed, deleted, directories moved) and reflect them after a rescan, without data loss. The model's UUID in the sidecar keeps its identity across such moves. | Must |
+| LIB-10 | The system shall tolerate changes made to the library outside 3D Butler (files added, renamed, deleted, directories moved) and reflect them after a rescan, without data loss. The model's UUID in the sidecar keeps its identity across such moves. | Must |
 | LIB-11 | When the library root is not reachable (e.g. external drive unplugged), the system shall show a clear message and not modify any data. Creating a missing library directory happens only when the user saves it in the settings (SET-15), never automatically at start (Q-068). | Must |
 | LIB-12 | Apart from the sidecar file, the system shall not add, rename or move anything in the library unless the user triggers it explicitly. | Must |
 | LIB-13 | A model directory shall not contain another model directory. Nested candidates or models found on disk are reported as conflicts for the user to resolve (Q-033, option B); a rescan does not adopt or change them (SPEC-004 ADD-02, ADD-07). | Must |
 | LIB-14 | When the title of a model is changed, the system shall rename its model directory accordingly (LIB-05) and rename the model's files, because file names matter in CAD and slicer (decision Q-006, Q-040). All files of the model are renamed, including other files (Q-049); hidden files and the sidecar are not. Rules, applied per file (Q-042, Q-051, Q-053, Q-055, Q-096): **CAD and printable files of a single-part model (SPEC-027 PRT-11):** renamed by rules 1 and 2 below, rule 0 does not apply and no part names are created. **CAD and printable files of other models:** (0) if every CAD and printable file of the model has a part name (SPEC-027), the file is renamed to `<title> - <part name>.<extension>`; (1) otherwise, if it is the only file of its type (extension, case-insensitive), it is renamed to `<title>.<extension>`, and its old name (without extension) becomes its part name if it has none and the old name differs from the old title; (2) otherwise, if its name starts with the old title, that part is replaced by the new title; otherwise it keeps its name. **Other files:** the part name is the file's part name or, if it has none, its old name without extension, minus a leading old title and separators (` `, `-`, `_`); this is stored as part name. The file is renamed to `<title> - <part name>.<extension>`, or `<title>.<extension>` if the part name is empty. Exception for a single-part model (Q-131): if the file is the only other file of its extension (case-insensitive) and that part name has more than one word (it contains a space, `-`, `_` or `.`), the file is renamed to `<title>.<extension>` and has no part name afterwards (a stored one is dropped); single-word names such as `README` keep the rule above. **For all files:** extensions keep their original spelling; file names follow the naming rule of LIB-05 (invalid characters replaced, e.g. `\|` in `.webloc` names). | Must |
 | LIB-14a | Before renaming, the system shall show a preview of all old and new file names and warn when CAD files are affected, since CAD documents may reference other files by name (Q-047). | Must |
 | LIB-15 | The system shall move a model directory when its category or subcategory is changed (CAT-04), creating the target directories as needed. | Must |
-| LIB-19 | The system shall delete directories below the library root that become empty through a rename, move or delete performed by 3DButler (Q-040). Directories that were already empty are only reported (ADD-07). | Must |
+| LIB-19 | The system shall delete directories below the library root that become empty through a rename, move or delete performed by 3D Butler (Q-040). Directories that were already empty are only reported (ADD-07). | Must |
 | LIB-16 | Renaming and moving shall be safe: if the target already exists, nothing is changed and the user is told why; if the operation fails midway (e.g. a file is locked by the slicer), the original state is kept or restored and the user is informed. | Must |
 | LIB-17 | The system shall show each model's category and subcategory (e.g. `Home / Kitchen`). | Must |
 | LIB-18 | The system shall ignore hidden files and directories (names starting with `.`, e.g. `.DS_Store`) and operating system metadata files everywhere. | Must |
@@ -106,7 +106,7 @@ Groups are deferred to SPEC-014.
 ## Decisions for build step 2i (confirmed by the user 2026-12-15)
 
 - **D-1, flow (DET-05a, LIB-14a):** the title is edited on the edit page with the other fields. If saving would change the name of the folder or of any file, the edit page is shown again with a preview: folder name old and new, then every file with old and new name (unchanged ones marked), the CAD warning and any conflicts; the button reads "Rename and save". Saving again carries out exactly the previewed rename. If the title, a part name or the files on disk change in between, a new preview is shown instead. A title change that changes no name is saved directly. Leaving the page after a preview asks about unsaved changes (DET-13).
-- **D-2, matching the old title (rules 1 and 2, other files):** a file name "starts with the old title" or "equals the old title" ignoring case, with the old title either as typed or after the naming rule of LIB-05 (files named by 3DButler use the latter).
+- **D-2, matching the old title (rules 1 and 2, other files):** a file name "starts with the old title" or "equals the old title" ignoring case, with the old title either as typed or after the naming rule of LIB-05 (files named by 3D Butler use the latter).
 - **D-3, rule 2 creates no part name:** a file renamed by rule 2 keeps the distinguishing rest of its name (`Paper Tray - left.stl` -> `Desk Tray - left.stl`), so no part name is stored. PRT-10 is carried out by rule 1 and the rule for other files.
 - **D-4, conflicts (LIB-16, AC-17):** the rename is refused, with the conflicts shown in the preview, when two files would get the same name (case ignored), when a new file name equals the name of something in the folder that is not renamed (a hidden file, a sub-folder, the sidecar), or when a folder with the new folder name already exists next to the model folder (case ignored). A change of case only is not a conflict.
 - **D-5, order and safety (LIB-16):** first the files are renamed in two passes (all to temporary names, then to the new names; this also allows swapping names and changes of case only), then the sidecar is written, then the folder is renamed. If a step fails, the steps already done are undone in reverse order and the reason is shown. If undoing fails too, the message names the files that could not be restored.

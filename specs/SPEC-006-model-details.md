@@ -5,7 +5,7 @@
 
 ## Purpose
 
-One page per model that shows everything 3DButler knows about it and offers
+One page per model that shows everything 3D Butler knows about it and offers
 all actions on it.
 
 ## User story

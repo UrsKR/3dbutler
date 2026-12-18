@@ -151,7 +151,7 @@ def test_missing_required_field_raises(tmp_path, missing):
 
 
 def test_newer_schema_version_is_refused(tmp_path):
-    """MOD-06: never misread a file from a newer 3DButler."""
+    """MOD-06: never misread a file from a newer 3D Butler."""
     data = {"schema_version": SCHEMA_VERSION + 1, "id": str(uuid.uuid4()), "title": "X"}
     (tmp_path / SIDECAR_NAME).write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(SidecarError):

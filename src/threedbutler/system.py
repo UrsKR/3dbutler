@@ -13,7 +13,7 @@ import sys
 from pathlib import Path, PurePath
 from typing import Protocol
 
-# FIL-11: never started through 3DButler
+# FIL-11: never started through 3D Butler
 PROGRAM_EXTENSIONS = {".app", ".exe", ".bat", ".cmd", ".com", ".command", ".sh", ".ps1", ".msi", ".jar",
                       ".scr", ".vbs", ".appimage", ".run", ".pkg", ".dmg", ".lnk"}
 
@@ -74,13 +74,13 @@ def error_dialog_command(message: str, platform: str = sys.platform) -> list[str
     """
     if platform == "darwin":
         text = message.replace("\\", "\\\\").replace('"', '\\"')
-        script = f'display dialog "{text}" with title "3DButler" buttons {{"OK"}} default button "OK" with icon stop'
+        script = f'display dialog "{text}" with title "3D Butler" buttons {{"OK"}} default button "OK" with icon stop'
         return ["osascript", "-e", script]
     if platform == "linux":  # decision 8c: KDE's dialog program, else GNOME's; none means the log file only
         if shutil.which("kdialog"):
-            return ["kdialog", "--title", "3DButler", "--error", message]
+            return ["kdialog", "--title", "3D Butler", "--error", message]
         if shutil.which("zenity"):
-            return ["zenity", "--error", "--title=3DButler", f"--text={html.escape(message, quote=False)}"]
+            return ["zenity", "--error", "--title=3D Butler", f"--text={html.escape(message, quote=False)}"]
     return None
 
 
@@ -90,7 +90,7 @@ def show_error_dialog(message: str, platform: str = sys.platform) -> None:
         if platform == "win32":
             import ctypes
 
-            ctypes.windll.user32.MessageBoxW(None, message, "3DButler", 0x10)  # MB_ICONERROR
+            ctypes.windll.user32.MessageBoxW(None, message, "3D Butler", 0x10)  # MB_ICONERROR
             return
         command = error_dialog_command(message, platform)
         if command:

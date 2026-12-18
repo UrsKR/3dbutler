@@ -41,7 +41,7 @@ user's browser on `127.0.0.1`.
   parsing well and keeps the stack small.
 - Server-rendered HTML with htmx avoids a separate JavaScript build chain;
   JavaScript is only needed for the 3D viewer.
-- Sidecar JSON keeps the library self-describing and usable without 3DButler (NFR-05).
+- Sidecar JSON keeps the library self-describing and usable without 3D Butler (NFR-05).
 
 ## Alternatives considered
 

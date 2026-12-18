@@ -6,7 +6,7 @@
 ## Purpose
 
 The folders a model is stored beneath are not just storage: they classify the
-model. 3DButler names them **category** (first level below the library root)
+model. 3D Butler names them **category** (first level below the library root)
 and **subcategory** (second level). They work like keywords with a special
 role, and they are the main navigation of the application, not the file
 system tree (Q-034).
@@ -61,7 +61,7 @@ Further observations:
 | CAT-02 | A model shall have zero or one category and zero or one subcategory; both are optional, and a subcategory requires a category (Q-043). | Must |
 | CAT-03 | The system shall not store category and subcategory in the sidecar; they are derived from the model's location. | Must |
 | CAT-04 | The system shall allow changing a model's category and subcategory, choosing existing ones or entering new ones; the model directory is moved accordingly (LIB-15, LIB-16). | Must |
-| CAT-05 | The system shall delete category and subcategory directories that become empty through a move, rename or delete in 3DButler. (Pre-existing empty directories are only reported, ADD-07.) | Must |
+| CAT-05 | The system shall delete category and subcategory directories that become empty through a move, rename or delete in 3D Butler. (Pre-existing empty directories are only reported, ADD-07.) | Must |
 | CAT-06 | The system shall allow renaming a category or subcategory, which renames the directory and thus affects all models in it. | Should |
 | CAT-07 | The system shall include category and subcategory in the text search and offer them as filters (OVR-13). | Must |
 | CAT-08 | The system shall show models located deeper than category/subcategory as "needs sorting" in the warnings after a rescan and not adopt them until the user has moved them (Q-044; SPEC-004 ADD-07). | Must |

@@ -37,7 +37,7 @@ def mac(home, tmp_path):
 
 
 def bundle(home) -> Path:
-    return home / "Applications" / "3DButler.app"
+    return home / "Applications" / "3D Butler.app"
 
 
 # --- the macOS bundle (LCH-01, LCH-07, AC-3, AC-4) --------------------------------------------------
@@ -54,9 +54,9 @@ def test_create_bundle(mac, home):
     assert mac.create() == bundle(home)
     contents = bundle(home) / "Contents"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
-    assert info["CFBundleName"] == "3DButler"
+    assert info["CFBundleName"] == "3D Butler"
     assert info["CFBundleIdentifier"] == BUNDLE_ID
-    assert info["CFBundleExecutable"] == "3DButler"
+    assert info["CFBundleExecutable"] == "3DButler"  # the start file; a technical name
     assert info["CFBundleIconFile"] == "3dbutler"
     assert info["CFBundlePackageType"] == "APPL"
     assert (contents / "Resources" / "3dbutler.icns").read_bytes() == (ICONS / "3dbutler.icns").read_bytes()
@@ -122,12 +122,12 @@ def foreign_bundle(home) -> Path:
 
 
 def test_foreign_bundle_left_alone(mac, home):
-    """LCH-06: removing deletes only what 3DButler created; creating does not replace it either."""
+    """LCH-06: removing deletes only what 3D Butler created; creating does not replace it either."""
     contents = foreign_bundle(home)
     assert not mac.exists()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         mac.remove()
-    with pytest.raises(LauncherError, match="not created by 3DButler"):
+    with pytest.raises(LauncherError, match="not created by 3D Butler"):
         mac.create()
     assert (contents / "Info.plist").exists()
 
@@ -239,7 +239,7 @@ def test_settings_launcher_error(config_dir, library, mac, home):
     client = client_for(config_dir, library, mac)
     response = client.post("/settings/launcher", data={"action": "create"})
     assert response.status_code == 400
-    assert "not created by 3DButler" in launcher_section(response.text)
+    assert "not created by 3D Butler" in launcher_section(response.text)
 
 
 def test_settings_unsupported_system(config_dir, library, home):
@@ -255,7 +255,7 @@ def test_settings_launcher_unknown_action(config_dir, library, mac):
 
 # --- quitting from the web interface (LCH-08, AC-8) -----------------------------------------------
 
-QUIT_FORM = '<form method="post" action="/quit" class="inline" data-confirm="Quit 3DButler?" ' \
+QUIT_FORM = '<form method="post" action="/quit" class="inline" data-confirm="Quit 3D Butler?" ' \
             'data-confirm-action="Quit">'
 
 
@@ -264,7 +264,7 @@ def test_quit_icon_in_top_bar(config_dir, library, mac, path):
     page = client_for(config_dir, library, mac).get(path).text
     bar = page[page.index('<header class="topbar">'):page.index("</header>")]
     assert QUIT_FORM in bar
-    assert 'aria-label="Quit 3DButler" title="Quit 3DButler"' in bar
+    assert 'aria-label="Quit 3D Butler" title="Quit 3D Butler"' in bar
     assert bar.index('href="/settings"') < bar.index('action="/quit"')  # next to the settings icon
 
 
@@ -272,12 +272,12 @@ def test_quit_stops(config_dir, library, mac):
     quits = []
     response = client_for(config_dir, library, mac, quits).post("/quit")
     assert response.status_code == 200
-    assert "3DButler has stopped. Start it again to continue." in response.text  # without JavaScript (LCH-08)
+    assert "3D Butler has stopped. Start it again to continue." in response.text  # without JavaScript (LCH-08)
     assert 'class="topbar"' not in response.text  # its links would no longer work
     assert quits == [True]
 
 
-# --- pages notice a stopped 3DButler (LCH-14, Q-173, Q-174) -------------------------------------------
+# --- pages notice a stopped 3D Butler (LCH-14, Q-173, Q-174) -------------------------------------------
 
 def test_pages_check_liveness(config_dir, library, mac):
     """LCH-14: every page loads the check and knows the instance that served it."""
@@ -292,7 +292,7 @@ def test_pages_check_liveness(config_dir, library, mac):
 
 
 def test_instance_differs_per_start(config_dir, library, mac):
-    """LCH-14: a restarted 3DButler is told apart from one that was only out of reach."""
+    """LCH-14: a restarted 3D Butler is told apart from one that was only out of reach."""
     first = client_for(config_dir, library, mac).get("/api/health").json()["instance"]
     second = client_for(config_dir, library, mac).get("/api/health").json()["instance"]
     assert first != second
@@ -315,7 +315,7 @@ def test_log_file_written(launched, no_server):
     log, dialogs = launched
     assert cli.main(["--launched"]) == 0
     sys.stdout.flush()
-    assert "3DButler is running at http://127.0.0.1:8765/" in log.read_text(encoding="utf-8")
+    assert "3D Butler is running at http://127.0.0.1:8765/" in log.read_text(encoding="utf-8")
     assert dialogs == [] and len(no_server) == 2  # server and browser
 
 
@@ -376,7 +376,7 @@ def test_dialog_command(platform):
     command = error_dialog_command('Port "8765" \\ used', platform)
     if platform == "darwin":
         assert command[:2] == ["osascript", "-e"]
-        assert 'display dialog "Port \\"8765\\" \\\\ used" with title "3DButler"' in command[2]
+        assert 'display dialog "Port \\"8765\\" \\\\ used" with title "3D Butler"' in command[2]
     else:
         assert command is None  # Windows: a message box through the system library; Linux: test_step_8c
 
@@ -510,10 +510,10 @@ def test_no_tray_dependencies():
 
 
 def test_runs_as_module():
-    """AC-3: the launcher starts 3DButler as a module."""
+    """AC-3: the launcher starts 3D Butler as a module."""
     result = subprocess.run([sys.executable, "-m", "threedbutler", "--version"], check=False, capture_output=True,
                             text=True, timeout=60)
-    assert result.returncode == 0 and "3DButler" in result.stdout
+    assert result.returncode == 0 and "3D Butler" in result.stdout
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="the application delegate exists on macOS only")

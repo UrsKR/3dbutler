@@ -1,9 +1,9 @@
-"""Start check for a built 3DButler application (SPEC-038 APP-05, AC-2).
+"""Start check for a built 3D Butler application (SPEC-038 APP-05, AC-2).
 
     python smoke_test_app.py [--timeout SECONDS] -- COMMAND [ARGUMENTS ...]
 
 Starts COMMAND with isolated settings (a temporary library, configuration and cache, a free port),
-waits until /api/health answers as 3DButler, loads the start page, stops it with "Quit 3DButler"
+waits until /api/health answers as 3D Butler, loads the start page, stops it with "Quit 3D Butler"
 (POST /quit, as the web interface does) and checks that the process ends. Exit code 0 on success.
 Uses only the standard library, so it runs before anything else is installed.
 """
@@ -76,8 +76,8 @@ def main() -> int:
                 break
             time.sleep(0.5)
         if not answer or answer.get("app") != "3dbutler":
-            return fail(f"3DButler did not answer on port {port} (exit code {process.poll()})", base)
-        print(f"3DButler answered: version {answer.get('version')}")
+            return fail(f"3D Butler did not answer on port {port} (exit code {process.poll()})", base)
+        print(f"3D Butler answered: version {answer.get('version')}")
 
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=10) as response:
             if response.status != 200:
@@ -89,8 +89,8 @@ def main() -> int:
         try:
             process.wait(timeout=30)
         except subprocess.TimeoutExpired:
-            return fail("3DButler did not stop within 30 seconds after quitting", base)
-        print(f"3DButler stopped (exit code {process.returncode})")
+            return fail("3D Butler did not stop within 30 seconds after quitting", base)
+        print(f"3D Butler stopped (exit code {process.returncode})")
         return 0 if process.returncode == 0 else fail(f"exit code {process.returncode}", base)
     finally:
         if process is not None and process.poll() is None:

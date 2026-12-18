@@ -6,16 +6,16 @@
 ## Purpose
 
 Models downloaded from a foundry carry obligations (license, attribution).
-3DButler keeps the link to the origin and fetches license and creator
+3D Butler keeps the link to the origin and fetches license and creator
 from it, so that this information is not lost.
 
-This is the only feature of 3DButler that uses the internet. It is
+This is the only feature of 3D Butler that uses the internet. It is
 optional and only runs when the user triggers it.
 
 ## User story
 
 As a maker, I want to paste the link of a model's foundry page and have
-3DButler fill in license and creator, so that I can respect
+3D Butler fill in license and creator, so that I can respect
 the license and find the original again.
 
 ## Supported foundries (first version)
@@ -60,7 +60,7 @@ their terms of use must be checked.
 
 ## Spike result (Q-019, 2026-12-17)
 
-- printables.com, makerworld.com and thingiverse.com answer requests from a non-browser client with a bot-protection challenge page (HTTP 403, "Just a moment..."). Anonymous automated fetching is therefore not possible without disguising the client as a browser, which 3DButler will not do.
+- printables.com, makerworld.com and thingiverse.com answer requests from a non-browser client with a bot-protection challenge page (HTTP 403, "Just a moment..."). Anonymous automated fetching is therefore not possible without disguising the client as a browser, which 3D Butler will not do.
 - robots.txt: Printables and MakerWorld allow access to model pages; the robots.txt of Thingiverse is itself behind the challenge.
 - Offline alternative examined: 53 of the 62 link files in the collection carry the creator in their file name (Printables 42, Thingiverse 7, MakerWorld 4). Not pursued: the user dropped the feature.
 - Consequence: the spec is withdrawn; no ADR is needed.

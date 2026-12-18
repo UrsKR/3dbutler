@@ -60,7 +60,7 @@ def dialog(page):
     """The confirmation dialog of the page itself, titled with the application name (SPEC-029 D-1)."""
     box = page.get_by_role("dialog")
     expect(box).to_be_visible()
-    expect(box.get_by_role("heading", name="3DButler")).to_be_visible()
+    expect(box.get_by_role("heading", name="3D Butler")).to_be_visible()
     return box
 
 
