@@ -45,11 +45,16 @@ class ProblemKind(Enum):
     ODD_NAME = "Folder name with leading or trailing spaces, or characters not allowed on other systems"
 
 
+CREATE_MODELS = "create-models"  # SPEC-041 FIX-01
+DELETE_FOLDER = "delete-folder"  # SPEC-041 FIX-02
+
+
 @dataclass
 class Problem:
     kind: ProblemKind
     path: Path
     detail: str = ""
+    fix: str = ""  # SPEC-041: the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
 
 
 @dataclass
@@ -312,7 +317,8 @@ def scan_library(root: Path) -> ScanResult:
         if path == root:
             if folder.model_files or folder.other_files:
                 result.problems.append(Problem(ProblemKind.LOOSE_FILES, path,
-                                               plural(folder.model_files + folder.other_files, "file")))
+                                               plural(folder.model_files + folder.other_files, "file"),
+                                               CREATE_MODELS if folder.model_files else ""))  # FIX-01
             continue
         if path in records:
             if path not in group_like:
@@ -366,8 +372,8 @@ def scan_library(root: Path) -> ScanResult:
             seen_ids[record.id] = path
             result.models.append(make_entry(root, path, record, group_dir))
         elif folder.model_files:
-            if path in around:  # LIB-13
-                result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted"))
+            if path in around:  # LIB-13; SPEC-041 Q-190: its loose model files can get model folders
+                result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted", CREATE_MODELS))
                 result.not_adoptable += 1
             elif depth(path) > deepest:  # CAT-08
                 result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path, "not adopted"))
@@ -378,7 +384,7 @@ def scan_library(root: Path) -> ScanResult:
             kind = ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES
             result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
         elif not folder.subfolders:
-            result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path))
+            result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path, fix=DELETE_FOLDER))  # FIX-02
     for model in result.models:
         group = group_dirs.get(model.directory.parent)
         if group:

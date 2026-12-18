@@ -94,13 +94,34 @@
     {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
     {% if removed %}<p class="notice" role="status">&ldquo;{{ removed }}&rdquo; was removed from 3D Butler; its files are still in the library folder.</p>{% endif %}
     {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# SPEC-004 ADD-09 #}
-    {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan #}
-    <details class="problems" id="problems"{% if rescan %} open{% endif %}>
+    {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# SPEC-041 #}
+    {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan; SPEC-041 fixes #}
+    <details class="problems" id="problems"{% if rescan or problems_open %} open{% endif %}>
       <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>
+      {% set empties = empty_folders(library) %}
+      {% if empties %}
+      <form method="post" action="/problems/fix" class="problems-all" data-confirm="{{ delete_all_confirmation(library) }}" data-confirm-action="Delete">{# FIX-03 #}
+        <input type="hidden" name="action" value="delete-empty-all"><input type="hidden" name="next" value="{{ request.url.path }}">
+        <button type="submit" class="small danger">Delete all empty folders</button>
+      </form>
+      {% endif %}
       {% for kind, problems in library.problem_groups() %}
       <h3>{{ kind.value }} · {{ problems|length }}</h3>
       <ul>
-        {% for p in problems %}<li><code>{{ p.path|inner_path(library.root) if p.path != library.root else "(library folder)" }}</code>{% if p.detail %}: {{ p.detail }}{% endif %}</li>{% endfor %}
+        {% for p in problems %}{% set key = p.path|inner_path(library.root) %}
+        <li><code>{{ key if p.path != library.root else "(library folder)" }}</code>{% if p.detail %}: {{ p.detail }}{% endif %}
+          <span class="problem-actions">
+            {% if p.path.is_dir() %}<form method="post" action="/problems/fix" class="inline">{# FIX-06 #}
+              <input type="hidden" name="action" value="reveal"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="next" value="{{ request.url.path }}">
+              <button type="submit" class="small">Show folder</button></form>{% endif %}
+            {% if p.fix == "create-models" %}<form method="post" action="/problems/fix" class="inline" data-confirm="{{ create_confirmation(library, p) }}" data-confirm-action="Create">{# FIX-01, FIX-04 #}
+              <input type="hidden" name="action" value="create-models"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="next" value="{{ request.url.path }}">
+              <button type="submit" class="small">Create model folder(s)</button></form>{% endif %}
+            {% if p.fix == "delete-folder" %}<form method="post" action="/problems/fix" class="inline" data-confirm="Delete the empty folder {{ key }} for good? It cannot be restored." data-confirm-action="Delete">{# FIX-02, FIX-04 #}
+              <input type="hidden" name="action" value="delete-folder"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="next" value="{{ request.url.path }}">
+              <button type="submit" class="small danger">Delete folder</button></form>{% endif %}
+          </span>
+        </li>{% endfor %}
       </ul>
       {% endfor %}
     </details>

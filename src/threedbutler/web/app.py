@@ -41,13 +41,14 @@ from ..editing import (
 )
 from ..files import add_files
 from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
+from ..folder_fixes import FixError, create_model_folders, delete_empty_folder, plan_model_folders
 from ..folder_import import import_folder, preview_folder
 from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..launchers import LauncherError, Launchers
-from ..library import FileEntry, Library, LibraryNotFound
+from ..library import CREATE_MODELS, DELETE_FOLDER, FileEntry, Library, LibraryNotFound
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
 from ..licenses import recognise as recognise_license
@@ -163,6 +164,7 @@ class AppState:
         self._library: Library | None = None
         self._lock = threading.Lock()
         self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
+        self.fix_messages: list[tuple[str, str]] = []  # SPEC-041: ("notice" or "warning", text), shown once
         self.bulk_job: BulkJob | None = None  # SPEC-004 ADD-28: one at a time, kept until the next
 
     def settings(self) -> Settings:
@@ -400,7 +402,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "adopted_filter": adopted,
             "own": own, "own_count": library.own_creation_count(),  # SPEC-031 OWN-04
             "selected_keywords": {k.casefold() for k in keywords},
+            "fix_messages": state.fix_messages, "problems_open": params.get("problems") == "1",  # SPEC-041
         }
+        state.fix_messages = []
         template = "_results.html" if request.headers.get("hx-request") else "overview.html"
         response = render(request, template, **context)
         if requested_view in VIEWS:
@@ -421,6 +425,85 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if report and report.anything:  # ADD-09, D-12, GRP-25, GRP-26: something to report
             target += ("&" if "?" in target else "?") + "rescanned=1"
         return RedirectResponse(target, status_code=303)
+
+    # --- fixing folder problems (SPEC-041) ------------------------------------------------
+
+    def problem_label(library, problem) -> str:
+        return "the library folder" if problem.path == library.root else inner_path(problem.path, library.root)
+
+    def create_confirmation(library, problem) -> str:
+        """FIX-04: the models to create, with their files."""
+        plan = plan_model_folders(problem.path)
+        parts = [f"{name} with {', '.join(sorted(files))}" for name, files in plan]
+        where = problem_label(library, problem)
+        if len(plan) == 1:
+            return f"Create the model folder {parts[0]} in {where}?"
+        return f"Create {plural(len(plan), 'model folder')} in {where}: {'; '.join(parts)}?"
+
+    def empty_folders(library) -> list:
+        return [p for p in library.problems if p.fix == DELETE_FOLDER]
+
+    def delete_all_confirmation(library) -> str:
+        folders = empty_folders(library)
+        names = ", ".join(inner_path(p.path, library.root) for p in folders)
+        return f"Delete {plural(len(folders), 'empty folder')} for good? {names}. It cannot be restored."
+
+    templates.env.globals.update(problem_label=problem_label, create_confirmation=create_confirmation,
+                                 empty_folders=empty_folders, delete_all_confirmation=delete_all_confirmation)
+
+    @app.post("/problems/fix")
+    async def problems_fix(request: Request):
+        """FIX-01 to FIX-03, FIX-06; only for problems the list reports, with the fix they offer."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        action, key = str(form.get("action", "")), str(form.get("path", ""))
+        target = local_target(str(form.get("next", "")))
+        reported = {inner_path(p.path, library.root): p for p in library.problems}
+        problem = reported.get(key)
+        messages: list[tuple[str, str]] = []
+        if action == "reveal" and problem and problem.path.is_dir():
+            try:
+                opener.reveal(problem.path)
+            except OSError as exc:
+                what = problem_label(library, problem)
+                messages.append(("warning", f"{what} could not be opened in the file manager: {exc.strerror or exc}"))
+            state.fix_messages = messages
+            return RedirectResponse(target + ("&" if "?" in target else "?") + "problems=1#problems", status_code=303)
+        if action == "create-models" and problem and problem.fix == CREATE_MODELS:
+            try:
+                created = create_model_folders(problem.path)
+                names = ", ".join(c.name for c in created)
+                messages.append(("notice", f"Created {plural(len(created), 'model folder')}: {names}."))
+            except FixError as exc:
+                messages.append(("warning", str(exc)))
+        elif action == "delete-folder" and problem and problem.fix == DELETE_FOLDER:
+            try:
+                delete_empty_folder(library.root, problem.path)
+                messages.append(("notice", f"Deleted the empty folder {inner_path(problem.path, library.root)}."))
+            except FixError as exc:
+                messages.append(("warning", str(exc)))
+        elif action == "delete-empty-all" and empty_folders(library):
+            deleted = 0
+            for each in empty_folders(library):
+                try:
+                    delete_empty_folder(library.root, each.path)
+                    deleted += 1
+                except FixError as exc:
+                    messages.append(("warning", str(exc)))
+            if deleted:
+                messages.insert(0, ("notice", f"Deleted {plural(deleted, 'empty folder')}."))
+        else:
+            return render(request, "not_found.html", status_code=404)
+        try:  # FIX-05: the list shows the new state; new model folders are adopted (ADD-01)
+            state.rescan(adopt=True)
+            thumbnails.prune(thumbnail_ids())
+        except (LibraryNotFound, SettingsError, OSError):
+            pass
+        state.fix_messages = messages
+        return RedirectResponse(target + ("&" if "?" in target else "?") + "rescanned=1&problems=1#problems",
+                                status_code=303)
 
     # --- settings ------------------------------------------------------------------------
 

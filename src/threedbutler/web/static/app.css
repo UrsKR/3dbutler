@@ -359,6 +359,11 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .rescan-report p { margin: 0; }
 .problems h3 { font-size: .9rem; margin: .75rem 0 .25rem; }
 .problems ul { margin: 0; padding-left: 1.25rem; font-size: .9rem; }
+/* SPEC-041: fix actions in the problems list */
+.problems li { margin: .2rem 0; }
+.problem-actions { margin-left: .5rem; white-space: nowrap; }
+.problem-actions form + form { margin-left: .25rem; }
+.problems-all { margin: .5rem 0 0; }
 .narrow.keywords-page { max-width: 54rem; }
 .keyword-table .chip, .keyword-table button { white-space: nowrap; }
 

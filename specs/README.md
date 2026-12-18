@@ -59,7 +59,8 @@
 | [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8; 8d and 8f done, 8e awaiting the check on Windows) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
-| [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Approved (step 8g, version 0.8.5) |
+| [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
+| [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

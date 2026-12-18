@@ -1,7 +1,9 @@
 # SPEC-041: Fixing folder problems from the problems list
 
-- Status: Approved (user, 2026-12-18; Q-185 to Q-188, Q-190 answered; build order FIX-06, FIX-02 and
-  FIX-03, then FIX-01). Sub-step 8g of the roadmap, released as version 0.8.5 (user)
+- Status: Implemented in version 0.8.5 (sub-step 8g). Approved by the user 2026-12-18 (Q-185 to Q-188,
+  Q-190 answered; build order FIX-06, FIX-02 and FIX-03, then FIX-01); built 2026-12-18 (FIX-01 to
+  FIX-07, AC-1 to AC-9 covered by `tests/test_step_8g.py`); reviewed and approved by the user
+  (2026-12-18)
 - Owner: (user)
 - Related: SPEC-004 (ADD-07 (c) files outside any model folder, (d) empty folders; D-12 where the
   warnings are shown), SPEC-001 (LIB-02 places of model folders, LIB-05 naming rule, LIB-14),
