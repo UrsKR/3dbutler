@@ -1,8 +1,9 @@
 # SPEC-038: Downloadable applications
 
-- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d built, awaiting
-  the user's check and a first run of the release workflow; 8e, 8f open. Built in step 8 as 8d to 8f
-  after the launchers of SPEC-016 (Q-154)
+- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
+  by the user, release workflow run by hand, 2026-12-18); 8e built, awaiting the release workflow on
+  Windows and the check by hand; 8f open. Built in step 8 as 8d to 8f after the launchers of SPEC-016
+  (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
   (starting), Q-141 (releases are made manually), ADR-0001 (stack), ADR-0003 (packaging tool: Briefcase)
@@ -72,6 +73,23 @@ PyInstaller documentation; Briefcase documentation.
   (Q-141), builds on macOS, starts the built application with isolated settings and a free port,
   waits for the health check, stops it with "Quit" in the web interface and checks that it ended
   (APP-05, script `.github/scripts/smoke_test_app.py`), then attaches the DMG to the release.
+
+## Decisions for 8e (Windows; implementation details, recorded for the review)
+
+- Format: the Windows installer (MSI) Briefcase builds by default, named `3DButler-<version>.msi`,
+  unsigned (Q-169; Briefcase's `--adhoc-sign` means no signature on Windows). Briefcase downloads the
+  WiX Toolset it needs on the build machine.
+- The installer installs for the current user only (`system_installer = false`), like the launcher of
+  8b; without the setting it would ask "just me or all users". To verify in the check by hand: no
+  administrator rights are asked for.
+- The installer creates the Start menu entry "3DButler" with the application icon (APP-03).
+- Release workflow: a second job on `windows-latest`, building with the same pinned Briefcase, then the
+  start check of 8d on `build/threedbutler-app/windows/app/src/3DButler.exe` with `--no-browser`
+  (the environment variable `BROWSER` used on macOS is not reliable for keeping Windows from opening
+  its default browser), then attaching the MSI to the release.
+- The tests of the start check script also run on Windows (SPEC-028).
+- README: a section "Downloading the application (Windows)" with the warning "Windows protected your
+  PC" (APP-06); the exact wording of the dialog and its buttons is to verify in the check by hand.
 
 ## Sub-steps (Q-171)
 

@@ -65,7 +65,7 @@ def main() -> int:
         env = {**os.environ, "THREEDBUTLER_CONFIG_DIR": str(base / "config"),
                "THREEDBUTLER_CACHE_DIR": str(base / "cache")}
         if os.name != "nt":
-            env["BROWSER"] = "true"  # no browser window on the build machine (Windows: sub-step 8e)
+            env["BROWSER"] = "true"  # no browser window on the build machine; on Windows pass --no-browser
         process = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL)
 
         deadline = time.monotonic() + args.timeout

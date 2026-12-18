@@ -46,6 +46,10 @@ sources = ["src/threedbutler_app"]
 requires = ["."]
 icon = "src/threedbutler/icons/3dbutler"
 
+# SPEC-038 decision 8e: the installer installs for the current user only
+[tool.briefcase.app.threedbutler-app.windows]
+system_installer = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

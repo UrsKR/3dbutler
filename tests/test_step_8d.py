@@ -93,7 +93,6 @@ def test_briefcase_configuration():
 
 # --- the start check of a built application (APP-05) --------------------------------------------------
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the start check runs on Windows in 8e")
 def test_smoke_test_script(tmp_path):
     """APP-05: starts a 3DButler, waits for the health check, quits it in the web interface."""
     result = subprocess.run([sys.executable, str(ROOT / ".github" / "scripts" / "smoke_test_app.py"), "--",

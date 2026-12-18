@@ -15,8 +15,7 @@ Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadma
 
 ## Downloading the application (macOS)
 
-The simplest way on macOS; nothing else needs to be installed. Applications for Windows and Linux
-follow.
+The simplest way on macOS; nothing else needs to be installed. An application for Linux follows.
 
 1. On the project's GitHub page, open "Releases" and download `3DButler-<version>.dmg`.
 2. Open the disk image and drag 3DButler into the Applications folder.
@@ -27,9 +26,22 @@ follow.
 The application has its own icon in the Dock; keep it there to start 3DButler. To stop it, use
 "Quit" in its Dock menu or the quit icon in the top bar of any page.
 
+## Downloading the application (Windows)
+
+The simplest way on Windows; nothing else needs to be installed.
+
+1. On the project's GitHub page, open "Releases" and download `3DButler-<version>.msi`.
+2. Open the downloaded file. The installer is not signed, so Windows may show
+   "Windows protected your PC". Choose "More info", then "Run anyway". The installer installs
+   3DButler for your user account only.
+3. Start 3DButler from the entry "3DButler" in the Start menu. You can pin it to Start or the taskbar.
+
+To stop 3DButler, use the quit icon in the top bar of any page. To uninstall it, remove "3DButler" in
+the system settings under Apps, as for other applications.
+
 ## Installing
 
-For Windows and Linux, or to run the newest code: 3DButler needs [uv](https://docs.astral.sh/uv/);
+For Linux, or to run the newest code: 3DButler needs [uv](https://docs.astral.sh/uv/);
 uv also provides the right Python version.
 
 1. Install uv (commands from the uv documentation):
