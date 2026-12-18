@@ -175,6 +175,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-163 | New dependencies pystray and Pillow? | Accepted (user, 2026-12-17); ADR-0001 amended in 8a. | SPEC-016 LCH-04, ADR-0001 |
 | Q-164 | Linux desktop for the manual check? | KDE Plasma (user, 2026-12-17). | SPEC-016 AC-6 |
 | Q-165 | Place of "Quit" in the web interface? | Power icon in the top bar next to settings, with confirmation (user, 2026-12-17). | SPEC-016 LCH-08 |
+| Q-167 | Tray and menu bar without a monochrome icon? | Use the coloured icon; refinements deferred in SPEC-037 (user, 2026-12-18). | SPEC-016 LCH-11, SPEC-037 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |

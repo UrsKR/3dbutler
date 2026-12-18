@@ -56,7 +56,7 @@ are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
 
-Deferred: SPEC-019 to 026, 029, 030. Withdrawn: SPEC-008, SPEC-013 (2026-12-17).
+Deferred: SPEC-019 to 026, 029, 030, 037. Withdrawn: SPEC-008, SPEC-013 (2026-12-17).
 
 To be refined and scheduled (requested by the user 2026-12-14):
 

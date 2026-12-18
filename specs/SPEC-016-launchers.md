@@ -30,7 +30,7 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 | LCH-08 | 3DButler can be stopped from the web interface: an icon with "Quit 3DButler" as accessible name and tooltip in the top bar of every page, next to the settings icon (Q-165). After a confirmation, 3DButler stops as with Ctrl+C (RUN-06) and the page says "3DButler has stopped. You can close this tab." The tray menu's "Quit 3DButler" (LCH-04) does the same without confirmation. (Q-156) | Must |
 | LCH-09 | Without a terminal, the messages that RUN-04 and RUN-05 print go to a log file `3dbutler.log` in the configuration directory, replaced at each start. A start that fails (e.g. the port is used by another program, RUN-05) is also shown in a system dialog where the system offers one: macOS and Windows; Linux if a dialog program is available (to verify in 8c). (Q-157) | Must |
 | LCH-10 | Starting a launcher while 3DButler runs opens the browser on the running instance (RUN-05); no second server and no second tray icon start. (Q-161) | Must |
-| LCH-11 | The launchers use the application icon of 3DButler in the formats listed below (section "Application icon"). Until the user supplies a final icon, 3DButler ships a simple own icon drawn for it (Q-159). | Must |
+| LCH-11 | The launchers use the application icon of 3DButler in the formats listed below (section "Application icon"): the icon supplied by the user on 2026-12-18, built into ICO, ICNS and `hicolor` PNG files in `src/threedbutler/icons/` (see its README). There is no monochrome variant yet: the tray and menu bar (LCH-04) use the coloured icon (Q-167); refinements deferred in SPEC-037. (Q-159) | Must |
 | LCH-12 | Creating and removing launchers, the tray icon and the system dialog are encapsulated in the platform layer (NFR-04); tests write only into temporary directories (CLAUDE.md). | Must |
 
 ## Acceptance criteria
@@ -48,7 +48,8 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 
 ## Application icon (Q-159)
 
-What a final icon has to provide; until then 3DButler ships its own simple icon (LCH-11).
+What a final icon has to provide. The icon supplied by the user on 2026-12-18 meets the size
+requirements for all three systems; a monochrome variant for menu bar and tray is not included (Q-167).
 Sources are listed below; values marked "to verify" are not confirmed by an official source.
 
 **Artwork**
@@ -128,5 +129,7 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 - Q-164: answered: KDE Plasma (user, 2026-12-17). KDE shows tray icons through its status notifier
   support; which pystray backend works there is checked in 8c (to verify).
 - Q-165: answered: as written in LCH-08 (user, 2026-12-17).
+- Q-167: answered: the tray and menu bar use the coloured icon; refinements (small sizes, macOS
+  margins, monochrome tray icon) are deferred in SPEC-037 (user, 2026-12-18).
 - Q-166: Prepare the macOS application bundle at build time instead of creating it on the user's
   machine? See the discussion with the user, 2026-12-17; open.

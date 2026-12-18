@@ -14,6 +14,9 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License for more details.
 
+The application icon (`src/threedbutler/icons/`) is part of 3DButler, by the same author,
+and is published under the same license.
+
 The full license text follows below.
 
 ## Third-party components
