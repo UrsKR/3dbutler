@@ -222,10 +222,12 @@ def _host_name(host_header: str) -> str:
 
 def create_app(config_dir: Path, library_override: Path | None = None,
                picker: PathPicker | None = None, opener: Opener | None = None,
-               cache_dir: Path | None = None, launchers: Launchers | None = None) -> FastAPI:
+               cache_dir: Path | None = None, launchers: Launchers | None = None,
+               packaged: bool = False) -> FastAPI:
     app = FastAPI(title="3DButler", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.launchers = launchers or Launchers()  # SPEC-016 LCH-06, LCH-12: platform layer, replaceable in tests
     app.state.quit = None  # LCH-08: set by the server that runs this app (cli.AppServer)
+    app.state.packaged = packaged  # SPEC-038 APP-03: the downloaded application has no launcher to create
     picker = picker or BrowserPicker()  # ADR-0002: the one place where the picker is chosen
     opener = opener or SystemOpener()  # FIL-09, FIL-10: platform layer, replaceable in tests
     state = AppState(config_dir, library_override)
@@ -430,7 +432,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             settings, error = Settings(None), f"The settings file could not be read: {exc}"
         return render(request, "settings.html", status_code=status_code, first_start=first_start, error=error,
                       library_root=settings.library_root or "", chosen=settings.appearance,
-                      override=state.library_override, launcher=app.state.launchers, **extra)
+                      override=state.library_override, launcher=app.state.launchers, packaged=packaged, **extra)
 
     @app.get("/setup")
     def setup(request: Request):
@@ -454,7 +456,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         def refused(error: str):
             return render(request, "settings.html", status_code=400, first_start=False, error=error,
                           library_root=root_text, chosen=chosen if chosen in APPEARANCES else current.appearance,
-                          override=state.library_override, launcher=app.state.launchers)
+                          override=state.library_override, launcher=app.state.launchers, packaged=packaged)
 
         if chosen not in APPEARANCES:
             return refused(f"Unknown appearance {chosen!r}.")
@@ -473,7 +475,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.post("/settings/launcher")
     async def settings_launcher(request: Request):
-        """SPEC-016 LCH-06, AC-1: create or remove the launcher of this system."""
+        """SPEC-016 LCH-06, AC-1: create or remove the launcher of this system; not in the downloaded
+        application (SPEC-038 APP-03)."""
+        if packaged:
+            return PlainTextResponse("Not found", status_code=404)
         action = str((await request.form()).get("action", ""))
         launchers = app.state.launchers
         try:

@@ -13,9 +13,24 @@ the build order is in [docs/roadmap.md](docs/roadmap.md).
 
 Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadmap.md](docs/roadmap.md).
 
+## Downloading the application (macOS)
+
+The simplest way on macOS; nothing else needs to be installed. Applications for Windows and Linux
+follow.
+
+1. On the project's GitHub page, open "Releases" and download `3DButler-<version>.dmg`.
+2. Open the disk image and drag 3DButler into the Applications folder.
+3. Start 3DButler. The application is not signed by an Apple developer, so macOS refuses the first
+   start. Open System Settings > Privacy & Security, choose "Open Anyway" for 3DButler and confirm.
+   This is needed once. (Since macOS 15, Control-click > Open no longer does this.)
+
+The application has its own icon in the Dock; keep it there to start 3DButler. To stop it, use
+"Quit" in its Dock menu or the quit icon in the top bar of any page.
+
 ## Installing
 
-3DButler needs [uv](https://docs.astral.sh/uv/); uv also provides the right Python version.
+For Windows and Linux, or to run the newest code: 3DButler needs [uv](https://docs.astral.sh/uv/);
+uv also provides the right Python version.
 
 1. Install uv (commands from the uv documentation):
    - macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`

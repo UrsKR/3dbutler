@@ -1,10 +1,11 @@
 # SPEC-038: Downloadable applications
 
-- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered). Built in step 8 as 8d to 8f after the
-  launchers of SPEC-016 work (Q-154)
+- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d built, awaiting
+  the user's check and a first run of the release workflow; 8e, 8f open. Built in step 8 as 8d to 8f
+  after the launchers of SPEC-016 (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
-  (starting), Q-141 (releases are made manually), ADR-0001 (stack)
+  (starting), Q-141 (releases are made manually), ADR-0001 (stack), ADR-0003 (packaging tool: Briefcase)
 
 ## Purpose
 
@@ -55,6 +56,23 @@ PyInstaller documentation; Briefcase documentation.
 - App stores (Mac App Store, Microsoft Store, Flathub) and package managers.
 - Automatic updates.
 
+## Decisions for 8d (macOS; implementation details, recorded for the review)
+
+- Tool: Briefcase (ADR-0003), version pinned in the release workflow. Its configuration is a
+  `[tool.briefcase]` section in `pyproject.toml`; name, version, description and license come from
+  `[project]`.
+- The application is named `threedbutler-app` (bundle identifier `io.github.urskr.threedbutler-app`,
+  shown name "3DButler"). Its entry module `src/threedbutler_app/__main__.py` starts 3DButler as a
+  launcher does (`--launched`: log file, dialog, Dock) and with the hidden option `--packaged`, which
+  hides the settings page's section "Launcher" (APP-03). The module is not part of the Python package
+  installed with uv.
+- macOS format: a disk image (DMG) with `3DButler.app` and a link to the Applications folder, signed
+  ad hoc only (Q-169), named `3DButler-<version>.dmg`.
+- Release workflow `.github/workflows/release.yml`: runs when the user publishes a release on GitHub
+  (Q-141), builds on macOS, starts the built application with isolated settings and a free port,
+  waits for the health check, stops it with "Quit" in the web interface and checks that it ended
+  (APP-05, script `.github/scripts/smoke_test_app.py`), then attaches the DMG to the release.
+
 ## Sub-steps (Q-171)
 
 - 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
@@ -65,7 +83,8 @@ PyInstaller documentation; Briefcase documentation.
 
 - Q-168: answered: a short spike at the start of 8d decides between PyInstaller, Briefcase or another
   tool (does the application start, serve its pages, handle the Dock on macOS; how large is it);
-  recorded in an ADR (user, 2026-12-18).
+  recorded in an ADR (user, 2026-12-18). Spike done 2026-12-18: Briefcase, accepted by the
+  user (ADR-0003).
 - Q-169: answered: unsigned at first; the README explains the system warning (APP-06); signing is
   reconsidered when public interest shows (user, 2026-12-18).
 - Q-170: answered: decided with the spike, by what the tool supports; one file per system (user,

@@ -35,7 +35,7 @@
     <button type="submit" class="primary">Save</button>
   </form>
 
-  {% if not first_start %}
+  {% if not first_start and not packaged %}
   <section class="launcher">{# SPEC-016 LCH-06 #}
     <h2>Launcher</h2>
     {% if launcher_error %}<p class="error" role="alert">{{ launcher_error }}</p>

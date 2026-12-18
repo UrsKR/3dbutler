@@ -4,6 +4,9 @@ version = "0.7.0"
 description = "3DButler: a locally run manager for 3D printing models"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Urs Reupke" }]
 dependencies = [
     "fastapi",
     "uvicorn",
@@ -30,6 +33,18 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/threedbutler"]
+
+# SPEC-038, ADR-0003: the downloadable applications, built by .github/workflows/release.yml
+[tool.briefcase]
+project_name = "3DButler"
+bundle = "io.github.urskr"
+url = "https://github.com/UrsKR/3dbutler"
+
+[tool.briefcase.app.threedbutler-app]
+formal_name = "3DButler"
+sources = ["src/threedbutler_app"]
+requires = ["."]
+icon = "src/threedbutler/icons/3dbutler"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

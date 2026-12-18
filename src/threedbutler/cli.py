@@ -35,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
                           help="create (or replace) the launcher for this system and exit")
     launcher.add_argument("--remove-launcher", action="store_true", help="remove the launcher and exit")
     parser.add_argument("--launched", action="store_true", help=argparse.SUPPRESS)  # LCH-09: used by launchers
+    parser.add_argument("--packaged", action="store_true", help=argparse.SUPPRESS)  # SPEC-038 APP-03
     return parser
 
 
@@ -224,7 +225,7 @@ def start(args, log: LaunchLog | None = None) -> int:
 
     from .web.app import create_app
 
-    app = create_app(config_dir, library_override=args.library)
+    app = create_app(config_dir, library_override=args.library, packaged=args.packaged)
     print(f"3DButler is running at {url}", flush=True)
     if log:  # LCH-09: no terminal, so no Ctrl+C
         where = ' or with "Quit" in its Dock menu' if event_loop_factory(launched=True) else ""
