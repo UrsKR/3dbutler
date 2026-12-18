@@ -127,6 +127,11 @@ PyInstaller documentation; Briefcase documentation.
   bundle to the release.
 - README: a section "Downloading the application (Linux)".
 
+## Pre-releases (checked 2026-12-18)
+
+Publishing a GitHub pre-release starts the release workflow like a release (`release: published`):
+the files for checks by hand come from a pre-release (first: v0.8.0, 2026-12-18).
+
 ## Sub-steps (Q-171)
 
 - 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
