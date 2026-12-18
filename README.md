@@ -15,7 +15,7 @@ See [docs/roadmap.md](docs/roadmap.md).
 
 ## Downloading the application (macOS)
 
-The simplest way on macOS; nothing else needs to be installed. An application for Linux follows.
+The simplest way on macOS; nothing else needs to be installed.
 
 1. On the project's GitHub page, open "Releases" and download `3DButler-<version>.dmg`.
 2. Open the disk image and drag 3DButler into the Applications folder.
@@ -39,9 +39,30 @@ The simplest way on Windows; nothing else needs to be installed.
 To stop 3DButler, use the quit icon in the top bar of any page. To uninstall it, remove "3DButler" in
 the system settings under Apps, as for other applications.
 
+## Downloading the application (Linux)
+
+The simplest way on Linux. The application is a Flatpak, so your system needs Flatpak; most
+distributions include it or offer it as a package.
+
+1. On the project's GitHub page, open "Releases" and download `3DButler-<version>-x86_64.flatpak`.
+2. Install it for your user account:
+
+   ```sh
+   flatpak install --user 3DButler-<version>-x86_64.flatpak
+   ```
+
+   Your software centre may also install it when you open the file. The first installation downloads
+   the Flatpak runtime 3DButler needs from Flathub; 3DButler itself needs no internet.
+3. Start 3DButler from the entry "3DButler" in your applications menu.
+
+When 3DButler opens a file in another program, the system may ask which program to use. The
+application keeps its own settings, separate from a 3DButler installed with uv. To stop 3DButler, use
+the quit icon in the top bar of any page. To uninstall it, run
+`flatpak uninstall --user io.github.urskr.threedbutler-app` or use your software centre.
+
 ## Installing
 
-For Linux, or to run the newest code: 3DButler needs [uv](https://docs.astral.sh/uv/);
+To run the newest code instead of a downloaded application, 3DButler needs [uv](https://docs.astral.sh/uv/);
 uv also provides the right Python version.
 
 1. Install uv (commands from the uv documentation):

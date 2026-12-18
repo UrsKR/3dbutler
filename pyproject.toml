@@ -50,6 +50,24 @@ icon = "src/threedbutler/icons/3dbutler"
 [tool.briefcase.app.threedbutler-app.windows]
 system_installer = false
 
+# SPEC-038 decisions for 8f: the Linux application is a Flatpak (Q-180). Briefcase wants the icons as
+# PNG files named by size; the release workflow copies them there from the hicolor icons.
+[tool.briefcase.app.threedbutler-app.linux]
+icon = "build/flatpak-icons/3dbutler"
+
+[tool.briefcase.app.threedbutler-app.linux.flatpak]
+flatpak_runtime = "org.freedesktop.Platform"
+flatpak_runtime_version = "25.08"
+flatpak_sdk = "org.freedesktop.Sdk"
+# Q-181: the whole system's files (a library on a NAS wherever it is mounted); share=network stays, so
+# the browser reaches the server in the sandbox. No window, sound, GPU or session bus.
+finish_arg."filesystem=host" = true
+finish_arg."socket=x11" = false
+finish_arg."share=ipc" = false
+finish_arg."device=dri" = false
+finish_arg."socket=pulseaudio" = false
+finish_arg."socket=session-bus" = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

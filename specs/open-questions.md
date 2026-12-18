@@ -11,7 +11,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-176 | SPEC-039 | Closing the window: quit, or keep running in the background? | Quit on Windows and Linux; on macOS keep running in the Dock until "Quit". | |
 | Q-177 | SPEC-039 | Keep the browser as an option? | Yes, e.g. a menu entry "Open in browser". | |
 | Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
-| Q-181 | SPEC-038 | Linux Flatpak (8f): which folders may 3DButler read and write in its sandbox? | The home folder plus removable and mounted drives (`/media`, `/run/media`, `/mnt`). | |
 
 ## Answered
 
@@ -186,6 +185,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-174 | What does the page show after "Quit" in the web interface? | The same notice and behaviour as a page that finds 3DButler stopped by other means (user, 2026-12-18). | SPEC-016 LCH-08, AC-8 |
 | Q-179 | Keep a menu bar / tray icon? | No, on no system; macOS keeps the Dock integration with its own event loop; pystray and Pillow removed; proper handling with the own window (user, 2026-12-18). | SPEC-016 LCH-04, LCH-11; ADR-0001 |
 | Q-180 | Linux application: an AppImage creates no applications menu entry (APP-03); how does the entry come about? | Flatpak instead of AppImage; it is installed and creates the entry (user, 2026-12-18). | SPEC-038 APP-03; ADR-0003 |
+| Q-181 | Linux Flatpak: which folders may 3DButler read and write in its sandbox? | The whole system (`filesystem=host`), so a library on a NAS works wherever it is mounted; session bus, X11, sound and GPU access removed (user, 2026-12-18). | SPEC-038 decisions for 8f |
 | Q-168 | Packaging tool for the downloadable applications? | A spike at the start of 8d decides (PyInstaller, Briefcase or another); recorded in an ADR (user, 2026-12-18). | SPEC-038 |
 | Q-169 | Sign the applications? | Unsigned at first; the README explains the warnings; signing when public interest shows (user, 2026-12-18). | SPEC-038 APP-06 |
 | Q-170 | Download formats? | Decided with the spike; one file per system (user, 2026-12-18). | SPEC-038 APP-01 |

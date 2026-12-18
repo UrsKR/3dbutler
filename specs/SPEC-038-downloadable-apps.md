@@ -2,7 +2,8 @@
 
 - Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
   by the user, release workflow run by hand, 2026-12-18); 8e built, release workflow green on Windows,
-  awaiting the check by hand; 8f refined (Flatpak, Q-180), decisions awaiting approval, Q-181 open.
+  awaiting the check by hand; 8f decisions approved (Flatpak, Q-180, Q-181; user, 2026-12-18), built, awaiting the
+  release workflow on Linux and the user's check on KDE.
   Built in step 8 as 8d to 8f after the launchers of SPEC-016 (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
@@ -91,7 +92,7 @@ PyInstaller documentation; Briefcase documentation.
 - README: a section "Downloading the application (Windows)" with the warning "Windows protected your
   PC" (APP-06); the exact wording of the dialog and its buttons is to verify in the check by hand.
 
-## Decisions for 8f (Linux; draft, awaiting the user's approval)
+## Decisions for 8f (Linux; approved by the user, 2026-12-18)
 
 - Format: a Flatpak bundle (Q-180, ADR-0003), named `3DButler-<version>-x86_64.flatpak`, installed
   with the system's software centre or `flatpak install --user`. Installing creates the applications
@@ -102,7 +103,8 @@ PyInstaller documentation; Briefcase documentation.
   (3DButler needs 3.12 or newer).
 - A Flatpak runs in a sandbox. Permissions (Briefcase's defaults changed):
   - `share=network` stays: the browser outside the sandbox reaches the server inside it.
-  - File access for the library: Q-181.
+  - File access: the whole system (`filesystem=host`; Q-181), so a library on a NAS works wherever it
+    is mounted; Flatpak excludes the system's own folders (`/usr`, `/etc` and others) anyway.
   - Removed, as 3DButler draws no window and plays no sound: `socket=x11`, `share=ipc`, `device=dri`,
     `socket=pulseaudio`; also `socket=session-bus` (full access to the user's session bus would let the
     application leave the sandbox).
@@ -130,7 +132,8 @@ PyInstaller documentation; Briefcase documentation.
 
 ## Open questions
 
-- Q-181: open: which folders may the Linux application read and write (the library can be anywhere)?
+- Q-181: answered: the whole system (`filesystem=host`), so that a library on a NAS works wherever it
+  is mounted (user, 2026-12-18).
 - Q-180: answered: an AppImage is one executable file without an installation step and creates no
   applications menu entry by itself (APP-03); the Linux application is a Flatpak instead, which is
   installed and creates the entry (user, 2026-12-18; ADR-0003 amended).
