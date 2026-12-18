@@ -13,9 +13,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
-| Q-185 | SPEC-041 | Which loose files form one model, and what is its title? | One model per file name without extension; title = that name. | |
-| Q-186 | SPEC-041 | Also "Delete all empty folders" at once? | Yes, with one confirmation listing them. | |
-| Q-187 | SPEC-041 | After a fix, update the problems list directly or rescan? | Rescan. | |
 
 ## Answered
 
@@ -193,6 +190,11 @@ affected spec. Answered questions stay here for traceability.
 | Q-181 | Linux Flatpak: which folders may 3D Butler read and write in its sandbox? | The whole system (`filesystem=host`), so a library on a NAS works wherever it is mounted; session bus, X11, sound and GPU access removed (user, 2026-12-18). | SPEC-038 decisions for 8f |
 | Q-184 | Name shown to people: "3DButler" or "3D Butler"? | "3D Butler" with a space in every readable text (pages, dialogs, application and menu names, README, specs); technical names stay (command `3dbutler`, package, settings folder `3DButler`, log file, bundle identifiers, repository). Launchers created under the old name are replaced; downloads are named `3D-Butler-<version>…` (user, 2026-12-18). | All specs; SPEC-016 LCH-06; SPEC-038 |
 | Q-189 | Menu categories of the Linux launcher and the Flatpak (Desktop Menu Specification)? | Main category `Graphics`, additional categories `Viewer` and `Engineering` (user, 2026-12-18; before: `Graphics;3DGraphics;`). | SPEC-016 (8c); SPEC-038 (8f) |
+| Q-185 | Which loose files form one model, and what is its title? | One model per file name without extension (ignoring case); title = that name; other files of the same name move along. (user, 2026-12-18). | SPEC-041 |
+| Q-186 | Also "Delete all empty folders" at once? | Yes, with one confirmation listing the folders. (user, 2026-12-18). | SPEC-041 |
+| Q-187 | After a fix, update the problems list directly or rescan? | Rescan after each action. (user, 2026-12-18). | SPEC-041 |
+| Q-188 | "Delete folder" for a folder whose only content is hidden (e.g. `.git`)? | Only folders holding nothing but ignored files; never a hidden subfolder. (user, 2026-12-18). | SPEC-041 |
+| Q-190 | Also offer "Create model folder(s)" for model files in a category folder that holds model folders (reported as LIB-13)? | Yes, for the loose model files only; existing model folders untouched. (user, 2026-12-18). | SPEC-041 |
 | Q-168 | Packaging tool for the downloadable applications? | A spike at the start of 8d decides (PyInstaller, Briefcase or another); recorded in an ADR (user, 2026-12-18). | SPEC-038 |
 | Q-169 | Sign the applications? | Unsigned at first; the README explains the warnings; signing when public interest shows (user, 2026-12-18). | SPEC-038 APP-06 |
 | Q-170 | Download formats? | Decided with the spike; one file per system (user, 2026-12-18). | SPEC-038 APP-01 |

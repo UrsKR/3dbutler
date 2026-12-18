@@ -4,7 +4,7 @@
   Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
   including the withdrawal of the menu bar icon); 8b built, Windows tests green on GitHub Actions
   (run 50310720774, commit 69476ed; real shortcut read back, pythonw.exe present); awaiting the check
-  by hand (Q-160); 8c built, awaiting GitHub Actions and the check by hand.
+  by hand (Q-160); 8c done (GitHub Actions green; checked by the user on KDE, 2026-12-18).
   Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
   2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)

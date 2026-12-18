@@ -34,17 +34,17 @@
 | [SPEC-013](SPEC-013-foundry-import.md) | Import from foundry sites | Withdrawn (2026-12-17) |
 | [SPEC-014](SPEC-014-groups.md) | Groups of models | Implemented (step 5, version 0.5.0; GRP-23 withdrawn) |
 | [SPEC-015](SPEC-015-terminal-launch.md) | Starting 3D Butler from the terminal | Implemented |
-| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, applications menu) | Approved (step 8; 8a done, 8b and 8c open) |
+| [SPEC-016](SPEC-016-launchers.md) | Launchers (Dock, Start menu, applications menu) | Approved (step 8; 8a and 8c done, 8b awaiting the check on Windows) |
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
-| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Deferred |
-| [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred |
-| [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Deferred |
-| [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D | Deferred |
-| [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred |
-| [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred |
-| [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred |
+| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Deferred (step 9) |
+| [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred (step 12) |
+| [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Deferred (step 9) |
+| [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D | Deferred (step 9) |
+| [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred (step 12) |
+| [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred (step 12) |
+| [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred (step 12) |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Implemented (step 6a, version 0.6.0) |
 | [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
@@ -56,10 +56,10 @@
 | [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Implemented (step 5f, version 0.5.5) |
 | [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Implemented (step 6b, version 0.6.0) |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins) | Deferred |
-| [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8: 8d to 8f) |
+| [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8; 8d and 8f done, 8e awaiting the check on Windows) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
-| [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Draft (after the release issues of step 8) |
+| [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Approved (step 8g, version 0.8.5) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

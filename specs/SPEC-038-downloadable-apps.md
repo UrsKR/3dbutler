@@ -2,8 +2,10 @@
 
 - Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
   by the user, release workflow run by hand, 2026-12-18); 8e built, release workflow green on Windows,
-  awaiting the check by hand; 8f decisions approved (Flatpak, Q-180, Q-181; user, 2026-12-18), built, release workflow
-  green on all three systems (2026-12-18), awaiting the user's check on KDE.
+  awaiting the check by hand; 8f done (Flatpak, Q-180, Q-181; release workflow green; checked by the
+  user on KDE with v0.8.2, 2026-12-18: installs, name and version shown, opens the browser, "Show
+  folder" opens the file manager, opening a file leads to the system's choice of program, as no
+  slicer is installed; a library on a NAS is not checked yet, to verify with users who have one).
   Built in step 8 as 8d to 8f after the launchers of SPEC-016 (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
