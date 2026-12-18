@@ -103,7 +103,7 @@ def test_create_again_replaces(mac, home):
     other = Launchers(platform="darwin", home=home, python=Path("/new/env/bin/python"))
     other.create()
     assert not (bundle(home) / "Contents" / "leftover").exists()
-    assert "/new/env/bin/python" in (bundle(home) / "Contents" / "MacOS" / "3DButler").read_text(encoding="utf-8")
+    assert str(other.python) in (bundle(home) / "Contents" / "MacOS" / "3DButler").read_text(encoding="utf-8")
 
 
 def test_remove(mac, home):
