@@ -31,6 +31,7 @@ Order approved by the user on 2026-12-13.
 | 8 | Launchers: start 3DButler without a terminal on macOS, Windows and Linux (user, 2026-12-17). First launchers for an installed 3DButler with quit, log file and install instructions (no tray icon, Q-179) (8a common + macOS, 8b Windows, 8c Linux); then downloadable applications once those work (8d to 8f, one per system; user, 2026-12-18, Q-154) | SPEC-016; SPEC-038 | 8a done, reviewed and approved by the user (2026-12-18; revised per Q-172 to Q-174); version stays 0.7.0 until 8c (user); 8b built, automated Windows tests green, awaiting the check by hand; 8c built, awaiting check; SPEC-038 approved (2026-12-18); packaging tool Briefcase (ADR-0003); 8d done (checked by the user, 2026-12-18); 8e built, release workflow green on Windows, awaiting the check by hand; 8f (Linux as a Flatpak, Q-180, Q-181) built, awaiting the release workflow on Linux and the check on KDE |
 | 9 | More file types; sub-steps per file type as required (user, 2026-12-17) | SPEC-020 to SPEC-026 (to be refined first) | |
 | 10 | Own application window instead of a browser tab: the Dock, Start menu or launcher brings the one window to the front (user, 2026-12-18, Q-172); position relative to SPEC-038 to be decided (Q-178) | SPEC-039 (to be refined first) | Spec in draft |
+| 11 | Homebrew tap: install and update the macOS application with `brew` (user, 2026-12-18) | SPEC-040 (to be refined first) | Spec in draft |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 

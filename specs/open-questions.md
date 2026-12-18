@@ -11,6 +11,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-176 | SPEC-039 | Closing the window: quit, or keep running in the background? | Quit on Windows and Linux; on macOS keep running in the Dock until "Quit". | |
 | Q-177 | SPEC-039 | Keep the browser as an option? | Yes, e.g. a menu entry "Open in browser". | |
 | Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
+| Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
+| Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
 
 ## Answered
 

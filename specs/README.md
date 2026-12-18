@@ -58,6 +58,7 @@
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins) | Deferred |
 | [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8: 8d to 8f) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
+| [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
