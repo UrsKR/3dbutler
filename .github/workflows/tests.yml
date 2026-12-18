@@ -30,6 +30,11 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
+      # SPEC-016 AC-6: validates the Linux desktop entry (test_step_8c)
+      - name: Install desktop-file-validate (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y desktop-file-utils
+
       - name: Backend tests
         run: uv run pytest -m "not ui"
 

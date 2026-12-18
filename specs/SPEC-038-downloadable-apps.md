@@ -1,6 +1,7 @@
 # SPEC-038: Downloadable applications
 
-- Status: Draft (user, 2026-12-18: built in step 8 after the launchers of SPEC-016 work, Q-154)
+- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered). Built in step 8 as 8d to 8f after the
+  launchers of SPEC-016 work (Q-154)
 - Owner: (user)
 - Related: SPEC-016 (launchers, Dock, quit, log file, icon), SPEC-028 (GitHub Actions), SPEC-015
   (starting), Q-141 (releases are made manually), ADR-0001 (stack)
@@ -54,15 +55,20 @@ PyInstaller documentation; Briefcase documentation.
 - App stores (Mac App Store, Microsoft Store, Flathub) and package managers.
 - Automatic updates.
 
+## Sub-steps (Q-171)
+
+- 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
+- 8e: the Windows application; checked by hand by a friend of the user.
+- 8f: the Linux application; checked by the user.
+
 ## Open questions
 
-- Q-168: Packaging tool: PyInstaller, Briefcase or another? Proposal: decided by a short spike at the
-  start of the first sub-step (which tool builds a working application with the web server and the
-  tray icon on all three systems, and how large it gets), recorded in an ADR.
-- Q-169: Signing: unsigned at first, with the README explaining the system warning (APP-06), and
-  signing only when public interest shows (as for SPEC-037)? Proposal: yes.
-- Q-170: Formats: macOS a disk image (DMG) with the `.app`; Windows an installer (MSI) or a zip;
-  Linux an AppImage or a system package (.deb, .rpm)? Proposal: decided with the spike (Q-168), by
-  what the tool supports; a single file per system preferred.
-- Q-171: Sub-steps: one per system after SPEC-016 (8d macOS, 8e Windows, 8f Linux)? Manual checks as
-  in Q-160 (Linux by the user, Windows by a friend). Proposal: yes.
+- Q-168: answered: a short spike at the start of 8d decides between PyInstaller, Briefcase or another
+  tool (does the application start, serve its pages, handle the Dock on macOS; how large is it);
+  recorded in an ADR (user, 2026-12-18).
+- Q-169: answered: unsigned at first; the README explains the system warning (APP-06); signing is
+  reconsidered when public interest shows (user, 2026-12-18).
+- Q-170: answered: decided with the spike, by what the tool supports; one file per system (user,
+  2026-12-18).
+- Q-171: answered: sub-steps 8d macOS, 8e Windows, 8f Linux; checks by hand as in Q-160 (user,
+  2026-12-18).
