@@ -7,7 +7,10 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-166 | SPEC-016 LCH-01, LCH-07 | Prepare the macOS application bundle at build time instead of creating it on the user's machine? | Fixed parts prepared in the package; only the path to Python written when the launcher is created. | |
+| Q-168 | SPEC-038 | Packaging tool: PyInstaller, Briefcase or another? | Short spike at the start, recorded in an ADR. | |
+| Q-169 | SPEC-038 | Signing: unsigned at first, README explains the warning; signing when public interest shows? | Yes. | |
+| Q-170 | SPEC-038 | Formats per system (DMG; MSI or zip; AppImage or .deb/.rpm)? | Decided with the spike, by what the tool supports; one file per system. | |
+| Q-171 | SPEC-038 | Sub-steps 8d macOS, 8e Windows, 8f Linux; manual checks as in Q-160? | Yes. | |
 
 ## Answered
 
@@ -163,7 +166,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-151 | How are mark and published / unpublished set on the edit page? | Published / unpublished is not modelled; keywords suffice (user, 2026-12-17). Former OWN-06 to OWN-08 withdrawn. | SPEC-031 |
 | Q-152 | Search: should "own creation" find own creations? | Yes, no exception: the reserved creator value is searched like any creator name (user, 2026-12-17; first answered "no" before Q-084). | SPEC-031 OWN-07 |
 | Q-153 | Set the own-creation mark during import? | No, edit page only (user, 2026-12-17). | SPEC-031 OWN-08 |
-| Q-154 | What does a launcher start? | The installed 3DButler: the Python environment it runs in (user, 2026-12-17). | SPEC-016 LCH-07 |
+| Q-154 | What does a launcher start? | The installed 3DButler: the Python environment it runs in (user, 2026-12-17). Revisited 2026-12-18: both, launchers first (SPEC-016), then downloadable applications (SPEC-038). | SPEC-016 LCH-07; SPEC-038 |
 | Q-155 | How is a launcher created and removed? | Both: settings page and command options (user, 2026-12-17). | SPEC-016 LCH-06 |
 | Q-156 | How is 3DButler stopped without a terminal? | "Quit" in the web interface (user, 2026-12-17); also in the tray menu. | SPEC-016 LCH-08 |
 | Q-157 | Where do terminal messages go from a launcher? | Log file; system dialog for a failed start (user, 2026-12-17). | SPEC-016 LCH-09 |
@@ -175,6 +178,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-163 | New dependencies pystray and Pillow? | Accepted (user, 2026-12-17); ADR-0001 amended in 8a. | SPEC-016 LCH-04, ADR-0001 |
 | Q-164 | Linux desktop for the manual check? | KDE Plasma (user, 2026-12-17). | SPEC-016 AC-6 |
 | Q-165 | Place of "Quit" in the web interface? | Power icon in the top bar next to settings, with confirmation (user, 2026-12-17). | SPEC-016 LCH-08 |
+| Q-166 | Prepare the macOS bundle at build time? | Fixed parts prepared in the package, path written on creation; downloadable bundles in SPEC-038 (user, 2026-12-18). | SPEC-016 LCH-01, LCH-07 |
 | Q-167 | Tray and menu bar without a monochrome icon? | Use the coloured icon; refinements deferred in SPEC-037 (user, 2026-12-18). | SPEC-016 LCH-11, SPEC-037 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |

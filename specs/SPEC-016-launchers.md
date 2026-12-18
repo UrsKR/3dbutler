@@ -20,7 +20,7 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| LCH-01 | macOS: the launcher is an application bundle `3DButler.app` in the user's Applications folder (`~/Applications`), with the application icon; it can be placed in the Dock by the user. (Sub-step 8a) | Must |
+| LCH-01 | macOS: the launcher is an application bundle `3DButler.app` in the user's Applications folder (`~/Applications`), with the application icon; it can be placed in the Dock by the user. Its fixed parts (Info.plist, icon, start script) are prepared in the package; creating the launcher copies them and writes the path of LCH-07 (Q-166). (Sub-step 8a) | Must |
 | LCH-02 | Windows: the launcher is a Start menu entry "3DButler" in the user's Start menu, with the application icon. It starts 3DButler without a console window. (Sub-step 8b) | Must |
 | LCH-03 | Linux: the launcher is a desktop entry (`3dbutler.desktop`) in the user's applications directory (`$XDG_DATA_HOME/applications`, default `~/.local/share/applications`), with the application icon installed in the user's `hicolor` icon theme. (Sub-step 8c) | Must |
 | LCH-04 | While 3DButler runs, a menu bar icon (macOS) or tray icon (Windows, Linux) shows it, with the menu entries "Open 3DButler" (opens the start page in the browser) and "Quit 3DButler" (LCH-08). Shown however 3DButler was started (Q-162). (User 2026-12-17, Q-158) | Must |
@@ -31,6 +31,7 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 | LCH-09 | Without a terminal, the messages that RUN-04 and RUN-05 print go to a log file `3dbutler.log` in the configuration directory, replaced at each start. A start that fails (e.g. the port is used by another program, RUN-05) is also shown in a system dialog where the system offers one: macOS and Windows; Linux if a dialog program is available (to verify in 8c). (Q-157) | Must |
 | LCH-10 | Starting a launcher while 3DButler runs opens the browser on the running instance (RUN-05); no second server and no second tray icon start. (Q-161) | Must |
 | LCH-11 | The launchers use the application icon of 3DButler in the formats listed below (section "Application icon"): the icon supplied by the user on 2026-12-18, built into ICO, ICNS and `hicolor` PNG files in `src/threedbutler/icons/` (see its README). There is no monochrome variant yet: the tray and menu bar (LCH-04) use the coloured icon (Q-167); refinements deferred in SPEC-037. (Q-159) | Must |
+| LCH-13 | The README contains brief install instructions for each system: installing uv (which provides the right Python), installing 3DButler once as a command (LCH-07), starting it, and creating the launcher. Commands are taken from the official uv documentation and checked when written. (User 2026-12-18) | Must |
 | LCH-12 | Creating and removing launchers, the tray icon and the system dialog are encapsulated in the platform layer (NFR-04); tests write only into temporary directories (CLAUDE.md). | Must |
 
 ## Acceptance criteria
@@ -98,7 +99,7 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 
 ## Sub-steps (Q-160)
 
-- 8a: common part (LCH-04, LCH-06 to LCH-12) and the macOS launcher (LCH-01); checked by the user.
+- 8a: common part (LCH-04, LCH-06 to LCH-13) and the macOS launcher (LCH-01); checked by the user.
 - 8b: Windows launcher (LCH-02); automated tests on GitHub Actions for the created files; checked by
   hand by a friend of the user.
 - 8c: Linux launcher (LCH-03); automated tests for the created files; checked by hand by the user.
@@ -106,7 +107,8 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 ## Out of scope
 
 - Start at login (LCH-05, deferred).
-- Standalone application bundles with their own Python, installers, code signing (Q-154).
+- Standalone application bundles with their own Python, installers, code signing: SPEC-038, built in
+  step 8 after this spec (Q-154).
 - Publishing to app stores or package managers.
 
 ## Open questions
@@ -114,6 +116,8 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 - Which of these are wanted, and in which order? Answered: LCH-01 to LCH-04 in step 8, LCH-05
   deferred (user, 2026-12-17).
 - Q-154: answered: the launcher starts the installed 3DButler (user, 2026-12-17); see LCH-07.
+  Revisited 2026-12-18: both; this spec first, then downloadable applications (SPEC-038) once it
+  works (user, 2026-12-18).
 - Q-155: answered: both, settings page and command options (user, 2026-12-17).
 - Q-156: answered: "Quit" in the web interface (user, 2026-12-17); also in the tray menu (LCH-04).
 - Q-157: answered: log file, system dialog for a failed start (user, 2026-12-17).
@@ -131,5 +135,6 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 - Q-165: answered: as written in LCH-08 (user, 2026-12-17).
 - Q-167: answered: the tray and menu bar use the coloured icon; refinements (small sizes, macOS
   margins, monochrome tray icon) are deferred in SPEC-037 (user, 2026-12-18).
-- Q-166: Prepare the macOS application bundle at build time instead of creating it on the user's
-  machine? See the discussion with the user, 2026-12-17; open.
+- Q-166: answered: the fixed parts of the macOS bundle (Info.plist, icon, start script) are prepared
+  in the package; creating the launcher copies them and writes only the path to Python (LCH-07).
+  Downloadable bundles follow in SPEC-038 (user, 2026-12-18).
