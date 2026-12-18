@@ -11,20 +11,50 @@ the build order is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Status
 
-Build steps 1 to 1d: start from the terminal, settings with path picker (creates a
-missing library directory), reading the library, categories, import dialog, import of a
-whole folder from anywhere on the disk, overview (grid/list) with search and filters by
-category, keyword and file type.
+Build steps 1 to 7 are done; step 8 (launchers) is in progress. See [docs/roadmap.md](docs/roadmap.md).
 
-## Running
+## Installing
 
-Requires [uv](https://docs.astral.sh/uv/) (it provides the right Python version).
+3DButler needs [uv](https://docs.astral.sh/uv/); uv also provides the right Python version.
+
+1. Install uv (commands from the uv documentation):
+   - macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+   - or with Homebrew (`brew install uv`) or WinGet (`winget install --id=astral-sh.uv -e`)
+2. Get a copy of this repository (clone it, or download and unpack it).
+3. In that folder, install 3DButler as a command:
+
+   ```sh
+   uv tool install .
+   ```
+
+   If the command `3dbutler` is not found afterwards, run `uv tool update-shell` and open a new
+   terminal.
+4. Start it: `3dbutler`. The browser opens 3DButler; on first start it asks for your library
+   directory.
+5. Create a launcher, so that you can start 3DButler without a terminal: on the settings page,
+   section "Launcher", or with `3dbutler --create-launcher`. On macOS this creates
+   `3DButler.app` in the Applications folder of your home directory; drag it into the Dock if you
+   like. Launchers for Windows and Linux follow in a later version.
+
+While 3DButler runs, its icon in the menu bar (macOS) has the entries "Open 3DButler" and
+"Quit 3DButler"; every page also has a quit icon in the top bar. Started from a launcher, 3DButler
+writes its messages to `3dbutler.log` in its configuration directory.
+
+To update, run `uv tool install --reinstall .` in the folder with the new version. To uninstall,
+run `3dbutler --remove-launcher`, then `uv tool uninstall threedbutler`.
+
+## Running from the source folder
+
+For development, without installing:
 
 ```sh
 uv sync                    # once: install dependencies
 uv run 3dbutler            # start and open the browser
-uv run 3dbutler --help     # options: --port, --no-browser, --library
+uv run 3dbutler --help     # options: --port, --no-browser, --library, --create-launcher, ...
 ```
+
+A launcher created this way (`uv run 3dbutler --create-launcher`) starts 3DButler from this folder.
 
 To try 3DButler on a copy of a library without changing the saved settings:
 

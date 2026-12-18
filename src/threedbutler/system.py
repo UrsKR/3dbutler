@@ -1,4 +1,5 @@
-"""Platform layer for handing files to the operating system (SPEC-003 FIL-09, FIL-10, FIL-11; NFR-04).
+"""Platform layer: handing files to the operating system (SPEC-003 FIL-09, FIL-10, FIL-11; NFR-04) and
+system dialogs (SPEC-016 LCH-09).
 
 macOS commands are verified; the Windows and Linux commands are tested only with
 simulated platforms until SPEC-028 (to verify, P-03).
@@ -61,3 +62,32 @@ class SystemOpener:
 
     def reveal(self, directory: Path) -> None:
         self._start(reveal_command(directory, self.platform))
+
+
+def error_dialog_command(message: str, platform: str = sys.platform) -> list[str] | None:
+    """SPEC-016 LCH-09: command showing a failed start in a system dialog.
+
+    None on Windows (a message box through the system library, see show_error_dialog) and on Linux,
+    where the dialog program is chosen in sub-step 8c.
+    """
+    if platform == "darwin":
+        text = message.replace("\\", "\\\\").replace('"', '\\"')
+        script = f'display dialog "{text}" with title "3DButler" buttons {{"OK"}} default button "OK" with icon stop'
+        return ["osascript", "-e", script]
+    return None
+
+
+def show_error_dialog(message: str, platform: str = sys.platform) -> None:
+    """LCH-09: shows the message and waits until it is closed; does nothing where no dialog is available."""
+    try:
+        if platform == "win32":
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(None, message, "3DButler", 0x10)  # MB_ICONERROR
+            return
+        command = error_dialog_command(message, platform)
+        if command:
+            subprocess.run(command, check=False, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=3600)
+    except (OSError, AttributeError, subprocess.SubprocessError):
+        pass  # the log file still has the message

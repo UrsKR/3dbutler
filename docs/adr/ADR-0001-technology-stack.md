@@ -29,6 +29,7 @@ user's browser on `127.0.0.1`.
 | Packaging / tooling | uv for dependencies and running (Python 3.13 managed by uv); pytest for tests; ruff for linting |
 | Settings | JSON file in the OS-specific user configuration directory (platformdirs) |
 | Start | A command `3dbutler` that starts the server and opens the browser (SPEC-015) |
+| Menu bar / tray icon (SPEC-016 LCH-04) | pystray 0.19.5 (LGPLv3) with Pillow (MIT-CMU); on macOS it brings PyObjC (MIT), on Linux python-xlib. Installed as dependencies, not bundled. Amendment 2026-12-18, accepted by the user (Q-163). Risk: the last pystray release is from 2023; where the tray fails, "Quit" in the web interface remains. |
 | Platforms | macOS, Windows, Linux; OS-specific code (default paths, launching the slicer, opening the file manager) behind one platform module |
 | Tests | pytest (unit, integration), Playwright (UI acceptance), written before production code |
 

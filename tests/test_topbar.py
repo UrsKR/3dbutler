@@ -28,12 +28,13 @@ def topbar(page):
 
 @pytest.mark.parametrize("path", PAGES)
 def test_icons_on_every_page(client, path):
-    """OVR-11, OVR-15: icons with accessible names and tooltips, no visible text."""
+    """OVR-11, OVR-15, SPEC-016 LCH-08: icons with accessible names and tooltips, no visible text."""
     bar = topbar(client.get(path).text)
     assert 'href="/settings" aria-label="Settings" title="Settings"' in bar
     assert 'aria-label="Rescan library" title="Rescan library"' in bar
-    assert bar.count("<svg") == 2
-    assert ">Settings<" not in bar and ">Rescan library<" not in bar
+    assert 'aria-label="Quit 3DButler" title="Quit 3DButler"' in bar
+    assert bar.count("<svg") == 3
+    assert ">Settings<" not in bar and ">Rescan library<" not in bar and ">Quit 3DButler<" not in bar
 
 
 @pytest.mark.parametrize("path", PAGES)

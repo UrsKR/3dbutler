@@ -10,6 +10,8 @@ dependencies = [
     "jinja2",
     "python-multipart",
     "platformdirs",
+    "pystray>=0.19.5",
+    "pillow>=13.0.0",
 ]
 
 [project.scripts]

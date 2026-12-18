@@ -1,7 +1,9 @@
 # SPEC-016: Launchers (Dock, Start menu, applications menu, menu bar / tray)
 
-- Status: Draft (scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system;
-  refined 2026-12-17, Q-154 to Q-161). Earlier: Deferred (decision 2026-12-13)
+- Status: Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
+  Q-174); sub-step 8a done, reviewed and approved by the user (2026-12-18); 8b, 8c open.
+  Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
+  2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)
 - Related: SPEC-015 (starting from the terminal, RUN-01 to RUN-09), SPEC-011 (settings page), SPEC-028
   (tests on Windows and Linux), ADR-0001 (stack; new dependencies, Q-163), NFR-04 (platform layer)
@@ -27,11 +29,12 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 | LCH-05 | Optional start at login. (Deferred by the user 2026-12-17, Q-158) | Deferred |
 | LCH-06 | A launcher is created and removed (a) on the settings page, in a section "Launcher" that says whether a launcher exists and where, with the buttons "Create launcher" / "Remove launcher", and (b) with the command options `--create-launcher` and `--remove-launcher`, which print what was done and exit. Creating again replaces an existing launcher (e.g. after 3DButler was reinstalled). Removing deletes only what 3DButler created. (Q-155) | Must |
 | LCH-07 | A launcher starts 3DButler with the Python environment in which 3DButler runs when the launcher is created (on Windows its `pythonw.exe`, so that no console window opens). Installing 3DButler once as a command (`uv tool install <project folder>`, to verify in 8a) is the documented way (README); a launcher created from a development checkout points to that checkout. If the environment no longer exists, starting the launcher fails with the message of LCH-09. (Q-154) | Must |
-| LCH-08 | 3DButler can be stopped from the web interface: an icon with "Quit 3DButler" as accessible name and tooltip in the top bar of every page, next to the settings icon (Q-165). After a confirmation, 3DButler stops as with Ctrl+C (RUN-06) and the page says "3DButler has stopped. You can close this tab." The tray menu's "Quit 3DButler" (LCH-04) does the same without confirmation. (Q-156) | Must |
+| LCH-08 | 3DButler can be stopped from the web interface: an icon with "Quit 3DButler" as accessible name and tooltip in the top bar of every page, next to the settings icon (Q-165). After a confirmation, 3DButler stops as with Ctrl+C (RUN-06) and the page stays, covered by the same notice and with the same behaviour as any page that finds 3DButler stopped (LCH-14). (Without JavaScript, a plain page with the notice text is shown instead.) The tray menu's "Quit 3DButler" (LCH-04) does the same without confirmation. (Q-156, Q-174) | Must |
 | LCH-09 | Without a terminal, the messages that RUN-04 and RUN-05 print go to a log file `3dbutler.log` in the configuration directory, replaced at each start. A start that fails (e.g. the port is used by another program, RUN-05) is also shown in a system dialog where the system offers one: macOS and Windows; Linux if a dialog program is available (to verify in 8c). (Q-157) | Must |
-| LCH-10 | Starting a launcher while 3DButler runs opens the browser on the running instance (RUN-05); no second server and no second tray icon start. (Q-161) | Must |
+| LCH-10 | Starting a launcher while 3DButler runs, or clicking its Dock icon (macOS), opens a browser tab on the running instance (RUN-05); no second server and no second tray icon start. A page cannot bring an existing tab to the front; an own window that would do so is SPEC-039. (Q-161, Q-172) | Must |
 | LCH-11 | The launchers use the application icon of 3DButler in the formats listed below (section "Application icon"): the icon supplied by the user on 2026-12-18, built into ICO, ICNS and `hicolor` PNG files in `src/threedbutler/icons/` (see its README). There is no monochrome variant yet: the tray and menu bar (LCH-04) use the coloured icon (Q-167); refinements deferred in SPEC-037. (Q-159) | Must |
 | LCH-13 | The README contains brief install instructions for each system: installing uv (which provides the right Python), installing 3DButler once as a command (LCH-07), starting it, and creating the launcher. Commands are taken from the official uv documentation and checked when written. (User 2026-12-18) | Must |
+| LCH-14 | Every page checks every 5 seconds, and whenever its window gets focus, whether 3DButler still runs. If not, a notice covers the page: "3DButler has stopped. Start it again to continue." Once 3DButler runs again, the notice says "3DButler is running again." and offers a button "Reload"; nothing reloads by itself, so unsaved input stays. (Q-173, Q-174) | Must |
 | LCH-12 | Creating and removing launchers, the tray icon and the system dialog are encapsulated in the platform layer (NFR-04); tests write only into temporary directories (CLAUDE.md). | Must |
 
 ## Acceptance criteria
@@ -43,9 +46,10 @@ stop it from its menu bar or tray icon, so that I do not need a terminal for dai
 - **AC-5** (LCH-02): Given Windows, then the Start menu folder contains `3DButler.lnk` with the target `pythonw.exe`, the arguments `-m threedbutler` and the ICO icon. (Checked by hand by a friend of the user, Q-160.)
 - **AC-6** (LCH-03): Given Linux, then `3dbutler.desktop` is a valid desktop entry (Type, Name, Exec, Icon) and the icon is installed in the `hicolor` theme. (Checked by hand by the user on a Linux desktop, Q-160.)
 - **AC-7** (LCH-04, LCH-08): Given 3DButler is running, when "Quit 3DButler" is chosen in the tray menu, then the server stops, writes in progress complete (RUN-06) and the tray icon disappears.
-- **AC-8** (LCH-08): Given the top bar, when the user selects the quit icon and confirms, then 3DButler stops and the page says "3DButler has stopped. You can close this tab."
+- **AC-8** (LCH-08): Given the top bar, when the user selects the quit icon and confirms, then 3DButler stops and the page shows the notice of LCH-14, "3DButler has stopped. Start it again to continue."; once 3DButler is started again, it offers "Reload" (AC-11).
 - **AC-9** (LCH-09): Given the port is used by another program, when 3DButler is started from a launcher, then the log file and a system dialog name the port.
-- **AC-10** (LCH-10): Given 3DButler is running, when the launcher is started again, then the browser opens on the running instance and only one tray icon is shown.
+- **AC-10** (LCH-10): Given 3DButler is running, when the launcher is started again or its Dock icon is clicked, then the browser opens on the running instance and only one tray icon is shown.
+- **AC-11** (LCH-14): Given two open pages, when 3DButler is stopped from one of them, then the other shows "3DButler has stopped. Start it again to continue." within 5 seconds; when 3DButler is started again, it shows "3DButler is running again." with "Reload", and "Reload" loads the page.
 
 ## Application icon (Q-159)
 
@@ -97,6 +101,34 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 - macOS: whether the Dock shows the bundle's icon or a Python icon while 3DButler runs, and whether a
   bundle created locally starts without a Gatekeeper warning, is checked first in 8a.
 
+Spike results (2026-12-18, macOS, uv 0.14.0):
+- A bundle created locally, whose start script runs `exec <python> ...`, starts with `open` without a
+  Gatekeeper prompt: a locally written file carries no quarantine attribute. macOS registers the
+  running Python process as the bundle (name, identifier, type "Foreground"), so the Dock shows the
+  bundle while 3DButler runs. The icon shown is to be confirmed by the user.
+- `uv tool install <project folder>` installs the command `3dbutler` with its own environment;
+  `uv tool install --reinstall <folder>` replaces it, `uv tool uninstall threedbutler` removes it.
+  uv downloads a suitable Python automatically if none is found (uv documentation, "Python
+  versions"). Install commands for uv: uv documentation, "Installation" (checked 2026-12-18).
+- pystray's macOS backend ends the process on Ctrl+C with `NSApplication.terminate:`, which would
+  skip the orderly stop of RUN-06. 3DButler therefore sets an application delegate that refuses the
+  immediate termination and stops the server instead; the same applies to "Quit" in the Dock menu.
+
+Decisions for 8a (implementation details, recorded for the review):
+- The launcher starts `<python> -m threedbutler --launched`. The hidden option `--launched` switches
+  on the log file and the system dialog of LCH-09; a start from the terminal is unchanged.
+- The log file is replaced only when a server starts or a start fails; starting while 3DButler
+  already runs (LCH-10) leaves the running instance's log alone.
+- macOS: clicking the Dock icon of the running 3DButler opens the start page in the browser (as
+  LCH-10); "Quit" in the Dock menu stops 3DButler as the tray menu does.
+- If the Python environment no longer exists, the start script itself shows the system dialog
+  (Python cannot write the log then).
+- Bundle identifier `io.github.urskr.3dbutler` (after the repository's location).
+- Creating replaces and removing deletes a `3DButler.app` only if its Info.plist carries this
+  identifier; any other `3DButler.app` is left alone with a message.
+- The tray icon is switched on for macOS in 8a and for Windows and Linux in 8b and 8c, after the
+  check there; until then those systems run without tray, with "Quit" in the web interface.
+
 ## Sub-steps (Q-160)
 
 - 8a: common part (LCH-04, LCH-06 to LCH-13) and the macOS launcher (LCH-01); checked by the user.
@@ -112,6 +144,16 @@ sizes per display scale) and "Icons (Design basics)"; freedesktop.org Icon Theme
 - Publishing to app stores or package managers.
 
 ## Open questions
+
+- Q-172: answered: found in the user's check of 8a, each Dock click opens a new tab. A page cannot
+  learn its tab or bring it to the front (only browser extensions can); switching tabs by AppleScript
+  works only in some browsers on macOS, not in the user's default browser Zen (checked 2026-12-18).
+  Decision: a click keeps opening a tab; LCH-14 makes tabs left open harmless; an own window is
+  specified in SPEC-039 (user, 2026-12-18). Withdrawn proposal: open a tab only if none is open.
+- Q-174: answered: the quit icon leaves its page under the same notice, with the same behaviour, as a
+  page that finds 3DButler stopped by other means (LCH-08, LCH-14) (user, 2026-12-18).
+- Q-173: answered: pages left open after 3DButler stopped show a notice and offer "Reload" once it
+  runs again; no automatic reload (user, 2026-12-18).
 
 - Which of these are wanted, and in which order? Answered: LCH-01 to LCH-04 in step 8, LCH-05
   deferred (user, 2026-12-17).

@@ -6,6 +6,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 
 import hashlib
 import re
+import secrets
 import threading
 from dataclasses import asdict
 from datetime import datetime
@@ -22,6 +23,7 @@ from fastapi.responses import (
 )
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
@@ -44,6 +46,7 @@ from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
+from ..launchers import LauncherError, Launchers
 from ..library import FileEntry, Library, LibraryNotFound
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
@@ -219,8 +222,10 @@ def _host_name(host_header: str) -> str:
 
 def create_app(config_dir: Path, library_override: Path | None = None,
                picker: PathPicker | None = None, opener: Opener | None = None,
-               cache_dir: Path | None = None) -> FastAPI:
+               cache_dir: Path | None = None, launchers: Launchers | None = None) -> FastAPI:
     app = FastAPI(title="3DButler", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.launchers = launchers or Launchers()  # SPEC-016 LCH-06, LCH-12: platform layer, replaceable in tests
+    app.state.quit = None  # LCH-08: set by the server that runs this app (cli.AppServer)
     picker = picker or BrowserPicker()  # ADR-0002: the one place where the picker is chosen
     opener = opener or SystemOpener()  # FIL-09, FIL-10: platform layer, replaceable in tests
     state = AppState(config_dir, library_override)
@@ -244,6 +249,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     app.state.templates = templates
     templates.env.globals["static"] = static_url
     templates.env.globals["version"] = __version__
+    instance = secrets.token_hex(16)  # SPEC-016 LCH-14: tells a restarted 3DButler from one out of reach
+    templates.env.globals["instance"] = instance
+    templates.env.globals["liveness_interval"] = 5000  # LCH-14: milliseconds between checks
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
     @app.get("/license-buttons/standard-license/{initial}.svg")
@@ -414,15 +422,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- settings ------------------------------------------------------------------------
 
-    def settings_page(request: Request, first_start: bool):
+    def settings_page(request: Request, first_start: bool, status_code: int = 200, **extra):
         error = None
         try:
             settings = state.settings()
         except SettingsError as exc:
             settings, error = Settings(None), f"The settings file could not be read: {exc}"
-        return render(request, "settings.html", first_start=first_start, error=error,
+        return render(request, "settings.html", status_code=status_code, first_start=first_start, error=error,
                       library_root=settings.library_root or "", chosen=settings.appearance,
-                      override=state.library_override)
+                      override=state.library_override, launcher=app.state.launchers, **extra)
 
     @app.get("/setup")
     def setup(request: Request):
@@ -446,7 +454,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         def refused(error: str):
             return render(request, "settings.html", status_code=400, first_start=False, error=error,
                           library_root=root_text, chosen=chosen if chosen in APPEARANCES else current.appearance,
-                          override=state.library_override)
+                          override=state.library_override, launcher=app.state.launchers)
 
         if chosen not in APPEARANCES:
             return refused(f"Unknown appearance {chosen!r}.")
@@ -462,6 +470,32 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if not state.library_override:
             app.state.library_root = root
         return RedirectResponse("/", status_code=303)
+
+    @app.post("/settings/launcher")
+    async def settings_launcher(request: Request):
+        """SPEC-016 LCH-06, AC-1: create or remove the launcher of this system."""
+        action = str((await request.form()).get("action", ""))
+        launchers = app.state.launchers
+        try:
+            if action == "create":
+                launchers.create()
+                return RedirectResponse("/settings?launcher=created", status_code=303)
+            if action == "remove":
+                launchers.remove()
+                return RedirectResponse("/settings?launcher=removed", status_code=303)
+            error = f"Unknown action {action!r}."
+        except LauncherError as exc:
+            error = str(exc)
+        return settings_page(request, first_start=False, status_code=400, launcher_error=error)
+
+    # --- quitting --------------------------------------------------------------------------
+
+    @app.post("/quit")
+    def quit_app(request: Request):
+        """SPEC-016 LCH-08, AC-8: the page is sent first, then the server stops (RUN-06)."""
+        stop = app.state.quit
+        return templates.TemplateResponse(request, "stopped.html", {"appearance": current_appearance()},
+                                          background=BackgroundTask(stop) if stop else None)
 
     # --- import dialog -------------------------------------------------------------------
 
@@ -1617,6 +1651,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/api/health")
     def health():
-        return JSONResponse({"app": "3dbutler", "version": __version__})
+        return JSONResponse({"app": "3dbutler", "version": __version__, "instance": instance},
+                            headers={"Cache-Control": "no-store"})
 
     return app

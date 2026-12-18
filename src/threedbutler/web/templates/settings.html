@@ -34,5 +34,27 @@
     {% endif %}
     <button type="submit" class="primary">Save</button>
   </form>
+
+  {% if not first_start %}
+  <section class="launcher">{# SPEC-016 LCH-06 #}
+    <h2>Launcher</h2>
+    {% if launcher_error %}<p class="error" role="alert">{{ launcher_error }}</p>
+    {% elif request.query_params.get("launcher") == "created" %}<p class="notice" role="status">The launcher was created.</p>
+    {% elif request.query_params.get("launcher") == "removed" %}<p class="notice" role="status">The launcher was removed.</p>{% endif %}
+    {% if not launcher.supported() %}
+    <p class="hint">Launchers for this system follow in a later version.</p>
+    {% else %}
+    {% set exists = launcher.exists() %}
+    {% if exists %}<p>A launcher exists: {{ launcher.location() }}</p>{% else %}<p>There is no launcher yet.</p>{% endif %}
+    <p class="hint">A launcher starts 3DButler without a terminal. It is created as {{ launcher.location().name }} in the
+       Applications folder of your home directory and can be placed in the Dock. It starts 3DButler with
+       {{ launcher.python }}; if 3DButler is later installed elsewhere, create the launcher again.</p>
+    <form method="post" action="/settings/launcher" class="buttons">
+      <button type="submit" name="action" value="create">Create launcher</button>
+      {% if exists %}<button type="submit" name="action" value="remove">Remove launcher</button>{% endif %}
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
 </section>
 {% endblock %}

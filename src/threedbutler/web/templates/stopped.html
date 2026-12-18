@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ appearance or 'system' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3DButler has stopped</title>
+  {# SPEC-016 LCH-08: shown without JavaScript only; self-contained, the server no longer answers #}
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    [data-theme="light"] { color-scheme: light; }
+    [data-theme="dark"] { color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    p { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <main><p role="status">3DButler has stopped. Start it again to continue.</p></main>
+</body>
+</html>

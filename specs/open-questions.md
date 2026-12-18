@@ -11,6 +11,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-169 | SPEC-038 | Signing: unsigned at first, README explains the warning; signing when public interest shows? | Yes. | |
 | Q-170 | SPEC-038 | Formats per system (DMG; MSI or zip; AppImage or .deb/.rpm)? | Decided with the spike, by what the tool supports; one file per system. | |
 | Q-171 | SPEC-038 | Sub-steps 8d macOS, 8e Windows, 8f Linux; manual checks as in Q-160? | Yes. | |
+| Q-175 | SPEC-039 | Library for the own window (pywebview or another)? | Spike on all three systems at the start of the step, recorded in an ADR. | |
+| Q-176 | SPEC-039 | Closing the window: quit, or keep running with the tray icon? | Quit on Windows and Linux; on macOS keep running in the menu bar until "Quit". | |
+| Q-177 | SPEC-039 | Keep the browser as an option? | Yes: "Open 3DButler" shows the window, a second tray entry opens the browser. | |
+| Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
 
 ## Answered
 
@@ -180,6 +184,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-165 | Place of "Quit" in the web interface? | Power icon in the top bar next to settings, with confirmation (user, 2026-12-17). | SPEC-016 LCH-08 |
 | Q-166 | Prepare the macOS bundle at build time? | Fixed parts prepared in the package, path written on creation; downloadable bundles in SPEC-038 (user, 2026-12-18). | SPEC-016 LCH-01, LCH-07 |
 | Q-167 | Tray and menu bar without a monochrome icon? | Use the coloured icon; refinements deferred in SPEC-037 (user, 2026-12-18). | SPEC-016 LCH-11, SPEC-037 |
+| Q-172 | Dock click while running opens a new tab each time; what should it do? | It keeps opening a tab; a page cannot bring its tab to the front. Pages left open show a notice (LCH-14); an own window is SPEC-039, a step of its own (user, 2026-12-18). | SPEC-016 LCH-10; SPEC-039 |
+| Q-173 | Pages left open after 3DButler stops? | A notice; "Reload" once it runs again; no automatic reload (user, 2026-12-18). | SPEC-016 LCH-14, AC-11 |
+| Q-174 | What does the page show after "Quit" in the web interface? | The same notice and behaviour as a page that finds 3DButler stopped by other means (user, 2026-12-18). | SPEC-016 LCH-08, AC-8 |
 | Q-116 | Tidying file names: scope, places and confirmation? | Tidying applies the full rules of a title change (other files included) with the current title, so the model need not be renamed away and back; edit-page action with a confirmation page, row icon with a dialog (user, 2026-12-16). | SPEC-034 |
 | Q-117 | Rename a single file to a freely typed name? | Not at this point (user, 2026-12-16). | SPEC-034 |
 | Q-118 | Deleting files and models: delete for good (standard library) or system trash (Send2Trash)? Places? | Delete for good, standard library only (option A); files and models are deleted on the edit page; deleting whole models included now (user, 2026-12-16). Revisits Q-080. | SPEC-029 |

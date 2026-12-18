@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPEC-016 LCH-01: the fixed part of the macOS launcher; copied by "Create launcher" (Q-166). -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>3DButler</string>
+	<key>CFBundleDisplayName</key>
+	<string>3DButler</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.urskr.3dbutler</string>
+	<key>CFBundleExecutable</key>
+	<string>3DButler</string>
+	<key>CFBundleIconFile</key>
+	<string>3dbutler</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>
