@@ -21,6 +21,12 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Question | Answer (2026-12-13) | Effect |
 |----|----------|---------------------|--------|
+| Q-194 | OBJ declares no unit: treat as millimetres with Z up, like STL? | Yes, no conversion (user, 2026-12-19). | SPEC-020 |
+| Q-195 | Thumbnail order (PRV-05) with OBJ? | 3MF, then STL, then OBJ; existing thumbnails stay (user, 2026-12-19). | SPEC-020 |
+| Q-196 | Preview of SCAD files? | Placeholder only (A); rendering with an installed OpenSCAD is the deferred OPE-05; no source text (user, 2026-12-19). | SPEC-022 |
+| Q-197 | Picture stored in F3D files as thumbnail for models without printable files? | Yes, like FCStd (user, 2026-12-19). | SPEC-023 |
+| Q-198 | Also classify `.f3z` as CAD file? | Yes, same treatment; no picture until a file can be checked (user, 2026-12-19). | SPEC-023 |
+| Q-199 | Build order of step 9? | 9a OBJ with the OBJ loader; 9b OpenSCAD and Fusion together; one version per sub-step (user, 2026-12-19). | SPEC-020, SPEC-022, SPEC-023 |
 | Q-002 | Platforms | macOS, Windows and Linux from the start. | NFR-04 |
 | Q-003 | Library size | Determined from the collection: ~115 models, 827 files, 5 GB, largest file ~200 MB, up to 60 files per model. | NFR-08 to NFR-10 |
 | Q-004 | How should groups work? | 2026-12-13: unsure; defer, single models first. 2026-12-16: option A, a group folder with one sub-folder per member and the record 3dbutler-group.json; the group folder may hold files of its own (user). | SPEC-014 GRP-01, GRP-09 |

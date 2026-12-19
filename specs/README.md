@@ -38,10 +38,10 @@
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
-| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Deferred (step 9) |
+| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Approved (step 9) |
 | [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred (step 12) |
-| [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Deferred (step 9) |
-| [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D | Deferred (step 9) |
+| [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Approved (step 9) |
+| [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D and F3Z | Approved (step 9) |
 | [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred (step 12) |
 | [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred (step 12) |
 | [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred (step 12) |

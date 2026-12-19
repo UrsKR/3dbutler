@@ -1,19 +1,71 @@
 # SPEC-020: OBJ (Wavefront) mesh files
 
-- Status: Deferred (decision 2026-12-13, Q-036: one spec per file type, later)
-- Related: SPEC-003, SPEC-018
+- Status: Approved by the user 2026-12-19 (refined for step 9; Q-194 to Q-199 answered 2026-12-19); sub-step 9a. Earlier: Deferred
+  (decision 2026-12-13, Q-036: one spec per file type, later)
+- Owner: (user)
+- Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-009 (PRV-01 to PRV-13), SPEC-005 (OVR-08),
+  SPEC-004 (ADD-01, D-10), SPEC-041 (FIX-01), SPEC-018 (other files), ADR-0001
 
 ## Purpose
 
-Support for `.obj` files. Printable mesh format. 3 files in the collection; `Home/Aquarium/Moss Shelf` contains only OBJ files and is therefore not discovered as a model until this spec is implemented.
+Support for `.obj` files, a printable mesh format. Until this spec is implemented, OBJ files are listed
+as other files (SPEC-018), so a folder holding only OBJ files is not discovered as a model.
 
-Until this spec is implemented, these files are listed as other files (SPEC-018).
+## Facts (checked against the user's collection, read-only, 2026-12-19)
 
-## Requirements (draft)
+- 3 OBJ files, all in `Home/Aquarium/Moss Shelf/`, which holds nothing else (229 KB to 865 KB, text).
+- None of them references a material file (`mtllib`); the collection holds no `.mtl` files.
+- Their coordinates do not start at the origin (e.g. x from 214 to 274); the sizes (60 x 30 x 6 and
+  56 x 26 x 0.4) are plausible millimetres. The OBJ format itself declares no unit.
+- The bundled three.js (r187) contains only the STL and 3MF loaders. three.js provides an OBJ loader
+  (`examples/jsm/loaders/OBJLoader.js`); to verify for r187 when bundling it.
+
+## Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| OBJ-01 | Classify `.obj` as printable file. | Deferred |
-| OBJ-02 | 3D preview (three.js provides an OBJ loader; to verify). | Deferred |
+| OBJ-01 | Classify `.obj` (case ignored) as printable file (FIL-02, registry of FIL-08), with the format name "Wavefront OBJ" and the short name "OBJ". Consequences that follow from existing requirements: a folder with an OBJ file is a model candidate (LIB-02, ADD-01); loose OBJ files count as model files for the problems list and "Create model folder(s)" (ADD-07, FIX-01); renaming treats OBJ as a printable file (LIB-14). | Must |
+| OBJ-02 | Show OBJ files in the 3D view like STL files (PRV-01, PRV-06, PRV-07, PRV-11): the preview icon in the file list, dimensions, the loading indicator and the 300 MB limit. The numbers count as millimetres and Z is up, as for STL, with no conversion (Q-194); materials and colours are ignored (as PRV-09). | Must |
 | OBJ-03 | ~~Slicer handover (to verify that Creality Print opens OBJ).~~ | Withdrawn 2026-12-14 with SPEC-010 |
-| OBJ-04 | Add the type to the overview's file type filter (OVR-08). | Deferred |
+| OBJ-04 | Add the type to the overview's file type filter (OVR-08). | Must |
+| OBJ-05 | Thumbnail source order (PRV-05, GRP-14): the chosen preview file, otherwise the first 3MF, otherwise the first STL, otherwise the first OBJ (alphabetical order), otherwise the placeholder; existing thumbnails do not change (Q-195). | Must |
+| OBJ-06 | ADR-0001 records the OBJ loader beside the STL and 3MF loaders; it is bundled locally like them (no CDN). | Must |
+
+## Acceptance criteria
+
+- **AC-1** (OBJ-01): Given a folder holding only `shelf.obj`, when the library is rescanned, then the
+  folder is adopted as a model and `shelf.obj` is listed as printable file.
+- **AC-2** (OBJ-02): Given an OBJ file of a 20 mm cube, when previewed, then a cube is shown and the
+  dimensions show 20 x 20 x 20 mm.
+- **AC-3** (OBJ-02): Given an OBJ file that references a missing `.mtl` file, when previewed, then the
+  geometry is shown and nothing fails.
+- **AC-4** (OBJ-04): Given models with and without OBJ files, when the user filters by "OBJ", then only
+  the models with an OBJ file are shown, and the filter shows their number.
+- **AC-5** (OBJ-05): Given a model with `a.obj` and `b.stl` and no chosen preview file, then the
+  thumbnail is made from `b.stl`; with `a.obj` alone, from `a.obj`.
+- **AC-6** (OBJ-01): Given `Shelf.obj` loose in the library root, then the problems list offers
+  "Create model folder(s)" for it.
+
+## Considerations
+
+- **Effect on the user's collection:** at the first rescan after the update, `Home/Aquarium/Moss Shelf`
+  becomes a model and is adopted with the keyword "auto-adopted" (D-10).
+- **Units and orientation (Q-194, decided):** OBJ has no unit; millimetres and Z up, like STL.
+- **Material files:** a `.mtl` file stays an "other" file (SPEC-018). With FIX-01 it moves along with an
+  OBJ of the same name; an `.mtl` of a different name stays behind (acceptable; it is not needed for
+  the preview).
+- **Thumbnail order (Q-195, decided):** 3MF, then STL, then OBJ.
+- **Texts to adjust with this spec:** OVR-08 and SPEC-041 FIX-01 name the model file types as
+  "FCStd, 3MF, STL"; they become "the CAD and printable types of FIL-02", so new types need no
+  further change there.
+
+## Out of scope
+
+- Colours, materials and textures from `.mtl` files.
+- Converting OBJ into other formats.
+
+## Open questions
+
+- Q-194: answered: millimetres, Z up (user, 2026-12-19).
+- Q-195: answered: 3MF, STL, then OBJ (user, 2026-12-19).
+- Q-199: answered: 9a OBJ; 9b OpenSCAD and Fusion; one version per sub-step (user, 2026-12-19).
