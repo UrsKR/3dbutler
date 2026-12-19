@@ -15,7 +15,7 @@ as other files (SPEC-018), so a folder holding only OBJ files is not discovered 
 
 ## Facts (checked against the user's collection, read-only, 2026-12-19)
 
-- 3 OBJ files, all in `Home/Aquarium/Moss Shelf/`, which holds nothing else (229 KB to 865 KB, text).
+- A few OBJ files, all in one model folder that holds nothing else (a few hundred KB each, text). Details: `local/collection-notes.md` (git-ignored, not in the repository).
 - None of them references a material file (`mtllib`); the collection holds no `.mtl` files.
 - Their coordinates do not start at the origin (e.g. x from 214 to 274); the sizes (60 x 30 x 6 and
   56 x 26 x 0.4) are plausible millimetres. The OBJ format itself declares no unit.
@@ -51,7 +51,7 @@ as other files (SPEC-018), so a folder holding only OBJ files is not discovered 
 
 ## Considerations
 
-- **Effect on the user's collection:** at the first rescan after the update, `Home/Aquarium/Moss Shelf`
+- **Effect on the user's collection:** at the first rescan after the update, the folder with only OBJ files
   becomes a model and is adopted with the keyword "auto-adopted" (D-10).
 - **Units and orientation (Q-194, decided):** OBJ has no unit; millimetres and Z up, like STL.
 - **Material files:** a `.mtl` file stays an "other" file (SPEC-018). With FIX-01 it moves along with an

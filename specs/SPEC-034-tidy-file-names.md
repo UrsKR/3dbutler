@@ -30,13 +30,13 @@ and forth, and I want to do the same for a single file.
 
 ## Acceptance criteria
 
-- **AC-1** (TDY-01, TDY-02, TDY-06): Given model "Paper Tray" in folder `Paper Tray/` with `left.FCStd`, `left.stl` (part "left"), `tray v2.stl` (part "tray") and `readme.pdf` (no part name), when the user tidies the file names and confirms, then the files are `Paper Tray - left.FCStd`, `Paper Tray - left.stl`, `Paper Tray - tray.stl` and `Paper Tray - readme.pdf` (part name "readme", LIB-14), the folder name and title are unchanged, and the part names are kept.
+- **AC-1** (TDY-01, TDY-02, TDY-06): Given model "Pen Tray" in folder `Pen Tray/` with `left.FCStd`, `left.stl` (part "left"), `tray v2.stl` (part "tray") and `readme.pdf` (no part name), when the user tidies the file names and confirms, then the files are `Pen Tray - left.FCStd`, `Pen Tray - left.stl`, `Pen Tray - tray.stl` and `Pen Tray - readme.pdf` (part name "readme", LIB-14), the folder name and title are unchanged, and the part names are kept.
 - **AC-2** (TDY-01): Given a model with two STL files of which one has no part name, then the edit page does not offer "Tidy file names"; given all names are already tidy, it does not offer it either.
 - **AC-3** (TDY-03): Given the action is started, then nothing is renamed until the user confirms; cancelling changes nothing.
 - **AC-4** (TDY-04, TDY-05): Given model "Shelf" with `bracket_final2.stl` (part "bracket") and `shelf.stl` (no part name), when the user chooses "Tidy name" in its row and confirms, then the file is `Shelf - bracket.stl` and no other file changed.
 - **AC-5** (TDY-04): Given a file whose name already is its tidy name, then its row offers no "Tidy name"; given `readme.pdf` without part name in model "Shelf", then its row offers "Tidy name" with the new name `Shelf - readme.pdf`.
 - **AC-6** (TDY-05, TDY-06): Given model "Shelf" contains `Shelf - Bracket.stl` without part name and `b2.stl` with part "bracket", when `b2.stl` is tidied, then nothing is renamed and the message names the conflict.
-- **AC-8** (TDY-02, TDY-04, Q-131): Given single-part model "Gym Equipment" with `gym.stl` and `gym equipment for lucky_dummy 13 by maker _ Printables.com.webloc`, then the edit page offers "Tidy file names" and the webloc row offers "Tidy name" with the new name `Gym Equipment.webloc`; after confirming, the files are `Gym Equipment.stl` and `Gym Equipment.webloc` (LIB-14, SPEC-001 AC-23).
+- **AC-8** (TDY-02, TDY-04, Q-131): Given single-part model "Gear Set" with `gear.stl` and `gear set for lucky_droid 7 by maker _ Printables.com.webloc`, then the edit page offers "Tidy file names" and the webloc row offers "Tidy name" with the new name `Gear Set.webloc`; after confirming, the files are `Gear Set.stl` and `Gear Set.webloc` (LIB-14, SPEC-001 AC-23).
 - **AC-7** (TDY-06): Given the thumbnail file is `bracket_final2.stl`, when it is tidied, then `Shelf - bracket.stl` is the thumbnail file.
 
 ## Decisions (confirmed by the user 2026-12-16)
@@ -44,7 +44,7 @@ and forth, and I want to do the same for a single file.
 - **D-1 Scope (decided by the user 2026-12-16):** "without extraneous renaming"
   means without renaming the model away and back. Tidying applies the full rules
   of LIB-14, other files included (e.g. `readme.pdf` becomes
-  `Paper Tray - readme.pdf`). The folder is renamed only where its name differs
+  `Pen Tray - readme.pdf`). The folder is renamed only where its name differs
   from what the title gives (LIB-05), e.g. for adopted folders (SPEC-004 ADD-03).
 - **D-2 Where:** "Tidy file names" on the edit page, in the "Part names" section
   next to the rule-0 note (PRT-08); for single-part models next to their note (D-6

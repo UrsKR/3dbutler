@@ -153,7 +153,7 @@ def opener():
 
 @pytest.fixture
 def model(library):
-    return make_model(library, "Home/Lid holder", id=ID, files=("lid.stl", "info.pdf", "setup.command"))
+    return make_model(library, "Home/Lid rack", id=ID, files=("lid.stl", "info.pdf", "setup.command"))
 
 
 @pytest.fixture

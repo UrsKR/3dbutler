@@ -39,7 +39,7 @@ no remote access. (See Q-001.)
 | NFR-05 | The model files and their metadata in the library directory shall remain usable without 3D Butler (plain directories and files, human-readable metadata). | Should |
 | NFR-06 | The system shall never delete or overwrite model files without an explicit user confirmation. | Must |
 | NFR-07 | When accessible via a local web server, the system shall bind to the loopback interface (127.0.0.1) only by default. | Must |
-| NFR-08 | The overview shall remain responsive for a library of at least 1,000 models (current collection: about 115 models, 827 files, 5 GB; Q-003). | Should |
+| NFR-08 | The overview shall remain responsive for a library of at least 1,000 models (current collection: about 100 models, several hundred files, a few GB; Q-003). | Should |
 | NFR-09 | The system shall handle single model files of at least 250 MB (current largest: about 200 MB) and models with at least 100 files (current maximum: 60). | Must |
 | NFR-10 | The system shall handle file and directory names with spaces, umlauts and special characters (`&`, `+`, `'`) correctly on all platforms. | Must |
 | NFR-11 | All texts shown to the user (pages, messages, command line output) shall be grammatically correct English. In particular, a number followed by a noun uses the singular for exactly 1 and the plural otherwise ("1 byte", "0 bytes", "2 models"). | Must |

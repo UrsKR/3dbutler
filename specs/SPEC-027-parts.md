@@ -5,7 +5,7 @@
 
 ## Purpose
 
-A model often consists of several parts (e.g. "Paper Tray": left bracket,
+A model often consists of several parts (e.g. "Pen Tray": left bracket,
 right bracket, tray, dowel). Each file therefore needs to be able to carry a
 **part name**, independent of its file name, so that the parts stay
 recognisable when files are renamed and so that file names can be derived
@@ -29,7 +29,7 @@ from model title and part name (LIB-14, rule 0).
 | PRT-03 | The system shall show the part name in the file list of the details page and allow sorting/grouping the file list by part. | Must |
 | PRT-04 | The system shall allow the same part name on several files (e.g. CAD and printable file of the same part). | Must |
 | PRT-05 | When a file is renamed or removed outside 3D Butler, the system shall show its part name as orphaned after a rescan and let the user re-assign or drop it, instead of silently losing it. | Should |
-| PRT-06 | The system shall propose a part name derived from the file name (e.g. `madebya2-paper-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
+| PRT-06 | The system shall propose a part name derived from the file name (e.g. `pen-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
 | PRT-07 | When every CAD and printable file of a model has a part name, renaming the model renames them to `<title> - <part name>.<extension>` (LIB-14, rule 0; Q-051). | Must |
 | PRT-08 | The system shall show, while part names are edited, whether all CAD and printable files have one, i.e. whether rule 0 applies at the next rename. | Should |
 | PRT-09 | Part name plus extension shall be unique within a model; a duplicate is reported when it is entered. | Must |
@@ -37,11 +37,11 @@ from model title and part name (LIB-14, rule 0).
 
 ## Acceptance criteria
 
-- **AC-1** (PRT-01, PRT-02): Given file `bracket.stl` with part name "bracket" in model "Paper Tray", when the model is renamed, then the file (wherever its name ends up) still carries the part name "bracket".
+- **AC-1** (PRT-01, PRT-02): Given file `bracket.stl` with part name "bracket" in model "Pen Tray", when the model is renamed, then the file (wherever its name ends up) still carries the part name "bracket".
 - **AC-2** (PRT-04): Given `left.FCStd` and `left.stl`, when both get the part name "left", then the file list shows both under the part "left".
 - **AC-3** (PRT-05): Given `bracket.stl` with part name "bracket" is deleted in Finder, when the library is rescanned, then the details page shows the part name "bracket" as orphaned.
 
-- **AC-4** (PRT-01, PRT-02): Given model "Paper Tray" with `left.FCStd` and `left.stl`, when the user enters "left" for both on the edit page and saves, then the sidecar's `file_info` holds `{"part_name": "left"}` for both files and the details page shows "left" in the Part column.
+- **AC-4** (PRT-01, PRT-02): Given model "Pen Tray" with `left.FCStd` and `left.stl`, when the user enters "left" for both on the edit page and saves, then the sidecar's `file_info` holds `{"part_name": "left"}` for both files and the details page shows "left" in the Part column.
 - **AC-5** (PRT-09): Given `left.stl` with part name "left", when the user enters "Left" for `old.stl` and saves, then nothing is saved and the page names the duplicate; the same duplicate is marked while typing.
 - **AC-6** (PRT-08): Given `a.FCStd` with a part name and `a.stl` without, then the edit page says that 1 of 2 CAD and printable files has a part name; when the user types a part name for `a.stl`, the note changes to say that all have one, without reloading.
 - **AC-7** (PRT-05): Given orphaned part name "bracket" (from `bracket.stl`), when the user assigns it to `bracket_v2.stl` on the edit page and saves, then `bracket_v2.stl` has the part name "bracket" and no orphaned part name remains; when instead the user chooses "Drop", the entry is removed.

@@ -6,7 +6,7 @@ import pytest
 
 from threedbutler.linkfiles import is_link_file, read_link_file
 
-URL = "https://www.printables.com/model/328841-stand-for-flyers-10x15cm"
+URL = "https://www.printables.com/model/123456-example-stand"
 
 
 def test_webloc_xml(tmp_path):

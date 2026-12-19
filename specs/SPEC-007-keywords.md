@@ -41,7 +41,7 @@ such (CAT-11). Ordinary keywords are many per model and stored in the sidecar.
 - **AC-1** (KEY-02, KEY-03): Given a model with keyword "Desk", when the user adds "desk ", then no second keyword is added.
 - **AC-2** (KEY-04): Given keywords "desk" and "design" exist, when the user types "de", then both are suggested.
 - **AC-3** (KEY-06): Given 5 models with "gridfnity", when the keyword is renamed to "gridfinity", then all 5 sidecars contain "gridfinity".
-- **AC-4** (KEY-04, CAT-11): Given model "Lid holder" in `Home / Kitchen` with keyword "gift", when its edit page opens, then "gift" is a removable chip and "Home" and "Kitchen" are marked chips without a remove button.
+- **AC-4** (KEY-04, CAT-11): Given model "Lid rack" in `Home / Kitchen` with keyword "gift", when its edit page opens, then "gift" is a removable chip and "Home" and "Kitchen" are marked chips without a remove button.
 - **AC-5** (KEY-04a): Given another model uses "desk", when the user adds "DESK" to a model and saves, then the model's sidecar contains "desk".
 - **AC-6** (KEY-07): Given model A has "gridfnity" and "gridfinity" and model B has "gridfnity", when "gridfnity" is renamed to "gridfinity", then A has "gridfinity" once, B has "gridfinity", and the page reports 2 changed models.
 - **AC-8** (KEY-10): Given 3 models with "auto-adopted", when the user removes the keyword from all models and confirms, then no sidecar contains "auto-adopted" any more, the keyword is no longer listed, and the page reports 3 changed models; when the user cancels instead, nothing changes.

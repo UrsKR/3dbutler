@@ -25,8 +25,8 @@ def free_port():
 def live(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Study/Cable Clip", files=("clip.FCStd", "clip.stl"))
-    make_model(library, "Home/Battery holder", files=("battery.3mf",))
-    make_model(library, "NFC Project", files=("case.FCStd",))
+    make_model(library, "Home/Battery stand", files=("battery.3mf",))
+    make_model(library, "Node Panel", files=("case.FCStd",))
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     port = free_port()
@@ -63,7 +63,7 @@ def test_file_type_filter(page, live):
     page.goto(live)
     page.locator("nav.filetype-filter").get_by_role("link", name="FCStd").click()
     page.wait_for_function("document.querySelectorAll('.model-card').length === 2")
-    assert visible_titles(page) == ["Cable Clip", "NFC Project"]
+    assert visible_titles(page) == ["Cable Clip", "Node Panel"]
 
 
 def test_without_category(page, live):
@@ -71,7 +71,7 @@ def test_without_category(page, live):
     page.goto(live)
     page.locator("nav.categories").get_by_role("link", name="Without category").click()
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    assert visible_titles(page) == ["NFC Project"]
+    assert visible_titles(page) == ["Node Panel"]
 
 
 def test_without_subcategory(page, live):
@@ -79,7 +79,7 @@ def test_without_subcategory(page, live):
     page.goto(live)
     page.locator("nav.categories").get_by_role("link", name="Without subcategory").click()
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    assert visible_titles(page) == ["Battery holder"]
+    assert visible_titles(page) == ["Battery stand"]
 
 
 @pytest.fixture

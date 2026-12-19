@@ -46,7 +46,7 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-6** (OVR-08): Given model A with `a.FCStd` and `a.stl`, model B with `b.3mf`, model C with `c.FCStd`, when filtering by FCStd, then A and C are shown; when filtering by STL and 3MF, then A and B.
 - **AC-2a** (OVR-04, P-02): Given "clip" was typed into the search without reloading, when the user selects the category "Home", then the overview shows the models in "Home" matching "clip", and the search field still contains "clip".
 - **AC-9** (OVR-17): Given the overview, when the user clicks "Import", then a menu with "New model" and "Import folder" opens; choosing an entry opens that page; Escape closes the menu.
-- **AC-8** (OVR-14): Given "NFC Project" directly below the root and "Battery holder" in `Home`, when "Without category" is selected, then only "NFC Project" is shown; when "Home / Without subcategory" is selected, then only "Battery holder".
+- **AC-8** (OVR-14): Given "Node Panel" directly below the root and "Battery stand" in `Home`, when "Without category" is selected, then only "Node Panel" is shown; when "Home / Without subcategory" is selected, then only "Battery stand".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
 
 - **AC-OVR-11** (OVR-11): Given the details page of a model, when the user clicks the rescan icon, then the whole library is rescanned and the same details page is shown again with the current files; given the overview filtered to "Home", the overview is shown again filtered to "Home".

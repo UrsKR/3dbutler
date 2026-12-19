@@ -100,7 +100,7 @@ def test_interrupted_import_dialog_leaves_nothing(library, monkeypatch, tmp_path
 
 def test_interrupted_folder_import_leaves_nothing(library, monkeypatch, tmp_path):
     """AC-16 for folder import; the source stays unchanged."""
-    source = tmp_path / "src" / "Home" / "Kitchen" / "Lid holder"
+    source = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
     source.mkdir(parents=True)
     (source / "a.stl").write_bytes(STL_BYTES)
     (source / "b.stl").write_bytes(STL_BYTES)

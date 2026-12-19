@@ -24,7 +24,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Kitchen/Lid holder")
+    make_model(library, "Home/Kitchen/Lid rack")
     make_model(library, "Garden/Hose clip")
     config = tmp_path / "config"
     save_settings(config, Settings(library))
@@ -51,7 +51,7 @@ def test_rename_subcategory(page, live):
     expect(page.locator(".result-count")).to_contain_text("in Home / Cooking")
     expect(categories).to_contain_text("Cooking")
     expect(categories).not_to_contain_text("Kitchen")
-    assert (library / "Home" / "Cooking" / "Lid holder").is_dir()
+    assert (library / "Home" / "Cooking" / "Lid rack").is_dir()
 
 
 def test_refusal(page, live):

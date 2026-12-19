@@ -38,12 +38,19 @@ steps and not all built yet; the status line names what is still open (user, 202
   Local web app, UI in the user's browser.
 - The library directory structure must stay usable without 3D Butler running
   (the user already keeps a collection in this structure).
-- **The user's real collection at `~/Documents/3D Models` is read-only for all
+- **The user's real collection (its path is in the git-ignored `CLAUDE.local.md`) is read-only for all
   development work.** Claude may list and read it to check assumptions, but
   never writes, moves, renames or deletes anything there, and never points
   tests, dev servers or scripts at it in a writing mode. Tests use generated
   fixtures in temporary directories. Only the finished application may write
   there, and only if the user configures it as library root.
+- **No personal data in the public record** (user, 2026-12-19). The repository is public. Files,
+  commit messages and GitHub texts never mention people around the user (e.g. who tests what) or the
+  user's own folders, folder names and file names. Facts checked against the user's data are written
+  in general terms ("a model folder with STL and 3MF files"); examples and test fixtures use invented
+  names. The author's name and GitHub account in licence and package metadata are intended.
+  Details about the collection are kept in the git-ignored `local/collection-notes.md`; public files
+  refer to it where needed.
 - Testing (Q-027): backend tests with pytest, UI acceptance tests with
   Playwright. Visual quality of the 3D view is covered by smoke tests
   (file loads, dimensions correct); the user reports visual defects manually.

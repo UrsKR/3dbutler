@@ -25,12 +25,12 @@ def client(config_dir, library):
 def full(library):
     """A model with every record field set."""
     return make_model(
-        library, "Home/Kitchen/Lid holder", id=ID,
+        library, "Home/Kitchen/Lid rack", id=ID,
         files=("lid.FCStd", "lid.stl", "lid.3mf", "info.pdf", "parts.zip", "Printables.webloc"),
         description="Line 1\nLine 2 <b>x</b>",
         keywords=["kitchen", "gift"],
         source_urls=["https://www.printables.com/model/1", "javascript:alert(1)"],
-        original_title="Pot Lid Holder", creator_name="Maker Max", license="CC BY 4.0",
+        original_title="Pot Lid Rack", creator_name="Maker Max", license="CC BY 4.0",
         metadata_fetched_at="2026-03-01T10:00:00+00:00", preview_file="lid.stl",
         file_info={"lid.stl": {"part_name": "holder"}},
         created_at="2026-01-02T08:30:00+00:00", updated_at="2026-02-03T09:45:00+00:00",
@@ -65,8 +65,8 @@ def test_unknown_model(client):
 def test_all_fields_are_shown(client, full):
     """DET-02."""
     text = client.get(f"/models/{ID}").text
-    assert "Original title" not in text and "Pot Lid Holder" not in text  # Q-104: dropped, value kept in the file
-    for expected in ("Lid holder", "Maker Max", "CC BY 4.0", "kitchen", "gift",
+    assert "Original title" not in text and "Pot Lid Rack" not in text  # Q-104: dropped, value kept in the file
+    for expected in ("Lid rack", "Maker Max", "CC BY 4.0", "kitchen", "gift",
                      "https://www.printables.com/model/1", "lid.stl", ID,
                      timestamp("2026-01-02T08:30:00+00:00"), timestamp("2026-02-03T09:45:00+00:00")):
         assert html.escape(expected) in text, expected
@@ -213,7 +213,7 @@ def test_edit_and_move_are_icons(client, full):
     page = client.get(f"/models/{ID}").text
     row = page[page.index('class="title-row"'):page.index("</div>", page.index('class="title-row"'))]
     assert f'href="/models/{ID}/edit" aria-label="Edit" title="Edit"' in row and "<svg" in row
-    assert "<h1>Lid holder</h1>" in row  # the pen is next to the heading, not part of its name
+    assert "<h1>Lid rack</h1>" in row  # the pen is next to the heading, not part of its name
     assert ('aria-label="Move to another category or group" title="Move to another category or group"'
             in section(page, "location"))  # SPEC-035: groups are targets too
     assert ">Edit</a>" not in page and ">Move</a>" not in page

@@ -30,14 +30,14 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    group = library / "Home" / "Skadis" / "Shelf"
+    group = library / "Home" / "Slatwall" / "Shelf"
     group.mkdir(parents=True)
     (group / "3dbutler-group.json").write_text(json.dumps({
         "schema_version": 1, "id": GROUP, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
         "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
-    cloud = make_model(library, "Home/Skadis/Shelf/Cloud", id=CLOUD, files=(), creator_name="Maker")
+    cloud = make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=(), creator_name="Maker")
     binary_stl(cloud / "cloud.stl")
-    big = make_model(library, "Home/Skadis/Shelf/Big", files=())
+    big = make_model(library, "Home/Slatwall/Shelf/Big", files=())
     binary_stl(big / "big.stl", size=30)
     config = tmp_path / "config"
     save_settings(config, Settings(library))

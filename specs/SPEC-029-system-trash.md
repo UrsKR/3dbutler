@@ -42,8 +42,8 @@ No new dependency is added.
 - **AC-1** (TRS-01, TRS-01a): Given model "Shelf" with `old.stl` (part "old") and `new.stl`, when the user deletes `old.stl` on the edit page and confirms, then `old.stl` is gone, the sidecar has no entry for it, and the file list no longer shows it; when the user cancels, nothing changes.
 - **AC-2** (TRS-01a): Given `old.stl` is the chosen thumbnail file, when it is deleted, then the thumbnail choice is automatic.
 - **AC-3** (TRS-01b): Given deleting the file fails, then the file is still in place and the message names the reason.
-- **AC-4** (TRS-02, TRS-03): Given model "Lid holder" is the only model in `Home/Kitchen`, when the user deletes it with "Delete model and files" and confirms, then `<root>/Home/Kitchen/` no longer exists and the model is not in the overview.
-- **AC-5** (TRS-02, TRS-02a): Given model "Lid holder" with `lid.stl`, when the user chooses "Remove from 3D Butler only" and confirms, then `3dbutler.json` is gone, `lid.stl` is still there, and the model is not in the overview until the next rescan.
+- **AC-4** (TRS-02, TRS-03): Given model "Lid rack" is the only model in `Home/Kitchen`, when the user deletes it with "Delete model and files" and confirms, then `<root>/Home/Kitchen/` no longer exists and the model is not in the overview.
+- **AC-5** (TRS-02, TRS-02a): Given model "Lid rack" with `lid.stl`, when the user chooses "Remove from 3D Butler only" and confirms, then `3dbutler.json` is gone, `lid.stl` is still there, and the model is not in the overview until the next rescan.
 - **AC-6** (TRS-02): Given the user cancels the confirmation, then nothing changes.
 - **AC-7** (TRS-01, D-1): Given single-part model "Clip" with `clip.stl` and `notes.txt`, then its edit page lists both files with a delete icon, and the details page offers no delete action.
 

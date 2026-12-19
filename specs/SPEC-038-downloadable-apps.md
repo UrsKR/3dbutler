@@ -158,7 +158,7 @@ the files for checks by hand come from a pre-release (first: v0.8.0, 2026-12-18)
 ## Sub-steps (Q-171)
 
 - 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
-- 8e: the Windows application; checked by hand by a friend of the user.
+- 8e: the Windows application; to be checked by hand (awaiting feedback from users, 2026-12-19).
 - 8f: the Linux application; checked by the user.
 
 ## Open questions

@@ -40,11 +40,11 @@ def mapping(directory, title):
 
 def test_rule_one_and_two(library):
     """SPEC-001 AC-13."""
-    model = make_model(library, "Paper Tray", files=("Tray.3mf", "Paper Tray - left.stl", "Paper Tray - right.stl",
+    model = make_model(library, "Pen Tray", files=("Tray.3mf", "Pen Tray - left.stl", "Pen Tray - right.stl",
                                                      "bracket.stl"))
     names, part_names, _ = mapping(model, "Desk Tray")
-    assert names == {"Tray.3mf": "Desk Tray.3mf", "Paper Tray - left.stl": "Desk Tray - left.stl",
-                     "Paper Tray - right.stl": "Desk Tray - right.stl", "bracket.stl": "bracket.stl"}
+    assert names == {"Tray.3mf": "Desk Tray.3mf", "Pen Tray - left.stl": "Desk Tray - left.stl",
+                     "Pen Tray - right.stl": "Desk Tray - right.stl", "bracket.stl": "bracket.stl"}
     assert part_names["Desk Tray.3mf"] == "Tray"  # rule 1 keeps the old name (PRT-10)
     assert part_names["Desk Tray - left.stl"] is None  # rule 2 creates no part name (D-3)
 
@@ -80,7 +80,7 @@ def test_rule_one_keeps_existing_part_name(library):
 
 def test_rule_zero(library):
     """AC-16, PRT-07."""
-    model = make_model(library, "Paper Tray", files=("a.stl", "b.stl", "c.FCStd"),
+    model = make_model(library, "Pen Tray", files=("a.stl", "b.stl", "c.FCStd"),
                        file_info=parts({"a.stl": "left", "b.stl": "right", "c.FCStd": "left"}))
     names, part_names, _ = mapping(model, "Desk Tray")
     assert names == {"a.stl": "Desk Tray - left.stl", "b.stl": "Desk Tray - right.stl", "c.FCStd": "Desk Tray - left.FCStd"}
@@ -96,15 +96,15 @@ def test_rule_zero_not_for_single_part(library):
 
 def test_other_files(library):
     """AC-18."""
-    model = make_model(library, "Paper Tray", files=("LICENSE.txt", "README.txt", "Paper Tray.pdf", "Paper Tray_notes.md"))
+    model = make_model(library, "Pen Tray", files=("LICENSE.txt", "README.txt", "Pen Tray.pdf", "Pen Tray_notes.md"))
     names, part_names, _ = mapping(model, "Desk Tray")
     assert names == {"LICENSE.txt": "Desk Tray - LICENSE.txt", "README.txt": "Desk Tray - README.txt",
-                     "Paper Tray.pdf": "Desk Tray.pdf", "Paper Tray_notes.md": "Desk Tray - notes.md"}
+                     "Pen Tray.pdf": "Desk Tray.pdf", "Pen Tray_notes.md": "Desk Tray - notes.md"}
     assert part_names["Desk Tray - LICENSE.txt"] == "LICENSE" and part_names["Desk Tray.pdf"] is None
 
 
 def test_other_file_with_part_name(library):
-    model = make_model(library, "Paper Tray", files=("x.pdf",), file_info=parts({"x.pdf": "manual"}))
+    model = make_model(library, "Pen Tray", files=("x.pdf",), file_info=parts({"x.pdf": "manual"}))
     names, _, _ = mapping(model, "Desk Tray")
     assert names == {"x.pdf": "Desk Tray - manual.pdf"}
 
@@ -118,9 +118,9 @@ def test_extension_spelling_and_naming_rule(library):
 
 def test_folder_name(library):
     """AC-6."""
-    model = make_model(library, "Home/Kitchen/Lid holder")
-    plan = plan_rename(model, read_sidecar(model), "Pot: Lid Holder")
-    assert plan.new_directory == library / "Home" / "Kitchen" / "Pot- Lid Holder"
+    model = make_model(library, "Home/Kitchen/Lid rack")
+    plan = plan_rename(model, read_sidecar(model), "Pot: Lid Rack")
+    assert plan.new_directory == library / "Home" / "Kitchen" / "Pot- Lid Rack"
 
 
 def test_hidden_files_are_not_renamed(library):
@@ -192,21 +192,21 @@ def test_no_changes(library):
 
 def test_apply(library):
     """AC-6, D-6."""
-    model = make_model(library, "Home/Kitchen/Lid holder", id=ID, files=("lid.FCStd", "a.stl", "b.stl", "info.pdf"),
+    model = make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.FCStd", "a.stl", "b.stl", "info.pdf"),
                        file_info={"a.stl": {"part_name": "left", "note": "kept"}, "gone.stl": {"part_name": "gone"}},
                        preview_file="lid.FCStd")
     record = read_sidecar(model)
     record.description = "edited"
-    target = apply_rename(plan_rename(model, record, "Pot Lid Holder"), record)
-    assert target == library / "Home" / "Kitchen" / "Pot Lid Holder" and not model.exists()
+    target = apply_rename(plan_rename(model, record, "Pot Lid Rack"), record)
+    assert target == library / "Home" / "Kitchen" / "Pot Lid Rack" and not model.exists()
     assert sorted(p.name for p in target.iterdir()) == [
-        "3dbutler.json", "Pot Lid Holder - info.pdf", "Pot Lid Holder.FCStd", "a.stl", "b.stl"]
+        "3dbutler.json", "Pot Lid Rack - info.pdf", "Pot Lid Rack.FCStd", "a.stl", "b.stl"]
     data = sidecar(target)
-    assert data["title"] == "Pot Lid Holder" and data["description"] == "edited" and data["id"] == ID
-    assert data["preview_file"] == "Pot Lid Holder.FCStd"
+    assert data["title"] == "Pot Lid Rack" and data["description"] == "edited" and data["id"] == ID
+    assert data["preview_file"] == "Pot Lid Rack.FCStd"
     assert data["file_info"] == {"a.stl": {"part_name": "left", "note": "kept"}, "gone.stl": {"part_name": "gone"},
-                                 "Pot Lid Holder.FCStd": {"part_name": "lid"},
-                                 "Pot Lid Holder - info.pdf": {"part_name": "info"}}
+                                 "Pot Lid Rack.FCStd": {"part_name": "lid"},
+                                 "Pot Lid Rack - info.pdf": {"part_name": "info"}}
 
 
 def test_apply_change_of_case(library):
@@ -221,7 +221,7 @@ def test_apply_change_of_case(library):
 @pytest.mark.parametrize("failing_call", [1, 2, 3, 4])
 def test_failure_restores_everything(library, monkeypatch, failing_call):
     """AC-21, D-5: calls 1-2 first pass, 3-4 second pass; the folder rename comes last."""
-    model = make_model(library, "Paper Tray", files=("Paper Tray - a.stl", "Paper Tray - b.stl"))
+    model = make_model(library, "Pen Tray", files=("Pen Tray - a.stl", "Pen Tray - b.stl"))
     before = contents(library)
     calls = []
     real = renaming._rename
@@ -242,7 +242,7 @@ def test_failure_restores_everything(library, monkeypatch, failing_call):
 
 
 def test_folder_rename_failure_restores_files_and_sidecar(library, monkeypatch):
-    model = make_model(library, "Paper Tray", files=("Paper Tray - a.stl", "Paper Tray - b.stl"))
+    model = make_model(library, "Pen Tray", files=("Pen Tray - a.stl", "Pen Tray - b.stl"))
     sidecar_before = (model / "3dbutler.json").read_bytes()
     real = renaming._rename
 
@@ -255,7 +255,7 @@ def test_folder_rename_failure_restores_files_and_sidecar(library, monkeypatch):
     record = read_sidecar(model)
     with pytest.raises(RenameFailed):
         apply_rename(plan_rename(model, record, "Desk Tray"), record)
-    assert sorted(p.name for p in model.iterdir()) == ["3dbutler.json", "Paper Tray - a.stl", "Paper Tray - b.stl"]
+    assert sorted(p.name for p in model.iterdir()) == ["3dbutler.json", "Pen Tray - a.stl", "Pen Tray - b.stl"]
     assert (model / "3dbutler.json").read_bytes() == sidecar_before
 
 
@@ -263,7 +263,7 @@ def test_folder_rename_failure_restores_files_and_sidecar(library, monkeypatch):
 
 @pytest.fixture
 def lid(library):
-    return make_model(library, "Home/Lid holder", id=ID, files=("lid.FCStd", "lid.stl"))
+    return make_model(library, "Home/Lid rack", id=ID, files=("lid.FCStd", "lid.stl"))
 
 
 @pytest.fixture
@@ -276,7 +276,7 @@ def edit_form(client, **changes):
     page = client.get(f"/models/{ID}/edit").text
     marker = 'name="fingerprint" value="'
     start = page.index(marker) + len(marker)
-    data = dict(FIELDS, title="Lid holder", fingerprint=page[start:page.index('"', start)])
+    data = dict(FIELDS, title="Lid rack", fingerprint=page[start:page.index('"', start)])
     data.update(changes)
     return data
 
@@ -289,47 +289,47 @@ def signature_of(page):
 
 def test_edit_page_has_title(client):
     """DET-05."""
-    assert 'id="title" name="title" value="Lid holder"' in client.get(f"/models/{ID}/edit").text
+    assert 'id="title" name="title" value="Lid rack"' in client.get(f"/models/{ID}/edit").text
 
 
 def test_preview_then_rename(client, library, lid):
     """AC-20, AC-6, AC-15."""
     before = snapshot(library)
-    data = edit_form(client, title="Pot Lid Holder")
+    data = edit_form(client, title="Pot Lid Rack")
     preview = client.post(f"/models/{ID}/edit", data=data)
     assert preview.status_code == 200 and snapshot(library) == before
     text = preview.text
-    assert "lid.FCStd" in text and "Pot Lid Holder.FCStd" in text and "Pot Lid Holder.stl" in text
+    assert "lid.FCStd" in text and "Pot Lid Rack.FCStd" in text and "Pot Lid Rack.stl" in text
     assert "CAD documents" in text and "Rename and save" in text
-    assert 'value="Pot Lid Holder"' in text and 'data-dirty="true"' in text
+    assert 'value="Pot Lid Rack"' in text and 'data-dirty="true"' in text
     response = client.post(f"/models/{ID}/edit", data=dict(data, rename_signature=signature_of(text)),
                            follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}"
-    target = library / "Home" / "Pot Lid Holder"
-    assert sorted(p.name for p in target.iterdir()) == ["3dbutler.json", "Pot Lid Holder.FCStd", "Pot Lid Holder.stl"]
+    target = library / "Home" / "Pot Lid Rack"
+    assert sorted(p.name for p in target.iterdir()) == ["3dbutler.json", "Pot Lid Rack.FCStd", "Pot Lid Rack.stl"]
     page = client.get(f"/models/{ID}").text
-    assert "<h1>Pot Lid Holder</h1>" in page and str(target) in page
-    assert "Pot Lid Holder" in client.get("/").text
+    assert "<h1>Pot Lid Rack</h1>" in page and str(target) in page
+    assert "Pot Lid Rack" in client.get("/").text
 
 
 def test_changed_input_shows_a_new_preview(client, library):
     """AC-20: a different title after the preview gives a new preview, nothing is renamed."""
-    data = edit_form(client, title="Pot Lid Holder")
+    data = edit_form(client, title="Pot Lid Rack")
     signature = signature_of(client.post(f"/models/{ID}/edit", data=data).text)
     before = snapshot(library)
-    again = client.post(f"/models/{ID}/edit", data=dict(data, title="Pan Lid Holder", rename_signature=signature))
-    assert again.status_code == 200 and "Pan Lid Holder.stl" in again.text
+    again = client.post(f"/models/{ID}/edit", data=dict(data, title="Pan Lid Rack", rename_signature=signature))
+    assert again.status_code == 200 and "Pan Lid Rack.stl" in again.text
     assert snapshot(library) == before
 
 
 def test_conflict_is_refused(client, library):
     """AC-17, D-4."""
-    (library / "Home" / "Pot Lid Holder").mkdir()
-    data = edit_form(client, title="Pot Lid Holder")
+    (library / "Home" / "Pot Lid Rack").mkdir()
+    data = edit_form(client, title="Pot Lid Rack")
     response = client.post(f"/models/{ID}/edit", data=data)
     assert response.status_code == 400 and 'role="alert"' in response.text and "already exists" in response.text
     assert "Rename and save" not in response.text
-    assert (library / "Home" / "Lid holder").is_dir()
+    assert (library / "Home" / "Lid rack").is_dir()
 
 
 def test_empty_title(client):
@@ -351,7 +351,7 @@ def test_form_without_title_keeps_it(client, lid):
     data = edit_form(client, description="new")
     del data["title"]
     assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
-    assert sidecar(lid)["title"] == "Lid holder"
+    assert sidecar(lid)["title"] == "Lid rack"
 
 
 def test_unchanged_title_saves_without_preview(client, lid):
@@ -362,8 +362,8 @@ def test_unchanged_title_saves_without_preview(client, lid):
 
 def test_other_changes_are_saved_with_the_rename(client, library):
     """D-1: one save carries out the rename and the other edits."""
-    data = edit_form(client, title="Pot Lid Holder", description="PETG", part_file=["lid.FCStd", "lid.stl"],
+    data = edit_form(client, title="Pot Lid Rack", description="PETG", part_file=["lid.FCStd", "lid.stl"],
                      part_name=["", ""])
     signature = signature_of(client.post(f"/models/{ID}/edit", data=data).text)
     client.post(f"/models/{ID}/edit", data=dict(data, rename_signature=signature))
-    assert sidecar(library / "Home" / "Pot Lid Holder")["description"] == "PETG"
+    assert sidecar(library / "Home" / "Pot Lid Rack")["description"] == "PETG"

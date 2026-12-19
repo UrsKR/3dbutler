@@ -60,7 +60,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Kitchen/Lid holder", id=ID, files=("lid.FCStd", "lid.stl", "info.pdf", "setup.command"),
+    make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.FCStd", "lid.stl", "info.pdf", "setup.command"),
                keywords=["gift"], description="Line 1", source_urls=["https://example.org/x"], license="CC BY 4.0")
     make_model(library, "Garden Clip", files=("clip.stl",))
     broken = library / "Broken"

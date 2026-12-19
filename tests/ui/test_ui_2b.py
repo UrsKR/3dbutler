@@ -24,7 +24,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Kitchen/Lid holder", files=("lid.FCStd", "lid.stl", "info.pdf"),
+    make_model(library, "Home/Kitchen/Lid rack", files=("lid.FCStd", "lid.stl", "info.pdf"),
                description="Line 1\nLine 2", source_urls=["https://www.printables.com/model/1"])
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
@@ -43,7 +43,7 @@ def test_details_page(page, live):
     """DET-01, DET-04, DET-10, DET-06."""
     page.goto(live)
     page.locator(".model-card").first.click()
-    expect(page.get_by_role("heading", name="Lid holder", level=1)).to_be_visible()
+    expect(page.get_by_role("heading", name="Lid rack", level=1)).to_be_visible()
     expect(page.locator(".group-row")).to_have_text(["CAD files · 1", "Printable files · 1", "Other files · 1"])
 
     description = page.locator(".description")

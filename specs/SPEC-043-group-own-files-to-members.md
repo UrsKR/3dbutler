@@ -13,8 +13,8 @@ A group may hold model files of its own, directly in the group folder (case G-3 
 are a model in their own right that the user would rather see as a member. This spec adds a clean-up that
 moves the group's own model files into newly created member folders.
 
-Background (user, 2026-12-19): an imported group `Samples` (GRP-27) held `FilamentSamples.scad` and a
-`.webloc` file of its own beside the members `Box` and `Sample Cards`. Groups get no source links of their
+Background (user, 2026-12-19): an imported group (GRP-27) held a SCAD file and a `.webloc` file of its
+own beside two members. Groups get no source links of their
 own (GRP-09 stays); instead, this clean-up makes the own files a member, which can have links (GRP-20).
 
 ## User story
@@ -37,26 +37,27 @@ model in the group has its own page, links, creator and licence.
 
 ## Acceptance criteria
 
-- **AC-1** (OWN-02, OWN-04): Given the group "Samples" with the own file `FilamentSamples.scad` and the
-  members "Box" and "Sample Cards", when the user runs the action and confirms, then
-  `Samples/FilamentSamples/FilamentSamples.scad` exists with a sidecar titled "FilamentSamples", and the
+- **AC-1** (OWN-02, OWN-04): Given the group "Samples" with the own file `FilamentTester.scad` and the
+  members "Box" and "Sample Tiles", when the user runs the action and confirms, then
+  `Samples/FilamentTester/FilamentTester.scad` exists with a sidecar titled "FilamentTester", and the
   group page lists three members and no own model file.
 - **AC-2** (OWN-03): Given the same group with `Filament Samples.webloc` as own file, then the `.webloc` is
-  in `Samples/FilamentSamples/` and its URL is a source link of the member "FilamentSamples".
-- **AC-3** (OWN-02): Given the own files `dummy13.3mf`, `dummy13.stl`, `dummy13.txt`, `base.stl` and
-  `notes.txt`, then the members `dummy13` (with the 3MF, STL and TXT) and `base` are created, and
+  in `Samples/FilamentTester/` and its URL is a source link of the member "FilamentTester".
+- **AC-3** (OWN-02): Given the own files `droid7.3mf`, `droid7.stl`, `droid7.txt`, `base.stl` and
+  `notes.txt`, then the members `droid7` (with the 3MF, STL and TXT) and `base` are created, and
   `notes.txt` stays with the group.
 - **AC-4** (OWN-02): Given an existing member folder `base/`, then the new member folder is `base (2)/` and
   `base/` is unchanged.
-- **AC-5** (OWN-05): Given the group's chosen thumbnail `dummy13.3mf`, then afterwards it is
-  `dummy13/dummy13.3mf`.
+- **AC-5** (OWN-05): Given the group's chosen thumbnail `droid7.3mf`, then afterwards it is
+  `droid7/droid7.3mf`.
 - **AC-6** (OWN-06): Given the confirmation, when the user cancels, then nothing on disk has changed.
 - **AC-7** (OWN-01): Given a group without own model files, then the action is not offered.
 
 ## Considerations
 
-- **Effect on the user's collection:** none until the user runs the action. `Printing/Samples` in the
-  library is at the second level and so no group (GRP-11); the action applies to the imported copy.
+- **Effect on the user's collection:** none until the user runs the action. The folder that led to this
+  spec lies at the second level in the library and so is no group (GRP-11); the action applies to the
+  imported copy.
 
 ## Out of scope
 

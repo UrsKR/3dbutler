@@ -25,7 +25,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Lid holder", id=ID)
+    make_model(library, "Home/Lid rack", id=ID)
     config = tmp_path / "config"
     save_settings(config, Settings(library))
     port = free_port()
@@ -43,7 +43,7 @@ def test_rescan_from_details_page(page, live):
     """AC-OVR-11."""
     url, library = live
     page.goto(f"{url}/models/{ID}")
-    (library / "Home" / "Lid holder" / "extra.stl").write_bytes(b"x")
+    (library / "Home" / "Lid rack" / "extra.stl").write_bytes(b"x")
     page.get_by_role("button", name="Rescan library").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     expect(page.locator("table.files")).to_contain_text("extra.stl")

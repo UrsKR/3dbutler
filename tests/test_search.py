@@ -12,11 +12,11 @@ def lib(library):
                created_at="2026-01-03T00:00:00+00:00", updated_at="2026-02-01T00:00:00+00:00")
     make_model(library, "Home/Study/Pen Holder", keywords=["Desk"],
                created_at="2026-01-01T00:00:00+00:00", updated_at="2026-03-01T00:00:00+00:00")
-    make_model(library, "Home/Kitchen/Lid holder",
+    make_model(library, "Home/Kitchen/Lid rack",
                created_at="2026-01-02T00:00:00+00:00", updated_at="2026-01-02T00:00:00+00:00")
     make_model(library, "Replacements/Kitchen/Hinge")
     make_model(library, "Replacements/Spare Knob", keywords=["Kitchen"])
-    make_model(library, "NFC Project", description="Tag reader with an ESP32",
+    make_model(library, "Node Panel", description="Tag reader with an ESP32",
                original_title="Badge Scanner", creator_name="Maker Joe")
     return Library(library)
 
@@ -38,7 +38,7 @@ def test_text_search_on_title(lib):
 
 @pytest.mark.parametrize("text", ["esp32", "maker joe"])
 def test_text_search_on_description_creator(lib, text):
-    assert titles(lib.search(text=text)) == ["NFC Project"]
+    assert titles(lib.search(text=text)) == ["Node Panel"]
 
 
 def test_original_title_is_not_searched(lib):
@@ -50,7 +50,7 @@ def test_text_search_on_keywords_and_categories(lib):
     """OVR-04, CAT-07, CAT-12: search finds keyword and subcategory of the same name."""
     assert titles(lib.search(text="cable")) == ["Cable Clip"]
     assert titles(lib.search(text="study")) == ["Cable Clip", "Pen Holder"]
-    assert titles(lib.search(text="kitchen")) == ["Hinge", "Lid holder", "Spare Knob"]
+    assert titles(lib.search(text="kitchen")) == ["Hinge", "Lid rack", "Spare Knob"]
 
 
 def test_keyword_filter_requires_all(lib):
@@ -66,13 +66,13 @@ def test_keyword_filter_does_not_match_categories(lib):
 
 def test_category_filter_includes_subcategories(lib):
     """OVR-13, CAT-07 AC-4."""
-    assert titles(lib.search(category="Home")) == ["Cable Clip", "Lid holder", "Pen Holder"]
-    assert titles(lib.search(category=" home ")) == ["Cable Clip", "Lid holder", "Pen Holder"]
+    assert titles(lib.search(category="Home")) == ["Cable Clip", "Lid rack", "Pen Holder"]
+    assert titles(lib.search(category=" home ")) == ["Cable Clip", "Lid rack", "Pen Holder"]
 
 
 def test_subcategory_belongs_to_category(lib):
     """CAT-10 / Q-045."""
-    assert titles(lib.search(category="Home", subcategory="Kitchen")) == ["Lid holder"]
+    assert titles(lib.search(category="Home", subcategory="Kitchen")) == ["Lid rack"]
     assert titles(lib.search(category="Replacements", subcategory="Kitchen")) == ["Hinge"]
 
 
@@ -83,15 +83,15 @@ def test_filters_combine(lib):
 def test_sort_by_title_is_default_and_case_insensitive(lib):
     """OVR-06."""
     assert [m.record.title for m in lib.search()] == [
-        "Cable Clip", "Hinge", "Lid holder", "NFC Project", "Pen Holder", "Spare Knob"]
+        "Cable Clip", "Hinge", "Lid rack", "Node Panel", "Pen Holder", "Spare Knob"]
 
 
 def test_sort_by_date_added_and_modified(lib):
     """OVR-06: newest first."""
     added = [m.record.title for m in lib.search(category="Home", sort="added")]
-    assert added == ["Cable Clip", "Lid holder", "Pen Holder"]
+    assert added == ["Cable Clip", "Lid rack", "Pen Holder"]
     modified = [m.record.title for m in lib.search(category="Home", sort="modified")]
-    assert modified == ["Pen Holder", "Cable Clip", "Lid holder"]
+    assert modified == ["Pen Holder", "Cable Clip", "Lid rack"]
 
 
 def test_category_tree_with_counts(lib):

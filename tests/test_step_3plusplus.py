@@ -45,7 +45,7 @@ def tidy_plan(directory):
 
 @pytest.fixture
 def tray(library):
-    return make_model(library, "Home/Paper Tray", id=ID,
+    return make_model(library, "Home/Pen Tray", id=ID,
                       files=("left.FCStd", "left.stl", "tray v2.stl", "readme.pdf"),
                       file_info=parts({"left.FCStd": "left", "left.stl": "left", "tray v2.stl": "tray"}))
 
@@ -54,10 +54,10 @@ def test_tidy_plan_applies_rename_rules_with_current_title(tray):
     """AC-1 (TDY-02): other files included; folder and title unchanged."""
     plan = tidy_plan(tray)
     assert {f.old: f.new for f in plan.files} == {
-        "left.FCStd": "Paper Tray - left.FCStd", "left.stl": "Paper Tray - left.stl",
-        "tray v2.stl": "Paper Tray - tray.stl", "readme.pdf": "Paper Tray - readme.pdf"}
+        "left.FCStd": "Pen Tray - left.FCStd", "left.stl": "Pen Tray - left.stl",
+        "tray v2.stl": "Pen Tray - tray.stl", "readme.pdf": "Pen Tray - readme.pdf"}
     assert not plan.folder_changed
-    assert plan.new_title == "Paper Tray"
+    assert plan.new_title == "Pen Tray"
 
 
 def test_tidy_offered_only_when_all_parts_named_and_something_changes(library, tray):
@@ -90,16 +90,16 @@ def test_tidy_page_and_confirmation(config_dir, library, tray):
     before = names(tray)
     page = client.get(f"/models/{ID}/tidy")
     assert page.status_code == 200
-    assert "Paper Tray - readme.pdf" in page.text and "CAD documents" in page.text
+    assert "Pen Tray - readme.pdf" in page.text and "CAD documents" in page.text
     assert names(tray) == before
     signature = re.search(r'name="signature" value="([^"]+)"', page.text).group(1)
     response = client.post(f"/models/{ID}/tidy", data={"signature": signature}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}"
-    assert names(tray) == ["3dbutler.json", "Paper Tray - left.FCStd", "Paper Tray - left.stl",
-                           "Paper Tray - readme.pdf", "Paper Tray - tray.stl"]
+    assert names(tray) == ["3dbutler.json", "Pen Tray - left.FCStd", "Pen Tray - left.stl",
+                           "Pen Tray - readme.pdf", "Pen Tray - tray.stl"]
     data = sidecar(tray)
-    assert data["title"] == "Paper Tray"
-    assert data["file_info"]["Paper Tray - tray.stl"] == {"part_name": "tray"}
+    assert data["title"] == "Pen Tray"
+    assert data["file_info"]["Pen Tray - tray.stl"] == {"part_name": "tray"}
     assert data["updated_at"] != "2026-01-01T00:00:00+00:00"
 
 
@@ -109,7 +109,7 @@ def test_tidy_with_outdated_signature_shows_the_names_again(config_dir, library,
     before = names(tray)
     response = client.post(f"/models/{ID}/tidy", data={"signature": "outdated"})
     assert response.status_code == 409
-    assert "Paper Tray - readme.pdf" in response.text
+    assert "Pen Tray - readme.pdf" in response.text
     assert names(tray) == before
 
 
@@ -268,7 +268,7 @@ def test_delete_file_on_edit_page_of_multi_part_model(config_dir, library):
 
 def test_delete_model_and_files_removes_empty_categories(library):
     """AC-4 (TRS-02, TRS-03)."""
-    model = make_model(library, "Home/Kitchen/Lid holder", files=("lid.stl",))
+    model = make_model(library, "Home/Kitchen/Lid rack", files=("lid.stl",))
     make_model(library, "Home/Other")
     delete_model(library, model, keep_files=False)
     assert not (library / "Home" / "Kitchen").exists()
@@ -277,7 +277,7 @@ def test_delete_model_and_files_removes_empty_categories(library):
 
 def test_remove_from_3dbutler_only_keeps_files(library):
     """AC-5 (TRS-02, TRS-02a)."""
-    model = make_model(library, "Home/Lid holder", files=("lid.stl",))
+    model = make_model(library, "Home/Lid rack", files=("lid.stl",))
     delete_model(library, model, keep_files=True)
     assert names(model) == ["lid.stl"]
 
@@ -294,7 +294,7 @@ def test_delete_model_refuses_paths_outside_the_library(library, tmp_path):
 
 def test_delete_model_failure_names_what_is_left(library, monkeypatch):
     """TRS-04."""
-    model = make_model(library, "Home/Lid holder", files=("lid.stl", "locked.stl"))
+    model = make_model(library, "Home/Lid rack", files=("lid.stl", "locked.stl"))
     real = deleting._unlink
 
     def unlink(path, *args, **kwargs):
@@ -310,23 +310,23 @@ def test_delete_model_failure_names_what_is_left(library, monkeypatch):
 
 def test_delete_model_page_and_choices(config_dir, library):
     """AC-4, AC-6, TRS-02, TRS-02b, D-2."""
-    model = make_model(library, "Home/Kitchen/Lid holder", id=ID, files=("lid.stl", "lid.FCStd"))
+    model = make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.stl", "lid.FCStd"))
     client = client_for(config_dir, library)
     assert f'href="/models/{ID}/delete"' in client.get(f"/models/{ID}/edit").text
     page = client.get(f"/models/{ID}/delete").text
-    assert "Lid holder" in page and "2 files" in page
+    assert "Lid rack" in page and "2 files" in page
     assert model.exists()  # the page itself changes nothing (AC-6)
     response = client.post(f"/models/{ID}/delete", data={"choice": "all"}, follow_redirects=False)
     assert response.status_code == 303
     assert not (library / "Home").exists()
     overview = client.get(response.headers["location"]).text
-    assert "Lid holder" in overview and "was deleted" in overview
+    assert "Lid rack" in overview and "was deleted" in overview
     assert client.get(f"/models/{ID}").status_code == 404
 
 
 def test_remove_model_from_3dbutler_only_via_web(config_dir, library):
     """AC-5 (TRS-02a, TRS-02b)."""
-    model = make_model(library, "Home/Lid holder", id=ID, files=("lid.stl",))
+    model = make_model(library, "Home/Lid rack", id=ID, files=("lid.stl",))
     client = client_for(config_dir, library)
     assert "rescan" in client.get(f"/models/{ID}/delete").text  # TRS-02a: the page says so
     response = client.post(f"/models/{ID}/delete", data={"choice": "sidecar"}, follow_redirects=False)
@@ -337,7 +337,7 @@ def test_remove_model_from_3dbutler_only_via_web(config_dir, library):
 
 
 def test_delete_model_unknown_choice_changes_nothing(config_dir, library):
-    model = make_model(library, "Home/Lid holder", id=ID, files=("lid.stl",))
+    model = make_model(library, "Home/Lid rack", id=ID, files=("lid.stl",))
     client = client_for(config_dir, library)
     assert client.post(f"/models/{ID}/delete", data={"choice": ""}).status_code == 400
     assert names(model) == ["3dbutler.json", "lid.stl"]

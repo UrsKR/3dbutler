@@ -27,7 +27,7 @@ def live(tmp_path):
     library = tmp_path / "library"
     library.mkdir()
     source = tmp_path / "downloads"
-    for rel in ("Home/clip", "Home/Kitchen/Lid holder", "hook"):
+    for rel in ("Home/clip", "Home/Kitchen/Lid rack", "hook"):
         (source / rel).mkdir(parents=True)
         (source / rel / "model.stl").write_bytes(STL_BYTES)
     config = tmp_path / "config"
@@ -57,7 +57,7 @@ def test_bulk_import(page, live):
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()  # polled (ADD-28)
     expect(page.get_by_role("status")).to_contain_text("2 models were imported")
     expect(page.get_by_role("status")).to_contain_text("1 folder was not selected")
-    data = json.loads((library / "Home" / "Kitchen" / "Lid holder" / "3dbutler.json").read_text(encoding="utf-8"))
+    data = json.loads((library / "Home" / "Kitchen" / "Lid rack" / "3dbutler.json").read_text(encoding="utf-8"))
     assert data["keywords"] == ["auto-adopted"]
     assert not (library / "hook").exists()
     page.get_by_role("link", name="To the overview").click()

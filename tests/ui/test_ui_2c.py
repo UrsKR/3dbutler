@@ -25,7 +25,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Lid holder", id=ID)
+    make_model(library, "Home/Lid rack", id=ID)
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     port = free_port()

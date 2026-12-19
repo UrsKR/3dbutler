@@ -44,16 +44,16 @@ def test_categories_from_relative_path(library, source):
     """ADD-23: <source>/<category>/<subcategory>/<model>."""
     folder(source, "hook")
     folder(source, "Home/clip")
-    folder(source, "Home/Kitchen/Lid holder")
+    folder(source, "Home/Kitchen/Lid rack")
     assert rows(preview_bulk(library, source)) == [
         ("Home/clip", "clip", "Home", None),
-        ("Home/Kitchen/Lid holder", "Lid holder", "Home", "Kitchen"),
+        ("Home/Kitchen/Lid rack", "Lid rack", "Home", "Kitchen"),
         ("hook", "hook", None, None)]
 
 
 def test_one_setting_for_all(library, source):
     """Q-119 B: one optional setting puts all into the given category and subcategory."""
-    folder(source, "Home/Kitchen/Lid holder")
+    folder(source, "Home/Kitchen/Lid rack")
     folder(source, "hook")
     preview = preview_bulk(library, source, category="Imports", subcategory="Dec")
     assert {(c.category, c.subcategory) for c in preview.candidates} == {("Imports", "Dec")}
@@ -138,9 +138,9 @@ def test_import_copies_each_folder(library, source):
 def test_import_into_categories_reuses_existing_ones(library, source):
     """ADD-23: existing categories reused ignoring case (CAT-09)."""
     make_model(library, "home/Shelf")
-    folder(source, "Home/Kitchen/Lid holder")
+    folder(source, "Home/Kitchen/Lid rack")
     run(library, source)
-    assert (library / "home" / "Kitchen" / "Lid holder" / "3dbutler.json").exists()
+    assert (library / "home" / "Kitchen" / "Lid rack" / "3dbutler.json").exists()
 
 
 def test_error_does_not_stop_the_import(library, source, unreadable):

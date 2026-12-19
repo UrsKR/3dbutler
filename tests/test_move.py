@@ -18,7 +18,7 @@ ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 @pytest.fixture
 def lid(library):
-    return make_model(library, "Home/Kitchen/Lid holder", id=ID, files=("lid.stl", "lid.FCStd"))
+    return make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.stl", "lid.FCStd"))
 
 
 # --- moving (LIB-15, CAT-04, D-2) ---------------------------------------------------------------
@@ -26,7 +26,7 @@ def lid(library):
 def test_move_to_new_subcategory(library, lid):
     """SPEC-001 AC-7, SPEC-017 AC-3: the files move along, the emptied directory is deleted."""
     target = move_model(library, lid, "Home", "Storage")
-    assert target == library / "Home" / "Storage" / "Lid holder"
+    assert target == library / "Home" / "Storage" / "Lid rack"
     assert sorted(p.name for p in target.iterdir()) == ["3dbutler.json", "lid.FCStd", "lid.stl"]
     assert not (library / "Home" / "Kitchen").exists()
     assert (library / "Home").is_dir()
@@ -36,18 +36,18 @@ def test_existing_spelling_is_reused(library, lid):
     """AC-6, D-2, CAT-09."""
     (library / "Garden").mkdir()
     target = move_model(library, lid, " garden ", None)
-    assert target == library / "Garden" / "Lid holder"
+    assert target == library / "Garden" / "Lid rack"
     assert not (library / "Home").exists()
 
 
 def test_new_names_follow_naming_rule(library, lid):
     """D-2, LIB-05."""
-    assert move_model(library, lid, "Tools: Hand", "a/b") == library / "Tools- Hand" / "a-b" / "Lid holder"
+    assert move_model(library, lid, "Tools: Hand", "a/b") == library / "Tools- Hand" / "a-b" / "Lid rack"
 
 
 def test_without_category(library, lid):
     """D-1: both empty means "Without category"."""
-    assert move_model(library, lid, "", "") == library / "Lid holder"
+    assert move_model(library, lid, "", "") == library / "Lid rack"
 
 
 def test_unchanged_location_does_nothing(library, lid):
@@ -76,13 +76,13 @@ def refused(library, directory, category, subcategory, text):
 
 def test_target_exists(library, lid):
     """SPEC-001 AC-8."""
-    make_model(library, "Home/Storage/lid HOLDER")
+    make_model(library, "Home/Storage/lid RACK")
     refused(library, lid, "Home", "Storage", "already exists")
 
 
 def test_target_exists_as_file(library, lid):
     (library / "Garden").mkdir()
-    (library / "Garden" / "Lid holder").write_text("x")
+    (library / "Garden" / "Lid rack").write_text("x")
     refused(library, lid, "Garden", None, "already exists")
 
 
@@ -190,7 +190,7 @@ def test_move_via_page(client, library):
     """AC-6: same address afterwards, overview counts updated."""
     response = client.post(f"/models/{ID}/move", data={"category": "garden", "subcategory": ""}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}"
-    assert (library / "Garden" / "Lid holder").is_dir() and not (library / "Home").exists()
+    assert (library / "Garden" / "Lid rack").is_dir() and not (library / "Home").exists()
     page = client.get(f"/models/{ID}").text
     assert '<a href="/?cat=Garden">Garden</a>' in page
     overview = client.get("/").text
@@ -198,12 +198,12 @@ def test_move_via_page(client, library):
 
 
 def test_refusal_via_page(client, library):
-    make_model(library, "Garden/Lid holder")
+    make_model(library, "Garden/Lid rack")
     response = client.post(f"/models/{ID}/move", data={"category": "Garden", "subcategory": ""})
     assert response.status_code == 400
     assert 'role="alert"' in response.text and "already exists" in response.text
     assert 'value="Garden"' in response.text  # typed input is kept
-    assert (library / "Home" / "Kitchen" / "Lid holder").is_dir()
+    assert (library / "Home" / "Kitchen" / "Lid rack").is_dir()
 
 
 def test_unknown_model(client):
@@ -212,7 +212,7 @@ def test_unknown_model(client):
 
 
 def test_sidecar_untouched_via_page(client, library):
-    before = json.loads((library / "Home" / "Kitchen" / "Lid holder" / "3dbutler.json").read_text(encoding="utf-8"))
+    before = json.loads((library / "Home" / "Kitchen" / "Lid rack" / "3dbutler.json").read_text(encoding="utf-8"))
     client.post(f"/models/{ID}/move", data={"category": "Garden", "subcategory": "Tools"})
-    after = json.loads((library / "Garden" / "Tools" / "Lid holder" / "3dbutler.json").read_text(encoding="utf-8"))
+    after = json.loads((library / "Garden" / "Tools" / "Lid rack" / "3dbutler.json").read_text(encoding="utf-8"))
     assert after == before

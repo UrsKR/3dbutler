@@ -15,7 +15,7 @@ system tree (Q-034).
 
 ```
 <library root>/<category>/<subcategory>/<model directory>/
-                Home   /  Kitchen     /  Lid holder/
+                Home   /  Kitchen     /  Lid rack/
 ```
 
 - A model has **at most one** category and **at most one** subcategory;
@@ -31,25 +31,25 @@ system tree (Q-034).
 
 ## Check against the existing collection (2026-12-13, read-only)
 
-87 model directories at top level of nesting, plus 14 nested ones (Q-033):
+Most model directories sit at the top level of nesting, some are nested (Q-033). Details: `local/collection-notes.md` (git-ignored, not in the repository).
 
-| Location | Models | Fits the pattern? |
-|----------|--------|-------------------|
-| `<category>/<subcategory>/<model>` | 63 | yes |
-| `<category>/<model>` (no subcategory) | 16 | yes, if subcategory is optional, e.g. `Home/Battery holder`, `Printing/Filament Clip` |
-| `<model>` directly below the root (no category) | 2 | only if category is optional: `NFC Project`, `Gridfinity` (the latter is also a nested case) |
-| three folder levels | 6 | no: `Toys & Gaming/Miniatures/Demon Lord/...` (4), `Toys & Gaming/Miniatures/Elesh Norn/...` (2) |
+| Location | Share of the models | Fits the pattern? |
+|----------|---------------------|-------------------|
+| `<category>/<subcategory>/<model>` | most | yes |
+| `<category>/<model>` (no subcategory) | some | yes, if subcategory is optional, e.g. `Home/Battery stand` |
+| `<model>` directly below the root (no category) | very few | only if category is optional |
+| three folder levels | a few | no, e.g. `Toys & Gaming/Miniatures/Dark Lord/...` |
 
 Further observations:
-- The six deeper models, and `Printing/TUSH Spool Holder/{Original, Skinny, TUSH++}`
+- The deeper models, and a spool holder folder with three versions as sub-folders
   (which fits formally), are not really subcategories: they are **variants of
-  one model** (parts / supported / single; three spool holder versions). This
-  is the case groups (SPEC-014) were meant for.
-- `Gridfinity` is used like a category for six models but also contains a
+  one model** (parts / supported / single; three versions). This is the case
+  groups (SPEC-014) were meant for.
+- One folder is used like a category for several models but also contains a
   model file itself (nested case, Q-033 B: you will sort it).
-- `Battletech` is both a model (`Toys & Gaming/Battletech`) and an empty
-  folder `Toys & Gaming/Miniatures/Battletech`.
-- `Toys & Gaming/Deck Boxes ` ends with a space; display and comparison
+- One name is both a model (`<category>/<name>`) and an empty folder
+  `<category>/<subcategory>/<name>`.
+- One subcategory folder name ends with a space; display and comparison
   must trim, renaming must fix it.
 - No subcategory name currently appears under two different categories.
 
@@ -72,16 +72,16 @@ Further observations:
 
 ## Acceptance criteria
 
-- **AC-1** (CAT-01): Given `<root>/Home/Kitchen/Lid holder/3dbutler.json`, when scanned, then the model has category "Home" and subcategory "Kitchen".
-- **AC-2** (CAT-02): Given `<root>/Home/Battery holder/3dbutler.json`, when scanned, then the model has category "Home" and no subcategory.
-- **AC-3** (CAT-04, CAT-05): Given "Lid holder" is the only model in `Home/Kitchen`, when its subcategory is changed to "Storage", then the directory is `<root>/Home/Storage/Lid holder/` and `<root>/Home/Kitchen/` no longer exists.
+- **AC-1** (CAT-01): Given `<root>/Home/Kitchen/Lid rack/3dbutler.json`, when scanned, then the model has category "Home" and subcategory "Kitchen".
+- **AC-2** (CAT-02): Given `<root>/Home/Battery stand/3dbutler.json`, when scanned, then the model has category "Home" and no subcategory.
+- **AC-3** (CAT-04, CAT-05): Given "Lid rack" is the only model in `Home/Kitchen`, when its subcategory is changed to "Storage", then the directory is `<root>/Home/Storage/Lid rack/` and `<root>/Home/Kitchen/` no longer exists.
 - **AC-4** (CAT-07): Given models in `Home/Kitchen` and `Home/Bathroom`, when the filter "Home" is selected, then both are shown; when "Home / Kitchen" is selected, only the first.
 - **AC-5** (CAT-08): Given a candidate at `<root>/A/B/C/Model/`, when the user rescans the library, then it is listed as "needs sorting" and not adopted.
 
-- **AC-6** (CAT-04, D-1, D-2): Given "Lid holder" in `Home/Kitchen` and an existing directory `<root>/Garden/`, when the user moves it to category "garden" and no subcategory, then it is at `<root>/Garden/Lid holder/` (existing spelling reused), its details page works under the same address, and the overview counts it under "Garden".
+- **AC-6** (CAT-04, D-1, D-2): Given "Lid rack" in `Home/Kitchen` and an existing directory `<root>/Garden/`, when the user moves it to category "garden" and no subcategory, then it is at `<root>/Garden/Lid rack/` (existing spelling reused), its details page works under the same address, and the overview counts it under "Garden".
 - **AC-7** (LIB-16, D-3): Given a model directory `<root>/Garden Clip/` (no category), when another model is moved to category "Garden Clip", then nothing is changed and the message says that a model folder cannot contain another model.
 - **AC-8** (LIB-16, D-4): Given the move on disk fails, then the model stays where it was, directories created for the move are removed again, and the message names the reason.
-- **AC-9** (CAT-05, LIB-19, D-5): Given `Home/Kitchen` contains only "Lid holder" and a `.DS_Store`, when the model is moved to `Garden`, then `Home/Kitchen/` is deleted, and `Home/` too if nothing else is in it; a directory that still holds another file or a hidden file such as `.notes` is kept.
+- **AC-9** (CAT-05, LIB-19, D-5): Given `Home/Kitchen` contains only "Lid rack" and a `.DS_Store`, when the model is moved to `Garden`, then `Home/Kitchen/` is deleted, and `Home/` too if nothing else is in it; a directory that still holds another file or a hidden file such as `.notes` is kept.
 
 - **AC-10** (CAT-06, D-6): Given models in `Home/Kitchen`, when the user renames the subcategory "Kitchen" of "Home" to "Cooking", then the folder is `<root>/Home/Cooking/`, the models keep their files, sidecars and addresses, and the overview lists "Cooking" instead of "Kitchen"; `Replacements/Kitchen` is not affected (CAT-10).
 - **AC-11** (CAT-06, LIB-16, D-7): Given categories "Home" and "Garden", when the user renames "Home" to "garden", then nothing is changed and the message says that "Garden" already exists and that models can be moved instead.

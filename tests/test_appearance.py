@@ -44,7 +44,7 @@ def test_unknown_value_falls_back_to_system(config_dir, tmp_path):
 
 @pytest.fixture
 def client(config_dir, library):
-    make_model(library, "Home/Lid holder", id=ID)
+    make_model(library, "Home/Lid rack", id=ID)
     save_settings(config_dir, Settings(library))
     return TestClient(create_app(config_dir), base_url=BASE)
 

@@ -54,7 +54,7 @@ def test_inner_path_uses_slashes_on_windows():
 
     from threedbutler.text import inner_path
 
-    root = PureWindowsPath(r"C:\Users\me\3DLib")
+    root = PureWindowsPath(r"C:\Users\me\Models")
     assert inner_path(root / "Home" / "Shelf" / "Variant", root) == "Home/Shelf/Variant"
 
 

@@ -36,15 +36,15 @@ def make_group(root, rel, id, **fields):
 
 @pytest.fixture
 def collection(library):
-    dummy = make_group(library, "Toys & Gaming/Miniatures/Dummy13", G_DUMMY)
-    (dummy / "dummy13.3mf").write_bytes(b"3mf")
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Core", id=CORE, files=("frame.stl",))
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Gym Equipment", files=("gym.stl",))
-    make_group(library, "Home/Skadis/Shelf", G_SHELF)
-    make_model(library, "Home/Skadis/Shelf/Cloud", id=CLOUD, files=("cloud.stl",))
-    make_model(library, "Home/Skadis/Shelf/Hooks", id=HOOKS, files=("hooks.stl",))
-    make_model(library, "Home/Skadis/Hook", id=HOOK, files=("hook.stl",))
-    make_model(library, "Home/Kitchen/Lid holder", id=LID, files=("lid.3mf", "notes.txt"), creator_name="Maker",
+    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY)
+    (dummy / "droid7.3mf").write_bytes(b"3mf")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("frame.stl",))
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", files=("gear.stl",))
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=("cloud.stl",))
+    make_model(library, "Home/Slatwall/Shelf/Hooks", id=HOOKS, files=("hooks.stl",))
+    make_model(library, "Home/Slatwall/Hook", id=HOOK, files=("hook.stl",))
+    make_model(library, "Home/Kitchen/Lid rack", id=LID, files=("lid.3mf", "notes.txt"), creator_name="Maker",
                keywords=["kitchen"])
     return library
 
@@ -76,8 +76,8 @@ def move(client, model_id, **data):
 def test_move_page_offers_groups_and_new_group(client):
     page = text(client.get(f"/models/{HOOK}/move"))
     assert 'value="new-group">' in page and 'name="group_title"' in page
-    assert f'<option value="{G_SHELF}">Shelf (Home / Skadis)</option>' in page
-    assert f'<option value="{G_DUMMY}">Dummy13 (Toys & Gaming / Miniatures)</option>' in page
+    assert f'<option value="{G_SHELF}">Shelf (Home / Slatwall)</option>' in page
+    assert f'<option value="{G_DUMMY}">Droid7 (Toys & Gaming / Miniatures)</option>' in page
     assert 'value="Hook"' in page  # the new group's title is proposed from the model's (MEM-01)
     assert "Move into a category" in page and "Move into existing group" in page
     assert "Create new group and move into it" in page
@@ -108,42 +108,42 @@ def test_group_move_page_shows_group_targets_disabled(client):
 
 def test_start_group_from_model(client, collection):
     """AC-1."""
-    before = contents(collection / "Home/Kitchen/Lid holder")
+    before = contents(collection / "Home/Kitchen/Lid rack")
     response = move(client, LID, target="new-group", group_title="Kitchen helpers")
     assert response.status_code == 303
     group_dir = collection / "Home/Kitchen/Kitchen helpers"
     record = read_group_record(group_dir)
     assert response.headers["location"] == f"/groups/{record.id}"
     assert record.title == "Kitchen helpers"
-    assert contents(group_dir / "Lid holder") == before
-    assert not (collection / "Home/Kitchen/Lid holder").exists()
+    assert contents(group_dir / "Lid rack") == before
+    assert not (collection / "Home/Kitchen/Lid rack").exists()
     page = client.get("/").text
-    assert "Kitchen helpers" in cards(page) and "Lid holder" not in cards(page)
+    assert "Kitchen helpers" in cards(page) and "Lid rack" not in cards(page)
     assert "Group · 1 member" in client.get(f"/groups/{record.id}").text
     assert f'href="/groups/{record.id}"' in client.get(f"/models/{LID}").text
 
 
 def test_start_group_with_the_model_title(client, collection):
     """AC-2: group folder and member folder of the same name."""
-    before = contents(collection / "Home/Kitchen/Lid holder")
-    assert move(client, LID, target="new-group", group_title="Lid holder").status_code == 303
-    group_dir = collection / "Home/Kitchen/Lid holder"
+    before = contents(collection / "Home/Kitchen/Lid rack")
+    assert move(client, LID, target="new-group", group_title="Lid rack").status_code == 303
+    group_dir = collection / "Home/Kitchen/Lid rack"
     assert (group_dir / GROUP_FILE).is_file()
-    assert contents(group_dir / "Lid holder") == before
-    assert read_sidecar(group_dir / "Lid holder").title == "Lid holder"
+    assert contents(group_dir / "Lid rack") == before
+    assert read_sidecar(group_dir / "Lid rack").title == "Lid rack"
 
 
 def test_start_group_needs_a_title(client, collection):
     response = move(client, LID, target="new-group", group_title="  ")
     assert response.status_code == 400 and "A group needs a title." in text(response)
-    assert (collection / "Home/Kitchen/Lid holder/3dbutler.json").is_file()
+    assert (collection / "Home/Kitchen/Lid rack/3dbutler.json").is_file()
 
 
 def test_start_group_refused_on_name_clash(client, collection):
     (collection / "Home/Kitchen/kitchen helpers").mkdir()
     response = move(client, LID, target="new-group", group_title="Kitchen helpers")
     assert response.status_code == 400 and "already exists" in text(response)
-    assert (collection / "Home/Kitchen/Lid holder/3dbutler.json").is_file()
+    assert (collection / "Home/Kitchen/Lid rack/3dbutler.json").is_file()
     assert not (collection / "Home/Kitchen/kitchen helpers" / GROUP_FILE).exists()
 
 
@@ -151,10 +151,10 @@ def test_member_starts_a_group_next_to_its_group(client, collection):
     """MEM-01 (Q-135): the new group is created next to the current group; the model leaves Shelf."""
     response = move(client, CLOUD, target="new-group", group_title="Cloud set")
     assert response.status_code == 303
-    group_dir = collection / "Home/Skadis/Cloud set"
+    group_dir = collection / "Home/Slatwall/Cloud set"
     assert response.headers["location"] == f"/groups/{read_group_record(group_dir).id}"
     assert (group_dir / "Cloud/cloud.stl").is_file()
-    assert not (collection / "Home/Skadis/Shelf/Cloud").exists()
+    assert not (collection / "Home/Slatwall/Shelf/Cloud").exists()
     assert "Group · 1 member" in client.get(f"/groups/{G_SHELF}").text
     assert f'href="/groups/{read_group_record(group_dir).id}"' in client.get(f"/models/{CLOUD}").text
 
@@ -162,14 +162,14 @@ def test_member_starts_a_group_next_to_its_group(client, collection):
 def test_last_member_starting_a_group_removes_the_old_one(client, collection):
     move(client, HOOKS, target="group", group=G_DUMMY)
     response = move(client, CLOUD, target="new-group", group_title="Cloud set")
-    assert not (collection / "Home/Skadis/Shelf").exists()
+    assert not (collection / "Home/Slatwall/Shelf").exists()
     assert "The empty group “Shelf” was removed." in text(client.get(response.headers["location"]))
 
 
 def test_member_new_group_name_clash_with_own_group(client, collection):
     response = move(client, CLOUD, target="new-group", group_title="Shelf")
     assert response.status_code == 400 and "already exists" in text(response)
-    assert (collection / "Home/Skadis/Shelf/Cloud/3dbutler.json").is_file()
+    assert (collection / "Home/Slatwall/Shelf/Cloud/3dbutler.json").is_file()
 
 
 # --- moving into, out of and between groups (MEM-02, MEM-03, MEM-06) ----------------------------------
@@ -178,8 +178,8 @@ def test_move_into_group(client, collection):
     """AC-3."""
     response = move(client, HOOK, target="group", group=G_SHELF)
     assert response.status_code == 303 and response.headers["location"] == f"/models/{HOOK}"
-    assert (collection / "Home/Skadis/Shelf/Hook/hook.stl").is_file()
-    assert not (collection / "Home/Skadis/Hook").exists()
+    assert (collection / "Home/Slatwall/Shelf/Hook/hook.stl").is_file()
+    assert not (collection / "Home/Slatwall/Hook").exists()
     assert "Group · 3 members" in client.get(f"/groups/{G_SHELF}").text
     assert f'href="/groups/{G_SHELF}"' in client.get(f"/models/{HOOK}").text
     assert "Hook" not in cards(client.get("/").text)
@@ -187,15 +187,15 @@ def test_move_into_group(client, collection):
 
 def test_move_into_group_refused_on_name_clash(client, collection):
     """AC-6."""
-    (collection / "Home/Skadis/Shelf/hook").mkdir()
+    (collection / "Home/Slatwall/Shelf/hook").mkdir()
     response = move(client, HOOK, target="group", group=G_SHELF)
     assert response.status_code == 400 and "already exists" in text(response)
-    assert (collection / "Home/Skadis/Hook/hook.stl").is_file()
+    assert (collection / "Home/Slatwall/Hook/hook.stl").is_file()
 
 
 def test_move_into_unknown_group(client, collection):
     assert move(client, HOOK, target="group", group="nope").status_code == 400
-    assert (collection / "Home/Skadis/Hook").is_dir()
+    assert (collection / "Home/Slatwall/Hook").is_dir()
 
 
 def test_move_into_own_group_refused(client, collection):
@@ -218,33 +218,33 @@ def test_last_member_leaving_removes_empty_group(client, collection):
     move(client, CLOUD, target="category", category="Workshop", subcategory="")
     response = move(client, HOOKS, target="category", category="Workshop", subcategory="")
     assert response.status_code == 303
-    assert not (collection / "Home/Skadis/Shelf").exists()
+    assert not (collection / "Home/Slatwall/Shelf").exists()
     assert "The empty group “Shelf” was removed." in text(client.get(response.headers["location"]))
     assert client.get(f"/groups/{G_SHELF}").status_code == 404
 
 
 def test_move_between_groups(client, collection):
-    """MEM-03: Core leaves Dummy13 for Shelf; Dummy13 keeps its other member and its own file."""
+    """MEM-03: Core leaves Droid7 for Shelf; Droid7 keeps its other member and its own file."""
     assert move(client, CORE, target="group", group=G_SHELF).status_code == 303
-    assert (collection / "Home/Skadis/Shelf/Core/frame.stl").is_file()
+    assert (collection / "Home/Slatwall/Shelf/Core/frame.stl").is_file()
     assert "Group · 3 members" in client.get(f"/groups/{G_SHELF}").text
     dummy = client.get(f"/groups/{G_DUMMY}").text
     assert "Group · 1 member" in dummy and "Core" not in dummy
     library = Library(collection)
-    assert {m.title for m in library.get_group(G_DUMMY).member_models} == {"Gym Equipment"}
+    assert {m.title for m in library.get_group(G_DUMMY).member_models} == {"Gear Set"}
 
 
 def test_leaving_clears_chosen_thumbnail(client, collection):
     """AC-7 (MEM-07)."""
     client.post(f"/groups/{G_SHELF}/thumbnail-file", data={"name": "Cloud/cloud.stl"})
     move(client, CLOUD, target="category", category="Workshop", subcategory="")
-    assert read_group_record(collection / "Home/Skadis/Shelf").preview_file is None
+    assert read_group_record(collection / "Home/Slatwall/Shelf").preview_file is None
 
 
 def test_other_member_leaving_keeps_chosen_thumbnail(client, collection):
     client.post(f"/groups/{G_SHELF}/thumbnail-file", data={"name": "Cloud/cloud.stl"})
     move(client, HOOKS, target="group", group=G_DUMMY)
-    assert read_group_record(collection / "Home/Skadis/Shelf").preview_file == "Cloud/cloud.stl"
+    assert read_group_record(collection / "Home/Slatwall/Shelf").preview_file == "Cloud/cloud.stl"
 
 
 def test_plain_category_move_still_works(client, collection):
@@ -266,7 +266,7 @@ def test_group_page_links_to_new_model_and_import(client):
 
 def test_new_model_page_with_group_chosen(client):
     page = text(client.get(f"/models/new?group={G_SHELF}"))
-    assert f'<option value="{G_SHELF}" selected>Shelf (Home / Skadis)</option>' in page
+    assert f'<option value="{G_SHELF}" selected>Shelf (Home / Slatwall)</option>' in page
     assert re.search(r'<input id="category"[^>]* disabled', page) and re.search(r'<input id="subcategory"[^>]* disabled', page)
 
 
@@ -281,7 +281,7 @@ def test_new_model_in_group(client, collection):
     response = client.post("/models", data={"title": "Bin", "group": G_SHELF, "category": "Other"},
                            files={"files": ("bin.stl", b"solid")}, follow_redirects=False)
     assert response.status_code == 303
-    assert (collection / "Home/Skadis/Shelf/Bin/bin.stl").is_file()
+    assert (collection / "Home/Slatwall/Shelf/Bin/bin.stl").is_file()
     assert not (collection / "Other").exists()
     assert "Group · 3 members" in client.get(f"/groups/{G_SHELF}").text
 
@@ -304,14 +304,14 @@ def source(tmp_path):
 def test_import_folder_into_group(client, collection, source):
     """MEM-04: the preview shows the target in the group; the import creates the member."""
     page = text(client.get("/models/import-folder", params={"path": str(source), "group": G_SHELF}))
-    assert str(collection / "Home/Skadis/Shelf/Wall bin") in page
+    assert str(collection / "Home/Slatwall/Shelf/Wall bin") in page
     assert f'<option value="{G_SHELF}" selected>' in page
     assert re.search(r'<input id="category"[^>]* disabled', page)  # MEM-04 (2026-12-17)
     response = client.post("/models/import-folder", data={
         "path": str(source), "previewed": str(source), "title": "Wall bin", "category": "", "subcategory": "",
         "group": G_SHELF}, follow_redirects=False)
     assert response.status_code == 303
-    assert (collection / "Home/Skadis/Shelf/Wall bin/bin.stl").is_file()
+    assert (collection / "Home/Slatwall/Shelf/Wall bin/bin.stl").is_file()
     assert "Group · 3 members" in client.get(f"/groups/{G_SHELF}").text
 
 
@@ -347,13 +347,13 @@ def test_list_folder_cannot_be_imported_into_a_group(client, tmp_path):
 
 def test_member_move_page_says_how_to_leave_the_group(config_dir, library):
     """MEM-03 with a single group in the library: the way out of the group is named on the page."""
-    make_group(library, "Toys/Minis/Dummy13", G_DUMMY)
-    make_model(library, "Toys/Minis/Dummy13/Core", id=CORE, files=("frame.stl",))
+    make_group(library, "Toys/Minis/Droid7", G_DUMMY)
+    make_model(library, "Toys/Minis/Droid7/Core", id=CORE, files=("frame.stl",))
     save_settings(config_dir, Settings(library))
     client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
     page = text(client.get(f"/models/{CORE}/move"))
-    assert "Member of the group “Dummy13”." in page
-    assert 'value="category"' in page and "Move out of “Dummy13” into a category" in page
+    assert "Member of the group “Droid7”." in page
+    assert 'value="category"' in page and "Move out of “Droid7” into a category" in page
     assert 'value="group" disabled' in page and "There is no other group yet." in page  # MEM-08
     assert 'value="new-group">' in page
     response = client.post(f"/models/{CORE}/move", data={"target": "category", "category": "Toys",

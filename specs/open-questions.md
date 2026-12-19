@@ -7,10 +7,6 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-175 | SPEC-039 | Library for the own window (pywebview or another)? | Spike on all three systems at the start of the step, recorded in an ADR. | |
-| Q-176 | SPEC-039 | Closing the window: quit, or keep running in the background? | Quit on Windows and Linux; on macOS keep running in the Dock until "Quit". | |
-| Q-177 | SPEC-039 | Keep the browser as an option? | Yes, e.g. a menu entry "Open in browser". | |
-| Q-178 | SPEC-039 | Order: step 10, or before or with SPEC-038? | Decide after the packaging spike (Q-168). | |
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
@@ -21,6 +17,10 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Question | Answer (2026-12-13) | Effect |
 |----|----------|---------------------|--------|
+| Q-175 | Library for the own window? | A test run (spike) with pywebview on all three systems at the start of the step (3D preview, links, path picker), recorded in an ADR (user, 2026-12-19). | SPEC-039 |
+| Q-176 | Closing the window? | Quit on Windows and Linux; on macOS keep running in the Dock until "Quit" (user, 2026-12-19). | SPEC-039 |
+| Q-177 | Keep the browser as an option? | Yes, e.g. a menu entry "Open in browser" (user, 2026-12-19). | SPEC-039 |
+| Q-178 | Order relative to SPEC-038? | Step 10, after the downloadable applications, building on them (user, 2026-12-19). | SPEC-039 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
@@ -32,7 +32,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-198 | Also classify `.f3z` as CAD file? | Yes, same treatment; no picture until a file can be checked (user, 2026-12-19). | SPEC-023 |
 | Q-199 | Build order of step 9? | 9a OBJ with the OBJ loader; 9b OpenSCAD and Fusion together; one version per sub-step (user, 2026-12-19). | SPEC-020, SPEC-022, SPEC-023 |
 | Q-002 | Platforms | macOS, Windows and Linux from the start. | NFR-04 |
-| Q-003 | Library size | Determined from the collection: ~115 models, 827 files, 5 GB, largest file ~200 MB, up to 60 files per model. | NFR-08 to NFR-10 |
+| Q-003 | Library size | Determined from the collection: about 100 models, several hundred files, a few GB, largest file about 200 MB, up to about 60 files per model. | NFR-08 to NFR-10 |
 | Q-004 | How should groups work? | 2026-12-13: unsure; defer, single models first. 2026-12-16: option A, a group folder with one sub-folder per member and the record 3dbutler-group.json; the group folder may hold files of its own (user). | SPEC-014 GRP-01, GRP-09 |
 | Q-006 | Rename directory on title change? | Renaming and reordering on disk is a must. | LIB-14, LIB-15, LIB-16 |
 | Q-007 | Existing collection? | Yes, structured like the proposed structure, intentionally usable without the app. | SPEC-001, SPEC-004 |
@@ -144,7 +144,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-125 | Groups: orphaned member entry? | "Assign to folder" and "Drop" in the problem list (user, 2026-12-16). Revised by Q-127. | SPEC-014 GRP-21 |
 | Q-127 | Groups: store member data in the group record, or give each member its own file? | Each member folder has an ordinary model sidecar; membership follows the location (no keyword); the group record holds id, title, description, thumbnail, part names of the group's own files and timestamps; members have their own details and edit pages; their title can be changed, which renames their folder (user, 2026-12-16). | SPEC-014 GRP-04, GRP-09 to GRP-16, GRP-20 to GRP-25 |
 | Q-128 | Groups: keep or remove a group whose last member is gone? | Remove it, but only when no member and no own file is left; right after a deletion in the app and on a rescan. A group with only its own files left is reported as "Group without members" (user, 2026-12-16). | SPEC-014 GRP-18, GRP-26 |
-| Q-129 | Groups in "Import folder"? (Dummy13 was imported as one model without its sub-folders.) | A folder with model files and model sub-folders is imported as a group; a list of folders directly in the chosen folder can be imported as one group; deeper in a list, the rule of the rescan (third level) applies relative to the chosen folder; built next as step 5b, the group pages become 5c (user, 2026-12-16). | SPEC-014 GRP-27 to GRP-31; SPEC-004 ADD-48 |
+| Q-129 | Groups in "Import folder"? (Droid7 was imported as one model without its sub-folders.) | A folder with model files and model sub-folders is imported as a group; a list of folders directly in the chosen folder can be imported as one group; deeper in a list, the rule of the rescan (third level) applies relative to the chosen folder; built next as step 5b, the group pages become 5c (user, 2026-12-16). | SPEC-014 GRP-27 to GRP-31; SPEC-004 ADD-48 |
 | Q-130 | Groups: what do overview counts count? Split the group pages? | Cards: a group counts once (result count, category tree, file type filter); the Keywords page counts models. Pages split into 5c (overview, viewing) and 5d (editing) (user, 2026-12-16). | SPEC-014 GRP-04 |
 | Q-131 | Other files in single-part models keep long names when tidied (e.g. a Printables `.webloc`), and part names cannot be edited there. How should they be named? | Only in single-part models (multi-part models can use part names). If the file is the only other file of its extension and its part name (or old name minus old title) has more than one word, it becomes `<title>.<extension>` without part name; single-word names (README, LICENSE) keep `<title> - <word>` (user, 2026-12-16). Spec change approved 2026-12-16; built in step 5e. | SPEC-001 LIB-14, AC-23; SPEC-034 AC-8 |
 | Q-132 | Groups: create a new group from scratch? Turn a model into a group? | (a) A group is always created with its first member, so empty-group removal (Q-128) stays; (A) turning a model into a group makes it the first member: a group folder takes its place, the model folder moves in unchanged. Collected with GRP-02, GRP-03, GRP-22 in SPEC-035, built as step 5f (user, 2026-12-16). | SPEC-035 MEM-01; SPEC-014 |
@@ -187,7 +187,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-157 | Where do terminal messages go from a launcher? | Log file; system dialog for a failed start (user, 2026-12-17). | SPEC-016 LCH-09 |
 | Q-158 | Tray icon and start at login in step 8? | Tray icon (LCH-04) in step 8; start at login (LCH-05) deferred (user, 2026-12-17). | SPEC-016 LCH-04, LCH-05 |
 | Q-159 | Application icon? | Own simple icon; requirements for a final icon listed in the spec (user, 2026-12-17). | SPEC-016 LCH-11 |
-| Q-160 | Sub-steps and manual checks? | 8a common + macOS, 8b Windows, 8c Linux; Linux checked by the user, Windows by a friend of the user (user, 2026-12-17). | SPEC-016 |
+| Q-160 | Sub-steps and manual checks? | 8a common + macOS, 8b Windows, 8c Linux; Linux checked by the user, Windows checked by hand (user, 2026-12-17; awaiting feedback from users, 2026-12-19). | SPEC-016 |
 | Q-161 | Launcher while 3D Butler runs? | Opens the browser on the running instance (user, 2026-12-17). | SPEC-016 LCH-10 |
 | Q-162 | Tray icon also when started from the terminal? | Yes, always; no option (user, 2026-12-17). | SPEC-016 LCH-04 |
 | Q-163 | New dependencies pystray and Pillow? | Accepted (user, 2026-12-17); ADR-0001 amended in 8a. | SPEC-016 LCH-04, ADR-0001 |

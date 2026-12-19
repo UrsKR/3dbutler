@@ -40,20 +40,21 @@ model with its own record; the overview shows the group as one entry.
   or out of groups in the app (GRP-02) and choosing a group on creation or import (GRP-03)
   are deferred.
 
-## Cases from the user's collection (2026-12-16)
+## Cases (2026-12-16)
 
-These are the folders the user confirmed as groups. Paths are relative to the library
-root; step 4a reports all three as "not adopted". None of the folders holds a sidecar.
+Three kinds of group, taken from the user's collection, which the user confirmed as groups (the real
+folders: `local/collection-notes.md`, git-ignored). The names below are examples used in the
+acceptance criteria and tests. Step 4a reports such folders as "not adopted"; none holds a sidecar.
 
-- **G-1 Variants without own files:** `Home/Skadis/Shelf/` contains only member folders:
-  `4dot8mm Hooks Clearance/`, `5dot0mm Hooks Clearance/` (about 40 STLs) and `Cloud/`.
-- **G-2 Base model and add-on:** `Toys & Gaming/Board Games/Etherfields/` contains
-  `Etherfields Token Organizer - 4671040/` (STLs, a 3MF, a ZIP, a .webloc, README, LICENSE)
-  and `AddOn Remix/` (STLs, README, LICENSE). The add-on is a remix with its own licence.
-- **G-3 Group with its own files:** `Toys & Gaming/Miniatures/Dummy13/` contains
-  `dummy13.3mf` directly in the group folder, which combines parts of the members into one
-  print project, and the members `Core/`, `Feminine Torso/` (STLs, a PDF) and
-  `Gym Equipment/` (an STL, a .webloc).
+- **G-1 Variants without own files:** `Home/Slatwall/Shelf/` contains only member folders:
+  `4mm Hooks Spacer/`, `5mm Hooks Spacer/` (many STLs) and `Cloud/`.
+- **G-2 Base model and add-on:** `Toys & Gaming/Board Games/Elderfields/` contains
+  `Elderfields Token Organizer/` (STLs, a 3MF, a ZIP, a .webloc, README, LICENSE)
+  and `Accessory Remix/` (STLs, README, LICENSE). The add-on is a remix with its own licence.
+- **G-3 Group with its own files:** `Toys & Gaming/Miniatures/Droid7/` contains
+  `droid7.3mf` directly in the group folder, which combines parts of the members into one
+  print project, and the members `Core/`, `Fitted Torso/` (STLs, a PDF) and
+  `Gear Set/` (an STL, a .webloc).
 
 ## Terms
 
@@ -99,26 +100,26 @@ root; step 4a reports all three as "not adopted". None of the folders holds a si
 
 ## Acceptance criteria
 
-- **AC-1** (GRP-11, G-1): Given `Home/Skadis/Shelf/` with three member folders holding STLs, when the user rescans, then `3dbutler-group.json` is written in `Shelf/` with title "Shelf", each member folder gets a `3dbutler.json` with its folder name as title and the keyword "auto-adopted", nothing is renamed, and the report says "1 group and 3 models were adopted".
-- **AC-2** (GRP-11, G-3): Given `Toys & Gaming/Miniatures/Dummy13/` with `dummy13.3mf` and member folders, when the user rescans, then it is adopted as one group with three members.
+- **AC-1** (GRP-11, G-1): Given `Home/Slatwall/Shelf/` with three member folders holding STLs, when the user rescans, then `3dbutler-group.json` is written in `Shelf/` with title "Shelf", each member folder gets a `3dbutler.json` with its folder name as title and the keyword "auto-adopted", nothing is renamed, and the report says "1 group and 3 models were adopted".
+- **AC-2** (GRP-11, G-3): Given `Toys & Gaming/Miniatures/Droid7/` with `droid7.3mf` and member folders, when the user rescans, then it is adopted as one group with three members.
 - **AC-3** (GRP-11): Given `Home/Shelf/Variant/` (second level) with STLs in both, when the user rescans, then no group is adopted and the folder is still reported as nested.
-- **AC-4** (GRP-11, GRP-20, ADD-06): Given a `.webloc` file in the member folder `Gym Equipment/`, when the group is adopted, then its URL is a source link of the member "Gym Equipment".
-- **AC-5** (GRP-04): Given the group "Dummy13" with three members, when the overview opens, then it shows one card "Dummy13" marked as group with "3 members", and no card for "Core".
-- **AC-6** (GRP-04): Given the group "Dummy13", when the user searches for "Feminine Torso", then the card of "Dummy13" is shown once.
-- **AC-7** (GRP-14): Given "Dummy13", the group's thumbnail is rendered from `dummy13.3mf`; given "Shelf" (no own files), from the first STL of `4dot8mm Hooks Clearance/`.
-- **AC-8** (GRP-13): Given "Dummy13", when its details page opens, then `dummy13.3mf` is listed first, followed by the sections "Core", "Feminine Torso" and "Gym Equipment", each linking to the member's page.
-- **AC-9** (GRP-15, GRP-20): Given the member "AddOn Remix", when the user sets its creator, licence and a source link on its edit page and saves, then they are stored in `AddOn Remix/3dbutler.json` and shown on the member's page; the group page does not show them (changed by the user 2026-12-17).
-- **AC-10** (GRP-15): Given the member "Core", when its title is changed to "Core parts", then its folder is `Dummy13/Core parts/`, its files are renamed by LIB-14, and it is still a member of "Dummy13".
-- **AC-11** (GRP-10): Given the member folder `Cloud/` moved by hand to `Home/Skadis/Cloud/`, when the user rescans, then "Cloud" is a normal model with a card of its own and "Shelf" has two members; moving it back makes it a member again.
+- **AC-4** (GRP-11, GRP-20, ADD-06): Given a `.webloc` file in the member folder `Gear Set/`, when the group is adopted, then its URL is a source link of the member "Gear Set".
+- **AC-5** (GRP-04): Given the group "Droid7" with three members, when the overview opens, then it shows one card "Droid7" marked as group with "3 members", and no card for "Core".
+- **AC-6** (GRP-04): Given the group "Droid7", when the user searches for "Fitted Torso", then the card of "Droid7" is shown once.
+- **AC-7** (GRP-14): Given "Droid7", the group's thumbnail is rendered from `droid7.3mf`; given "Shelf" (no own files), from the first STL of `4mm Hooks Spacer/`.
+- **AC-8** (GRP-13): Given "Droid7", when its details page opens, then `droid7.3mf` is listed first, followed by the sections "Core", "Fitted Torso" and "Gear Set", each linking to the member's page.
+- **AC-9** (GRP-15, GRP-20): Given the member "Accessory Remix", when the user sets its creator, licence and a source link on its edit page and saves, then they are stored in `Accessory Remix/3dbutler.json` and shown on the member's page; the group page does not show them (changed by the user 2026-12-17).
+- **AC-10** (GRP-15): Given the member "Core", when its title is changed to "Core parts", then its folder is `Droid7/Core parts/`, its files are renamed by LIB-14, and it is still a member of "Droid7".
+- **AC-11** (GRP-10): Given the member folder `Cloud/` moved by hand to `Home/Slatwall/Cloud/`, when the user rescans, then "Cloud" is a normal model with a card of its own and "Shelf" has two members; moving it back makes it a member again.
 - **AC-12** (GRP-10, GRP-12): Given a group folder inside a group folder, or a folder with model files inside a member folder, then a problem is reported for that folder and the group is still shown.
-- **AC-13** (GRP-16, GRP-17): Given the group "Shelf", when its title is changed to "Skadis Shelf", then the group folder is renamed, and no member folder or member file is renamed; when its category is changed, the group folder with all members is at the new place and all pages work under the same addresses.
+- **AC-13** (GRP-16, GRP-17): Given the group "Shelf", when its title is changed to "Slatwall Shelf", then the group folder is renamed, and no member folder or member file is renamed; when its category is changed, the group folder with all members is at the new place and all pages work under the same addresses.
 - **AC-14** (GRP-18): Given a group with three members, when the user deletes the group and confirms, then the group folder with all members is gone.
 - **AC-15** (GRP-24): Given "Shelf" with a chosen thumbnail in `Cloud/`, when the member "Cloud" is renamed to "Cloud shelf" in the app, then the group's thumbnail is still that file under its new path.
 - **AC-16** (GRP-26): Given the group "Shelf" with one member and no own files, when the user deletes that member and confirms, then the folder `Shelf/` is gone; given the same group with its member moved out by hand, the next rescan removes `Shelf/` and the report names it.
-- **AC-17** (GRP-26): Given "Dummy13" whose members were all deleted, then `dummy13.3mf` and the group remain, and the problem list shows "Group without members" for it.
-- **AC-18** (GRP-27, GRP-30): Given `Dummy13/` outside the library with `dummy13.3mf` and the sub-folders `Core/`, `Feminine Torso/` and `Gym Equipment/` with STLs, when the user imports it with category "Toys & Gaming" and subcategory "Miniatures", then the library contains `Toys & Gaming/Miniatures/Dummy13/` with the group record, `dummy13.3mf` and three member folders, each with its files and a sidecar labelled "auto-adopted"; the source folder is unchanged.
+- **AC-17** (GRP-26): Given "Droid7" whose members were all deleted, then `droid7.3mf` and the group remain, and the problem list shows "Group without members" for it.
+- **AC-18** (GRP-27, GRP-30): Given `Droid7/` outside the library with `droid7.3mf` and the sub-folders `Core/`, `Fitted Torso/` and `Gear Set/` with STLs, when the user imports it with category "Toys & Gaming" and subcategory "Miniatures", then the library contains `Toys & Gaming/Miniatures/Droid7/` with the group record, `droid7.3mf` and three member folders, each with its files and a sidecar labelled "auto-adopted"; the source folder is unchanged.
 - **AC-19** (GRP-28): Given `Shelf/` outside the library with three sub-folders holding STLs and no files of its own, when the user chooses "Import as one group named Shelf" and imports, then one group "Shelf" with three members is created; without that choice, three separate models are created as before.
-- **AC-20** (GRP-29): Given a source folder with `Home/Skadis/Shelf/` holding three model sub-folders and `Home/hook/` with an STL, when the user opens it in "Import folder", then the list shows "hook" as a model row and "Shelf" as one group row with three members, and nothing is listed as too deep.
+- **AC-20** (GRP-29): Given a source folder with `Home/Slatwall/Shelf/` holding three model sub-folders and `Home/hook/` with an STL, when the user opens it in "Import folder", then the list shows "hook" as a model row and "Shelf" as one group row with three members, and nothing is listed as too deep.
 - **AC-21** (GRP-30): Given a group import where copying one member's file fails, then nothing of that group remains in the library, the error is reported, and the other selected folders are imported.
 
 ## Open questions

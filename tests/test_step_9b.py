@@ -85,7 +85,7 @@ def test_folder_with_only_a_new_cad_file_is_adopted(library, name):
 
 
 def test_loose_scad_in_root_offers_create(library):
-    put(library, "Grips.scad")
+    put(library, "Clamp.scad")
     problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
     assert problem.fix == "create-models"
 

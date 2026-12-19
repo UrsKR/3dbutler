@@ -25,8 +25,8 @@ def free_port():
 def live_server(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Study/Cable Clip", keywords=["desk"])
-    make_model(library, "Home/Kitchen/Lid holder")
-    make_model(library, "NFC Project")
+    make_model(library, "Home/Kitchen/Lid rack")
+    make_model(library, "Node Panel")
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     port = free_port()
@@ -47,7 +47,7 @@ def card_titles(page):
 def test_overview_shows_all_models(page, live_server):
     url, _ = live_server
     page.goto(url)
-    assert card_titles(page) == ["Cable Clip", "Lid holder", "NFC Project"]
+    assert card_titles(page) == ["Cable Clip", "Lid rack", "Node Panel"]
 
 
 def test_search_updates_while_typing(page, live_server):
@@ -65,7 +65,7 @@ def test_category_navigation_filters(page, live_server):
     page.goto(url)
     page.locator("nav.categories").get_by_role("link", name="Kitchen").click()
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    assert card_titles(page) == ["Lid holder"]
+    assert card_titles(page) == ["Lid rack"]
 
 
 def test_import_dialog(page, live_server, tmp_path):

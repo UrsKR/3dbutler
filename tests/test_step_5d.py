@@ -36,15 +36,15 @@ def make_group(root, rel, id, **fields):
 
 @pytest.fixture
 def collection(library):
-    """G-3 (Dummy13 with an own file) and G-1 (Shelf, members only)."""
-    dummy = make_group(library, "Toys & Gaming/Miniatures/Dummy13", G_DUMMY, description="Print the 3MF.")
-    (dummy / "dummy13_v2.3mf").write_bytes(b"3mf")
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Core", id=CORE, files=("frame.stl",))
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Gym Equipment", id=GYM, files=("gym setup.stl",))
-    make_group(library, "Home/Skadis/Shelf", G_SHELF)
-    make_model(library, "Home/Skadis/Shelf/Cloud", id=CLOUD, files=("Cloud 80 x 80.stl",))
-    make_model(library, "Home/Skadis/Shelf/Hooks", files=("hooks.stl",))
-    make_model(library, "Home/Skadis/Hook", files=("hook.stl",))
+    """G-3 (Droid7 with an own file) and G-1 (Shelf, members only)."""
+    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, description="Print the 3MF.")
+    (dummy / "droid7_v2.3mf").write_bytes(b"3mf")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("frame.stl",))
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", id=GYM, files=("gear setup.stl",))
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=("Cloud 80 x 80.stl",))
+    make_model(library, "Home/Slatwall/Shelf/Hooks", files=("hooks.stl",))
+    make_model(library, "Home/Slatwall/Hook", files=("hook.stl",))
     return library
 
 
@@ -88,8 +88,8 @@ def test_group_page_links_to_edit_and_move(client):
 def test_edit_page_shows_title_description_and_own_files(client):
     """GRP-16: own files with part names, even with a single 3MF (no single-part setting for groups)."""
     page = client.get(f"/groups/{G_DUMMY}/edit").text
-    assert 'value="Dummy13"' in page and "Print the 3MF." in page
-    assert 'aria-label="Part name for dummy13_v2.3mf"' in page
+    assert 'value="Droid7"' in page and "Print the 3MF." in page
+    assert 'aria-label="Part name for droid7_v2.3mf"' in page
     assert "frame.stl" not in page  # member files are edited on the members' pages
     assert "Renaming the group names files by part name only when all have one." in page
     assert 'data-noun="group"' in page
@@ -99,17 +99,17 @@ def test_edit_page_shows_title_description_and_own_files(client):
 def test_edit_description(client, collection):
     response = edit_group(client, G_DUMMY, description="Print the 3MF first.")
     assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_DUMMY}"
-    record = read_group_record(collection / "Toys & Gaming/Miniatures/Dummy13")
+    record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
     assert record.description == "Print the 3MF first."
     assert "Print the 3MF first." in client.get(f"/groups/{G_DUMMY}").text
 
 
 def test_edit_part_names_of_own_files(client, collection):
     """GRP-09, GRP-16: part names of the group's own files are stored in the group record."""
-    response = edit_group(client, G_DUMMY, part_file="dummy13_v2.3mf", part_name="body")
+    response = edit_group(client, G_DUMMY, part_file="droid7_v2.3mf", part_name="body")
     assert response.status_code == 303
-    record = read_group_record(collection / "Toys & Gaming/Miniatures/Dummy13")
-    assert record.file_info == {"dummy13_v2.3mf": {"part_name": "body"}}
+    record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
+    assert record.file_info == {"droid7_v2.3mf": {"part_name": "body"}}
 
 
 def test_empty_title_is_refused(client):
@@ -122,53 +122,53 @@ def test_concurrent_change_is_refused(client, collection):
     page = client.get(f"/groups/{G_DUMMY}/edit").text
     stamp = hidden(page, "fingerprint")
     edit_group(client, G_DUMMY, description="elsewhere")
-    response = client.post(f"/groups/{G_DUMMY}/edit", data={"title": "Dummy13", "description": "mine",
+    response = client.post(f"/groups/{G_DUMMY}/edit", data={"title": "Droid7", "description": "mine",
                                                             "fingerprint": stamp})
     assert response.status_code == 409 and "changed elsewhere" in response.text
-    assert read_group_record(collection / "Toys & Gaming/Miniatures/Dummy13").description == "elsewhere"
+    assert read_group_record(collection / "Toys & Gaming/Miniatures/Droid7").description == "elsewhere"
 
 
 def test_title_change_renames_group_folder_and_own_files_only(client, collection):
     """AC-13, GRP-16: the group folder and its own files follow the title; members keep their names."""
     page = client.post(f"/groups/{G_DUMMY}/edit", data={
-        "title": "Lucky Dummy", "description": "Print the 3MF.",
+        "title": "Lucky Droid", "description": "Print the 3MF.",
         "fingerprint": hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")}).text
-    assert "Folder Dummy13" in page and "Folder Lucky Dummy" in page and "Lucky Dummy.3mf" in page
+    assert "Folder Droid7" in page and "Folder Lucky Droid" in page and "Lucky Droid.3mf" in page
     assert "frame.stl" not in page
-    response = edit_group(client, G_DUMMY, title="Lucky Dummy")
+    response = edit_group(client, G_DUMMY, title="Lucky Droid")
     assert response.status_code == 303
-    group = collection / "Toys & Gaming/Miniatures/Lucky Dummy"
-    assert not (collection / "Toys & Gaming/Miniatures/Dummy13").exists()
-    assert (group / "Lucky Dummy.3mf").is_file()
-    assert (group / "Core" / "frame.stl").is_file() and (group / "Gym Equipment" / "gym setup.stl").is_file()
-    assert read_group_record(group).title == "Lucky Dummy"
-    assert read_group_record(group).file_info == {"Lucky Dummy.3mf": {"part_name": "dummy13_v2"}}  # PRT-10
-    assert "Lucky Dummy" in client.get(f"/groups/{G_DUMMY}").text
+    group = collection / "Toys & Gaming/Miniatures/Lucky Droid"
+    assert not (collection / "Toys & Gaming/Miniatures/Droid7").exists()
+    assert (group / "Lucky Droid.3mf").is_file()
+    assert (group / "Core" / "frame.stl").is_file() and (group / "Gear Set" / "gear setup.stl").is_file()
+    assert read_group_record(group).title == "Lucky Droid"
+    assert read_group_record(group).file_info == {"Lucky Droid.3mf": {"part_name": "droid7_v2"}}  # PRT-10
+    assert "Lucky Droid" in client.get(f"/groups/{G_DUMMY}").text
     member = client.get(f"/models/{CORE}")
-    assert member.status_code == 200 and "Lucky Dummy" in member.text
-    assert cards(client.get("/").text) == ["Hook", "Lucky Dummy", "Shelf"]
+    assert member.status_code == 200 and "Lucky Droid" in member.text
+    assert cards(client.get("/").text) == ["Hook", "Lucky Droid", "Shelf"]
 
 
 def test_title_change_of_group_without_own_files(client, collection):
-    """AC-13: "Shelf" -> "Skadis Shelf"; no member folder or file is renamed."""
-    assert edit_group(client, G_SHELF, title="Skadis Shelf").status_code == 303
-    group = collection / "Home/Skadis/Skadis Shelf"
+    """AC-13: "Shelf" -> "Slatwall Shelf"; no member folder or file is renamed."""
+    assert edit_group(client, G_SHELF, title="Slatwall Shelf").status_code == 303
+    group = collection / "Home/Slatwall/Slatwall Shelf"
     assert (group / "Cloud" / "Cloud 80 x 80.stl").is_file() and (group / "Hooks" / "hooks.stl").is_file()
-    assert not (collection / "Home/Skadis/Shelf").exists()
+    assert not (collection / "Home/Slatwall/Shelf").exists()
 
 
 def test_rename_plan_of_a_group_is_never_single_part(collection):
     """GRP-16: a group's own single STL gets a part name like in a multi-part model (PRT-10)."""
     from threedbutler.groups import read_group_record as read
 
-    directory = collection / "Toys & Gaming/Miniatures/Dummy13"
+    directory = collection / "Toys & Gaming/Miniatures/Droid7"
     plan = plan_rename(directory, read(directory), "Lucky")
-    assert [(f.old, f.new, f.part_after) for f in plan.files] == [("dummy13_v2.3mf", "Lucky.3mf", "dummy13_v2")]
+    assert [(f.old, f.new, f.part_after) for f in plan.files] == [("droid7_v2.3mf", "Lucky.3mf", "droid7_v2")]
 
 
 def test_title_change_conflict_with_member_folder(client, collection):
     """D-4: an own file would get the name of an existing entry in the group folder."""
-    (collection / "Toys & Gaming/Miniatures/Dummy13/Core.3mf").mkdir()  # a folder in the way, not a member
+    (collection / "Toys & Gaming/Miniatures/Droid7/Core.3mf").mkdir()  # a folder in the way, not a member
     response = edit_group(client, G_DUMMY, title="Core")
     assert response.status_code == 400 and "cannot be renamed" in response.text
 
@@ -177,36 +177,36 @@ def test_tidy_own_files(client, collection):
     """GRP-16, TDY-01: offered once every own CAD and printable file has a part name (a group is never
     single-part); tidied with the group's title."""
     assert f'href="/groups/{G_DUMMY}/tidy"' not in client.get(f"/groups/{G_DUMMY}/edit").text
-    edit_group(client, G_DUMMY, part_file="dummy13_v2.3mf", part_name="body")
+    edit_group(client, G_DUMMY, part_file="droid7_v2.3mf", part_name="body")
     assert f'href="/groups/{G_DUMMY}/tidy"' in client.get(f"/groups/{G_DUMMY}/edit").text
     page = client.get(f"/groups/{G_DUMMY}/tidy").text
-    assert "Dummy13 - body.3mf" in page and "frame.stl" not in page
+    assert "Droid7 - body.3mf" in page and "frame.stl" not in page
     response = client.post(f"/groups/{G_DUMMY}/tidy", data={"signature": hidden(page, "signature")},
                            follow_redirects=False)
     assert response.status_code == 303
-    group = collection / "Toys & Gaming/Miniatures/Dummy13"
-    assert (group / "Dummy13 - body.3mf").is_file() and (group / "Core" / "frame.stl").is_file()
+    group = collection / "Toys & Gaming/Miniatures/Droid7"
+    assert (group / "Droid7 - body.3mf").is_file() and (group / "Core" / "frame.stl").is_file()
 
 
 def test_delete_own_file(client, collection):
-    response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "dummy13_v2.3mf"},
+    response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "droid7_v2.3mf"},
                            follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_DUMMY}/edit"
-    assert not (collection / "Toys & Gaming/Miniatures/Dummy13/dummy13_v2.3mf").exists()
-    assert "dummy13_v2.3mf" not in client.get(f"/groups/{G_DUMMY}").text
+    assert not (collection / "Toys & Gaming/Miniatures/Droid7/droid7_v2.3mf").exists()
+    assert "droid7_v2.3mf" not in client.get(f"/groups/{G_DUMMY}").text
 
 
 def test_member_files_cannot_be_deleted_from_the_group(client, collection):
     response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "Core/frame.stl"})
     assert response.status_code == 400
-    assert (collection / "Toys & Gaming/Miniatures/Dummy13/Core/frame.stl").is_file()
+    assert (collection / "Toys & Gaming/Miniatures/Droid7/Core/frame.stl").is_file()
 
 
 def test_add_own_files(client, collection):
     response = client.post(f"/groups/{G_SHELF}/files", files={"files": ("Assembly.pdf", b"pdf")},
                            follow_redirects=False)
     assert response.status_code == 303
-    assert (collection / "Home/Skadis/Shelf/Assembly.pdf").is_file()
+    assert (collection / "Home/Slatwall/Shelf/Assembly.pdf").is_file()
     assert "Assembly.pdf" in client.get(f"/groups/{G_SHELF}").text
 
 
@@ -218,12 +218,12 @@ def test_choose_member_file_as_thumbnail(client, collection):
     response = client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Core/frame.stl"},
                            follow_redirects=False)
     assert response.status_code == 303
-    assert read_group_record(collection / "Toys & Gaming/Miniatures/Dummy13").preview_file == "Core/frame.stl"
+    assert read_group_record(collection / "Toys & Gaming/Miniatures/Droid7").preview_file == "Core/frame.stl"
     page = client.get(f"/groups/{G_DUMMY}").text
     assert 'data-name="Core/frame.stl"' in page  # the 3D view starts with it (GRP-14)
     assert "Choose the thumbnail automatically" in page
     client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": ""})
-    assert read_group_record(collection / "Toys & Gaming/Miniatures/Dummy13").preview_file is None
+    assert read_group_record(collection / "Toys & Gaming/Miniatures/Droid7").preview_file is None
 
 
 def test_thumbnail_must_be_a_previewable_file_of_the_group(client):
@@ -242,8 +242,8 @@ def test_move_group_with_members(client, collection):
     assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_SHELF}"
     group = collection / "Workshop/Wall/Shelf"
     assert (group / GROUP_FILE).is_file() and (group / "Cloud" / "Cloud 80 x 80.stl").is_file()
-    assert not (collection / "Home/Skadis/Shelf").exists()
-    assert (collection / "Home/Skadis/Hook").is_dir()
+    assert not (collection / "Home/Slatwall/Shelf").exists()
+    assert (collection / "Home/Slatwall/Hook").is_dir()
     assert "Workshop" in client.get(f"/groups/{G_SHELF}").text
     member = client.get(f"/models/{CLOUD}").text
     assert "Workshop" in member and f'href="/groups/{G_SHELF}"' in member
@@ -255,7 +255,7 @@ def test_move_refused_on_name_clash(client, collection):
     (collection / "Workshop/Shelf").mkdir(parents=True)
     response = client.post(f"/groups/{G_SHELF}/move", data={"category": "Workshop", "subcategory": ""})
     assert response.status_code == 400 and "already exists" in response.text
-    assert (collection / "Home/Skadis/Shelf" / GROUP_FILE).is_file()
+    assert (collection / "Home/Slatwall/Shelf" / GROUP_FILE).is_file()
 
 
 def test_model_cannot_be_moved_into_a_group_folder(client, collection):
@@ -265,14 +265,14 @@ def test_model_cannot_be_moved_into_a_group_folder(client, collection):
     hook = Library(collection).search("Hook")[0].id
     response = client.post(f"/models/{hook}/move", data={"category": "Home", "subcategory": "Bins"})
     assert response.status_code == 400 and "group folder" in response.text
-    assert (collection / "Home/Skadis/Hook").is_dir()
+    assert (collection / "Home/Slatwall/Hook").is_dir()
 
 
 # --- deleting (GRP-18, GRP-26) ------------------------------------------------------------------------
 
 def test_delete_group_confirmation_names_members_and_files(client):
     page = client.get(f"/groups/{G_DUMMY}/delete").text
-    assert "Delete Dummy13" in page
+    assert "Delete Droid7" in page
     assert "2 members" in page and "3 files" in page
     assert f'href="/groups/{G_DUMMY}/delete"' in client.get(f"/groups/{G_DUMMY}/edit").text
 
@@ -280,7 +280,7 @@ def test_delete_group_confirmation_names_members_and_files(client):
 def test_delete_group(client, collection):
     """AC-14: the group folder with all members is gone."""
     response = client.post(f"/groups/{G_DUMMY}/delete", data={"confirm": "yes"}, follow_redirects=False)
-    assert response.status_code == 303 and "deleted=Dummy13" in response.headers["location"]
+    assert response.status_code == 303 and "deleted=Droid7" in response.headers["location"]
     assert not (collection / "Toys & Gaming").exists()  # empty category folders go too (LIB-19)
     assert cards(client.get("/").text) == ["Hook", "Shelf"]
     assert client.get(f"/groups/{G_DUMMY}").status_code == 404
@@ -289,45 +289,45 @@ def test_delete_group(client, collection):
 
 def test_delete_group_needs_confirmation(client, collection):
     assert client.post(f"/groups/{G_DUMMY}/delete", data={}).status_code == 400
-    assert (collection / "Toys & Gaming/Miniatures/Dummy13" / GROUP_FILE).is_file()
+    assert (collection / "Toys & Gaming/Miniatures/Droid7" / GROUP_FILE).is_file()
 
 
 def test_deleting_last_member_removes_empty_group(client, collection):
     """AC-16: Shelf with one member and no own files; deleting that member removes Shelf/."""
     hooks = next(m.id for m in Library(collection).get_group(G_SHELF).member_models if m.title == "Hooks")
     client.post(f"/models/{hooks}/delete", data={"choice": "all"})
-    assert (collection / "Home/Skadis/Shelf").is_dir()
+    assert (collection / "Home/Slatwall/Shelf").is_dir()
     response = client.post(f"/models/{CLOUD}/delete", data={"choice": "all"}, follow_redirects=False)
     assert response.status_code == 303
-    assert not (collection / "Home/Skadis/Shelf").exists()
-    assert (collection / "Home/Skadis/Hook").is_dir()
+    assert not (collection / "Home/Slatwall/Shelf").exists()
+    assert (collection / "Home/Slatwall/Hook").is_dir()
     page = html.unescape(client.get(response.headers["location"]).text)
     assert "“Cloud” was deleted with its files." in page
     assert "The empty group “Shelf” was removed." in page
-    assert cards(page) == ["Dummy13", "Hook"]
+    assert cards(page) == ["Droid7", "Hook"]
     assert client.get(f"/groups/{G_SHELF}").status_code == 404
 
 
 def test_deleting_all_members_keeps_group_with_own_files(client, collection):
-    """AC-17: Dummy13 keeps its 3MF and is reported as "Group without members"."""
+    """AC-17: Droid7 keeps its 3MF and is reported as "Group without members"."""
     for member in (CORE, GYM):
         client.post(f"/models/{member}/delete", data={"choice": "all"})
-    group = collection / "Toys & Gaming/Miniatures/Dummy13"
-    assert (group / "dummy13_v2.3mf").is_file() and (group / GROUP_FILE).is_file()
+    group = collection / "Toys & Gaming/Miniatures/Droid7"
+    assert (group / "droid7_v2.3mf").is_file() and (group / GROUP_FILE).is_file()
     page = client.get("/").text
-    assert "Group without members" in page and "Dummy13" in cards(page)
+    assert "Group without members" in page and "Droid7" in cards(page)
 
 
 def test_deleting_last_own_file_of_memberless_group_removes_it(client, collection):
     """GRP-26 (Q-128): nothing left after a deletion in the app."""
     for member in (CORE, GYM):
         client.post(f"/models/{member}/delete", data={"choice": "all"})
-    response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "dummy13_v2.3mf"},
+    response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "droid7_v2.3mf"},
                            follow_redirects=False)
     assert response.status_code == 303
     assert not (collection / "Toys & Gaming").exists()
     page = html.unescape(client.get(response.headers["location"]).text)
-    assert "The empty group “Dummy13” was removed." in page
+    assert "The empty group “Droid7” was removed." in page
 
 
 # --- the chosen thumbnail follows renames (GRP-24) ----------------------------------------------------
@@ -341,7 +341,7 @@ def test_thumbnail_follows_member_rename(client, collection):
     preview = client.post(f"/models/{CLOUD}/edit", data=data).text
     data["rename_signature"] = hidden(preview, "rename_signature")
     assert client.post(f"/models/{CLOUD}/edit", data=data, follow_redirects=False).status_code == 303
-    group = collection / "Home/Skadis/Shelf"
+    group = collection / "Home/Slatwall/Shelf"
     assert (group / "Cloud shelf" / "Cloud shelf.stl").is_file()  # rule 1 of LIB-14
     assert read_group_record(group).preview_file == "Cloud shelf/Cloud shelf.stl"
     assert 'data-name="Cloud shelf/Cloud shelf.stl"' in client.get(f"/groups/{G_SHELF}").text
@@ -349,19 +349,19 @@ def test_thumbnail_follows_member_rename(client, collection):
 
 def test_thumbnail_follows_member_tidy(client, collection):
     """GRP-24 via tidying a member's files."""
-    client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Gym Equipment/gym setup.stl"})
+    client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Gear Set/gear setup.stl"})
     page = client.get(f"/models/{GYM}/tidy").text
     client.post(f"/models/{GYM}/tidy", data={"signature": hidden(page, "signature")})
-    group = collection / "Toys & Gaming/Miniatures/Dummy13"
-    assert (group / "Gym Equipment" / "Gym Equipment.stl").is_file()
-    assert read_group_record(group).preview_file == "Gym Equipment/Gym Equipment.stl"
+    group = collection / "Toys & Gaming/Miniatures/Droid7"
+    assert (group / "Gear Set" / "Gear Set.stl").is_file()
+    assert read_group_record(group).preview_file == "Gear Set/Gear Set.stl"
 
 
 def test_other_member_rename_keeps_thumbnail(client, collection):
-    client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Gym Equipment/gym setup.stl"})
+    client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Gear Set/gear setup.stl"})
     page = client.get(f"/models/{CORE}/tidy").text
     client.post(f"/models/{CORE}/tidy", data={"signature": hidden(page, "signature")})
-    group = collection / "Toys & Gaming/Miniatures/Dummy13"
-    assert read_group_record(group).preview_file == "Gym Equipment/gym setup.stl"
+    group = collection / "Toys & Gaming/Miniatures/Droid7"
+    assert read_group_record(group).preview_file == "Gear Set/gear setup.stl"
     assert read_sidecar(group / "Core").title == "Core"
 

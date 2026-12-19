@@ -16,7 +16,7 @@ PAGES = ("/", f"/models/{ID}", f"/models/{ID}/edit", "/keywords", "/settings", "
 
 @pytest.fixture
 def client(config_dir, library):
-    make_model(library, "Home/Lid holder", id=ID)
+    make_model(library, "Home/Lid rack", id=ID)
     save_settings(config_dir, Settings(library))
     return TestClient(create_app(config_dir), base_url=BASE)
 
@@ -75,7 +75,7 @@ def test_rescan_only_returns_to_local_pages(client, target):
 def test_rescan_shows_current_files(client, library):
     """AC-OVR-11: the rescan picks up a file added in the file manager."""
     assert "extra.stl" not in client.get(f"/models/{ID}").text  # the library is read on first use
-    (library / "Home" / "Lid holder" / "extra.stl").write_bytes(b"x")
+    (library / "Home" / "Lid rack" / "extra.stl").write_bytes(b"x")
     assert "extra.stl" not in client.get(f"/models/{ID}").text
     client.post("/rescan", data={"next": f"/models/{ID}"})
     assert "extra.stl" in client.get(f"/models/{ID}").text

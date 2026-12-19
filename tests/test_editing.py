@@ -21,7 +21,7 @@ CHANGES = {"description": "Printed in PETG.\nNeeds screws.", "source_urls": "htt
 
 @pytest.fixture
 def model(library):
-    return make_model(library, "Home/Lid holder", id=ID, keywords=["kitchen"], custom_field="kept",
+    return make_model(library, "Home/Lid rack", id=ID, keywords=["kitchen"], custom_field="kept",
                       original_title="Old", license="CC0")
 
 
@@ -151,7 +151,7 @@ def test_edit_page_is_prefilled(client):
     assert 'value="CC0"' in page.text
     assert "Original title" not in page.text and 'name="original_title"' not in page.text  # Q-104
     assert 'name="fingerprint"' in page.text
-    assert 'name="title" value="Lid holder"' in page.text  # step 2i: the title is edited here too
+    assert 'name="title" value="Lid rack"' in page.text  # step 2i: the title is edited here too
 
 
 def test_save(client, model):

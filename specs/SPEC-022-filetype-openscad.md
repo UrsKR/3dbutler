@@ -14,11 +14,10 @@ they are listed as other files (SPEC-018).
 
 ## Facts (checked against the user's collection, read-only, 2026-12-19)
 
-- 3 SCAD files, plain text, 317 bytes to about 5 KB:
-  - `Gridfinity/Glitter Tattoo Box/Box.scad`, in a model folder that also has STL and 3MF files;
-  - `Printing/Samples/FilamentSamples.scad`, in a category folder that holds the model folders `Box`
-    and `Sample Cards`;
-  - `GRIPS - STL for other slicers.scad`, loose in the library root.
+- A few SCAD files, plain text, up to a few KB, in three situations (Details: `local/collection-notes.md` (git-ignored, not in the repository).):
+  - in a model folder that also has STL and 3MF files;
+  - in a subcategory folder that holds two model folders;
+  - loose in the library root.
 - Opening a file uses the system's default application (FIL-10); `.scad` is not a program file in the
   sense of FIL-11. Whether OpenSCAD registers itself for `.scad` on each system: to verify in the
   manual check.
@@ -47,8 +46,8 @@ they are listed as other files (SPEC-018).
 
 ## Considerations
 
-- **Effect on the user's collection:** `GRIPS - STL for other slicers.scad` in the root is then reported
-  as a loose model file with "Create model folder(s)"; `Printing/Samples` is then reported as
+- **Effect on the user's collection:** the SCAD file in the root is then reported
+  as a loose model file with "Create model folder(s)"; the subcategory folder with a SCAD file is then reported as
   "Model folder inside another model folder, or containing one" (LIB-13), also with "Create model
   folder(s)" (Q-190). Nothing changes without the user's action.
 - **Renaming:** a SCAD file may `include` or `use` other files by name; LIB-14a already warns for CAD

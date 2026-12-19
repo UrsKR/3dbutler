@@ -89,7 +89,7 @@ button is the Public Domain Mark's button; 3D Butler shows it for every value "P
 without link, as decided by the user (2026-12-17, Q-148).
 
 Sources:
-- Values found: library `~/Documents/3DLib` ("CC BY-NC-SA 4.0", "CC BY-SA 4.0", "Public Domain");
+- Values found: a second library of the user ("CC BY-NC-SA 4.0", "CC BY-SA 4.0", "Public Domain");
   collection: two Thingiverse `LICENSE.txt` ("Creative Commons - Attribution",
   "Creative Commons - Attribution - Non-Commercial - No Derivatives").
 - Printables Terms of Service, section 2.3 (license families offered):

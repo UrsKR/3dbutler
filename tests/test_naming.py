@@ -7,7 +7,7 @@ from threedbutler.naming import names_equal, sanitize_name, unique_dir_name
 
 @pytest.mark.parametrize(
     "title",
-    ["Lid holder", "Oral B Zahnbürste", "Toys & Gaming", "Wingspan + 2 Expansions", "Don't Panic"],
+    ["Lid rack", "Kräuterregal", "Toys & Gaming", "Woodland Game + 2 Expansions", "Don't Panic"],
 )
 def test_natural_names_are_kept(title):
     """LIB-05 / Q-032: the title as typed, no slugs."""

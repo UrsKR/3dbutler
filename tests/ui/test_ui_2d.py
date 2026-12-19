@@ -26,7 +26,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Kitchen/Lid holder", id=ID, keywords=["gift", "old"])
+    make_model(library, "Home/Kitchen/Lid rack", id=ID, keywords=["gift", "old"])
     make_model(library, "Home/Desk organizer", keywords=["desk"])
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
@@ -63,7 +63,7 @@ def test_keyword_chips(page, live):
     field.fill("shelf")
     page.get_by_role("button", name="Save").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    assert keywords_of(library / "Home" / "Kitchen" / "Lid holder") == ["gift", "desk", "lamp", "shelf"]
+    assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["gift", "desk", "lamp", "shelf"]
 
 
 def test_rename_on_keywords_page(page, live):
@@ -75,4 +75,4 @@ def test_rename_on_keywords_page(page, live):
     row.get_by_label("New name for gift").fill("present")
     row.get_by_role("button", name="Rename").click()
     expect(page.get_by_role("status")).to_contain_text("1 model")
-    assert keywords_of(library / "Home" / "Kitchen" / "Lid holder") == ["present", "old"]
+    assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["present", "old"]

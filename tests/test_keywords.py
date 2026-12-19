@@ -45,7 +45,7 @@ def test_update_model_without_keywords_keeps_them(library):
 @pytest.fixture
 def client(config_dir, library):
     save_settings(config_dir, Settings(library, 8765))
-    make_model(library, "Home/Kitchen/Lid holder", id=ID, keywords=["gift"])
+    make_model(library, "Home/Kitchen/Lid rack", id=ID, keywords=["gift"])
     make_model(library, "Home/Desk organizer", keywords=["desk", "gridfnity"])
     make_model(library, "Garden/Hook", keywords=["gridfnity", "gridfinity"])
     return TestClient(create_app(config_dir), base_url=BASE)
@@ -79,12 +79,12 @@ def test_save_keywords_from_chips_and_input(client, library):
     data = edit_form(client, new_keywords="DESK, lamp")
     response = client.post(f"/models/{ID}/edit", data={**data, "keywords": ["gift", "Gift"]}, follow_redirects=False)
     assert response.status_code == 303
-    assert keywords_of(library / "Home" / "Kitchen" / "Lid holder") == ["gift", "desk", "lamp"]
+    assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["gift", "desk", "lamp"]
 
 
 def test_remove_all_keywords(client, library):
     client.post(f"/models/{ID}/edit", data=edit_form(client))
-    assert keywords_of(library / "Home" / "Kitchen" / "Lid holder") == []
+    assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == []
 
 
 def test_details_page_shows_marked_keywords(client):

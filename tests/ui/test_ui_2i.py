@@ -25,7 +25,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Lid holder", id=ID, files=("lid.FCStd", "lid.stl"))
+    make_model(library, "Home/Lid rack", id=ID, files=("lid.FCStd", "lid.stl"))
     config = tmp_path / "config"
     save_settings(config, Settings(library))
     port = free_port()
@@ -43,17 +43,17 @@ def test_rename_with_preview(page, live):
     """AC-20, AC-15, AC-6."""
     url, library = live
     page.goto(f"{url}/models/{ID}/edit")
-    page.get_by_label("Title", exact=True).fill("Pot Lid Holder")
+    page.get_by_label("Title", exact=True).fill("Pot Lid Rack")
     page.get_by_role("button", name="Save").click()
     preview = page.locator(".rename-preview")
-    expect(preview).to_contain_text("Pot Lid Holder.FCStd")
+    expect(preview).to_contain_text("Pot Lid Rack.FCStd")
     expect(preview).to_contain_text("CAD documents")
-    assert (library / "Home" / "Lid holder").is_dir()
+    assert (library / "Home" / "Lid rack").is_dir()
     page.get_by_role("button", name="Rename and save").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    expect(page.get_by_role("heading", name="Pot Lid Holder")).to_be_visible()
-    assert sorted(p.name for p in (library / "Home" / "Pot Lid Holder").iterdir()) == [
-        "3dbutler.json", "Pot Lid Holder.FCStd", "Pot Lid Holder.stl"]
+    expect(page.get_by_role("heading", name="Pot Lid Rack")).to_be_visible()
+    assert sorted(p.name for p in (library / "Home" / "Pot Lid Rack").iterdir()) == [
+        "3dbutler.json", "Pot Lid Rack.FCStd", "Pot Lid Rack.stl"]
 
 
 def test_leaving_after_preview_asks(page, live):
@@ -62,9 +62,9 @@ def test_leaving_after_preview_asks(page, live):
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
     page.goto(f"{url}/models/{ID}/edit")
-    page.get_by_label("Title", exact=True).fill("Pot Lid Holder")
+    page.get_by_label("Title", exact=True).fill("Pot Lid Rack")
     page.get_by_role("button", name="Save").click()
     expect(page.locator(".rename-preview")).to_be_visible()
     page.get_by_role("link", name="Cancel").click()
-    expect(page.get_by_label("Title", exact=True)).to_have_value("Pot Lid Holder")
+    expect(page.get_by_label("Title", exact=True)).to_have_value("Pot Lid Rack")
     assert dialogs == ["beforeunload"]

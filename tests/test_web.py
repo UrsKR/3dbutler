@@ -20,8 +20,8 @@ def client_for(config_dir, library_override=None):
 def configured(config_dir, library):
     save_settings(config_dir, Settings(library, 8765))
     make_model(library, "Home/Study/Cable Clip", keywords=["desk", "cable"])
-    make_model(library, "Home/Kitchen/Lid holder")
-    make_model(library, "NFC Project")
+    make_model(library, "Home/Kitchen/Lid rack")
+    make_model(library, "Node Panel")
     return client_for(config_dir)
 
 
@@ -121,7 +121,7 @@ def test_category_navigation(configured):
     assert "cat=Home&amp;sub=Kitchen" in page.text
     filtered = configured.get("/", params={"cat": "Home", "sub": "Kitchen"})
     assert filtered.text.count('class="model-card"') == 1
-    assert "Lid holder" in filtered.text
+    assert "Lid rack" in filtered.text
 
 
 def test_keyword_filter(configured):
@@ -136,7 +136,7 @@ def test_card_links_to_details(configured):
     link = re.search(r'href="(/models/[0-9a-f-]{36})"', page.text).group(1)
     details = configured.get(link)
     assert details.status_code == 200
-    assert "Lid holder" in details.text
+    assert "Lid rack" in details.text
     assert "model.stl" in details.text
 
 

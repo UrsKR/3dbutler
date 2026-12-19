@@ -25,7 +25,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Kitchen/Lid holder", id=ID)
+    make_model(library, "Home/Kitchen/Lid rack", id=ID)
     make_model(library, "Garden/Hose clip")
     config = tmp_path / "config"
     save_settings(config, Settings(library))
@@ -50,7 +50,7 @@ def test_move_model(page, live):
     page.get_by_role("button", name="Move").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     expect(page.locator(".location")).to_contain_text("Garden / Tools")
-    assert (library / "Garden" / "Tools" / "Lid holder").is_dir()
+    assert (library / "Garden" / "Tools" / "Lid rack").is_dir()
     assert not (library / "Home").exists()
     page.goto(url)
     expect(page.locator(".categories")).not_to_contain_text("Home")

@@ -52,18 +52,18 @@ def kinds(problems):
 
 
 def shelf(library):
-    """G-1: Home/Skadis/Shelf with three member folders, no files of its own."""
-    for name in ("4dot8mm Hooks Clearance", "5dot0mm Hooks Clearance", "Cloud"):
-        folder(library, f"Home/Skadis/Shelf/{name}", "80 x 80 x 30mm.stl")
-    return library / "Home" / "Skadis" / "Shelf"
+    """G-1: Home/Slatwall/Shelf with three member folders, no files of its own."""
+    for name in ("4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"):
+        folder(library, f"Home/Slatwall/Shelf/{name}", "80 x 80 x 30mm.stl")
+    return library / "Home" / "Slatwall" / "Shelf"
 
 
-def dummy13(library):
+def droid7(library):
     """G-3: a group folder with a 3MF of its own."""
-    group = folder(library, "Toys & Gaming/Miniatures/Dummy13", "dummy13.3mf")
-    folder(group, "Core", "runner, frame.stl")
-    folder(group, "Feminine Torso", "frame-chest-female.stl")
-    folder(group, "Gym Equipment", "gym setup.stl")
+    group = folder(library, "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
+    folder(group, "Core", "parts, frame.stl")
+    folder(group, "Fitted Torso", "frame-chest-a.stl")
+    folder(group, "Gear Set", "gear setup.stl")
     return group
 
 
@@ -89,7 +89,7 @@ def test_group_adopted_with_its_members(library):
     assert record["title"] == "Shelf" and record["id"]
     assert set(record) >= {"schema_version", "id", "title", "created_at", "updated_at"}
     assert "keywords" not in record and "members" not in record  # GRP-09: nothing about the members
-    for name in ("4dot8mm Hooks Clearance", "5dot0mm Hooks Clearance", "Cloud"):
+    for name in ("4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"):
         member = read_json(group / name / "3dbutler.json")
         assert member["title"] == name and member["keywords"] == [LABEL]
     assert not (group / "3dbutler.json").exists()
@@ -100,14 +100,14 @@ def test_group_adopted_with_its_members(library):
 
 def test_group_with_own_files(library):
     """AC-2 (G-3): the 3MF in the group folder does not make it a model."""
-    group = dummy13(library)
+    group = droid7(library)
     lib = Library(library)
     lib.refresh(adopt=True)
     assert (group / GROUP_FILE).exists() and not (group / "3dbutler.json").exists()
     [entry] = lib.groups
-    assert entry.record.title == "Dummy13"
-    assert [f.name for f in entry.files] == ["dummy13.3mf"]  # the group record is not a file of it
-    assert sorted(lib.get(i).record.title for i in entry.members) == ["Core", "Feminine Torso", "Gym Equipment"]
+    assert entry.record.title == "Droid7"
+    assert [f.name for f in entry.files] == ["droid7.3mf"]  # the group record is not a file of it
+    assert sorted(lib.get(i).record.title for i in entry.members) == ["Core", "Fitted Torso", "Gear Set"]
     assert lib.problems == []
 
 
@@ -125,13 +125,13 @@ def test_no_group_at_second_level(library):
 
 def test_member_link_files(library):
     """AC-4 (GRP-20, ADD-06): link files of a member go to that member; the group's own stay files."""
-    group = dummy13(library)
-    (group / "Gym Equipment" / "Printables.webloc").write_bytes(
+    group = droid7(library)
+    (group / "Gear Set" / "Printables.webloc").write_bytes(
         plistlib.dumps({"URL": "https://www.printables.com/model/2"}))
     (group / "Group.webloc").write_bytes(plistlib.dumps({"URL": "https://www.printables.com/model/1"}))
     lib = Library(library)
     lib.refresh(adopt=True)
-    assert read_json(group / "Gym Equipment" / "3dbutler.json")["source_urls"] == ["https://www.printables.com/model/2"]
+    assert read_json(group / "Gear Set" / "3dbutler.json")["source_urls"] == ["https://www.printables.com/model/2"]
     assert read_json(group / "Core" / "3dbutler.json")["source_urls"] == []
     assert "source_urls" not in read_json(group / GROUP_FILE)
     assert "Group.webloc" in [f.name for f in lib.groups[0].files]
@@ -139,8 +139,8 @@ def test_member_link_files(library):
 
 def test_folder_with_existing_models_becomes_a_group(library):
     """GRP-11: a folder whose sub-folders already are models (moved in by hand) is adopted as group."""
-    make_model(library, "Home/Skadis/Shelf/Cloud")
-    folder(library, "Home/Skadis/Shelf/Big", "big.stl")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
+    folder(library, "Home/Slatwall/Shelf/Big", "big.stl")
     lib = Library(library)
     report = lib.refresh(adopt=True)
     assert len(report.adopted_groups) == 1 and len(report.adopted) == 1
@@ -150,8 +150,8 @@ def test_folder_with_existing_models_becomes_a_group(library):
 
 def test_new_member_in_existing_group(library):
     """GRP-10, GRP-11: a new folder in a group is adopted as a member; the group is not adopted again."""
-    group = make_group(library, "Home/Skadis/Shelf")
-    make_model(library, "Home/Skadis/Shelf/Cloud")
+    group = make_group(library, "Home/Slatwall/Shelf")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
     folder(group, "Big", "big.stl")
     record_before = (group / GROUP_FILE).read_bytes()
     lib = Library(library)
@@ -190,25 +190,25 @@ def test_group_adoption_failure(library, monkeypatch):
 
 def test_members_take_the_groups_category(library):
     """GRP-08: the group level is not a category level."""
-    group = make_group(library, "Home/Skadis/Shelf")
-    make_model(library, "Home/Skadis/Shelf/Cloud")
+    group = make_group(library, "Home/Slatwall/Shelf")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
     lib = Library(library)
     [member] = lib.models
-    assert (member.category, member.subcategory) == ("Home", "Skadis")
+    assert (member.category, member.subcategory) == ("Home", "Slatwall")
     assert member.group == lib.groups[0].record.id
     assert lib.groups[0].directory == group
-    assert (lib.groups[0].category, lib.groups[0].subcategory) == ("Home", "Skadis")
+    assert (lib.groups[0].category, lib.groups[0].subcategory) == ("Home", "Slatwall")
     tree = lib.category_tree()
     assert [(c.name, c.count, [(s.name, s.count) for s in c.subcategories]) for c in tree.categories] == \
-        [("Home", 1, [("Skadis", 1)])]
+        [("Home", 1, [("Slatwall", 1)])]
 
 
 def test_membership_follows_the_location(library):
     """AC-11 (GRP-10): moved out by hand, a member is a normal model; moved back, a member again."""
-    group = make_group(library, "Home/Skadis/Shelf")
-    make_model(library, "Home/Skadis/Shelf/Big")
-    cloud = make_model(library, "Home/Skadis/Shelf/Cloud")
-    outside = library / "Home" / "Skadis" / "Cloud"
+    group = make_group(library, "Home/Slatwall/Shelf")
+    make_model(library, "Home/Slatwall/Shelf/Big")
+    cloud = make_model(library, "Home/Slatwall/Shelf/Cloud")
+    outside = library / "Home" / "Slatwall" / "Cloud"
     cloud.rename(outside)
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -223,9 +223,9 @@ def test_membership_follows_the_location(library):
 
 def test_group_inside_group_or_model_is_a_problem(library):
     """AC-12 (GRP-10, Q-115)."""
-    make_group(library, "Home/Skadis/Shelf")
-    make_model(library, "Home/Skadis/Shelf/Cloud")
-    make_group(library, "Home/Skadis/Shelf/Inner")
+    make_group(library, "Home/Slatwall/Shelf")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
+    make_group(library, "Home/Slatwall/Shelf/Inner")
     make_model(library, "Home/Desk")
     make_group(library, "Home/Desk/Inner group")
     lib = Library(library)
@@ -249,9 +249,9 @@ def test_folder_inside_member_is_nested(library):
 
 def test_folder_inside_existing_member_is_nested(library):
     """GRP-12: below a member that already is a model, only the inner folder is reported."""
-    make_group(library, "Home/Skadis/Shelf")
-    make_model(library, "Home/Skadis/Shelf/Cloud")
-    folder(library, "Home/Skadis/Shelf/Cloud/Variant", "v.stl")
+    make_group(library, "Home/Slatwall/Shelf")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
+    folder(library, "Home/Slatwall/Shelf/Cloud/Variant", "v.stl")
     lib = Library(library)
     assert kinds(lib.problems) == [("NESTED", "Variant")]
     assert len(lib.groups[0].members) == 1
@@ -259,8 +259,8 @@ def test_folder_inside_existing_member_is_nested(library):
 
 def test_model_at_third_level_with_sub_folders_stays_nested(library):
     """GRP-11: only a folder without sidecar becomes a group."""
-    make_model(library, "Home/Skadis/Shelf")
-    folder(library, "Home/Skadis/Shelf/Cloud", "c.stl")
+    make_model(library, "Home/Slatwall/Shelf")
+    folder(library, "Home/Slatwall/Shelf/Cloud", "c.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.groups == []
@@ -287,7 +287,7 @@ def test_deeper_than_a_group_still_needs_sorting(library):
 
 
 def test_invalid_group_record(library):
-    group = library / "Home" / "Skadis" / "Shelf"
+    group = library / "Home" / "Slatwall" / "Shelf"
     group.mkdir(parents=True)
     (group / GROUP_FILE).write_text("{", encoding="utf-8")
     assert kinds(scan_library(library).problems) == [("INVALID_SIDECAR", "Shelf")]
@@ -295,8 +295,8 @@ def test_invalid_group_record(library):
 
 def test_group_id_shared_with_a_model(library):
     make_model(library, "Home/Desk", id="same")
-    make_group(library, "Home/Skadis/Shelf", id="same")
-    make_model(library, "Home/Skadis/Shelf/Cloud")
+    make_group(library, "Home/Slatwall/Shelf", id="same")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
     assert ("DUPLICATE_ID", "Shelf") in kinds(scan_library(library).problems)
 
 
@@ -304,33 +304,33 @@ def test_group_id_shared_with_a_model(library):
 
 def test_empty_group_removed_on_rescan(library):
     """AC-16 (rescan part): the last member moved out by hand; the group folder and empty parents go."""
-    group = make_group(library, "Home/Skadis/Shelf")
-    cloud = make_model(library, "Home/Skadis/Shelf/Cloud")
+    group = make_group(library, "Home/Slatwall/Shelf")
+    cloud = make_model(library, "Home/Slatwall/Shelf/Cloud")
     cloud.rename(library / "Home" / "Cloud")
     (group / ".DS_Store").write_bytes(b"x")  # system files do not count (LIB-19)
     lib = Library(library)
     report = lib.refresh(adopt=True)
-    assert not (library / "Home" / "Skadis").exists()
+    assert not (library / "Home" / "Slatwall").exists()
     assert report.removed_groups == ["Shelf"]
     assert lib.groups == [] and lib.problems == []
 
 
 def test_empty_group_not_removed_when_reading(library):
     """LIB-12: only the rescan button removes it."""
-    group = make_group(library, "Home/Skadis/Shelf")
+    group = make_group(library, "Home/Slatwall/Shelf")
     Library(library)
     assert (group / GROUP_FILE).exists()
 
 
 def test_group_without_members_but_own_files(library):
     """AC-17: kept, and reported."""
-    group = make_group(library, "Toys & Gaming/Miniatures/Dummy13")
-    (group / "dummy13.3mf").write_bytes(STL_BYTES)
+    group = make_group(library, "Toys & Gaming/Miniatures/Droid7")
+    (group / "droid7.3mf").write_bytes(STL_BYTES)
     lib = Library(library)
     report = lib.refresh(adopt=True)
-    assert (group / "dummy13.3mf").exists() and (group / GROUP_FILE).exists()
+    assert (group / "droid7.3mf").exists() and (group / GROUP_FILE).exists()
     assert report.removed_groups == []
-    assert kinds(lib.problems) == [("GROUP_WITHOUT_MEMBERS", "Dummy13")]
+    assert kinds(lib.problems) == [("GROUP_WITHOUT_MEMBERS", "Droid7")]
     assert ProblemKind.GROUP_WITHOUT_MEMBERS.value == "Group without members"
 
 
@@ -346,13 +346,13 @@ def test_report_counts_groups(client, library):
 
 def test_report_group_only(client, library):
     """NFR-11: a group whose members already had sidecars."""
-    make_model(library, "Home/Skadis/Shelf/Cloud")
+    make_model(library, "Home/Slatwall/Shelf/Cloud")
     assert "1 group was adopted." in rescan(client).text
 
 
 def test_report_names_removed_groups(client, library):
     """GRP-26: the report names removed groups."""
-    make_group(library, "Home/Skadis/Shelf")
+    make_group(library, "Home/Slatwall/Shelf")
     make_model(library, "Home/Desk")
     page = rescan(client).text
     assert "1 empty group was removed: Shelf" in page

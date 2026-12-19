@@ -38,12 +38,12 @@ leaving 3D Butler, so that my library stays organised as it grows.
 
 ## Acceptance criteria
 
-- **AC-1** (MEM-01): Given model "Lid holder" in `Home/Kitchen/Lid holder/`, when the user moves it "Into a new group" titled "Kitchen helpers", then `Home/Kitchen/Kitchen helpers/3dbutler-group.json` exists, the model is at `Home/Kitchen/Kitchen helpers/Lid holder/` with unchanged files and sidecar, and the overview shows the group card "Kitchen helpers" with 1 member instead of the model card.
-- **AC-2** (MEM-01): Given the same model, when the new group gets the model's own title "Lid holder", then the result is `Home/Kitchen/Lid holder/Lid holder/` (group folder and member folder of the same name).
-- **AC-3** (MEM-02): Given model "Hook" in `Home/Skadis/Hook/` and group "Shelf" in `Home/Skadis/Shelf/`, when "Hook" is moved into "Shelf", then it is at `Home/Skadis/Shelf/Hook/` and the group page lists it as member.
+- **AC-1** (MEM-01): Given model "Lid rack" in `Home/Kitchen/Lid rack/`, when the user moves it "Into a new group" titled "Kitchen helpers", then `Home/Kitchen/Kitchen helpers/3dbutler-group.json` exists, the model is at `Home/Kitchen/Kitchen helpers/Lid rack/` with unchanged files and sidecar, and the overview shows the group card "Kitchen helpers" with 1 member instead of the model card.
+- **AC-2** (MEM-01): Given the same model, when the new group gets the model's own title "Lid rack", then the result is `Home/Kitchen/Lid rack/Lid rack/` (group folder and member folder of the same name).
+- **AC-3** (MEM-02): Given model "Hook" in `Home/Slatwall/Hook/` and group "Shelf" in `Home/Slatwall/Shelf/`, when "Hook" is moved into "Shelf", then it is at `Home/Slatwall/Shelf/Hook/` and the group page lists it as member.
 - **AC-4** (MEM-03): Given member "Cloud" of "Shelf", when it is moved to category "Workshop", then it is at `Workshop/Cloud/`, its page has no "Member of" any more, and "Shelf" keeps its other members; when the last member leaves a group without own files, the group is removed and the page says so.
-- **AC-5** (MEM-04, MEM-05): Given the group page of "Shelf", when the user chooses "New model in this group" and creates "Bin", then `Home/Skadis/Shelf/Bin/` exists with the uploaded files and is a member.
-- **AC-6** (MEM-06): Given `Home/Skadis/Shelf/hook/` exists, when "Hook" is moved into "Shelf", then nothing is moved and the page names the clash.
+- **AC-5** (MEM-04, MEM-05): Given the group page of "Shelf", when the user chooses "New model in this group" and creates "Bin", then `Home/Slatwall/Shelf/Bin/` exists with the uploaded files and is a member.
+- **AC-6** (MEM-06): Given `Home/Slatwall/Shelf/hook/` exists, when "Hook" is moved into "Shelf", then nothing is moved and the page names the clash.
 - **AC-7** (MEM-07): Given "Shelf" uses `Cloud/cloud.stl` as chosen thumbnail, when "Cloud" leaves the group, then the group's thumbnail is chosen automatically again.
 
 ## Out of scope

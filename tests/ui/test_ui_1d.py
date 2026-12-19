@@ -24,7 +24,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Battery holder", files=("battery.3mf",))
+    make_model(library, "Home/Battery stand", files=("battery.3mf",))
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     port = free_port()
@@ -40,7 +40,7 @@ def live(tmp_path):
 
 @pytest.fixture
 def source(tmp_path):
-    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid holder"
+    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
     folder.mkdir(parents=True)
     (folder / "lid.stl").write_bytes(STL_BYTES)
     (folder / "notes.txt").write_text("x")
@@ -55,7 +55,7 @@ def test_import_folder_end_to_end(page, live, source):
     page.get_by_role("link", name="Import folder").click()
     page.get_by_label("Folder").fill(str(source))
     page.get_by_role("button", name="Show preview").click()
-    expect(page.get_by_label("Title")).to_have_value("Lid holder")
+    expect(page.get_by_label("Title")).to_have_value("Lid rack")
     expect(page.get_by_label("Category", exact=True)).to_have_value("Home")
     expect(page.get_by_label("Subcategory")).to_have_value("Kitchen")
     expect(page.locator(".import-files")).to_contain_text("lid.stl")
@@ -64,11 +64,11 @@ def test_import_folder_end_to_end(page, live, source):
 
     page.get_by_label("Subcategory").fill("")
     page.get_by_role("button", name="Update preview").click()
-    expect(page.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid holder"))
+    expect(page.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid rack"))
 
     page.get_by_role("button", name="Import").click()
-    expect(page.get_by_role("heading", name="Lid holder")).to_be_visible()
-    assert (library / "Home" / "Lid holder" / "lid.stl").exists()
+    expect(page.get_by_role("heading", name="Lid rack")).to_be_visible()
+    assert (library / "Home" / "Lid rack" / "lid.stl").exists()
     page.goto(url)
     expect(page.locator(".model-card")).to_have_count(2)
 
@@ -81,7 +81,7 @@ def test_choose_button_fills_path(page, live, source):
     page.get_by_role("button", name="Choose ...").click()
     dialog = page.locator("dialog.picker")
     expect(dialog.locator(".picker-path")).to_have_text(str(source.parent))
-    dialog.get_by_role("button", name="Lid holder").click()
+    dialog.get_by_role("button", name="Lid rack").click()
     expect(dialog.locator(".picker-path")).to_have_text(str(source))
     dialog.get_by_role("button", name="Choose this folder").click()
     expect(dialog).to_have_count(0)

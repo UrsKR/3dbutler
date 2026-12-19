@@ -19,7 +19,7 @@ ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 @pytest.fixture
 def shelf(library):
     """Home/Kitchen with a model, Replacements/Kitchen, Garden, a model without category."""
-    make_model(library, "Home/Kitchen/Lid holder", id=ID, keywords=["Kitchen"])
+    make_model(library, "Home/Kitchen/Lid rack", id=ID, keywords=["Kitchen"])
     make_model(library, "Home/Desk organizer")
     make_model(library, "Replacements/Kitchen/Knob")
     make_model(library, "Garden/Hose clip")
@@ -31,16 +31,16 @@ def shelf(library):
 
 def test_rename_subcategory(shelf):
     """AC-10, CAT-10."""
-    before = (shelf / "Home" / "Kitchen" / "Lid holder" / "3dbutler.json").read_bytes()
+    before = (shelf / "Home" / "Kitchen" / "Lid rack" / "3dbutler.json").read_bytes()
     assert rename_category(shelf, "Home", "Kitchen", "Cooking") == shelf / "Home" / "Cooking"
-    assert (shelf / "Home" / "Cooking" / "Lid holder" / "3dbutler.json").read_bytes() == before
+    assert (shelf / "Home" / "Cooking" / "Lid rack" / "3dbutler.json").read_bytes() == before
     assert not (shelf / "Home" / "Kitchen").exists()
     assert (shelf / "Replacements" / "Kitchen" / "Knob").is_dir()
 
 
 def test_rename_category(shelf):
     assert rename_category(shelf, "home", None, "House") == shelf / "House"
-    assert (shelf / "House" / "Kitchen" / "Lid holder").is_dir() and not (shelf / "Home").exists()
+    assert (shelf / "House" / "Kitchen" / "Lid rack").is_dir() and not (shelf / "Home").exists()
 
 
 def test_naming_rule(shelf):
@@ -140,12 +140,12 @@ def test_rename_via_page(client, shelf):
     assert response.status_code == 303
     assert response.headers["location"] == "/?cat=Home&sub=Cooking"
     overview = client.get("/?cat=Home&sub=Cooking").text
-    assert "Lid holder" in overview
+    assert "Lid rack" in overview
     sidebar = client.get("/").text.split('class="categories"')[1].split("</nav>")[0]
     assert "sub=Cooking" in sidebar and sidebar.count("sub=Kitchen") == 1  # only Replacements / Kitchen
     details = client.get(f"/models/{ID}").text
-    assert str(shelf / "Home" / "Cooking" / "Lid holder") in details
-    keywords = json.loads((shelf / "Home" / "Cooking" / "Lid holder" / "3dbutler.json").read_text())["keywords"]
+    assert str(shelf / "Home" / "Cooking" / "Lid rack") in details
+    keywords = json.loads((shelf / "Home" / "Cooking" / "Lid rack" / "3dbutler.json").read_text())["keywords"]
     assert keywords == ["Kitchen"]  # CAT-12
 
 

@@ -144,7 +144,7 @@ def test_chosen_obj_wins(library):
 
 def test_group_order_with_obj(library):
     """GRP-14 with OBJ: the group's own files first, then 3MF, STL, OBJ."""
-    group = put(library / "Home" / "Skadis" / "Shelf", "own.obj")  # GRP-11: third level
+    group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")  # GRP-11: third level
     put(group / "Left", "left.stl")
     put(group / "Right", "right.stl")
     lib = Library(library)

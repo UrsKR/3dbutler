@@ -113,7 +113,7 @@ def test_group_by_part(library):
 
 @pytest.fixture
 def tray(library):
-    return make_model(library, "Home/Paper Tray", id=ID, files=("left.FCStd", "left.stl", "old.stl", "bracket_v2.stl"),
+    return make_model(library, "Home/Pen Tray", id=ID, files=("left.FCStd", "left.stl", "old.stl", "bracket_v2.stl"),
                       file_info={"old.stl": {"part_name": "old", "note": "kept"}, "bracket.stl": {"part_name": "bracket"},
                                  "gone.stl": {"part_name": "gone"}})
 

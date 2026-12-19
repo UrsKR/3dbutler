@@ -36,7 +36,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Lid holder", id=ID, files=("lid.stl", "info.pdf"))
+    make_model(library, "Home/Lid rack", id=ID, files=("lid.stl", "info.pdf"))
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     opener = FakeOpener()
@@ -68,7 +68,7 @@ def test_add_open_and_show(page, live, tmp_path):
     expect(page.get_by_role("button", name="Show lid.stl in file manager")).to_have_count(0)
     page.get_by_role("button", name="Show folder in file manager").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    assert opener.calls == [("open", "info.pdf"), ("reveal", "Lid holder")]
+    assert opener.calls == [("open", "info.pdf"), ("reveal", "Lid rack")]
 
 
 def test_cancelled_file_dialog_adds_nothing(page, live):

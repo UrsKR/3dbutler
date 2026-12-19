@@ -30,14 +30,14 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    group = library / "Home" / "Skadis" / "Shelf"
+    group = library / "Home" / "Slatwall" / "Shelf"
     group.mkdir(parents=True)
     (group / "3dbutler-group.json").write_text(json.dumps({
         "schema_version": 1, "id": GROUP, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
         "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
-    cloud = make_model(library, "Home/Skadis/Shelf/Cloud", id=CLOUD, files=(), creator_name="Maker")
+    cloud = make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=(), creator_name="Maker")
     binary_stl(cloud / "cloud.stl")
-    big = make_model(library, "Home/Skadis/Shelf/Big", files=())
+    big = make_model(library, "Home/Slatwall/Shelf/Big", files=())
     binary_stl(big / "big.stl", size=30)
     config = tmp_path / "config"
     save_settings(config, Settings(library))
@@ -57,14 +57,14 @@ def test_edit_rename_thumbnail_and_delete(page, live):
     url, library = live
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="Edit").click()
-    page.get_by_label("Title").fill("Skadis Shelf")
+    page.get_by_label("Title").fill("Slatwall Shelf")
     page.get_by_label("Description").fill("Hooks and a cloud.")
     page.get_by_role("button", name="Save").click()
-    expect(page.locator(".rename-table")).to_contain_text("Folder Skadis Shelf")  # AC-13: preview first
+    expect(page.locator(".rename-table")).to_contain_text("Folder Slatwall Shelf")  # AC-13: preview first
     page.get_by_role("button", name="Rename and save").click()
-    expect(page.get_by_role("heading", name="Skadis Shelf", level=1)).to_be_visible()
+    expect(page.get_by_role("heading", name="Slatwall Shelf", level=1)).to_be_visible()
     expect(page.locator(".description")).to_have_text("Hooks and a cloud.")
-    assert (library / "Home/Skadis/Skadis Shelf/Cloud/cloud.stl").is_file()
+    assert (library / "Home/Slatwall/Slatwall Shelf/Cloud/cloud.stl").is_file()
 
     page.get_by_role("link", name="Preview cloud.stl").click()
     expect(page.locator(".viewer")).to_have_attribute("data-name", "Cloud/cloud.stl")

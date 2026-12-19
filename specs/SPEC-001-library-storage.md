@@ -19,14 +19,14 @@ matches what I see.
 
 ## Observed structure of the existing collection (2026-12-13, read-only check)
 
-- About 115 model directories, 827 files, 5 GB in total.
+- About 100 model directories, several hundred files, a few GB in total.
 - Folders up to 4 levels deep. Upper levels are folders for sorting
-  (e.g. `Home/Kitchen/`, `Toys & Gaming/Board Games/`); the lowest level holds
-  the model files.
+  (e.g. `Home/Kitchen/`); the lowest level holds the model files.
 - Directory names in natural language: capitals, spaces, umlauts, `&`, `+`,
   in one case a trailing space.
-- 7 directories contain model files **and** sub-directories with model files
-  (e.g. `Home/Skadis/Shelf/` with variant sub-directories). See Q-033.
+- A few directories contain model files **and** sub-directories with model files
+  (e.g. a shelf with variant sub-directories). See Q-033.
+- Details: `local/collection-notes.md` (git-ignored, not in the repository).
 
 ## Structure (first version: single models only)
 
@@ -34,11 +34,11 @@ matches what I see.
 <library root>/
   Home/                            <- category (SPEC-017)
     Kitchen/                       <- subcategory
-      Lid holder/                  <- model directory
+      Lid rack/                  <- model directory
         3dbutler.json              <- sidecar metadata (SPEC-002)
-        lid-holder.stl
-        lid-holder.3mf
-  NFC Project/                     <- model without category (allowed? Q-043)
+        lid-rack.stl
+        lid-rack.3mf
+  Node Panel/                     <- model without category (allowed? Q-043)
     3dbutler.json
     case.stl
 ```
@@ -83,22 +83,22 @@ Groups are deferred to SPEC-014.
 - **AC-2** (LIB-05): Given `<root>/Home/Cable Clip/` already exists, when another model "Cable Clip" is created in `Home`, then its directory is named `Cable Clip (2)`.
 - **AC-3** (LIB-05): Given the title `Box: 10/15`, when the directory is created, then its name contains no `:` or `/`.
 - **AC-4** (LIB-06): Given a library copied to a new location, when the library root is changed to that location and a rescan is triggered, then all models appear with their metadata.
-- **AC-5** (LIB-02, LIB-17): Given `<root>/Home/Kitchen/Lid holder/3dbutler.json`, when the library is scanned, then "Lid holder" is a model with category "Home" and subcategory "Kitchen".
-- **AC-6** (LIB-14): Given model "Lid holder", when its title is changed to "Pot Lid Holder", then the directory is `<root>/Home/Kitchen/Pot Lid Holder/`, all files are inside (renamed per Q-042), and the details page still works under the same address.
-- **AC-7** (LIB-15, LIB-19): Given model "Lid holder" is the only model in `Home/Kitchen`, when its subcategory is changed to the new "Storage", then `<root>/Home/Storage/Lid holder/` exists with all files and `<root>/Home/Kitchen/` no longer exists.
-- **AC-13** (LIB-14): Given model "Paper Tray" with `Tray.3mf`, `Paper Tray - left.stl`, `Paper Tray - right.stl`, `bracket.stl`, when the title is changed to "Desk Tray", then the files are `Desk Tray.3mf`, `Desk Tray - left.stl`, `Desk Tray - right.stl`, `bracket.stl`.
+- **AC-5** (LIB-02, LIB-17): Given `<root>/Home/Kitchen/Lid rack/3dbutler.json`, when the library is scanned, then "Lid rack" is a model with category "Home" and subcategory "Kitchen".
+- **AC-6** (LIB-14): Given model "Lid rack", when its title is changed to "Pot Lid Rack", then the directory is `<root>/Home/Kitchen/Pot Lid Rack/`, all files are inside (renamed per Q-042), and the details page still works under the same address.
+- **AC-7** (LIB-15, LIB-19): Given model "Lid rack" is the only model in `Home/Kitchen`, when its subcategory is changed to the new "Storage", then `<root>/Home/Storage/Lid rack/` exists with all files and `<root>/Home/Kitchen/` no longer exists.
+- **AC-13** (LIB-14): Given model "Pen Tray" with `Tray.3mf`, `Pen Tray - left.stl`, `Pen Tray - right.stl`, `bracket.stl`, when the title is changed to "Desk Tray", then the files are `Desk Tray.3mf`, `Desk Tray - left.stl`, `Desk Tray - right.stl`, `bracket.stl`.
 - **AC-14** (LIB-14, single-part): Given model "Clip" with `clip_v2.FCStd` and `info.pdf`, when the title is changed to "Cable Clip", then the files are `Cable Clip.FCStd` (no part name, Q-096) and `Cable Clip - info.pdf` (part name "info", Q-097). (Changed 2026-12-14: before PRT-11 the FCStd file got the part name "clip_v2".)
 - **AC-19** (LIB-14 rule 1, PRT-10): Given model "Clip" with `clip_v2.FCStd`, `a.stl`, `b.stl`, when the title is changed to "Cable Clip", then `clip_v2.FCStd` becomes `Cable Clip.FCStd` with part name "clip_v2", and `a.stl`, `b.stl` keep their names; given instead `clip.FCStd`, it becomes `Cable Clip.FCStd` without part name (old name equals the old title, case ignored, D-2).
 - **AC-20** (LIB-14a, D-1): Given a title change that renames files, when the user saves, then the edit page shows the preview with folder and file names old and new and nothing is changed yet; when the user saves again without changes, the rename is carried out; when the user changes the title or a part name before saving again, a new preview is shown instead.
 - **AC-21** (LIB-16, D-5): Given renaming one of the files fails, then all files, the sidecar and the folder are as before and the message names the reason.
 - **AC-22** (D-4, D-5): Given model "clip" with `clip.stl`, when the title is changed to "Clip", then folder and file are renamed to `Clip` and `Clip.stl` (change of case only).
-- **AC-23** (LIB-14, other files, Q-131): Given single-part model "Gym Equipment" with `gym.stl`, `gym equipment for lucky_dummy 13 by maker _ Printables.com.webloc`, `README.txt`, `a long name.pdf` and `b long name.pdf`, when the title is changed to "Gym Set", then the files are `Gym Set.stl`, `Gym Set.webloc` (no part name), `Gym Set - README.txt` (part name "README"), `Gym Set - a long name.pdf` and `Gym Set - b long name.pdf` (two PDFs share the extension); the same model with the title unchanged and tidied (SPEC-034) gives the same names with "Gym Equipment". Given `Gym Equipment - gym equipment for lucky_dummy 13 by maker _ Printables.com.webloc` with that long part name stored from an earlier rename, then it becomes `Gym Equipment.webloc` and the part name is dropped.
-- **AC-18** (LIB-14, other files): Given model "Paper Tray" with `LICENSE.txt`, `README.txt` and `Paper Tray.pdf`, when the title is changed to "Desk Tray", then the files are `Desk Tray - LICENSE.txt`, `Desk Tray - README.txt` and `Desk Tray.pdf`.
-- **AC-16** (LIB-14, rule 0): Given model "Paper Tray" with `a.stl` (part "left"), `b.stl` (part "right"), `c.FCStd` (part "left"), when the title is changed to "Desk Tray", then the files are `Desk Tray - left.stl`, `Desk Tray - right.stl`, `Desk Tray - left.FCStd`.
+- **AC-23** (LIB-14, other files, Q-131): Given single-part model "Gear Set" with `gear.stl`, `gear set for lucky_droid 7 by maker _ Printables.com.webloc`, `README.txt`, `a long name.pdf` and `b long name.pdf`, when the title is changed to "Gear Kit", then the files are `Gear Kit.stl`, `Gear Kit.webloc` (no part name), `Gear Kit - README.txt` (part name "README"), `Gear Kit - a long name.pdf` and `Gear Kit - b long name.pdf` (two PDFs share the extension); the same model with the title unchanged and tidied (SPEC-034) gives the same names with "Gear Set". Given `Gear Set - gear set for lucky_droid 7 by maker _ Printables.com.webloc` with that long part name stored from an earlier rename, then it becomes `Gear Set.webloc` and the part name is dropped.
+- **AC-18** (LIB-14, other files): Given model "Pen Tray" with `LICENSE.txt`, `README.txt` and `Pen Tray.pdf`, when the title is changed to "Desk Tray", then the files are `Desk Tray - LICENSE.txt`, `Desk Tray - README.txt` and `Desk Tray.pdf`.
+- **AC-16** (LIB-14, rule 0): Given model "Pen Tray" with `a.stl` (part "left"), `b.stl` (part "right"), `c.FCStd` (part "left"), when the title is changed to "Desk Tray", then the files are `Desk Tray - left.stl`, `Desk Tray - right.stl`, `Desk Tray - left.FCStd`.
 - **AC-17** (LIB-14, LIB-16): Given two files that would get the same new name (e.g. two STLs with part "left"), when the rename is previewed, then the conflict is shown and the rename cannot be saved until it is resolved.
 - **AC-15** (LIB-14a): Given a rename affecting an `.FCStd` file, when the preview is shown, then it contains a warning about possible references in CAD documents.
 - **AC-12** (LIB-13): Given `<root>/Home/Shelf/` with `a.stl` and a sub-directory `Variant/` with `b.stl`, when the user rescans the library, then both are reported as a conflict and neither is adopted.
-- **AC-8** (LIB-16): Given `<root>/Home/Storage/Lid holder/` already exists, when another "Lid holder" is moved there, then nothing is changed and a message names the conflict.
+- **AC-8** (LIB-16): Given `<root>/Home/Storage/Lid rack/` already exists, when another "Lid rack" is moved there, then nothing is changed and a message names the conflict.
 - **AC-9** (LIB-10): Given a model directory is moved with Finder to another subcategory, when the library is rescanned, then the model appears at the new location with unchanged metadata and keywords.
 - **AC-10** (LIB-11): Given the library root does not exist, when the application starts, then it shows an error naming the path and offers to change the setting.
 - **AC-11** (LIB-12): Given a library with models, when the application is started, browsed and closed without edits, then no file in the library has changed.
@@ -107,7 +107,7 @@ Groups are deferred to SPEC-014.
 
 - **D-1, flow (DET-05a, LIB-14a):** the title is edited on the edit page with the other fields. If saving would change the name of the folder or of any file, the edit page is shown again with a preview: folder name old and new, then every file with old and new name (unchanged ones marked), the CAD warning and any conflicts; the button reads "Rename and save". Saving again carries out exactly the previewed rename. If the title, a part name or the files on disk change in between, a new preview is shown instead. A title change that changes no name is saved directly. Leaving the page after a preview asks about unsaved changes (DET-13).
 - **D-2, matching the old title (rules 1 and 2, other files):** a file name "starts with the old title" or "equals the old title" ignoring case, with the old title either as typed or after the naming rule of LIB-05 (files named by 3D Butler use the latter).
-- **D-3, rule 2 creates no part name:** a file renamed by rule 2 keeps the distinguishing rest of its name (`Paper Tray - left.stl` -> `Desk Tray - left.stl`), so no part name is stored. PRT-10 is carried out by rule 1 and the rule for other files.
+- **D-3, rule 2 creates no part name:** a file renamed by rule 2 keeps the distinguishing rest of its name (`Pen Tray - left.stl` -> `Desk Tray - left.stl`), so no part name is stored. PRT-10 is carried out by rule 1 and the rule for other files.
 - **D-4, conflicts (LIB-16, AC-17):** the rename is refused, with the conflicts shown in the preview, when two files would get the same name (case ignored), when a new file name equals the name of something in the folder that is not renamed (a hidden file, a sub-folder, the sidecar), or when a folder with the new folder name already exists next to the model folder (case ignored). A change of case only is not a conflict.
 - **D-5, order and safety (LIB-16):** first the files are renamed in two passes (all to temporary names, then to the new names; this also allows swapping names and changes of case only), then the sidecar is written, then the folder is renamed. If a step fails, the steps already done are undone in reverse order and the reason is shown. If undoing fails too, the message names the files that could not be restored.
 - **D-6, sidecar (PRT-02):** `file_info` entries and the thumbnail file (`preview_file`) follow their files to the new names. Orphaned part names stay unchanged.

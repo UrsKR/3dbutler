@@ -14,8 +14,7 @@ are listed as other files (SPEC-018).
 
 ## Facts (checked against the user's collection, read-only, 2026-12-19)
 
-- 1 F3D file: `Home/Kitchen/Foldable Box/project-box-20x15-v28.f3d` (14.6 MB), in a model folder that
-  also has STL and 3MF files.
+- One F3D file (about 15 MB), in a model folder that also has STL and 3MF files. Details: `local/collection-notes.md` (git-ignored, not in the repository).
 - It is a zip archive. Among its entries is `FusionAssetName[Active]/Previews/small.png`, a PNG of
   256 x 256 pixels. Whether every F3D file has this entry, and under this folder name: to verify; only
   one file was available.

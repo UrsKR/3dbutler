@@ -27,7 +27,7 @@ def live(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Study/Cable Clip", files=("clip.FCStd", "clip.stl"), keywords=["desk"])
     make_model(library, "Home/Paper Clip", files=("paper.3mf",), keywords=["desk"])
-    make_model(library, "Home/Battery holder", files=("battery.3mf",), keywords=["desk"])
+    make_model(library, "Home/Battery stand", files=("battery.3mf",), keywords=["desk"])
     make_model(library, "Garden Clip", files=("garden.stl",))
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))

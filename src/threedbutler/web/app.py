@@ -1584,7 +1584,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     # --- moving (SPEC-017 CAT-04, CAT-05, D-1 to D-5; SPEC-001 LIB-15, LIB-16, LIB-19; DET-14) --
 
     def group_choices(library: Library, exclude: str | None = None) -> list[tuple[str, str]]:
-        """SPEC-035 MEM-02, MEM-04: the groups to choose from, e.g. ("<id>", "Shelf (Home / Skadis)")."""
+        """SPEC-035 MEM-02, MEM-04: the groups to choose from, e.g. ("<id>", "Shelf (Home / Slatwall)")."""
         return [(g.record.id, f"{g.record.title} ({g.location or 'Without category'})")
                 for g in library.groups if g.record.id != exclude]
 

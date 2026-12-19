@@ -32,9 +32,9 @@ def live(tmp_path):
     (group / "3dbutler-group.json").write_text(json.dumps({
         "schema_version": 1, "id": GROUP, "title": "Samples", "created_at": "2026-01-01T00:00:00+00:00",
         "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
-    (group / "FilamentSamples.scad").write_text("cube(10);", encoding="utf-8")
+    (group / "FilamentTester.scad").write_text("cube(10);", encoding="utf-8")
     make_model(library, "Printing/Filament/Samples/Box", files=("box.stl",))
-    make_model(library, "Printing/Filament/Samples/Sample Cards", files=("card.stl",))
+    make_model(library, "Printing/Filament/Samples/Sample Tiles", files=("card.stl",))
     config = tmp_path / "config"
     save_settings(config, Settings(library))
     port = free_port()
@@ -57,7 +57,7 @@ def test_cancel_then_confirm(page, live):
 
     button.click()  # AC-6: cancelling changes nothing
     dialog = page.locator("dialog.app-dialog")
-    expect(dialog).to_contain_text("Create the member folder FilamentSamples with FilamentSamples.scad in Samples?")
+    expect(dialog).to_contain_text("Create the member folder FilamentTester with FilamentTester.scad in Samples?")
     dialog.get_by_role("button", name="Cancel").click()
     expect(dialog).to_have_count(0)
     assert snapshot(library) == before
@@ -65,5 +65,5 @@ def test_cancel_then_confirm(page, live):
     button.click()  # AC-1
     page.locator("dialog.app-dialog").get_by_role("button", name="Create").click()
     expect(page).to_have_url(f"{url}/groups/{GROUP}")
-    expect(page.get_by_role("link", name="FilamentSamples")).to_be_visible()
-    assert (group / "FilamentSamples" / "FilamentSamples.scad").is_file()
+    expect(page.get_by_role("link", name="FilamentTester")).to_be_visible()
+    assert (group / "FilamentTester" / "FilamentTester.scad").is_file()

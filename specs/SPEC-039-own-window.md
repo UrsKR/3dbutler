@@ -49,12 +49,9 @@ open 3D Butler instead of adding browser tabs.
 
 ## Open questions
 
-- Q-175: Which library (pywebview or another)? Proposal: a spike at the start of the step on all three
-  systems (3D preview, links, path picker), recorded in an ADR.
-- Q-176: Closing the window: quit 3D Butler, or keep it running in the background (which on Windows and
-  Linux would need a tray icon again)? Proposal: quit on Windows and Linux; on macOS keep it running
-  in the Dock until "Quit", as macOS applications do.
-- Q-177: Keep the browser as an option? Proposal: yes, e.g. a menu entry "Open in browser".
-- Q-178: Order: build it as step 10 (after the file types), or before or together with the
-  downloadable applications (SPEC-038), whose packaging would then include the window? Proposal:
-  decide after SPEC-038's packaging spike (Q-168).
+- Q-175: answered: a spike with pywebview on all three systems at the start of the step (3D preview,
+  links, path picker), recorded in an ADR (user, 2026-12-19).
+- Q-176: answered: quit on Windows and Linux; on macOS keep running in the Dock until "Quit" (user,
+  2026-12-19).
+- Q-177: answered: yes, e.g. a menu entry "Open in browser" (user, 2026-12-19).
+- Q-178: answered: step 10, after the downloadable applications (user, 2026-12-19).

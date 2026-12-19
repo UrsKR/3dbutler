@@ -57,14 +57,14 @@ def collection(library):
     make_model(library, "Home/Desk Tray", id=TRAY, creator_name="own creation", keywords=["published"])
     make_model(library, "Home/Clip", id=CLIP, creator_name="Own-Creation")
     make_model(library, "Home/Hook", id=HOOK, creator_name="Maker Max")
-    make_model(library, "Home/Lid holder")
+    make_model(library, "Home/Lid rack")
     make_model(library, "Garden/Peg", creator_name="Own creations")
-    make_group(library, "Home/Skadis/Shelf", G_SHELF)
-    make_model(library, "Home/Skadis/Shelf/Cloud", creator_name="Own creation")
-    make_model(library, "Home/Skadis/Shelf/Plain", creator_name="Maker Max")
-    make_group(library, "Home/Skadis/Rack", G_PLAIN)
-    make_model(library, "Home/Skadis/Rack/One", creator_name="Maker Max")
-    make_model(library, "Home/Skadis/Rack/Two")
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", creator_name="Own creation")
+    make_model(library, "Home/Slatwall/Shelf/Plain", creator_name="Maker Max")
+    make_group(library, "Home/Slatwall/Rack", G_PLAIN)
+    make_model(library, "Home/Slatwall/Rack/One", creator_name="Maker Max")
+    make_model(library, "Home/Slatwall/Rack/Two")
     return library
 
 

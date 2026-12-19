@@ -43,21 +43,21 @@ def webloc(path, url):
 def samples(library):
     """The user's case: one SCAD file and a link file of the group, two members."""
     group = make_group(library, "Printing/Filament/Samples", G_SAMPLES,
-                       file_info={"FilamentSamples.scad": {"part": "Generator"}})
-    (group / "FilamentSamples.scad").write_text("cube(10);", encoding="utf-8")
+                       file_info={"FilamentTester.scad": {"part": "Generator"}})
+    (group / "FilamentTester.scad").write_text("cube(10);", encoding="utf-8")
     webloc(group / "Filament Samples.webloc", URL)
     make_model(library, "Printing/Filament/Samples/Box", files=("box.stl",))
-    make_model(library, "Printing/Filament/Samples/Sample Cards", files=("card.stl",))
+    make_model(library, "Printing/Filament/Samples/Sample Tiles", files=("card.stl",))
     return group
 
 
 @pytest.fixture
 def dummy(library):
-    group = make_group(library, "Toys & Gaming/Miniatures/Dummy13", G_DUMMY, preview_file="dummy13.3mf")
-    for name in ("dummy13.3mf", "dummy13.stl", "dummy13.txt", "base.stl", "notes.txt"):
+    group = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, preview_file="droid7.3mf")
+    for name in ("droid7.3mf", "droid7.stl", "droid7.txt", "base.stl", "notes.txt"):
         (group / name).write_bytes(b"data")
-    webloc(group / "Dummy.webloc", URL)
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Core", files=("frame.stl",))
+    webloc(group / "Droid.webloc", URL)
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", files=("frame.stl",))
     return group
 
 
@@ -65,22 +65,22 @@ def dummy(library):
 
 def test_plan_for_the_samples_group(samples):
     """OWN-02, OWN-03: one member; the link file goes along because only one member is created."""
-    assert plan_member_folders(samples) == [("FilamentSamples", ["Filament Samples.webloc", "FilamentSamples.scad"])]
+    assert plan_member_folders(samples) == [("FilamentTester", ["Filament Samples.webloc", "FilamentTester.scad"])]
 
 
 def test_samples_become_a_member(samples):
     """AC-1, AC-2 (OWN-02 to OWN-04)."""
     created = create_member_folders(samples)
-    member = samples / "FilamentSamples"
+    member = samples / "FilamentTester"
     assert created == [member]
-    assert (member / "FilamentSamples.scad").is_file()
+    assert (member / "FilamentTester.scad").is_file()
     assert (member / "Filament Samples.webloc").is_file()
-    assert not (samples / "FilamentSamples.scad").exists()
+    assert not (samples / "FilamentTester.scad").exists()
     record = read_sidecar(member)
-    assert record.title == "FilamentSamples"
+    assert record.title == "FilamentTester"
     assert record.source_urls == [URL]
     assert record.keywords == []  # Q-202: no "auto-adopted"
-    assert record.file_info == {"FilamentSamples.scad": {"part": "Generator"}}  # SPEC-027, taken over
+    assert record.file_info == {"FilamentTester.scad": {"part": "Generator"}}  # SPEC-027, taken over
     assert read_group_record(samples).file_info == {}
     assert (samples / "Box" / "3dbutler.json").is_file()  # existing members untouched
 
@@ -88,20 +88,20 @@ def test_samples_become_a_member(samples):
 def test_several_members_by_name(dummy):
     """AC-3 (OWN-02): grouped by name without extension; other files stay, link files too (OWN-03)."""
     assert plan_member_folders(dummy) == [("base", ["base.stl"]),
-                                         ("dummy13", ["dummy13.3mf", "dummy13.stl", "dummy13.txt"])]
+                                         ("droid7", ["droid7.3mf", "droid7.stl", "droid7.txt"])]
     create_member_folders(dummy)
-    assert sorted(p.name for p in (dummy / "dummy13").iterdir()) == [
-        "3dbutler.json", "dummy13.3mf", "dummy13.stl", "dummy13.txt"]
-    assert (dummy / "notes.txt").is_file() and (dummy / "Dummy.webloc").is_file()
+    assert sorted(p.name for p in (dummy / "droid7").iterdir()) == [
+        "3dbutler.json", "droid7.3mf", "droid7.stl", "droid7.txt"]
+    assert (dummy / "notes.txt").is_file() and (dummy / "Droid.webloc").is_file()
     assert read_sidecar(dummy / "base").source_urls == []
 
 
 def test_collision_with_existing_member(dummy, library):
     """AC-4 (OWN-02): an existing folder is never merged into."""
-    make_model(library, "Toys & Gaming/Miniatures/Dummy13/Base", files=("old.stl",))
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Base", files=("old.stl",))
     before = snapshot(dummy / "Base")
     names = [name for name, _ in plan_member_folders(dummy)]
-    assert names == ["base (2)", "dummy13"]
+    assert names == ["base (2)", "droid7"]
     create_member_folders(dummy)
     assert snapshot(dummy / "Base") == before
     assert (dummy / "base (2)" / "base.stl").is_file()
@@ -110,7 +110,7 @@ def test_collision_with_existing_member(dummy, library):
 def test_chosen_thumbnail_follows(dummy):
     """AC-5 (OWN-05)."""
     create_member_folders(dummy)
-    assert read_group_record(dummy).preview_file == "dummy13/dummy13.3mf"
+    assert read_group_record(dummy).preview_file == "droid7/droid7.3mf"
 
 
 def test_group_without_own_files_stays_a_group(samples):
@@ -122,9 +122,9 @@ def test_group_without_own_files_stays_a_group(samples):
 
 
 def test_nothing_to_do_without_own_model_files(library):
-    group = make_group(library, "Home/Skadis/Shelf", G_SHELF)
+    group = make_group(library, "Home/Slatwall/Shelf", G_SHELF)
     (group / "notes.txt").write_text("x", encoding="utf-8")
-    make_model(library, "Home/Skadis/Shelf/Cloud", files=("cloud.stl",))
+    make_model(library, "Home/Slatwall/Shelf/Cloud", files=("cloud.stl",))
     assert plan_member_folders(group) == []
 
 
@@ -133,7 +133,7 @@ def test_stops_and_reports_part_way(dummy, monkeypatch):
     original = Path.rename
 
     def rename(self, target):
-        if self.name == "dummy13.stl":
+        if self.name == "droid7.stl":
             raise PermissionError(13, "Permission denied")
         return original(self, target)
 
@@ -141,17 +141,17 @@ def test_stops_and_reports_part_way(dummy, monkeypatch):
     with pytest.raises(FixError) as error:
         create_member_folders(dummy)
     message = str(error.value)
-    assert "Created base" in message and "dummy13.stl could not be moved into dummy13" in message
+    assert "Created base" in message and "droid7.stl could not be moved into droid7" in message
     assert (dummy / "base" / "base.stl").is_file()
-    assert (dummy / "dummy13.stl").is_file()
+    assert (dummy / "droid7.stl").is_file()
 
 
 # --- the edit page (OWN-01, OWN-06, OWN-07) ---------------------------------------------------------------
 
 @pytest.fixture
 def client(config_dir, library, samples, dummy):
-    make_group(library, "Home/Skadis/Shelf", G_SHELF)
-    make_model(library, "Home/Skadis/Shelf/Cloud", files=("cloud.stl",))
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", files=("cloud.stl",))
     save_settings(config_dir, Settings(library))
     return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
 
@@ -161,15 +161,15 @@ def test_edit_page_offers_the_action(client):
     page = html.unescape(client.get(f"/groups/{G_DUMMY}/edit").text)
     assert f'action="/groups/{G_DUMMY}/member-folders"' in page
     assert "Move own model files into member folders" in page
-    assert ('data-confirm="Create 2 member folders in Dummy13: base with base.stl; '
-            'dummy13 with dummy13.3mf, dummy13.stl, dummy13.txt? '
-            'Staying with the group: Dummy.webloc, notes.txt."') in page
+    assert ('data-confirm="Create 2 member folders in Droid7: base with base.stl; '
+            'droid7 with droid7.3mf, droid7.stl, droid7.txt? '
+            'Staying with the group: Droid.webloc, notes.txt."') in page
 
 
 def test_confirmation_for_one_member(client):
     page = html.unescape(client.get(f"/groups/{G_SAMPLES}/edit").text)
-    assert ('data-confirm="Create the member folder FilamentSamples with Filament Samples.webloc, '
-            'FilamentSamples.scad in Samples?"') in page
+    assert ('data-confirm="Create the member folder FilamentTester with Filament Samples.webloc, '
+            'FilamentTester.scad in Samples?"') in page
 
 
 def test_not_offered_without_own_model_files(client):
@@ -183,10 +183,10 @@ def test_run_from_the_edit_page(client, samples):
     response = client.post(f"/groups/{G_SAMPLES}/member-folders", follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_SAMPLES}"
     page = html.unescape(client.get(f"/groups/{G_SAMPLES}").text)
-    for title in ("Box", "FilamentSamples", "Sample Cards"):
+    for title in ("Box", "FilamentTester", "Sample Tiles"):
         assert title in page
     assert "3 members" in html.unescape(client.get("/").text)
-    member = read_sidecar(samples / "FilamentSamples")
+    member = read_sidecar(samples / "FilamentTester")
     assert client.get(f"/models/{member.id}").status_code == 200
 
 
@@ -202,14 +202,14 @@ def test_failure_is_reported_on_the_edit_page(client, dummy, monkeypatch):
     original = Path.rename
 
     def rename(self, target):
-        if self.name == "dummy13.stl":
+        if self.name == "droid7.stl":
             raise PermissionError(13, "Permission denied")
         return original(self, target)
 
     monkeypatch.setattr(Path, "rename", rename)
     response = client.post(f"/groups/{G_DUMMY}/member-folders")
     assert response.status_code == 500
-    assert "dummy13.stl could not be moved into dummy13" in html.unescape(response.text)
+    assert "droid7.stl could not be moved into droid7" in html.unescape(response.text)
 
 
 def test_unknown_group(client):

@@ -4,7 +4,7 @@
   Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
   including the withdrawal of the menu bar icon); 8b built, Windows tests green on GitHub Actions
   (run 50310720774, commit 69476ed; real shortcut read back, pythonw.exe present); awaiting the check
-  by hand (Q-160); 8c done (GitHub Actions green; checked by the user on KDE, 2026-12-18).
+  by hand, now expected from users' feedback (Q-160, 2026-12-19); 8c done (GitHub Actions green; checked by the user on KDE, 2026-12-18).
   Scheduled as build step 8 by the user 2026-12-17: all three systems, sub-steps per system; refined
   2026-12-17/18, Q-154 to Q-167. Earlier: Deferred (decision 2026-12-13)
 - Owner: (user)
@@ -46,7 +46,7 @@ stop it from the Dock or the web interface, so that I do not need a terminal for
 - **AC-2** (LCH-06): Given `3dbutler --create-launcher`, then the launcher is created, its location is printed and no server starts; `3dbutler --remove-launcher` removes it.
 - **AC-3** (LCH-07): The created launcher names the Python environment that created it (on Windows `pythonw.exe`) and starts 3D Butler as a module (`-m threedbutler`).
 - **AC-4** (LCH-01): Given macOS, then `~/Applications/3D Butler.app` contains `Contents/Info.plist` (name, identifier, icon file), `Contents/MacOS/` with the start file, and `Contents/Resources/` with the ICNS icon.
-- **AC-5** (LCH-02): Given Windows, then the Start menu folder contains `3D Butler.lnk` with the target `pythonw.exe`, the arguments `-m threedbutler` and the ICO icon. (Checked by hand by a friend of the user, Q-160.)
+- **AC-5** (LCH-02): Given Windows, then the Start menu folder contains `3D Butler.lnk` with the target `pythonw.exe`, the arguments `-m threedbutler` and the ICO icon. (To be checked by hand, Q-160; awaiting feedback from users.)
 - **AC-6** (LCH-03): Given Linux, then `3dbutler.desktop` is a valid desktop entry (Type, Name, Exec, Icon) and the icon is installed in the `hicolor` theme. (Checked by hand by the user on a Linux desktop, Q-160.)
 - **AC-7** (LCH-04, LCH-08): Given 3D Butler started from the launcher on macOS, when "Quit" is chosen in its Dock menu, then the server stops, writes in progress complete (RUN-06) and the process ends.
 - **AC-8** (LCH-08): Given the top bar, when the user selects the quit icon and confirms, then 3D Butler stops and the page shows the notice of LCH-14, "3D Butler has stopped. Start it again to continue."; once 3D Butler is started again, it offers "Reload" (AC-11).
@@ -166,8 +166,8 @@ Decisions for 8c (Linux; implementation details, recorded for the review):
 ## Sub-steps (Q-160)
 
 - 8a: common part (LCH-04, LCH-06 to LCH-13) and the macOS launcher (LCH-01); checked by the user.
-- 8b: Windows launcher (LCH-02); automated tests on GitHub Actions for the created files; checked by
-  hand by a friend of the user.
+- 8b: Windows launcher (LCH-02); automated tests on GitHub Actions for the created files; to be checked by
+  hand (awaiting feedback from users, 2026-12-19).
 - 8c: Linux launcher (LCH-03); automated tests for the created files; checked by hand by the user.
 
 ## Out of scope
@@ -205,8 +205,8 @@ Decisions for 8c (Linux; implementation details, recorded for the review):
 - Q-158: answered: LCH-04 in step 8, LCH-05 deferred (user, 2026-12-17).
 - Q-159: answered: own simple icon; the requirements for a final icon are listed above (user,
   2026-12-17).
-- Q-160: answered: sub-steps 8a to 8c; manual checks: Linux by the user, Windows by a friend of the
-  user (user, 2026-12-17).
+- Q-160: answered: sub-steps 8a to 8c; manual checks: Linux by the user, Windows by hand (user, 2026-12-17); the Windows check awaits
+  feedback from users (user, 2026-12-19).
 - Q-161: answered: yes (user, 2026-12-17).
 - Q-162: answered: the tray icon is shown however 3D Butler was started; no option (user, 2026-12-17).
 - Q-163: answered: pystray and Pillow accepted (user, 2026-12-17); ADR-0001 is amended in 8a. Where the

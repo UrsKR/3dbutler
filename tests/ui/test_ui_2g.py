@@ -26,7 +26,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Paper Tray", id=ID, files=("a.FCStd", "a.stl", "old.stl"),
+    make_model(library, "Pen Tray", id=ID, files=("a.FCStd", "a.stl", "old.stl"),
                file_info={"a.FCStd": {"part_name": "a"}, "old.stl": {"part_name": "old"}})
     config = tmp_path / "config"
     save_settings(config, Settings(library))
@@ -51,7 +51,7 @@ def test_note_and_duplicates_while_typing(page, live):
     field = page.get_by_label("Part name for a.stl")
     field.fill("OLD")
     expect(note).to_have_text("Every CAD and printable file has a part name, so renaming the model "
-                              "will use the pattern “Paper Tray - part name”.")
+                              "will use the pattern “Pen Tray - part name”.")
     expect(field).to_have_attribute("aria-invalid", "true")
     expect(page.get_by_label("Part name for old.stl")).to_have_attribute("aria-invalid", "true")
     expect(page.locator('tr[data-file="a.stl"] .part-error')).to_contain_text("old.stl")
@@ -59,7 +59,7 @@ def test_note_and_duplicates_while_typing(page, live):
     expect(field).not_to_have_attribute("aria-invalid", "true")
     page.get_by_role("button", name="Save").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    info = json.loads((library / "Paper Tray" / "3dbutler.json").read_text(encoding="utf-8"))["file_info"]
+    info = json.loads((library / "Pen Tray" / "3dbutler.json").read_text(encoding="utf-8"))["file_info"]
     assert info["a.stl"] == {"part_name": "b"}
 
 

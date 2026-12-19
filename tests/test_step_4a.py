@@ -97,7 +97,7 @@ def test_adoption_writes_only_the_sidecar(library):
 
 def test_adopted_models_get_categories_from_location(library):
     """ADD-03, CAT-01."""
-    folder(library, "Home/Kitchen/Lid holder", "lid.stl")
+    folder(library, "Home/Kitchen/Lid rack", "lid.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     [model] = lib.models

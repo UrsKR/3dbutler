@@ -19,8 +19,8 @@ BASE = "http://127.0.0.1:8765"
 
 @pytest.fixture
 def source(tmp_path):
-    """`<src>/Home/Kitchen/Lid holder/` outside the library (AC-9)."""
-    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid holder"
+    """`<src>/Home/Kitchen/Lid rack/` outside the library (AC-9)."""
+    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
     folder.mkdir(parents=True)
     (folder / "lid.stl").write_bytes(STL_BYTES)
     (folder / "lid.FCStd").write_bytes(b"PK fcstd")
@@ -37,10 +37,10 @@ def sidecar(directory):
 def test_preview_proposes_title_and_categories_from_path(library, source):
     """ADD-42, AC-9."""
     preview = preview_folder(library, source)
-    assert preview.title == "Lid holder"
+    assert preview.title == "Lid rack"
     assert (preview.category, preview.subcategory) == ("Home", "Kitchen")
     assert [f.name for f in preview.files] == ["lid.FCStd", "lid.stl", "photo.jpg"]
-    assert preview.target == library / "Home" / "Kitchen" / "Lid holder"
+    assert preview.target == library / "Home" / "Kitchen" / "Lid rack"
 
 
 @NEEDS_SPACED_NAMES
@@ -82,9 +82,9 @@ def test_preview_lists_skipped_subdirectories(library, source):
 
 def test_preview_shows_collision_suffix(library, source):
     """AC-14: existing category reused, new directory gets a suffix."""
-    make_model(library, "home/Kitchen/Lid holder")
+    make_model(library, "home/Kitchen/Lid rack")
     preview = preview_folder(library, source)
-    assert preview.target == library / "home" / "Kitchen" / "Lid holder (2)"
+    assert preview.target == library / "home" / "Kitchen" / "Lid rack (2)"
 
 
 def test_proposal_uses_parent_names_whatever_they_are(library, tmp_path):
@@ -165,17 +165,17 @@ def test_import_copies_files_and_creates_sidecar(library, source):
     """ADD-45, AC-9."""
     before = snapshot(source)
     model_dir = import_folder(library, source)
-    assert model_dir == library / "Home" / "Kitchen" / "Lid holder"
+    assert model_dir == library / "Home" / "Kitchen" / "Lid rack"
     assert sorted(p.name for p in model_dir.iterdir()) == ["3dbutler.json", "lid.FCStd", "lid.stl", "photo.jpg"]
     assert (model_dir / "lid.stl").read_bytes() == STL_BYTES
-    assert sidecar(model_dir)["title"] == "Lid holder"
+    assert sidecar(model_dir)["title"] == "Lid rack"
     assert snapshot(source) == before  # the source is only read
 
 
 def test_import_with_changed_values(library, source):
     """AC-10."""
     model_dir = import_folder(library, source, category="Kitchenware", subcategory="")
-    assert model_dir == library / "Kitchenware" / "Lid holder"
+    assert model_dir == library / "Kitchenware" / "Lid rack"
 
 
 def test_import_only_direct_files(library, source):
@@ -198,9 +198,9 @@ def test_import_reads_link_files(library, source):
 
 def test_import_reuses_existing_category(library, source):
     """ADD-42, AC-14."""
-    make_model(library, "home/Kitchen/Lid holder")
+    make_model(library, "home/Kitchen/Lid rack")
     model_dir = import_folder(library, source)
-    assert model_dir == library / "home" / "Kitchen" / "Lid holder (2)"
+    assert model_dir == library / "home" / "Kitchen" / "Lid rack (2)"
     assert not (library / "Home").exists() or (library / "Home").samefile(library / "home")
 
 
@@ -233,7 +233,7 @@ def test_library_add_without_rescan(library, source, monkeypatch):
     entry = index.add(model_dir)
     assert index.get(entry.record.id) is entry
     assert (entry.category, entry.subcategory) == ("Home", "Kitchen")
-    assert [m.record.title for m in index.models] == ["Lid holder", "Other"]
+    assert [m.record.title for m in index.models] == ["Lid rack", "Other"]
     assert [f.name for f in entry.files] == ["lid.FCStd", "lid.stl", "photo.jpg"]
 
 
@@ -263,7 +263,7 @@ def test_preview_page(client, source):
     """ADD-41, AC-9."""
     page = client.get("/models/import-folder", params={"path": str(source)})
     assert page.status_code == 200
-    for expected in ('value="Lid holder"', 'value="Home"', 'value="Kitchen"', "lid.FCStd", "photo.jpg",
+    for expected in ('value="Lid rack"', 'value="Home"', 'value="Kitchen"', "lid.FCStd", "photo.jpg",
                      "new category", "new subcategory"):
         assert expected in page.text
 
@@ -285,14 +285,14 @@ def test_preview_page_refusal(client, library):
 def test_import_post(client, source, library):
     """ADD-45, ADD-47, AC-9."""
     client.get("/")  # build the index
-    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid holder",
+    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
                                                           "category": "Home", "subcategory": "Kitchen"},
                            follow_redirects=False)
     assert response.status_code == 303
-    model_dir = library / "Home" / "Kitchen" / "Lid holder"
+    model_dir = library / "Home" / "Kitchen" / "Lid rack"
     assert response.headers["location"] == f"/models/{sidecar(model_dir)['id']}"
     details = client.get(response.headers["location"])
-    assert "Lid holder" in details.text
+    assert "Lid rack" in details.text
     assert 'id="model-count">1 model<' in client.get("/").text
 
 
@@ -300,7 +300,7 @@ def test_import_post_does_not_rescan(client, source, monkeypatch):
     """ADD-47."""
     client.get("/")
     monkeypatch.setattr(library_module, "scan_library", lambda root: pytest.fail("full rescan"))
-    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid holder",
+    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
                                                           "category": "Home", "subcategory": "Kitchen"},
                            follow_redirects=False)
     assert response.status_code == 303
@@ -327,7 +327,7 @@ def test_import_post_empty_title(client, source, library):
 def test_import_post_copy_error_is_shown(client, source, library, monkeypatch):
     """AC-15: the error is shown, nothing remains."""
     monkeypatch.setattr(importer.shutil, "copyfileobj", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
-    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid holder",
+    response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
                                                           "category": "Home", "subcategory": "Kitchen"})
     assert response.status_code == 400
     assert "disk full" in response.text
@@ -339,7 +339,7 @@ def test_changed_path_gives_new_proposal_not_import(client, source, library, tmp
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(tmp_path),
                                                           "title": "Old title", "category": "", "subcategory": ""})
     assert response.status_code == 200
-    assert 'value="Lid holder"' in response.text and 'value="Home"' in response.text
+    assert 'value="Lid rack"' in response.text and 'value="Home"' in response.text
     assert not any(library.iterdir())
 
 
