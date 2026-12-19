@@ -21,6 +21,10 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Question | Answer (2026-12-13) | Effect |
 |----|----------|---------------------|--------|
+| Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
+| Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
+| Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
+| Q-203 | Where to offer the action? | Group edit page only (user, 2026-12-19). | SPEC-043 |
 | Q-194 | OBJ declares no unit: treat as millimetres with Z up, like STL? | Yes, no conversion (user, 2026-12-19). | SPEC-020 |
 | Q-195 | Thumbnail order (PRV-05) with OBJ? | 3MF, then STL, then OBJ; existing thumbnails stay (user, 2026-12-19). | SPEC-020 |
 | Q-196 | Preview of SCAD files? | Placeholder only (A); rendering with an installed OpenSCAD is the deferred OPE-05; no source text (user, 2026-12-19). | SPEC-022 |
