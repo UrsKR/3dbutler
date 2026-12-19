@@ -41,7 +41,7 @@ stores them (Q-106).
 | PRV-02 | The system shall render 3MF files as an interactive 3D view, including all objects contained in the file. | Must |
 | PRV-03 | The system shall show a neutral placeholder for files that are not STL or 3MF, and for models without such a file. | Must |
 | PRV-04 | The system shall generate a thumbnail per model and cache it outside the library; the overview generates missing thumbnails of the visible cards in the background, one after another, and shows each as soon as it is ready (Q-106); the cache is invalidated when the preview file changes (modification time or size). | Must |
-| PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL (alphabetical order), otherwise the placeholder. | Must |
+| PRV-05 | The thumbnail source shall be: the user-selected preview file (DET-09), otherwise the first 3MF, otherwise the first STL, otherwise the first OBJ (alphabetical order), otherwise the placeholder (OBJ added by SPEC-020, 2026-12-19). | Must |
 | PRV-06 | The system shall show the model's dimensions (bounding box in mm) in the 3D view. | Should |
 | PRV-07 | The system shall show a loading indicator and keep the user interface responsive while a file is loaded. Files above 300 MB are previewed only on demand (Q-107; the collection contains STLs of about 200 MB). | Should |
 | PRV-11 | The 3D view sits at the top right of the details page, beside the record information and above the file list. Each STL and 3MF row of the file list has a "preview" icon that shows this file in the 3D view (Q-108). The bar below the view shows the file name, its dimensions, "Use as thumbnail" (D-7) and "Reset view". | Must |
@@ -97,8 +97,8 @@ stores them (Q-106).
     an STL or 3MF file: the "automatic" icon (thumbnail icon with a bot head at its
     bottom right). With the automatic choice it is shown as active (accent colour,
     not clickable), tooltip "The thumbnail is chosen automatically: first 3MF,
-    otherwise first STL". With a file chosen by the user it is a button, tooltip
-    "Choose the thumbnail automatically (first 3MF, otherwise first STL)", that
+    otherwise first STL, otherwise first OBJ". With a file chosen by the user it is a button, tooltip
+    "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ)", that
     removes the choice (PRV-05 applies).
   - A stored preview file that no longer exists or is not STL/3MF is ignored (PRV-05
     falls back) and counts as the automatic choice. The edit page has no thumbnail

@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 from .editing import normalize_keywords, parse_source_links
-from .filetypes import is_ignored, is_model_file
+from .filetypes import is_ignored, is_model_file, model_types_text
 from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import names_equal, sanitize_name, unique_dir_name, unique_name
@@ -79,7 +79,7 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
 
     selected = [f for f in files if _base_name(f.filename) and not is_ignored(_base_name(f.filename))]
     if not any(is_model_file(_base_name(f.filename)) for f in selected):
-        raise ImportRejected("Please select at least one model file (FCStd, 3MF or STL).")
+        raise ImportRejected(f"Please select at least one model file ({model_types_text()}).")
 
     try:
         urls = parse_source_links("\n".join(source_urls or []))  # ADD-12, DET-05b

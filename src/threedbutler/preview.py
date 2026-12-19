@@ -13,6 +13,7 @@ import uuid
 import zipfile
 from pathlib import Path, PurePath
 
+from .filetypes import or_list, type_label
 from .library import FileEntry
 from .sidecar import ModelRecord
 
@@ -20,7 +21,9 @@ PREVIEW_LIMIT = 300 * 1024 * 1024  # PRV-07, Q-107: larger files are previewed o
 MAX_THUMBNAIL = 2 * 1024 * 1024  # D-2
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 _KEY = re.compile(r"[0-9a-f]{32}")
-_FORMATS = {".stl": "stl", ".3mf": "3mf"}
+_FORMATS = {".stl": "stl", ".3mf": "3mf", ".obj": "obj"}  # SPEC-020 OBJ-02
+# PRV-05, GRP-14, OBJ-05 (Q-195): the automatic thumbnail order
+THUMBNAIL_ORDER = ("3mf", "stl", "obj")
 FREECAD_PICTURE = "thumbnails/Thumbnail.png"  # SPEC-012: where FreeCAD stores its preview picture
 
 
@@ -29,7 +32,7 @@ class InvalidThumbnail(ValueError):
 
 
 def preview_format(name: str) -> str | None:
-    """'stl' or '3mf' for previewable files (PRV-01, PRV-02), otherwise None."""
+    """'stl', '3mf' or 'obj' for previewable files (PRV-01, PRV-02, OBJ-02), otherwise None."""
     return _FORMATS.get(PurePath(name).suffix.lower())
 
 
@@ -41,22 +44,27 @@ def too_large(entry: FileEntry) -> bool:
     return entry.size > PREVIEW_LIMIT
 
 
+def preview_types_text() -> str:
+    """'STL, 3MF or OBJ': the previewable types for texts."""
+    return or_list([type_label(key) for key in ("stl", "3mf", "obj")])
+
+
+def automatic_order_text() -> str:
+    """'first 3MF, otherwise first STL, otherwise first OBJ' (PRV-05, OBJ-05)."""
+    return ", otherwise ".join(f"first {type_label(key)}" for key in THUMBNAIL_ORDER)
+
+
 def thumbnail_source(record: ModelRecord, files: list[FileEntry]) -> FileEntry | None:
-    """PRV-05: the selected preview file, otherwise the first 3MF, otherwise the first STL (D-7)."""
+    """PRV-05, OBJ-05: the selected preview file, otherwise the first 3MF, STL, then OBJ (D-7)."""
     if record.preview_file:
         chosen = next((f for f in files if f.name == record.preview_file and is_previewable(f.name)), None)
         if chosen:
             return chosen
-    for wanted in ("3mf", "stl"):
-        candidates = sorted((f for f in files if preview_format(f.name) == wanted),
-                            key=lambda f: (f.name.casefold(), f.name))
-        if candidates:
-            return candidates[0]
-    return None
+    return _first_printable(files)
 
 
 def _first_printable(files: list[FileEntry]) -> FileEntry | None:
-    for wanted in ("3mf", "stl"):
+    for wanted in THUMBNAIL_ORDER:
         candidates = sorted((f for f in files if preview_format(f.name) == wanted),
                             key=lambda f: (f.name.casefold(), f.name))
         if candidates:
@@ -99,7 +107,7 @@ def freecad_picture(path: Path) -> bytes | None:
 
 
 def freecad_picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
-    """FCP-01: for models without STL and 3MF files, the first FCStd file (case ignored) with a picture."""
+    """FCP-01: for models without previewable files (STL, 3MF, OBJ), the first FCStd file (case ignored) with a picture."""
     if any(is_previewable(f.name) for f in files):
         return None
     candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == ".fcstd"),

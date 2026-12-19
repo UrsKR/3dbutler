@@ -1,10 +1,12 @@
 /*
- * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08, PRV-12; decisions D-2, D-4, D-5).
+ * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08, PRV-12; decisions D-2, D-4, D-5;
+ * SPEC-020 OBJ-02).
  * Shared by the details page (preview.js) and the overview (thumbnails.js).
  */
 import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { ThreeMFLoader } from "three/addons/loaders/3MFLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { unzipSync } from "three/addons/libs/fflate.module.js";
 
@@ -46,7 +48,7 @@ function material() {
                                           side: THREE.DoubleSide });
 }
 
-/** Fetch and parse an STL or 3MF file; resolves to a group of meshes in millimetres, Z up (D-4, D-5). */
+/** Fetch and parse an STL, 3MF or OBJ file; resolves to a group of meshes in millimetres, Z up (D-4, D-5). */
 export async function loadModel(url, format) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`the file could not be read (${response.status})`);
@@ -56,6 +58,16 @@ export async function loadModel(url, format) {
     const geometry = new STLLoader().parse(data);
     geometry.computeVertexNormals();  // normals stored in STL files are often missing or wrong
     group.add(new THREE.Mesh(geometry, material()));
+  } else if (format === "obj") {
+    // OBJ-02, Q-194: millimetres and Z up like STL; materials (.mtl) are ignored, lines and points left out
+    const parsed = new OBJLoader().parse(new TextDecoder().decode(data));
+    parsed.traverse((node) => {
+      if (!node.isMesh) return;
+      const geometry = node.geometry;
+      geometry.clearGroups();  // one material for the whole mesh
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+      group.add(new THREE.Mesh(geometry, material()));
+    });
   } else {
     let parsed = null;
     try {

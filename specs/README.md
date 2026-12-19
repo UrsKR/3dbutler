@@ -38,7 +38,7 @@
 | [SPEC-017](SPEC-017-categories.md) | Categories and subcategories | Implemented |
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
-| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Approved (step 9) |
+| [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Implemented (9a, 0.9.0; awaiting review) |
 | [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred (step 12) |
 | [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Approved (step 9) |
 | [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D and F3Z | Approved (step 9) |

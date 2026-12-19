@@ -149,7 +149,7 @@ def test_no_picture_means_placeholder(client, library):
     (directory / "broken.FCStd").write_bytes(b"not a zip")
     assert "placeholder.svg" in card(client.get("/").text, ID)
     text = client.get(f"/models/{ID}").text
-    assert "No 3D preview: this model has no STL or 3MF file." in text and "Current thumbnail" not in text
+    assert "No 3D preview: this model has no STL, 3MF or OBJ file." in text and "Current thumbnail" not in text
 
 
 def test_picture_address_is_guarded(client, library):

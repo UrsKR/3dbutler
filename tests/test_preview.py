@@ -25,8 +25,8 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL)"
-AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL"
+AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ)"
+AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ"
 
 
 def source(library, files, **fields):
@@ -282,7 +282,7 @@ def test_details_without_previewable_file(client, library):
     make_model(library, "Clip", id=ID, files=("lid.FCStd",))
     view = viewer(client.get(f"/models/{ID}").text)
     assert "placeholder.svg" in view and "data-src" not in view
-    assert "No 3D preview: this model has no STL or 3MF file." in view
+    assert "No 3D preview: this model has no STL, 3MF or OBJ file." in view
 
 
 def test_large_file_on_demand(client, library):
@@ -401,7 +401,7 @@ def test_only_the_thumbnail_file_is_written(client, library):
 def test_invalid_thumbnail_file_is_refused(client, library, name):
     directory = make_model(library, "Clip", id=ID, files=("b.stl", "info.pdf"))
     response = client.post(f"/models/{ID}/thumbnail-file", data={"name": name})
-    assert response.status_code == 400 and f"{name} is not an STL or 3MF file of this model." in response.text
+    assert response.status_code == 400 and f"{name} is not an STL, 3MF or OBJ file of this model." in response.text
     assert read_sidecar(directory).preview_file is None
 
 

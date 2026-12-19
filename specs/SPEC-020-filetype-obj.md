@@ -1,6 +1,8 @@
 # SPEC-020: OBJ (Wavefront) mesh files
 
-- Status: Approved by the user 2026-12-19 (refined for step 9; Q-194 to Q-199 answered 2026-12-19); sub-step 9a. Earlier: Deferred
+- Status: Implemented in version 0.9.0 (sub-step 9a), built 2026-12-19 (OBJ-01, OBJ-02, OBJ-04 to OBJ-06,
+  AC-1 to AC-6 covered by `tests/test_step_9a.py` and `tests/ui/test_ui_9a.py`); awaiting the user's
+  review. Approved by the user 2026-12-19 (Q-194 to Q-199 answered 2026-12-19). Earlier: Deferred
   (decision 2026-12-13, Q-036: one spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-009 (PRV-01 to PRV-13), SPEC-005 (OVR-08),
@@ -17,8 +19,9 @@ as other files (SPEC-018), so a folder holding only OBJ files is not discovered 
 - None of them references a material file (`mtllib`); the collection holds no `.mtl` files.
 - Their coordinates do not start at the origin (e.g. x from 214 to 274); the sizes (60 x 30 x 6 and
   56 x 26 x 0.4) are plausible millimetres. The OBJ format itself declares no unit.
-- The bundled three.js (r187) contains only the STL and 3MF loaders. three.js provides an OBJ loader
-  (`examples/jsm/loaders/OBJLoader.js`); to verify for r187 when bundling it.
+- The bundled three.js files are identical to the npm package `three` 0.187.0 (r187), checked
+  2026-12-19. That package contains `examples/jsm/loaders/OBJLoader.js`, which imports only from
+  `three`; it is bundled from there (OBJ-06).
 
 ## Requirements
 
@@ -55,9 +58,10 @@ as other files (SPEC-018), so a folder holding only OBJ files is not discovered 
   OBJ of the same name; an `.mtl` of a different name stays behind (acceptable; it is not needed for
   the preview).
 - **Thumbnail order (Q-195, decided):** 3MF, then STL, then OBJ.
-- **Texts to adjust with this spec:** OVR-08 and SPEC-041 FIX-01 name the model file types as
-  "FCStd, 3MF, STL"; they become "the CAD and printable types of FIL-02", so new types need no
-  further change there.
+- **Texts adjusted with this spec (2026-12-19):** OVR-08, SPEC-041 FIX-01 and GRP-11 refer to the CAD
+  and printable types of FIL-02; PRV-05, DET-03 and GRP-14 name OBJ after STL. Texts in the
+  application that list the types (hints, messages, tooltips) are built from the registry, so later
+  types appear there without further changes.
 
 ## Out of scope
 

@@ -40,7 +40,15 @@ from ..editing import (
     prepare_update,
 )
 from ..files import add_files
-from ..filetypes import FileCategory, format_name, is_ignored, is_model_file, type_key, type_label
+from ..filetypes import (
+    FileCategory,
+    format_name,
+    is_ignored,
+    is_model_file,
+    model_types_text,
+    type_key,
+    type_label,
+)
 from ..folder_fixes import FixError, create_model_folders, delete_empty_folder, plan_model_folders
 from ..folder_import import import_folder, preview_folder
 from ..group_import import is_group_folder, preview_group
@@ -71,12 +79,14 @@ from ..picker import BrowserPicker, PathPicker, PickerKind
 from ..preview import (
     InvalidThumbnail,
     ThumbnailCache,
+    automatic_order_text,
     freecad_picture,
     freecad_picture_source,
     group_thumbnail_source,
     initial_preview,
     is_previewable,
     preview_format,
+    preview_types_text,
     thumbnail_source,
     too_large,
 )
@@ -255,6 +265,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.globals["version"] = __version__
     instance = secrets.token_hex(16)  # SPEC-016 LCH-14: tells a restarted 3D Butler from one out of reach
     templates.env.globals["instance"] = instance
+    templates.env.globals.update(model_types=model_types_text(), preview_types=preview_types_text(),
+                                 automatic_order=automatic_order_text())  # SPEC-020: texts follow the registry
     templates.env.globals["liveness_interval"] = 5000  # LCH-14: milliseconds between checks
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
@@ -765,7 +777,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 error, status_code = f"The folder could not be read: {exc.strerror or exc}", 400
             if listing and not listing.rows and not listing.skipped:  # ADD-46 c
                 listing, status_code = None, 400
-                error = (f"The folder {path} contains no model file (FCStd, 3MF or STL), neither directly in it "
+                error = (f"The folder {path} contains no model file ({model_types_text()}), neither directly in it "
                          "nor in a folder below it.")
         return render(request, "import_folder.html", status_code=status_code, path=path,
                       category=values.get("category") or "", subcategory=values.get("subcategory") or "",
@@ -858,7 +870,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/groups/{group_id}/files/{name:path}")
     def group_file(request: Request, group_id: str, name: str):
-        """An STL or 3MF file of the group or of a member, for the 3D view and the thumbnail."""
+        """An STL, 3MF or OBJ file of the group or of a member, for the 3D view and the thumbnail."""
         group, response = group_or_404(request, group_id)
         if response:
             return response
@@ -894,7 +906,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.post("/groups/{group_id}/thumbnail-file")
     async def group_thumbnail_file(request: Request, group_id: str):
-        """GRP-14, DET-09 for groups: an STL or 3MF of the group or of a member; empty for the automatic choice."""
+        """GRP-14, DET-09 for groups: an STL, 3MF or OBJ of the group or of a member; empty for the automatic choice."""
         group, response = group_or_404(request, group_id)
         if response:
             return response
@@ -902,7 +914,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
         if name and not (is_previewable(name) and name in {f.name for f in group.all_files}):
-            return group_page(request, group, 400, f"{name} is not an STL or 3MF file of this group.")
+            return group_page(request, group, 400, f"{name} is not an {preview_types_text()} file of this group.")
         try:
             record = read_group_record(group.directory)
             record.preview_file = name or None
@@ -1157,7 +1169,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/models/{model_id}/files/{name}")
     def model_file(request: Request, model_id: str, name: str):
-        """The content of an STL or 3MF file directly in the model folder, for the 3D view."""
+        """The content of an STL, 3MF or OBJ file directly in the model folder, for the 3D view."""
         library, response = library_or_page(request)
         if response:
             return response
@@ -1180,7 +1192,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
         if name and not (is_previewable(name) and name in {f.name for f in model.files}):
-            return details_page(request, library, model, 400, f"{name} is not an STL or 3MF file of this model.")
+            return details_page(request, library, model, 400, f"{name} is not an {preview_types_text()} file of this model.")
         try:
             record = read_sidecar(model.directory)
             record.preview_file = name or None

@@ -94,3 +94,12 @@ def fcstd(path: Path, picture: bytes | None = None) -> Path:
         if picture is not None:
             archive.writestr("thumbnails/Thumbnail.png", picture)
     return path
+
+
+def obj(path: Path, size: float = 20.0, offset=(0, 0, 0), header: str = "") -> Path:
+    """A Wavefront OBJ cube (SPEC-020); header lines (e.g. 'mtllib missing.mtl') come first."""
+    lines = [header] if header else []
+    lines += [f"v {x:g} {y:g} {z:g}" for x, y, z in _vertices(size, offset)]
+    lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in _FACES]
+    path.write_text("\n".join(lines) + "\n", encoding="ascii")
+    return path

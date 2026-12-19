@@ -13,7 +13,15 @@ from pathlib import Path
 from . import discovery, groups
 from .creators import is_own_creation
 from .discovery import LABEL, AdoptionReport
-from .filetypes import FileCategory, classify, filter_types, is_ignored, is_model_file, type_key
+from .filetypes import (
+    FileCategory,
+    classify,
+    filter_types,
+    is_ignored,
+    is_model_file,
+    model_types_text,
+    type_key,
+)
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
@@ -40,7 +48,7 @@ class ProblemKind(Enum):
     DUPLICATE_ID = "Same id as another model (copied directory?)"
     GROUP_WITHOUT_MEMBERS = "Group without members"  # SPEC-014 GRP-26
     LOOSE_FILES = "Files outside any model folder"
-    ONLY_OTHER_FILES = "Folder with only other files, no FCStd, 3MF or STL"
+    ONLY_OTHER_FILES = f"Folder with only other files, no {model_types_text()}"
     EMPTY_FOLDER = "Empty folder"
     ODD_NAME = "Folder name with leading or trailing spaces, or characters not allowed on other systems"
 

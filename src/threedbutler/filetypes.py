@@ -16,6 +16,7 @@ FILE_TYPES: dict[str, tuple[FileCategory, str, str]] = {
     ".fcstd": (FileCategory.CAD, "FreeCAD document", "FCStd"),
     ".3mf": (FileCategory.PRINTABLE, "3D Manufacturing Format", "3MF"),
     ".stl": (FileCategory.PRINTABLE, "Stereolithography", "STL"),
+    ".obj": (FileCategory.PRINTABLE, "Wavefront OBJ", "OBJ"),  # SPEC-020 OBJ-01
 }
 
 _OS_FILES = {"thumbs.db", "desktop.ini"}
@@ -44,6 +45,16 @@ def type_label(key: str) -> str:
 def filter_types() -> list[tuple[str, str]]:
     """(key, label) of all types offered in the file type filter (OVR-08)."""
     return [(ext[1:], entry[2]) for ext, entry in FILE_TYPES.items()]
+
+
+def or_list(items: list[str]) -> str:
+    """'A', 'A or B', 'A, B or C' (NFR-11)."""
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} or {items[-1]}"
+
+
+def model_types_text() -> str:
+    """The model file types for texts, e.g. 'FCStd, 3MF, STL or OBJ' (OVR-08, FIX-01 as changed by SPEC-020)."""
+    return or_list([entry[2] for entry in FILE_TYPES.values()])
 
 
 def is_model_file(name: str) -> bool:

@@ -22,7 +22,7 @@ user's browser on `127.0.0.1`.
 | Language | Python 3.12+ |
 | Web framework | FastAPI, served by Uvicorn, bound to 127.0.0.1 |
 | UI | Server-rendered HTML (Jinja2 templates) with htmx for interactivity; plain CSS |
-| 3D preview | three.js with its STL and 3MF loaders, bundled in the repository (no CDN) |
+| 3D preview | three.js with its STL, 3MF and OBJ loaders, bundled in the repository (no CDN); the OBJ loader added 2026-12-19 for SPEC-020, from the same release (r187) |
 | Metadata storage | JSON sidecar per model (source of truth, LIB-04) |
 | Index / search | In-memory index, rebuilt from the sidecars at start and on rescan (LIB-06). SQLite in the application data directory only when needed (e.g. thumbnail cache, step 3). Amendment 2026-12-13, approved by the user. |
 | HTTP client (SPEC-008) | None: SPEC-008 was withdrawn 2026-12-17. httpx stays a development dependency for the test client only. |

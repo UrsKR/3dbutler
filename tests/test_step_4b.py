@@ -81,9 +81,9 @@ def test_nested_and_deep_are_skipped(library, source):
 
 def test_hidden_folders_and_other_files_ignored(library, source):
     folder(source, ".git/objects", "x.stl")
-    other = source / "objonly"
+    other = source / "steponly"
     other.mkdir()
-    (other / "a.obj").write_bytes(b"x")
+    (other / "a.step").write_bytes(b"x")  # an other file until SPEC-021
     assert rows(preview_bulk(library, source)) == []
 
 

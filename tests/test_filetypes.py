@@ -14,7 +14,7 @@ from threedbutler.filetypes import FileCategory, classify, is_ignored, is_model_
         ("c.stl", FileCategory.PRINTABLE),
         ("C.STL", FileCategory.PRINTABLE),
         ("d.pdf", FileCategory.OTHER),
-        ("e.obj", FileCategory.OTHER),  # SPEC-020 deferred
+        ("e.obj", FileCategory.PRINTABLE),  # SPEC-020 OBJ-01
         ("f.webloc", FileCategory.OTHER),
         ("README", FileCategory.OTHER),
     ],

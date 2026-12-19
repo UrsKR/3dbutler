@@ -5,7 +5,7 @@
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
-  <p>If the folder has FCStd, 3MF or STL files directly in it, it becomes one model, or a group when folders in it
+  <p>If the folder has {{ model_types }} files directly in it, it becomes one model, or a group when folders in it
      have such files too. Otherwise the folders below it with such files are listed: each becomes a model, or
      several together a group. Models of a group or of the list are labelled &ldquo;auto-adopted&rdquo;. The files
      are copied into the library; the chosen folder stays unchanged.</p>

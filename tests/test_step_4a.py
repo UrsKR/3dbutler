@@ -213,14 +213,14 @@ def test_notes_on_the_library(library):
     (library / "Home" / "Empty" / ".DS_Store").write_bytes(b"x")  # hidden files do not count (LIB-18)
     if not WINDOWS:  # (e), still adopted; such a name cannot exist on Windows
         folder(library, "Home/ Spaced ", "x.stl")
-    obj = library / "Home" / "Obj only"
-    obj.mkdir()
-    (obj / "model.obj").write_bytes(b"x")  # (f)
+    step = library / "Home" / "Step only"
+    step.mkdir()
+    (step / "model.step").write_bytes(b"x")  # (f); STEP is an other file until SPEC-021
     lib = Library(library)
     report = lib.refresh(adopt=True)
     assert len(report.adopted) == (0 if WINDOWS else 1)
     expected = [("EMPTY_FOLDER", "Empty"), ("LOOSE_FILES", "Home"), ("ODD_NAME", " Spaced "),
-                ("ONLY_OTHER_FILES", "Obj only")]
+                ("ONLY_OTHER_FILES", "Step only")]
     assert kinds(lib.problems) == [k for k in expected if not (WINDOWS and k[0] == "ODD_NAME")]
 
 

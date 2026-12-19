@@ -8,7 +8,7 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
-from .filetypes import is_ignored, is_model_file
+from .filetypes import is_ignored, is_model_file, model_types_text
 from .importer import ImportRejected, UploadedFile, import_model, plan_target, resolve_folder
 from .library import FileEntry, check_root, list_files
 from .naming import names_equal
@@ -49,7 +49,7 @@ def check_source(root: Path, source: Path) -> list[os.DirEntry]:
     except OSError as error:
         raise ImportRejected(f"The folder {source} cannot be read: {error.strerror or error}") from error
     if not any(e.is_file() and is_model_file(e.name) for e in entries):
-        raise ImportRejected(f"The folder {source} contains no model file (FCStd, 3MF or STL) directly in it.")
+        raise ImportRejected(f"The folder {source} contains no model file ({model_types_text()}) directly in it.")
     return entries
 
 
