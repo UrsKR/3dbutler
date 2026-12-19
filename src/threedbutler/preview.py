@@ -25,6 +25,7 @@ _FORMATS = {".stl": "stl", ".3mf": "3mf", ".obj": "obj"}  # SPEC-020 OBJ-02
 # PRV-05, GRP-14, OBJ-05 (Q-195): the automatic thumbnail order
 THUMBNAIL_ORDER = ("3mf", "stl", "obj")
 FREECAD_PICTURE = "thumbnails/Thumbnail.png"  # SPEC-012: where FreeCAD stores its preview picture
+FUSION_PICTURE = "/Previews/small.png"  # SPEC-023 FUS-04: the end of the entry name in F3D files
 
 
 class InvalidThumbnail(ValueError):
@@ -93,11 +94,15 @@ def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str 
     return thumbnail_source(record, files)
 
 
-def freecad_picture(path: Path) -> bytes | None:
-    """FCP-03: the PNG FreeCAD stored in the file, or None (no picture, not a PNG, too large, unreadable)."""
+def _zip_picture(path: Path, choose) -> bytes | None:
+    """FCP-03, FUS-04: the PNG entry choose() picks from the archive's names, or None (no picture, not a PNG,
+    too large, unreadable)."""
     try:
         with zipfile.ZipFile(path) as archive:
-            info = archive.getinfo(FREECAD_PICTURE)
+            name = choose(archive.namelist())
+            if name is None:
+                return None
+            info = archive.getinfo(name)
             if info.file_size > MAX_THUMBNAIL:
                 return None
             data = archive.read(info)
@@ -106,13 +111,44 @@ def freecad_picture(path: Path) -> bytes | None:
     return data if data.startswith(PNG_SIGNATURE) else None
 
 
-def freecad_picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
-    """FCP-01: for models without previewable files (STL, 3MF, OBJ), the first FCStd file (case ignored) with a picture."""
+def freecad_picture(path: Path) -> bytes | None:
+    """FCP-03: the PNG FreeCAD stored in the file."""
+    return _zip_picture(path, lambda names: FREECAD_PICTURE if FREECAD_PICTURE in names else None)
+
+
+def fusion_picture(path: Path) -> bytes | None:
+    """FUS-04: the PNG Fusion stored in an F3D file: the first entry ending in /Previews/small.png."""
+    return _zip_picture(path, lambda names: next((n for n in names if n.endswith(FUSION_PICTURE)), None))
+
+
+# Extension -> (reader, program named in the note of the details page); FCStd first (FUS-04). F3Z has no
+# picture until a file can be checked (FUS-05).
+PICTURE_TYPES = {".fcstd": (freecad_picture, "FreeCAD"), ".f3d": (fusion_picture, "Fusion")}
+
+
+def stored_picture(path: Path) -> bytes | None:
+    """The picture a CAD program stored in the file (FCP-03, FUS-04), or None."""
+    entry = PICTURE_TYPES.get(path.suffix.lower())
+    return entry[0](path) if entry else None
+
+
+def picture_program(name: str) -> str:
+    """'FreeCAD' or 'Fusion', for "Picture saved by ..." (FCP-02, FUS-04)."""
+    return PICTURE_TYPES[PurePath(name).suffix.lower()][1]
+
+
+def picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
+    """FCP-01, FUS-04: for models without previewable files (STL, 3MF, OBJ), the first FCStd file with a picture,
+    otherwise the first F3D file with one (alphabetical within each type, case ignored)."""
     if any(is_previewable(f.name) for f in files):
         return None
-    candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == ".fcstd"),
-                        key=lambda f: (f.name.casefold(), f.name))
-    return next((f for f in candidates if freecad_picture(directory / f.name) is not None), None)
+    for suffix in PICTURE_TYPES:
+        candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == suffix),
+                            key=lambda f: (f.name.casefold(), f.name))
+        found = next((f for f in candidates if stored_picture(directory / f.name) is not None), None)
+        if found:
+            return found
+    return None
 
 
 class ThumbnailCache:

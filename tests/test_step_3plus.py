@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from meshes import PNG, fcstd, png_image
 
 from threedbutler.library import list_files
-from threedbutler.preview import ThumbnailCache, freecad_picture, freecad_picture_source
+from threedbutler.preview import ThumbnailCache, freecad_picture, picture_source
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
@@ -91,14 +91,14 @@ def test_source_is_first_fcstd_with_picture(library):
     fcstd(directory / "a.FCStd")
     fcstd(directory / "B.FCStd", PICTURE)
     fcstd(directory / "c.FCStd", png_image(rgb=(1, 2, 3)))
-    assert freecad_picture_source(directory, list_files(directory)).name == "B.FCStd"
+    assert picture_source(directory, list_files(directory)).name == "B.FCStd"
 
 
 def test_never_with_printable_files(library):
     """FCP-01, AC-2."""
     directory = make_model(library, "Lid", id=ID, files=("lid.stl",))
     fcstd(directory / "lid.FCStd", PICTURE)
-    assert freecad_picture_source(directory, list_files(directory)) is None
+    assert picture_source(directory, list_files(directory)) is None
 
 
 def card(page_text, model_id):
@@ -111,7 +111,7 @@ def test_overview_card_shows_picture(client, library):
     directory = make_model(library, "Lid", id=ID, files=())
     fcstd(directory / "lid.FCStd", PICTURE)
     text = card(client.get("/").text, ID)
-    url = re.search(rf'src="(/models/{ID}/freecad-picture/lid\.FCStd\?v=[0-9a-f]{{32}})"', text).group(1)
+    url = re.search(rf'src="(/models/{ID}/picture/lid\.FCStd\?v=[0-9a-f]{{32}})"', text).group(1)
     assert "placeholder" not in text and "data-thumb-source" not in text
     response = client.get(url)
     assert response.status_code == 200 and response.content == PICTURE
@@ -124,7 +124,7 @@ def test_overview_prefers_printable_file(client, library):
     directory = make_model(library, "Lid", id=ID, files=("lid.stl",))
     fcstd(directory / "lid.FCStd", PICTURE)
     text = card(client.get("/").text, ID)
-    assert "freecad-picture" not in text and f'data-thumb-source="/models/{ID}/files/lid.stl"' in text
+    assert "/picture/" not in text and f'data-thumb-source="/models/{ID}/files/lid.stl"' in text
 
 
 def test_details_page_shows_picture(client, library):
@@ -133,7 +133,7 @@ def test_details_page_shows_picture(client, library):
     fcstd(directory / "lid.FCStd", PICTURE)
     text = client.get(f"/models/{ID}").text
     view = text[text.index('class="viewer'):text.index("</section>", text.index('class="viewer'))]
-    assert f'src="/models/{ID}/freecad-picture/lid.FCStd?v=' in view
+    assert f'src="/models/{ID}/picture/lid.FCStd?v=' in view
     assert "lid.FCStd" in view and "Picture saved by FreeCAD" in view
     assert "data-src" not in view and "dimensions" not in view and "Reset view" not in view
     lid_row = text[text.index("<tr><td>lid.FCStd</td>"):text.index("</tr>", text.index("<tr><td>lid.FCStd</td>"))]
@@ -156,11 +156,11 @@ def test_picture_address_is_guarded(client, library):
     directory = make_model(library, "Lid", id=ID, files=("lid.stl", "info.pdf"))
     fcstd(directory / "lid.FCStd", PICTURE)
     fcstd(directory / "empty.FCStd")
-    assert client.get(f"/models/{ID}/freecad-picture/empty.FCStd").status_code == 404
-    assert client.get(f"/models/{ID}/freecad-picture/info.pdf").status_code == 404
-    assert client.get(f"/models/{ID}/freecad-picture/missing.FCStd").status_code == 404
-    assert client.get("/models/unknown/freecad-picture/lid.FCStd").status_code == 404
-    assert client.get(f"/models/{ID}/freecad-picture/lid.FCStd").status_code == 200  # FCP-02: also when STL exists
+    assert client.get(f"/models/{ID}/picture/empty.FCStd").status_code == 404
+    assert client.get(f"/models/{ID}/picture/info.pdf").status_code == 404
+    assert client.get(f"/models/{ID}/picture/missing.FCStd").status_code == 404
+    assert client.get("/models/unknown/picture/lid.FCStd").status_code == 404
+    assert client.get(f"/models/{ID}/picture/lid.FCStd").status_code == 200  # FCP-02: also when STL exists
 
 
 def test_library_stays_untouched(client, library):
@@ -171,5 +171,5 @@ def test_library_stays_untouched(client, library):
     before = snapshot(library)
     client.get("/")
     client.get(f"/models/{ID}")
-    client.get(re.search(r'src="(/models/[^"]+freecad-picture[^"]+)"', client.get("/").text).group(1))
+    client.get(re.search(r'src="(/models/[^"]+/picture/[^"]+)"', client.get("/").text).group(1))
     assert snapshot(library) == before

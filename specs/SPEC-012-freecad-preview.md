@@ -2,7 +2,8 @@
 
 - Status: Approved (2026-12-15, narrowed by the user to the picture FreeCAD stores in the file; build step 3+, task 3d)
 - Earlier: Deferred (decision 2026-12-13: simplicity first, previews limited to STL and 3MF for now)
-- Related: SPEC-003, SPEC-009
+- Related: SPEC-003, SPEC-009, SPEC-023 (FUS-04 uses the same mechanism for F3D files; since 0.9.1 the
+  picture address is `/models/<id>/picture/<file>` for both)
 
 ## Purpose
 

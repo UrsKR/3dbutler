@@ -335,7 +335,7 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .file-actions .thumb-badge { vertical-align: middle; }
 .picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 .picture-note { margin-left: auto; white-space: nowrap; }
-.thumbnail[src*="/freecad-picture/"] { object-fit: contain; }  /* square pictures, shown whole (SPEC-012) */
+.thumbnail[src*="/picture/"] { object-fit: contain; }  /* square pictures, shown whole (SPEC-012, FUS-04) */
 
 /* Step 3++: deleting (SPEC-029 D-1, D-2) and tidying (SPEC-034 D-2) */
 button.danger, .button.danger { color: var(--error); border-color: var(--error); background: var(--panel); }

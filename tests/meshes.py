@@ -103,3 +103,14 @@ def obj(path: Path, size: float = 20.0, offset=(0, 0, 0), header: str = "") -> P
     lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in _FACES]
     path.write_text("\n".join(lines) + "\n", encoding="ascii")
     return path
+
+
+def f3d(path: Path, picture: bytes | None = None, folder: str = "FusionAssetName[Active]") -> Path:
+    """A Fusion archive as found in the collection: a zip archive, optionally with its preview picture
+    `<folder>/Previews/small.png` (SPEC-023 FUS-04)."""
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("Manifest.dat", "x")
+        archive.writestr(f"{folder}/Manifest.dat", "x")
+        if picture is not None:
+            archive.writestr(f"{folder}/Previews/small.png", picture)
+    return path

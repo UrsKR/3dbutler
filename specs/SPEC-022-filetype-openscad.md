@@ -1,6 +1,7 @@
 # SPEC-022: OpenSCAD source files
 
-- Status: Approved by the user 2026-12-19 (refined for step 9; Q-194 to Q-199 answered 2026-12-19); sub-step 9b. Earlier: Deferred (decision
+- Status: Implemented in version 0.9.1 (sub-step 9b), built 2026-12-19 (OPE-01 to OPE-04, AC-1 to AC-5
+  covered by `tests/test_step_9b.py`); reviewed and approved by the user 2026-12-19. Approved by the user 2026-12-19. Earlier: Deferred (decision
   2026-12-13, Q-036: one spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10, FIL-11), SPEC-009 (PRV-03), SPEC-005 (OVR-08),

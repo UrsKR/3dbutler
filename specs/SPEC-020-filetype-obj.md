@@ -1,8 +1,8 @@
 # SPEC-020: OBJ (Wavefront) mesh files
 
 - Status: Implemented in version 0.9.0 (sub-step 9a), built 2026-12-19 (OBJ-01, OBJ-02, OBJ-04 to OBJ-06,
-  AC-1 to AC-6 covered by `tests/test_step_9a.py` and `tests/ui/test_ui_9a.py`); awaiting the user's
-  review. Approved by the user 2026-12-19 (Q-194 to Q-199 answered 2026-12-19). Earlier: Deferred
+  AC-1 to AC-6 covered by `tests/test_step_9a.py` and `tests/ui/test_ui_9a.py`); reviewed and approved
+  by the user 2026-12-19. Approved by the user 2026-12-19 (Q-194 to Q-199 answered 2026-12-19). Earlier: Deferred
   (decision 2026-12-13, Q-036: one spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-009 (PRV-01 to PRV-13), SPEC-005 (OVR-08),

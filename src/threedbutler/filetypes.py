@@ -17,6 +17,9 @@ FILE_TYPES: dict[str, tuple[FileCategory, str, str]] = {
     ".3mf": (FileCategory.PRINTABLE, "3D Manufacturing Format", "3MF"),
     ".stl": (FileCategory.PRINTABLE, "Stereolithography", "STL"),
     ".obj": (FileCategory.PRINTABLE, "Wavefront OBJ", "OBJ"),  # SPEC-020 OBJ-01
+    ".scad": (FileCategory.CAD, "OpenSCAD source", "SCAD"),  # SPEC-022 OPE-01
+    ".f3d": (FileCategory.CAD, "Autodesk Fusion archive", "F3D"),  # SPEC-023 FUS-01
+    ".f3z": (FileCategory.CAD, "Autodesk Fusion archive with references", "F3Z"),  # SPEC-023 FUS-05
 }
 
 _OS_FILES = {"thumbs.db", "desktop.ini"}
@@ -33,7 +36,7 @@ def format_name(name: str) -> str:
 
 
 def type_key(name: str) -> str | None:
-    """Key of a supported file type ('fcstd', '3mf', 'stl'), or None for other files."""
+    """Key of a supported file type ('fcstd', '3mf', 'stl', ...), or None for other files."""
     suffix = PurePath(name).suffix.lower()
     return suffix[1:] if suffix in FILE_TYPES else None
 

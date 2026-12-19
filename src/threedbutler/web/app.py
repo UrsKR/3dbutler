@@ -10,7 +10,7 @@ import secrets
 import threading
 from dataclasses import asdict
 from datetime import datetime
-from pathlib import Path, PurePath
+from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse
 
 from fastapi import FastAPI, Request
@@ -80,13 +80,14 @@ from ..preview import (
     InvalidThumbnail,
     ThumbnailCache,
     automatic_order_text,
-    freecad_picture,
-    freecad_picture_source,
     group_thumbnail_source,
     initial_preview,
     is_previewable,
+    picture_program,
+    picture_source,
     preview_format,
     preview_types_text,
+    stored_picture,
     thumbnail_source,
     too_large,
 )
@@ -293,8 +294,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     "key": key}
         source = thumbnail_source(model.record, model.files)
         if source is None:
-            picture = freecad_picture_source(model.directory, model.files)  # SPEC-012 FCP-01
-            return {"url": freecad_picture_url(model, picture)} if picture else {}
+            picture = picture_source(model.directory, model.files)  # SPEC-012 FCP-01, SPEC-023 FUS-04
+            return {"url": picture_url(model, picture)} if picture else {}
         if too_large(source):
             return {}
         key = thumbnails.key(model.record.id, source)
@@ -320,9 +321,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         library = state.library()
         return [m.record.id for m in library.models] + [g.record.id for g in library.groups]
 
-    def freecad_picture_url(model, entry) -> str:
-        """FCP-01, FCP-02: versioned by the file's name, size and time, so a changed file shows its new picture."""
-        return f"/models/{model.record.id}/freecad-picture/{quote(entry.name)}?v={thumbnails.key(model.record.id, entry)}"
+    def picture_url(model, entry) -> str:
+        """FCP-01, FCP-02, FUS-04: versioned by the file's name, size and time, so a changed file shows its new
+        picture."""
+        return f"/models/{model.record.id}/picture/{quote(entry.name)}?v={thumbnails.key(model.record.id, entry)}"
 
     def current_appearance() -> str:
         try:
@@ -1158,8 +1160,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=initial_preview(model.record, model.files, preview),  # DET-03, D-6
                       thumbnail_file=thumbnail_source(model.record, model.files),
-                      freecad=freecad_picture_source(model.directory, model.files),  # SPEC-012 FCP-02
-                      freecad_picture_url=freecad_picture_url,
+                      picture=picture_source(model.directory, model.files),  # SPEC-012 FCP-02, FUS-04
+                      picture_url=picture_url, picture_program=picture_program,
                       thumbnail_chosen=bool(model.record.preview_file) and any(
                           f.name == model.record.preview_file and is_previewable(f.name) for f in model.files),
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
@@ -1204,16 +1206,17 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}?{urlencode({'preview': shown})}", status_code=303)
 
-    @app.get("/models/{model_id}/freecad-picture/{name}")
-    def freecad_picture_image(request: Request, model_id: str, name: str):
-        """SPEC-012 FCP-02, FCP-03: the picture stored in an FCStd file of the model, read on demand."""
+    @app.get("/models/{model_id}/picture/{name}")
+    def stored_picture_image(request: Request, model_id: str, name: str):
+        """SPEC-012 FCP-02, FCP-03, SPEC-023 FUS-04: the picture stored in a CAD file of the model, read on
+        demand."""
         library, response = library_or_page(request)
         if response:
             return response
         model = library.get(model_id)
-        if model is None or PurePath(name).suffix.lower() != ".fcstd" or name not in {f.name for f in model.files}:
+        if model is None or name not in {f.name for f in model.files}:
             return PlainTextResponse("No such picture.", status_code=404)
-        data = freecad_picture(model.directory / name)
+        data = stored_picture(model.directory / name)
         if data is None:
             return PlainTextResponse("No such picture.", status_code=404)
         return Response(data, media_type="image/png", headers={"Cache-Control": "max-age=31536000, immutable"})

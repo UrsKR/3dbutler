@@ -1,6 +1,7 @@
 # SPEC-023: Fusion (F3D, F3Z) archive files
 
-- Status: Approved by the user 2026-12-19 (refined for step 9; Q-194 to Q-199 answered 2026-12-19); sub-step 9b. Earlier: Deferred
+- Status: Implemented in version 0.9.1 (sub-step 9b), built 2026-12-19 (FUS-01 to FUS-05, AC-1 to AC-5
+  covered by `tests/test_step_9b.py`); reviewed and approved by the user 2026-12-19. Approved by the user 2026-12-19. Earlier: Deferred
   (decision 2026-12-13, Q-036: one spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-012 (FCP-01 to FCP-03, the same idea for FCStd),
@@ -52,7 +53,8 @@ are listed as other files (SPEC-018).
   has STL and 3MF files, so its thumbnail does not change (with FUS-04 too).
 - **FUS-04 (Q-197):** small, because the FCStd picture code (SPEC-012) can be reused with another entry
   name. Which entry to read: the first entry ending in `/Previews/small.png`, since the folder name
-  before it may vary (to verify). The order between FCStd and F3D pictures in a model that has both:
+  before it may vary (to verify with more files). Checked 2026-12-19: the code reads the picture of the
+  collection's F3D file (12613 bytes). The order between FCStd and F3D pictures in a model that has both:
   FCStd first (alphabetical within each type), as in FUS-04.
 
 ## Out of scope
