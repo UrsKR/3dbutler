@@ -49,7 +49,15 @@ from ..filetypes import (
     type_key,
     type_label,
 )
-from ..folder_fixes import FixError, create_model_folders, delete_empty_folder, plan_model_folders
+from ..folder_fixes import (
+    FixError,
+    create_member_folders,
+    create_model_folders,
+    delete_empty_folder,
+    plan_member_folders,
+    plan_model_folders,
+    staying_files,
+)
 from ..folder_import import import_folder, preview_folder
 from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
@@ -953,6 +961,20 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return {"title": record.title, "description": record.description,
                 "parts": part_names(record.file_info), "orphan_actions": {}}
 
+    def member_folders_confirmation(group) -> str | None:
+        """SPEC-043 OWN-01, OWN-06: None when the group has no own model files."""
+        plan = plan_member_folders(group.directory)
+        if not plan:
+            return None
+        parts = [f"{name} with {', '.join(files)}" for name, files in plan]
+        where = group.record.title
+        if len(plan) == 1:
+            text = f"Create the member folder {parts[0]} in {where}?"
+        else:
+            text = f"Create {plural(len(plan), 'member folder')} in {where}: {'; '.join(parts)}?"
+        staying = staying_files(group.directory, plan)
+        return text + (f" Staying with the group: {', '.join(staying)}." if staying else "")
+
     def group_edit_page(request: Request, group, values: dict, stamp: str, status_code: int = 200,
                         error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
                         plan=None):
@@ -964,7 +986,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       orphans=orphaned_parts(record.file_info, [f.name for f in files]),
                       rule_zero=rule_zero_note(*missing_part_names(files, values["parts"]), record.title, "group"),
                       part_problems=part_problems or {},
-                      tidy=tidy_offered(files, record, plan_tidy(group.directory, record)))
+                      tidy=tidy_offered(files, record, plan_tidy(group.directory, record)),
+                      member_folders=member_folders_confirmation(group))
 
     @app.get("/groups/{group_id}/edit")
     def group_edit(request: Request, group_id: str):
@@ -1040,6 +1063,26 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return RedirectResponse("/?" + urlencode({"group_removed": group.record.title}), status_code=303)
         state.add(group.directory)
         return RedirectResponse(f"/groups/{group_id}/edit", status_code=303)
+
+    @app.post("/groups/{group_id}/member-folders")
+    async def group_member_folders(request: Request, group_id: str):
+        """SPEC-043: the group's own model files into new member folders; confirmed on the page (OWN-06)."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        if not plan_member_folders(group.directory):
+            return group_edit_page(request, group, group_values(group.record),
+                                   fingerprint(group.directory, GROUP_RECORD_NAME), 400,
+                                   "The group has no model files of its own.")
+        try:
+            await run_in_threadpool(create_member_folders, group.directory)
+        except FixError as exc:  # OWN-07: the page shows the state on disk
+            state.add(group.directory)
+            group = state.library().get_group(group_id)
+            return group_edit_page(request, group, group_values(group.record),
+                                   fingerprint(group.directory, GROUP_RECORD_NAME), 500, str(exc))
+        state.add(group.directory)
+        return RedirectResponse(f"/groups/{group_id}", status_code=303)
 
     @app.get("/groups/{group_id}/tidy")
     def group_tidy_get(request: Request, group_id: str):

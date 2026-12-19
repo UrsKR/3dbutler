@@ -231,6 +231,6 @@ def test_open_in_default_application(config_dir, library, name):
 
 def test_version_and_release_notes():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "0.9.1"
+    assert project["project"]["version"] >= "0.9.1"
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.9.1"
+    assert "0.9.1" in [r.get("version") for r in ET.parse(metainfo).getroot().iter("release")]

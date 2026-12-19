@@ -4,15 +4,19 @@ FIX-01 "Create model folder(s)": loose model files of a folder are grouped by th
 extension (ignoring case, Q-185); each group moves into a new folder named by LIB-05, which the
 following rescan adopts as a model (FIX-05). FIX-02 "Delete folder": only a folder holding nothing but
 ignored files, never a subfolder, hidden ones included (Q-188).
+
+SPEC-043: the same grouping moves a group's own model files into new member folders (OWN-01 to OWN-08).
 """
 
 import shutil
 from pathlib import Path
 
+from .discovery import source_links
 from .filetypes import is_ignored, is_model_file
-from .groups import GROUP_RECORD_NAME
+from .groups import GROUP_RECORD_NAME, read_group_record, write_group_record
+from .linkfiles import is_link_file
 from .naming import sanitize_name
-from .sidecar import SIDECAR_NAME
+from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, write_sidecar
 
 
 class FixError(Exception):
@@ -74,6 +78,53 @@ def create_model_folders(folder: Path) -> list[Path]:
             failed = next((m for m in members if m not in moved), name)
             raise FixError(f"{done}{failed} could not be moved into {name}: {error.strerror or error}. "
                            "The list shows the current state.") from error
+    return created
+
+
+def plan_member_folders(group_dir: Path) -> list[tuple[str, list[str]]]:
+    """SPEC-043 OWN-02, OWN-03: the member folders to create from the group's own model files, as FIX-01;
+    with exactly one, the group's link files go along too."""
+    plan = plan_model_folders(group_dir)
+    if len(plan) == 1:
+        name, files = plan[0]
+        links = [f for f in _visible_files(group_dir) if is_link_file(f) and f not in files]
+        plan = [(name, sorted(files + links))]
+    return plan
+
+
+def staying_files(group_dir: Path, plan: list[tuple[str, list[str]]]) -> list[str]:
+    """OWN-06: the group's own files that stay with the group."""
+    moving = {f for _, files in plan for f in files}
+    return [f for f in _visible_files(group_dir) if f not in moving]
+
+
+def create_member_folders(group_dir: Path) -> list[Path]:
+    """SPEC-043: new members with a sidecar each (OWN-04, no keyword, Q-202); part names and the chosen
+    thumbnail follow the files (OWN-04, OWN-05). Stops at the first failure and names what was done (OWN-07)."""
+    created: list[Path] = []
+    for name, files in plan_member_folders(group_dir):
+        target = group_dir / name
+        moved: list[str] = []
+        try:
+            target.mkdir()
+            created.append(target)
+            for file in files:
+                (group_dir / file).rename(target / file)
+                moved.append(file)
+            group = read_group_record(group_dir)
+            member = ModelRecord.new(name)
+            member.source_urls = source_links(target)  # ADD-06, OWN-03
+            member.file_info = {f: group.file_info.pop(f) for f in files if f in group.file_info}
+            if group.preview_file in files:
+                group.preview_file = f"{name}/{group.preview_file}"
+            write_sidecar(target, member)
+            group.updated_at = now_iso()
+            write_group_record(group_dir, group)
+        except OSError as error:
+            done = f"Created {', '.join(p.name for p in created)}. " if created else ""
+            failed = next((f for f in files if f not in moved), name)
+            raise FixError(f"{done}{failed} could not be moved into {name}: {error.strerror or error}. "
+                           "The page shows the current state.") from error
     return created
 
 

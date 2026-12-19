@@ -42,6 +42,7 @@
       <legend>Files of the group</legend>
       {% if rule_zero %}<p class="rule-zero hint" role="status">{{ rule_zero }}</p>{% endif %}
       {% if tidy %}<a class="button tidy" href="/groups/{{ group.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
+      {% if member_folders %}<button type="submit" form="member-folders" class="button tidy" data-confirm="{{ member_folders }}" data-confirm-action="Create">Move own model files into member folders</button>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
       {% if files %}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -88,6 +89,7 @@
     </div>
   </form>
   <form id="delete-file" method="post" action="/groups/{{ group.record.id }}/delete-file" data-needs-saved></form>
+  {% if member_folders %}<form id="member-folders" method="post" action="/groups/{{ group.record.id }}/member-folders" data-needs-saved></form>{% endif %}
   {% if not conflict %}
   <div class="danger-zone">
     <a class="button danger" href="/groups/{{ group.record.id }}/delete" data-needs-saved>Delete group</a>

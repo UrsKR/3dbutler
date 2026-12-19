@@ -1,6 +1,8 @@
 # SPEC-043: Moving a group's own model files into member folders
 
-- Status: In Review (Q-200 to Q-203 answered 2026-12-19)
+- Status: Implemented in version 0.9.2 (sub-step 9c), built 2026-12-19 (OWN-01 to OWN-08, AC-1 to AC-7
+  covered by `tests/test_step_9c.py` and `tests/ui/test_ui_9c.py`); reviewed and approved by the user 2026-12-19. Approved by the user 2026-12-19
+  (Q-200 to Q-203 answered 2026-12-19)
 - Owner: (user)
 - Related: SPEC-014 (GRP-09, GRP-13, GRP-14, GRP-16, GRP-24, GRP-26, GRP-27), SPEC-035 (members),
   SPEC-041 (FIX-01, FIX-04, FIX-05, grouping rule reused), SPEC-004 (ADD-06, link files), SPEC-027 (part names)

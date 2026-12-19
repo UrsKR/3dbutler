@@ -61,7 +61,7 @@
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
 | [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
-| [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | In Review |
+| [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
