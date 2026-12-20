@@ -8,8 +8,8 @@
   10a done. 10b built 2026-12-20 (version 0.10.1; `tests/test_step_10b.py`; window start check of the
   Windows application in the release workflow, passed in its run by hand 2026-12-20: 10b done; the check
   by hand on Windows follows when someone with Windows reports, Q-217). 10c built 2026-12-20 (version
-  0.10.2; `tests/test_step_10c.py`); open: the release workflow's window check of the Flatpak and the
-  user's check by hand on Linux (Q-223) (WIN-08 and
+  0.10.2; `tests/test_step_10c.py`); the release workflow's window check of the Flatpak passed
+  2026-12-20; open: the user's check by hand on Linux (Q-223) (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10
@@ -197,6 +197,10 @@ compressed).
   b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d, the same from web.mit.edu,
   2026-12-20; licence BSD-style, NOTICE of the archive). The first build could not reach kerberos.org
   (timed out); web.mit.edu is named as a second address.
+- Release run by hand (2026-12-20): the Flatpak builds with Kerberos, `libgssapi_krb5.so.2` is no longer
+  missing, and the installed Flatpak shows its window on the build machine (window check passed).
+  Whether Qt's web engine works in the Flatpak's sandbox beyond loading the page (3D preview with a GPU,
+  file dialog, Wayland) is for the user's check by hand (Q-223).
 - Start check of the release workflow: on Linux a second start check of the installed Flatpak without
   `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
 - README: the Linux download opens a window; the command install names the system libraries Qt may

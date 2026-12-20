@@ -87,6 +87,7 @@ watched in 10c.
 - `private_mode=False` with the storage in 3D Butler's cache folder, so that state kept by the pages
   survives a restart.
 - Linux: Qt (Q-220, 2026-12-20), from ready-built packages, in the Flatpak and for the command install.
+  The Flatpak builds MIT Kerberos, which Qt needs and its runtime lacks (SPEC-039, Q-224).
 
 ## Consequences
 
