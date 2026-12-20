@@ -195,7 +195,8 @@ compressed).
   drivers, speech, smart cards, EGLFS display plugins). Remedy (Q-224, decided): build MIT Kerberos
   1.22.5 as an extra module of the Flatpak (source from kerberos.org, SHA-256
   b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d, the same from web.mit.edu,
-  2026-12-20; licence BSD-style, NOTICE of the archive).
+  2026-12-20; licence BSD-style, NOTICE of the archive). The first build could not reach kerberos.org
+  (timed out); web.mit.edu is named as a second address.
 - Start check of the release workflow: on Linux a second start check of the installed Flatpak without
   `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
 - README: the Linux download opens a window; the command install names the system libraries Qt may

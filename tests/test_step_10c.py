@@ -82,6 +82,7 @@ def test_version_and_release_notes():
 # --- Q-224: Kerberos, which Qt needs and the Flatpak runtime lacks (second release run, 2026-12-20) --------
 
 KRB5_URL = "https://kerberos.org/dist/krb5/1.22/krb5-1.22.5.tar.gz"
+KRB5_MIRROR = "https://web.mit.edu/kerberos/dist/krb5/1.22/krb5-1.22.5.tar.gz"  # same checksum, 2026-12-20
 KRB5_SHA256 = "b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d"
 
 
@@ -90,6 +91,7 @@ def test_flatpak_builds_kerberos():
     module = modules.split("- name: krb5", 1)[1].split("\n  - name:", 1)[0]
     assert f"url: {KRB5_URL}" in module
     assert f"sha256: {KRB5_SHA256}" in module
+    assert f"- {KRB5_MIRROR}" in module.split("mirror-urls:", 1)[1]  # the first download timed out
     assert "subdir: src" in module  # the archive's configure script is in src
     assert "- name: metainfo" in modules  # the software centre data stays
 
