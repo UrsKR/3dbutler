@@ -50,9 +50,24 @@ on Apple silicon, Python 3.13, renderer `wkwebview`:
 | Browser storage after a restart (SPEC-044 COL-05) | kept with `private_mode=False`, a fixed `storage_path` and the same port; lost when the port changes (storage belongs to the address including the port) |
 | Minimise, restore, bring to front | no error |
 
-Not checkable by a script, left to the user's check with the built window: choosing a file in the
-system's dialog and dropping files (FIL-05), clicking through a confirmation, a click on the Dock icon,
-"Quit" from the Dock.
+Not checkable by a script, checked by hand by the user with the built window (2026-12-20, all pass):
+choosing a file in the system's dialog and dropping files (FIL-05), clicking through a confirmation,
+copy and paste in text fields, closing the window and a click on the Dock icon, "Quit" from the Dock,
+"Open in browser" from the icon and the application menu.
+
+## Window check on GitHub Actions (2026-12-20)
+
+`tools/window_check.py` through `.github/workflows/window-check.yml`, two starts each:
+
+| Check | Windows Server 2025, `edgechromium` | Ubuntu, Qt (`qtwebengine`) under xvfb |
+|---|---|---|
+| 3D preview | loads, 20 × 20 × 20 mm, WebGL and WebGL 2 | fails: Chromium blocks the software renderer (llvmpipe) of the build machine, which has no GPU ("WebGL2 blocklisted") |
+| Dialogs, file input, `target="_blank"`, `window.pywebview` | all present | all present |
+| Storage after restart | kept | not reached (the first start failed) |
+| Minimise, restore, to front | no error | no error |
+
+The Linux result is read as a limit of the build machine, to be confirmed by a rerun that ignores
+Chromium's GPU blocklist there and by the user's check on a Linux desktop.
 
 ## Decision (proposed)
 

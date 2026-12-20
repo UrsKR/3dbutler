@@ -19,6 +19,7 @@ import sys
 import tempfile
 import threading
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
@@ -74,7 +75,7 @@ def main() -> int:
         time.sleep(0.05)
 
     results = {"system": platform.platform(), "python": platform.python_version(),
-               "pywebview": getattr(webview, "__version__", None)}
+               "pywebview": version("pywebview")}
     out = args.out or work / "result.json"
 
     def finish():

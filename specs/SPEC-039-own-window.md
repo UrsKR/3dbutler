@@ -2,7 +2,9 @@
 
 - Status: Partly implemented: 10a built 2026-12-20 (version 0.10.0; window on macOS and in the macOS
   application; WIN-01 to WIN-07, WIN-09, WIN-10 for all systems, `tests/test_step_10a.py`,
-  `tests/ui/test_ui_10a.py`), awaiting the user's check by hand; open: 10b Windows, 10c Linux (WIN-08 and
+  `tests/ui/test_ui_10a.py`); checked by hand on macOS by the user 2026-12-20 (file dialog and drag and
+  drop, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
+  icon and menu: all pass); open: 10b Windows, 10c Linux (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10

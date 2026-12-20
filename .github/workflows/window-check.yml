@@ -43,9 +43,13 @@ jobs:
 
       - name: Window check, first start (Linux)
         if: runner.os == 'Linux'
+        env:
+          QTWEBENGINE_CHROMIUM_FLAGS: --ignore-gpu-blocklist  # no GPU here; Chromium blocks the software renderer
         run: xvfb-run -a uv run --with "pywebview[qt]" python tools/window_check.py --out results/first.json
 
       - name: Window check, second start (Linux)
         if: runner.os == 'Linux'
+        env:
+          QTWEBENGINE_CHROMIUM_FLAGS: --ignore-gpu-blocklist  # no GPU here; Chromium blocks the software renderer
         run: xvfb-run -a uv run --with "pywebview[qt]" python tools/window_check.py --out results/second.json
 
