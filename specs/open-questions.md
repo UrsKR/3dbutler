@@ -9,6 +9,10 @@ affected spec. Answered questions stay here for traceability.
 |----|------|----------|----------|--------|
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
+| Q-220 | SPEC-039 | Engine of the window on Linux: Qt from ready-built packages, or GTK with WebKitGTK? | Qt: checked by the Window check, no system parts needed in the Flatpak. | |
+| Q-221 | SPEC-039 WIN-11 | The Flatpak gets access to the display (Wayland, X11 as fall-back), IPC and the GPU? | Yes; a window needs them, WebGL needs the GPU. | |
+| Q-222 | SPEC-039 WIN-11 | Command install on Linux: Qt packages (about 215 MB) as a dependency, or an option `threedbutler[window]`? | A dependency on Linux, so that the window works without further steps. | |
+| Q-223 | SPEC-039 | Check by hand on Linux with the Flatpak, on Wayland and X11 where possible? | Yes, by the user. | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |

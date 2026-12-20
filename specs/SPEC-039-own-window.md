@@ -6,7 +6,8 @@
   drop, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
   icon and menu: all pass); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):
   10a done. 10b built 2026-12-20 (version 0.10.1; `tests/test_step_10b.py`; window start check of the
-  Windows application in the release workflow, to be confirmed by its next run); open: 10c Linux (WIN-08 and
+  Windows application in the release workflow, passed in its run by hand 2026-12-20: 10b done; the check
+  by hand on Windows follows when someone with Windows reports, Q-217); open: 10c Linux (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10
@@ -166,6 +167,22 @@ adds what concerns the Windows application:
   it stops 3D Butler, "Open in browser".
 - Version: a new version only when the application changes (Q-219); 10b changes the answer to a
   second start, so 0.10.1.
+
+## Open points for 10c (Linux; to be answered before 10c starts, 2026-12-20)
+
+Facts: the Window check passed on Ubuntu with Qt (`pywebview[qt]`, ready-built packages from PyPI), on the
+build machine only with Chromium's GPU blocklist ignored (ADR-0004). The Linux packages of Qt for x86_64
+on PyPI, 2026-12-20: PyQt6-WebEngine-Qt6 about 117 MB, PyQt6-Qt6 about 89 MB, PyQt6 about 9 MB (downloads,
+compressed). The Flatpak currently has no access to the display, IPC or GPU (SPEC-038 decisions for 8f).
+GTK needs WebKitGTK from the system or the Flatpak runtime and PyGObject (whether ready-built packages
+exist for Briefcase is to verify).
+
+- Q-220: engine on Linux: Qt from ready-built packages (checked) or GTK with WebKitGTK (unchecked)?
+- Q-221: the Flatpak gets access to the display (Wayland, X11 as fall-back), IPC and the GPU (WebGL)?
+- Q-222: install as a command on Linux: the Qt packages as a dependency on Linux (about 215 MB more), or
+  an option (`threedbutler[window]`) with the browser otherwise?
+- Q-223: check by hand on Linux by the user with the Flatpak (AC-1 to AC-6, AC-8, AC-9), on Wayland and
+  X11 where possible?
 
 ## Out of scope
 
