@@ -146,7 +146,8 @@ def test_start_check_with_window_waits_for_the_window(tmp_path):
 
 
 def test_start_check_with_window_fails_without_one(tmp_path):
-    result = run_smoke(tmp_path, "--window", "--timeout", "5", window_after=-1)
+    # only the wait for the window is short: a slow build machine may need long for the first answer
+    result = run_smoke(tmp_path, "--window", "--window-timeout", "3", window_after=-1)
     assert result.returncode != 0
     assert "did not show its window" in result.stdout
 

@@ -60,6 +60,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=90, help="seconds to wait for the first answer")
     parser.add_argument("--window", action="store_true",
                         help="require 3D Butler's own window (SPEC-039); pass the command without --no-browser")
+    parser.add_argument("--window-timeout", type=float, default=90, help="seconds to wait for the window")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -95,10 +96,10 @@ def main() -> int:
             if response.status != 200:
                 return fail(f"the start page answered {response.status}", base)
         if args.window:
-            deadline = time.monotonic() + args.timeout
+            deadline = time.monotonic() + args.window_timeout
             while not window_shown(port):
                 if time.monotonic() > deadline or process.poll() is not None:
-                    return fail(f"3D Butler did not show its window within {args.timeout:g} seconds", base)
+                    return fail(f"3D Butler did not show its window within {args.window_timeout:g} seconds", base)
                 time.sleep(0.5)
             print("3D Butler showed its window")
         request = urllib.request.Request(f"http://127.0.0.1:{port}/quit", method="POST")
