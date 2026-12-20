@@ -80,7 +80,8 @@ specs/_template.md        template for new specs
 specs/SPEC-*.md           one spec per feature area
 specs/open-questions.md   all open questions, consolidated
 docs/adr/                 architecture decision records (ADR-0001 stack, ADR-0002 path picker,
-                          ADR-0003 packaging tool)
+                          ADR-0003 packaging tool, ADR-0004 own window)
+tools/                    helper scripts for checks by hand (e.g. window_check.py)
 docs/roadmap.md           build steps and their order
 ```
 

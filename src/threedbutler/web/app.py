@@ -248,6 +248,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     app = FastAPI(title="3D Butler", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.launchers = launchers or Launchers()  # SPEC-016 LCH-06, LCH-12: platform layer, replaceable in tests
     app.state.quit = None  # LCH-08: set by the server that runs this app (cli.AppServer)
+    app.state.window_front = None  # SPEC-039 WIN-02: set while the app is shown in its own window (cli.run_window)
     app.state.packaged = packaged  # SPEC-038 APP-03: the downloaded application has no launcher to create
     picker = picker or BrowserPicker()  # ADR-0002: the one place where the picker is chosen
     opener = opener or SystemOpener()  # FIL-09, FIL-10: platform layer, replaceable in tests
@@ -1794,6 +1795,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return JSONResponse({"error": f"unknown field {field!r}"}, status_code=400)
 
     # --- health --------------------------------------------------------------------------
+
+    @app.post("/api/window/front")
+    def window_front():
+        """SPEC-039 WIN-02: a second start asks this instance to bring its window to the front."""
+        front = app.state.window_front
+        if front is not None:
+            front()
+        return JSONResponse({"window": front is not None}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/health")
     def health():

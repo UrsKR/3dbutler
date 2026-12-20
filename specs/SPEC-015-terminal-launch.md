@@ -17,11 +17,11 @@ my browser, and stop it again with Ctrl+C.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| RUN-01 | The system shall provide a command `3dbutler` that starts the local server and opens the start page in the default browser. Works on macOS, Windows and Linux. | Must |
+| RUN-01 | The system shall provide a command `3dbutler` that starts the local server and shows the start page in 3D Butler's own window (SPEC-039 WIN-07; changed 2026-12-20, before: in the default browser). With `--browser` it opens the start page in the default browser instead. Works on macOS, Windows and Linux. | Must |
 | RUN-02 | The server shall listen on 127.0.0.1 only (NFR-07), on a default port (proposal: 8765), configurable via setting (SET-08) and command-line option `--port`. | Must |
-| RUN-03 | The option `--no-browser` shall start the server without opening a browser. | Should |
+| RUN-03 | The option `--no-browser` shall start the server without opening a browser or a window (SPEC-039 WIN-07). | Should |
 | RUN-04 | The command shall print the address of the user interface and how to stop it. | Must |
-| RUN-05 | If the port is already in use by a running 3D Butler, the command shall open the browser on the existing instance instead of starting a second one. If it is used by another program, it shall exit with a clear message naming the port. | Should |
+| RUN-05 | If the port is already in use by a running 3D Butler, the command shall bring that instance's window to the front, or open the browser on it when it has no window (SPEC-039 WIN-02; `--browser` always opens the browser), instead of starting a second one. If it is used by another program, it shall exit with a clear message naming the port. | Should |
 | RUN-06 | Ctrl+C shall stop the server cleanly; writes in progress (sidecar, import) are completed or rolled back, never left half-done. | Must |
 | RUN-07 | The option `--library <path>` shall override the configured library root for this run only (useful for trying out a copy). A path that does not exist or is not a directory is refused with a message and exit code 1; it is never created (Q-070). | Should |
 | RUN-08 | `3dbutler --version` and `3dbutler --help` shall print version and usage. | Should |

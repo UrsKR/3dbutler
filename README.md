@@ -78,16 +78,18 @@ uv also provides the right Python version.
 
    If the command `3dbutler` is not found afterwards, run `uv tool update-shell` and open a new
    terminal.
-4. Start it: `3dbutler`. The browser opens 3D Butler; on first start it asks for your library
-   directory.
+4. Start it: `3dbutler`. 3D Butler opens in its own window (or in the browser, if the window is not
+   available on your system); on first start it asks for your library directory. `3dbutler --browser`
+   opens it in the browser instead.
 5. Create a launcher, so that you can start 3D Butler without a terminal: on the settings page,
    section "Launcher", or with `3dbutler --create-launcher`. On macOS this creates
    `3D Butler.app` in the Applications folder of your home directory; drag it into the Dock if you
    like. On Windows it creates the entry "3D Butler" in your Start menu, which you can pin to Start
    or the taskbar. On Linux it creates the entry "3D Butler" in your applications menu.
 
-To stop 3D Butler, use the quit icon in the top bar of any page; on macOS, "Quit" in its Dock menu
-works too. Started from a launcher, 3D Butler writes its messages to `3dbutler.log` in its
+To stop 3D Butler, use the quit icon in the top bar of any page, or close its window; on macOS,
+closing the window only hides it, and "Quit" in its Dock menu stops 3D Butler. In the window, the
+icon "Open in browser" shows the current page in your browser. Started from a launcher, 3D Butler writes its messages to `3dbutler.log` in its
 configuration directory.
 
 To update, run `uv tool install --reinstall .` in the folder with the new version. To uninstall,
@@ -99,8 +101,8 @@ For development, without installing:
 
 ```sh
 uv sync                    # once: install dependencies
-uv run 3dbutler            # start and open the browser
-uv run 3dbutler --help     # options: --port, --no-browser, --library, --create-launcher, ...
+uv run 3dbutler            # start and open the window
+uv run 3dbutler --help     # options: --port, --browser, --no-browser, --library, --create-launcher, ...
 ```
 
 A launcher created this way (`uv run 3dbutler --create-launcher`) starts 3D Butler from this folder.

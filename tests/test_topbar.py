@@ -33,7 +33,8 @@ def test_icons_on_every_page(client, path):
     assert 'href="/settings" aria-label="Settings" title="Settings"' in bar
     assert 'aria-label="Rescan library" title="Rescan library"' in bar
     assert 'aria-label="Quit 3D Butler" title="Quit 3D Butler"' in bar
-    assert bar.count("<svg") == 3
+    assert 'hidden aria-label="Open in browser" title="Open in browser"' in bar  # SPEC-039 WIN-06: only in the window
+    assert bar.count("<svg") == 4
     assert ">Settings<" not in bar and ">Rescan library<" not in bar and ">Quit 3D Butler<" not in bar
 
 

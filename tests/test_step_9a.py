@@ -207,6 +207,6 @@ def test_adr_names_the_obj_loader():
 
 def test_version_and_release_notes():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] >= "0.9.0"
+    assert tuple(map(int, project["project"]["version"].split("."))) >= (0, 9, 0)
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert "0.9.0" in [r.get("version") for r in ET.parse(metainfo).getroot().iter("release")]

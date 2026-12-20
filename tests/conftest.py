@@ -87,3 +87,15 @@ def isolated_config(tmp_path: Path, monkeypatch):
     """Make sure no test can read or write the real user configuration or cache."""
     monkeypatch.setenv("THREEDBUTLER_CONFIG_DIR", str(tmp_path / "isolated-config"))
     monkeypatch.setenv("THREEDBUTLER_CACHE_DIR", str(tmp_path / "isolated-cache"))  # LIB-09
+
+
+@pytest.fixture(autouse=True)
+def no_real_window(monkeypatch):
+    """SPEC-039 WIN-10: no test opens a real window; a start without --browser falls back to the browser
+    (WIN-09) unless a test passes its own fake pywebview."""
+    from threedbutler import window
+
+    def unavailable():
+        raise window.WindowUnavailable("tests never open a real window")
+
+    monkeypatch.setattr(window, "load_webview", unavailable)

@@ -293,6 +293,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
 .icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }
+.icon-link[hidden] { display: none; }  /* SPEC-039 WIN-06: "Open in browser" only in the window */
 .icon-link:hover, .icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
 button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; }
 .topbar .actions .icon-link { padding: .3rem; }

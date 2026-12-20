@@ -1,4 +1,5 @@
-"""The `3dbutler` command (SPEC-015; launchers, log file and the Dock on macOS: SPEC-016)."""
+"""The `3dbutler` command (SPEC-015; launchers, log file and the Dock on macOS: SPEC-016; the own window:
+SPEC-039)."""
 
 import argparse
 import io
@@ -14,9 +15,10 @@ import webbrowser
 from pathlib import Path
 
 from . import __version__
+from . import window as own_window
 from .dock import event_loop_factory
 from .launchers import LauncherError, Launchers
-from .settings import SettingsError, default_config_dir, load_settings
+from .settings import SettingsError, default_cache_dir, default_config_dir, load_settings
 from .system import show_error_dialog
 
 HOST = "127.0.0.1"  # NFR-07: loopback only
@@ -25,9 +27,11 @@ LOG_NAME = "3dbutler.log"  # SPEC-016 LCH-09
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="3dbutler", description="Start 3D Butler and open it in the browser.")
+        prog="3dbutler", description="Start 3D Butler and open it in its own window.")
     parser.add_argument("--port", type=int, help="port of the local user interface (default: from settings, else 8765)")
-    parser.add_argument("--no-browser", action="store_true", help="start without opening a browser")
+    shown = parser.add_mutually_exclusive_group()  # SPEC-039 WIN-07
+    shown.add_argument("--browser", action="store_true", help="open the default browser instead of the window")
+    shown.add_argument("--no-browser", action="store_true", help="start without opening a browser or a window")
     parser.add_argument("--library", type=Path, help="use this library directory for this run only")
     parser.add_argument("--version", action="version", version=f"3D Butler {__version__}")
     launcher = parser.add_mutually_exclusive_group()  # SPEC-016 LCH-06
@@ -125,6 +129,51 @@ def run_server(app, host: str, port: int, launched: bool = False) -> None:
     serve(AppServer(app, host, port), f"http://{host}:{port}/", event_loop_factory(launched=launched))
 
 
+def window_unavailable(reason: str) -> None:
+    """WIN-09: said on the terminal, and so in the log file of a launched start (LCH-09)."""
+    print(f"The window is not available ({reason}); 3D Butler opens in the browser.", file=sys.stderr, flush=True)
+
+
+def window_stop_hint(platform: str, launched: bool) -> str:
+    """RUN-04 with the window (WIN-04): on macOS closing the window only hides it."""
+    how = 'with "Quit" in its Dock menu' if platform == "darwin" else "by closing the window"
+    return f'Stop it {how} or with "Quit 3D Butler"' + ("." if launched else ", or press Ctrl+C.")
+
+
+def run_window(app, host: str, port: int, webview, launched: bool = False, window_class=None) -> None:
+    """SPEC-039: the server runs in a thread and is ready before the window shows its first page; the window's
+    loop runs on the main thread (ADR-0004). If the window cannot be shown, the browser opens (WIN-09)."""
+    url = f"http://{host}:{port}/"
+    server = AppServer(app, host, port)
+    thread = threading.Thread(target=server.run, name="3dbutler-server")
+    thread.start()
+    while not server.started and thread.is_alive():
+        threading.Event().wait(0.05)
+    shown = (window_class or own_window.AppWindow)(webview, url, server.stop, default_cache_dir() / "webview")
+    app.state.quit = shown.quit  # WIN-05: "Quit 3D Butler" closes the window too
+    app.state.window_front = shown.bring_to_front  # WIN-02
+    try:
+        shown.run()
+    except Exception as error:  # noqa: BLE001 - WIN-09: no window, but 3D Butler keeps running
+        app.state.quit, app.state.window_front = server.stop, None
+        window_unavailable(str(error) or type(error).__name__)
+        open_browser(url)
+        thread.join()
+        return
+    server.stop()  # the window is closed for good: 3D Butler ends (WIN-04, WIN-05)
+    thread.join()
+
+
+def request_front(host: str, port: int) -> bool:
+    """WIN-02: asks the running 3D Butler to bring its window to the front; False if it has none."""
+    request = urllib.request.Request(f"http://{host}:{port}/api/window/front", data=b"", method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=2) as response:
+            return bool(json.loads(response.read().decode("utf-8")).get("window"))
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+
+
 def launchers() -> Launchers:
     return Launchers()
 
@@ -211,7 +260,7 @@ def start(args, log: LaunchLog | None = None) -> int:
     state = probe_port(HOST, port)
     if state == "3dbutler":
         print(f"3D Butler is already running at {url}")
-        if not args.no_browser:
+        if args.browser or (not args.no_browser and not request_front(HOST, port)):  # WIN-02, RUN-05
             open_browser(url)
         return 0
     if log:
@@ -227,6 +276,16 @@ def start(args, log: LaunchLog | None = None) -> int:
 
     app = create_app(config_dir, library_override=args.library, packaged=args.packaged)
     print(f"3D Butler is running at {url}", flush=True)
+    webview = None
+    if not args.browser and not args.no_browser:  # SPEC-039 WIN-07: the window by default
+        try:
+            webview = own_window.load_webview()
+        except own_window.WindowUnavailable as error:  # WIN-09
+            window_unavailable(str(error))
+    if webview is not None:
+        print(window_stop_hint(sys.platform, launched=log is not None), flush=True)
+        run_window(app, HOST, port, webview, launched=log is not None)
+        return 0
     if log:  # LCH-09: no terminal, so no Ctrl+C
         where = ' or with "Quit" in its Dock menu' if event_loop_factory(launched=True) else ""
         print(f'Stop it with "Quit 3D Butler" in the web interface{where}.', flush=True)

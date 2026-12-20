@@ -1,0 +1,51 @@
+# SPEC-039 (WIN-08, Q-175): 3D Butler's pages in a pywebview window on Windows and Linux.
+# Started by hand; the results are printed in the log of each step.
+name: Window check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Window check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      # Qt's web engine needs these libraries and a display; xvfb provides a virtual one.
+      - name: Install display and Qt libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 \
+            libxcb-xkb1 libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxkbfile1 libdbus-1-3
+
+      - name: Window check, first start (Windows)
+        if: runner.os == 'Windows'
+        run: uv run --with pywebview python tools/window_check.py --out results/first.json
+
+      - name: Window check, second start (Windows)
+        if: runner.os == 'Windows'
+        run: uv run --with pywebview python tools/window_check.py --out results/second.json
+
+      - name: Window check, first start (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a uv run --with "pywebview[qt]" python tools/window_check.py --out results/first.json
+
+      - name: Window check, second start (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a uv run --with "pywebview[qt]" python tools/window_check.py --out results/second.json
+
