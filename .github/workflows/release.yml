@@ -131,6 +131,15 @@ jobs:
           flatpak uninstall --user --noninteractive io.github.urskr.threedbutler-app || true
           flatpak install --user --noninteractive dist/*.flatpak
 
+      # SPEC-039 decisions for 10c: which libraries the bundled packages (Qt) need and the runtime lacks;
+      # a report only, it never fails the job
+      - name: Report missing libraries
+        run: >
+          flatpak run --command=sh io.github.urskr.threedbutler-app -c
+          'command -v ldd || echo "ldd is not in the runtime";
+          find /app -name "*.so*" -type f -exec ldd {} + 2>/dev/null | grep "not found" | sort | uniq -c'
+          || true
+
       # APP-05: the installed application starts, answers and stops before it is attached. The sandbox
       # has its own /tmp, so the check's folders are under the runner's home; its settings reach the
       # application through flatpak run.
