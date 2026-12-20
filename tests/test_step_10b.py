@@ -178,12 +178,10 @@ def test_release_checks_the_window_on_windows():
 
 
 def test_readme_windows_window():
+    """The WebView2 note; the other notes on the window were dropped by the user (README concise, 2026-12-20)."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = readme.split("## Downloading the application (Windows)", 1)[1].split("\n## ", 1)[0]
-    assert "its own window" in section
-    assert "Closing the window stops 3D Butler" in section
+    section = readme.split("### Windows", 1)[1].split("\n#", 1)[0]
     assert "WebView2" in section
-    assert "Open in browser" in section
 
 
 def test_version_and_release_notes():

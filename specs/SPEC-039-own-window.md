@@ -53,7 +53,7 @@ open 3D Butler instead of adding browser tabs.
 | WIN-08 | Everything that works in the browser works in the window (to verify per system in the spike): the 3D preview with WebGL (SPEC-009), the confirmation dialogs (SPEC-029 D-1), the path picker (ADR-0002, option B, unchanged), adding files with the system's file dialog and by drag and drop (FIL-05), keyboard use, light and dark appearance (SPEC-032), the stopped notice (LCH-14), and state kept in the browser (SPEC-044 COL-05). | Must |
 | WIN-09 | If the window cannot be shown on a system (the web view missing or failing), 3D Butler starts in the browser as before and says why in the log file (LCH-09); the start does not fail (Q-216, decided). | Must |
 | WIN-10 | The window code (creating, showing, bringing to front, closing, the macOS application loop of LCH-04) is encapsulated in the platform layer (NFR-04, LCH-12); tests use a fake window and never open one. | Must |
-| WIN-11 | The downloadable applications (SPEC-038) include the window and its dependencies on each system; installing them needs no further steps from the user. The README's install instructions (LCH-13) name any system package the window needs when 3D Butler is installed as a command. | Must |
+| WIN-11 | The downloadable applications (SPEC-038) include the window and its dependencies on each system; installing them needs no further steps from the user. (The README's note on system packages for the command install was dropped by the user, 2026-12-20: the README stays concise.) | Must |
 
 ## Acceptance criteria
 
@@ -142,7 +142,7 @@ open 3D Butler instead of adding browser tabs.
 - 10a: spike on all three systems and ADR-0004; then the window on macOS (with the Dock, WIN-04) and in
   the macOS application.
 - 10b: the window on Windows, in the Windows application.
-- 10c: the window on Linux, in the Flatpak and with the README's notes for the command install.
+- 10c: the window on Linux, in the Flatpak and for the command install.
 
 ## Decisions for 10b (Windows; Q-217 to Q-219 answered by the user, 2026-12-20)
 
@@ -165,8 +165,8 @@ adds what concerns the Windows application:
 - WIN-02 on Windows: a second start asks the running 3D Butler to come to the front. Windows may refuse
   a process that is not in the foreground and only flash its taskbar button (to verify by hand). If so,
   this is recorded and accepted for 10b; a fix follows if it bothers (Q-218).
-- README "Downloading the application (Windows)" and "Starting and stopping": the window opens, closing
-  it stops 3D Butler, "Open in browser".
+- README: the WebView2 note for Windows. (The notes on the window, closing it and "Open in browser" were
+  dropped by the user, 2026-12-20: the README stays concise.)
 - Version: a new version only when the application changes (Q-219); 10b changes the answer to a
   second start, so 0.10.1.
 
@@ -238,13 +238,15 @@ compressed).
     side by side. So since 8f. From 1.0.0 the release workflow moves Briefcase's build to the branch
     `stable` (`flatpak build-commit-from`) and bundles it from there (`flatpak build-bundle`), replacing
     Briefcase's file; the workflow checks that the installed application is on `stable`. Earlier
-    versions stay installed until removed by hand once; the README says how. Whether settings survive
+    versions stay installed until removed by hand once (`flatpak uninstall --user
+    io.github.urskr.threedbutler-app//<version>`; not in the README, user 2026-12-20). Whether settings survive
     that (they live in the Flatpak's own folder, shared by all branches as understood) is for the
     user's next check (Q-227).
 - Start check of the release workflow: on Linux a second start check of the installed Flatpak without
   `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
-- README: the Linux download opens a window; the command install names the system libraries Qt may
-  need on a minimal system (those the Window check installs on the build machine).
+- README: no notes on the window or on Qt's system libraries (dropped by the user, 2026-12-20: the README
+  stays concise). The libraries a minimal system may need are those the Window check installs on the
+  build machine (`.github/workflows/window-check.yml`).
 - Check by hand on Linux by the user with the Flatpak (AC-1 to AC-6, AC-8, AC-9), on Wayland and X11
   where possible (Q-223).
 - Version 0.10.2: the application's dependencies change (Q-219).

@@ -71,11 +71,10 @@ def test_release_workflow_linux_job():
 def test_readme_linux_download():
     """APP-06."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
+    section = readme.split("### Linux", 1)[1].split("\n#", 1)[0]
     assert "3D-Butler-<version>-x86_64.flatpak" in section
     assert "flatpak install --user" in section
     assert "applications menu" in section
-    assert "quit icon" in section
 
 
 # --- findings of the user's check on KDE (2026-12-18) --------------------------------------------------

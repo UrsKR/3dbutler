@@ -36,10 +36,9 @@ def test_release_workflow_windows_job():
 
 
 def test_readme_windows_download():
-    """APP-06: download, install, the system's warning, start and stop."""
+    """APP-06: download, install, the system's warning, start (the README as the user keeps it, 2026-12-20)."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = readme.split("## Downloading the application (Windows)", 1)[1].split("\n## ", 1)[0]
+    section = readme.split("### Windows", 1)[1].split("\n#", 1)[0]
     assert "3D-Butler-<version>.msi" in section
     assert "Windows protected your PC" in section
     assert "Start menu" in section
-    assert "quit icon" in section

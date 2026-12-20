@@ -62,14 +62,6 @@ def test_release_checks_the_window_on_linux():
     assert job.index("smoke_test_app.py --window") < job.index("gh release upload")
 
 
-def test_readme_linux_window():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    download = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
-    assert "its own window" in download
-    assert "Closing the window stops 3D Butler" in download
-    install = readme.split("## Installing", 1)[1].split("\n## ", 1)[0]
-    assert "Qt" in install
-    assert "libxcb-cursor0" in install and "libnss3" in install
 
 
 def test_version_and_release_notes():
@@ -186,8 +178,3 @@ def test_release_checks_the_installed_branch():
     assert f"flatpak info --user {APP_ID}//stable" in step
 
 
-def test_readme_tells_how_to_remove_earlier_versions():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    download = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
-    assert "flatpak list --app --columns=application,branch,version" in download
-    assert f"flatpak uninstall --user {APP_ID}//<version>" in download

@@ -53,10 +53,13 @@ To run the newest code:
    ```
 4. If the command `3dbutler` is not found afterwards, run `uv tool update-shell` and open a new terminal.
 5. Start it: `3dbutler`. 
-6. Create a launcher, so that you can start 3D Butler without a terminal `3dbutler --create-launcher`. 
+6. Create a launcher, so that you can start 3D Butler without a terminal: `3dbutler --create-launcher`. 
 
-1. To update, run `uv tool install --reinstall .` in the folder with the new version. 
-2. To uninstall, run `3dbutler --remove-launcher`, then `uv tool uninstall threedbutler`.
+#### Updating
+Run `uv tool install --reinstall .` in the folder with the new version. 
+
+#### Uninstalling
+Run `3dbutler --remove-launcher`, then `uv tool uninstall threedbutler`.
 
 ## Troubleshooting
 Logs are kept in `3dbutler.log` in the configuration directory.
