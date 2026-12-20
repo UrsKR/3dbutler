@@ -130,7 +130,8 @@ PyInstaller documentation; Briefcase documentation.
     the project's version (a test checks this); a new release adds a `<release>` line.
     It also names the menu categories `Graphics`, `Viewer` and `Engineering` (Q-189): Flatpak's
     `appstreamcli compose` refuses metadata without a valid main category, and Briefcase's desktop
-    entry has none (build of v0.8.1 failed with "no-valid-category", 2026-12-18).
+    entry has none (build of v0.8.1 failed with "no-valid-category", 2026-12-18). Since 0.10.3 the
+    module also adds them to the menu entry, which KDE's menu reads (SPEC-039, Q-226).
   - "Open" seemed to do nothing: 3D Butler started, but Python's `webbrowser` looks for a graphical
     browser only when `DISPLAY` or `WAYLAND_DISPLAY` is set, which the sandbox (without X11 and
     Wayland) does not have. The Flatpak now sets `BROWSER=xdg-open` (`--env`), so the browser is

@@ -1,6 +1,6 @@
 [project]
 name = "threedbutler"
-version = "0.10.2"
+version = "0.10.3"
 description = "3D Butler: a locally run manager for 3D printing models"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -106,6 +106,9 @@ modules_extra_content = """
     buildsystem: simple
     build-commands:
       - install -D io.github.urskr.threedbutler-app.metainfo.xml /app/share/metainfo/io.github.urskr.threedbutler-app.metainfo.xml
+      # Q-189: the menu categories of the Linux launcher; Briefcase's menu entry has none ("Lost & Found")
+      - sed -i '/^Categories=/d' /app/share/applications/io.github.urskr.threedbutler-app.desktop
+      - sed -i '$a Categories=Graphics;Viewer;Engineering;' /app/share/applications/io.github.urskr.threedbutler-app.desktop
     sources:
       - type: file
         path: src/app/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml

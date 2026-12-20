@@ -2,9 +2,8 @@
 
 - Status: Partly implemented: 10a built 2026-12-20 (version 0.10.0; window on macOS and in the macOS
   application; WIN-01 to WIN-07, WIN-09, WIN-10 for all systems, `tests/test_step_10a.py`,
-  `tests/ui/test_ui_10a.py`); checked by hand on macOS by the user 2026-12-20 (file dialog and drag and
-  drop, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
-  icon and menu: all pass); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):
+  `tests/ui/test_ui_10a.py`); checked by hand on macOS by the user 2026-12-20 (file dialog, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
+  icon and menu: all pass; dropping files not checked, Q-225); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):
   10a done. 10b built 2026-12-20 (version 0.10.1; `tests/test_step_10b.py`; window start check of the
   Windows application in the release workflow, passed in its run by hand 2026-12-20: 10b done; the check
   by hand on Windows follows when someone with Windows reports, Q-217). 10c built 2026-12-20 (version
@@ -201,6 +200,19 @@ compressed).
   missing, and the installed Flatpak shows its window on the build machine (window check passed).
   Whether Qt's web engine works in the Flatpak's sandbox beyond loading the page (3D preview with a GPU,
   file dialog, Wayland) is for the user's check by hand (Q-223).
+- User's check by hand on KDE (Wayland), 0.10.2, 2026-12-20: AC-1 to AC-6 pass; AC-8 passes for the 3D
+  preview, the dialog, the path picker and the file dialog; keyboard, scaling and appearance fine. X11 not
+  available; not checked (left to reports from users). Findings:
+  - Dropping a file does not add it. Dropping was never checked on any system (the earlier record of a
+    check on macOS was a mistake). 3D Butler has no drop area of its own: on the model and group pages
+    the file field is hidden behind the "Add files" icon, so nothing there accepts a dropped file; only
+    the visible file field of "New model" can take one from the web engine itself. First to check on
+    macOS (Q-225, user: no Linux-specific investigation before that).
+  - The applications menu lists 3D Butler under "Lost & Found": the menu entry Briefcase 0.4.8 writes has
+    no `Categories` line (its Flatpak template, read 2026-12-20), and Briefcase has no setting for it;
+    so since 8f. The categories of Q-189 were only in the metainfo. Fixed in 0.10.3: the metainfo
+    module adds them to the menu entry (Q-226).
+  - The Flatpak is 187 MB (35 MB before Qt); installing takes about 15 seconds.
 - Start check of the release workflow: on Linux a second start check of the installed Flatpak without
   `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
 - README: the Linux download opens a window; the command install names the system libraries Qt may
@@ -238,3 +250,5 @@ compressed).
 - Q-222: answered: the Qt packages as a dependency on Linux (user, 2026-12-20).
 - Q-223: answered: yes, by the user (user, 2026-12-20).
 - Q-224: answered: build MIT Kerberos as an extra module of the Flatpak (user, 2026-12-20).
+- Q-225: open: dropping files; first a check on macOS by the user (user, 2026-12-20), then decide.
+- Q-226: answered: the categories of Q-189 (user, 2026-12-20).

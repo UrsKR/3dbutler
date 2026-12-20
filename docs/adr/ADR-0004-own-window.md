@@ -51,9 +51,10 @@ on Apple silicon, Python 3.13, renderer `wkwebview`:
 | Minimise, restore, bring to front | no error |
 
 Not checkable by a script, checked by hand by the user with the built window (2026-12-20, all pass):
-choosing a file in the system's dialog and dropping files (FIL-05), clicking through a confirmation,
+choosing a file in the system's dialog (FIL-05), clicking through a confirmation,
 copy and paste in text fields, closing the window and a click on the Dock icon, "Quit" from the Dock,
-"Open in browser" from the icon and the application menu.
+"Open in browser" from the icon and the application menu. Dropping files was not checked (corrected
+2026-12-20; recorded as checked by mistake).
 
 ## Window check on GitHub Actions (2026-12-20)
 

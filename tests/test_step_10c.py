@@ -74,9 +74,9 @@ def test_readme_linux_window():
 
 def test_version_and_release_notes():
     """Q-219: a new version, because the dependencies on Linux changed."""
-    assert project()["project"]["version"] == "0.10.2"
+    assert tuple(int(part) for part in project()["project"]["version"].split(".")) >= (0, 10, 2)
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.2"
+    assert "0.10.2" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 
 
 # --- Q-224: Kerberos, which Qt needs and the Flatpak runtime lacks (second release run, 2026-12-20) --------
@@ -106,3 +106,28 @@ def test_release_reports_missing_libraries():
     job = linux_job()
     assert "Report missing libraries" in job
     assert job.index("Report missing libraries") < job.index("smoke_test_app.py --window")
+
+
+# --- Q-189 in the menu entry: the user's check on KDE found 3D Butler under "Lost & Found" (2026-12-20) ------
+
+DESKTOP = "/app/share/applications/io.github.urskr.threedbutler-app.desktop"
+
+
+def test_flatpak_menu_entry_has_the_launcher_categories():
+    """Briefcase's menu entry has no categories; the module that installs the metainfo (built after Briefcase's
+    resources) adds those of the Linux launcher (8c), replacing any Briefcase may add later."""
+    from threedbutler import launchers
+
+    source = Path(launchers.__file__).read_text(encoding="utf-8")
+    (categories,) = re.findall(r"Categories=([^\\]*)\\n", source)
+    assert categories == "Graphics;Viewer;Engineering;"
+    metainfo = flatpak_config()["modules_extra_content"].split("- name: metainfo", 1)[1].split("\n  - name:", 1)[0]
+    assert f"sed -i '/^Categories=/d' {DESKTOP}" in metainfo
+    assert f"sed -i '$a Categories={categories}' {DESKTOP}" in metainfo
+
+
+def test_version_with_the_menu_categories():
+    """Q-219: 0.10.2 is released; the Flatpak changes, so a new version."""
+    assert project()["project"]["version"] == "0.10.3"
+    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.3"
