@@ -74,6 +74,9 @@ software renderer (llvmpipe) is on Chromium's GPU blocklist. With `QTWEBENGINE_C
 graphics driver this setting is not expected to be needed; to be confirmed by a check on a Linux
 desktop.
 
+The workflow stays, started by hand when pywebview, Qt or WebView2 is updated: it checks the 3D preview,
+dialogs and stored data, which the release workflow's window check does not (user, 2026-12-20).
+
 On Linux, Qt WebEngine prints "Release of profile requested but WebEnginePage still not deleted. Expect
 troubles !" when the window closes. The storage was kept nonetheless; whether the message matters is
 watched in 10c.

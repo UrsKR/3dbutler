@@ -208,6 +208,11 @@ compressed).
     the file field is hidden behind the "Add files" icon, so nothing there accepts a dropped file; only
     the visible file field of "New model" can take one from the web engine itself. First to check on
     macOS (Q-225, user: no Linux-specific investigation before that).
+  - User's check on macOS (2026-12-20): dropping a file on the visible field of "New model" works in the
+    window and in the browser; on a model's page the window ignores a drop, and the browser opens its own
+    dialog for the dropped file. So dropping onto existing models is a missing feature of the pages
+    (FIL-05 never named it), not a matter of the window; WIN-08 covers dropping only as far as the pages
+    support it. Whether dropping on "New model" works on Linux is still to check.
   - The applications menu lists 3D Butler under "Lost & Found": the menu entry Briefcase 0.4.8 writes has
     no `Categories` line (its Flatpak template, read 2026-12-20), and Briefcase has no setting for it;
     so since 8f. The categories of Q-189 were only in the metainfo. Fixed in 0.10.3: the metainfo
@@ -250,5 +255,6 @@ compressed).
 - Q-222: answered: the Qt packages as a dependency on Linux (user, 2026-12-20).
 - Q-223: answered: yes, by the user (user, 2026-12-20).
 - Q-224: answered: build MIT Kerberos as an extra module of the Flatpak (user, 2026-12-20).
-- Q-225: open: dropping files; first a check on macOS by the user (user, 2026-12-20), then decide.
+- Q-225: answered: no spec for dropping files onto existing models (user, 2026-12-20); WIN-08 covers
+  dropping as far as the pages support it.
 - Q-226: answered: the categories of Q-189 (user, 2026-12-20).

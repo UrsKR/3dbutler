@@ -89,3 +89,11 @@ def test_static_files_are_versioned(client, library):
     assert css and re.search(r'src="/static/vendor/htmx\.min\.js\?v=[0-9a-f]+"', page)
     assert re.search(r'src="/static/overview\.js\?v=[0-9a-f]+"', page)
     assert client.get(css.group(1)).status_code == 200
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_icons_ordered_by_how_much_they_interrupt(client, path):
+    """OVR-15 (user, 2026-12-20): Open in browser, Rescan library, Settings, Quit 3D Butler, from left to right."""
+    bar = topbar(client.get(path).text)
+    labels = re.findall(r'aria-label="(Open in browser|Rescan library|Settings|Quit 3D Butler)"', bar)
+    assert labels == ["Open in browser", "Rescan library", "Settings", "Quit 3D Butler"]

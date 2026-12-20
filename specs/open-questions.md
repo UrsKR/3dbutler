@@ -9,7 +9,6 @@ affected spec. Answered questions stay here for traceability.
 |----|------|----------|----------|--------|
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
-| Q-225 | SPEC-039 WIN-08; SPEC-003 FIL-05 | Dropping files: on the model and group pages nothing accepts a dropped file (the file field is hidden); only "New model" has a visible field. What should dropping do? | First the user's check on macOS (user, 2026-12-20); then decide. | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
@@ -43,6 +42,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-222 | Command install on Linux: Qt as a dependency or an option? | A dependency on Linux (user, 2026-12-20); the Flatpak download grows by Qt either way (Q-220). | SPEC-039 WIN-11 |
 | Q-223 | Check by hand on Linux with the Flatpak? | Yes, by the user, on Wayland and X11 where possible (user, 2026-12-20). | SPEC-039 |
 | Q-224 | Kerberos for Qt in the Flatpak? | Build MIT Kerberos 1.22.5 from source as an extra Flatpak module (user, 2026-12-20). | SPEC-039 WIN-11 |
+| Q-225 | Dropping files onto a model's or group's page (adds nothing; only the field of "New model" accepts a drop, checked on macOS)? | No spec (user, 2026-12-20); WIN-08 covers dropping as far as the pages support it. | SPEC-039 WIN-08; SPEC-003 FIL-05 |
 | Q-226 | Menu category of the Flatpak entry (KDE showed "Lost & Found")? | Those of Q-189, also in the menu entry, not only in the metainfo (user, 2026-12-20). | SPEC-039; SPEC-038 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |

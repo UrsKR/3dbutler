@@ -131,3 +131,15 @@ def test_version_with_the_menu_categories():
     assert project()["project"]["version"] == "0.10.3"
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.3"
+
+
+def test_release_checks_the_installed_menu_entry():
+    """Q-226: the menu entry of the installed Flatpak, as the desktop's menu reads it, carries the categories
+    and is a valid menu entry; checked before the bundle is attached."""
+    job = linux_job()
+    assert "desktop-file-utils" in job.split("Install Flatpak", 1)[1].split("\n      - ", 1)[0]
+    step = job.split("- name: Check the menu entry", 1)[1].split("\n      - ", 1)[0]
+    assert ".local/share/flatpak/exports/share/applications/io.github.urskr.threedbutler-app.desktop" in step
+    assert "grep -qx 'Categories=Graphics;Viewer;Engineering;'" in step
+    assert "desktop-file-validate" in step
+    assert job.index("flatpak install --user") < job.index("Check the menu entry") < job.index("gh release upload")

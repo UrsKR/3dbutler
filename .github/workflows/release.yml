@@ -100,9 +100,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # xvfb: a virtual display for the window check (SPEC-039)
-      - name: Install Flatpak, its builder, the AppStream checker and a virtual display
-        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream xvfb
+      # xvfb: a virtual display for the window check (SPEC-039); desktop-file-utils: the menu entry check
+      - name: Install Flatpak, its builder, the AppStream checker, a virtual display and the menu entry checker
+        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream xvfb desktop-file-utils
 
       # The software centre's name and version for 3D Butler (SPEC-038, check of 8f)
       - name: Check the AppStream metadata
@@ -130,6 +130,14 @@ jobs:
         run: |
           flatpak uninstall --user --noninteractive io.github.urskr.threedbutler-app || true
           flatpak install --user --noninteractive dist/*.flatpak
+
+      # Q-189, Q-226: the menu entry as the desktop's menu reads it, with the launcher's categories
+      - name: Check the menu entry
+        run: |
+          entry="$HOME/.local/share/flatpak/exports/share/applications/io.github.urskr.threedbutler-app.desktop"
+          cat "$entry"
+          grep -qx 'Categories=Graphics;Viewer;Engineering;' "$entry"
+          desktop-file-validate "$entry"
 
       # SPEC-039 decisions for 10c: which libraries the bundled packages (Qt) need and the runtime lacks;
       # a report only, it never fails the job
