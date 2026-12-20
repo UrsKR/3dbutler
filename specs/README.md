@@ -56,7 +56,7 @@
 | [SPEC-035](SPEC-035-group-membership.md) | Managing group membership | Implemented (step 5f, version 0.5.5) |
 | [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Implemented (step 6b, version 0.6.0) |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins) | Deferred |
-| [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8; 8d and 8f done, 8e awaiting the check on Windows) |
+| [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8; 8d, 8e and 8f done) |
 | [SPEC-039](SPEC-039-own-window.md) | Own application window | Partly implemented (10a, 0.10.0; 10b, 0.10.1; 10c built, 0.10.2, awaiting the check on Linux) |
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |

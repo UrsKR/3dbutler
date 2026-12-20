@@ -163,6 +163,9 @@ the files for checks by hand come from a pre-release (first: v0.8.0, 2026-12-18)
 
 - 8d: spike on the packaging tool (Q-168) with an ADR, then the macOS application; checked by the user.
 - 8e: the Windows application; to be checked by hand (awaiting feedback from users, 2026-12-19).
+  Checked by the user 2026-12-20 (0.10.x): installing after the warning for unsigned software, the Start
+  menu entry (can be pinned), starting, quitting and uninstalling pass: 8e checked. Opening an STL or
+  3MF failed because of Windows' own link for these types, not 3D Butler (SPEC-039, Q-228).
 - 8f: the Linux application; checked by the user.
 
 ## Open questions

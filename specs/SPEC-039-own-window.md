@@ -218,6 +218,15 @@ compressed).
     so since 8f. The categories of Q-189 were only in the metainfo. Fixed in 0.10.3: the metainfo
     module adds them to the menu entry (Q-226).
   - The Flatpak is 187 MB (35 MB before Qt); installing takes about 15 seconds.
+- User's check on Windows with the MSI (2026-12-20): AC-1 to AC-6 and AC-8 pass (a second start brings
+  the window to the front), as do "Show in file manager" (FIL-09), appearance and keyboard, quitting,
+  closing and uninstalling: the check by hand of 10b is done (Q-217). Opening a file in its default
+  application fails: "<file> could not be
+  opened. Element not found." (Windows' own message, from `os.startfile`). Cause: Windows itself, not
+  3D Butler: STL and 3MF were linked to "Microsoft WinRT Storage API" in the default apps, and a
+  double-click in Explorer fails with the same message; a log file opens in its program as expected.
+  With a slicer installed for these types it works (user; no change, Q-228). The command install and
+  its launcher (SPEC-016, 8b) were not checked.
 - User's check of 0.10.3 on KDE (2026-12-20): the menu lists 3D Butler under its categories; the release
   workflow's menu entry check passes. Findings:
   - The menu's explanation repeated the name ("3D Butler: a locally run manager ..."): Briefcase writes
@@ -272,3 +281,5 @@ compressed).
   dropping as far as the pages support it.
 - Q-226: answered: the categories of Q-189 (user, 2026-12-20).
 - Q-227: answered: yes, the branch `stable` (user, 2026-12-20).
+- Q-228: answered: the cause is Windows' link for STL and 3MF, not 3D Butler (Explorer fails the same);
+  with a slicer installed it works; no change (user, 2026-12-20).
