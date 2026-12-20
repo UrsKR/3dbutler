@@ -8,7 +8,8 @@
   Windows application in the release workflow, passed in its run by hand 2026-12-20: 10b done; the check
   by hand on Windows follows when someone with Windows reports, Q-217). 10c built 2026-12-20 (version
   0.10.2; `tests/test_step_10c.py`); the release workflow's window check of the Flatpak passed
-  2026-12-20; open: the user's check by hand on Linux (Q-223) (WIN-08 and
+  2026-12-20; checked by hand on KDE by the user (0.10.3, 2026-12-20). Released as 1.0.0 (user,
+  2026-12-20); open: the user's KDE check of the first Flatpak on the branch `stable` (Q-227) (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10
@@ -230,11 +231,11 @@ compressed).
 - User's check of 0.10.3 on KDE (2026-12-20): the menu lists 3D Butler under its categories; the release
   workflow's menu entry check passes. Findings:
   - The menu's explanation repeated the name ("3D Butler: a locally run manager ..."): Briefcase writes
-    the project's description there. Fixed in 0.10.4: "A locally run manager for 3D printing models".
+    the project's description there. Fixed in 1.0.0: "A locally run manager for 3D printing models".
   - Each version appears as a separate installation (seen in the Flatpak manager "Warehouse"): Briefcase
     0.4.8 uses the version as the Flatpak branch (`default-branch` in its manifest template, and the
     branch of `flatpak build-bundle`; read in its source 2026-12-20), and Flatpak installs every branch
-    side by side. So since 8f. From 0.10.4 the release workflow moves Briefcase's build to the branch
+    side by side. So since 8f. From 1.0.0 the release workflow moves Briefcase's build to the branch
     `stable` (`flatpak build-commit-from`) and bundles it from there (`flatpak build-bundle`), replacing
     Briefcase's file; the workflow checks that the installed application is on `stable`. Earlier
     versions stay installed until removed by hand once; the README says how. Whether settings survive

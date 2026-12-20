@@ -155,10 +155,10 @@ def test_menu_text_does_not_repeat_the_name():
 
 
 def test_version_with_the_shorter_menu_text():
-    """Q-219: 0.10.3 is released; the menu entry changes, so a new version."""
-    assert project()["project"]["version"] == "0.10.4"
+    """Q-219: 0.10.3 is released; the menu entry changes, so a new version: 1.0.0, the first proper release (user, 2026-12-20)."""
+    assert project()["project"]["version"] == "1.0.0"
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.4"
+    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "1.0.0"
 
 
 # --- Q-227: one Flatpak branch, so that a new version replaces the old one ----------------------------------

@@ -67,7 +67,7 @@ Closing the window stops 3D Butler, as does the quit icon in the top bar.
 When 3D Butler opens a file in another program, the system may ask which program to use. The
 application keeps its own settings, separate from a 3D Butler installed with uv.
 
-Versions up to 0.10.3 installed each version next to the earlier ones; from 0.10.4 on, a new version
+Versions up to 0.10.3 installed each version next to the earlier ones; from 1.0.0 on, a new version
 replaces the old one. To remove earlier versions, list them with
 `flatpak list --app --columns=application,branch,version` and remove each one whose branch is a version
 number with `flatpak uninstall --user io.github.urskr.threedbutler-app//<version>`, e.g.

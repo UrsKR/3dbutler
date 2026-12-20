@@ -133,7 +133,7 @@ PyInstaller documentation; Briefcase documentation.
     entry has none (build of v0.8.1 failed with "no-valid-category", 2026-12-18). Since 0.10.3 the
     module also adds them to the menu entry, which KDE's menu reads (SPEC-039, Q-226).
   - Every version was installed as a Flatpak branch of its own (Briefcase uses the version as the
-    branch); from 0.10.4 the bundle is on the branch `stable`, so a new version replaces the old one
+    branch); from 1.0.0 the bundle is on the branch `stable`, so a new version replaces the old one
     (SPEC-039, Q-227).
   - "Open" seemed to do nothing: 3D Butler started, but Python's `webbrowser` looks for a graphical
     browser only when `DISPLAY` or `WAYLAND_DISPLAY` is set, which the sandbox (without X11 and
