@@ -44,6 +44,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-224 | Kerberos for Qt in the Flatpak? | Build MIT Kerberos 1.22.5 from source as an extra Flatpak module (user, 2026-12-20). | SPEC-039 WIN-11 |
 | Q-225 | Dropping files onto a model's or group's page (adds nothing; only the field of "New model" accepts a drop, checked on macOS)? | No spec (user, 2026-12-20); WIN-08 covers dropping as far as the pages support it. | SPEC-039 WIN-08; SPEC-003 FIL-05 |
 | Q-226 | Menu category of the Flatpak entry (KDE showed "Lost & Found")? | Those of Q-189, also in the menu entry, not only in the metainfo (user, 2026-12-20). | SPEC-039; SPEC-038 |
+| Q-227 | Each Flatpak version installs side by side (Briefcase uses the version as the branch): one fixed branch? | Yes, `stable`; the release workflow re-bundles Briefcase's build on it; earlier versions are removed once by hand (user, 2026-12-20). | SPEC-038 (8f); SPEC-039 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

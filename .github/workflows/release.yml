@@ -125,6 +125,15 @@ jobs:
       - name: Build the application and its Flatpak bundle
         run: uvx --python 3.13 --from briefcase==0.4.8 briefcase package linux flatpak --no-input
 
+      # Q-227: Briefcase uses the version as the Flatpak branch, so every version was installed next to the
+      # others. One fixed branch makes a new version replace the old one; the bundle replaces Briefcase's.
+      - name: Bundle the application on the branch stable
+        working-directory: build/threedbutler-app/linux/flatpak
+        run: |
+          VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('$GITHUB_WORKSPACE/pyproject.toml', 'rb'))['project']['version'])")
+          flatpak build-commit-from --src-ref=app/io.github.urskr.threedbutler-app/x86_64/$VERSION repo app/io.github.urskr.threedbutler-app/x86_64/stable
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$GITHUB_WORKSPACE/dist/3D_Butler-$VERSION-x86_64.flatpak" io.github.urskr.threedbutler-app stable
+
       # The bundle as a user installs it
       - name: Install the bundle
         run: |
@@ -134,6 +143,7 @@ jobs:
       # Q-189, Q-226: the menu entry as the desktop's menu reads it, with the launcher's categories
       - name: Check the menu entry
         run: |
+          flatpak info --user io.github.urskr.threedbutler-app//stable
           entry="$HOME/.local/share/flatpak/exports/share/applications/io.github.urskr.threedbutler-app.desktop"
           cat "$entry"
           grep -qx 'Categories=Graphics;Viewer;Engineering;' "$entry"

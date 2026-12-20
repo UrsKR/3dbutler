@@ -218,6 +218,19 @@ compressed).
     so since 8f. The categories of Q-189 were only in the metainfo. Fixed in 0.10.3: the metainfo
     module adds them to the menu entry (Q-226).
   - The Flatpak is 187 MB (35 MB before Qt); installing takes about 15 seconds.
+- User's check of 0.10.3 on KDE (2026-12-20): the menu lists 3D Butler under its categories; the release
+  workflow's menu entry check passes. Findings:
+  - The menu's explanation repeated the name ("3D Butler: a locally run manager ..."): Briefcase writes
+    the project's description there. Fixed in 0.10.4: "A locally run manager for 3D printing models".
+  - Each version appears as a separate installation (seen in the Flatpak manager "Warehouse"): Briefcase
+    0.4.8 uses the version as the Flatpak branch (`default-branch` in its manifest template, and the
+    branch of `flatpak build-bundle`; read in its source 2026-12-20), and Flatpak installs every branch
+    side by side. So since 8f. From 0.10.4 the release workflow moves Briefcase's build to the branch
+    `stable` (`flatpak build-commit-from`) and bundles it from there (`flatpak build-bundle`), replacing
+    Briefcase's file; the workflow checks that the installed application is on `stable`. Earlier
+    versions stay installed until removed by hand once; the README says how. Whether settings survive
+    that (they live in the Flatpak's own folder, shared by all branches as understood) is for the
+    user's next check (Q-227).
 - Start check of the release workflow: on Linux a second start check of the installed Flatpak without
   `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
 - README: the Linux download opens a window; the command install names the system libraries Qt may
@@ -258,3 +271,4 @@ compressed).
 - Q-225: answered: no spec for dropping files onto existing models (user, 2026-12-20); WIN-08 covers
   dropping as far as the pages support it.
 - Q-226: answered: the categories of Q-189 (user, 2026-12-20).
+- Q-227: answered: yes, the branch `stable` (user, 2026-12-20).

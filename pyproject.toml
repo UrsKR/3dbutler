@@ -1,7 +1,7 @@
 [project]
 name = "threedbutler"
-version = "0.10.3"
-description = "3D Butler: a locally run manager for 3D printing models"
+version = "0.10.4"
+description = "A locally run manager for 3D printing models"  # also the menu entry's explanation (Flatpak)
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"

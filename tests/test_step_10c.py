@@ -128,9 +128,9 @@ def test_flatpak_menu_entry_has_the_launcher_categories():
 
 def test_version_with_the_menu_categories():
     """Q-219: 0.10.2 is released; the Flatpak changes, so a new version."""
-    assert project()["project"]["version"] == "0.10.3"
+    assert tuple(int(part) for part in project()["project"]["version"].split(".")) >= (0, 10, 3)
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.3"
+    assert "0.10.3" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 
 
 def test_release_checks_the_installed_menu_entry():
@@ -143,3 +143,51 @@ def test_release_checks_the_installed_menu_entry():
     assert "grep -qx 'Categories=Graphics;Viewer;Engineering;'" in step
     assert "desktop-file-validate" in step
     assert job.index("flatpak install --user") < job.index("Check the menu entry") < job.index("gh release upload")
+
+
+# --- the user's check of 0.10.3 on KDE (2026-12-20) ------------------------------------------------------------
+
+def test_menu_text_does_not_repeat_the_name():
+    """Briefcase writes the project's description as the menu entry's explanation, shown below the name."""
+    description = project()["project"]["description"]
+    assert description == "A locally run manager for 3D printing models"
+    assert project()["tool"]["briefcase"]["app"]["threedbutler-app"].get("description") is None  # no other text
+
+
+def test_version_with_the_shorter_menu_text():
+    """Q-219: 0.10.3 is released; the menu entry changes, so a new version."""
+    assert project()["project"]["version"] == "0.10.4"
+    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.4"
+
+
+# --- Q-227: one Flatpak branch, so that a new version replaces the old one ----------------------------------
+
+APP_ID = "io.github.urskr.threedbutler-app"
+
+
+def test_flatpak_is_bundled_from_one_fixed_branch():
+    """Briefcase uses the version as the branch; the workflow moves its build to the branch `stable` and bundles
+    it from there, replacing Briefcase's file, before the bundle is installed and checked."""
+    job = linux_job()
+    step = job.split("- name: Bundle the application on the branch stable", 1)[1].split("\n      - ", 1)[0]
+    assert "working-directory: build/threedbutler-app/linux/flatpak" in step
+    assert f"--src-ref=app/{APP_ID}/x86_64/$VERSION repo app/{APP_ID}/x86_64/stable" in step
+    assert "flatpak build-commit-from" in step
+    assert "flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo" in step
+    assert f"{APP_ID} stable" in step
+    assert job.index("package linux flatpak") < job.index("Bundle the application on the branch stable")
+    assert job.index("Bundle the application on the branch stable") < job.index("flatpak install --user")
+
+
+def test_release_checks_the_installed_branch():
+    job = linux_job()
+    step = job.split("- name: Check the menu entry", 1)[1].split("\n      - ", 1)[0]
+    assert f"flatpak info --user {APP_ID}//stable" in step
+
+
+def test_readme_tells_how_to_remove_earlier_versions():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    download = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
+    assert "flatpak list --app --columns=application,branch,version" in download
+    assert f"flatpak uninstall --user {APP_ID}//<version>" in download
