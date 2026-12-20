@@ -74,6 +74,12 @@ jobs:
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --
           "build/threedbutler-app/windows/app/src/3D Butler.exe" --no-browser
 
+      # SPEC-039 (Q-217): the built application shows its own window (Edge WebView2 of the build machine)
+      - name: Window check
+        run: >
+          uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --window --
+          "build/threedbutler-app/windows/app/src/3D Butler.exe"
+
       # Q-184: one naming scheme without spaces for all downloads (Briefcase uses the name "3D Butler")
       - name: Name the file 3D-Butler-<version>.msi
         run: |

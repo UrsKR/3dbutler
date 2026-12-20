@@ -42,6 +42,7 @@ class FakeWindow:
         self.title, self.url, self.options = title, url, options
         self.events = type("Events", (), {})()
         self.events.closing = FakeEvent()
+        self.events.loaded = FakeEvent()
         self.calls = []
         self.current_url = url
 
@@ -60,14 +61,20 @@ class FakeWindow:
     def get_current_url(self):
         return self.current_url
 
+    def load_page(self):
+        """What pywebview does when the page has loaded (SPEC-039 decisions for 10b)."""
+        for handler in self.events.loaded.handlers:
+            handler()
+
     def close_by_user(self) -> bool:
         """What pywebview does when the user closes the window: ask the closing handlers."""
         return all(handler() is not False for handler in self.events.closing.handlers)
 
 
 class FakeWebview:
-    def __init__(self, on_start=None, fail=None):
+    def __init__(self, on_start=None, fail=None, load=True):
         self.windows, self.started, self.on_start, self.fail = [], [], on_start, fail
+        self.load = load  # False: the web view never loads the page
         self.settings = {"OPEN_EXTERNAL_LINKS_IN_BROWSER": True}
 
     def create_window(self, title, url, **options):
@@ -79,6 +86,9 @@ class FakeWebview:
         if self.fail:
             raise self.fail
         self.started.append(options)
+        if self.load:
+            for shown in self.windows:
+                shown.load_page()
         if self.on_start:
             self.on_start(self)
 
@@ -429,7 +439,7 @@ def test_front_endpoint_without_window(client):
 def test_front_endpoint_with_window(client):
     application, http_client = client
     fronts = []
-    application.state.window_front = lambda: fronts.append(True)
+    application.state.window_front = lambda: fronts.append(True) or True
     assert http_client.post("/api/window/front").json() == {"window": True}
     assert fronts == [True]
 
@@ -493,6 +503,8 @@ def test_adr_records_the_decision():
 
 def test_version_and_release_notes():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "0.10.0"
+    version = tuple(int(part) for part in project["project"]["version"].split("."))
+    assert version >= (0, 10, 0)
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.0"
+    releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
+    assert "0.10.0" in releases

@@ -34,6 +34,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-214 | Where does "Open in browser" go? | An icon in the top bar, shown only in the window; on macOS also in the application menu (user, 2026-12-20). | SPEC-039 |
 | Q-215 | Sub-steps of step 10? | 10a spike, ADR-0004 and macOS; 10b Windows; 10c Linux; one version each (user, 2026-12-20). | SPEC-039 |
 | Q-216 | Window cannot be shown: fall back to the browser? | Yes, with the reason in the log file (user, 2026-12-20). | SPEC-039 |
+| Q-217 | 10b done with an automated window start check of the Windows application on the build machine? | Yes; the check by hand follows when someone with Windows reports (user, 2026-12-20). | SPEC-039 |
+| Q-218 | Windows only flashes the taskbar button on a second start: acceptable for 10b? | Yes; a fix follows if it bothers (user, 2026-12-20). | SPEC-039 WIN-02 |
+| Q-219 | Version for 10b? | No new version when nothing in the application changed (user, 2026-12-20). | SPEC-039 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

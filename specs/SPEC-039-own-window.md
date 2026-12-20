@@ -4,7 +4,9 @@
   application; WIN-01 to WIN-07, WIN-09, WIN-10 for all systems, `tests/test_step_10a.py`,
   `tests/ui/test_ui_10a.py`); checked by hand on macOS by the user 2026-12-20 (file dialog and drag and
   drop, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
-  icon and menu: all pass); open: 10b Windows, 10c Linux (WIN-08 and
+  icon and menu: all pass); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):
+  10a done. 10b built 2026-12-20 (version 0.10.1; `tests/test_step_10b.py`; window start check of the
+  Windows application in the release workflow, to be confirmed by its next run); open: 10c Linux (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10
@@ -139,6 +141,32 @@ open 3D Butler instead of adding browser tabs.
 - 10b: the window on Windows, in the Windows application.
 - 10c: the window on Linux, in the Flatpak and with the README's notes for the command install.
 
+## Decisions for 10b (Windows; Q-217 to Q-219 answered by the user, 2026-12-20)
+
+Most of the window code of 10a already covers Windows (WIN-01 to WIN-07, WIN-09, WIN-10; closing the
+window quits, Q-176). The Window check passed on Windows with the development setup (ADR-0004). 10b
+adds what concerns the Windows application:
+
+- WIN-11: the Windows application contains pywebview and its Windows parts (pythonnet, clr-loader;
+  published as ready-built packages) and `proxy_tools` from `build/wheels`, as on macOS. Edge
+  Chromium needs the WebView2 runtime from the system; without it the start falls back to the
+  browser (WIN-09). The README names WebView2 (whether every supported Windows version has it is to
+  verify).
+- WIN-02, made precise: the running 3D Butler reports a window to a second start (the answer of
+  `/api/window/front`) only once the window has loaded its first page (pywebview's `loaded` event).
+  Before that, or when the web view failed, the second start opens the browser as without a window.
+- Start check of the release workflow (APP-05): on Windows a second start check without
+  `--no-browser` (`smoke_test_app.py --window`); it passes only if the running application reports
+  its window as above, then quits as before. This checks the window in the built application on the
+  build machine; the check by hand follows when someone with Windows reports (Q-217).
+- WIN-02 on Windows: a second start asks the running 3D Butler to come to the front. Windows may refuse
+  a process that is not in the foreground and only flash its taskbar button (to verify by hand). If so,
+  this is recorded and accepted for 10b; a fix follows if it bothers (Q-218).
+- README "Downloading the application (Windows)" and "Starting and stopping": the window opens, closing
+  it stops 3D Butler, "Open in browser".
+- Version: a new version only when the application changes (Q-219); 10b changes the answer to a
+  second start, so 0.10.1.
+
 ## Out of scope
 
 - A user interface other than the existing pages; several windows.
@@ -157,5 +185,9 @@ open 3D Butler instead of adding browser tabs.
 - Q-214: answered: an icon in the top bar, shown only in the window; on macOS also in the application
   menu (user, 2026-12-20).
 - Q-215: answered: 10a (spike, ADR-0004, macOS), 10b (Windows), 10c (Linux), one version each (user,
-  2026-12-20).
+  2026-12-20); a version only where the application changes (Q-219).
 - Q-216: answered: yes, fall back to the browser with the reason in the log file (user, 2026-12-20).
+- Q-217: answered: yes, the automated start check of the window on the build machine; the check by
+  hand follows when someone with Windows reports (user, 2026-12-20).
+- Q-218: answered: yes, a flashing taskbar button is acceptable for 10b (user, 2026-12-20).
+- Q-219: answered: no new version when nothing in the application changed (user, 2026-12-20).

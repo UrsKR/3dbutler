@@ -1,7 +1,7 @@
 # ADR-0004: Library for the own application window
 
-- Status: Proposed (spike of sub-step 10a, Q-175, 2026-12-20). macOS checked; Windows and Linux
-  pending the workflow "Window check" (`.github/workflows/window-check.yml`) and the user's checks
+- Status: Accepted (user, 2026-12-20). Spike of sub-step 10a (Q-175): macOS checked by hand; Windows and
+  Linux checked by the workflow "Window check" (`.github/workflows/window-check.yml`)
 - Related: SPEC-039 (WIN-01 to WIN-11), SPEC-016 (LCH-04, LCH-08, LCH-10), SPEC-015 (RUN-01, RUN-05),
   SPEC-038 and ADR-0003 (packaging), ADR-0001 (stack), SPEC-044 (COL-05)
 
@@ -57,19 +57,27 @@ copy and paste in text fields, closing the window and a click on the Dock icon, 
 
 ## Window check on GitHub Actions (2026-12-20)
 
-`tools/window_check.py` through `.github/workflows/window-check.yml`, two starts each:
+`tools/window_check.py` through `.github/workflows/window-check.yml`, two starts each, pywebview 6.2.1,
+Python 3.13:
 
 | Check | Windows Server 2025, `edgechromium` | Ubuntu, Qt (`qtwebengine`) under xvfb |
 |---|---|---|
-| 3D preview | loads, 20 × 20 × 20 mm, WebGL and WebGL 2 | fails: Chromium blocks the software renderer (llvmpipe) of the build machine, which has no GPU ("WebGL2 blocklisted") |
+| 3D preview | loads, 20 × 20 × 20 mm, WebGL and WebGL 2 | loads, 20 × 20 × 20 mm, WebGL and WebGL 2 (see below) |
 | Dialogs, file input, `target="_blank"`, `window.pywebview` | all present | all present |
-| Storage after restart | kept | not reached (the first start failed) |
+| Storage after restart | kept | kept |
 | Minimise, restore, to front | no error | no error |
 
-The Linux result is read as a limit of the build machine, to be confirmed by a rerun that ignores
-Chromium's GPU blocklist there and by the user's check on a Linux desktop.
+The Linux build machine has no GPU. In a first run, Qt's Chromium refused WebGL there because its
+software renderer (llvmpipe) is on Chromium's GPU blocklist. With `QTWEBENGINE_CHROMIUM_FLAGS` set to
+`--ignore-gpu-blocklist` (in the workflow only, not in 3D Butler), all checks pass. On a desktop with a
+graphics driver this setting is not expected to be needed; to be confirmed by a check on a Linux
+desktop.
 
-## Decision (proposed)
+On Linux, Qt WebEngine prints "Release of profile requested but WebEnginePage still not deleted. Expect
+troubles !" when the window closes. The storage was kept nonetheless; whether the message matters is
+watched in 10c.
+
+## Decision
 
 - Use pywebview for the window on all three systems, behind a platform layer (WIN-10).
 - macOS: pywebview's application loop replaces the loop of `dock.py`; 3D Butler sets its own subclass of

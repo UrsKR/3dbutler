@@ -3,7 +3,8 @@
     python smoke_test_app.py [--timeout SECONDS] -- COMMAND [ARGUMENTS ...]
 
 Starts COMMAND with isolated settings (a temporary library, configuration and cache, a free port),
-waits until /api/health answers as 3D Butler, loads the start page, stops it with "Quit 3D Butler"
+waits until /api/health answers as 3D Butler, loads the start page; with --window, waits until it reports
+its own window as shown (SPEC-039, POST /api/window/front, as a second start asks); then stops it with "Quit 3D Butler"
 (POST /quit, as the web interface does) and checks that the process ends. Exit code 0 on success.
 Uses only the standard library, so it runs before anything else is installed.
 """
@@ -36,6 +37,15 @@ def health(port: int) -> dict | None:
         return None
 
 
+def window_shown(port: int) -> bool:
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/window/front", data=b"", method="POST")
+    try:
+        with urllib.request.urlopen(request, timeout=5) as response:
+            return bool(json.loads(response.read().decode("utf-8")).get("window"))
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+
+
 def fail(message: str, base: Path) -> int:
     print(f"FAILED: {message}")
     log = base / "config" / "3dbutler.log"
@@ -48,6 +58,8 @@ def fail(message: str, base: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--timeout", type=float, default=90, help="seconds to wait for the first answer")
+    parser.add_argument("--window", action="store_true",
+                        help="require 3D Butler's own window (SPEC-039); pass the command without --no-browser")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -82,6 +94,13 @@ def main() -> int:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=10) as response:
             if response.status != 200:
                 return fail(f"the start page answered {response.status}", base)
+        if args.window:
+            deadline = time.monotonic() + args.timeout
+            while not window_shown(port):
+                if time.monotonic() > deadline or process.poll() is not None:
+                    return fail(f"3D Butler did not show its window within {args.timeout:g} seconds", base)
+                time.sleep(0.5)
+            print("3D Butler showed its window")
         request = urllib.request.Request(f"http://127.0.0.1:{port}/quit", method="POST")
         with urllib.request.urlopen(request, timeout=10) as response:
             if response.status != 200:

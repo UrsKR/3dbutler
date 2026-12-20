@@ -1798,11 +1798,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.post("/api/window/front")
     def window_front():
-        """SPEC-039 WIN-02: a second start asks this instance to bring its window to the front."""
+        """SPEC-039 WIN-02: a second start asks this instance to bring its window to the front. The answer says
+        whether there is a window that has loaded its page (decisions for 10b)."""
         front = app.state.window_front
-        if front is not None:
-            front()
-        return JSONResponse({"window": front is not None}, headers={"Cache-Control": "no-store"})
+        shown = bool(front()) if front is not None else False
+        return JSONResponse({"window": shown}, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/health")
     def health():

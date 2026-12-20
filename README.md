@@ -36,7 +36,12 @@ The simplest way on Windows; nothing else needs to be installed.
    3D Butler for your user account only.
 3. Start 3D Butler from the entry "3D Butler" in the Start menu. You can pin it to Start or the taskbar.
 
-To stop 3D Butler, use the quit icon in the top bar of any page. To uninstall it, remove "3D Butler" in
+3D Butler opens in its own window. Starting it again while it runs brings that window to the front;
+Windows may only flash its taskbar button instead. The window needs Microsoft's Edge WebView2 runtime,
+which current Windows versions usually include; without it, 3D Butler opens in your browser. The icon
+"Open in browser" in the top bar shows the current page in your browser.
+
+Closing the window stops 3D Butler, as does the quit icon in the top bar. To uninstall it, remove "3D Butler" in
 the system settings under Apps, as for other applications.
 
 ## Downloading the application (Linux)

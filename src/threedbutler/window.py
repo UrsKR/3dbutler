@@ -56,6 +56,7 @@ class AppWindow:
         self._open_url = open_url
         self._mac_delegate = mac_delegate if mac_delegate is not None else install_mac_delegate
         self._window = None
+        self._loaded = False
         self._quitting = False
 
     def run(self) -> None:
@@ -64,6 +65,7 @@ class AppWindow:
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True  # WIN-03: target="_blank" opens outside
         self._window = webview.create_window(TITLE, self.url, width=1280, height=860, min_size=(640, 480))
         self._window.events.closing += self.closing
+        self._window.events.loaded += self._page_loaded
         menu = []
         if self._platform == "darwin":
             menus = webview.menu  # pywebview keeps MenuAction in webview.menu only
@@ -95,12 +97,18 @@ class AppWindow:
         if self._window is not None:
             self._window.destroy()
 
-    def bring_to_front(self) -> None:
-        """WIN-02: restored if minimised, shown if hidden, and to the front."""
-        if self._window is None:
-            return
+    def _page_loaded(self) -> None:
+        self._loaded = True
+
+    def bring_to_front(self) -> bool:
+        """WIN-02: restored if minimised, shown if hidden, and to the front. True once the window has loaded its
+        first page (SPEC-039 decisions for 10b); before that, or if the web view failed, False and nothing
+        happens, so that a second start opens the browser instead."""
+        if self._window is None or not self._loaded:
+            return False
         self._window.restore()
         self._window.show()
+        return True
 
     def open_in_browser(self) -> None:
         """WIN-06: the current page in the default browser; the window stays."""
