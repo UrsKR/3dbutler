@@ -1,6 +1,6 @@
 [project]
 name = "threedbutler"
-version = "0.10.1"
+version = "0.10.2"
 description = "3D Butler: a locally run manager for 3D printing models"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,6 +15,7 @@ dependencies = [
     "platformdirs",
     "pyobjc-framework-cocoa>=13.1 ; sys_platform == 'darwin'",
     "pywebview>=6.2.1",  # SPEC-039, ADR-0004: the own window
+    "pywebview[qt]>=6.2.1 ; sys_platform == 'linux'",  # SPEC-039 decisions for 10c (Q-220, Q-222): Qt on Linux
 ]
 
 [project.scripts]
@@ -64,11 +65,15 @@ flatpak_runtime = "org.freedesktop.Platform"
 flatpak_runtime_version = "25.08"
 flatpak_sdk = "org.freedesktop.Sdk"
 # Q-181: the whole system's files (a library on a NAS wherever it is mounted); share=network stays, so
-# the browser reaches the server in the sandbox. No window, sound, GPU or session bus.
+# the browser reaches the server in the sandbox. No sound or session bus.
 finish_arg."filesystem=host" = true
+# SPEC-039 decisions for 10c (Q-221): the own window on Wayland, X11 only where Wayland is missing; IPC for
+# X11; the GPU for the 3D preview (WebGL).
+finish_arg."socket=wayland" = true
+finish_arg."socket=fallback-x11" = true
 finish_arg."socket=x11" = false
-finish_arg."share=ipc" = false
-finish_arg."device=dri" = false
+finish_arg."share=ipc" = true
+finish_arg."device=dri" = true
 finish_arg."socket=pulseaudio" = false
 finish_arg."socket=session-bus" = false
 # Python's webbrowser looks for a graphical browser only with DISPLAY or WAYLAND_DISPLAY, which the

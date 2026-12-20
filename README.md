@@ -60,9 +60,12 @@ distributions include it or offer it as a package.
    the Flatpak runtime 3D Butler needs from Flathub; 3D Butler itself needs no internet.
 3. Start 3D Butler from the entry "3D Butler" in your applications menu.
 
+3D Butler opens in its own window. Starting it again while it runs brings that window to the front. The
+icon "Open in browser" in the top bar shows the current page in your browser.
+Closing the window stops 3D Butler, as does the quit icon in the top bar.
+
 When 3D Butler opens a file in another program, the system may ask which program to use. The
-application keeps its own settings, separate from a 3D Butler installed with uv. To stop 3D Butler, use
-the quit icon in the top bar of any page. To uninstall it, run
+application keeps its own settings, separate from a 3D Butler installed with uv. To uninstall it, run
 `flatpak uninstall --user io.github.urskr.threedbutler-app` or use your software centre.
 
 ## Installing
@@ -86,6 +89,13 @@ uv also provides the right Python version.
 4. Start it: `3dbutler`. 3D Butler opens in its own window (or in the browser, if the window is not
    available on your system); on first start it asks for your library directory. `3dbutler --browser`
    opens it in the browser instead.
+
+   On Linux, the window uses Qt, which is installed with 3D Butler (about 215 MB to download). Desktop
+   systems usually have the system libraries Qt needs; on a minimal system, install them if the window
+   does not open, or start with `3dbutler --browser`. On Ubuntu and Debian, for example:
+   `libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
+   libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libnss3 libxcomposite1
+   libxdamage1 libxrandr2 libxtst6 libxkbfile1 libdbus-1-3`.
 5. Create a launcher, so that you can start 3D Butler without a terminal: on the settings page,
    section "Launcher", or with `3dbutler --create-launcher`. On macOS this creates
    `3D Butler.app` in the Applications folder of your home directory; drag it into the Dock if you

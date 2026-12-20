@@ -1,0 +1,79 @@
+"""Step 10c: the own window on Linux with Qt, in the Flatpak and for the command install (SPEC-039 decisions
+for 10c; WIN-01, WIN-11; Q-220 to Q-223)."""
+
+import re
+import tomllib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def project() -> dict:
+    return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+
+def flatpak_config() -> dict:
+    return project()["tool"]["briefcase"]["app"]["threedbutler-app"]["linux"]["flatpak"]
+
+
+def linux_job() -> str:
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    match = re.search(r"\n  linux:\n(.*?)(?=\n  \w[\w-]*:\n|\Z)", workflow, re.DOTALL)
+    assert match
+    return match.group(1)
+
+
+def test_qt_is_a_dependency_on_linux_only():
+    """Q-220, Q-222: Qt on Linux, for the command install and the Flatpak; macOS and Windows unchanged."""
+    dependencies = project()["project"]["dependencies"]
+    assert "pywebview[qt]>=6.2.1 ; sys_platform == 'linux'" in dependencies
+    assert "pywebview>=6.2.1" in [d.split("#")[0].strip() for d in dependencies]
+
+
+def test_qt_is_locked_for_linux():
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    names = {package["name"] for package in lock["package"]}
+    assert {"pyqt6", "pyqt6-webengine", "qtpy"} <= names
+
+
+def test_flatpak_may_show_a_window():
+    """Q-221: display (Wayland, X11 as fall-back), IPC and GPU; no sound, no session bus; files and
+    network as in 8f."""
+    finish = flatpak_config()["finish_arg"]
+    for given in ("socket=wayland", "socket=fallback-x11", "share=ipc", "device=dri"):
+        assert finish[given] is True, given
+    for removed in ("socket=x11", "socket=pulseaudio", "socket=session-bus"):
+        assert finish[removed] is False, removed
+    assert finish["filesystem=host"] is True
+    assert finish.get("share=network", True) is True
+
+
+def test_release_checks_the_window_on_linux():
+    """Q-217 as on Windows: the installed Flatpak shows its window on a virtual display before it is attached."""
+    job = linux_job()
+    assert "xvfb" in job.split("Install Flatpak", 1)[1].split("\n      - ", 1)[0]
+    (line,) = [entry for entry in job.splitlines() if "smoke_test_app.py --window" in entry]
+    step = job[job.rindex("\n      - ", 0, job.index(line)):].split("\n      - ", 2)[1]
+    assert "xvfb-run" in step
+    assert "flatpak run" in step and "io.github.urskr.threedbutler-app" in step
+    assert "--no-browser" not in step
+    assert "TMPDIR" in step
+    assert job.index("smoke_test_app.py --window") < job.index("gh release upload")
+
+
+def test_readme_linux_window():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    download = readme.split("## Downloading the application (Linux)", 1)[1].split("\n## ", 1)[0]
+    assert "its own window" in download
+    assert "Closing the window stops 3D Butler" in download
+    install = readme.split("## Installing", 1)[1].split("\n## ", 1)[0]
+    assert "Qt" in install
+    assert "libxcb-cursor0" in install and "libnss3" in install
+
+
+def test_version_and_release_notes():
+    """Q-219: a new version, because the dependencies on Linux changed."""
+    assert project()["project"]["version"] == "0.10.2"
+    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.2"

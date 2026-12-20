@@ -29,11 +29,11 @@ def test_flatpak_runtime():
 
 
 def test_flatpak_permissions():
-    """Q-181: the whole system's files; no window, sound, GPU or session bus; the network stays, so the
-    browser outside the sandbox reaches the server inside it."""
+    """Q-181: the whole system's files; no sound or session bus; the network stays, so the browser outside
+    the sandbox reaches the server inside it. (Display, IPC and GPU: given back in 10c, test_step_10c.)"""
     finish = flatpak_config()["finish_arg"]
     assert finish["filesystem=host"] is True
-    for removed in ("socket=x11", "share=ipc", "device=dri", "socket=pulseaudio", "socket=session-bus"):
+    for removed in ("socket=pulseaudio", "socket=session-bus"):
         assert finish[removed] is False, removed
     assert finish.get("share=network", True) is True
 

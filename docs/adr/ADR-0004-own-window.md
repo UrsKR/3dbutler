@@ -86,7 +86,7 @@ watched in 10c.
 - "Open in browser" is a link to the current page with `target="_blank"` (WIN-06); no server code.
 - `private_mode=False` with the storage in 3D Butler's cache folder, so that state kept by the pages
   survives a restart.
-- Linux: Qt or GTK is decided in 10c with the Flatpak (Q-180); the workflow checks Qt first.
+- Linux: Qt (Q-220, 2026-12-20), from ready-built packages, in the Flatpak and for the command install.
 
 ## Consequences
 

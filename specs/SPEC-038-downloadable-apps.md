@@ -111,7 +111,7 @@ PyInstaller documentation; Briefcase documentation.
   - File access: the whole system (`filesystem=host`; Q-181), so a library on a NAS works wherever it
     is mounted; Flatpak excludes the system's own folders (`/usr`, `/etc` and others) anyway.
   - Removed, as 3D Butler draws no window and plays no sound: `socket=x11`, `share=ipc`, `device=dri`,
-    `socket=pulseaudio`; also `socket=session-bus` (full access to the user's session bus would let the
+    `socket=pulseaudio` (display, IPC and GPU given back for the own window, SPEC-039 decisions for 10c); also `socket=session-bus` (full access to the user's session bus would let the
     application leave the sandbox).
 - What the sandbox changes for the user (to verify in the check by hand on KDE):
   - Opening files in their default programs, showing a folder and opening the browser go through

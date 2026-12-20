@@ -100,8 +100,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      - name: Install Flatpak, its builder and the AppStream checker
-        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream
+      # xvfb: a virtual display for the window check (SPEC-039)
+      - name: Install Flatpak, its builder, the AppStream checker and a virtual display
+        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream xvfb
 
       # The software centre's name and version for 3D Butler (SPEC-038, check of 8f)
       - name: Check the AppStream metadata
@@ -140,6 +141,16 @@ jobs:
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --
           sh -c 'exec flatpak run --env=THREEDBUTLER_CONFIG_DIR="$THREEDBUTLER_CONFIG_DIR"
           --env=THREEDBUTLER_CACHE_DIR="$THREEDBUTLER_CACHE_DIR" io.github.urskr.threedbutler-app --no-browser'
+
+      # SPEC-039 (Q-217, decisions for 10c): the installed application shows its own window (Qt) on a
+      # virtual display; the build machine has no GPU, which the window check does not need
+      - name: Window check
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: >
+          xvfb-run -a uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --window --
+          sh -c 'exec flatpak run --env=THREEDBUTLER_CONFIG_DIR="$THREEDBUTLER_CONFIG_DIR"
+          --env=THREEDBUTLER_CACHE_DIR="$THREEDBUTLER_CACHE_DIR" io.github.urskr.threedbutler-app'
 
       # Q-184: one naming scheme without spaces for all downloads (Briefcase uses the name "3D Butler")
       - name: Name the file 3D-Butler-<version>.flatpak

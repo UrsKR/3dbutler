@@ -188,7 +188,7 @@ def test_readme_windows_window():
 def test_version_and_release_notes():
     """Q-219: a new version, because the answer to a second start changed."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "0.10.1"
+    assert tuple(int(part) for part in project["project"]["version"].split(".")) >= (0, 10, 1)
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
-    assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.1"
+    assert "0.10.1" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 

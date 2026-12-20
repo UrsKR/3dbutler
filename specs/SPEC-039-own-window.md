@@ -7,7 +7,9 @@
   icon and menu: all pass); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):
   10a done. 10b built 2026-12-20 (version 0.10.1; `tests/test_step_10b.py`; window start check of the
   Windows application in the release workflow, passed in its run by hand 2026-12-20: 10b done; the check
-  by hand on Windows follows when someone with Windows reports, Q-217); open: 10c Linux (WIN-08 and
+  by hand on Windows follows when someone with Windows reports, Q-217). 10c built 2026-12-20 (version
+  0.10.2; `tests/test_step_10c.py`); open: the release workflow's window check of the Flatpak and the
+  user's check by hand on Linux (Q-223) (WIN-08 and
   WIN-11 there). Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
   answered 2026-12-20). Created
   2026-12-18 at the user's request (Q-172); build step 10
@@ -168,21 +170,29 @@ adds what concerns the Windows application:
 - Version: a new version only when the application changes (Q-219); 10b changes the answer to a
   second start, so 0.10.1.
 
-## Open points for 10c (Linux; to be answered before 10c starts, 2026-12-20)
+## Decisions for 10c (Linux; Q-220 to Q-223 answered by the user, 2026-12-20)
 
 Facts: the Window check passed on Ubuntu with Qt (`pywebview[qt]`, ready-built packages from PyPI), on the
 build machine only with Chromium's GPU blocklist ignored (ADR-0004). The Linux packages of Qt for x86_64
 on PyPI, 2026-12-20: PyQt6-WebEngine-Qt6 about 117 MB, PyQt6-Qt6 about 89 MB, PyQt6 about 9 MB (downloads,
-compressed). The Flatpak currently has no access to the display, IPC or GPU (SPEC-038 decisions for 8f).
-GTK needs WebKitGTK from the system or the Flatpak runtime and PyGObject (whether ready-built packages
-exist for Briefcase is to verify).
+compressed).
 
-- Q-220: engine on Linux: Qt from ready-built packages (checked) or GTK with WebKitGTK (unchecked)?
-- Q-221: the Flatpak gets access to the display (Wayland, X11 as fall-back), IPC and the GPU (WebGL)?
-- Q-222: install as a command on Linux: the Qt packages as a dependency on Linux (about 215 MB more), or
-  an option (`threedbutler[window]`) with the browser otherwise?
-- Q-223: check by hand on Linux by the user with the Flatpak (AC-1 to AC-6, AC-8, AC-9), on Wayland and
-  X11 where possible?
+- Engine: Qt (Q-220). On Linux 3D Butler depends on `pywebview[qt]` (PyQt6, PyQt6-WebEngine, QtPy), for
+  the command install as well (Q-222): the window works without further steps; the download grows by
+  the Qt packages. macOS and Windows are unchanged.
+- The Flatpak contains Qt from the same packages and gets access to the display (Wayland, X11 as
+  fall-back: `socket=wayland`, `socket=fallback-x11`), IPC (`share=ipc`) and the GPU (`device=dri`)
+  (Q-221; changes the permissions of SPEC-038 decisions for 8f). Sound and the session bus stay off.
+- Whether Qt's web engine starts inside the Flatpak's sandbox as it is (Chromium has a sandbox of its
+  own) is to verify by the release workflow's window check; if it does not, the remedy is proposed
+  then, not guessed now.
+- Start check of the release workflow: on Linux a second start check of the installed Flatpak without
+  `--no-browser` and with `--window`, on a virtual display (xvfb), as on Windows (Q-217).
+- README: the Linux download opens a window; the command install names the system libraries Qt may
+  need on a minimal system (those the Window check installs on the build machine).
+- Check by hand on Linux by the user with the Flatpak (AC-1 to AC-6, AC-8, AC-9), on Wayland and X11
+  where possible (Q-223).
+- Version 0.10.2: the application's dependencies change (Q-219).
 
 ## Out of scope
 
@@ -208,3 +218,7 @@ exist for Briefcase is to verify).
   hand follows when someone with Windows reports (user, 2026-12-20).
 - Q-218: answered: yes, a flashing taskbar button is acceptable for 10b (user, 2026-12-20).
 - Q-219: answered: no new version when nothing in the application changed (user, 2026-12-20).
+- Q-220: answered: Qt (user, 2026-12-20).
+- Q-221: answered: yes, display, IPC and GPU for the Flatpak (user, 2026-12-20).
+- Q-222: answered: the Qt packages as a dependency on Linux (user, 2026-12-20).
+- Q-223: answered: yes, by the user (user, 2026-12-20).
