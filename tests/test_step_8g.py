@@ -5,7 +5,7 @@ import re
 from html import unescape
 
 import pytest
-from conftest import STL_BYTES, make_model
+from conftest import NEEDS_RESERVED_CHARACTERS, STL_BYTES, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler.folder_fixes import (
@@ -85,11 +85,19 @@ def test_plan_ignores_hidden_files_and_folders(library):
     assert plan_model_folders(library) == [("Dragon", ["Dragon.stl"])]
 
 
-def test_plan_names_by_lib05_and_avoids_collisions(library):
-    """AC-4: LIB-05 naming; an existing folder of that name gets ' (2)'."""
-    put(library, "Dragon.stl", "a:b.stl")
+def test_plan_avoids_collisions(library):
+    """AC-4: an existing folder of that name gets ' (2)'."""
+    put(library, "Dragon.stl")
     (library / "Dragon").mkdir()
-    assert plan_model_folders(library) == [("a-b", ["a:b.stl"]), ("Dragon (2)", ["Dragon.stl"])]
+    assert plan_model_folders(library) == [("Dragon (2)", ["Dragon.stl"])]
+
+
+@NEEDS_RESERVED_CHARACTERS
+def test_plan_names_by_lib05(library):
+    """AC-4: LIB-05 naming of a file name with a character not allowed in folder names (not on Windows,
+    where such a file cannot exist)."""
+    put(library, "a:b.stl")
+    assert plan_model_folders(library) == [("a-b", ["a:b.stl"])]
 
 
 def test_create_moves_files(library):

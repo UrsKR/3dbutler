@@ -21,6 +21,10 @@ STL_BYTES = b"solid cube\nendsolid cube\n"
 NEEDS_SPACED_NAMES = pytest.mark.skipif(
     sys.platform == "win32", reason="Windows does not allow leading or trailing spaces in folder names")
 
+# SPEC-028: file names with characters such as ":" cannot be created on Windows.
+NEEDS_RESERVED_CHARACTERS = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows does not allow characters such as ':' in file names")
+
 
 @pytest.fixture
 def unreadable(monkeypatch):

@@ -1,10 +1,13 @@
 # SPEC-039: Own application window
 
-- Status: Draft (created 2026-12-18 at the user's request, Q-172; scheduled as build step 10; to be refined)
+- Status: Approved by the user 2026-12-20 (refined 2026-12-19 after Q-175 to Q-178; Q-213 to Q-216
+  answered 2026-12-20). Created
+  2026-12-18 at the user's request (Q-172); build step 10
 - Owner: (user)
-- Related: SPEC-016 (launchers, LCH-10, LCH-14), SPEC-038 (downloadable applications), ADR-0001
-  (alternatives: "wrapping the same web UI (e.g. pywebview) if a separate window is wanted", Q-022),
-  ADR-0002 (path picker), SPEC-009 (3D preview)
+- Related: SPEC-015 (RUN-01, RUN-03, RUN-05, RUN-06), SPEC-016 (launchers: LCH-04, LCH-08, LCH-10,
+  LCH-12, LCH-14), SPEC-038 (downloadable applications), ADR-0001 (alternatives: "wrapping the same web
+  UI (e.g. pywebview) if a separate window is wanted", Q-022), ADR-0002 (path picker), ADR-0003
+  (packaging tool), SPEC-009 (3D preview), SPEC-044 (state kept in the browser)
 
 ## Purpose
 
@@ -17,35 +20,125 @@ desktop applications: the Dock, Start menu or launcher brings the one window to 
 As a maker, I want 3D Butler to open in its own window, so that clicking its icon shows me the
 open 3D Butler instead of adding browser tabs.
 
-## Requirements (proposal, to be refined)
+## Decisions (user, 2026-12-19)
+
+- **Q-175:** the step starts with a spike: pywebview on macOS, Windows and Linux, checking the points of
+  WIN-08; the result is recorded in an ADR (ADR-0004).
+- **Q-176:** closing the window quits 3D Butler on Windows and Linux; on macOS 3D Butler keeps running in
+  the Dock until "Quit", like other macOS applications.
+- **Q-177:** the browser stays available through "Open in browser".
+- **Q-178:** step 10, after the downloadable applications (SPEC-038); the window becomes part of them.
+
+## Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| WIN-01 | 3D Butler shows its pages in a window of its own, with its name and icon, on macOS, Windows and Linux; the pages are the same as in the browser. | Must |
-| WIN-02 | Starting 3D Butler, a launcher or clicking its Dock icon while it runs brings that window to the front; no second window and no browser tab open. | Must |
-| WIN-03 | Links to other sites (source links, license links) open in the default browser, not in the window. | Must |
-| WIN-04 | The 3D preview (SPEC-009), the confirmation dialogs and the path picker (ADR-0002) work in the window as in the browser (to verify per system). | Must |
-| WIN-05 | What closing the window does (quit 3D Butler, or keep it running in the background) is decided in Q-176. A program with a window has a taskbar button on Windows and Linux, which 3D Butler lacks without it (SPEC-016 Q-179). | Must |
-| WIN-06 | Whether 3D Butler stays usable in the browser as well is decided in Q-177. | Should |
+| WIN-01 | 3D Butler shows its pages in one window of its own, titled "3D Butler", with the application icon (LCH-11), on macOS, Windows and Linux. The pages are the same as in the browser; there is no second user interface. The server keeps listening on 127.0.0.1 only (NFR-07). | Must |
+| WIN-02 | Starting 3D Butler while it runs (launcher, Start menu, Dock icon, application, or the command) brings the existing window to the front, restoring it if minimised, and opens neither a second window nor a browser tab; no second server starts. This replaces the browser tab of LCH-10 and RUN-05 where the window is in use. | Must |
+| WIN-03 | Links to other sites (source links, licence links, links in descriptions) open in the default browser, not in the window. Links within 3D Butler stay in the window. | Must |
+| WIN-04 | Closing the window: on Windows and Linux it stops 3D Butler cleanly, as "Quit 3D Butler" does (LCH-08, RUN-06). On macOS 3D Butler keeps running with its Dock icon; a click on the Dock icon opens the window again (WIN-02); "Quit" in the Dock menu, the application menu or Cmd+Q stops it (Q-176). | Must |
+| WIN-05 | "Quit 3D Butler" in the top bar (LCH-08) closes the window and stops 3D Butler on every system, after the confirmation it asks today. | Must |
+| WIN-06 | "Open in browser" opens the current page of 3D Butler in the default browser, while the window stays open (Q-177; placement: Q-214). | Must |
+| WIN-07 | The command `3dbutler` opens the window by default (RUN-01 changes accordingly); the option `--browser` opens the default browser as before, `--no-browser` starts the server only (RUN-03) (Q-213). Launchers and the downloadable applications open the window. | Must |
+| WIN-08 | Everything that works in the browser works in the window (to verify per system in the spike): the 3D preview with WebGL (SPEC-009), the confirmation dialogs (SPEC-029 D-1), the path picker (ADR-0002, option B, unchanged), adding files with the system's file dialog and by drag and drop (FIL-05), keyboard use, light and dark appearance (SPEC-032), the stopped notice (LCH-14), and state kept in the browser (SPEC-044 COL-05). | Must |
+| WIN-09 | If the window cannot be shown on a system (the web view missing or failing), 3D Butler starts in the browser as before and says why in the log file (LCH-09); the start does not fail (Q-216, decided). | Must |
+| WIN-10 | The window code (creating, showing, bringing to front, closing, the macOS application loop of LCH-04) is encapsulated in the platform layer (NFR-04, LCH-12); tests use a fake window and never open one. | Must |
+| WIN-11 | The downloadable applications (SPEC-038) include the window and its dependencies on each system; installing them needs no further steps from the user. The README's install instructions (LCH-13) name any system package the window needs when 3D Butler is installed as a command. | Must |
 
-## Acceptance criteria (to be written with the refined requirements)
+## Acceptance criteria
 
-- **AC-1** (WIN-02): Given 3D Butler runs with its window behind other windows, when its Dock icon is clicked, then the window comes to the front and no browser tab opens.
+- **AC-1** (WIN-01, WIN-07): Given 3D Butler is not running, when it is started from its launcher or
+  application, then one window titled "3D Butler" shows the overview, and no browser tab opens.
+- **AC-2** (WIN-02): Given 3D Butler runs with its window behind other windows or minimised, when its
+  launcher, Dock icon or application is started again, then the window comes to the front, no second
+  window and no browser tab opens, and the log file shows no second server start.
+- **AC-3** (WIN-03): Given a model with a source link, when the user clicks the link in the window,
+  then the link opens in the default browser and the window still shows the model.
+- **AC-4** (WIN-04): Given Windows or Linux, when the user closes the window, then 3D Butler stops and
+  its port is free. Given macOS, when the user closes the window, then the Dock icon remains; a click on
+  it shows the window again; "Quit" in the Dock menu stops 3D Butler.
+- **AC-5** (WIN-05): Given the window, when the user chooses "Quit 3D Butler" and confirms, then the
+  window closes and 3D Butler stops.
+- **AC-6** (WIN-06): Given the window shows a model, when the user chooses "Open in browser", then the
+  default browser opens that model's page and the window stays open.
+- **AC-7** (WIN-07): Given the command `3dbutler --browser`, then the default browser opens as before
+  and no window; given `--no-browser`, neither opens.
+- **AC-8** (WIN-08): Given the window, then a model with an STL shows its 3D preview with dimensions,
+  "Delete" asks in the dialog titled "3D Butler", the path picker of the settings lists folders, and
+  "Add files" accepts a file chosen in the system's dialog.
+- **AC-9** (WIN-09): Given a system where the web view cannot start, when 3D Butler starts, then the
+  browser opens as before and the log file names the reason.
 
-## Technical notes (to verify)
+## Tests
 
-- Candidate library: pywebview, which shows web pages in the system's web view: WebKit on macOS;
-  on Windows and Linux the engines it uses (e.g. Edge WebView2, GTK or Qt WebKit) are to verify,
-  as are its license, its maintenance and WebGL support in each engine.
-- On Linux the web view may need system packages (GTK or Qt); this affects the install
-  instructions (SPEC-016 LCH-13) and the downloadable applications (SPEC-038).
-- The server and the Dock integration on macOS (SPEC-016 LCH-04) stay; the window replaces the browser tab.
-  There is no tray icon (SPEC-016 Q-179); whether the window brings one back is part of Q-176.
+- Automated (pytest, WIN-10): command options and their effect (WIN-07), bringing to front and closing
+  through a fake window (WIN-02, WIN-04, WIN-05), the fall-back of WIN-09, the opening of external
+  links in the default browser (WIN-03), on GitHub Actions on all three systems (SPEC-028). The pages
+  themselves keep their Playwright tests in the browser.
+- By hand on each system, as for SPEC-038: AC-1 to AC-6, AC-8 and AC-9 with the downloadable
+  application: macOS and Linux by the user; for Windows the user arranges a check (2026-12-20).
+
+## Technical notes (to verify in the spike)
+
+- Candidate library: pywebview. Checked in its documentation (pywebview.flowrl.com, release 6.2.1,
+  2026-12-19); still to verify in the spike by running it:
+  - Licence: BSD.
+  - Python: 3.8 or later according to PyPI (checked by the user 2026-12-20), so 3D Butler's Python fits.
+  - Engines: macOS WKWebView (part of the system); Windows Edge Chromium, which needs the WebView2
+    runtime and .NET Framework 4.6.2 (otherwise the deprecated MSHTML engine); Linux GTK with WebKit2 or
+    Qt with QtWebEngine, chosen by the extra `pywebview[gtk]` or `pywebview[qt]`, with system packages
+    (for GTK on Ubuntu: python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-webkit2-4.1). A missing
+    WebView2 runtime is a case for WIN-09.
+  - `webview.start()` must run on the main thread and blocks until the last window is closed; own code
+    (the server) runs in a thread started through its `func` parameter.
+  - `OPEN_EXTERNAL_LINKS_IN_BROWSER` (on by default) opens links with `target=_blank` in the default
+    browser; other external links need checking for WIN-03.
+  - The `closing` event can cancel closing (handler returns False); windows have `show()`, `hide()`,
+    `restore()`, `minimize()`, `destroy()` and a `title` property. Bringing a window to the front is
+    not documented (WIN-02).
+  - `private_mode` is on by default, so nothing (localStorage, cookies) persists between sessions;
+    `storage_path` sets the place. WIN-08 and SPEC-044 COL-05 need `private_mode=False`.
+  - `Menu("__app__", ...)` adds entries to the macOS application menu (Q-214).
+  - Dropped files are reported with their full path through the `drop` event of `DOMEventHandler`;
+    whether the page's ordinary upload works unchanged is to verify.
+  - The packaging notes cover PyInstaller, py2app and Nuitka; Briefcase and Flatpak are not mentioned.
+  - The FAQ warns of keyboard focus problems on macOS with virtual environments based on the system's
+    own Python; 3D Butler's environments use uv's Python (to verify).
+- On Linux the web view needs system packages (GTK or Qt); this affects the install instructions
+  (SPEC-016 LCH-13) and the downloadable applications (SPEC-038).
+- macOS: the application loop that serves the Dock (LCH-04, `dock.py`) must also run the window; both
+  need the main thread. The user expects that pywebview can handle a click on the Dock icon; the spike
+  tries this and reverts to the current Dock code if it does not work (user, 2026-12-20).
+- WIN-02 needs a way for a second start to reach the running instance (today RUN-05 detects it through
+  the port and opens a tab). Proposal: a local request to the running server (127.0.0.1 only) that asks
+  it to show its window; to be settled in the spike.
+- Packaging (WIN-11): Briefcase (ADR-0003) must bundle the library and its system parts; for the Flatpak,
+  whether the runtime provides the web view is to verify.
+  For Windows, the user pointed to an article on packaging a desktop app with Briefcase (Medium, "How to
+  package a Python desktop app for Windows with Briefcase", 2026-12-20); it could not be read by
+  automated access and is to be read in the spike. Its example repository
+  (github.com/oakinogundeji/briefcase_tutorial, read 2026-12-20) packages a pywebview 5.3.2 app with
+  Briefcase for Windows and Linux in the same way 3D Butler would work: a local web server in a
+  background thread and `webview.create_window(..., url="http://localhost:...")` with `webview.start()`
+  on the main thread. It lists PyQt5 with QtWebEngine and PySide2 for every system; on Linux (Debian
+  packages) it names Qt WebEngine system packages in `system_requires` and `system_runtime_requires`.
+  It says nothing about WebView2, macOS or Flatpak. For 3D Butler: on Windows, Edge Chromium is
+  pywebview's first choice, so the Qt packages are probably not needed there (to verify); for the
+  Flatpak, the web view must come from the runtime or the bundle (to verify).
+- WebGL in the window and the page's file upload are tried in the spike on each system (user, 2026-12-20).
+
+## Sub-steps (Q-215)
+
+- 10a: spike on all three systems and ADR-0004; then the window on macOS (with the Dock, WIN-04) and in
+  the macOS application.
+- 10b: the window on Windows, in the Windows application.
+- 10c: the window on Linux, in the Flatpak and with the README's notes for the command install.
 
 ## Out of scope
 
-- A user interface other than the existing pages.
-- Several windows.
+- A user interface other than the existing pages; several windows.
+- A native path dialog (ADR-0002 option A); the built-in path picker stays.
+- A tray icon or menu bar icon (withdrawn, SPEC-016 Q-179).
 
 ## Open questions
 
@@ -55,3 +148,9 @@ open 3D Butler instead of adding browser tabs.
   2026-12-19).
 - Q-177: answered: yes, e.g. a menu entry "Open in browser" (user, 2026-12-19).
 - Q-178: answered: step 10, after the downloadable applications (user, 2026-12-19).
+- Q-213: answered: yes, the window by default, `--browser` for the browser (user, 2026-12-20).
+- Q-214: answered: an icon in the top bar, shown only in the window; on macOS also in the application
+  menu (user, 2026-12-20).
+- Q-215: answered: 10a (spike, ADR-0004, macOS), 10b (Windows), 10c (Linux), one version each (user,
+  2026-12-20).
+- Q-216: answered: yes, fall back to the browser with the reason in the log file (user, 2026-12-20).

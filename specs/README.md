@@ -57,11 +57,13 @@
 | [SPEC-036](SPEC-036-license-summary.md) | License links and suggestions | Implemented (step 6b, version 0.6.0) |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements (small sizes, macOS margins) | Deferred |
 | [SPEC-038](SPEC-038-downloadable-apps.md) | Downloadable applications | Approved (step 8; 8d and 8f done, 8e awaiting the check on Windows) |
-| [SPEC-039](SPEC-039-own-window.md) | Own application window | Draft (step 10) |
+| [SPEC-039](SPEC-039-own-window.md) | Own application window | Approved (step 10) |
 | [SPEC-040](SPEC-040-homebrew-tap.md) | Homebrew tap (macOS) | Draft (step 11) |
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
 | [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
 | [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
+| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible member sections on the group page | Draft (step 13) |
+| [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 14) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
