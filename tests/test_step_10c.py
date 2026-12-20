@@ -77,3 +77,30 @@ def test_version_and_release_notes():
     assert project()["project"]["version"] == "0.10.2"
     metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert next(ET.parse(metainfo).getroot().iter("release")).get("version") == "0.10.2"
+
+
+# --- Q-224: Kerberos, which Qt needs and the Flatpak runtime lacks (second release run, 2026-12-20) --------
+
+KRB5_URL = "https://kerberos.org/dist/krb5/1.22/krb5-1.22.5.tar.gz"
+KRB5_SHA256 = "b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d"
+
+
+def test_flatpak_builds_kerberos():
+    modules = flatpak_config()["modules_extra_content"]
+    module = modules.split("- name: krb5", 1)[1].split("\n  - name:", 1)[0]
+    assert f"url: {KRB5_URL}" in module
+    assert f"sha256: {KRB5_SHA256}" in module
+    assert "subdir: src" in module  # the archive's configure script is in src
+    assert "- name: metainfo" in modules  # the software centre data stays
+
+
+def test_spec_records_the_kerberos_source():
+    spec = (ROOT / "specs" / "SPEC-039-own-window.md").read_text(encoding="utf-8")
+    assert "1.22.5" in spec and KRB5_SHA256 in spec
+
+
+def test_release_reports_missing_libraries():
+    """The report that found Kerberos missing stays: a later Qt may need more."""
+    job = linux_job()
+    assert "Report missing libraries" in job
+    assert job.index("Report missing libraries") < job.index("smoke_test_app.py --window")

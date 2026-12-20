@@ -41,6 +41,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-221 | Flatpak access to display, IPC and GPU? | Yes (user, 2026-12-20). | SPEC-039 WIN-11 |
 | Q-222 | Command install on Linux: Qt as a dependency or an option? | A dependency on Linux (user, 2026-12-20); the Flatpak download grows by Qt either way (Q-220). | SPEC-039 WIN-11 |
 | Q-223 | Check by hand on Linux with the Flatpak? | Yes, by the user, on Wayland and X11 where possible (user, 2026-12-20). | SPEC-039 |
+| Q-224 | Kerberos for Qt in the Flatpak? | Build MIT Kerberos 1.22.5 from source as an extra Flatpak module (user, 2026-12-20). | SPEC-039 WIN-11 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
