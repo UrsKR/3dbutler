@@ -7,8 +7,6 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
-| Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -33,6 +31,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
 | Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
 | Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
+| Q-262 | SPEC-054 | Where to host the Flatpak repository: GitHub Pages of the application's repository, of a separate repository, or elsewhere? | A separate repository with GitHub Pages (to verify: size limits). | |
+| Q-263 | SPEC-054 | Who creates and keeps the GPG key for signing the repository? | The user creates it and keeps a copy outside GitHub; Claude writes the steps. | |
+| Q-264 | SPEC-054 | Installations from earlier bundles have no remote: README note enough, or also in the release notes? | | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
@@ -78,6 +79,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-258 | Several images and no 3D file: which becomes the thumbnail? | The first in alphabetical order, as for 3D files (user, 2026-12-21). | SPEC-046 |
 | Q-259 | Without 3MF, STL or OBJ: an image or the picture stored in a FreeCAD/Fusion file first? | The image first (user, 2026-12-21). | SPEC-046; SPEC-012 FCP-01 |
 | Q-260 | IMG-06: for a damaged image, keep the placeholder on the overview card or fall back to the next source? | Keep the placeholder; drop the fallback (user, 2026-12-21). | SPEC-046 |
+| Q-182 | Update the Homebrew cask by hand for each release, or automatically from the release workflow? | By hand at first; automation as a deferred spec once everything is set up (user, 2026-12-21). | SPEC-040 BRW-02; SPEC-053 |
+| Q-183 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` (the prefix makes the short tap command work; the user preferred `3dbutler-homebrew` for sorting, but not at the cost of the user experience), cask `3dbutler` (user, 2026-12-21). | SPEC-040 BRW-01 |
+| Q-261 | Homebrew on Linux: README section for macOS only, or also the Linux build? | macOS only at first, one line pointing Linux users to the Flatpak (user, 2026-12-21). | SPEC-040 BRW-03 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
