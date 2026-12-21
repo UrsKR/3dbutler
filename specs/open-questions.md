@@ -9,6 +9,35 @@ affected spec. Answered questions stay here for traceability.
 |----|------|----------|----------|--------|
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
+| Q-229 | SPEC-046 | without a chosen thumbnail, does an image come before the 3D files (a photo shows the real print), after them, or never automatically? | | |
+| Q-230 | SPEC-046 | on the details page, where do images appear: in the place of the 3D view (switchable), as a gallery below it, or only as rows of the file list with a preview on click? | | |
+| Q-231 | SPEC-046 | which formats: JPG and PNG only, or also WebP, GIF, HEIC (iPhone photos; whether the browsers and web views show HEIC is to verify)? | | |
+| Q-232 | SPEC-046 | images in a sub-folder of the model (e.g. `Images/`): usable as thumbnail too? Today such sub-folders are not part of the model (SPEC-049). | | |
+| Q-233 | SPEC-046 | for groups, may a member's image be the group's thumbnail, as a member's 3D file may (GRP-14)? | | |
+| Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
+| Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
+| Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
+| Q-237 | SPEC-047 | 7z and RAR as well? Python reads neither without extra libraries (to verify). | | |
+| Q-238 | SPEC-047 | one archive with many models (crowdfunding rewards): show it as one model with a long list, or offer later to split it into models (would need extraction, so not in this spec)? | | |
+| Q-239 | SPEC-048 | which option (A, B, C, or another)? | | |
+| Q-240 | SPEC-048 | for option A: a maximum depth, or none? | | |
+| Q-241 | SPEC-048 | how to tell a category folder from a model or group folder at any depth? Proposal: a folder with model files is a model; a folder without own model files whose sub-folders are models is a category (or a group, by GRP-11's other conditions). What about a folder with both (SPEC-049)? | | |
+| Q-242 | SPEC-048 | what happens to the existing fields "category" and "subcategory" in the sidecar (SPEC-002) and on the edit page? | | |
+| Q-243 | SPEC-048 | the overview's filters "Without category" / "Without subcategory" (OVR-14) with deeper paths? | | |
+| Q-244 | SPEC-049 | which sub-folders belong to the model: all, only those without own sub-folders, or only those with typical names (STL, Supported, Unsupported, Parts, Files)? Or should the user decide per folder? | | |
+| Q-245 | SPEC-049 | should a folder with own model files and model sub-folders become a group automatically at any level, or be marked as group by the user (GRP-19)? | | |
+| Q-246 | SPEC-049 | does renaming a model rename the files in its sub-folders (rules of LIB-14)? | | |
+| Q-247 | SPEC-049 | do sub-folders without model files (`Images/`, `Docs/`) belong to the model too (their images for SPEC-046, their files in the file list)? | | |
+| Q-248 | SPEC-050 | which proposals per kind? For example: too deep -> move up to a chosen category; nested -> make a group, make a sub-folder part of the model (SPEC-049) or move the inner folder out; files outside model folders -> create model folders (exists, SPEC-041). | | |
+| Q-249 | SPEC-050 | one by one, all of a kind at once, or both? With one confirmation for a whole batch? | | |
+| Q-250 | SPEC-050 | an undo of a whole clean-up session (a log of the moves), or only the safety of each step? | | |
+| Q-251 | SPEC-050 | does SPEC-048 or SPEC-049 change first which problems exist? (Their answers shrink this spec.) | | |
+| Q-252 | SPEC-051 | how does it open: right-click on a card (a menu of 3D Butler's own; the browser's menu would be replaced there), a small keyword icon on each card, or both? | | |
+| Q-253 | SPEC-051 | selecting several cards (checkboxes in a selection mode) for keywords in bulk: now or later? | | |
+| Q-254 | SPEC-051 | on a group's card: keywords of the group's own record, of all members, or not offered (a group card shows its members' keywords, GRP-04)? | | |
+| Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
+| Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
+| Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |

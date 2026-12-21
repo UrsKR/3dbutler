@@ -49,7 +49,7 @@ stores them (Q-106).
 | PRV-13 | When the library is rescanned, the system shall delete cached thumbnails of models that are no longer in the library, and leftovers of interrupted writes (task 3b, user 2026-12-15). | Should |
 | PRV-08 | The system shall offer a "reset view" action. | Could |
 | PRV-09 | Colours/materials from 3MF files. | Deferred |
-| PRV-10 | Images from the model directory as preview / gallery. | Deferred |
+| PRV-10 | Images from the model directory as preview / gallery. | Deferred; thumbnails from images: SPEC-046 (step 11) |
 
 ## Acceptance criteria
 

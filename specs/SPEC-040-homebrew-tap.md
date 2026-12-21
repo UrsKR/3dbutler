@@ -1,6 +1,6 @@
 # SPEC-040: Homebrew tap (macOS)
 
-- Status: Draft (user, 2026-12-18; roadmap step 11)
+- Status: Draft (user, 2026-12-18; roadmap step 12)
 - Owner: (user)
 - Related: SPEC-038 (downloadable applications, APP-01, APP-06, Q-169), ADR-0003 (Briefcase, DMG)
 
