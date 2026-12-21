@@ -22,7 +22,7 @@ link files are read as source links (SPEC-004 ADD-06) and still listed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| OTH-01 | The system shall list other files on the details page as their own group in the file list (DET-04, DET-16), with name, extension, size and modification date. | Must |
+| OTH-01 | The system shall list other files on the details page as their own group in the file list (DET-04, DET-16), with name, extension, size and modification date. Images have a group of their own (SPEC-046 IMG-07). | Must |
 | OTH-02 | The system shall allow opening an other file with the operating system's default application. | Must |
 | OTH-03 | The system shall allow adding other files to a model (FIL-05). Deleting them from 3D Butler: SPEC-029 TRS-01 (step 3++). | Must |
 | OTH-04 | The system shall never extract, convert or modify other files (ZIP files stay as they are, Q-038). | Must |

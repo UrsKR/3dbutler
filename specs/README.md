@@ -64,7 +64,7 @@
 | [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
 | [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible member sections on the group page | Draft (step 14) |
 | [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 15) |
-| [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Draft (step 11) |
+| [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Approved (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
 | [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Draft (step 16) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 17) |

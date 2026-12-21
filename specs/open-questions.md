@@ -9,11 +9,6 @@ affected spec. Answered questions stay here for traceability.
 |----|------|----------|----------|--------|
 | Q-182 | SPEC-040 | Update the Homebrew cask by hand for each release, or automatically from the release workflow (needs a token for the tap repository)? | By hand at first. | |
 | Q-183 | SPEC-040 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` under the project's GitHub account, cask `3dbutler`. | |
-| Q-229 | SPEC-046 | without a chosen thumbnail, does an image come before the 3D files (a photo shows the real print), after them, or never automatically? | | |
-| Q-230 | SPEC-046 | on the details page, where do images appear: in the place of the 3D view (switchable), as a gallery below it, or only as rows of the file list with a preview on click? | | |
-| Q-231 | SPEC-046 | which formats: JPG and PNG only, or also WebP, GIF, HEIC (iPhone photos; whether the browsers and web views show HEIC is to verify)? | | |
-| Q-232 | SPEC-046 | images in a sub-folder of the model (e.g. `Images/`): usable as thumbnail too? Today such sub-folders are not part of the model (SPEC-049). | | |
-| Q-233 | SPEC-046 | for groups, may a member's image be the group's thumbnail, as a member's 3D file may (GRP-14)? | | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -75,6 +70,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-226 | Menu category of the Flatpak entry (KDE showed "Lost & Found")? | Those of Q-189, also in the menu entry, not only in the metainfo (user, 2026-12-20). | SPEC-039; SPEC-038 |
 | Q-227 | Each Flatpak version installs side by side (Briefcase uses the version as the branch): one fixed branch? | Yes, `stable`; the release workflow re-bundles Briefcase's build on it; earlier versions are removed once by hand (user, 2026-12-20). | SPEC-038 (8f); SPEC-039 |
 | Q-228 | Opening an STL or 3MF on Windows fails ("Element not found")? | Windows' own link for these types ("Microsoft WinRT Storage API") fails in Explorer too; with a slicer installed it works; no change (user, 2026-12-20). | SPEC-006 DET-11; SPEC-039 |
+| Q-229 | Without a chosen thumbnail, does an image come before the 3D files (a photo shows the real print), after them, or never automatically? | 3D files first; an image only without 3MF, STL or OBJ (user, 2026-12-21). | SPEC-046 |
+| Q-230 | On the details page, where do images appear: in the place of the 3D view (switchable), as a gallery below it, or only as rows of the file list with a preview on click? | Rows of the file list with the preview icon; the image shows in the place of the 3D view (user, 2026-12-21). | SPEC-046 |
+| Q-231 | Which formats: JPG and PNG only, or also WebP, GIF, HEIC (iPhone photos; whether the browsers and web views show HEIC is to verify)? | JPG, PNG and WebP (user, 2026-12-21). | SPEC-046 |
+| Q-232 | Images in a sub-folder of the model (e.g. `Images/`): usable as thumbnail too? Today such sub-folders are not part of the model (SPEC-049). | Not now: only images directly in the model folder (sub-folders with SPEC-049) (user, 2026-12-21). | SPEC-046 |
+| Q-233 | For groups, may a member's image be the group's thumbnail, as a member's 3D file may (GRP-14)? | Yes, like 3D files (GRP-14) (user, 2026-12-21). | SPEC-046 |
+| Q-258 | Several images and no 3D file: which becomes the thumbnail? | The first in alphabetical order, as for 3D files (user, 2026-12-21). | SPEC-046 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
