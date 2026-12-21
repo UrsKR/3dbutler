@@ -12,3 +12,4 @@ test-results/
 # Local notes with personal data, never committed (CLAUDE.md, "No personal data in the public record")
 CLAUDE.local.md
 /local/
+.vscode/
