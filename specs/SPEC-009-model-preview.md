@@ -99,7 +99,8 @@ stores them (Q-106).
     not clickable), tooltip "The thumbnail is chosen automatically: first 3MF,
     otherwise first STL, otherwise first OBJ". With a file chosen by the user it is a button, tooltip
     "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ)", that
-    removes the choice (PRV-05 applies).
+    removes the choice (PRV-05 applies). Since SPEC-046 (IMG-03) both texts end with
+    ", otherwise first image".
   - A stored preview file that no longer exists or is not STL/3MF is ignored (PRV-05
     falls back) and counts as the automatic choice. The edit page has no thumbnail
     choice. (Icons decided by the user 2026-12-15.)

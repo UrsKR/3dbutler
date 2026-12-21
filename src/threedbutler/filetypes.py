@@ -24,6 +24,18 @@ FILE_TYPES: dict[str, tuple[FileCategory, str, str]] = {
 
 _OS_FILES = {"thumbs.db", "desktop.ini"}
 
+# SPEC-046 IMG-01 (Q-231): images that can be a thumbnail. They stay "other files" for everything else (they
+# do not make a folder a model, OTH-06); the file list shows them in a group of their own (IMG-07).
+IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+
+def is_image(name: str) -> bool:
+    return PurePath(name).suffix.lower() in IMAGE_TYPES
+
+
+def image_media_type(name: str) -> str:
+    return IMAGE_TYPES[PurePath(name).suffix.lower()]
+
 
 def classify(name: str) -> FileCategory:
     entry = FILE_TYPES.get(PurePath(name).suffix.lower())

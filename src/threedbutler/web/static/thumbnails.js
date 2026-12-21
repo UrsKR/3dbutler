@@ -3,7 +3,7 @@
  * another, stored by the server and shown at once (SPEC-009 PRV-04, Q-106, D-8).
  * Without JavaScript or WebGL the placeholder stays.
  */
-import { loadModel, thumbnailBlob } from "viewer";
+import { imageThumbnailBlob, loadModel, thumbnailBlob } from "viewer";
 
 const queue = [];
 const watched = new WeakSet();
@@ -30,8 +30,10 @@ function watch() {
 
 async function make(image) {
   const holder = image.closest("[data-model-id]");
-  const object = await loadModel(image.dataset.thumbSource, image.dataset.thumbFormat);
-  const blob = await thumbnailBlob(object);
+  const { thumbSource: source, thumbFormat: format } = image.dataset;
+  const blob = format === "image"  // SPEC-046 IMG-04
+    ? await imageThumbnailBlob(source)
+    : await thumbnailBlob(await loadModel(source, format));
   const address = `/thumbnails/${encodeURIComponent(holder.dataset.modelId)}/${image.dataset.thumbKey}`;
   const response = await fetch(address, { method: "POST", headers: { "Content-Type": "image/png" }, body: blob });
   if (!response.ok) return;  // e.g. the file changed meanwhile; the next page load tries again

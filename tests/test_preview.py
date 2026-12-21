@@ -25,8 +25,8 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ)"
-AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ"
+AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image)"
+AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image"
 
 
 def source(library, files, **fields):
@@ -401,7 +401,7 @@ def test_only_the_thumbnail_file_is_written(client, library):
 def test_invalid_thumbnail_file_is_refused(client, library, name):
     directory = make_model(library, "Clip", id=ID, files=("b.stl", "info.pdf"))
     response = client.post(f"/models/{ID}/thumbnail-file", data={"name": name})
-    assert response.status_code == 400 and f"{name} is not an STL, 3MF or OBJ file of this model." in response.text
+    assert response.status_code == 400 and f"{name} is not an STL, 3MF or OBJ file or an image of this model." in response.text
     assert read_sidecar(directory).preview_file is None
 
 

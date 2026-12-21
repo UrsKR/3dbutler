@@ -43,7 +43,9 @@ from ..files import add_files
 from ..filetypes import (
     FileCategory,
     format_name,
+    image_media_type,
     is_ignored,
+    is_image,
     is_model_file,
     model_types_text,
     type_key,
@@ -88,6 +90,7 @@ from ..preview import (
     InvalidThumbnail,
     ThumbnailCache,
     automatic_order_text,
+    can_be_thumbnail,
     group_thumbnail_source,
     initial_preview,
     is_previewable,
@@ -148,7 +151,25 @@ def timestamp(value) -> str:
 
 # DET-04, DET-16: sections of the file list, in display order
 FILE_SECTIONS = [(FileCategory.CAD, "cad", "CAD files"), (FileCategory.PRINTABLE, "printable", "Printable files"),
-                 (FileCategory.OTHER, "other", "Other files")]
+                 ("images", "images", "Images"), (FileCategory.OTHER, "other", "Other files")]  # SPEC-046 IMG-07
+
+
+def thumbnail_format(name: str) -> str | None:
+    """What the overview's script draws: 'stl', '3mf', 'obj', or 'image' (SPEC-046 IMG-04)."""
+    return "image" if is_image(name) else preview_format(name)
+
+
+def file_media_type(name: str) -> str:
+    return image_media_type(name) if is_image(name) else "application/octet-stream"
+
+
+def in_section(entry, section) -> bool:
+    """DET-04 with SPEC-046 IMG-07: images are other files with a group of their own, before the others."""
+    if section == "images":
+        return entry.category is FileCategory.OTHER and is_image(entry.name)
+    if section is FileCategory.OTHER:
+        return entry.category is FileCategory.OTHER and not is_image(entry.name)
+    return entry.category is section
 
 
 _STATIC_VERSIONS: dict[tuple[str, int], str] = {}
@@ -299,7 +320,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             key = thumbnails.key(model.id, source)
             if thumbnails.get(model.id, key):
                 return {"url": f"/thumbnails/{model.id}/{key}.png"}
-            return {"source": f"/groups/{model.id}/files/{quote(source.name)}", "format": preview_format(source.name),
+            return {"source": f"/groups/{model.id}/files/{quote(source.name)}", "format": thumbnail_format(source.name),
                     "key": key}
         source = thumbnail_source(model.record, model.files)
         if source is None:
@@ -310,7 +331,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         key = thumbnails.key(model.record.id, source)
         if thumbnails.get(model.record.id, key):
             return {"url": f"/thumbnails/{model.record.id}/{key}.png"}
-        return {"source": f"/models/{model.record.id}/files/{quote(source.name)}", "format": preview_format(source.name),
+        return {"source": f"/models/{model.record.id}/files/{quote(source.name)}", "format": thumbnail_format(source.name),
                 "key": key}
 
     templates.env.globals["thumbnail"] = thumbnail
@@ -861,15 +882,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def group_page(request: Request, group, status_code: int = 200, error: str | None = None,
                    preview: str | None = None):
         files = group.all_files
-        shown = next((f for f in files if preview and f.name == preview and is_previewable(f.name)), None)
+        shown = next((f for f in files if preview and f.name == preview and can_be_thumbnail(f.name)), None)
         members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                    for m in group.member_models]
         chosen = group.record.preview_file
         return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
-                      thumbnail_chosen=bool(chosen) and any(f.name == chosen and is_previewable(f.name) for f in files),
-                      format_name=format_name, is_program_file=is_program_file,
+                      thumbnail_chosen=bool(chosen) and any(f.name == chosen and can_be_thumbnail(f.name) for f in files),
+                      format_name=format_name, is_program_file=is_program_file, is_image=is_image,
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
     @app.get("/groups/{group_id}")
@@ -881,13 +902,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/groups/{group_id}/files/{name:path}")
     def group_file(request: Request, group_id: str, name: str):
-        """An STL, 3MF or OBJ file of the group or of a member, for the 3D view and the thumbnail."""
+        """An STL, 3MF or OBJ file or an image (SPEC-046) of the group or of a member, for the view and the
+        thumbnail."""
         group, response = group_or_404(request, group_id)
         if response:
             return response
-        if not is_previewable(name) or name not in {f.name for f in group.all_files}:
+        if not can_be_thumbnail(name) or name not in {f.name for f in group.all_files}:
             return render(request, "not_found.html", status_code=404)
-        return FileResponse(group.directory / name, media_type="application/octet-stream",
+        return FileResponse(group.directory / name, media_type=file_media_type(name),
                             headers={"Cache-Control": "no-cache"})
 
     @app.post("/groups/{group_id}/file-action")
@@ -917,15 +939,17 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.post("/groups/{group_id}/thumbnail-file")
     async def group_thumbnail_file(request: Request, group_id: str):
-        """GRP-14, DET-09 for groups: an STL, 3MF or OBJ of the group or of a member; empty for the automatic choice."""
+        """GRP-14, DET-09 for groups: an STL, 3MF or OBJ or an image (SPEC-046 IMG-02) of the group or of a member;
+        empty for the automatic choice."""
         group, response = group_or_404(request, group_id)
         if response:
             return response
         form = await request.form()
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
-        if name and not (is_previewable(name) and name in {f.name for f in group.all_files}):
-            return group_page(request, group, 400, f"{name} is not an {preview_types_text()} file of this group.")
+        if name and not (can_be_thumbnail(name) and name in {f.name for f in group.all_files}):
+            return group_page(request, group, 400,
+                              f"{name} is not an {preview_types_text()} file or an image of this group.")
         try:
             record = read_group_record(group.directory)
             record.preview_file = name or None
@@ -1192,7 +1216,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             sections = [("part", heading, files) for heading, files in group_by_part(model.files, names)]
         else:
             group = "type"
-            sections = [(css, heading, sorted_files(f for f in model.files if f.category is category))
+            sections = [(css, heading, sorted_files(f for f in model.files if in_section(f, category)))
                         for category, css, heading in FILE_SECTIONS]
         return render(request, "model.html", status_code=status_code, model=model,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
@@ -1207,22 +1231,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       picture=picture_source(model.directory, model.files),  # SPEC-012 FCP-02, FUS-04
                       picture_url=picture_url, picture_program=picture_program,
                       thumbnail_chosen=bool(model.record.preview_file) and any(
-                          f.name == model.record.preview_file and is_previewable(f.name) for f in model.files),
-                      is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
+                          f.name == model.record.preview_file and can_be_thumbnail(f.name) for f in model.files),
+                      is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record))  # SPEC-034 TDY-04
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
 
     @app.get("/models/{model_id}/files/{name}")
     def model_file(request: Request, model_id: str, name: str):
-        """The content of an STL, 3MF or OBJ file directly in the model folder, for the 3D view."""
+        """The content of an STL, 3MF or OBJ file or an image (SPEC-046) directly in the model folder, for the view and
+        the thumbnail."""
         library, response = library_or_page(request)
         if response:
             return response
         model = library.get(model_id)
-        if model is None or not is_previewable(name) or name not in {f.name for f in model.files}:
+        if model is None or not can_be_thumbnail(name) or name not in {f.name for f in model.files}:
             return render(request, "not_found.html", status_code=404)
-        return FileResponse(model.directory / name, media_type="application/octet-stream",
+        return FileResponse(model.directory / name, media_type=file_media_type(name),
                             headers={"Cache-Control": "no-cache"})
 
     @app.post("/models/{model_id}/thumbnail-file")
@@ -1237,8 +1262,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
-        if name and not (is_previewable(name) and name in {f.name for f in model.files}):
-            return details_page(request, library, model, 400, f"{name} is not an {preview_types_text()} file of this model.")
+        if name and not (can_be_thumbnail(name) and name in {f.name for f in model.files}):
+            return details_page(request, library, model, 400,
+                                f"{name} is not an {preview_types_text()} file or an image of this model.")
         try:
             record = read_sidecar(model.directory)
             record.preview_file = name or None

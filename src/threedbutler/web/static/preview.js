@@ -34,3 +34,14 @@ if (section) {
     start();
   }
 }
+
+/* SPEC-046 IMG-06: an image the browser cannot draw shows a message in its place. */
+const picture = document.querySelector(".image-view img");
+if (picture) {
+  const showError = () => {
+    picture.hidden = true;
+    picture.closest(".image-view").querySelector(".viewer-status").hidden = false;
+  };
+  picture.addEventListener("error", showError);
+  if (picture.complete && picture.naturalWidth === 0) showError();
+}

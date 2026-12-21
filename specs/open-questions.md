@@ -76,6 +76,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-232 | Images in a sub-folder of the model (e.g. `Images/`): usable as thumbnail too? Today such sub-folders are not part of the model (SPEC-049). | Not now: only images directly in the model folder (sub-folders with SPEC-049) (user, 2026-12-21). | SPEC-046 |
 | Q-233 | For groups, may a member's image be the group's thumbnail, as a member's 3D file may (GRP-14)? | Yes, like 3D files (GRP-14) (user, 2026-12-21). | SPEC-046 |
 | Q-258 | Several images and no 3D file: which becomes the thumbnail? | The first in alphabetical order, as for 3D files (user, 2026-12-21). | SPEC-046 |
+| Q-259 | Without 3MF, STL or OBJ: an image or the picture stored in a FreeCAD/Fusion file first? | The image first (user, 2026-12-21). | SPEC-046; SPEC-012 FCP-01 |
+| Q-260 | IMG-06: for a damaged image, keep the placeholder on the overview card or fall back to the next source? | Keep the placeholder; drop the fallback (user, 2026-12-21). | SPEC-046 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
