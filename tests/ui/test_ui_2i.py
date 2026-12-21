@@ -49,7 +49,7 @@ def test_rename_with_preview(page, live):
     expect(preview).to_contain_text("Pot Lid Rack.FCStd")
     expect(preview).to_contain_text("CAD documents")
     assert (library / "Home" / "Lid rack").is_dir()
-    page.get_by_role("button", name="Rename and save").click()
+    preview.get_by_role("button", name="Rename and save").click()  # D-1: the button right below the table
     expect(page).to_have_url(f"{url}/models/{ID}")
     expect(page.get_by_role("heading", name="Pot Lid Rack")).to_be_visible()
     assert sorted(p.name for p in (library / "Home" / "Pot Lid Rack").iterdir()) == [

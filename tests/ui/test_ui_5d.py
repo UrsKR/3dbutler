@@ -61,7 +61,7 @@ def test_edit_rename_thumbnail_and_delete(page, live):
     page.get_by_label("Description").fill("Hooks and a cloud.")
     page.get_by_role("button", name="Save").click()
     expect(page.locator(".rename-table")).to_contain_text("Folder Slatwall Shelf")  # AC-13: preview first
-    page.get_by_role("button", name="Rename and save").click()
+    page.get_by_role("button", name="Rename and save").last.click()  # the one at the end of the form
     expect(page.get_by_role("heading", name="Slatwall Shelf", level=1)).to_be_visible()
     expect(page.locator(".description")).to_have_text("Hooks and a cloud.")
     assert (library / "Home/Slatwall/Slatwall Shelf/Cloud/cloud.stl").is_file()

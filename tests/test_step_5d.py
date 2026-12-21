@@ -365,3 +365,14 @@ def test_other_member_rename_keeps_thumbnail(client, collection):
     assert read_group_record(group).preview_file == "Gear Set/gear setup.stl"
     assert read_sidecar(group / "Core").title == "Core"
 
+
+
+def test_rename_button_below_the_table(client):
+    """SPEC-001 D-1 (user, 2026-12-21): groups get the button below the table too."""
+    page = client.post(f"/groups/{G_DUMMY}/edit", data={
+        "title": "Lucky Droid", "description": "Print the 3MF.",
+        "fingerprint": hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")}).text
+    start = page.index('<section class="rename-preview"')
+    section = page[start:page.index("</section>", start)]
+    assert section.index("</table>") < section.index('<button type="submit" class="primary">Rename and save</button>')
+    assert page.count(">Rename and save</button>") == 2

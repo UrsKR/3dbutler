@@ -69,8 +69,9 @@ def test_library_override_does_not_change_settings(calls, tmp_path, monkeypatch)
 
 
 def test_running_instance_is_reused(calls, monkeypatch, capsys):
-    """RUN-05 AC-3."""
+    """RUN-05 AC-3: an instance without a window (SPEC-039 WIN-02) gets a browser tab."""
     monkeypatch.setattr(cli, "probe_port", lambda host, port: "3dbutler")
+    monkeypatch.setattr(cli, "request_front", lambda host, port: False)  # never ask a real 3D Butler
     assert cli.main([]) == 0
     assert calls["server"] == []
     assert calls["browser"] == ["http://127.0.0.1:8765/"]

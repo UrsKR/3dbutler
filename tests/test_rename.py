@@ -367,3 +367,22 @@ def test_other_changes_are_saved_with_the_rename(client, library):
     signature = signature_of(client.post(f"/models/{ID}/edit", data=data).text)
     client.post(f"/models/{ID}/edit", data=dict(data, rename_signature=signature))
     assert sidecar(library / "Home" / "Pot Lid Rack")["description"] == "PETG"
+
+
+def preview_section(page):
+    start = page.index('<section class="rename-preview"')
+    return page[start:page.index("</section>", start)]
+
+
+def test_rename_button_below_the_table(client, lid):
+    """D-1 (user, 2026-12-21): a "Rename and save" button right below the table, as well as at the end of the form."""
+    page = client.post(f"/models/{ID}/edit", data=edit_form(client, title="Pot Lid Rack")).text
+    section = preview_section(page)
+    assert section.index("</table>") < section.index('<button type="submit" class="primary">Rename and save</button>')
+    assert page.count(">Rename and save</button>") == 2
+
+
+def test_no_rename_button_below_the_table_with_conflicts(client, library):
+    (library / "Home" / "Pot Lid Rack").mkdir()
+    page = client.post(f"/models/{ID}/edit", data=edit_form(client, title="Pot Lid Rack")).text
+    assert "<button" not in preview_section(page)

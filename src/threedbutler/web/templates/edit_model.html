@@ -26,6 +26,8 @@
       <input type="hidden" name="rename_signature" value="{{ plan.signature }}">
       {% endif %}
       {% include "_rename_table.html" %}
+      {# SPEC-001 D-1: the same button right below the table, so no scrolling to the end of the form #}
+      {% if not conflict and not plan.conflicts %}<div class="buttons"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
     </section>
     {% endif %}
 
