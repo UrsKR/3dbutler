@@ -1,6 +1,6 @@
 # SPEC-040: Homebrew tap (macOS)
 
-- Status: Draft (user, 2026-12-18; roadmap step 12a)
+- Status: Implemented (step 12a, 2026-12-22; checked by the user: installed with Homebrew, "Open Anyway" once, starts). Approved by the user 2026-12-21 (drafted 2026-12-18)
 - Owner: (user)
 - Related: SPEC-038 (downloadable applications, APP-01, APP-06, Q-169), ADR-0003 (Briefcase, DMG), SPEC-053 (automatic cask update, deferred), SPEC-054 (Flatpak updates, step 12b)
 
@@ -21,19 +21,21 @@ As a maker on macOS who uses Homebrew, I want to install 3D Butler with one comm
 - Q-183: tap repository `homebrew-3dbutler` under the author's GitHub account, cask `3dbutler`
   (user, 2026-12-21: `3dbutler-homebrew` would sort next to the application's repository, but the
   prefix `homebrew-` is kept because it makes the short tap command work, see constraints).
+- The tap's files (cask, README, the manual update steps of BRW-02 in `UPDATING.md`) live in the tap
+  repository, not in this one. The cask's first version is 1.0.0 (user, 2026-12-21).
 - Q-261: the Homebrew section of the README covers macOS only at first, with one line pointing Linux
   users to the Flatpak (user, 2026-12-21).
 
-## Requirements (draft)
+## Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | BRW-01 | A public tap repository `homebrew-3dbutler` of the project on GitHub (Q-183) holds a cask `3dbutler` for the macOS application of SPEC-038: it downloads the release's DMG from GitHub and installs `3D Butler.app` into the Applications folder. | Must |
 | BRW-02 | For each release, the cask names the release's version and the checksum of its DMG. The maintainer updates both by hand after the release (Q-182); a short description of the steps is kept in the repository. | Must |
-| BRW-03 | The README has a heading "Homebrew" of its own (Homebrew is not tied to macOS, user 2026-12-21) that explains installing, updating and uninstalling with Homebrew, including that macOS still asks for "Open Anyway" once, because the application is unsigned (Q-169). It covers macOS (Q-261). | Must |
+| BRW-03 | The README's macOS installation names Homebrew as the second way to install, with the install command, next to the manual download; the note on "Open Anyway" (Q-169) applies to both (user's README text, 2026-12-22; earlier draft: a heading of its own). Updating and uninstalling are explained in the tap's own README. It covers macOS (Q-261). | Must |
 | BRW-04 | The cask uses only the files of the GitHub release; 3D Butler itself stays without network access (NFR-01). | Must |
 
-## Acceptance criteria (draft)
+## Acceptance criteria
 
 - **AC-1** (BRW-01, BRW-03): Given Homebrew on macOS, when the user runs the command from the README, then
   `3D Butler.app` is in the Applications folder and starts after "Open Anyway".
@@ -62,7 +64,8 @@ As a maker on macOS who uses Homebrew, I want to install 3D Butler with one comm
   repository must be named `homebrew-<repository>` to use the one-argument form of `brew tap`"; other
   names need the two-argument form `brew tap <user>/<repository> <URL>`.
 - Install command (Homebrew documentation, "Tap Trust"): `brew install --cask user/repository/cask`.
-  To verify on a clean system: that this command alone adds the tap, without a `brew tap` before it.
+  This command alone adds the tap: without a `brew tap` before it, the application was installed and
+  the tap was listed afterwards (user, 2026-12-22).
 
 ## Out of scope
 

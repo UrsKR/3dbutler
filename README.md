@@ -15,8 +15,13 @@ See [docs/roadmap.md](docs/roadmap.md).
 
 ## Installation
 ### macOS
-1. Download `3D-Butler-<version>.dmg`.
-2. Open the disk image and drag 3D Butler into the Applications folder.
+1. Manual
+   * Download `3D-Butler-<version>.dmg`.
+   * Open the disk image and drag 3D Butler into the Applications folder.
+2. Homebrew
+   ```sh
+   brew install --cask urskr/3dbutler/3dbutler
+   ```
 3. Start 3D Butler. 
 4. The application is not signed by an Apple developer, so macOS refuses the first start. Open System Settings > Privacy & Security, choose "Open Anyway" for 3D Butler and confirm. This is needed once.
 
@@ -31,7 +36,6 @@ The system needs Microsoft's Edge WebView2 runtime. Should your Windows installa
 ### Linux
 1. Download `3D-Butler-<version>-x86_64.flatpak`.
 2. Install it for your user account:
-
    ```sh
    flatpak install --user 3D-Butler-<version>-x86_64.flatpak
    ```
