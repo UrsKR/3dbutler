@@ -1,9 +1,10 @@
 # SPEC-054: Updates for the Flatpak (Linux)
 
-- Status: Approved by the user 2026-12-22 (drafted 2026-12-21; roadmap step 12b)
+- Status: Deferred indefinitely (user, 2026-12-22: too vague, too many constraints that could be hit;
+  removed from the roadmap). Approved earlier on 2026-12-22 as roadmap step 12b.
 - Owner: (user)
 - Related: SPEC-038 (downloadable applications, APP-01, APP-06, APP-07; Flatpak bundle, Q-180, Q-227),
-  ADR-0003 (Briefcase, Flatpak), SPEC-040 (Homebrew tap, the macOS counterpart, step 12a)
+  ADR-0003 (Briefcase, Flatpak), SPEC-040 (Homebrew tap, the macOS counterpart)
 
 ## Purpose
 
@@ -28,9 +29,9 @@ As a maker on Linux, I want `flatpak update` (or my software centre) to install 
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FPU-01 | The project publishes a Flatpak repository on the web, with GitHub Pages of a separate repository (Q-262). For each release, the release workflow adds the release's build to it on the branch `stable` (Q-227). | Must |
-| FPU-02 | The repository is signed with a GPG key of the project; the private key is stored as a secret of GitHub Actions and never printed in logs. The user creates the key and keeps the private key outside GitHub as well (Q-263). | Must |
-| FPU-03 | The bundle attached to the release names the repository (`flatpak build-bundle --repo-url`), so that installing it sets up the remote for updates. | Must |
+| FPU-01 | The project publishes a Flatpak repository on the web, with GitHub Pages of a separate repository `3dbutler-flatpak` (Q-262). After each release, a workflow in that repository, started by hand with the version (as the Homebrew cask, Q-182), adds the build from the release's bundle on the branch `stable` (Q-227) and publishes the repository again. *(Proposed change 2026-12-22, not approved: before, the release workflow of the application published it.)* | Must |
+| FPU-02 | The repository is signed with a GPG key of the project; the private key is stored as a secret of GitHub Actions in `3dbutler-flatpak` only and never printed in logs. The user creates the key and keeps the private key outside GitHub as well (Q-263). | Must |
+| FPU-03 | The bundle attached to the release names the repository and carries its public key (`flatpak build-bundle --repo-url`, `--gpg-keys`), so that installing it sets up the remote for updates. The public key is kept in the application's repository. | Must |
 | FPU-04 | `flatpak update` installs a newer release over an installed one; the settings and the cache of 3D Butler stay (as on reinstalling today). | Must |
 | FPU-05 | The README's Linux section says how updates arrive, and that an installation from an earlier bundle (without the repository) is updated once by installing the new bundle; the release notes of the first release with updates say the same (Q-264). | Must |
 | FPU-06 | 3D Butler itself still checks for nothing and needs no internet access (NFR-01, APP-07); updates are fetched by Flatpak only. | Must |
@@ -45,6 +46,16 @@ As a maker on Linux, I want `flatpak update` (or my software centre) to install 
 - **AC-3** (FPU-01): Given a failure while publishing to the repository, then the release workflow
   run shows it, and the bundle attached to the release still installs.
 
+## Design (proposed 2026-12-22, not approved; kept for a later decision)
+
+- The workflow in `3dbutler-flatpak` downloads the public bundle from the GitHub release, fetches the
+  repository as currently published, imports the bundle (`flatpak build-import-bundle --gpg-sign`),
+  updates the summary with a limited history (`flatpak build-update-repo --gpg-sign --prune
+  --prune-depth`), and publishes the result with GitHub Pages' own deployment (no git branch).
+- No credential crosses repositories: the bundle and the published repository are public; the signing
+  key is a secret of `3dbutler-flatpak` only.
+- Not stored in git, so GitHub's block of files over 100 MiB does not apply to the repository's objects.
+
 ## Known constraints (read 2026-12-21)
 
 - Flatpak documentation, "Single-file bundles": "Hosting a repository is the preferred way to distribute
@@ -54,8 +65,13 @@ As a maker on Linux, I want `flatpak update` (or my software centre) to install 
 - Flatpak documentation, "Hosting a repository": "The resulting repository can be hosted on a web
   server for consumption by users"; ".flatpakrepo files should include the base64-encoded version of
   the GPG key that was used to sign the repository." Its example setup uses GitLab Pages.
-- To verify: that GitHub Pages can serve the repository, and its size limits for a repository that
-  grows with each release (a bundle is about 187 MB, SPEC-038); whether old builds can be pruned.
+- GitHub Pages limits (docs.github.com, "GitHub Pages limits", read 2026-12-22): "Published GitHub
+  Pages sites may be no larger than 1 GB"; "a *soft* bandwidth limit of 100 GB per month"; deployments
+  "will timeout if they take longer than 10 minutes". A first installation downloads about 190 MB, so
+  the soft limit is reached at about 500 installations a month (updates download less).
+- GitHub blocks files larger than 100 MiB in a git repository ("About large files on GitHub").
+- `flatpak build-update-repo --prune --prune-depth=N` keeps at most N old versions of each ref
+  (flatpak manual), which keeps the repository below the 1 GB limit (size per version: to measure).
 - To verify: whether software centres (KDE Discover, GNOME Software) update the application from this
   remote on their own.
 

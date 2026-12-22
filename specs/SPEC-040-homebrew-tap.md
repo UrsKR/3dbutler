@@ -1,8 +1,8 @@
 # SPEC-040: Homebrew tap (macOS)
 
-- Status: Implemented (step 12a, 2026-12-22; checked by the user: installed with Homebrew, "Open Anyway" once, starts). Approved by the user 2026-12-21 (drafted 2026-12-18)
+- Status: Implemented (step 12, 2026-12-22; checked by the user: installed with Homebrew, "Open Anyway" once, starts). Approved by the user 2026-12-21 (drafted 2026-12-18)
 - Owner: (user)
-- Related: SPEC-038 (downloadable applications, APP-01, APP-06, Q-169), ADR-0003 (Briefcase, DMG), SPEC-053 (automatic cask update, deferred), SPEC-054 (Flatpak updates, step 12b)
+- Related: SPEC-038 (downloadable applications, APP-01, APP-06, Q-169), ADR-0003 (Briefcase, DMG), SPEC-053 (automatic cask update, deferred), SPEC-054 (Flatpak updates, deferred)
 
 ## Purpose
 

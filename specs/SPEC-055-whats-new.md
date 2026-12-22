@@ -2,13 +2,11 @@
 
 - Status: Approved by the user 2026-12-22 (roadmap step 13, after step 12, Q-269)
 - Owner: (user)
-- Related: SPEC-011 (settings), SPEC-038 (applications, metainfo), SPEC-040 and SPEC-054 (updates without
-  downloading by hand), SPEC-052 (user guidance, first start)
+- Related: SPEC-011 (settings), SPEC-038 (applications, metainfo), SPEC-040 (updates with Homebrew), SPEC-052 (user guidance, first start)
 
 ## Purpose
 
-Updates now arrive with `brew upgrade` and `flatpak update` (SPEC-040, SPEC-054), without the user reading a
-release page. After each new version, 3D Butler itself tells the user once what changed.
+Updates now arrive with `brew upgrade` (SPEC-040), without the user reading a release page. After each new version, 3D Butler itself tells the user once what changed.
 
 ## User story
 
