@@ -31,9 +31,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
 | Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
 | Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
-| Q-262 | SPEC-054 | Where to host the Flatpak repository: GitHub Pages of the application's repository, of a separate repository, or elsewhere? | A separate repository with GitHub Pages (to verify: size limits). | |
-| Q-263 | SPEC-054 | Who creates and keeps the GPG key for signing the repository? | The user creates it and keeps a copy outside GitHub; Claude writes the steps. | |
-| Q-264 | SPEC-054 | Installations from earlier bundles have no remote: README note enough, or also in the release notes? | | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
@@ -82,6 +79,15 @@ affected spec. Answered questions stay here for traceability.
 | Q-182 | Update the Homebrew cask by hand for each release, or automatically from the release workflow? | By hand at first; automation as a deferred spec once everything is set up (user, 2026-12-21). | SPEC-040 BRW-02; SPEC-053 |
 | Q-183 | Name of the tap repository and the cask? | Repository `homebrew-3dbutler` (the prefix makes the short tap command work; the user preferred `3dbutler-homebrew` for sorting, but not at the cost of the user experience), cask `3dbutler` (user, 2026-12-21). | SPEC-040 BRW-01 |
 | Q-261 | Homebrew on Linux: README section for macOS only, or also the Linux build? | macOS only at first, one line pointing Linux users to the Flatpak (user, 2026-12-21). | SPEC-040 BRW-03 |
+| Q-262 | Where to host the Flatpak repository? | GitHub Pages of a separate repository (user, 2026-12-22). | SPEC-054 FPU-01 |
+| Q-263 | Who creates and keeps the GPG key? | The user, with a copy outside GitHub; Claude writes the steps (user, 2026-12-22). | SPEC-054 FPU-02 |
+| Q-264 | How to tell users of earlier installations? | README and the release notes of the first release with updates (user, 2026-12-22). | SPEC-054 FPU-05 |
+| Q-265 | Where are the "What's new" texts kept? | In the metainfo file's `<release>` descriptions; the file moves into the package `src/threedbutler` (user, 2026-12-22). | SPEC-055 NEW-03 |
+| Q-266 | First installation: no dialog, or the current version's changes too? | No dialog (user, 2026-12-22). | SPEC-055 NEW-05 |
+| Q-267 | After skipping versions: all changes since the last seen version, or only the newest? | All, newest first (user, 2026-12-22). | SPEC-055 NEW-04 |
+| Q-268 | Where can the changes be opened again? | A link "What's new" on the settings page, with the full history (user, 2026-12-22). | SPEC-055 NEW-06 |
+| Q-269 | Build it before the release of 1.1.0, or after step 12b? | After step 12, as step 13 (user, 2026-12-22). | Roadmap |
+| Q-270 | Settings from 1.0.x without a last seen version? | Treat as "last saw 1.0.0" (user, 2026-12-22). | SPEC-055 NEW-04 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

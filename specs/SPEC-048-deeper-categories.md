@@ -1,6 +1,6 @@
 # SPEC-048: Folders deeper than category and subcategory
 
-- Status: Draft (roadmap step 16; user, 2026-12-21)
+- Status: Draft (roadmap step 17; user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-017 (CAT-08), SPEC-001 (LIB-02), SPEC-004 (ADD-02, ADD-07), SPEC-014 (GRP-11), SPEC-049,
   SPEC-050

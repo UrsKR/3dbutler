@@ -1,6 +1,6 @@
 # SPEC-054: Updates for the Flatpak (Linux)
 
-- Status: Draft (user, 2026-12-21; roadmap step 12b)
+- Status: Approved by the user 2026-12-22 (drafted 2026-12-21; roadmap step 12b)
 - Owner: (user)
 - Related: SPEC-038 (downloadable applications, APP-01, APP-06, APP-07; Flatpak bundle, Q-180, Q-227),
   ADR-0003 (Briefcase, Flatpak), SPEC-040 (Homebrew tap, the macOS counterpart, step 12a)
@@ -15,18 +15,27 @@ Let people on Linux receive new versions of 3D Butler through Flatpak, as people
 As a maker on Linux, I want `flatpak update` (or my software centre) to install new versions of
 3D Butler, so that I don't have to download and install each release myself.
 
-## Requirements (draft)
+## Decisions
+
+- Q-262: the repository is hosted with GitHub Pages of a separate repository (e.g. `3dbutler-flatpak`),
+  so that the growing build history stays out of the application's repository (user, 2026-12-22).
+- Q-263: the user creates the GPG key and keeps the private key safely outside GitHub; it is also
+  stored as a secret of GitHub Actions. Claude writes the steps (user, 2026-12-22).
+- Q-264: the README and the release notes of the first release with updates both say that an earlier
+  installation is updated once by installing the new bundle (user, 2026-12-22).
+
+## Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FPU-01 | The project publishes a Flatpak repository on the web (where: Q-262). For each release, the release workflow adds the release's build to it on the branch `stable` (Q-227). | Must |
-| FPU-02 | The repository is signed with a GPG key of the project; the private key is stored only as a secret of GitHub Actions and never printed in logs (Q-263). | Must |
+| FPU-01 | The project publishes a Flatpak repository on the web, with GitHub Pages of a separate repository (Q-262). For each release, the release workflow adds the release's build to it on the branch `stable` (Q-227). | Must |
+| FPU-02 | The repository is signed with a GPG key of the project; the private key is stored as a secret of GitHub Actions and never printed in logs. The user creates the key and keeps the private key outside GitHub as well (Q-263). | Must |
 | FPU-03 | The bundle attached to the release names the repository (`flatpak build-bundle --repo-url`), so that installing it sets up the remote for updates. | Must |
 | FPU-04 | `flatpak update` installs a newer release over an installed one; the settings and the cache of 3D Butler stay (as on reinstalling today). | Must |
-| FPU-05 | The README's Linux section says how updates arrive, and that an installation from an earlier bundle (without the repository) is updated once by installing the new bundle (Q-264). | Must |
+| FPU-05 | The README's Linux section says how updates arrive, and that an installation from an earlier bundle (without the repository) is updated once by installing the new bundle; the release notes of the first release with updates say the same (Q-264). | Must |
 | FPU-06 | 3D Butler itself still checks for nothing and needs no internet access (NFR-01, APP-07); updates are fetched by Flatpak only. | Must |
 
-## Acceptance criteria (draft)
+## Acceptance criteria
 
 - **AC-1** (FPU-01, FPU-03, FPU-04): Given 3D Butler installed from the bundle of one release, when a newer
   release is published and the user runs `flatpak update`, then the newer version is installed and the
@@ -50,19 +59,23 @@ As a maker on Linux, I want `flatpak update` (or my software centre) to install 
 - To verify: whether software centres (KDE Discover, GNOME Software) update the application from this
   remote on their own.
 
+- Flathub requirements (docs.flathub.org, "Requirements" and "Submission", read 2026-12-22):
+  - "All source available submissions must be built entirely from source code"; "There is no network
+    access during the build process". The Briefcase bundle could not be used; a new build manifest
+    would have to list every Python library and the Qt bindings as sources.
+  - "Flathub manifests must not contain AI-generated or AI-assisted content", and "AI tools or agents
+    must not open or automate Flathub submission pull requests". Claude could not write the manifest.
+  - "Applications that have only existed for a very short period of time will generally not be
+    accepted. Exceptions may be granted on a case by case basis."
+  - Review by volunteers: "There is no definite time limit".
+  For these reasons a self-hosted repository is the simpler way (user's question, 2026-12-22).
+
 ## Out of scope
 
-- Flathub (the central Flatpak store): its submission rules and review are not checked; a separate
-  spec if wanted.
+- Flathub (the central Flatpak store), see the constraints below; a separate spec if wanted later.
 - Updates on Windows.
 - Any update check inside 3D Butler (APP-07).
 
 ## Open questions
 
-- Q-262: where to host the repository: GitHub Pages of the application's repository, of a separate
-  repository, or elsewhere? Proposal: a separate repository with GitHub Pages, so that the build history
-  stays out of the application's repository (to verify: size limits).
-- Q-263: who creates and keeps the GPG key (the private key also kept safely outside GitHub, for
-  recovery)? Proposal: the user creates it; Claude writes the steps.
-- Q-264: installations from earlier bundles have no remote: is a note in the README enough, or should
-  the release notes of the first release with updates say it too?
+- Q-262 to Q-264: answered (Decisions above).

@@ -39,12 +39,12 @@
 | [SPEC-018](SPEC-018-other-files.md) | Other files | Implemented |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Deferred |
 | [SPEC-020](SPEC-020-filetype-obj.md) | File type: OBJ | Implemented (9a, 0.9.0) |
-| [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred (step 13) |
+| [SPEC-021](SPEC-021-filetype-step.md) | File type: STEP | Deferred (step 14) |
 | [SPEC-022](SPEC-022-filetype-openscad.md) | File type: OpenSCAD | Implemented (9b, 0.9.1) |
 | [SPEC-023](SPEC-023-filetype-fusion.md) | File type: Fusion F3D and F3Z | Implemented (9b, 0.9.1) |
-| [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred (step 13) |
-| [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred (step 13) |
-| [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred (step 13) |
+| [SPEC-024](SPEC-024-filetype-lychee.md) | File type: Lychee LYS | Deferred (step 14) |
+| [SPEC-025](SPEC-025-filetype-gcode.md) | File type: G-code | Deferred (step 14) |
+| [SPEC-026](SPEC-026-filetype-freecad-backup.md) | File type: FreeCAD backup | Deferred (step 14) |
 | [SPEC-027](SPEC-027-parts.md) | Parts (part names for files) | Implemented |
 | [SPEC-028](SPEC-028-cross-platform-tests.md) | Automated tests on Windows and Linux | Implemented (step 6a, version 0.6.0) |
 | [SPEC-029](SPEC-029-system-trash.md) | Deleting files and models | Implemented |
@@ -62,17 +62,18 @@
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
 | [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
 | [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
-| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible member sections on the group page | Draft (step 14) |
-| [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 15) |
+| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible member sections on the group page | Draft (step 15) |
+| [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
-| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Draft (step 16) |
-| [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 17) |
-| [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 18) |
-| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Draft (step 19) |
-| [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 20) |
+| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Draft (step 17) |
+| [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 18) |
+| [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 19) |
+| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Draft (step 20) |
+| [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 21) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
-| [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Draft (step 12b) |
+| [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Approved (step 12b) |
+| [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Approved (step 13) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

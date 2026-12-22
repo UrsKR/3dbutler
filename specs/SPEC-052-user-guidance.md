@@ -1,6 +1,6 @@
 # SPEC-052: User guidance
 
-- Status: Draft (roadmap step 20; user, 2026-12-21)
+- Status: Draft (roadmap step 21; user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-011 (SET-05, first start), SPEC-017 (categories), SPEC-001 (library structure), SPEC-014
   (groups), SPEC-004 (problems list)
