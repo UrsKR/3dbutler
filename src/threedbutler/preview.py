@@ -14,6 +14,7 @@ import zipfile
 from pathlib import Path, PurePath
 
 from .filetypes import is_image, or_list, type_label
+from .gcode import gcode_picture
 from .library import FileEntry
 from .sidecar import ModelRecord
 
@@ -135,26 +136,28 @@ def fusion_picture(path: Path) -> bytes | None:
     return _zip_picture(path, lambda names: next((n for n in names if n.endswith(FUSION_PICTURE)), None))
 
 
-# Extension -> (reader, program named in the note of the details page); FCStd first (FUS-04). F3Z has no
-# picture until a file can be checked (FUS-05).
-PICTURE_TYPES = {".fcstd": (freecad_picture, "FreeCAD"), ".f3d": (fusion_picture, "Fusion")}
+# Extension -> (reader, program named in the note of the details page), in the automatic order: the picture a
+# slicer embedded in G-code first (SPEC-025 GCO-03, Q-275), then FCStd, then F3D (FUS-04). F3Z has no picture
+# until a file can be checked (FUS-05).
+PICTURE_TYPES = {".gcode": (gcode_picture, "the slicer"), ".fcstd": (freecad_picture, "FreeCAD"),
+                 ".f3d": (fusion_picture, "Fusion")}
 
 
 def stored_picture(path: Path) -> bytes | None:
-    """The picture a CAD program stored in the file (FCP-03, FUS-04), or None."""
+    """The picture a CAD program or a slicer stored in the file (FCP-03, FUS-04, GCO-03), or None."""
     entry = PICTURE_TYPES.get(path.suffix.lower())
     return entry[0](path) if entry else None
 
 
 def picture_program(name: str) -> str:
-    """'FreeCAD' or 'Fusion', for "Picture saved by ..." (FCP-02, FUS-04)."""
+    """'FreeCAD', 'Fusion' or 'the slicer', for "Picture saved by ..." (FCP-02, FUS-04, GCO-03)."""
     return PICTURE_TYPES[PurePath(name).suffix.lower()][1]
 
 
 def picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
-    """FCP-01, FUS-04: for models without previewable files (STL, 3MF, OBJ) and without images (SPEC-046 Q-259),
-    the first FCStd file with a picture, otherwise the first F3D file with one (alphabetical within each type, case
-    ignored)."""
+    """FCP-01, FUS-04, GCO-03: for models without previewable files (STL, 3MF, OBJ) and without images (SPEC-046
+    Q-259), the first G-code file with a picture (Q-275), otherwise the first FCStd file with one, otherwise the
+    first F3D file with one (alphabetical within each type, case ignored)."""
     if any(can_be_thumbnail(f.name) for f in files):
         return None
     for suffix in PICTURE_TYPES:

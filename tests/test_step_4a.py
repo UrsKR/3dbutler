@@ -215,7 +215,7 @@ def test_notes_on_the_library(library):
         folder(library, "Home/ Spaced ", "x.stl")
     step = library / "Home" / "Step only"
     step.mkdir()
-    (step / "model.step").write_bytes(b"x")  # (f); STEP is an other file until SPEC-021
+    (step / "manual.pdf").write_bytes(b"x")  # (f); an other file (STEP became a model file with SPEC-021)
     lib = Library(library)
     report = lib.refresh(adopt=True)
     assert len(report.adopted) == (0 if WINDOWS else 1)

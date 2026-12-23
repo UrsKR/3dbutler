@@ -20,7 +20,14 @@ FILE_TYPES: dict[str, tuple[FileCategory, str, str]] = {
     ".scad": (FileCategory.CAD, "OpenSCAD source", "SCAD"),  # SPEC-022 OPE-01
     ".f3d": (FileCategory.CAD, "Autodesk Fusion archive", "F3D"),  # SPEC-023 FUS-01
     ".f3z": (FileCategory.CAD, "Autodesk Fusion archive with references", "F3Z"),  # SPEC-023 FUS-05
+    ".step": (FileCategory.CAD, "STEP CAD exchange", "STEP"),  # SPEC-021 STE-01
+    ".stp": (FileCategory.CAD, "STEP CAD exchange", "STEP"),  # Q-271: the same type as .step
+    ".gcode": (FileCategory.PRINTABLE, "G-code", "G-code"),  # SPEC-025 GCO-01, Q-273
+    ".bgcode": (FileCategory.PRINTABLE, "Binary G-code", "G-code"),  # GCO-05: the same type as .gcode
 }
+
+# Extensions that share the type (key, filter entry, label) of another extension (Q-271, GCO-04).
+_SAME_TYPE_AS = {".stp": "step", ".bgcode": "gcode"}
 
 _OS_FILES = {"thumbs.db", "desktop.ini"}
 
@@ -50,7 +57,9 @@ def format_name(name: str) -> str:
 def type_key(name: str) -> str | None:
     """Key of a supported file type ('fcstd', '3mf', 'stl', ...), or None for other files."""
     suffix = PurePath(name).suffix.lower()
-    return suffix[1:] if suffix in FILE_TYPES else None
+    if suffix not in FILE_TYPES:
+        return None
+    return _SAME_TYPE_AS.get(suffix, suffix[1:])
 
 
 def type_label(key: str) -> str:
@@ -59,7 +68,7 @@ def type_label(key: str) -> str:
 
 def filter_types() -> list[tuple[str, str]]:
     """(key, label) of all types offered in the file type filter (OVR-08)."""
-    return [(ext[1:], entry[2]) for ext, entry in FILE_TYPES.items()]
+    return [(ext[1:], entry[2]) for ext, entry in FILE_TYPES.items() if ext not in _SAME_TYPE_AS]
 
 
 def or_list(items: list[str]) -> str:
@@ -69,7 +78,7 @@ def or_list(items: list[str]) -> str:
 
 def model_types_text() -> str:
     """The model file types for texts, e.g. 'FCStd, 3MF, STL or OBJ' (OVR-08, FIX-01 as changed by SPEC-020)."""
-    return or_list([entry[2] for entry in FILE_TYPES.values()])
+    return or_list([label for _, label in filter_types()])
 
 
 def is_model_file(name: str) -> bool:

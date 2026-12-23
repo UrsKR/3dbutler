@@ -1,8 +1,9 @@
 """Tidying file names: the renaming of a title change, applied with the current title (SPEC-034 TDY-01 to
 TDY-06; decisions D-1 to D-3). The rules themselves stay in renaming.py, so both always agree."""
 
-from pathlib import Path
+from pathlib import Path, PurePath
 
+from .filetypes import FileCategory
 from .groups import GroupRecord, noun
 from .library import FileEntry, list_files
 from .naming import sanitize_name
@@ -13,9 +14,28 @@ from .sidecar import ModelRecord
 Record = ModelRecord | GroupRecord
 
 
+GCODE_SUFFIXES = (".gcode", ".bgcode")
+
+
+def _named_like_another_model_file(name: str, files: list[FileEntry]) -> bool:
+    """SPEC-025 GCO-09 (Q-278): a G-code file named like another CAD or printable file (stem, case ignored)."""
+    path = PurePath(name)
+    if path.suffix.lower() not in GCODE_SUFFIXES:
+        return False
+    stem = path.stem.casefold()
+    return any(f.name != name and PurePath(f.name).stem.casefold() == stem
+               and f.category in (FileCategory.CAD, FileCategory.PRINTABLE) for f in files)
+
+
 def plan_tidy(directory: Path, record: Record) -> RenamePlan:
-    """TDY-02: as if the title had been changed away and back."""
-    return plan_rename(directory, record, record.title)
+    """TDY-02: as if the title had been changed away and back; GCO-09: a G-code file named like another model
+    file keeps its name."""
+    plan = plan_rename(directory, record, record.title)
+    files = list_files(directory)
+    plan.files = [FileRename(f.old, f.old, f.category, f.part_after)
+                  if f.changed and _named_like_another_model_file(f.old, files) else f for f in plan.files]
+    plan.conflicts = conflicts(plan, directory)
+    return plan
 
 
 def tidy_offered(files: list[FileEntry], record: Record, plan: RenamePlan) -> bool:

@@ -437,3 +437,11 @@ dialog.whats-new ul, .whats-new-history ul { padding-left: 1.25rem; }
 dialog.whats-new li, .whats-new-history li { margin-bottom: .35rem; }
 dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top: 1rem; }
 .whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+
+/* SPEC-025 GCO-02: print details of G-code files */
+.print-details { margin: 1rem 0; scroll-margin-top: 4rem; }
+.print-details h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.print-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0; }
+.print-details dt { color: var(--muted); }
+.print-details dd { margin: 0; }
+.print-details:target h3 { color: var(--accent); }

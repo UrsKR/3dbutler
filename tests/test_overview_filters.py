@@ -38,7 +38,8 @@ def test_file_type_counts(lib):
     """OVR-08: available types with the number of models having each; OTH-06: other files last."""
     assert lib.file_type_counts() == [("fcstd", "FCStd", 2), ("3mf", "3MF", 1), ("stl", "STL", 2),
                                       ("obj", "OBJ", 0), ("scad", "SCAD", 0), ("f3d", "F3D", 0),
-                                      ("f3z", "F3Z", 0), ("other", "Other files", 1)]
+                                      ("f3z", "F3Z", 0), ("step", "STEP", 0), ("gcode", "G-code", 0),
+                                      ("other", "Other files", 1)]
 
 
 def test_without_category(lib):

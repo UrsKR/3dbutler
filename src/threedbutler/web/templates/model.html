@@ -93,12 +93,18 @@
       <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4.3 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
-  {% elif picture %}{# SPEC-012 FCP-02, SPEC-023 FUS-04 #}
+  {% elif shown_picture %}{# SPEC-012 FCP-02, SPEC-023 FUS-04, SPEC-025 GCO-03, GCO-08 #}
   <section class="viewer picture-view" aria-label="Preview picture">
-    <img src="{{ picture_url(model, picture) }}" alt="Picture of {{ picture.name }}">
+    <img src="{{ picture_url(model, shown_picture) }}" alt="Picture of {{ shown_picture.name }}">
     <div class="viewer-bar">
-      <span class="viewer-name" title="{{ picture.name }}">{{ picture.name }}</span>
-      <span class="picture-note">Picture saved by {{ picture_program(picture.name) }}</span>
+      <span class="viewer-name" title="{{ shown_picture.name }}">{{ shown_picture.name }}</span>
+      <span class="picture-note">Picture saved by {{ picture_program(shown_picture.name) }}</span>
+      {% if shown_picture.name in gcode_pictures and not (chosen_picture and chosen_picture.name == shown_picture.name) %}{# SPEC-025 GCO-10 #}
+      <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
+        <input type="hidden" name="name" value="{{ shown_picture.name }}">
+        <button type="submit" class="icon-link" aria-label="Use {{ shown_picture.name }} as thumbnail" title="Use {{ shown_picture.name }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
+      </form>
+      {% endif %}
     </div>
   </section>
   {% else %}
@@ -122,7 +128,7 @@
           <input id="add-files" name="files" type="file" multiple required hidden>
           <button type="button" class="icon-link" aria-label="Add files" title="Add files" aria-controls="add-files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9.5 1.5h-6v13h9v-10z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 7.3v5M5.5 9.8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
         </form>
-        {% if thumbnail_file %}{# SPEC-009 D-7 #}
+        {% if thumbnail_file or chosen_picture %}{# SPEC-009 D-7; SPEC-025 GCO-10 #}
         {% if thumbnail_chosen %}
         <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
           <input type="hidden" name="name" value="">{% if shown %}<input type="hidden" name="shown" value="{{ shown.name }}">{% endif %}
@@ -153,10 +159,10 @@
       <tbody class="files-group files-{{ css }}">
         <tr class="group-row"><th colspan="{{ columns }}" scope="rowgroup">{{ heading }} · {{ files|length }}</th></tr>
         {% for f in files %}
-        <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+        <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
             {% if (thumbnail_file and thumbnail_file.name == f.name) or (picture and picture.name == f.name) %}<span class="thumb-badge" role="img" aria-label="Current thumbnail" title="Current thumbnail"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="14" height="11.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.9 12.4 6.4 8l3.3 3.3 2-2 3.4 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.6" cy="6.6" r="1.25" fill="currentColor"/><path class="knockout" d="M10.6 14.6l2.9 2.9 5.4-6.6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="check" d="M10.6 14.6l2.9 2.9 5.4-6.6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% endif %}
-            {% if is_previewable(f.name) or is_image(f.name) %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if shown and shown.name == f.name %} aria-current="true"{% endif %} aria-label="Preview {{ f.name }}" title="Preview {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5 14 4.7v6.6L8 14.5 2 11.3V4.7z M2 4.7 8 8l6-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></a>{% endif %}
+            {% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == f.name) or (not shown and shown_picture and shown_picture.name == f.name) %} aria-current="true"{% endif %} aria-label="Preview {{ f.name }}" title="Preview {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5 14 4.7v6.6L8 14.5 2 11.3V4.7z M2 4.7 8 8l6-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></a>{% endif %}
             {% if f.name in tidy %}{# SPEC-034 TDY-04, TDY-05, D-3 #}
             <form method="post" action="/models/{{ r.id }}/tidy-file" class="inline" data-confirm-action="Rename" data-confirm="Rename {{ f.name }} to {{ tidy[f.name] }}?{% if f.category.name == 'CAD' %} CAD documents can refer to other files by name; such references may have to be fixed in the CAD program.{% endif %}">
               <input type="hidden" name="name" value="{{ f.name }}"><input type="hidden" name="new_name" value="{{ tidy[f.name] }}">
@@ -182,6 +188,19 @@
       <ul>{% for old_name, part in orphans %}<li>{{ part }} (was {{ old_name }})</li>{% endfor %}</ul>
     </section>
     {% endif %}
+    {% for name, (anchor, d) in print_blocks.items() %}{# SPEC-025 GCO-02, GCO-07 #}
+    <section class="print-details" id="{{ anchor }}" aria-label="Print details: {{ name }}">
+      <h3>Print details: {{ name }}</h3>
+      <dl>
+        {% if d.print_time %}<dt>Print time</dt><dd>{{ d.print_time }}</dd>{% endif %}
+        {% if d.filament or d.material %}<dt>Filament</dt><dd>{{ [d.filament, d.material]|select|join(" ") }}</dd>{% endif %}
+        {% if d.printer %}<dt>Printer</dt><dd>{{ d.printer }}</dd>{% endif %}
+        {% if d.layer_height %}<dt>Layer height</dt><dd>{{ d.layer_height }}</dd>{% endif %}
+        {% if d.nozzle %}<dt>Nozzle</dt><dd>{{ d.nozzle }}</dd>{% endif %}
+        {% if d.slicer %}<dt>Sliced with</dt><dd>{{ d.slicer }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endfor %}
     <p class="hint">Added files are copied; existing files are never overwritten. Files are deleted on the <a href="/models/{{ r.id }}/edit">edit page</a>.</p>
   </section>
 

@@ -58,9 +58,10 @@ def test_cad_types(name, label, key):
 
 def test_filter_order():
     """OPE-04, FUS-03: added after the earlier types."""
-    assert filter_types() == [("fcstd", "FCStd"), ("3mf", "3MF"), ("stl", "STL"), ("obj", "OBJ"),
-                              ("scad", "SCAD"), ("f3d", "F3D"), ("f3z", "F3Z")]
-    assert model_types_text() == "FCStd, 3MF, STL, OBJ, SCAD, F3D or F3Z"
+    assert filter_types()[:7] == [("fcstd", "FCStd"), ("3mf", "3MF"), ("stl", "STL"), ("obj", "OBJ"),
+                                  ("scad", "SCAD"), ("f3d", "F3D"), ("f3z", "F3Z")]
+    # step 14 (SPEC-021, SPEC-025) adds STEP and G-code after them
+    assert model_types_text() == "FCStd, 3MF, STL, OBJ, SCAD, F3D, F3Z, STEP or G-code"
 
 
 def test_filter_by_new_types(library):

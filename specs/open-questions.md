@@ -94,6 +94,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-274 | G-code details: which values, and where? | All values of GCO-02, in a "Print details" block below the file list; the G-code row links to it (user, 2026-12-23). | SPEC-025 GCO-02, GCO-07 |
 | Q-275 | Thumbnail order of the G-code picture? | After images, before CAD pictures (user, 2026-12-23). | SPEC-025 GCO-03 |
 | Q-276 | `.bgcode`: classify only, or also read its details? | Classify only (user, 2026-12-23). | SPEC-025 GCO-05 |
+| Q-277 | Preview icon for G-code rows with a picture? | Yes, showing it in place of the 3D view (user, 2026-12-23). | SPEC-025 GCO-08 |
+| Q-278 | Tidying G-code files? | No tidy name when another model file has the same name without extension; otherwise as before (user, 2026-12-23). | SPEC-025 GCO-09 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

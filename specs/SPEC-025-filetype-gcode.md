@@ -1,6 +1,6 @@
 # SPEC-025: G-code files
 
-- Status: Approved by the user 2026-12-23 (roadmap step 14, version 1.1.0). Earlier: Deferred (decision 2026-12-13, Q-036: one
+- Status: Implemented (step 14b, 2026-12-23, version 1.1.0; check by the user open). Approved by the user 2026-12-23. Earlier: Deferred (decision 2026-12-13, Q-036: one
   spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-009 (PRV-03, PRV-05), SPEC-012 and SPEC-023 FUS-04 (pictures
@@ -35,6 +35,12 @@ repository)
 - Q-273: G-code files are printable files (user, 2026-12-23).
 - Q-275: the G-code picture comes after images and before a picture stored in a CAD file (user, 2026-12-23).
 - Q-276: `.bgcode` is classified only (user, 2026-12-23).
+- Q-277: a G-code row whose file has a picture gets the preview icon; it shows the picture in place of the
+  3D view (user, 2026-12-23, after the check).
+- The picture of a G-code file can be chosen as the model's thumbnail (user, 2026-12-23, GCO-10).
+- Q-278: tidying (SPEC-034) offers no tidy name for a G-code file that is named like another model file of
+  the model (same name without extension, case ignored); otherwise it is offered as before (user, 2026-12-23).
+  Renaming on a title change (LIB-14) is unchanged.
 - Q-274: all values of GCO-02, in a block "Print details: <file>" below the file list, one per G-code file;
   each G-code row in the file list links to its block (user, 2026-12-23).
 
@@ -46,6 +52,10 @@ repository)
 | GCO-02 | For each `.gcode` file, the details page shows below the file list a block "Print details: <file name>" with what the slicer wrote, where present: estimated print time, filament used (grams) and material, printer, layer height and nozzle, slicer (Q-274). Values that are missing are left out; a file without any of them gets no block. Nothing is computed from the moves. | Should |
 | GCO-07 | In the file list, the row of a G-code file with a "Print details" block links to that block (Q-274, user 2026-12-23). | Should |
 | GCO-03 | The largest picture embedded in a `.gcode` file can be the model's thumbnail and is shown in place of the 3D view, like the picture stored in a CAD file (FCP-01 to FCP-03): read each time, nothing written into the library, at most 2 MB, a broken picture counts as none. Automatic order (Q-275): chosen file; 3MF, STL, OBJ (PRV-05); images (IMG-03); then the G-code picture (first G-code file in alphabetical order that has one); then a picture stored in a CAD file (FCP-01, FUS-04). | Should |
+| GCO-08 | In a model's file list, the row of a `.gcode` file with a picture (GCO-03) has the preview icon; it shows that picture in place of the 3D view, with the note "Picture saved by the slicer" (Q-277). | Should |
+| GCO-10 | The picture of a `.gcode` file can be chosen as the model's thumbnail, as a 3D file or an image can (DET-09, IMG-02): "Use <file> as thumbnail" where the picture is shown in place of the 3D view. The chosen file is stored as the model's thumbnail file; the card shows the picture, the file list marks the file as the current thumbnail, and the details page shows the picture first. "Choose the thumbnail automatically" removes the choice. A chosen G-code file without a picture (any more) counts as no choice (PRV-05). | Should |
+| GCO-11 | On a group's page, the row of a `.gcode` file (of the group or of a member) with a picture has the preview icon as well; it shows the picture in place of the 3D view, with the note "Picture saved by the slicer" (user, 2026-12-23). The picture can also be chosen as the group's thumbnail, as on model pages (GCO-10; user, 2026-12-23). Print details stay on model pages. | Should |
+| GCO-09 | Tidying (TDY-01 to TDY-05) leaves a G-code file's name as it is when another CAD or printable file of the model has the same name without extension (case ignored); otherwise its tidy name is offered as for any printable file (Q-278). | Should |
 | GCO-04 | Add the type to the overview's file type filter (OVR-08). | Must |
 | GCO-05 | `.bgcode`: classified only (GCO-01); no details, no picture (Q-276, no sample of the format). | Must |
 | GCO-06 | Toolpath preview (the printed lines in 3D). | Deferred |
@@ -64,6 +74,29 @@ repository)
   the models with a G-code file are shown.
 - **AC-6** (GCO-07): Given the model of AC-2, when the user follows the link in the row of `clip.gcode`, then
   the page shows the block "Print details: clip.gcode".
+- **AC-7** (GCO-08): Given a model with `clip.stl` and `clip.gcode` with a picture, when the user clicks the
+  preview icon of `clip.gcode`, then the picture is shown in place of the 3D view; `clip.stl` stays the
+  thumbnail.
+- **AC-9** (GCO-10): Given a model with `clip.stl` and `clip.gcode` with a picture, when the user chooses
+  `clip.gcode` as thumbnail, then the card shows the picture, the row of `clip.gcode` is marked as the current
+  thumbnail and the details page shows the picture; after "Choose the thumbnail automatically", `clip.stl` is
+  the thumbnail again.
+- **AC-10** (GCO-11): Given a group whose member "Clip" has `clip.gcode` with a picture, when the user clicks
+  its preview icon on the group page, then the picture is shown in place of the 3D view; when the user chooses
+  it as thumbnail, the group's card shows the picture and the row is marked as the group thumbnail.
+- **AC-8** (GCO-09): Given a model "Desk clip" with `clip.stl`, `holder.stl` and `clip.gcode`, then no tidy
+  name is offered for `clip.gcode`; given `print.gcode` instead, `Desk clip.gcode` is offered.
+
+## Implementation notes (step 14b)
+
+- Only the first 2 MB and the last 1 MB of a file are read (`threedbutler/gcode.py`); the pictures sit at the
+  start, print time, filament and settings at the end.
+- Material: the types of the filament slots with grams above 0, once each; filament: `total filament used [g]`,
+  otherwise the sum of `filament used [g]`.
+- The note in place of the 3D view reads "Picture saved by the slicer". A G-code file is never offered as a
+  chosen thumbnail (as CAD files with a stored picture); the picture is used in the automatic order only.
+- The print details are on a model's details page only; a group page offers the preview of the picture and its
+  choice as group thumbnail (GCO-11).
 
 ## Out of scope
 
@@ -71,5 +104,7 @@ repository)
 - Editing G-code.
 
 ## Open questions
+
+- Q-277, Q-278: answered (Decisions above).
 
 - Q-273 to Q-276: answered (Decisions above).

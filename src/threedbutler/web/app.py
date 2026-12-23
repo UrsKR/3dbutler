@@ -61,6 +61,7 @@ from ..folder_fixes import (
     staying_files,
 )
 from ..folder_import import import_folder, preview_folder
+from ..gcode import print_details
 from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..importer import ImportRejected, UploadedFile, import_model
@@ -312,9 +313,28 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         end = plain.index("></text>", start) + 1
         return Response(plain[:end] + initial + plain[end:], media_type="image/svg+xml")
 
+    def chosen_picture(model):
+        """SPEC-025 GCO-10: the G-code file chosen as thumbnail, if it still has a picture; otherwise None."""
+        name = model.record.preview_file
+        if not name or not name.lower().endswith(".gcode"):
+            return None
+        entry = next((f for f in model.files if f.name == name), None)
+        return entry if entry and stored_picture(model.directory / name) else None
+
+    def group_chosen_picture(group):
+        """SPEC-025 GCO-11: the G-code file chosen as group thumbnail, if it still has a picture; otherwise None."""
+        name = group.record.preview_file
+        if not name or not name.lower().endswith(".gcode"):
+            return None
+        entry = next((f for f in group.all_files if f.name == name), None)
+        return entry if entry and stored_picture(group.directory / name) else None
+
     def thumbnail(model) -> dict:
         """PRV-04, PRV-05, D-3, D-8: the cached thumbnail, or what the overview has to render."""
         if model.is_group:  # SPEC-014 GRP-14
+            chosen = group_chosen_picture(model)  # SPEC-025 GCO-11
+            if chosen:
+                return {"url": f"/groups/{model.id}/picture/{quote(chosen.name)}"}
             source = group_thumbnail_source(model)
             if source is None or too_large(source):
                 return {}
@@ -323,6 +343,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return {"url": f"/thumbnails/{model.id}/{key}.png"}
             return {"source": f"/groups/{model.id}/files/{quote(source.name)}", "format": thumbnail_format(source.name),
                     "key": key}
+        chosen = chosen_picture(model)  # SPEC-025 GCO-10
+        if chosen:
+            return {"url": picture_url(model, chosen)}
         source = thumbnail_source(model.record, model.files)
         if source is None:
             picture = picture_source(model.directory, model.files)  # SPEC-012 FCP-01, SPEC-023 FUS-04
@@ -910,13 +933,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                    preview: str | None = None):
         files = group.all_files
         shown = next((f for f in files if preview and f.name == preview and can_be_thumbnail(f.name)), None)
+        # SPEC-025 GCO-11: G-code files of the group and its members with a picture get the preview icon
+        gcode_pictures = {f.name for f in files
+                          if f.name.lower().endswith(".gcode") and stored_picture(group.directory / f.name)}
+        chosen_picture = group_chosen_picture(group)  # GCO-11 with GCO-10
+        shown_picture = next((f for f in files if f.name == preview and f.name in gcode_pictures),
+                             None if preview else chosen_picture)
         members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                    for m in group.member_models]
         chosen = group.record.preview_file
         return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
-                      shown=shown or group_thumbnail_source(group), thumbnail_file=group_thumbnail_source(group),
-                      thumbnail_chosen=bool(chosen) and any(f.name == chosen and can_be_thumbnail(f.name) for f in files),
+                      shown=None if shown_picture else shown or group_thumbnail_source(group),
+                      thumbnail_file=None if chosen_picture else group_thumbnail_source(group),
+                      shown_picture=shown_picture, gcode_pictures=gcode_pictures, picture_program=picture_program,
+                      chosen_picture=chosen_picture,
+                      thumbnail_chosen=bool(chosen_picture) or bool(chosen) and any(
+                          f.name == chosen and can_be_thumbnail(f.name) for f in files),
                       format_name=format_name, is_program_file=is_program_file, is_image=is_image,
                       is_previewable=is_previewable, preview_format=preview_format, too_large=too_large)
 
@@ -938,6 +971,19 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return render(request, "not_found.html", status_code=404)
         return FileResponse(group.directory / name, media_type=file_media_type(name),
                             headers={"Cache-Control": "no-cache"})
+
+    @app.get("/groups/{group_id}/picture/{name:path}")
+    def group_picture(request: Request, group_id: str, name: str):
+        """SPEC-025 GCO-11: the picture embedded in a G-code file of the group or of a member."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        data = None
+        if name.lower().endswith(".gcode") and name in {f.name for f in group.all_files}:
+            data = stored_picture(group.directory / name)
+        if data is None:
+            return PlainTextResponse("No such picture.", status_code=404)
+        return Response(data, media_type="image/png", headers={"Cache-Control": "no-cache"})
 
     @app.post("/groups/{group_id}/file-action")
     async def group_file_action(request: Request, group_id: str):
@@ -974,7 +1020,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
-        if name and not (can_be_thumbnail(name) and name in {f.name for f in group.all_files}):
+        gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(group.directory / name)  # GCO-11
+        if name and not ((can_be_thumbnail(name) or gcode_picture_file) and name in {f.name for f in group.all_files}):
             return group_page(request, group, 400,
                               f"{name} is not an {preview_types_text()} file or an image of this group.")
         try:
@@ -1245,6 +1292,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             group = "type"
             sections = [(css, heading, sorted_files(f for f in model.files if in_section(f, category)))
                         for category, css, heading in FILE_SECTIONS]
+        chosen = chosen_picture(model)  # SPEC-025 GCO-10
+        picture = chosen or picture_source(model.directory, model.files)
+        # SPEC-025 GCO-08: G-code files with a picture get the preview icon; the one asked for is shown, and a
+        # chosen one when nothing is asked for (GCO-10)
+        gcode_pictures = {f.name for f in model.files
+                          if f.name.lower().endswith(".gcode") and stored_picture(model.directory / f.name)}
+        requested_picture = next((f for f in model.files if f.name == preview and f.name in gcode_pictures),
+                                 None if preview else chosen)
         return render(request, "model.html", status_code=status_code, model=model,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
@@ -1253,16 +1308,27 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       has_parts=has_parts,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
-                      error=error, shown=initial_preview(model.record, model.files, preview),  # DET-03, D-6
-                      thumbnail_file=thumbnail_source(model.record, model.files),
-                      picture=picture_source(model.directory, model.files),  # SPEC-012 FCP-02, FUS-04
+                      error=error, shown=None if requested_picture else initial_preview(  # DET-03, D-6
+                          model.record, model.files, preview),
+                      thumbnail_file=None if chosen else thumbnail_source(model.record, model.files),
+                      picture=picture,  # SPEC-012 FCP-02, FUS-04, SPEC-025 GCO-03: the automatic picture
+                      shown_picture=requested_picture or picture,  # GCO-08: or the G-code picture asked for
+                      gcode_pictures=gcode_pictures,
                       picture_url=picture_url, picture_program=picture_program,
-                      thumbnail_chosen=bool(model.record.preview_file) and any(
+                      thumbnail_chosen=bool(chosen) or bool(model.record.preview_file) and any(
                           f.name == model.record.preview_file and can_be_thumbnail(f.name) for f in model.files),
+                      chosen_picture=chosen,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
-                      tidy=tidy_names(model.directory, model.record))  # SPEC-034 TDY-04
+                      tidy=tidy_names(model.directory, model.record),  # SPEC-034 TDY-04
+                      print_blocks=print_blocks(model))  # SPEC-025 GCO-02, GCO-07
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
+
+    def print_blocks(model) -> dict:
+        """GCO-02, GCO-07: file name -> (anchor, details) for each G-code file with details, in list order."""
+        found = ((f.name, print_details(model.directory / f.name)) for f in sorted_files(model.files))
+        return {name: (f"print-details-{i}", details)
+                for i, (name, details) in enumerate(((n, d) for n, d in found if d), start=1)}
 
     @app.get("/models/{model_id}/files/{name}")
     def model_file(request: Request, model_id: str, name: str):
@@ -1289,7 +1355,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
-        if name and not (can_be_thumbnail(name) and name in {f.name for f in model.files}):
+        gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(model.directory / name)  # GCO-10
+        if name and not ((can_be_thumbnail(name) or gcode_picture_file) and name in {f.name for f in model.files}):
             return details_page(request, library, model, 400,
                                 f"{name} is not an {preview_types_text()} file or an image of this model.")
         try:

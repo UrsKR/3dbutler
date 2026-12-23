@@ -64,3 +64,6 @@ and forth, and I want to do the same for a single file.
 - Q-116: D-1 decided by the user; D-2, D-3 confirmed ("good", 2026-12-16).
 - Q-117: answered: not at this point.
 - Q-131: answered by the user 2026-12-16; change to LIB-14 approved 2026-12-16, step 5e (SPEC-001 AC-23, AC-8 here).
+
+Note (2026-12-23): SPEC-025 GCO-09 (Q-278) keeps a G-code file's name when another model file has the same name
+without extension.

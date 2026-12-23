@@ -1,6 +1,6 @@
 # SPEC-021: STEP CAD files
 
-- Status: Approved by the user 2026-12-23 (roadmap step 14, version 1.1.0). Earlier: Deferred (decision 2026-12-13, Q-036: one
+- Status: Implemented (step 14a, 2026-12-23, version 1.1.0; check by the user open). Approved by the user 2026-12-23. Earlier: Deferred (decision 2026-12-13, Q-036: one
   spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10, FIL-11), SPEC-009 (PRV-03), SPEC-005 (OVR-08), SPEC-041 (FIX-01),

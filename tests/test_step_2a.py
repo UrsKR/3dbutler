@@ -44,7 +44,8 @@ def test_other_files_combines_with_or(lib):
 def test_other_files_count_is_offered_last(lib):
     counts = lib.file_type_counts()
     assert counts[-1] == ("other", "Other files", 2)
-    assert [key for key, _, _ in counts] == ["fcstd", "3mf", "stl", "obj", "scad", "f3d", "f3z", "other"]
+    assert [key for key, _, _ in counts] == ["fcstd", "3mf", "stl", "obj", "scad", "f3d", "f3z", "step",
+                                                "gcode", "other"]
 
 
 def test_type_keys_for_display_unchanged(lib):
