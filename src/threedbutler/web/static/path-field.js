@@ -18,7 +18,9 @@ document.querySelectorAll("input[data-path-field]").forEach((field) => {
   const ask = async () => {
     const number = ++asked;
     try {
-      const response = await fetch(`/categories/describe?path=${encodeURIComponent(field.value)}`);
+      const level = field.dataset.describeLevel;  // the Rename or move page (DEP-08, DEP-09)
+      const query = `path=${encodeURIComponent(field.value)}` + (level ? `&level=${encodeURIComponent(level)}` : "");
+      const response = await fetch(`/categories/describe?${query}`);
       const data = await response.json();
       if (number !== asked || !status) return;  // an answer to an older text
       problem = Boolean(data.error);

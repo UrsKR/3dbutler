@@ -1,10 +1,11 @@
 {# SPEC-048 DEP-06, DEP-13: one field for the whole category path, with suggestions and a line that says what
-   saving will use and create (path-field.js keeps it up to date while typing) #}
-{% macro path_field(value, disabled=False) %}
-<label for="category">Category</label>
-<input id="category" name="category" value="{{ value or '' }}" list="category-paths" autocomplete="off" data-path-field
-       placeholder="Home / Kitchen" aria-describedby="category-status"{% if disabled %} disabled{% endif %}>
-{%- set text, problem = describe_path(value or "") %}
-<p id="category-status" class="hint path-status{{ ' path-error' if problem }}" data-path-status aria-live="polite">{{ problem or text }}</p>
+   saving will do (path-field.js keeps it up to date while typing). With level (its folders joined with "/"), the
+   line describes renaming or moving that level (DEP-08, DEP-09); status is then the first description. #}
+{% macro path_field(value, disabled=False, name="category", label="Category", level=None, status=None) %}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" name="{{ name }}" value="{{ value or '' }}" list="category-paths" autocomplete="off" data-path-field
+       placeholder="Home / Kitchen" aria-describedby="{{ name }}-status"{% if level %} data-describe-level="{{ level }}"{% endif %}{% if disabled %} disabled{% endif %}>
+{%- set text, problem = status or describe_path(value or "") %}
+<p id="{{ name }}-status" class="hint path-status{{ ' path-error' if problem }}" data-path-status aria-live="polite">{{ problem or text }}</p>
 {%- endmacro %}
 {% macro path_choices(paths) %}<datalist id="category-paths">{% for p in paths %}<option value="{{ p }}">{% endfor %}</datalist>{% endmacro %}

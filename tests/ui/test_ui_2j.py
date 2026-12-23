@@ -45,9 +45,9 @@ def test_rename_subcategory(page, live):
     page.goto(url)
     categories = page.locator("nav.categories")
     categories.get_by_role("link", name="Kitchen").click()
-    page.get_by_role("link", name="Rename subcategory").click()
-    page.get_by_label("New name").fill("Cooking")
-    page.get_by_role("button", name="Rename").click()
+    page.get_by_role("link", name="Rename or move Home / Kitchen").click()  # SPEC-048 DEP-08
+    page.get_by_label("Path").fill("Home / Cooking")
+    page.get_by_role("button", name="Save").click()
     expect(page.locator(".result-count")).to_contain_text("in Home / Cooking")
     expect(categories).to_contain_text("Cooking")
     expect(categories).not_to_contain_text("Kitchen")
@@ -58,8 +58,8 @@ def test_refusal(page, live):
     """AC-11."""
     url, library = live
     page.goto(url + "/?cat=Home")
-    page.get_by_role("link", name="Rename category").click()
-    page.get_by_label("New name").fill("garden")
-    page.get_by_role("button", name="Rename").click()
-    expect(page.get_by_role("alert")).to_contain_text("already exists")
+    page.get_by_role("link", name="Rename or move Home").click()
+    page.get_by_label("Path").fill("garden")
+    expect(page.locator("#new_path-status")).to_contain_text("already exists")  # SPEC-048 DEP-13: before saving
+    expect(page.get_by_role("button", name="Save")).to_be_disabled()
     assert (library / "Home").is_dir()

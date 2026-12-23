@@ -113,24 +113,23 @@ def client(config_dir, shelf):
 
 
 def test_overview_offers_rename(client):
-    """D-6."""
+    """D-6; SPEC-048 DEP-08: one page "Rename or move" for every level."""
     assert 'href="/categories/rename?cat=Home"' in client.get("/?cat=Home").text
     page = client.get("/?cat=Home&sub=Kitchen").text
-    assert 'href="/categories/rename?cat=Home&amp;sub=Kitchen"' in page
+    assert 'href="/categories/rename?cat=Home%2FKitchen"' in page
     # D-6: a pen icon, named for screen readers and as tooltip, no visible text
-    assert 'aria-label="Rename subcategory" title="Rename subcategory"' in page and "<svg" in page
-    assert ">Rename subcategory<" not in page
+    assert 'aria-label="Rename or move Home / Kitchen" title="Rename or move Home / Kitchen"' in page and "<svg" in page
+    assert ">Rename or move Home / Kitchen<" not in page
     assert "/categories/rename" not in client.get("/").text
     assert "/categories/rename" not in client.get("/?nocat=1").text
     assert "/categories/rename" not in client.get("/?cat=Home&nosub=1").text
 
 
 def test_rename_page(client):
+    """SPEC-048 DEP-08: the whole path in one field; old addresses with cat and sub still open the page."""
     page = client.get("/categories/rename?cat=Home&sub=Kitchen").text
-    assert 'name="new_name" value="Kitchen"' in page and "Home / Kitchen" in page
+    assert 'name="new_path" value="Home / Kitchen"' in page and "<h1>Rename or move Home / Kitchen</h1>" in page
     assert client.get("/categories/rename?cat=Attic").status_code == 404
-    assert "other subcategories" in page  # NFR-11
-    assert "other categories" in client.get("/categories/rename?cat=Home").text
 
 
 def test_rename_via_page(client, shelf):
