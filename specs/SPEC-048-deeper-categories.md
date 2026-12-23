@@ -1,12 +1,14 @@
 # SPEC-048: Folders deeper than category and subcategory
 
 - Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, checked by the user; 18b (adding: DEP-06,
-  DEP-07, DEP-10 to DEP-13 for the forms) built 2026-12-23, checked by the user; 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
-  move" page) built 2026-12-23, checked by the user; 18d (DEP-14, DEP-15: the panel in place of the page; Q-296
-  to Q-299) built 2026-12-23, awaiting the user's check; 18e (DEP-16 to DEP-18: category in place on the details pages,
-  a grouping page; Q-300, Q-301) in review (Q-302 to Q-304 answered). DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
-  user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
-  2026-12-23)
+  DEP-07, DEP-10 to DEP-13 for the forms) built 2026-12-23, checked by the user; 18c (editing levels: DEP-08,
+  DEP-09, DEP-13 for the "Rename or move" page) built 2026-12-23, checked by the user; 18d (DEP-14, DEP-15: the
+  panel in place of the page; Q-296 to Q-299) built 2026-12-23, checked by the user; 18e (DEP-16 to DEP-18:
+  category in place on the details pages, a grouping page; Q-300 to Q-304) approved by the user 2026-12-23,
+  DEP-19 (the category on the overview's cards; Q-306 to Q-309) added 2026-12-23, in review; 18f (DEP-20:
+  inserting levels; Q-310) in review. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
+  approved by the user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user,
+  2026-12-21; refined 2026-12-23)
 - Owner: (user)
 - Related: SPEC-017 (CAT-01 to CAT-12), SPEC-001 (LIB-02, LIB-05, LIB-15, LIB-16), SPEC-004 (ADD-02,
   ADD-07, ADD-10, ADD-48), SPEC-005 (OVR-13, OVR-14), SPEC-007 (KEY-05), SPEC-014 (GRP-08, GRP-11, GRP-25), SPEC-049,
@@ -59,6 +61,17 @@ me sort them into categories of any depth, so that I need not restructure my lib
 - Q-303: the grouping page has the icon of two overlapping squares, the label "Add to a group" ("Change group"
   for a member), the title "Group <title>" and the address `/models/<id>/group` (user, 2026-12-23). See DEP-17.
 - Q-304: the old addresses `/models/<id>/move` and `/groups/<id>/move` are removed (user, 2026-12-23).
+- Q-306: the category on each card and list row of the overview is a button that opens the same panel, so a
+  category can be changed on the fly (user, 2026-12-23). After saving, the overview behaves as after a keyword
+  change (Q-290, SPEC-051 KWO-05): the card shows its new path and stays until the overview is reloaded or
+  filtered again. See DEP-19.
+- Q-307: group cards offer it too; the group moves with its members (user, 2026-12-23). See DEP-19.
+- Q-308: a card without a category shows "Add category" while the pointer is over it or the button has the
+  focus, as "Add keywords" (Q-252) (user, 2026-12-23). See DEP-19.
+- Q-309: on the details page the levels stay links, with the pen icon next to them (DEP-16), for now; whether
+  the path becomes one button like the keywords is asked again together with Q-305 (user, 2026-12-23).
+- Q-310: a path below the level's own path inserts levels instead of being refused as "Inside itself": step 18f
+  (user, 2026-12-23). See DEP-20.
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
 - Q-243: no "Directly in <level>", which would repeat the names (user, 2026-12-23); see DEP-03 and Q-286.
 - Q-285: a level is added only by moving or adding a model into it; there are no empty levels (user, 2026-12-23).
@@ -112,7 +125,14 @@ me sort them into categories of any depth, so that I need not restructure my lib
 |----|-------------|----------|
 | DEP-16 | On the details page of a model and of a group, a pen icon next to the category path opens the panel of DEP-14 below it, holding the whole path; saving moves the model folder (a group with all its members, GRP-17) as the category target of the Move page did (LIB-15, LIB-16, MEM-06), and the page then shows the new path. The line says "Move" or "No change", or a reason in red (DEP-15). For a member of a group, the field holds the group's path; a different path takes the model out of the group into that category (MEM-03, GRP-26, MEM-07), and the line says "Leave group" instead of "Move" (Q-302). | Must |
 | DEP-17 | The Move page of a model keeps only the group targets: "Move into existing group" and "Create new group and move into it" (MEM-01 to MEM-03, MEM-08). It is opened by a new icon of two overlapping squares (Q-301, Q-303), labelled "Add to a group" ("Change group" for a member); the page is titled "Group <title>" and has the address `/models/<id>/group`. The category target and its path field are removed from it; `/models/<id>/move` is removed (Q-304). | Must |
+| DEP-19 | On each card (grid view) and row (list view) of the overview, the category path of a model or group is one button with the accessible name "Change category of <title>"; it opens the panel of DEP-14 at the card, holding the item's whole path, and saving moves the item as on its details page (DEP-16; a group with its members, Q-307; a member is not a card of its own). After saving, the card shows the new path; the overview keeps its filters, search and scroll position, and a card that no longer matches stays until the overview is reloaded or filtered again (Q-306, as KWO-05). A card without a category shows "Add category" in muted text while the pointer is over the card or the button has the focus (Q-308, as Q-252). Without JavaScript the path stays plain text (as KWO-06). | Must |
 | DEP-18 | The details page of a group no longer offers the Move page: a group can only change its category (DEP-16). Its icon and the address `/groups/<id>/move` are removed (Q-304). | Must |
+
+### Step 18f: inserting levels (user, 2026-12-23)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| DEP-20 | A new path that starts with the level's own path and has more levels below it (e.g. Home / Kitchen / Drawers to Home / Kitchen / Drawers / Inner) inserts levels: everything in the level, including subfolders whose names match the added levels, moves to the last new level, which is created with the levels between it and the old place; the old level keeps its place and name and holds only the new levels (Q-310). The folder is renamed to a temporary name next to itself, the old level is created again, then the missing levels, then the folder is moved in under its new name; if a step fails, the steps before it are undone and nothing is changed (LIB-16). The line says "Move"; "Inside itself" is no longer shown (DEP-15). | Must |
 
 ## Acceptance criteria
 
@@ -163,6 +183,15 @@ me sort them into categories of any depth, so that I need not restructure my lib
   `/groups/<id>/move` answers 404.
 - **AC-17** (DEP-17): Given model "Hook", its details page has "Add to a group", which opens "Group Hook" at
   `/models/<id>/group` with only the two group targets; `/models/<id>/move` answers 404.
+- **AC-18** (DEP-19): Given the overview filtered to Home / Slatwall with model "Hook", when the user clicks its
+  category on the card, types `Workshop / Wall` and saves, then the model is at `Workshop/Wall/Hook/`, the card
+  shows Workshop / Wall and stays until the overview is filtered again; Escape returns the focus to the button.
+- **AC-19** (DEP-19, Q-308): Given "Loose" in the library folder, its card shows "Add category" only while the
+  pointer is over it; saving `Garden` moves it to `Garden/Loose/`.
+- **AC-20** (DEP-20): Given Home / Kitchen / Drawers with "Handle" and the subfolder level Small, when the path
+  is changed to `Home / Kitchen / Drawers / Inner`, then the line says "Move", and after saving `Home/Kitchen/
+  Drawers/Inner/Handle/` and `Home/Kitchen/Drawers/Inner/Small/` exist and `Home/Kitchen/Drawers/` holds only
+  `Inner`; when the move of the folder fails, `Home/Kitchen/Drawers/` is as before.
 - **AC-8** (DEP-09): Given the level `Kitchen / Drawers` and no `Home / Kitchen / Drawers`, when the user
   changes its path to `Home / Kitchen / Drawers`, then everything in it is moved there; if
   `Home / Kitchen / Drawers` exists, the change is refused with a message.

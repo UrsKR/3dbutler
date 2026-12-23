@@ -107,7 +107,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-302 | Category pen for a member of a group? | Holds the group's path; a different path leaves the group, line "Leave group" (user, 2026-12-23). | SPEC-048 DEP-16 |
 | Q-303 | Icon, label, title and address of the grouping page? | Two overlapping squares; "Add to a group" / "Change group"; "Group <title>"; `/models/<id>/group` (user, 2026-12-23). | SPEC-048 DEP-17 |
 | Q-304 | Remove the old Move addresses? | Yes, removed (user, 2026-12-23). | SPEC-048 DEP-17, DEP-18 |
-| Q-305 | Remove the keyword-like display of category names (CAT-11: chips on the details and edit pages, entries on the Keywords page), now that categories have any depth? | Deferred by the user (2026-12-23) into a separate change; not part of step 18e. | SPEC-017 CAT-11 |
+| Q-305 | Remove the keyword-like display of category names (CAT-11: chips on the details and edit pages, entries on the Keywords page), now that categories have any depth? | Deferred by the user (2026-12-23) into a separate change; not part of step 18e. When it is taken up, ask Q-309 again. | SPEC-017 CAT-11 |
+| Q-306 | After changing the category from a card, what does the overview do? | As after a keyword change (Q-290): the card shows the new path and stays until reload or filter change (user, 2026-12-23). | SPEC-048 DEP-19 |
+| Q-307 | Group cards too? | Yes, the group moves with its members (user, 2026-12-23). | SPEC-048 DEP-19 |
+| Q-308 | A card without a category? | "Add category" on hover or focus, as Q-252 (user, 2026-12-23). | SPEC-048 DEP-19 |
+| Q-309 | Details page: category path one button like the keywords? | For now links plus pen (DEP-16); ask again with Q-305 (user, 2026-12-23). | SPEC-048 DEP-16 |
+| Q-310 | A path below the level's own path? | Inserts levels instead of "Inside itself": step 18f (user, 2026-12-23). | SPEC-048 DEP-20 |
 | Q-292 | Import list: still guess groups (GRP-29)? | No, as the rescan (Q-291); GRP-27, GRP-28 stay (user, 2026-12-23). | SPEC-048 DEP-11 |
 | Q-293 | Import list: folders deeper than two levels? | Imported with their whole path inside the chosen folder (user, 2026-12-23). | SPEC-048 DEP-11 |
 | Q-294 | Proposed path of one imported folder? | Folders above it up to a stop folder; at least two unless a stop folder is among them (user, 2026-12-23). | SPEC-048 DEP-12 |
