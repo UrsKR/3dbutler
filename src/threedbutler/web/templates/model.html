@@ -17,12 +17,11 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <section class="location" aria-label="Category">
-    {% if model.category %}
-      <a href="/?{{ {'cat': model.category}|urlencode }}">{{ model.category }}</a>
-      {% if model.subcategory %} / <a href="/?{{ {'cat': model.category, 'sub': model.subcategory}|urlencode }}">{{ model.subcategory }}</a>{% endif %}
+    {% for level in model.path %}{# SPEC-048 DEP-05: a link per level #}
+      {% if not loop.first %} / {% endif %}<a href="{{ model.path[:loop.index]|path_query }}">{{ level }}</a>
     {% else %}
-      <a href="/?nocat=1">Without category</a>
-    {% endif %}
+      <a href="/?direct=1">Uncategorized</a>{# DEP-03, Q-286 #}
+    {% endfor %}
     {% if member_of %}{# SPEC-014 GRP-15; SPEC-035 MEM-03: a member can be moved too #}
     <span class="member-of">Member of <a href="/groups/{{ member_of.record.id }}">{{ member_of.record.title }}</a></span>
     {% endif %}

@@ -80,13 +80,6 @@ def write_group_record(directory: Path, record: GroupRecord) -> None:
     write_json(directory, GROUP_RECORD_NAME, record.to_dict())
 
 
-def adopt_group(directory: Path) -> GroupRecord:
-    """GRP-11: a group record with the trimmed folder name as title; nothing else is written. Raises OSError."""
-    record = GroupRecord.new(directory.name)
-    write_group_record(directory, record)
-    return record
-
-
 def is_empty_group(directory: Path) -> bool:
     """GRP-26: nothing in the folder but the group record and system files (as LIB-19)."""
     # Imported here: moving imports the library, which imports this module.

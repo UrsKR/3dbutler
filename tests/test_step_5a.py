@@ -1,5 +1,7 @@
 """Step 5a: groups, recognition and records (SPEC-014 GRP-01, GRP-08 to GRP-12, GRP-20, GRP-25, GRP-26;
-AC-1 to AC-4, AC-11, AC-12, AC-16 rescan part, AC-17)."""
+AC-1 to AC-4, AC-11, AC-12, AC-16 rescan part, AC-17). GRP-11 (adopting groups on a rescan) and the group count
+of GRP-25 were withdrawn with SPEC-048 Q-291; their tests went, and tests/test_step_18a.py checks that a rescan
+adopts no group."""
 
 import json
 import plistlib
@@ -8,7 +10,6 @@ import pytest
 from conftest import STL_BYTES, make_model, snapshot
 from fastapi.testclient import TestClient
 
-from threedbutler import groups
 from threedbutler.library import Library, ProblemKind, scan_library
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
@@ -77,38 +78,18 @@ def rescan(client, next_page="/"):
     return client.post("/rescan", data={"next": next_page})
 
 
-# --- adoption (GRP-11, GRP-20, GRP-25) ----------------------------------------------------------
+# --- adoption of members (GRP-10, GRP-20) -------------------------------------------------------
 
-def test_group_adopted_with_its_members(library):
-    """AC-1 (G-1): group record with the folder name, member sidecars like any candidate, nothing renamed."""
+def test_rescan_adopts_no_group(library):
+    """SPEC-048 Q-291 (GRP-11 withdrawn): G-1 and G-3 folders get no group record."""
     group = shelf(library)
-    files_before = model_files(library)
+    droid = droid7(library)
     lib = Library(library)
     report = lib.refresh(adopt=True)
-    record = read_json(group / GROUP_FILE)
-    assert record["title"] == "Shelf" and record["id"]
-    assert set(record) >= {"schema_version", "id", "title", "created_at", "updated_at"}
-    assert "keywords" not in record and "members" not in record  # GRP-09: nothing about the members
-    for name in ("4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"):
-        member = read_json(group / name / "3dbutler.json")
-        assert member["title"] == name and member["keywords"] == [LABEL]
-    assert not (group / "3dbutler.json").exists()
-    assert model_files(library) == files_before
-    assert len(report.adopted_groups) == 1 and len(report.adopted) == 3
-    assert lib.problems == []
+    assert not (group / GROUP_FILE).exists() and not (droid / GROUP_FILE).exists()
+    assert lib.groups == []
+    assert len(report.adopted) == 3  # the Shelf folder is a category level; Droid7 and its folders are nested
 
-
-def test_group_with_own_files(library):
-    """AC-2 (G-3): the 3MF in the group folder does not make it a model."""
-    group = droid7(library)
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert (group / GROUP_FILE).exists() and not (group / "3dbutler.json").exists()
-    [entry] = lib.groups
-    assert entry.record.title == "Droid7"
-    assert [f.name for f in entry.files] == ["droid7.3mf"]  # the group record is not a file of it
-    assert sorted(lib.get(i).record.title for i in entry.members) == ["Core", "Fitted Torso", "Gear Set"]
-    assert lib.problems == []
 
 
 def test_no_group_at_second_level(library):
@@ -126,6 +107,7 @@ def test_no_group_at_second_level(library):
 def test_member_link_files(library):
     """AC-4 (GRP-20, ADD-06): link files of a member go to that member; the group's own stay files."""
     group = droid7(library)
+    make_group(library, "Toys & Gaming/Miniatures/Droid7")
     (group / "Gear Set" / "Printables.webloc").write_bytes(
         plistlib.dumps({"URL": "https://www.printables.com/model/2"}))
     (group / "Group.webloc").write_bytes(plistlib.dumps({"URL": "https://www.printables.com/model/1"}))
@@ -137,17 +119,6 @@ def test_member_link_files(library):
     assert "Group.webloc" in [f.name for f in lib.groups[0].files]
 
 
-def test_folder_with_existing_models_becomes_a_group(library):
-    """GRP-11: a folder whose sub-folders already are models (moved in by hand) is adopted as group."""
-    make_model(library, "Home/Slatwall/Shelf/Cloud")
-    folder(library, "Home/Slatwall/Shelf/Big", "big.stl")
-    lib = Library(library)
-    report = lib.refresh(adopt=True)
-    assert len(report.adopted_groups) == 1 and len(report.adopted) == 1
-    assert sorted(lib.get(i).record.title for i in lib.groups[0].members) == ["Big", "Cloud"]
-    assert lib.problems == []
-
-
 def test_new_member_in_existing_group(library):
     """GRP-10, GRP-11: a new folder in a group is adopted as a member; the group is not adopted again."""
     group = make_group(library, "Home/Slatwall/Shelf")
@@ -156,7 +127,7 @@ def test_new_member_in_existing_group(library):
     record_before = (group / GROUP_FILE).read_bytes()
     lib = Library(library)
     report = lib.refresh(adopt=True)
-    assert report.adopted_groups == [] and len(report.adopted) == 1
+    assert len(report.adopted) == 1
     assert (group / GROUP_FILE).read_bytes() == record_before
     assert len(lib.groups[0].members) == 2
 
@@ -168,22 +139,6 @@ def test_reading_writes_nothing(library):
     lib = Library(library)
     assert snapshot(library) == before
     assert lib.groups == [] and lib.models == []
-
-
-def test_group_adoption_failure(library, monkeypatch):
-    """ADD-07: a group that cannot be written is reported; its members are not adopted, others are."""
-    group = shelf(library)
-    folder(library, "Home/hook", "hook.stl")
-
-    def fail(directory, record):
-        raise PermissionError(13, "Permission denied")
-
-    monkeypatch.setattr(groups, "write_group_record", fail)
-    lib = Library(library)
-    report = lib.refresh(adopt=True)
-    assert [m.record.title for m in lib.models] == ["hook"]
-    assert [(p.kind, p.path) for p in report.failed] == [(ProblemKind.ADOPTION_FAILED, group)]
-    assert not any((group / name / "3dbutler.json").exists() for name in ("Cloud",))
 
 
 # --- members (GRP-08, GRP-10, GRP-12) ------------------------------------------------------------
@@ -199,7 +154,7 @@ def test_members_take_the_groups_category(library):
     assert lib.groups[0].directory == group
     assert (lib.groups[0].category, lib.groups[0].subcategory) == ("Home", "Slatwall")
     tree = lib.category_tree()
-    assert [(c.name, c.count, [(s.name, s.count) for s in c.subcategories]) for c in tree.categories] == \
+    assert [(c.name, c.count, [(s.name, s.count) for s in c.children]) for c in tree.categories] == \
         [("Home", 1, [("Slatwall", 1)])]
 
 
@@ -237,6 +192,7 @@ def test_group_inside_group_or_model_is_a_problem(library):
 def test_folder_inside_member_is_nested(library):
     """AC-12 (GRP-12): LIB-13 below a member; the rest of the group is adopted and shown."""
     group = shelf(library)
+    make_group(library, "Home/Slatwall/Shelf")
     folder(group, "Cloud/Variant", "v.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -275,15 +231,6 @@ def test_group_candidate_inside_model_is_not_adopted(library):
     lib.refresh(adopt=True)
     assert lib.groups == [] and not (library / "Home" / "Desk" / "Parts" / GROUP_FILE).exists()
     assert kinds(lib.problems) == [("NESTED", "Left")]
-
-
-def test_deeper_than_a_group_still_needs_sorting(library):
-    """CAT-08 with GRP-11: a fourth-level folder whose parent has no model folders directly is too deep."""
-    folder(library, "A/B/C/D/Model", "m.stl")
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert lib.groups == []
-    assert kinds(lib.problems) == [("NEEDS_SORTING", "Model")]
 
 
 def test_invalid_group_record(library):
@@ -336,20 +283,6 @@ def test_group_without_members_but_own_files(library):
 
 # --- rescan report (GRP-25) ----------------------------------------------------------------------
 
-def test_report_counts_groups(client, library):
-    """AC-1: "1 group and 3 models were adopted"."""
-    shelf(library)
-    page = rescan(client)
-    assert "1 group and 3 models were adopted" in page.text
-    assert page.url.query == b"rescanned=1" or "rescanned=1" in str(page.url)
-
-
-def test_report_group_only(client, library):
-    """NFR-11: a group whose members already had sidecars."""
-    make_model(library, "Home/Slatwall/Shelf/Cloud")
-    assert "1 group was adopted." in rescan(client).text
-
-
 def test_report_names_removed_groups(client, library):
     """GRP-26: the report names removed groups."""
     make_group(library, "Home/Slatwall/Shelf")
@@ -358,9 +291,3 @@ def test_report_names_removed_groups(client, library):
     assert "1 empty group was removed: Shelf" in page
 
 
-def test_adopted_group_is_one_card(client, library):
-    """Since step 5c (GRP-04): the adopted group is one card; its members have none of their own."""
-    shelf(library)
-    rescan(client)
-    page = client.get("/").text
-    assert ">Shelf<" in page and ">Cloud<" not in page and "1 group" in page

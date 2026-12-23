@@ -38,11 +38,10 @@ class LibraryNotFound(Exception):
 
 class ProblemKind(Enum):
     """In display order (SPEC-004 D-12). The first ones keep folders out of the library: NESTED (LIB-13),
-    NEEDS_SORTING (CAT-08), ADOPTION_FAILED (ADD-07)."""
+    ADOPTION_FAILED (ADD-07). ("Needs sorting", CAT-08, was withdrawn with SPEC-048 DEP-01.)"""
 
     NESTED = "Model folder inside another model folder, or containing one"
     NESTED_GROUP = "Group folder inside a group or model folder"  # SPEC-014 GRP-10, Q-115
-    NEEDS_SORTING = "Deeper than category / subcategory, needs sorting"
     ADOPTION_FAILED = "Could not be adopted"
     INVALID_SIDECAR = "Invalid sidecar file"
     DUPLICATE_ID = "Same id as another model (copied directory?)"
@@ -81,15 +80,24 @@ OTHER_FILES_LABEL = "Other files"
 class ModelEntry:
     record: ModelRecord
     directory: Path
-    category: str | None
-    subcategory: str | None
+    path: tuple[str, ...]  # the category path: the folders above (SPEC-048 DEP-01; a member: its group's)
     files: list[FileEntry]
     group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
     is_group = False
 
     @property
+    def category(self) -> str | None:
+        """The first level of the path (CAT-01)."""
+        return self.path[0] if self.path else None
+
+    @property
+    def subcategory(self) -> str | None:
+        """The second level of the path (CAT-01)."""
+        return self.path[1] if len(self.path) > 1 else None
+
+    @property
     def location(self) -> str:
-        return " / ".join(p for p in (self.category, self.subcategory) if p)
+        return " / ".join(self.path)
 
     # What the overview shows and searches; a group offers the same (SPEC-014 GRP-04).
     @property
@@ -119,8 +127,8 @@ class ModelEntry:
     @property
     def search_texts(self) -> list[str]:
         record = self.record
-        return [t for t in (record.title, record.creator_name, record.description, self.category,
-                            self.subcategory, *record.keywords) if t]
+        return [t for t in (record.title, record.creator_name, record.description, *self.path,  # DEP-05
+                            *record.keywords) if t]
 
     @property
     def is_own_creation(self) -> bool:
@@ -148,16 +156,23 @@ class GroupEntry:
 
     record: GroupRecord
     directory: Path
-    category: str | None
-    subcategory: str | None
+    path: tuple[str, ...]  # the category path (SPEC-048 DEP-01)
     files: list[FileEntry]  # the group's own files
     members: list[str] = field(default_factory=list)  # model ids
     member_models: list["ModelEntry"] = field(default_factory=list)  # in title order, kept by the Library
     is_group = True
 
     @property
+    def category(self) -> str | None:
+        return self.path[0] if self.path else None
+
+    @property
+    def subcategory(self) -> str | None:
+        return self.path[1] if len(self.path) > 1 else None
+
+    @property
     def location(self) -> str:
-        return " / ".join(p for p in (self.category, self.subcategory) if p)
+        return " / ".join(self.path)
 
     # GRP-04: the card of a group; search and filters see the group and its members together.
     @property
@@ -219,7 +234,7 @@ class GroupEntry:
 
     @property
     def search_texts(self) -> list[str]:
-        own = [t for t in (self.record.title, self.record.description, self.category, self.subcategory) if t]
+        own = [t for t in (self.record.title, self.record.description, *self.path) if t]
         return own + [t for m in self.member_models for t in m.search_texts]
 
 
@@ -228,9 +243,8 @@ class ScanResult:
     models: list[ModelEntry] = field(default_factory=list)
     problems: list[Problem] = field(default_factory=list)
     candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts (SPEC-004 ADD-02)
-    not_adoptable: int = 0  # candidates reported as nested or too deep (ADD-07 a, b)
+    not_adoptable: int = 0  # candidates reported as nested (ADD-07 a)
     groups: list[GroupEntry] = field(default_factory=list)
-    group_candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts as group (GRP-11)
     empty_groups: list[GroupEntry] = field(default_factory=list)  # a rescan removes them (GRP-26)
 
 
@@ -277,9 +291,9 @@ def _odd_name(name: str) -> bool:
 
 
 def scan_library(root: Path) -> ScanResult:
-    """Read the library: models (directories with a sidecar), groups (SPEC-014), candidates for adoption
-    (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02; group folders, GRP-11) and
-    everything to report (ADD-07). Only reads."""
+    """Read the library: models (directories with a sidecar), groups (folders with a group record, SPEC-014),
+    candidates for adoption (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02) and
+    everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads."""
     check_root(root)
     folders: list[_Folder] = []
     for current, dirs, files in os.walk(root):
@@ -289,29 +303,20 @@ def scan_library(root: Path) -> ScanResult:
         folders.append(_Folder(Path(current), SIDECAR_NAME in files, GROUP_RECORD_NAME in files,
                                count, len(visible) - count, len(dirs)))
 
-    def depth(path: Path) -> int:
-        return len(path.relative_to(root).parts)
-
     def inside(path: Path, outer: set[Path]) -> bool:
         return any(p in outer for p in path.parents if p.is_relative_to(root) and p != root)
 
     below = [f for f in folders if f.path != root]
-    children: dict[Path, list[_Folder]] = {}
-    for f in below:
-        children.setdefault(f.path.parent, []).append(f)
     models = {f.path for f in below if f.sidecar}
     records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
-    proposed = {f.path for f in below  # GRP-11: third level, model folders directly in it
-                if depth(f.path) == 3 and not f.sidecar and not f.group
-                and any(c.sidecar or c.model_files for c in children.get(f.path, []))}
 
     def units_without(group_folders: set[Path]) -> set[Path]:
         """Models and candidates; the files of a group folder do not make it one (GRP-09, G-3)."""
         return models | {f.path for f in below if f.model_files and f.path not in group_folders}
 
-    first = units_without(records | proposed)
-    group_like = {p for p in records | proposed  # GRP-08, GRP-10, Q-115
-                  if depth(p) <= 3 and not inside(p, first) and not inside(p, records | proposed)}
+    first = units_without(records)
+    group_like = {p for p in records  # GRP-08, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
+                  if not inside(p, first) and not inside(p, records)}
     units = units_without(group_like)
     around: set[Path] = set()  # folders that contain a model or candidate
     for unit in units:
@@ -330,8 +335,7 @@ def scan_library(root: Path) -> ScanResult:
             continue
         if path in records:
             if path not in group_like:
-                nested = inside(path, units | records | proposed)
-                result.problems.append(Problem(ProblemKind.NESTED_GROUP if nested else ProblemKind.NEEDS_SORTING, path))
+                result.problems.append(Problem(ProblemKind.NESTED_GROUP, path))
                 continue
             if _odd_name(path.name):
                 result.problems.append(Problem(ProblemKind.ODD_NAME, path))
@@ -350,13 +354,7 @@ def scan_library(root: Path) -> ScanResult:
             if not folder.model_files and not folder.other_files and not folder.subfolders:
                 result.empty_groups.append(entry)  # GRP-26
             continue
-        if path in group_like:  # GRP-11: adopted as group by a rescan
-            if _odd_name(path.name):
-                result.problems.append(Problem(ProblemKind.ODD_NAME, path))
-            result.group_candidates.append(path)
-            continue
         group_dir = path.parent if path.parent in group_like else None  # a member (GRP-08, GRP-10)
-        deepest = depth(path.parent) + 1 if group_dir else 3  # CAT-08
         # LIB-13: a model counts as nested only inside another model, a candidate inside either
         if inside(path, models if folder.sidecar else units):
             if folder.sidecar or folder.model_files:
@@ -366,9 +364,6 @@ def scan_library(root: Path) -> ScanResult:
         if _odd_name(path.name):
             result.problems.append(Problem(ProblemKind.ODD_NAME, path))
         if folder.sidecar:
-            if depth(path) > deepest:
-                result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path))
-                continue
             try:
                 record = read_sidecar(path)
             except SidecarError as error:
@@ -382,9 +377,6 @@ def scan_library(root: Path) -> ScanResult:
         elif folder.model_files:
             if path in around:  # LIB-13; SPEC-041 Q-190: its loose model files can get model folders
                 result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted", CREATE_MODELS))
-                result.not_adoptable += 1
-            elif depth(path) > deepest:  # CAT-08
-                result.problems.append(Problem(ProblemKind.NEEDS_SORTING, path, "not adopted"))
                 result.not_adoptable += 1
             else:
                 result.candidates.append(path)
@@ -403,54 +395,67 @@ def scan_library(root: Path) -> ScanResult:
     return result
 
 
-def _location(root: Path, directory: Path) -> tuple[str | None, str | None]:
-    """Category and subcategory from the folders above (CAT-01)."""
-    folders = [p.strip() for p in directory.relative_to(root).parts[:-1]]
-    return (folders[0] if folders else None), (folders[1] if len(folders) > 1 else None)
+def category_path(root: Path, directory: Path) -> tuple[str, ...]:
+    """The category path of a model or group folder: the folders above it (CAT-01, SPEC-048 DEP-01)."""
+    return tuple(p.strip() for p in directory.relative_to(root).parts[:-1])
 
 
 def make_group_entry(root: Path, directory: Path, record: GroupRecord) -> GroupEntry:
-    category, subcategory = _location(root, directory)
-    return GroupEntry(record, directory, category, subcategory, list_files(directory))
+    return GroupEntry(record, directory, category_path(root, directory), list_files(directory))
 
 
 def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path | None = None) -> ModelEntry:
-    """Index entry for a model directory; category and subcategory from its location (CAT-01), for a member
-    from its group's (SPEC-014 GRP-08)."""
-    folders = [p.strip() for p in (group_dir or directory).relative_to(root).parts[:-1]]
-    return ModelEntry(
-        record=record,
-        directory=directory,
-        category=folders[0] if len(folders) > 0 else None,
-        subcategory=folders[1] if len(folders) > 1 else None,
-        files=list_files(directory),
-    )
+    """Index entry for a model directory; its category path from its location (CAT-01), for a member from its
+    group's (SPEC-014 GRP-08)."""
+    return ModelEntry(record=record, directory=directory, path=category_path(root, group_dir or directory),
+                      files=list_files(directory))
 
 
 # --- index -------------------------------------------------------------------------------
 
 @dataclass
-class SubcategoryCount:
-    name: str
-    count: int
+class CategoryLevel:
+    """A level of the category tree (SPEC-048 DEP-02): its path, the cards at and below it, and those directly
+    in it (DEP-03)."""
 
-
-@dataclass
-class CategoryCount:
     name: str
-    count: int
-    subcategories: list[SubcategoryCount]
-    without_subcategory: int = 0
+    path: tuple[str, ...]
+    count: int = 0
+    direct: int = 0
+    children: list["CategoryLevel"] = field(default_factory=list)
+
+    @property
+    def key(self) -> str:
+        """The overview's filter value for this level: the folders joined with "/" (LIB-05: no "/" in names)."""
+        return "/".join(self.path)
+
+    @property
+    def label(self) -> str:
+        return " / ".join(self.path)
+
+    def levels(self) -> list["CategoryLevel"]:
+        """This level and all below it, in tree order."""
+        return [self, *(level for child in self.children for level in child.levels())]
 
 
 @dataclass
 class CategoryTree:
-    categories: list[CategoryCount]
-    uncategorized: int
+    categories: list[CategoryLevel]  # the first level
+    uncategorized: int  # cards directly in the root (DEP-03)
+
+    def levels(self) -> list[CategoryLevel]:
+        return [level for category in self.categories for level in category.levels()]
 
 
 def _sort_key(text: str) -> str:
     return text.casefold()
+
+
+def _within(path: tuple[str, ...], wanted: list[str], direct: bool) -> bool:
+    """DEP-02: the path is the wanted level or below it; with direct (DEP-03), the wanted level itself."""
+    if len(path) < len(wanted) or (direct and len(path) != len(wanted)):
+        return False
+    return all(names_equal(a, b) for a, b in zip(path, wanted, strict=False))
 
 
 def _matches_text(entry, needle: str) -> bool:
@@ -475,20 +480,10 @@ class Library:
         that can be adopted get a sidecar first (ADD-03)."""
         result = scan_library(self.root)
         report = AdoptionReport(not_adoptable=result.not_adoptable)
-        if adopt and (result.candidates or result.group_candidates or result.empty_groups):
-            failed_groups: set[Path] = set()
-            for directory in result.group_candidates:  # before their members (SPEC-014 GRP-11)
-                try:
-                    report.adopted_groups.append(groups.adopt_group(directory).id)
-                except (OSError, ValueError) as error:
-                    reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
-                    report.failed.append(Problem(ProblemKind.ADOPTION_FAILED, directory, reason))
-                    failed_groups.add(directory)
+        if adopt and (result.candidates or result.empty_groups):  # no groups adopted (GRP-11 withdrawn, Q-291)
             spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
             label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
             for directory in result.candidates:
-                if directory.parent in failed_groups:
-                    continue  # adopted with their group at a later rescan
                 try:
                     report.adopted.append(discovery.adopt(directory, label).id)
                 except (OSError, ValueError) as error:
@@ -585,33 +580,33 @@ class Library:
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
                without_category: bool = False, without_subcategory: bool = False,
-               ids: set[str] | None = None, own: bool = False) -> list:
+               ids: set[str] | None = None, own: bool = False, path: list[str] | None = None,
+               direct: bool = False) -> list:
         """The overview's cards (GRP-04): models that are no member, and groups, which match with what they and
-        their members have."""
+        their members have. path is a category path (SPEC-048 DEP-02), direct its "Uncategorized" (DEP-03);
+        category, subcategory and the "without" flags are the first two levels of it, as before."""
+        if path is None:
+            path = [name for name in (category, subcategory) if name and name.strip()] if not without_category else []
+            direct = direct or without_category or (without_subcategory and bool(path))
+        wanted = [name.strip() for name in path if name.strip()]
         needle = (text or "").strip().casefold()
-        wanted = [k.strip().casefold() for k in keywords or [] if k.strip()]
+        wanted_keywords = [k.strip().casefold() for k in keywords or [] if k.strip()]
         types = {t.strip().casefold() for t in file_types or [] if t.strip()}
         found = []
         for entry in self.cards:
             if ids is not None and entry.id not in ids and not (  # SPEC-004 ADD-09
                     entry.is_group and any(m.id in ids for m in entry.member_models)):
                 continue
-            if without_category and entry.category:
+            if (wanted or direct) and not _within(entry.path, wanted, direct):
                 continue
             if own and not entry.is_own_creation:  # SPEC-031 OWN-04
-                continue
-            if without_subcategory and entry.subcategory:
                 continue
             if types and not types & entry.filter_keys:  # one of the selected types (Q-058)
                 continue
             if needle and not _matches_text(entry, needle):
                 continue
             entry_keywords = {k.casefold() for k in entry.keywords}
-            if any(k not in entry_keywords for k in wanted):
-                continue
-            if category and not (entry.category and names_equal(entry.category, category)):
-                continue
-            if subcategory and not (entry.subcategory and names_equal(entry.subcategory, subcategory)):
+            if any(k not in entry_keywords for k in wanted_keywords):
                 continue
             found.append(entry)
         if sort == "added":
@@ -621,26 +616,29 @@ class Library:
         return found
 
     def category_tree(self) -> CategoryTree:
-        categories: dict[str, dict] = {}
-        uncategorized = 0
-        for model in self.cards:  # Q-130: a group counts once
-            if not model.category:
-                uncategorized += 1
-                continue
-            entry = categories.setdefault(model.category.casefold(), {"name": model.category, "count": 0, "subs": {}})
-            entry["count"] += 1
-            if not model.subcategory:
-                entry["direct"] = entry.get("direct", 0) + 1
-            if model.subcategory:
-                sub = entry["subs"].setdefault(model.subcategory.casefold(), [model.subcategory, 0])
-                sub[1] += 1
-        tree = [
-            CategoryCount(c["name"], c["count"],
-                          [SubcategoryCount(n, k) for n, k in sorted(c["subs"].values(), key=lambda s: _sort_key(s[0]))],
-                          c.get("direct", 0))
-            for c in sorted(categories.values(), key=lambda c: _sort_key(c["name"]))
-        ]
-        return CategoryTree(tree, uncategorized)
+        """DEP-02, DEP-03: every level with the cards at and below it (Q-130: a group counts once); levels are
+        compared ignoring case (CAT-09), the spelling first met is shown."""
+        top = CategoryLevel("", ())
+        index: dict[tuple[str, ...], CategoryLevel] = {}
+        for card in self.cards:
+            level = top
+            for depth, name in enumerate(card.path, start=1):
+                key = tuple(n.casefold() for n in card.path[:depth])
+                child = index.get(key)
+                if child is None:
+                    child = index[key] = CategoryLevel(name, level.path + (name,))
+                    level.children.append(child)
+                child.count += 1
+                level = child
+            level.direct += 1
+
+        def order(level: CategoryLevel) -> None:
+            level.children.sort(key=lambda c: _sort_key(c.name))
+            for child in level.children:
+                order(child)
+
+        order(top)
+        return CategoryTree(top.children, top.direct)
 
     def file_type_counts(self) -> list[tuple[str, str, int]]:
         """(key, label, number of models) for the file type filter (OVR-08)."""
@@ -661,11 +659,8 @@ class Library:
         return [(name, count) for name, count in sorted(counts.values(), key=lambda e: _sort_key(e[0]))]
 
     def model_keywords(self, model: ModelEntry) -> list[tuple[str, str]]:
-        """Keywords of a model including category and subcategory, marked (CAT-11)."""
-        marked = []
-        if model.category:
-            marked.append((model.category, "category"))
-        if model.subcategory:
-            marked.append((model.subcategory, "subcategory"))
+        """Keywords of a model including every level of its category path, marked (CAT-11, SPEC-048 DEP-05): the
+        first level as category, the deeper ones as subcategory."""
+        marked = [(name, "category" if depth == 0 else "subcategory") for depth, name in enumerate(model.path)]
         marked.extend((k, "keyword") for k in model.record.keywords)
         return marked

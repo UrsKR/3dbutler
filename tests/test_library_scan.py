@@ -49,13 +49,12 @@ def test_category_names_are_trimmed(library):
     assert model.subcategory == "Deck Boxes"
 
 
-def test_models_deeper_than_two_levels_need_sorting(library):
-    """CAT-08 / LIB-02: not listed, reported. Five levels: at four, the folder above would be a group
-    (SPEC-014 GRP-11)."""
+def test_models_deeper_than_two_levels_are_listed(library):
+    """SPEC-048 DEP-01 (CAT-08 withdrawn): listed with the whole path, nothing reported."""
     make_model(library, "Toys & Gaming/Miniatures/Dark Lord/Parts/Cloud")
     result = scan_library(library)
-    assert result.models == []
-    assert [(p.kind, p.path.name) for p in result.problems] == [(ProblemKind.NEEDS_SORTING, "Cloud")]
+    assert [m.path for m in result.models] == [("Toys & Gaming", "Miniatures", "Dark Lord", "Parts")]
+    assert result.problems == []
 
 
 def test_nested_model_is_reported(library):

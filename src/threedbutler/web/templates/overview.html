@@ -18,25 +18,24 @@
   <aside class="sidebar">
     <nav class="categories" aria-label="Categories">
       <h2>Categories</h2>
-      <ul>
-        <li><a href="{{ link(cat=None, sub=None, nosub=None, nocat=None) }}" {% if not category and not without_category %}aria-current="page"{% endif %}>All models <span class="count">{{ library.cards|length }}</span></a></li>
-        {% for c in tree.categories %}
+      {% macro level_item(level, depth) %}{# SPEC-048 DEP-02, DEP-03 #}
         <li>
-          <a href="{{ link(cat=c.name, sub=None, nosub=None, nocat=None) }}" {% if category and c.name|lower == category|trim|lower and not subcategory and not without_subcategory %}aria-current="page"{% endif %}>{{ c.name }} <span class="count">{{ c.count }}</span></a>
-          {% if c.subcategories %}
+          <a href="{{ link(cat=level.key, direct=None) }}"{% if is_selected(level) and not direct %} aria-current="page"{% endif %}>{{ level.name }} <span class="count">{{ level.count }}</span></a>
+          {% if level.children and (depth == 1 or on_path(level)) %}{# Q-287: below the second level only when open #}
           <ul>
-            {% if c.without_subcategory %}
-            <li><a class="without" href="{{ link(cat=c.name, sub=None, nosub='1', nocat=None) }}" {% if without_subcategory and c.name|lower == category|trim|lower %}aria-current="page"{% endif %}>Without subcategory <span class="count">{{ c.without_subcategory }}</span></a></li>
+            {% if level.direct %}
+            <li><a class="without" href="{{ link(cat=level.key, direct='1') }}"{% if is_selected(level) and direct %} aria-current="page"{% endif %}>Uncategorized <span class="count">{{ level.direct }}</span></a></li>
             {% endif %}
-            {% for s in c.subcategories %}
-            <li><a href="{{ link(cat=c.name, sub=s.name, nosub=None, nocat=None) }}" {% if category and subcategory and c.name|lower == category|trim|lower and s.name|lower == subcategory|trim|lower %}aria-current="page"{% endif %}>{{ s.name }} <span class="count">{{ s.count }}</span></a></li>
-            {% endfor %}
+            {% for child in level.children %}{{ level_item(child, depth + 1) }}{% endfor %}
           </ul>
           {% endif %}
         </li>
-        {% endfor %}
+      {%- endmacro %}
+      <ul>
+        <li><a href="{{ link(cat=None, direct=None) }}" {% if not path and not direct %}aria-current="page"{% endif %}>All models <span class="count">{{ library.cards|length }}</span></a></li>
+        {% for c in tree.categories %}{{ level_item(c, 1) }}{% endfor %}
         {% if tree.uncategorized %}
-        <li><a class="without" href="{{ link(cat=None, sub=None, nosub=None, nocat='1') }}" {% if without_category %}aria-current="page"{% endif %}>Without category <span class="count">{{ tree.uncategorized }}</span></a></li>
+        <li><a class="without" href="{{ link(cat=None, direct='1') }}" {% if direct and not path %}aria-current="page"{% endif %}>Uncategorized <span class="count">{{ tree.uncategorized }}</span></a></li>
         {% endif %}
       </ul>
     </nav>
@@ -76,12 +75,10 @@
       <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search"
              hx-get="/" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML"
              hx-include="#filters" hx-push-url="true" autofocus>
-      {% if category %}<input type="hidden" name="cat" value="{{ category }}">{% endif %}
-      {% if subcategory %}<input type="hidden" name="sub" value="{{ subcategory }}">{% endif %}
+      {% if path %}<input type="hidden" name="cat" value="{{ path|join('/') }}">{% endif %}
       {% for k in keywords %}<input type="hidden" name="kw" value="{{ k }}">{% endfor %}
       {% for f in file_types %}<input type="hidden" name="ft" value="{{ f }}">{% endfor %}
-      {% if without_category %}<input type="hidden" name="nocat" value="1">{% endif %}
-      {% if without_subcategory %}<input type="hidden" name="nosub" value="1">{% endif %}
+      {% if direct %}<input type="hidden" name="direct" value="1">{% endif %}
       {% if own %}<input type="hidden" name="own" value="1">{% endif %}
       <label>Sort
         <select name="sort" hx-get="/" hx-trigger="change" hx-target="#results" hx-swap="outerHTML" hx-include="#filters" hx-push-url="true">

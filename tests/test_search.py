@@ -97,7 +97,7 @@ def test_sort_by_date_added_and_modified(lib):
 def test_category_tree_with_counts(lib):
     """OVR-13, CAT-10."""
     tree = lib.category_tree()
-    assert [(c.name, c.count, [(s.name, s.count) for s in c.subcategories]) for c in tree.categories] == [
+    assert [(c.name, c.count, [(s.name, s.count) for s in c.children]) for c in tree.categories] == [
         ("Home", 3, [("Kitchen", 1), ("Study", 2)]),
         ("Replacements", 2, [("Kitchen", 1)]),
     ]

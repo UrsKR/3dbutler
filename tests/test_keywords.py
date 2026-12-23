@@ -109,7 +109,7 @@ def test_keyword_list(library):
 def test_keywords_page(client):
     page = client.get("/keywords")
     assert page.status_code == 200
-    assert "Home / Kitchen" in page.text and 'href="/?cat=Home&amp;sub=Kitchen"' in page.text
+    assert "Home / Kitchen" in page.text and 'href="/?cat=Home%2FKitchen"' in page.text  # SPEC-048 DEP-05
     assert 'href="/?kw=gift"' in page.text
     assert page.text.count('name="old"') == 4  # rename forms for desk, gift, gridfinity, gridfnity only
 

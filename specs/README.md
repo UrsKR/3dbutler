@@ -66,10 +66,10 @@
 | [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Implemented (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
-| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | In Review (step 18) |
+| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Partly implemented (18a built, step 18; 18b open) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 19) |
 | [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 20) |
-| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Approved, built (step 21) |
+| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21) |
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 22) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
 | [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred |

@@ -58,6 +58,6 @@ def test_filters_combine(lib):
 
 
 def test_category_tree_counts_models_without_subcategory(lib):
-    """OVR-14: count for the "Without subcategory" entry."""
+    """OVR-14: count for the "Uncategorized" entry within a level (SPEC-048 DEP-03)."""
     home = lib.category_tree().categories[0]
-    assert (home.name, home.count, home.without_subcategory) == ("Home", 3, 1)
+    assert (home.name, home.count, home.direct) == ("Home", 3, 1)

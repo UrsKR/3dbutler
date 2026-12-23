@@ -26,7 +26,7 @@
           <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
         </div>
       </div>
-      <p class="hint">Leave the subcategory empty for none, and both empty for "Without category". Existing categories are reused regardless of case; folders left empty are deleted.</p>
+      <p class="hint">Leave the subcategory empty for none, and both empty for "Uncategorized". Existing categories are reused regardless of case; folders left empty are deleted.</p>
     </div>
     <div class="move-target{% if group_reason %} unavailable{% endif %}">{# MEM-02, MEM-03 #}
       <label class="choice-label"><input type="radio" name="target" value="group"{% if group_reason %} disabled{% elif values.target == "group" %} checked{% endif %}> Move into existing group</label>

@@ -89,16 +89,16 @@ def test_file_type_filter_offered_with_counts(client):
 def test_without_category(client):
     """OVR-14 AC-8."""
     page = client.get("/")
-    assert "nocat=1" in page.text
-    filtered = client.get("/", params={"nocat": "1"})
+    assert 'href="/?direct=1"' in page.text  # SPEC-048 DEP-03
+    filtered = client.get("/", params={"direct": "1"})
     assert cards(filtered) == 1 and "C" in filtered.text
 
 
 def test_without_subcategory(client):
     """OVR-14 AC-8."""
     page = client.get("/")
-    assert "cat=Home&amp;nosub=1" in page.text
-    filtered = client.get("/", params={"cat": "Home", "nosub": "1"})
+    assert "cat=Home&amp;direct=1" in page.text  # SPEC-048 DEP-03
+    filtered = client.get("/", params={"cat": "Home", "direct": "1"})
     assert cards(filtered) == 1
 
 

@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Since step 5, groups come from the file manager (rescan, GRP-11) or from "Import folder" (GRP-27 to GRP-31).
+Since step 5, groups come from the file manager (rescan, GRP-11) or from "Import folder" (GRP-27 to GRP-31). (Since step 18a, the rescan no longer adopts groups: GRP-11 withdrawn, SPEC-048 Q-291.)
 This spec lets the user build and change groups in the app: start a group from a model, move models into, out
 of and between groups, and add models to a group from the group page.
 

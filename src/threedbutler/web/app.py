@@ -179,6 +179,19 @@ def in_section(entry, section) -> bool:
 _STATIC_VERSIONS: dict[tuple[str, int], str] = {}
 
 
+def category_filter(params) -> list[str]:
+    """SPEC-048 DEP-02: the overview's category path from `cat`, its levels joined with "/" (LIB-05: no "/" in
+    a folder name); an old address's `sub` adds the second level."""
+    levels = [name.strip() for name in params.get("cat", "").split("/") if name.strip()]
+    sub = params.get("sub", "").strip()
+    return [*levels, sub] if sub and levels else levels
+
+
+def path_query(path) -> str:
+    """The overview address of a category path (DEP-05)."""
+    return "/?" + urlencode({"cat": "/".join(path)})
+
+
 def static_url(path: str) -> str:
     """NFR-12: the address of a static file changes with its content, so browsers never keep an old copy."""
     file = WEB_DIR / "static" / path
@@ -288,6 +301,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates = Jinja2Templates(directory=WEB_DIR / "templates")
     templates.env.filters["filesize"] = filesize
     templates.env.filters["plural"] = plural  # NFR-11
+    templates.env.filters["path_query"] = path_query  # SPEC-048 DEP-05
     templates.env.filters["inner_path"] = inner_path  # NFR-13
     templates.env.filters["license_info"] = recognise_license  # SPEC-036 LCS-01
     templates.env.filters["foundry_initial"] = foundry_initial  # SPEC-036 LCS-12
@@ -442,25 +456,24 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         text = params.get("q", "")
         keywords = [k for k in params.getlist("kw") if k.strip()]
         file_types = [t.casefold() for t in params.getlist("ft") if t.strip()]
-        without_category = params.get("nocat") == "1"
-        category = None if without_category else params.get("cat") or None
-        subcategory = params.get("sub") or None
-        without_subcategory = bool(category) and params.get("nosub") == "1"
+        path = category_filter(params)  # SPEC-048 DEP-02
+        fold = lambda names: tuple(n.casefold() for n in names)  # CAT-09
+        selected = fold(path)
+        direct = params.get("direct") == "1" or params.get("nocat") == "1" or (  # DEP-03; old addresses
+            bool(path) and params.get("nosub") == "1")
         own = params.get("own") == "1"  # SPEC-031 OWN-04
         sort = params.get("sort", "title")
         requested_view = params.get("view")
         view = requested_view if requested_view in VIEWS else request.cookies.get(VIEW_COOKIE)
         view = view if view in VIEWS else "grid"
         adopted = params.get("adopted") == "last"  # SPEC-004 ADD-09
-        models = library.search(text=text, keywords=keywords, category=category, subcategory=subcategory,
-                                sort=sort, file_types=file_types, without_category=without_category,
-                                without_subcategory=without_subcategory, own=own,
+        models = library.search(text=text, keywords=keywords, path=path, direct=direct,
+                                sort=sort, file_types=file_types, own=own,
                                 ids=set(state.last_rescan.adopted if state.last_rescan else []) if adopted else None)
 
         def link(**changes) -> str:
-            query = {"q": text, "cat": category, "sub": subcategory, "nosub": "1" if without_subcategory else None,
-                     "nocat": "1" if without_category else None, "kw": keywords, "ft": file_types, "sort": sort,
-                     "own": "1" if own else None}
+            query = {"q": text, "cat": "/".join(path), "direct": "1" if direct else None, "kw": keywords,
+                     "ft": file_types, "sort": sort, "own": "1" if own else None}
             query.update(changes)
             pairs = [(k, v) for k, value in query.items()
                      for v in (value if isinstance(value, list) else [value])
@@ -469,8 +482,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
         context = {
             "models": models, "library": library, "text": text, "keywords": keywords,
-            "category": category, "subcategory": subcategory, "sort": sort,
-            "without_category": without_category, "without_subcategory": without_subcategory,
+            "path": path, "direct": direct, "sort": sort,
+            "on_path": lambda level: selected[:len(level.path)] == fold(level.path),  # DEP-02: open (Q-287)
+            "is_selected": lambda level: selected == fold(level.path),
             "file_types": file_types, "file_type_counts": library.file_type_counts(),
             "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
@@ -685,7 +699,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
         tree = library.category_tree()
-        subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
+        subcategories = sorted({s.name for c in tree.categories for s in c.children}, key=str.casefold)
         return render(request, "new_model.html", status_code=status_code, error=error, values=values or {},
                       categories=[c.name for c in tree.categories], subcategories=subcategories,
                       groups=group_choices(library))  # SPEC-035 MEM-04
@@ -1755,14 +1769,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def group_choices(library: Library, exclude: str | None = None) -> list[tuple[str, str]]:
         """SPEC-035 MEM-02, MEM-04: the groups to choose from, e.g. ("<id>", "Shelf (Home / Slatwall)")."""
-        return [(g.record.id, f"{g.record.title} ({g.location or 'Without category'})")
+        return [(g.record.id, f"{g.record.title} ({g.location or 'Uncategorized'})")
                 for g in library.groups if g.record.id != exclude]
 
     def move_page(request: Request, library: Library, entry, values: dict, status_code: int = 200,
                   error: str | None = None):
         """For a model or a group (GRP-17). A model can also go into a group or start one (SPEC-035, Q-133)."""
         tree = library.category_tree()
-        subcategories = sorted({s.name for c in tree.categories for s in c.subcategories}, key=str.casefold)
+        subcategories = sorted({s.name for c in tree.categories for s in c.children}, key=str.casefold)
         model = None if entry.is_group else entry
         values = {"target": "category", "group": "", "group_title": entry.title, **values}
         return render(request, "move_model.html", status_code=status_code, model=entry, values=values, error=error,
@@ -1858,8 +1872,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         for model in list(library.models):  # D-9: index updated without a full rescan
             if model.directory.is_relative_to(old):
                 state.add(target / model.directory.relative_to(old))
-        query = {"cat": target.parent.name, "sub": target.name} if sub else {"cat": target.name}
-        return RedirectResponse("/?" + urlencode(query), status_code=303)
+        return RedirectResponse(path_query((target.parent.name, target.name) if sub else (target.name,)),
+                                status_code=303)  # SPEC-048 DEP-02
 
     # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------
 

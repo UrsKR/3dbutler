@@ -1,9 +1,11 @@
 # SPEC-048: Folders deeper than category and subcategory
 
-- Status: In Review (roadmap step 18, split into 18a and 18b; user, 2026-12-21; refined 2026-12-23)
+- Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, awaiting the user's check; 18b (DEP-06 to
+  DEP-10) open. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
+  2026-12-23)
 - Owner: (user)
 - Related: SPEC-017 (CAT-01 to CAT-12), SPEC-001 (LIB-02, LIB-05, LIB-15, LIB-16), SPEC-004 (ADD-02,
-  ADD-07, ADD-10, ADD-48), SPEC-005 (OVR-13, OVR-14), SPEC-007 (KEY-05), SPEC-014 (GRP-11), SPEC-049,
+  ADD-07, ADD-10, ADD-48), SPEC-005 (OVR-13, OVR-14), SPEC-007 (KEY-05), SPEC-014 (GRP-08, GRP-11, GRP-25), SPEC-049,
   SPEC-050
 
 ## Purpose
@@ -24,7 +26,11 @@ me sort them into categories of any depth, so that I need not restructure my lib
 - Q-240: no maximum depth (user, 2026-12-23).
 - Q-241: a folder with a model record or own model files is a model, and the scan does not look inside
   it (nesting: SPEC-049); a folder with a group record is a group at any depth; every other folder is a
-  category level; new groups are adopted only where GRP-11 adopts them today (user, 2026-12-23).
+  category level (user, 2026-12-23). Revised by Q-291: the rescan adopts no new groups.
+- Q-291: groups stay (one card for a set, own files, own record and page), but the rescan no longer
+  guesses groups from the folder structure, which is ambiguous with category paths of any depth; GRP-11
+  is withdrawn. New groups come from "Import folder" (GRP-27 to GRP-29) and the move page (MEM-01); a
+  folder with own model files and model sub-folders goes to SPEC-049 (Q-245) (user, 2026-12-23).
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
 - Q-243: no "Directly in <level>", which would repeat the names (user, 2026-12-23); see DEP-03 and Q-286.
 - Q-285: a level is added only by moving or adding a model into it; there are no empty levels (user, 2026-12-23).
@@ -49,7 +55,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
 | DEP-01 | A model or group can lie at any depth below the root (Q-240); the folders above it form its category path (Q-241). CAT-08 ("needs sorting") no longer applies. | Must |
 | DEP-02 | The category navigation of the overview shows the paths as a tree with counts at every level; selecting a level shows everything at and below it (as a category includes its subcategories today, OVR-13). Levels below the second are collapsed until their parent is selected (Q-287). | Must |
 | DEP-03 | An entry "Uncategorized" shows the models directly in a level: at the root (replacing "Without category", OVR-14) and within every level that has models of its own next to deeper levels (replacing "Without subcategory"). Its place in the tree shows its level; when selected, the results are headed with the path, e.g. "Home / Kitchen · Uncategorized" (Q-243, Q-286). As today, the entry is left out when it would show no model. | Must |
-| DEP-04 | Recognising models and groups (ADD-02, GRP-11) follows Q-241 at any depth; GRP-11 keeps adopting new groups only at the third level. | Must |
+| DEP-04 | Recognising models and groups (ADD-02) follows Q-241 at any depth: a folder with a group record is a group at any depth (GRP-08), unless it lies inside a model or group folder (GRP-10). The rescan adopts no new groups (GRP-11 withdrawn, Q-291); a folder with model sub-folders and no record is a category level, and its sub-folders are models. | Must |
 | DEP-05 | The text search, the keyword lists (CAT-11, KEY-05), the cards and the details pages use the whole category path: every level is a filter, and the details page shows every level as a link. | Must |
 
 ### Step 18b: add and edit
@@ -66,7 +72,8 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 - **AC-1** (DEP-01, DEP-04): Given `<root>/Home/Kitchen/Drawers/Handle/` with `handle.stl`, when the
   library is rescanned, then "Handle" is adopted with the category path Home / Kitchen / Drawers and no
-  "needs sorting" is reported.
+  "needs sorting" is reported; "Drawers" is not adopted as a group (Q-291). A folder with a group record
+  at the fourth level is a group with the category path of the folders above it.
 - **AC-2** (DEP-02): Given "Handle" in Home / Kitchen / Drawers and "Lid rack" in Home / Kitchen, when the
   user selects "Home / Kitchen", then both are shown; when the user selects "Drawers", only "Handle".
 - **AC-3** (DEP-03): Given AC-2, then the entry "Uncategorized" within "Home / Kitchen" shows only "Lid rack",
@@ -92,7 +99,11 @@ me sort them into categories of any depth, so that I need not restructure my lib
   folder would be deleted (CAT-05) or reported (ADD-07). So a new level is added by moving or adding a
   model into it (DEP-06), not on its own (Q-285).
 - **Addresses:** the overview's filter addresses use `cat` and `sub` today; 18a needs one parameter for
-  the whole path. Old bookmarks with `cat` and `sub` keep working.
+  the whole path. Old bookmarks with `cat` and `sub` keep working. Built (18a): `cat` holds the whole path
+  with "/" between the levels (`?cat=Home/Kitchen/Drawers`, URL-encoded), `direct=1` selects
+  "Uncategorized"; old `sub`, `nosub` and `nocat` are still read.
+- **Renaming in 18a:** the rename icon in the result heading (CAT-06) is offered for the first two levels
+  only, as before; renaming any level is DEP-08 (18b).
 - **Size:** 18a touches the scan, the navigation, the filters, search and the keyword lists; 18b the
   three forms, the rename page and moving folders. Each step gets its own review.
 
@@ -104,4 +115,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 ## Open questions
 
-- None (Q-239 to Q-243 and Q-285 to Q-288 answered; see Decisions).
+- None (Q-239 to Q-243, Q-285 to Q-288 and Q-291 answered; see Decisions).
+- For step 18b (to raise before it starts): "Import folder" still offers groups only at the third level
+  of the chosen folder (GRP-29), and skips folders deeper than category / subcategory in a list
+  ("deeper than category / subcategory"). Both are tied to the old fixed depth.

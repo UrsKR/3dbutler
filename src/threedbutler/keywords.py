@@ -30,14 +30,11 @@ class KeywordEntry:
 
 
 def keyword_list(library: Library) -> list[KeywordEntry]:
-    """KEY-05, CAT-11: all keywords in use, with categories and subcategories marked (CAT-10)."""
+    """KEY-05, CAT-11: all keywords in use, with categories and subcategories (every deeper level) marked (CAT-10)."""
     entries = [KeywordEntry(name, "keyword", count, {"kw": name}) for name, count in library.keyword_counts()]
-    tree = library.category_tree()
-    for category in tree.categories:
-        entries.append(KeywordEntry(category.name, "category", category.count, {"cat": category.name}))
-        for sub in category.subcategories:
-            entries.append(KeywordEntry(f"{category.name} / {sub.name}", "subcategory", sub.count,
-                                        {"cat": category.name, "sub": sub.name}))
+    for level in library.category_tree().levels():  # SPEC-048 DEP-05: every level, with its whole path
+        kind = "category" if len(level.path) == 1 else "subcategory"
+        entries.append(KeywordEntry(level.label, kind, level.count, {"cat": level.key}))
     return sorted(entries, key=lambda e: e.name.casefold())
 
 

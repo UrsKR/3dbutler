@@ -3,6 +3,7 @@
 The 3D view itself (AC-2, AC-3) is checked in a real browser: tests/ui/test_ui_9a.py.
 """
 
+import json
 import re
 import tomllib
 import xml.etree.ElementTree as ET
@@ -144,7 +145,10 @@ def test_chosen_obj_wins(library):
 
 def test_group_order_with_obj(library):
     """GRP-14 with OBJ: the group's own files first, then 3MF, STL, OBJ."""
-    group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")  # GRP-11: third level
+    group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")
+    (group / "3dbutler-group.json").write_text(json.dumps({  # GRP-11 withdrawn (SPEC-048 Q-291): a record
+        "schema_version": 1, "id": "9a1e0c6e-0000-4000-8000-000000000901", "title": "Shelf",
+        "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
     put(group / "Left", "left.stl")
     put(group / "Right", "right.stl")
     lib = Library(library)

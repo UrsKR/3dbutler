@@ -1,6 +1,6 @@
 # SPEC-017: Categories and subcategories
 
-- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
+- Status: Implemented (2026-12-15; deferred and withdrawn requirements excluded). CAT-08 withdrawn and category paths of any depth added by SPEC-048 (user, 2026-12-23). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md)
 - Related: SPEC-001, SPEC-005, SPEC-007
 
 ## Purpose
@@ -64,7 +64,7 @@ Further observations:
 | CAT-05 | The system shall delete category and subcategory directories that become empty through a move, rename or delete in 3D Butler. (Pre-existing empty directories are only reported, ADD-07.) | Must |
 | CAT-06 | The system shall allow renaming a category or subcategory, which renames the directory and thus affects all models in it. | Should |
 | CAT-07 | The system shall include category and subcategory in the text search and offer them as filters (OVR-13). | Must |
-| CAT-08 | The system shall show models located deeper than category/subcategory as "needs sorting" in the warnings after a rescan and not adopt them until the user has moved them (Q-044; SPEC-004 ADD-07). | Must |
+| CAT-08 | ~~The system shall show models located deeper than category/subcategory as "needs sorting" in the warnings after a rescan and not adopt them until the user has moved them (Q-044; SPEC-004 ADD-07).~~ | Withdrawn (user, 2026-12-23): models at any depth are adopted, SPEC-048 DEP-01 |
 | CAT-10 | Subcategories are identified by category and name: `Home / Kitchen` and `Replacements / Kitchen` are different subcategories (Q-045). | Must |
 | CAT-11 | The system shall show category and subcategory in the keyword list of a model and in the list of all keywords (KEY-05), marked as such. They cannot be removed there; changing them is done via CAT-04. The list of all keywords is the Keywords page; subcategories appear there with their category (`Home / Kitchen`, CAT-10). The overview's keyword filter does not repeat them (decision 2026-12-14). | Must |
 | CAT-12 | An ordinary keyword and a category or subcategory with the same name are different filters; the text search finds models with either (Q-050). | Must |
@@ -76,7 +76,7 @@ Further observations:
 - **AC-2** (CAT-02): Given `<root>/Home/Battery stand/3dbutler.json`, when scanned, then the model has category "Home" and no subcategory.
 - **AC-3** (CAT-04, CAT-05): Given "Lid rack" is the only model in `Home/Kitchen`, when its subcategory is changed to "Storage", then the directory is `<root>/Home/Storage/Lid rack/` and `<root>/Home/Kitchen/` no longer exists.
 - **AC-4** (CAT-07): Given models in `Home/Kitchen` and `Home/Bathroom`, when the filter "Home" is selected, then both are shown; when "Home / Kitchen" is selected, only the first.
-- **AC-5** (CAT-08): Given a candidate at `<root>/A/B/C/Model/`, when the user rescans the library, then it is listed as "needs sorting" and not adopted.
+- **AC-5** (CAT-08): ~~Given a candidate at `<root>/A/B/C/Model/`, when the user rescans the library, then it is listed as "needs sorting" and not adopted.~~ Withdrawn with CAT-08 (SPEC-048 AC-1).
 
 - **AC-6** (CAT-04, D-1, D-2): Given "Lid rack" in `Home/Kitchen` and an existing directory `<root>/Garden/`, when the user moves it to category "garden" and no subcategory, then it is at `<root>/Garden/Lid rack/` (existing spelling reused), its details page works under the same address, and the overview counts it under "Garden".
 - **AC-7** (LIB-16, D-3): Given a model directory `<root>/Garden Clip/` (no category), when another model is moved to category "Garden Clip", then nothing is changed and the message says that a model folder cannot contain another model.

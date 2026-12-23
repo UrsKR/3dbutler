@@ -15,7 +15,9 @@ sub-folders. Feedback from a user (2026-12-21): a model folder inside a model fo
 
 1. Sub-folders that are parts of one model: `Knight/STL/`, `Knight/Supported/`, `Knight/Unsupported/`.
 2. Variants: `Shelf/` with `shelf.stl` and `Shelf/Wide/` with `shelf wide.stl`.
-3. Collections that are groups, but not at the third level (GRP-19, deferred).
+3. Collections that are groups, but not at the third level (GRP-19, deferred). Since step 18a the rescan
+   adopts no groups at all (GRP-11 withdrawn, SPEC-048 Q-291); a folder with own model files and model
+   sub-folders (e.g. a figure with base and add-ons) is the case left for this spec (Q-245).
 4. Folders without model files (`Images/`, `Docs/`): not nested today, but not part of the model either.
 
 ## User story

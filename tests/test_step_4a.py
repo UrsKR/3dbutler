@@ -159,19 +159,18 @@ def test_adoption_failure_is_reported(library, monkeypatch):
     assert "Permission denied" in report.failed[0].detail
 
 
-# --- not adoptable (ADD-02, ADD-07 a, b; LIB-13; CAT-08) ---------------------------------------
+# --- not adoptable (ADD-02, ADD-07 a; LIB-13; CAT-08 withdrawn with SPEC-048) ---------------------
 
-def test_nested_and_deep_candidates_are_not_adopted(library):
-    """AC-3; SPEC-001 AC-12; SPEC-017 AC-5."""
+def test_nested_candidates_are_not_adopted(library):
+    """AC-3; SPEC-001 AC-12. (SPEC-017 AC-5 withdrawn: deep candidates are adopted, SPEC-048 AC-1.)"""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    folder(library, "A/B/C/D/Model", "m.stl")
     before = snapshot(library)
     lib = Library(library)
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.models == []
-    assert kinds(lib.problems) == [("NEEDS_SORTING", "Model"), ("NESTED", "Shelf"), ("NESTED", "Variant")]
+    assert kinds(lib.problems) == [("NESTED", "Shelf"), ("NESTED", "Variant")]
 
 
 def test_candidate_inside_model_is_not_adopted(library):
@@ -234,8 +233,9 @@ def test_files_in_subfolders_of_models_are_not_reported(library):
 
 def test_problems_are_reported_at_start_too(library):
     """Reading the library reports the same, without adopting (ADD-07, LIB-12)."""
-    folder(library, "A/B/C/D/Model", "m.stl")
-    assert kinds(scan_library(library).problems) == [("NEEDS_SORTING", "Model")]
+    folder(library, "Home/Shelf", "a.stl")
+    folder(library, "Home/Shelf/Variant", "b.stl")
+    assert kinds(scan_library(library).problems) == [("NESTED", "Shelf"), ("NESTED", "Variant")]
 
 
 # --- overview (ADD-07, ADD-09, D-12) -------------------------------------------------------------
@@ -272,17 +272,19 @@ def test_warnings_grouped_and_open_after_rescan(client, library):
     """AC-3, D-12."""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    folder(library, "A/B/C/D/Model", "m.stl")
+    folder(library, "Home/Desk", "c.stl")
+    folder(library, "Home/Desk/Legs", "d.stl")
     page = rescan(client).text
     assert re.search(r'<details class="problems"[^>]* open>', page)
-    assert "3 folders could not be adopted" in page
-    assert "Home/Shelf/Variant" in page and "A/B/C/D/Model" in page
+    assert "4 folders could not be adopted" in page
+    assert "Home/Shelf/Variant" in page and "Home/Desk/Legs" in page
     assert not re.search(r'<details class="problems"[^>]* open>', client.get("/").text)  # only right after it
 
 
 def test_message_counts_are_grammatical(client, library):
     """NFR-11."""
-    folder(library, "A/B/C/D/Model", "m.stl")
+    make_model(library, "Home/Shelf")
+    folder(library, "Home/Shelf/Variant", "b.stl")
     assert "1 folder could not be adopted" in rescan(client).text
 
 

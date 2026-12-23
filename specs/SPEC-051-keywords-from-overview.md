@@ -1,7 +1,7 @@
 # SPEC-051: Keywords from the overview
 
-- Status: Approved (user, 2026-12-23); built in step 21 (first of steps 18 to 22), awaiting the user's check;
-  KWO-08 (details page) added at the user's request 2026-12-23
+- Status: Implemented (step 21, 2026-12-23; checked and approved by the user); KWO-08 (details page)
+  added at the user's request 2026-12-23
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 

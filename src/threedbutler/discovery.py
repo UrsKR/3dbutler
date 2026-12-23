@@ -18,9 +18,8 @@ class AdoptionReport:
     """What a rescan adopted (ADD-09) and which folders it could not adopt (ADD-07)."""
 
     adopted: list[str] = field(default_factory=list)  # model ids
-    not_adoptable: int = 0  # nested and too deep candidates (ADD-02)
+    not_adoptable: int = 0  # nested candidates (ADD-02)
     failed: list = field(default_factory=list)  # Problem entries of kind ADOPTION_FAILED
-    adopted_groups: list[str] = field(default_factory=list)  # group ids (SPEC-014 GRP-11, GRP-25)
     removed_groups: list[str] = field(default_factory=list)  # titles of empty groups removed (GRP-26)
 
     @property
@@ -30,7 +29,7 @@ class AdoptionReport:
     @property
     def anything(self) -> bool:
         """Something to report after a rescan (ADD-09, D-12, GRP-25, GRP-26)."""
-        return bool(self.adopted or self.not_adopted or self.adopted_groups or self.removed_groups)
+        return bool(self.adopted or self.not_adopted or self.removed_groups)
 
 
 def source_links(directory: Path) -> list[str]:

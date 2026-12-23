@@ -135,13 +135,13 @@ def test_location_links_to_filtered_overview(client, full):
     """DET-14, LIB-17."""
     location = section(client.get(f"/models/{ID}").text, "location")
     assert 'href="/?cat=Home"' in location
-    assert 'href="/?cat=Home&amp;sub=Kitchen"' in location
+    assert 'href="/?cat=Home%2FKitchen"' in location  # SPEC-048 DEP-05
 
 
 def test_without_category(client, library):
     make_model(library, "Hook", id=ID)
     location = section(client.get(f"/models/{ID}").text, "location")
-    assert "Without category" in location
+    assert "Uncategorized" in location  # SPEC-048 DEP-03, Q-286
 
 
 # --- DET-04, DET-16, FIL-04, OTH-01: files ----------------------------------------------------

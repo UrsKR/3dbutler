@@ -118,7 +118,7 @@ def test_category_navigation(configured):
     """OVR-13."""
     page = configured.get("/")
     assert "/?cat=Home" in page.text
-    assert "cat=Home&amp;sub=Kitchen" in page.text
+    assert "cat=Home%2FKitchen" in page.text  # SPEC-048 DEP-02
     filtered = configured.get("/", params={"cat": "Home", "sub": "Kitchen"})
     assert filtered.text.count('class="model-card"') == 1
     assert "Lid rack" in filtered.text

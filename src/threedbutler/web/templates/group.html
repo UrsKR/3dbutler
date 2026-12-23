@@ -27,12 +27,11 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <section class="location" aria-label="Category">
-    {% if group.category %}
-      <a href="/?{{ {'cat': group.category}|urlencode }}">{{ group.category }}</a>
-      {% if group.subcategory %} / <a href="/?{{ {'cat': group.category, 'sub': group.subcategory}|urlencode }}">{{ group.subcategory }}</a>{% endif %}
+    {% for level in group.path %}{# SPEC-048 DEP-05: a link per level #}
+      {% if not loop.first %} / {% endif %}<a href="{{ group.path[:loop.index]|path_query }}">{{ level }}</a>
     {% else %}
-      <a href="/?nocat=1">Without category</a>
-    {% endif %}
+      <a href="/?direct=1">Uncategorized</a>{# DEP-03, Q-286 #}
+    {% endfor %}
     <a class="icon-link move" href="/groups/{{ r.id }}/move" aria-label="Move to another category" title="Move to another category"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1.5 3.5h4.2l1.5 1.6h7.3v8.4h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 9.3h5.2M8.3 7.3l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{# SPEC-014 GRP-17: with all members #}
   </section>
 

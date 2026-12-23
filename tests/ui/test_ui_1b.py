@@ -67,17 +67,18 @@ def test_file_type_filter(page, live):
 
 
 def test_without_category(page, live):
-    """OVR-14."""
+    """OVR-14; SPEC-048 DEP-03: the root's entry is "Uncategorized"."""
     page.goto(live)
-    page.locator("nav.categories").get_by_role("link", name="Without category").click()
+    page.locator("nav.categories > ul > li > a.without").click()
+    expect(page.locator("nav.categories > ul > li > a.without")).to_contain_text("Uncategorized")
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
     assert visible_titles(page) == ["Node Panel"]
 
 
 def test_without_subcategory(page, live):
-    """OVR-14."""
+    """OVR-14; SPEC-048 DEP-03: the entry within a level is "Uncategorized" too."""
     page.goto(live)
-    page.locator("nav.categories").get_by_role("link", name="Without subcategory").click()
+    page.locator("nav.categories li li > a.without").click()
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
     assert visible_titles(page) == ["Battery stand"]
 

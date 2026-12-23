@@ -138,11 +138,11 @@ def test_rename_via_page(client, shelf):
     response = client.post("/categories/rename", data={"cat": "Home", "sub": "Kitchen", "new_name": "Cooking"},
                            follow_redirects=False)
     assert response.status_code == 303
-    assert response.headers["location"] == "/?cat=Home&sub=Cooking"
+    assert response.headers["location"] == "/?cat=Home%2FCooking"  # SPEC-048 DEP-02
     overview = client.get("/?cat=Home&sub=Cooking").text
     assert "Lid rack" in overview
     sidebar = client.get("/").text.split('class="categories"')[1].split("</nav>")[0]
-    assert "sub=Cooking" in sidebar and sidebar.count("sub=Kitchen") == 1  # only Replacements / Kitchen
+    assert "cat=Home%2FCooking" in sidebar and sidebar.count("%2FKitchen\"") == 1  # only Replacements / Kitchen
     details = client.get(f"/models/{ID}").text
     assert str(shelf / "Home" / "Cooking" / "Lid rack") in details
     keywords = json.loads((shelf / "Home" / "Cooking" / "Lid rack" / "3dbutler.json").read_text())["keywords"]
