@@ -35,6 +35,7 @@
           <li>Bitmap images are first class citizens and can stand in for missing thumbnails.</li>
           <li>Improved renaming flow</li>
           <li>STEP and G-code files are recognised; G-code shows its print details and thumbnail.</li>
+          <li>Members on group pages and file sections on model pages can be collapsed; 3D Butler remembers which.</li>
         </ul>
       </description>
     </release>

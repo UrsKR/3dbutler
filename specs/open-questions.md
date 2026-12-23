@@ -94,7 +94,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-277 | Preview icon for G-code rows with a picture? | Yes, showing it in place of the 3D view (user, 2026-12-23). | SPEC-025 GCO-08 |
 | Q-278 | Tidying G-code files? | No tidy name when another model file has the same name without extension; otherwise as before (user, 2026-12-23). | SPEC-025 GCO-09 |
 | Q-204 | Initial state of the member sections? | All expanded (user, 2026-12-23). | SPEC-044 COL-03 |
-| Q-205 | "Collapse all" and "Expand all"? | Yes (user, 2026-12-23). | SPEC-044 COL-04 |
+| Q-205 | "Collapse all" and "Expand all"? | Yes (user, 2026-12-23); after trying them, removed and deferred to SPEC-056 (user, 2026-12-23). | SPEC-044 COL-04, SPEC-056 |
 | Q-206 | Remember the collapsed state per group in the browser? | Yes, per member, also when the user comes back to the group later (user, 2026-12-23). | SPEC-044 COL-05 |
 | Q-279 | Collapsible sections of a model's file list: in SPEC-044 or a new spec? | Extend SPEC-044, step 15 (user, 2026-12-23). | SPEC-044 COL-07 |
 | Q-280 | Which file sections? | Model page, grouped by type and by part; group page tables stay without sections (user, 2026-12-23). | SPEC-044 COL-07 |

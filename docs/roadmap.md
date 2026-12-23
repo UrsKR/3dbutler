@@ -36,7 +36,7 @@ Order approved by the user on 2026-12-13.
 | 12 | Homebrew tap: install and update the macOS application with `brew` (user, 2026-12-18). Updates for the Flatpak (SPEC-054, planned as 12b) deferred indefinitely and removed from the roadmap (user, 2026-12-22) | SPEC-040 (Q-182, Q-183, Q-261 answered 2026-12-21; automation deferred to SPEC-053) | Done (2026-12-22), checked by the user |
 | 13 | "What's new" dialog once after each new version, with the history linked from the page footer (user, 2026-12-22: after step 12) | SPEC-055 | Done (2026-12-23), in version 1.1.0; checked by the user |
 | 14 | The remaining file types (moved out of step 9 by the user, 2026-12-18): STEP and G-code; Lychee deferred, FreeCAD backup withdrawn (user, 2026-12-23) | 14a SPEC-021 STEP, 14b SPEC-025 G-code (Q-271 to Q-276 answered) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 15 | Collapsible sections on the group and model pages (user, 2026-12-19; file sections 2026-12-23) | SPEC-044 | Spec in review |
+| 15 | Collapsible sections on the group and model pages (user, 2026-12-19; file sections 2026-12-23) | SPEC-044 (approved 2026-12-23) | Built (2026-12-23), in version 1.1.0; awaiting the user's check |
 | 16 | Part names in place of file names when all parts have names, for models and groups (user, 2026-12-19) | SPEC-045 (to be refined first) | Noted |
 | 17 | Folders deeper than category and subcategory (feedback from a user, 2026-12-21) | SPEC-048 (to be refined first) | Spec in draft; order of 17 to 21 to be set by the user |
 | 18 | Model folders inside model folders | SPEC-049 (to be refined first) | Spec in draft |

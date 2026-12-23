@@ -3,6 +3,7 @@
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
+<script src="{{ static('sections.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block content %}
 {% set r = model.record %}
@@ -152,11 +153,11 @@
     </div>
     {% set columns = 6 if has_parts else 5 %}
     {% if sections %}
-    <table class="files">
+    <table class="files" data-collapse-key="model:{{ r.id }}:{{ group }}">{# SPEC-044 COL-07, COL-08 #}
       <colgroup><col class="col-name">{% if has_parts %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
       <thead><tr><th>Name</th>{% if has_parts %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
       {% for css, heading, files in sections %}
-      <tbody class="files-group files-{{ css }}">
+      <tbody class="files-group files-{{ css }}" data-section="{{ heading if css == 'part' else css }}">
         <tr class="group-row"><th colspan="{{ columns }}" scope="rowgroup">{{ heading }} · {{ files|length }}</th></tr>
         {% for f in files %}
         <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>

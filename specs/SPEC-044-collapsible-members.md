@@ -1,6 +1,6 @@
 # SPEC-044: Collapsible sections on the group and model pages
 
-- Status: In Review (refined and extended to the model page 2026-12-23; step 15)
+- Status: Approved (user, 2026-12-23); built in step 15, awaiting the user's check
 - Owner: (user)
 - Related: SPEC-014 (GRP-13, the group's details page), SPEC-035 (MEM-05, the members' heading),
   SPEC-006 (DET-04, the model's file list grouped by type), SPEC-027 (PRT-03, grouped by part)
@@ -23,7 +23,8 @@ the files I work with are seen at a glance.
 ## Decisions
 
 - Q-204: when the page opens, every member section is expanded (user, 2026-12-23).
-- Q-205: "Collapse all" and "Expand all" are offered (user, 2026-12-23).
+- Q-205: "Collapse all" and "Expand all" were offered (user, 2026-12-23); after trying them in step 15,
+  the user removed them and moved them to SPEC-056, Deferred (user, 2026-12-23).
 - Q-206: the state of each member is remembered: if the user collapsed two members and left a third
   open, the group page looks the same when the user comes back (user, 2026-12-23).
 - Q-279: the sections of a model's file list are added to this spec (step 15) (user, 2026-12-23).
@@ -39,9 +40,9 @@ the files I work with are seen at a glance.
 | COL-01 | Each member section on the group page can be collapsed and expanded with a control in its heading (mouse and keyboard; announced as expanded or collapsed to assistive technology). The member's title stays a link to its page. | Must |
 | COL-02 | A collapsed section shows the member's title and the number of its files (e.g. "12 files", NFR-11); the file table is hidden. | Must |
 | COL-03 | When a group page opens for the first time, every member section is expanded (Q-204). Afterwards the remembered state applies (COL-05); a member without a remembered state, e.g. one added later, is expanded. | Must |
-| COL-04 | The members' heading offers "Collapse all" and "Expand all" (Q-205). | Should |
-| COL-05 | The expanded or collapsed state of each member is remembered in the browser per group, so that it survives reloads such as choosing a file for the 3D view (`?preview=`), leaving the page and coming back later, and restarting 3D Butler. "Collapse all" and "Expand all" are remembered the same way. Nothing is written into the library or the records (Q-206). | Should |
-| COL-06 | Without JavaScript, the member sections can still be collapsed and expanded one by one (COL-04 and COL-05 then do not apply). | Should |
+| COL-04 | Moved to SPEC-056 ("Collapse all" and "Expand all"), Deferred (user, 2026-12-23). | Withdrawn |
+| COL-05 | The expanded or collapsed state of each member is remembered in the browser per group, so that it survives reloads such as choosing a file for the 3D view (`?preview=`), leaving the page and coming back later, and restarting 3D Butler. Nothing is written into the library or the records (Q-206). | Should |
+| COL-06 | Without JavaScript, the member sections can still be collapsed and expanded one by one (COL-05 then does not apply). | Should |
 | COL-07 | On a model's page, each section of the file list (grouped by type or by part) can be collapsed and expanded with a control in its heading row (mouse and keyboard; announced as expanded or collapsed to assistive technology). A collapsed section shows only its heading row with the name and the number of files (e.g. "CAD · 3"). | Must |
 | COL-08 | When a model page opens for the first time, every file section is expanded (Q-282). The state of each section is remembered in the browser per model and grouping, in the same way as COL-05 (reloads, coming back later, restarts); a section without a remembered state is expanded (Q-281). | Should |
 | COL-09 | Without JavaScript, the file sections are shown expanded and offer no control. | Must |
@@ -54,8 +55,7 @@ the files I work with are seen at a glance.
 - **AC-2** (COL-01): Given a collapsed member, when the user clicks its title, then the member's page
   opens; when the user uses the control instead, the section expands.
 - **AC-3** (COL-03): Given a group page opened for the first time, then all member sections are expanded.
-- **AC-4** (COL-04): Given three members, when the user chooses "Collapse all", then all three are
-  collapsed; "Expand all" expands them again.
+- **AC-4**: moved to SPEC-056 AC-1 (user, 2026-12-23).
 - **AC-5** (COL-05): Given "Core" collapsed, when the user previews a file of another member (the page
   reloads), then "Core" is still collapsed.
 - **AC-6** (COL-05): Given a group with "Core", "Gear Set" and "Base", where the user collapsed "Core"
@@ -75,7 +75,7 @@ the files I work with are seen at a glance.
 ## Considerations
 
 - **Simple implementation:** the browser's own disclosure element (`<details>` with `<summary>`) gives
-  COL-01, COL-02 and COL-06 without script; a little script gives COL-04 and COL-05.
+  COL-01, COL-02 and COL-06 without script; a little script gives COL-05.
 - **File sections:** the sections of a model's file list are row groups of one table, so that the
   columns line up across sections. The disclosure element cannot be used inside a table; a button in the
   heading row and a little script hide the section's rows instead (COL-07). Without script nothing is
@@ -91,7 +91,7 @@ the files I work with are seen at a glance.
 
 - Collapsing the group's own files or the files of a member on the group page (these tables have no
   sections).
-- "Collapse all" and "Expand all" for the file sections of a model.
+- "Collapse all" and "Expand all", on the group page and for the file sections of a model (SPEC-056, Deferred).
 - Reordering members.
 
 ## Open questions

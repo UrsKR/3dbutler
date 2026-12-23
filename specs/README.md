@@ -62,7 +62,7 @@
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
 | [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
 | [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
-| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible sections on the group and model pages | In Review (step 15) |
+| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible sections on the group and model pages | Approved, built (step 15) |
 | [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
@@ -74,6 +74,7 @@
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
 | [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred |
 | [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Implemented (step 13) |
+| [SPEC-056](SPEC-056-collapse-all.md) | "Collapse all" and "Expand all" on the group page | Deferred |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

@@ -248,6 +248,12 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .icon-link.prominent { color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .3rem; }
 .details .files tr.group-row th { background: var(--accent-soft); color: var(--text); font-size: .85rem; padding-top: .35rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
+/* SPEC-044 COL-07: a file section's heading row as its toggle; collapsed sections show only that row */
+.files .section-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
+.files .section-toggle::before { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .15rem .15rem 0; transition: transform .15s; }
+.files .section-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin: 0 .15rem 0 0; }
+.files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.files tbody.collapsed tr:not(.group-row) { display: none; }
 
 /* Appearance choice (SPEC-032 APP-01) */
 fieldset.appearance { border: 1px solid var(--line); border-radius: var(--radius); margin: .8rem 0 0; padding: .4rem .9rem .7rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
@@ -399,7 +405,14 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .member-of { color: var(--muted); margin-left: .6rem; }
 .members { margin-top: 1.5rem; }
 .members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
-.members .member h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+/* SPEC-044 COL-01, COL-02: each member a disclosure; the title stays a link */
+.members .member > summary { display: flex; align-items: baseline; gap: .6rem; cursor: pointer; margin-bottom: .3rem; }
+.members .member > summary::marker, .members .member > summary::-webkit-details-marker { display: none; }
+.members .member > summary::before { content: ""; align-self: center; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .1rem .2rem 0; transition: transform .15s; }
+.members .member:not([open]) > summary::before { transform: rotate(-45deg); margin: 0 .1rem 0 0; }
+.members .member > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.members .member h3 { margin: 0; font-size: 1.05rem; }
+.members .member .member-count { color: var(--muted); font-size: .85rem; }
 .members .member .fields { margin: 0 0 .5rem; }
 
 /* SPEC-035 Q-133: the targets of the move page */

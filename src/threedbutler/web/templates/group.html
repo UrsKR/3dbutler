@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
+<script src="{{ static('sections.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[1] if "/" in f.name else f.name %}
@@ -141,7 +142,7 @@
     {% endif %}
   </section>
 
-  <section class="members" aria-label="Members">
+  <section class="members" aria-label="Members" data-collapse-key="group:{{ r.id }}">
     <div class="files-header">
       <h2>Members · {{ members|length }}</h2>
       <div class="files-tools add-member">{# SPEC-035 MEM-05: icons like "Add files" #}
@@ -151,8 +152,8 @@
     </div>
     <p class="hint">To add an existing model, open its page and move it into this group.</p>
     {% for m, files in members %}{% set mr = m.record %}
-    <section class="member">
-      <h3><a href="/models/{{ mr.id }}">{{ mr.title }}</a></h3>
+    <details class="member" open data-member="{{ mr.id }}">{# SPEC-044 COL-01 to COL-03, COL-06 #}
+      <summary><h3><a href="/models/{{ mr.id }}">{{ mr.title }}</a></h3> <span class="member-count">{{ files|length|plural("file") }}</span></summary>
       {% if files %}
       <table class="files">
         <colgroup><col class="col-name"><col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
@@ -160,7 +161,7 @@
         <tbody>{{ file_rows(files) }}</tbody>
       </table>
       {% else %}<p class="hint">No files.</p>{% endif %}
-    </section>
+    </details>
     {% endfor %}
   </section>
 
