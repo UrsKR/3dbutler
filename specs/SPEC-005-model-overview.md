@@ -1,6 +1,6 @@
 # SPEC-005: Model overview
 
-- Status: Implemented (OVR-17 in step 4c, 2026-12-16; the rest 2026-12-15; deferred and withdrawn requirements excluded). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (OVR-17 in step 4c, 2026-12-16; the rest 2026-12-15; deferred and withdrawn requirements excluded). OVR-18 (top bar stays visible) added and approved 2026-12-23, built in step 17, awaiting the user's check. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-13: OVR-07, OVR-08 and OVR-14 detailed / added at the user's request and approved (build step 1b); OVR-08a withdrawn.
   Revised 2026-12-14: OVR-14 aligned with the implementation (P-01); OVR-04 keeps the search text when filtering (P-02, build step 2).
 - Related: SPEC-006, SPEC-007, SPEC-009
@@ -31,6 +31,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-10 | The system shall offer the actions "new model", "discover new models" and "bulk import" (SPEC-004) on the overview. | Must |
 | OVR-11 | The system shall offer a "rescan library" action (LIB-06). It is an icon with circling arrows in the top bar of every page, next to the settings icon, with "Rescan library" as accessible name and tooltip. It always rescans the whole library and then shows the page it was started from again, e.g. the same details page or the overview with the same filters (user, 2026-12-15; Q-103). | Should |
 | OVR-17 | The overview's top bar shows one button "Import" instead of separate buttons for adding models. It opens a menu with "New model" (choose files, SPEC-004 ADD-10) and "Import folder" (one or many folders, SPEC-004 ADD-48). The menu can be used with the keyboard and closes with Escape or a click outside (user, 2026-12-16). | Must |
+| OVR-18 | The top bar (OVR-11, OVR-15 to OVR-17) stays visible at the top of the window on every page while the page scrolls (user, 2026-12-23). Jumps to a place on the page (e.g. "Print details", SPEC-025 GCO-07) and moving the keyboard focus keep the target visible below the bar, not hidden under it. Menus opened from the bar (OVR-17) and the dialogs stay above the page. Only the bar stays; notices below it scroll with the page. | Must |
 | OVR-15 | The settings page is opened with a gear icon in the top bar, with "Settings" as accessible name and tooltip (user, 2026-12-15). The top bar's icons are ordered from left to right by how much they interrupt: "Open in browser" (only in the own window, SPEC-039 WIN-06), "Rescan library" (OVR-11), "Settings", "Quit 3D Butler" (SPEC-016 LCH-08) (user, 2026-12-20). | Must |
 | OVR-16 | The top bar of every page shows a text link "Overview" next to the app name, without an arrow; on the overview itself it is marked as the current page. It replaces the "← Overview" links on the details page and the Keywords page (user, 2026-12-15). | Must |
 | OVR-13 | The system shall offer navigation by category and subcategory (list with number of models each); selecting one filters the overview, selecting a category includes its subcategories (SPEC-017, Q-034). The file system tree is not shown. | Must |
@@ -48,6 +49,7 @@ specific one quickly, so that I don't have to dig through folders.
 - **AC-9** (OVR-17): Given the overview, when the user clicks "Import", then a menu with "New model" and "Import folder" opens; choosing an entry opens that page; Escape closes the menu.
 - **AC-8** (OVR-14): Given "Node Panel" directly below the root and "Battery stand" in `Home`, when "Without category" is selected, then only "Node Panel" is shown; when "Home / Without subcategory" is selected, then only "Battery stand".
 - **AC-4** (OVR-12): Given 200 models without cached thumbnails, when the overview opens, then the cards are shown immediately with placeholders that are replaced as thumbnails become available.
+- **AC-10** (OVR-18): Given a model page longer than the window, when the user scrolls to the end, then the top bar with "Overview" is still visible at the top and its links work; when the user follows the "Print details" link of a G-code file, then the heading "Print details: …" is visible below the bar.
 
 - **AC-OVR-11** (OVR-11): Given the details page of a model, when the user clicks the rescan icon, then the whole library is rescanned and the same details page is shown again with the current files; given the overview filtered to "Home", the overview is shown again filtered to "Home".
 

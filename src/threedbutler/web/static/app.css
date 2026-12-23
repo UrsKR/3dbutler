@@ -85,7 +85,10 @@ code { font-size: .85em; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: .6rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 30;  /* SPEC-005 OVR-18: stays visible; above the page's own menus */
 }
+/* OVR-18: jumps and focus keep their target below the bar (one line high: the bar does not wrap) */
+html { scroll-padding-top: 4.75rem; }
 .brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
 .actions { display: flex; gap: .75rem; align-items: center; }
 .inline { display: inline; margin: 0; }
@@ -443,7 +446,7 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .model-card .card-title .own-icon, .model-list .own-icon { margin-left: .3em; }
 
 /* SPEC-055: what's new */
-dialog.whats-new { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 20; }
+dialog.whats-new { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 40; }  /* above the top bar without JavaScript (OVR-18) */
 dialog.whats-new:not(:modal) { position: fixed; inset: 2rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); }  /* without JavaScript */
 dialog.whats-new::backdrop { background: var(--backdrop); }
 dialog.whats-new h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
@@ -454,7 +457,7 @@ dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top
 .whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
 
 /* SPEC-025 GCO-02: print details of G-code files */
-.print-details { margin: 1rem 0; scroll-margin-top: 4rem; }
+.print-details { margin: 1rem 0; }
 .print-details h3 { font-size: 1rem; margin: 0 0 .4rem; }
 .print-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0; }
 .print-details dt { color: var(--muted); }

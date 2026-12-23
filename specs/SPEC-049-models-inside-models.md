@@ -1,6 +1,6 @@
 # SPEC-049: Model folders inside model folders
 
-- Status: Draft (roadmap step 18; user, 2026-12-21)
+- Status: Draft (roadmap step 19; user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-001 (LIB-13), SPEC-014 (GRP-11, GRP-12, GRP-19), SPEC-004 (ADD-02, ADD-07), SPEC-048,
   SPEC-050

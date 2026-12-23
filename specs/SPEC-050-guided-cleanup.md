@@ -1,6 +1,6 @@
 # SPEC-050: Guided clean-up of the library
 
-- Status: Draft (roadmap step 19; user, 2026-12-21)
+- Status: Draft (roadmap step 20; user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-004 (ADD-07, the problems list), SPEC-041 (folder fixes), SPEC-048, SPEC-049, SPEC-001
   (LIB-16, safe moves)

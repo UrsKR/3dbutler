@@ -1,6 +1,6 @@
 # SPEC-045: Part names instead of file names
 
-- Status: Approved (user, 2026-12-23); built in step 16, awaiting the user's check
+- Status: Implemented (step 16, 2026-12-23; checked and approved by the user)
 - Owner: (user)
 - Related: SPEC-027 (part names, PRT-03, PRT-04, PRT-07, PRT-08, PRT-11), SPEC-006 (details page,
   DET-04), SPEC-014 (GRP-13, group page), SPEC-044 (collapsible sections), SPEC-001 (LIB-14, rule 0)

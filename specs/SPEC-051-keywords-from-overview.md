@@ -1,6 +1,6 @@
 # SPEC-051: Keywords from the overview
 
-- Status: Draft (roadmap step 20; user, 2026-12-21)
+- Status: Draft (roadmap step 21; user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 
