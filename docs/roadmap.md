@@ -42,7 +42,7 @@ Order approved by the user on 2026-12-13.
 | 18 | Folders deeper than category and subcategory (feedback from a user, 2026-12-21) | SPEC-048 (18a recognise and show, 18b add and edit; Q-239 to Q-243, Q-285 to Q-288 answered) | Spec in review; build order 21, 18, 19, 20, 22 (user, 2026-12-23) |
 | 19 | Model folders inside model folders | SPEC-049 (to be refined first) | Spec in draft |
 | 20 | Guided clean-up of the library from the problems list | SPEC-050 (to be refined first) | Spec in draft |
-| 21 | Keywords from the overview (built first of steps 18 to 22) | SPEC-051 (Q-252 to Q-254, Q-289, Q-290 answered; several models at once deferred to SPEC-057) | Spec in review |
+| 21 | Keywords from the overview (built first of steps 18 to 22) | SPEC-051 (Q-252 to Q-254, Q-289, Q-290 answered; several models at once deferred to SPEC-057; approved 2026-12-23) | Built (2026-12-23), in version 1.1.0; awaiting the user's check |
 | 22 | User guidance: introduction on first start (again from the settings), help texts, groups explained | SPEC-052 (to be refined first) | Spec in draft |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)

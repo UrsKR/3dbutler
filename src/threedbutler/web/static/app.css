@@ -138,6 +138,26 @@ input, select, textarea {
   color: var(--text); font-size: .85rem; text-decoration: none;
 }
 .chips.small .chip { font-size: .75rem; }
+/* SPEC-051 KWO-01: a model's keywords as one button that opens the keyword panel */
+.card-keywords { position: relative; }
+.keywords-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; }
+.keywords-button:hover { background: var(--accent-soft); }
+.keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
+.model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
+.keywords-button:focus-visible .add-hint { visibility: visible; }
+/* KWO-08: on the details page, category chips and the keywords button side by side */
+.model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
+.model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; }
+.model-keywords .keywords-button { display: inline-block; width: auto; padding: .15rem .25rem; }
+.model-keywords .keywords-button .add-hint { font-size: .85rem; }
+.model-keywords .keyword-panel { width: min(20rem, 100%); min-width: 16rem; }
+.keyword-panel { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; width: max(100%, 16rem); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: .4rem; padding: .5rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
+.keyword-panel input { width: 100%; box-sizing: border-box; }
+.keyword-panel .panel-status { margin: 0; font-size: .8rem; color: var(--muted); }
+.keyword-panel .panel-status:empty { display: none; }
 .chip.selected { background: var(--accent); color: var(--on-accent); }
 .chip.selected .count { color: var(--on-accent-muted); }
 .chip.category, .chip.subcategory { background: var(--category-bg); }

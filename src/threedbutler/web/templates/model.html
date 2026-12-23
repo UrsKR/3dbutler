@@ -4,6 +4,7 @@
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
 <script src="{{ static('sections.js') }}" defer></script>
+<script src="{{ static('keyword-panel.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block content %}
 {% set r = model.record %}
@@ -28,11 +29,13 @@
     <a class="icon-link move" href="/models/{{ r.id }}/move" aria-label="Move to another category or group" title="Move to another category or group"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1.5 3.5h4.2l1.5 1.6h7.3v8.4h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 9.3h5.2M8.3 7.3l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
 
-  {% if keywords %}
-  <ul class="chips">
-    {% for name, kind in keywords %}<li class="chip {{ kind }}" title="{{ kind }}">{{ name }}</li>{% endfor %}
-  </ul>
-  {% endif %}
+  <div class="model-keywords">{# CAT-11; SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
+    {% set marked = keywords|rejectattr(1, "equalto", "keyword")|list %}
+    {% if marked %}<ul class="chips">{% for name, kind in marked %}<li class="chip {{ kind }}" title="{{ kind }}">{{ name }}</li>{% endfor %}</ul>{% endif %}
+    <div class="card-keywords" data-edit-keywords="/models/{{ r.id }}/keywords" data-title="{{ r.title }}">
+    {%- if r.keywords %}<ul class="chips">{% for k in r.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul>{% endif -%}
+    </div>
+  </div>
 
   <section class="record-info" aria-label="Information">
     {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
@@ -208,4 +211,5 @@
 
   <p class="hint">Directory: <code>{{ model.directory }}</code></p>
 </article>
+<datalist id="keyword-suggestions">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>{# SPEC-051 KWO-08, KEY-04 #}
 {% endblock %}

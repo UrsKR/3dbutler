@@ -35,6 +35,7 @@ from ..discovery import LABEL, AdoptionReport
 from ..editing import (
     ConcurrentChange,
     InvalidSourceLinks,
+    change_keywords,
     fingerprint,
     prepare_group_update,
     prepare_update,
@@ -1311,6 +1312,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       keywords=library.model_keywords(model),
+                      suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
@@ -1573,6 +1575,46 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return again(500, str(exc))
         state.add(directory)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
+
+    # --- keywords from the overview (SPEC-051 KWO-01, KWO-02, KWO-04) ----------------------------
+
+    def keywords_answer(directory: Path, record, status_code: int = 200, message: str | None = None):
+        body = {"keywords": record.keywords, "fingerprint": fingerprint(directory)}
+        if message:
+            body["message"] = message
+        return JSONResponse(body, status_code=status_code)
+
+    @app.get("/models/{model_id}/keywords")
+    def model_keywords(request: Request, model_id: str):
+        """KWO-02: the stored keywords and the version they belong to (MOD-09); groups have none (KWO-04)."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return JSONResponse({"error": "No such model."}, status_code=404)
+        return keywords_answer(model.directory, read_sidecar(model.directory))
+
+    @app.post("/models/{model_id}/keywords")
+    async def change_model_keywords(request: Request, model_id: str):
+        """KWO-01, KWO-02: add (comma-separated) or remove keywords, saved at once."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        model = library.get(model_id)
+        if model is None:
+            return JSONResponse({"error": "No such model."}, status_code=404)
+        form = await request.form()
+        try:
+            record = change_keywords(model.directory, str(form.get("fingerprint", "")),
+                                     add=str(form.get("add", "")).split(","), remove=str(form.get("remove", "")),
+                                     known=[name for name, _ in library.keyword_counts()])
+        except ConcurrentChange:  # MOD-09
+            return keywords_answer(model.directory, read_sidecar(model.directory), 409,
+                                   "The keywords were changed elsewhere (another tab or an edit by hand). "
+                                   "Nothing was saved; these are the current keywords.")
+        state.add(model.directory)
+        return keywords_answer(model.directory, record)
 
     # --- tidying file names (SPEC-034 TDY-01 to TDY-06, D-2, D-3) --------------------------------
 

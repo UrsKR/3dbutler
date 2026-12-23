@@ -78,6 +78,25 @@ def prepare_update(directory: Path, expected_fingerprint: str, *, description: s
     return record
 
 
+def change_keywords(directory: Path, expected_fingerprint: str, *, add: list[str] = (), remove: str = "",
+                    known: list[str] = ()) -> ModelRecord:
+    """SPEC-051 KWO-02: add keywords to a model and remove one, saved at once; nothing else changes.
+    Raises ConcurrentChange when the sidecar changed since expected_fingerprint (MOD-09)."""
+    from .keywords import apply_spellings  # here, because keywords imports this module
+
+    if fingerprint(directory) != expected_fingerprint:
+        raise ConcurrentChange(directory)
+    record = read_sidecar(directory)
+    gone = re.sub(r"\s+", " ", remove).strip().casefold()
+    kept = [k for k in record.keywords if k.casefold() != gone] if gone else list(record.keywords)
+    keywords = apply_spellings([*kept, *add], list(known))
+    if keywords != record.keywords:
+        record.keywords = keywords
+        record.updated_at = now_iso()
+        write_sidecar(directory, record)
+    return record
+
+
 def prepare_group_update(directory: Path, expected_fingerprint: str, *, description: str,
                          parts: PartChanges | None = None) -> GroupRecord:
     """SPEC-014 GRP-16: the group record with description and part names of its own files changed, not written;

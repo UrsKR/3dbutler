@@ -69,7 +69,7 @@
 | [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | In Review (step 18) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 19) |
 | [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 20) |
-| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | In Review (step 21) |
+| [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Approved, built (step 21) |
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 22) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
 | [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred |

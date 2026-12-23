@@ -1,4 +1,9 @@
 {% from "_icons.html" import own_icon %}
+{% macro keyword_chips(m) %}{# SPEC-051 KWO-01, KWO-04, KWO-06: keyword-panel.js makes a model's keywords a button #}
+{%- set chips %}{% if m.keywords %}<ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}{% endset %}
+{%- if m.is_group %}{{ chips }}
+{%- else %}<div class="card-keywords small" data-edit-keywords="/models/{{ m.id }}/keywords" data-title="{{ m.title }}">{{ chips }}</div>
+{%- endif %}{% endmacro %}
 {% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04, SPEC-009 D-8 #}
 {%- if t.url %}<img class="thumbnail{{ ' small' if small }}" src="{{ t.url }}" alt="" loading="lazy">
 {%- else %}<img class="thumbnail{{ ' small' if small }} placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"{% if t.source %} data-thumb-source="{{ t.source }}" data-thumb-format="{{ t.format }}" data-thumb-key="{{ t.key }}"{% endif %}>
@@ -28,7 +33,7 @@
         <td><a class="thumb-link" href="{{ m.url }}" tabindex="-1" aria-hidden="true">{{ thumb_img(m, small=True) }}</a></td>{# OVR-07: the title link is the one for keyboard and screen readers #}
         <td><a class="title" href="{{ m.url }}">{{ m.title }}</a>{% if m.is_own_creation %}{{ own_icon() }}{% endif %}{% if m.is_group %} <span class="group-mark">Group · {{ m.member_models|length|plural("member") }}</span>{% endif %}</td>
         <td class="location">{{ m.location }}</td>
-        <td>{% if m.keywords %}<ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}</td>
+        <td>{{ keyword_chips(m) }}</td>
         <td class="types">{% for key in m.type_keys %}<span class="type">{{ type_label(key) }}</span>{% endfor %}</td>
         <td class="date">{{ m.updated_at[:10] }}</td>
       </tr>
@@ -45,9 +50,7 @@
       </a>
       {% if m.is_group %}<div class="group-mark">Group · {{ m.member_models|length|plural("member") }}</div>{% endif %}{# SPEC-014 GRP-04 #}
       {% if m.location %}<div class="location">{{ m.location }}</div>{% endif %}
-      {% if m.keywords %}
-      <ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>
-      {% endif %}
+      {{ keyword_chips(m) }}
     </article>
     {% endfor %}
   </div>

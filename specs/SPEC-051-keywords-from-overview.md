@@ -1,6 +1,7 @@
 # SPEC-051: Keywords from the overview
 
-- Status: In Review (roadmap step 21, built first of steps 18 to 22; user, 2026-12-21; refined 2026-12-23)
+- Status: Approved (user, 2026-12-23); built in step 21 (first of steps 18 to 22), awaiting the user's check;
+  KWO-08 (details page) added at the user's request 2026-12-23
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 
@@ -25,7 +26,7 @@ open every model.
 - Q-290: a card that no longer matches the filter stays until the next reload or filter change
   (user, 2026-12-23).
 
-## Requirements (draft)
+## Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -36,8 +37,9 @@ open every model.
 | KWO-05 | The overview keeps its filters, search and scroll position after a change. A card that no longer matches the filter after a change stays until the overview is reloaded or filtered again (Q-290). | Must |
 | KWO-06 | Without JavaScript, the keywords stay plain text and no "Add keywords" is shown; keywords are edited on the model's edit page as today. | Should |
 | KWO-07 | Several models at once: SPEC-057 (Q-253). | Deferred |
+| KWO-08 | A model's details page offers the same one-click editing (user, 2026-12-23): its keywords are one button that opens the panel of KWO-01 to KWO-03. Category and subcategory, shown there as chips (CAT-11), stay outside the button and are changed by moving the model (CAT-04). A model without keywords shows "Add keywords" while the pointer is over the page's top block (title, category, keywords, information) or the button has the keyboard focus (as Q-252). | Must |
 
-## Acceptance criteria (draft)
+## Acceptance criteria
 
 - **AC-1** (KWO-01, KWO-02, KWO-05): Given the overview filtered by "Home", when the user adds the keyword
   "kitchen" to the card "Lid rack", then the card shows "kitchen", the sidecar contains it, and the
@@ -49,8 +51,14 @@ open every model.
 - **AC-3** (KWO-03): Given the overview, when the user tabs to "Edit keywords" of a card and presses Enter,
   then the panel opens with the focus in its input; Escape closes it and the focus is on the button again.
 - **AC-4** (KWO-02): Given the sidecar of "Lid rack" changed by hand after the overview was opened, when
-  the user adds a keyword, then nothing is overwritten and the panel shows the current keywords with a
-  message.
+  the user opens the panel, then it shows the current keywords with a note that they were changed
+  elsewhere; given a change by hand while the panel is open, when the user adds a keyword, then nothing is
+  overwritten and the panel shows the current keywords with a message.
+
+- **AC-6** (KWO-08): Given the details page of "Lid rack" in Home with the keyword "gift", when the user
+  clicks "gift" and adds "kitchen", then the page shows "Home", "gift" and "kitchen" without reloading,
+  and the sidecar contains both keywords; given "Battery stand" without keywords, "Add keywords" appears
+  only while the pointer is over the page's top block.
 
 ## Considerations
 
