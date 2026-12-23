@@ -84,7 +84,7 @@ def test_import_shelf_as_one_group(page, live):
     page.get_by_label("Import as one group named “Shelf”").check()
     page.get_by_role("button", name="Update list").click()
     expect(page.get_by_label("Title")).to_have_value("Shelf")
-    expect(page.get_by_label("Subcategory")).to_have_value("Slatwall")
+    expect(page.get_by_label("Category", exact=True)).to_have_value("Home / Slatwall")  # SPEC-048 DEP-06
     page.get_by_role("button", name="Import selected folders").click()
     expect(page.get_by_role("status")).to_contain_text("1 group was imported: Shelf (2 members)")
     group = library / "Home" / "Slatwall" / "Shelf"

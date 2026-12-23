@@ -1,5 +1,6 @@
 {# SPEC-004 ADD-21 to ADD-23, ADD-48; Q-119 option B: the list of model folders below the chosen folder;
-   SPEC-014 GRP-28, GRP-29: groups #}
+   SPEC-014 GRP-28: one group; SPEC-048 DEP-06, DEP-11: whole paths, one path field #}
+{% from "_path_field.html" import path_field, path_choices %}
   {% if listing %}
   <form method="post" action="/models/bulk-import" class="form">
     <input type="hidden" name="path" value="{{ path }}">
@@ -14,32 +15,26 @@
       <input type="hidden" name="grouped" value="{{ path }}">
       <label for="title">Title</label>
       <input id="title" name="title" value="{{ group.title }}" required>
-      <div class="row">
-        <div><label for="category">Category</label><input id="category" name="category" value="{{ group.category or '' }}" autocomplete="off"></div>
-        <div><label for="subcategory">Subcategory</label><input id="subcategory" name="subcategory" value="{{ group.subcategory or '' }}" autocomplete="off"></div>
-      </div>
-      <p class="hint">Proposed from the folder's path; change them as needed. The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
+      {{ path_field(group.path_text) }}{{ path_choices(category_paths) }}
+      <p class="hint">Proposed from the folder's path; change it as needed. The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
       <p class="import-target"><code>{{ group.target }}</code></p>
       <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update list</button>
     </fieldset>
     {% else %}
     <fieldset class="bulk-target">
       <legend>Category for all (optional)</legend>
-      <p class="hint">Without it, category and subcategory come from each folder's path, as listed. Single models can be moved after the import.</p>
-      <div class="row">
-        <div><label for="category">Category</label><input id="category" name="category" value="{{ category }}" autocomplete="off"></div>
-        <div><label for="subcategory">Subcategory</label><input id="subcategory" name="subcategory" value="{{ subcategory }}" autocomplete="off"></div>
-      </div>
+      <p class="hint">Without it, each folder's category comes from its path inside the chosen folder, as listed. Single models can be moved after the import.</p>
+      {{ path_field(category) }}{{ path_choices(category_paths) }}
       <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update list</button>
     </fieldset>
     {% endif %}
     <table class="bulk-list">
-      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if not listing.as_group %}<th>Category</th><th>Subcategory</th>{% endif %}<th>Files</th></tr></thead>
+      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
       <tbody>
       {% for row in listing.rows %}
         <tr><td><input type="checkbox" name="selected" value="{{ row.relative }}" checked aria-label="Import {{ row.relative }}"></td>
           <td>{{ row.relative }}{% if row.members is defined %}<br><span class="hint">Group with {{ row.members|length|plural("member") }}: {{ row.members|map(attribute="name")|join(", ") }}</span>{% endif %}</td>
-          {% if not listing.as_group %}<td>{{ row.category or "" }}</td><td>{{ row.subcategory or "" }}</td>{% endif %}
+          {% if not listing.as_group %}<td>{{ row.path_text }}</td>{% endif %}
           <td>{{ row.files + (row.members|sum(attribute="files") if row.members is defined else 0) }}</td></tr>
       {% endfor %}
       </tbody>

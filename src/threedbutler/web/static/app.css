@@ -222,6 +222,9 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .form > button { align-self: flex-start; }
 .field-notice { color: var(--warn-text); font-size: .85rem; margin: 0; }
 .field-notice:empty, .field-error:empty { display: none; }
+.path-status { min-height: 1.2em; }  /* SPEC-048 DEP-13 */
+.path-status.path-error { color: var(--error); }
+button[disabled] { opacity: .55; cursor: not-allowed; }
 .picker-new-folder { margin-right: auto; }
 
 /* Import folder (ADD-41) */

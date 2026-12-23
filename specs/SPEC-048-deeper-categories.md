@@ -1,7 +1,7 @@
 # SPEC-048: Folders deeper than category and subcategory
 
 - Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, checked by the user; 18b (adding: DEP-06,
-  DEP-07, DEP-10 to DEP-13 for the forms) and 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
+  DEP-07, DEP-10 to DEP-13 for the forms) built 2026-12-23, awaiting the user's check; 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
   move" page) open. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
   user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
   2026-12-23)

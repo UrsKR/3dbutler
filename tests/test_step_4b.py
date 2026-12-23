@@ -65,16 +65,15 @@ def test_source_itself_with_model_files(library, source):
     assert rows(preview_bulk(library, source)) == [(".", "downloads", None, None)]
 
 
-def test_nested_and_deep_are_skipped(library, source):
-    """ADD-23 with ADD-02, ADD-07."""
+def test_nested_are_skipped(library, source):
+    """ADD-23 with ADD-02, ADD-07; deep folders are listed since SPEC-048 DEP-11."""
     folder(source, "Home/Shelf")
     folder(source, "Home/Shelf/Variant")
     folder(source, "A/B/C/D/Deep")
     folder(source, "ok")
     preview = preview_bulk(library, source)
-    assert rows(preview) == [("ok", "ok", None, None)]
+    assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("ok", "ok", None, None)]
     assert sorted((rel, reason) for rel, reason in preview.skipped) == [
-        ("A/B/C/D/Deep", "deeper than category / subcategory"),
         ("Home/Shelf", "model folder inside another model folder, or containing one"),
         ("Home/Shelf/Variant", "model folder inside another model folder, or containing one")]
 
@@ -200,7 +199,8 @@ def test_preview_lists_candidates_with_checkboxes(client, source):
     folder(source, "A/B/C/D/Deep")
     page = client.get("/models/import-folder", params={"path": str(source)}).text  # ADD-48
     assert 'name="selected" value="Home/clip" checked' in page
-    assert "A/B/C/D/Deep" in page and "deeper than category / subcategory" in page
+    assert 'name="selected" value="A/B/C/D/Deep" checked' in page  # SPEC-048 DEP-11
+    assert "<td>A / B / C / D</td>" in page
 
 
 def test_import_only_selected_and_report(client, library, source):

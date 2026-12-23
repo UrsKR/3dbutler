@@ -66,7 +66,7 @@
 | [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Implemented (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
-| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Partly implemented (18a built, step 18; 18b open) |
+| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Partly implemented (18a and 18b built, step 18; 18c open) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 19) |
 | [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 20) |
 | [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21) |

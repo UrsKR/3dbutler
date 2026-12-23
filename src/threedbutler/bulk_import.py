@@ -1,41 +1,42 @@
 """Bulk import: copy every model folder below a source folder into the library (SPEC-004 ADD-20 to ADD-25,
-ADD-27, ADD-28; Q-119 option B), and groups (SPEC-014 GRP-28 to GRP-31). The source is only read."""
+ADD-27, ADD-28; Q-119 option B), and groups (SPEC-014 GRP-28, GRP-30, GRP-31). Each folder gets its whole path
+inside the source as category path, at any depth; no group is guessed (SPEC-048 DEP-11; GRP-29 withdrawn,
+Q-292). The source is only read."""
 
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .category_paths import PathRefused, WithPath, levels_of, propose_path
 from .filetypes import is_ignored, is_model_file
-from .folder_import import import_folder, propose_categories
+from .folder_import import import_folder
 from .group_import import GroupMember, import_group
 from .importer import ImportRejected, plan_target
 from .library import check_root
 
 NESTED = "model folder inside another model folder, or containing one"  # ADD-02, LIB-13
-TOO_DEEP = "deeper than category / subcategory"  # CAT-08
 
 
 @dataclass
-class BulkCandidate:
+class BulkCandidate(WithPath):
     source: Path
     relative: str  # "." for the source folder itself
     title: str
-    category: str | None
-    subcategory: str | None
+    path: tuple[str, ...]  # SPEC-048 DEP-11
     files: int
     target: Path
 
 
 @dataclass
-class BulkGroup:
-    """A group in the list (GRP-29), or the whole list as one group (GRP-28, relative: the source folder's name)."""
+class BulkGroup(WithPath):
+    """The whole list as one group (GRP-28, relative: the source folder's name), or one chosen folder imported as a
+    group (GRP-27)."""
 
     source: Path
     relative: str
     title: str
-    category: str | None
-    subcategory: str | None
+    path: tuple[str, ...]
     files: int  # the group's own files
     members: list[GroupMember]
     target: Path
@@ -46,7 +47,7 @@ class BulkPreview:
     source: Path
     candidates: list[BulkCandidate]
     skipped: list[tuple[str, str]]  # (relative path, reason)
-    groups: list[BulkGroup] = field(default_factory=list)  # GRP-29
+    groups: list[BulkGroup] = field(default_factory=list)  # since GRP-29 was withdrawn (Q-292): always empty
     group_offered: bool = False  # GRP-28: every listed folder lies directly in the source
     as_group: BulkGroup | None = None  # GRP-28, when chosen
 
@@ -80,17 +81,13 @@ def _files(directory: Path) -> int:
 
 def preview_bulk(root: Path, source: Path, category: str | None = None, subcategory: str | None = None,
                  as_group: bool = False, title: str | None = None) -> BulkPreview:
-    """ADD-21, ADD-23: every folder with model files directly in it; category and subcategory from the path
-    relative to the source, or from the one setting for all (Q-119 B). GRP-29: a folder at the third level
-    with model folders directly in it is a group. GRP-28: with as_group, title, category and subcategory are
-    the group's (None: proposed as in ADD-42). Only reads."""
+    """ADD-21, ADD-23: every folder with model files directly in it, with the folders between the source and it
+    as category path (SPEC-048 DEP-11), or the one path for all (Q-119 B; category may hold the whole path).
+    GRP-28: with as_group, title and path are the group's (None: proposed as in DEP-12). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
     group_values = (title, category, subcategory)
-    category = (category or "").strip() or None
-    subcategory = (subcategory or "").strip() or None
-    if subcategory and not category:
-        raise ImportRejected("A subcategory needs a category.")
+    for_all = levels_of(category, subcategory)  # DEP-07
     found: dict[Path, int] = {}
     for current, dirs, files in os.walk(source):
         dirs[:] = [d for d in dirs if not is_ignored(d)]
@@ -98,55 +95,30 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
         if count:
             found[Path(current)] = sum(1 for f in files if not is_ignored(f))
 
-    def depth(path: Path) -> int:
-        return len(path.relative_to(source).parts)
-
     def parents(path: Path) -> list[Path]:
         return [p for p in path.parents if p.is_relative_to(source)]
 
-    group_dirs = {p.parent for p in found if p != source and p.parent != source and depth(p.parent) == 3}  # GRP-29
-    first = set(found) - group_dirs
-    group_dirs = {g for g in group_dirs if not any(p in first for p in parents(g))}  # LIB-13
-    units = set(found) - group_dirs  # a group's own files do not make it a model (G-3)
-    around = {p for path in units for p in parents(path)}  # contain another
+    around = {p for path in found for p in parents(path)}  # contain another
     candidates, skipped = [], []
-    members: dict[Path, list[GroupMember]] = {g: [] for g in group_dirs}
-    for path in units:
-        files = found[path]
+    for path, files in found.items():
         relative = path.relative_to(source)
         name = relative.as_posix() if relative.parts else "."
-        if path in around or any(p in units for p in parents(path)):
+        if path in around or any(p in found for p in parents(path)):  # LIB-13
             skipped.append((name, NESTED))
             continue
-        if path.parent in group_dirs:
-            members[path.parent].append(GroupMember(path, path.name, files))
-            continue
-        if len(relative.parts) > 3:
-            skipped.append((name, TOO_DEEP))
-            continue
-        folders = [p.strip() or None for p in relative.parts[:-1]]
-        cat, sub = (category, subcategory) if category else (
-            folders[0] if folders else None, folders[1] if len(folders) > 1 else None)
+        folders = tuple(p.strip() for p in relative.parts[:-1] if p.strip())
+        path_ = for_all or folders
         title_ = path.name.strip()
-        target, _ = plan_target(root, title_, cat, sub)
-        candidates.append(BulkCandidate(path, name, title_, cat, sub, files, target))
-    groups = []
-    for group_dir, group_members in members.items():
-        relative = group_dir.relative_to(source)
-        if not group_members:
-            skipped.append((relative.as_posix(), NESTED))
+        try:
+            target, _ = plan_target(root, title_, path_)
+        except PathRefused as refused:  # DEP-13: e.g. a level that is a model folder in the library
+            skipped.append((name, str(refused)))
             continue
-        folders = [p.strip() or None for p in relative.parts[:-1]]
-        cat, sub = (category, subcategory) if category else (folders[0], folders[1])
-        target, _ = plan_target(root, group_dir.name.strip(), cat, sub)
-        group_members.sort(key=lambda m: m.name.casefold())
-        groups.append(BulkGroup(group_dir, relative.as_posix(), group_dir.name.strip(), cat, sub,
-                                _files(group_dir), group_members, target))
+        candidates.append(BulkCandidate(path, name, title_, path_, files, target))
     candidates.sort(key=lambda c: c.relative.casefold())
-    groups.sort(key=lambda g: g.relative.casefold())
     skipped.sort(key=lambda s: s[0].casefold())
-    preview = BulkPreview(source, candidates, skipped, groups)
-    preview.group_offered = bool(candidates) and not groups and all(
+    preview = BulkPreview(source, candidates, skipped)
+    preview.group_offered = bool(candidates) and all(
         len(Path(c.relative).parts) == 1 and c.relative != "." for c in candidates)
     if as_group and preview.group_offered:
         preview.as_group = _as_group(root, source, candidates, *group_values)
@@ -155,18 +127,14 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
 
 def _as_group(root: Path, source: Path, candidates: list[BulkCandidate], title: str | None,
               category: str | None, subcategory: str | None) -> BulkGroup:
-    """GRP-28: the listed folders as members of one group named after the source; None means proposed."""
-    proposed_category, proposed_subcategory = propose_categories(source)
+    """GRP-28: the listed folders as members of one group named after the source; None means proposed (DEP-12)."""
     title = source.name.strip() if title is None else title.strip()
-    category = proposed_category if category is None else (category.strip() or None)
-    subcategory = proposed_subcategory if subcategory is None else (subcategory.strip() or None)
+    path = propose_path(source) if category is None and subcategory is None else levels_of(category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")
-    if subcategory and not category:
-        raise ImportRejected("A subcategory needs a category.")
-    target, _ = plan_target(root, title, category, subcategory)
+    target, _ = plan_target(root, title, path)
     members = [GroupMember(c.source, c.source.name, c.files) for c in candidates]
-    return BulkGroup(source, source.name, title, category, subcategory, _files(source), members, target)
+    return BulkGroup(source, source.name, title, path, _files(source), members, target)
 
 
 @dataclass
@@ -196,13 +164,12 @@ class BulkJob:
             group = isinstance(candidate, BulkGroup)
             try:
                 if group:  # GRP-30
-                    directory = import_group(self.root, candidate.source, candidate.title, candidate.category,
-                                             candidate.subcategory, label=self.label,
+                    directory = import_group(self.root, candidate.source, candidate.title,
+                                             "/".join(candidate.path), None, label=self.label,
                                              members=[m.source for m in candidate.members])
                 else:
                     directory = import_folder(self.root, candidate.source, candidate.title,
-                                              candidate.category or "", candidate.subcategory or "",
-                                              keywords=[self.label])
+                                              "/".join(candidate.path), "", keywords=[self.label])
             except (OSError, ValueError) as error:  # ADD-24: report and go on
                 reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
                 self.errors.append((candidate.relative, reason))

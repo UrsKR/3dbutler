@@ -29,6 +29,7 @@ from starlette.concurrency import run_in_threadpool
 from .. import __version__
 from ..bulk_import import BulkGroup, BulkJob, preview_bulk
 from ..categories import RenameRefused, category_folder, rename_category
+from ..category_paths import describe_path
 from ..creators import OWN_CREATION, is_own_creation
 from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
 from ..discovery import LABEL, AdoptionReport
@@ -187,6 +188,11 @@ def category_filter(params) -> list[str]:
     return [*levels, sub] if sub and levels else levels
 
 
+def typed_path(form) -> str:
+    """SPEC-048 DEP-06: the text of a form's path field; a "subcategory" field of an older form adds a level."""
+    return " / ".join(text for name in ("category", "subcategory") if (text := str(form.get(name, "")).strip()))
+
+
 def path_query(path) -> str:
     """The overview address of a category path (DEP-05)."""
     return "/?" + urlencode({"cat": "/".join(path)})
@@ -302,6 +308,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.filters["filesize"] = filesize
     templates.env.filters["plural"] = plural  # NFR-11
     templates.env.filters["path_query"] = path_query  # SPEC-048 DEP-05
+    templates.env.globals["describe_path"] = lambda text: describe_path(state.library().root, text)  # DEP-13
     templates.env.filters["inner_path"] = inner_path  # NFR-13
     templates.env.filters["license_info"] = recognise_license  # SPEC-036 LCS-01
     templates.env.filters["foundry_initial"] = foundry_initial  # SPEC-036 LCS-12
@@ -697,12 +704,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- import dialog -------------------------------------------------------------------
 
+    def path_choices(library: Library) -> list[str]:
+        """SPEC-048 DEP-06: every existing level, with its whole path, for the suggestions of a path field."""
+        return [level.label for level in library.category_tree().levels()]
+
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
-        tree = library.category_tree()
-        subcategories = sorted({s.name for c in tree.categories for s in c.children}, key=str.casefold)
         return render(request, "new_model.html", status_code=status_code, error=error, values=values or {},
-                      categories=[c.name for c in tree.categories], subcategories=subcategories,
-                      groups=group_choices(library))  # SPEC-035 MEM-04
+                      category_paths=path_choices(library), groups=group_choices(library))  # SPEC-035 MEM-04
 
     def chosen_group(library: Library, group_id: str):
         """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
@@ -726,15 +734,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         form = await request.form()
-        values = {k: str(form.get(k, "")) for k in ("title", "category", "subcategory", "keywords",
-                                                    "description", "source_urls", "group")}
+        values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "group")}
+        values["category"] = typed_path(form)  # SPEC-048 DEP-06
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
         try:
             model_dir = await run_in_threadpool(
                 import_model, library.root, values["title"],
                 [UploadedFile(f.filename, f.file) for f in uploads],
-                category=values["category"], subcategory=values["subcategory"],
-                keywords=values["keywords"].split(","), description=values["description"],
+                category=values["category"], keywords=values["keywords"].split(","), description=values["description"],
                 source_urls=values["source_urls"].splitlines(),
                 group_dir=chosen_group(library, values["group"]))
         except ValueError as error:  # includes ImportRejected
@@ -775,7 +782,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         show_fields = preview is not None or (bool(values) and not rejected)
         return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview,
                       error=error, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
-                      last=state.bulk_job, group=group, groups=group_choices(library))
+                      last=state.bulk_job, group=group, groups=group_choices(library),
+                      category_paths=path_choices(library))  # SPEC-048 DEP-06
 
     def file_type(name: str) -> str:
         key = type_key(name)
@@ -786,6 +794,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if "title" not in data or data.get("previewed") != data.get("path"):
             return None
         # A disabled category field (a group was chosen, SPEC-035 MEM-04) is not sent: the proposal stays.
+        # One field holds the whole path (SPEC-048 DEP-06); "subcategory" is still read from older forms.
         return {"title": str(data.get("title", "")),
                 **{k: str(data[k]) if k in data else None for k in ("category", "subcategory")}}
 
@@ -837,7 +846,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 preview = preview_group(library.root, source, **values)
             except ValueError as exc:
                 return import_folder_page(request, library, path, values, 400, str(exc))
-            group = BulkGroup(source, source.name, preview.title, preview.category, preview.subcategory,
+            group = BulkGroup(source, source.name, preview.title, preview.path,
                               len(preview.files), preview.members, preview.target)
             return start_import(library, [group], [(d, NOT_A_MEMBER) for d in preview.skipped_directories], 0)
         try:
@@ -877,10 +886,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 listing, status_code = None, 400
                 error = (f"The folder {path} contains no model file ({model_types_text()}), neither directly in it "
                          "nor in a folder below it.")
-        return render(request, "import_folder.html", status_code=status_code, path=path,
-                      category=values.get("category") or "", subcategory=values.get("subcategory") or "",
+        category = " / ".join(p for p in (values.get("category"), values.get("subcategory")) if p and p.strip())
+        return render(request, "import_folder.html", status_code=status_code, path=path, category=category,
                       listing=listing, error=error, last=state.bulk_job, preview=None, fields={}, show_fields=False,
-                      file_type=file_type)
+                      file_type=file_type, category_paths=path_choices(state.library()))  # SPEC-048 DEP-06
 
     def start_import(library: Library, items: list, skipped: list, not_selected: int):
         """ADD-28, GRP-31: one import at a time, in the background."""
@@ -1236,8 +1245,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         group, response = group_or_404(request, group_id)
         if response:
             return response
-        return move_page(request, state.library(), group,
-                         {"category": group.category or "", "subcategory": group.subcategory or ""})
+        return move_page(request, state.library(), group, {"category": group.location})  # SPEC-048 DEP-06
 
     @app.post("/groups/{group_id}/move")
     async def group_move_post(request: Request, group_id: str):
@@ -1247,12 +1255,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         library = state.library()
         form = await request.form()
-        values = {"category": str(form.get("category", "")), "subcategory": str(form.get("subcategory", ""))}
+        values = {"category": typed_path(form)}
         if str(form.get("target", "category")) != "category":  # SPEC-035 MEM-06
             return move_page(request, library, group, values, 400, "A group cannot become a member of a group.")
         try:
-            target = await run_in_threadpool(move_model, library.root, group.directory,
-                                             values["category"], values["subcategory"])
+            target = await run_in_threadpool(move_model, library.root, group.directory, values["category"])
         except MoveRefused as exc:
             return move_page(request, library, group, values, 400, str(exc))
         state.add(target)
@@ -1775,12 +1782,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def move_page(request: Request, library: Library, entry, values: dict, status_code: int = 200,
                   error: str | None = None):
         """For a model or a group (GRP-17). A model can also go into a group or start one (SPEC-035, Q-133)."""
-        tree = library.category_tree()
-        subcategories = sorted({s.name for c in tree.categories for s in c.children}, key=str.casefold)
         model = None if entry.is_group else entry
         values = {"target": "category", "group": "", "group_title": entry.title, **values}
         return render(request, "move_model.html", status_code=status_code, model=entry, values=values, error=error,
-                      categories=[c.name for c in tree.categories], subcategories=subcategories, base=entry.url,
+                      category_paths=path_choices(library), base=entry.url,  # SPEC-048 DEP-06
                       members=len(entry.member_models) if entry.is_group else None,
                       groups=group_choices(library, model.group) if model else [],  # MEM-06: no group in a group
                       member_of=library.get_group(model.group) if model and model.group else None)  # MEM-03
@@ -1793,8 +1798,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        return move_page(request, library, model,
-                         {"category": model.category or "", "subcategory": model.subcategory or ""})
+        return move_page(request, library, model, {"category": model.location})  # SPEC-048 DEP-06
 
     @app.post("/models/{model_id}/move")
     async def move_post(request: Request, model_id: str):
@@ -1805,7 +1809,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if model is None:
             return render(request, "not_found.html", status_code=404)
         form = await request.form()
-        values = {name: str(form.get(name, "")) for name in ("category", "subcategory", "group", "group_title")}
+        values = {name: str(form.get(name, "")) for name in ("group", "group_title")}
+        values["category"] = typed_path(form)  # SPEC-048 DEP-06
         values["target"] = str(form.get("target", "")) or "category"
         old_group = library.get_group(model.group) if model.group else None
         try:
@@ -1819,8 +1824,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     raise MoveRefused("Please choose one of the groups.")
                 target = await run_in_threadpool(move_into_group, library.root, model.directory, group.directory)
             else:
-                target = await run_in_threadpool(move_model, library.root, model.directory,
-                                                 values["category"], values["subcategory"])
+                target = await run_in_threadpool(move_model, library.root, model.directory, values["category"])
         except (MoveRefused, ValueError) as exc:
             return move_page(request, library, model, values, 400, str(exc))
         state.add(new_group or target)
@@ -1844,6 +1848,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       status_code: int = 200, error: str | None = None):
         return render(request, "rename_category.html", status_code=status_code, category=category,
                       subcategory=subcategory, new_name=new_name, error=error)
+
+    @app.get("/categories/describe")
+    def category_describe(request: Request, path: str = ""):
+        """SPEC-048 DEP-13: what a typed path will use and create, or why it would be refused."""
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"text": "", "error": "The library is not available."}, status_code=503)
+        text, error = describe_path(library.root, path)
+        return JSONResponse({"text": text, "error": error})
 
     @app.get("/categories/rename")
     def category_rename_get(request: Request, cat: str = "", sub: str = ""):

@@ -45,8 +45,7 @@ def test_move_model(page, live):
     url, library = live
     page.goto(f"{url}/models/{ID}")
     page.get_by_role("link", name="Move").click()
-    page.get_by_label("Category", exact=True).fill("garden")
-    page.get_by_label("Subcategory").fill("Tools")
+    page.get_by_label("Category", exact=True).fill("garden / Tools")  # SPEC-048 DEP-06
     page.get_by_role("button", name="Move").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     expect(page.locator(".location")).to_contain_text("Garden / Tools")

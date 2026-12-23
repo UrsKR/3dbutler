@@ -5,8 +5,9 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
+from .category_paths import Level, WithPath, levels_of, resolve_levels
 from .filetypes import is_ignored, is_model_file
-from .folder_import import _is_inside, _values, category_flags, check_source
+from .folder_import import _is_inside, check_source, values_of
 from .groups import GroupRecord, write_group_record
 from .importer import ImportRejected, UploadedFile, plan_target, write_model
 from .library import FileEntry, check_root, list_files
@@ -22,19 +23,17 @@ class GroupMember:
 
 
 @dataclass
-class GroupPreview:
-    """What importing a folder as a group would create (GRP-27)."""
+class GroupPreview(WithPath):
+    """What importing a folder as a group would create (GRP-27), with its category path (SPEC-048 DEP-06)."""
 
     source: Path
     title: str
-    category: str | None
-    subcategory: str | None
+    path: tuple[str, ...]
     files: list[FileEntry]  # the group's own files
     members: list[GroupMember]
     skipped_directories: list[str]  # relative to the group folder
     target: Path
-    category_is_new: bool
-    subcategory_is_new: bool
+    levels: list[Level]
     is_group: bool = True
 
 
@@ -75,16 +74,12 @@ def preview_group(root: Path, source: Path, title: str | None = None, category: 
     """GRP-27: the proposal (or the user's values) and the resulting group folder. Only reads."""
     check_root(root)
     check_source(root, source)
-    title, category, subcategory = _values(source, title, category, subcategory)
+    title, path = values_of(source, title, category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")
-    if subcategory and not category:
-        raise ValueError("A subcategory needs a category.")
     members, skipped = find_members(source)
-    target, _ = plan_target(root, title, category, subcategory)
-    category_is_new, subcategory_is_new = category_flags(root, category, subcategory)
-    return GroupPreview(source, title, category, subcategory, list_files(source), members, skipped, target,
-                        category_is_new, subcategory_is_new)
+    target, _ = plan_target(root, title, path)
+    return GroupPreview(source, title, path, list_files(source), members, skipped, target, resolve_levels(root, path))
 
 
 def _copy(source: Path, target: Path) -> None:
@@ -101,17 +96,14 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
     if _is_inside(source, root) or _is_inside(root, source):  # ADD-25, ADD-46 b
         raise ImportRejected(f"The folder {source} cannot be imported into the library it belongs to.")
     record = GroupRecord.new(title)  # raises ValueError for an empty title
-    category = (category or "").strip() or None
-    subcategory = (subcategory or "").strip() or None
-    if subcategory and not category:
-        raise ValueError("A subcategory needs a category.")
+    path = levels_of(category, subcategory)  # SPEC-048 DEP-06, DEP-07
     found = find_members(source)[0]
     if members is not None:
         wanted = set(members)
         found = [m for m in found if m.source in wanted]
     if not found:
         raise ImportRejected(f"The folder {source} has no folder with model files to import as member.")
-    group_dir, created = plan_target(root, record.title, category, subcategory)
+    group_dir, created = plan_target(root, record.title, path)
     try:
         group_dir.mkdir(parents=True)
         names: set[str] = set()

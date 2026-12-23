@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Move {{ model.record.title }} - 3D Butler{% endblock %}
-{% block scripts %}<script src="{{ static('move.js') }}" defer></script>{% endblock %}
+{% from "_path_field.html" import path_field, path_choices %}
+{% block scripts %}<script src="{{ static('move.js') }}" defer></script>
+<script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>Move {{ model.record.title }}</h1>
@@ -14,19 +16,8 @@
     {% set group_reason = "A group cannot be placed in a group." if is_group else ("There is no other group yet." if not groups else "") %}
     <div class="move-target">
       <label class="choice-label"><input type="radio" name="target" value="category"{% if values.target == "category" or group_reason and values.target == "group" %} checked{% endif %}> {% if member_of %}Move out of &ldquo;{{ member_of.record.title }}&rdquo; into a category{% else %}Move into a category{% endif %}</label>
-      <div class="row">
-        <div>
-          <label for="category">Category</label>
-          <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off">
-          <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
-        </div>
-        <div>
-          <label for="subcategory">Subcategory</label>
-          <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off">
-          <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
-        </div>
-      </div>
-      <p class="hint">Leave the subcategory empty for none, and both empty for "Uncategorized". Existing categories are reused regardless of case; folders left empty are deleted.</p>
+      {{ path_field(values.category) }}{{ path_choices(category_paths) }}
+      <p class="hint">Levels separated by &ldquo;/&rdquo;; empty for &ldquo;Uncategorized&rdquo;. Existing levels are reused regardless of case; missing ones are created, and folders left empty are deleted.</p>
     </div>
     <div class="move-target{% if group_reason %} unavailable{% endif %}">{# MEM-02, MEM-03 #}
       <label class="choice-label"><input type="radio" name="target" value="group"{% if group_reason %} disabled{% elif values.target == "group" %} checked{% endif %}> Move into existing group</label>

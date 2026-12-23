@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Import folder - 3D Butler{% endblock %}
+{% from "_path_field.html" import path_field, path_choices %}
 {% block scripts %}<script src="{{ static('picker.js') }}" defer></script>
-<script src="{{ static('group-choice.js') }}" defer></script>{% endblock %}
+<script src="{{ static('group-choice.js') }}" defer></script>
+<script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
@@ -35,19 +37,8 @@
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ fields.title or '' }}" required>
 
-    <div class="row">
-      <div>
-        <label for="category">Category</label>
-        <input id="category" name="category" value="{{ fields.category or '' }}" autocomplete="off"{% if group %} disabled{% endif %}>
-        {% if preview and preview.category_is_new %}<p class="field-notice">new category</p>{% endif %}
-      </div>
-      <div>
-        <label for="subcategory">Subcategory</label>
-        <input id="subcategory" name="subcategory" value="{{ fields.subcategory or '' }}" autocomplete="off"{% if group %} disabled{% endif %}>
-        {% if preview and preview.subcategory_is_new %}<p class="field-notice">new subcategory</p>{% endif %}
-      </div>
-    </div>
-    <p class="hint">Proposed from the folder's path; change them as needed.</p>
+    {{ path_field(preview.path_text if preview else fields.category, disabled=group) }}{{ path_choices(category_paths) }}
+    <p class="hint">Proposed from the folder's path; change it as needed.</p>
     {% if not (preview and preview.is_group is defined) %}
     {% if groups %}{# SPEC-035 MEM-04 #}
     <label for="group">Group</label>
@@ -55,7 +46,7 @@
       <option value="">No group</option>
       {% for id, label in groups %}<option value="{{ id }}"{% if group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <p class="hint">With a group, the model is created in the group folder and takes the group's category and subcategory.</p>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category.</p>
     {% endif %}
     {% endif %}
     {% elif group %}<input type="hidden" name="group" value="{{ group }}">

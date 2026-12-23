@@ -267,7 +267,7 @@ def test_group_page_links_to_new_model_and_import(client):
 def test_new_model_page_with_group_chosen(client):
     page = text(client.get(f"/models/new?group={G_SHELF}"))
     assert f'<option value="{G_SHELF}" selected>Shelf (Home / Slatwall)</option>' in page
-    assert re.search(r'<input id="category"[^>]* disabled', page) and re.search(r'<input id="subcategory"[^>]* disabled', page)
+    assert re.search(r'<input id="category"[^>]* disabled', page) and 'name="subcategory"' not in page
 
 
 def test_new_model_page_without_group_has_category_fields_enabled(client):
@@ -295,7 +295,7 @@ def test_new_model_in_unknown_group(client, collection):
 
 @pytest.fixture
 def source(tmp_path):
-    folder = tmp_path / "downloads" / "Wall bin"
+    folder = tmp_path / "downloads" / "Bins" / "Wall bin"
     folder.mkdir(parents=True)
     (folder / "bin.stl").write_bytes(b"solid")
     return folder
@@ -319,7 +319,7 @@ def test_proposed_categories_return_when_the_group_is_cleared(client, source):
     """MEM-04: with a group, the disabled category fields are not sent; without it, the proposal is back."""
     page = text(client.get("/models/import-folder", params={
         "path": str(source), "previewed": str(source), "title": "Wall bin", "group": ""}))
-    assert 'id="subcategory" name="subcategory" value="downloads"' in page  # from the folder's path (ADD-42)
+    assert 'id="category" name="category" value="Bins"' in page  # from the folder's path (ADD-42, SPEC-048 DEP-12)
 
 
 def test_import_page_carries_the_group_before_a_folder_is_chosen(client):

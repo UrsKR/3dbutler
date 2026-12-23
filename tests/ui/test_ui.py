@@ -78,8 +78,7 @@ def test_import_dialog(page, live_server, tmp_path):
     page.get_by_text("Import", exact=True).click()  # SPEC-005 OVR-17: in the "Import" menu
     page.get_by_role("link", name="New model").click()
     page.get_by_label("Title").fill("Cable Tidy")
-    page.get_by_label("Category", exact=True).fill("Home")
-    page.get_by_label("Subcategory").fill("Study")
+    page.get_by_label("Category", exact=True).fill("Home / Study")  # SPEC-048 DEP-06
     page.get_by_label("Files").set_input_files(str(source))
     page.get_by_role("button", name="Create model").click()
     page.wait_for_url("**/models/*")

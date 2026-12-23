@@ -41,8 +41,8 @@ def test_existing_spelling_is_reused(library, lid):
 
 
 def test_new_names_follow_naming_rule(library, lid):
-    """D-2, LIB-05."""
-    assert move_model(library, lid, "Tools: Hand", "a/b") == library / "Tools- Hand" / "a-b" / "Lid rack"
+    """D-2, LIB-05; "/" separates levels (SPEC-048 DEP-06)."""
+    assert move_model(library, lid, "Tools: Hand", "a/b") == library / "Tools- Hand" / "a" / "b" / "Lid rack"
 
 
 def test_without_category(library, lid):
@@ -89,9 +89,9 @@ def test_target_exists_as_file(library, lid):
 def test_into_a_model_directory(library, lid):
     """AC-7, LIB-13."""
     make_model(library, "Garden Clip")
-    refused(library, lid, "Garden Clip", None, "cannot contain another model")
+    refused(library, lid, "Garden Clip", None, "is a model folder, not a category")
     make_model(library, "Home/Hook")
-    refused(library, lid, "Home", "hook", "cannot contain another model")
+    refused(library, lid, "Home", "hook", "Home / Hook is a model folder, not a category")
 
 
 def test_subcategory_needs_category(library, lid):
@@ -181,9 +181,9 @@ def test_details_offer_move(client):
 def test_move_page(client):
     """D-1: prefilled, with suggestions."""
     page = client.get(f"/models/{ID}/move").text
-    assert 'id="category" name="category" value="Home"' in page
-    assert 'id="subcategory" name="subcategory" value="Kitchen"' in page
-    assert '<option value="Garden">' in page and '<option value="Kitchen">' in page
+    assert 'id="category" name="category" value="Home / Kitchen"' in page  # SPEC-048 DEP-06
+    assert 'name="subcategory"' not in page
+    assert '<option value="Garden">' in page and '<option value="Home / Kitchen">' in page
 
 
 def test_move_via_page(client, library):

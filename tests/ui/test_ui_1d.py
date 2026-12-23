@@ -40,7 +40,7 @@ def live(tmp_path):
 
 @pytest.fixture
 def source(tmp_path):
-    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
+    folder = tmp_path / "Downloads" / "Home" / "Kitchen" / "Lid rack"  # Downloads ends the proposal (DEP-12)
     folder.mkdir(parents=True)
     (folder / "lid.stl").write_bytes(STL_BYTES)
     (folder / "notes.txt").write_text("x")
@@ -56,13 +56,12 @@ def test_import_folder_end_to_end(page, live, source):
     page.get_by_label("Folder").fill(str(source))
     page.get_by_role("button", name="Show preview").click()
     expect(page.get_by_label("Title")).to_have_value("Lid rack")
-    expect(page.get_by_label("Category", exact=True)).to_have_value("Home")
-    expect(page.get_by_label("Subcategory")).to_have_value("Kitchen")
+    expect(page.get_by_label("Category", exact=True)).to_have_value("Home / Kitchen")  # SPEC-048 DEP-06
     expect(page.locator(".import-files")).to_contain_text("lid.stl")
     expect(page.locator(".import-files")).to_contain_text("notes.txt")
-    expect(page.get_by_text("new subcategory")).to_be_visible()
+    expect(page.get_by_text("Existing: Home. New: Kitchen.")).to_be_visible()  # DEP-13
 
-    page.get_by_label("Subcategory").fill("")
+    page.get_by_label("Category", exact=True).fill("Home")
     page.get_by_role("button", name="Update preview").click()
     expect(page.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid rack"))
 

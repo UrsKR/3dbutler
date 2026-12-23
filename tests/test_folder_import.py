@@ -19,8 +19,8 @@ BASE = "http://127.0.0.1:8765"
 
 @pytest.fixture
 def source(tmp_path):
-    """`<src>/Home/Kitchen/Lid rack/` outside the library (AC-9)."""
-    folder = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
+    """`<Downloads>/Home/Kitchen/Lid rack/` outside the library (AC-9); Downloads ends the proposal (SPEC-048 DEP-12)."""
+    folder = tmp_path / "Downloads" / "Home" / "Kitchen" / "Lid rack"
     folder.mkdir(parents=True)
     (folder / "lid.stl").write_bytes(STL_BYTES)
     (folder / "lid.FCStd").write_bytes(b"PK fcstd")
@@ -45,7 +45,7 @@ def test_preview_proposes_title_and_categories_from_path(library, source):
 
 @NEEDS_SPACED_NAMES
 def test_preview_title_is_trimmed(library, tmp_path):
-    folder = tmp_path / "src" / " Hook "
+    folder = tmp_path / "Downloads" / " Hook "
     folder.mkdir(parents=True)
     (folder / "hook.stl").write_bytes(STL_BYTES)
     assert preview_folder(library, folder).title == "Hook"
@@ -87,14 +87,12 @@ def test_preview_shows_collision_suffix(library, source):
     assert preview.target == library / "home" / "Kitchen" / "Lid rack (2)"
 
 
-def test_proposal_uses_parent_names_whatever_they_are(library, tmp_path):
-    """Q-076: whatever the parents are, they are proposed; no crash without parents."""
-    folder = tmp_path / "Hook"
-    folder.mkdir()
+def test_proposal_ends_at_a_stop_folder(library, tmp_path):
+    """SPEC-048 DEP-12 (replaces Q-076's two parents): directly in a stop folder, nothing is proposed."""
+    folder = tmp_path / "Downloads" / "Hook"
+    folder.mkdir(parents=True)
     (folder / "hook.stl").write_bytes(STL_BYTES)
-    preview = preview_folder(library, folder)
-    assert preview.category == tmp_path.parent.name
-    assert preview.subcategory == tmp_path.name
+    assert preview_folder(library, folder).path == ()
 
 
 # --- refusals (ADD-46, AC-13) -------------------------------------------------------------
@@ -263,8 +261,8 @@ def test_preview_page(client, source):
     """ADD-41, AC-9."""
     page = client.get("/models/import-folder", params={"path": str(source)})
     assert page.status_code == 200
-    for expected in ('value="Lid rack"', 'value="Home"', 'value="Kitchen"', "lid.FCStd", "photo.jpg",
-                     "new category", "new subcategory"):
+    for expected in ('value="Lid rack"', 'value="Home / Kitchen"', "lid.FCStd", "photo.jpg",
+                     "New: Home / Kitchen."):  # SPEC-048 DEP-06, DEP-13
         assert expected in page.text
 
 
@@ -339,7 +337,7 @@ def test_changed_path_gives_new_proposal_not_import(client, source, library, tmp
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(tmp_path),
                                                           "title": "Old title", "category": "", "subcategory": ""})
     assert response.status_code == 200
-    assert 'value="Lid rack"' in response.text and 'value="Home"' in response.text
+    assert 'value="Lid rack"' in response.text and 'value="Home / Kitchen"' in response.text
     assert not any(library.iterdir())
 
 

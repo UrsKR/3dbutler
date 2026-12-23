@@ -159,7 +159,7 @@ def test_new_model_form(configured):
     """ADD-10, OVR-10."""
     assert 'href="/models/new"' in configured.get("/").text
     form = configured.get("/models/new")
-    for field in ("title", "category", "subcategory", "keywords", "description", "source_urls", "files"):
+    for field in ("title", "category", "keywords", "description", "source_urls", "files"):  # SPEC-048 DEP-06
         assert f'name="{field}"' in form.text
     assert "multiple" in form.text
     assert "<option value=\"Home\">" in form.text or 'value="Home"' in form.text  # existing categories offered

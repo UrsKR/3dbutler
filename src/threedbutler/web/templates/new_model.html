@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}New model - 3D Butler{% endblock %}
-{% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>{% endblock %}
+{% from "_path_field.html" import path_field, path_choices %}
+{% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>
+<script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow">
   <h1>New model</h1>
@@ -12,18 +14,7 @@
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ values.title }}" required>
 
-    <div class="row">
-      <div>
-        <label for="category">Category</label>
-        <input id="category" name="category" value="{{ values.category }}" list="category-list" autocomplete="off"{% if values.group %} disabled{% endif %}>
-        <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
-      </div>
-      <div>
-        <label for="subcategory">Subcategory</label>
-        <input id="subcategory" name="subcategory" value="{{ values.subcategory }}" list="subcategory-list" autocomplete="off"{% if values.group %} disabled{% endif %}>
-        <datalist id="subcategory-list">{% for s in subcategories %}<option value="{{ s }}">{% endfor %}</datalist>
-      </div>
-    </div>
+    {{ path_field(values.category, disabled=values.group) }}{{ path_choices(category_paths) }}
 
 {% if groups %}{# SPEC-035 MEM-04 #}
     <label for="group">Group</label>
@@ -31,7 +22,7 @@
       <option value="">No group</option>
       {% for id, label in groups %}<option value="{{ id }}"{% if values.group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <p class="hint">With a group, the model is created in the group folder and takes the group's category and subcategory.</p>
+    <p class="hint">With a group, the model is created in the group folder and takes the group's category.</p>
     {% endif %}
 
     <label for="files">Files</label>

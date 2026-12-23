@@ -9,7 +9,7 @@ import pytest
 from conftest import STL_BYTES, snapshot
 from fastapi.testclient import TestClient
 
-from threedbutler.bulk_import import BulkJob, preview_bulk
+from threedbutler.bulk_import import BulkGroup, BulkJob, preview_bulk
 from threedbutler.group_import import import_group, is_group_folder, preview_group
 from threedbutler.library import Library
 from threedbutler.settings import Settings, save_settings
@@ -143,33 +143,27 @@ def test_group_name_collision(library, outside):
     assert group.name != "Droid7" and group.name.startswith("Droid7")
 
 
-# --- groups in the list (GRP-28, GRP-29) ---------------------------------------------------------
+# --- groups in the list (GRP-28; GRP-29 withdrawn with SPEC-048 Q-292) ----------------------------
 
-def test_group_row_in_the_list(library, outside):
-    """AC-20 (GRP-29): the rule of GRP-11 relative to the chosen folder; nothing too deep."""
+def test_list_has_no_group_rows(library, outside):
+    """SPEC-048 DEP-11 (GRP-29 withdrawn): the Shelf folder is a level; Droid7 with own files is nested."""
     shelf(outside)
     folder(outside, "Home/hook")
     droid7(outside)
     preview = preview_bulk(library, outside)
-    assert [c.relative for c in preview.candidates] == ["Home/hook"]
-    assert [(g.relative, g.title, g.category, g.subcategory, [m.name for m in g.members]) for g in preview.groups] == [
-        ("Home/Slatwall/Shelf", "Shelf", "Home", "Slatwall",
-         ["4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"]),
-        ("Toys & Gaming/Miniatures/Droid7", "Droid7", "Toys & Gaming", "Miniatures",
-         ["Core", "Fitted Torso", "Gear Set"])]
-    assert preview.skipped == []
-    assert preview.groups[1].files == 1  # droid7.3mf
-
-
-def test_group_row_with_category_for_all(library, outside):
-    shelf(outside)
-    [group] = preview_bulk(library, outside, category="Imports").groups
-    assert (group.category, group.subcategory) == ("Imports", None)
-    assert group.target == library / "Imports" / "Shelf"
+    assert [(c.relative, c.path) for c in preview.candidates] == [
+        ("Home/hook", ("Home",)),
+        ("Home/Slatwall/Shelf/4mm Hooks Spacer", ("Home", "Slatwall", "Shelf")),
+        ("Home/Slatwall/Shelf/5mm Hooks Spacer", ("Home", "Slatwall", "Shelf")),
+        ("Home/Slatwall/Shelf/Cloud", ("Home", "Slatwall", "Shelf"))]
+    assert preview.groups == []
+    assert [rel for rel, _ in preview.skipped] == [
+        "Toys & Gaming/Miniatures/Droid7", "Toys & Gaming/Miniatures/Droid7/Core",
+        "Toys & Gaming/Miniatures/Droid7/Fitted Torso", "Toys & Gaming/Miniatures/Droid7/Gear Set"]
 
 
 def test_no_group_at_second_level_of_the_list(library, outside):
-    """GRP-29: only the third level; at the second, the folder could be a subcategory."""
+    """LIB-13: a folder with model files and model sub-folders is no group in a list either."""
     folder(outside, "Miniatures/Droid7", "droid7.3mf")
     folder(outside, "Miniatures/Droid7/Core")
     preview = preview_bulk(library, outside)
@@ -178,11 +172,11 @@ def test_no_group_at_second_level_of_the_list(library, outside):
 
 
 def test_member_containing_a_model_folder(library, outside):
-    """LIB-13 inside a group: the member is not imported; the rest of the group is."""
+    """LIB-13: the folder containing another is not imported; the others are."""
     group = shelf(outside)
     folder(group, "Cloud/Variant", "v.stl")
-    [row] = preview_bulk(library, outside).groups
-    assert [m.name for m in row.members] == ["4mm Hooks Spacer", "5mm Hooks Spacer"]
+    preview = preview_bulk(library, outside)
+    assert [c.title for c in preview.candidates] == ["4mm Hooks Spacer", "5mm Hooks Spacer"]
     assert sorted(rel for rel, _ in preview_bulk(library, outside).skipped) == [
         "Home/Slatwall/Shelf/Cloud", "Home/Slatwall/Shelf/Cloud/Variant"]
 
@@ -212,12 +206,17 @@ def test_one_group_not_offered_for_deeper_folders(library, outside):
 
 def test_job_with_groups_and_models(library, outside, unreadable):
     """AC-21 (ADD-24): a failing group does not stop the others."""
-    shelf(outside)
+    good = shelf(outside)
     folder(outside, "Home/hook")
     bad = droid7(outside)
-    preview = preview_bulk(library, outside)
+    hook = [c for c in preview_bulk(library, outside).candidates if c.relative == "Home/hook"]
+    as_group = preview_bulk(library, good, as_group=True, category="Home / Slatwall").as_group
+    as_group.relative = "Home/Slatwall/Shelf"
+    bad_preview = preview_group(library, bad)
+    bad_group = BulkGroup(bad, "Toys & Gaming/Miniatures/Droid7", bad_preview.title, bad_preview.path,
+                          len(bad_preview.files), bad_preview.members, bad_preview.target)
     unreadable(bad / "Core" / "parts, frame.stl")
-    job = BulkJob(library, [*preview.candidates, *preview.groups], label=LABEL)
+    job = BulkJob(library, [*hook, as_group, bad_group], label=LABEL)
     job.run()
     assert job.total == 3 and job.done == 3
     assert [rel for rel, _ in job.imported] == ["Home/hook"]
@@ -278,18 +277,18 @@ def test_single_model_import_unchanged(client, library, outside):
     assert response.headers["location"].startswith("/models/")
 
 
-def test_group_row_on_the_list_page(client, library, outside):
-    """AC-20 on the page, and importing the row."""
+def test_list_page_imports_models_with_their_path(client, library, outside):
+    """SPEC-048 DEP-11 on the page (GRP-29 withdrawn): rows of models with their whole path."""
     shelf(outside)
     folder(outside, "Home/hook")
     page = client.get("/models/import-folder", params={"path": str(outside)}).text
-    assert 'name="selected" value="Home/Slatwall/Shelf" checked' in page
-    assert "Group with 3 members" in page
-    client.post("/models/bulk-import", data={"path": str(outside), "selected": ["Home/Slatwall/Shelf"]})
+    assert 'name="selected" value="Home/Slatwall/Shelf/Cloud" checked' in page
+    assert "Group with" not in page
+    client.post("/models/bulk-import", data={"path": str(outside), "selected": ["Home/Slatwall/Shelf/Cloud"]})
     page = wait_until_finished(client)
-    assert "1 group was imported: Shelf (3 members)" in page and "1 folder was not selected" in page
-    assert (library / "Home" / "Slatwall" / "Shelf" / GROUP_FILE).exists()
-    assert not (library / "Home" / "hook").exists()
+    assert "1 model was imported" in page
+    assert (library / "Home" / "Slatwall" / "Shelf" / "Cloud" / "3dbutler.json").exists()
+    assert not (library / "Home" / "Slatwall" / "Shelf" / GROUP_FILE).exists()
 
 
 def test_import_as_one_group_on_the_page(client, library, outside):
@@ -298,7 +297,7 @@ def test_import_as_one_group_on_the_page(client, library, outside):
     page = client.get("/models/import-folder", params={"path": str(source)}).text
     assert "Import as one group named “Shelf”" in page
     page = client.get("/models/import-folder", params={"path": str(source), "as_group": "1"}).text
-    assert 'id="title"' in page and 'value="Shelf"' in page and 'value="Slatwall"' in page
+    assert 'id="title"' in page and 'value="Shelf"' in page and 'value="Home / Slatwall"' in page  # SPEC-048 DEP-06
     assert "Category for all" not in page
     client.post("/models/bulk-import", data={
         "path": str(source), "as_group": "1", "grouped": str(source), "title": "Shelf", "category": "Home",
