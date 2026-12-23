@@ -250,3 +250,5 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 - None for this spec (Q-239 to Q-243, Q-285 to Q-288 and Q-291 to Q-304 answered; see Decisions). Q-305
   (removing the category chips of CAT-11) was raised during 18e and deferred by the user into a separate change.
+  Q-314 (editing from the "Uncategorized" view) was raised after 18g and deferred by the user for later
+  consideration.

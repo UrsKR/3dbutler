@@ -115,6 +115,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-311 | Group page: category and keywords like a model's? | Yes, just like a model's details page; members' keywords not editable there (user, 2026-12-23). | SPEC-048 DEP-21 |
 | Q-312 | Allow merging levels (the reverse of inserting one is refused as "already exists")? | Yes: into any existing level, refused on a name clash (user, 2026-12-23; revises Q-288). | SPEC-048 DEP-22 |
 | Q-313 | The line's word for a merge? | "Merge"; a clash in red (user, 2026-12-23). | SPEC-048 DEP-22 |
+| Q-314 | The overview filtered to "Uncategorized" has no pen in the result heading (it is no folder). Options: a pen whose panel moves all models and groups shown there into a typed level; "Add category" always visible on the cards in this view; both. | Deferred by the user (2026-12-23) for later consideration; nothing changes for now. | SPEC-048 DEP-14, DEP-19 |
 | Q-310 | A path below the level's own path? | Inserts levels instead of "Inside itself": step 18f (user, 2026-12-23). | SPEC-048 DEP-20 |
 | Q-292 | Import list: still guess groups (GRP-29)? | No, as the rescan (Q-291); GRP-27, GRP-28 stay (user, 2026-12-23). | SPEC-048 DEP-11 |
 | Q-293 | Import list: folders deeper than two levels? | Imported with their whole path inside the chosen folder (user, 2026-12-23). | SPEC-048 DEP-11 |
