@@ -224,9 +224,9 @@ def test_search_finds_every_level(http):
 def test_card_shows_the_whole_path(http):
     """DEP-05: cards and list rows show the whole path."""
     page = http.get("/?q=handle").text
-    assert '<div class="location">Home / Kitchen / Drawers</div>' in page
+    assert re.search(r'<div class="location card-category"[^>]*>Home / Kitchen / Drawers</div>', page)
     page = http.get("/?q=handle&view=list").text
-    assert '<td class="location">Home / Kitchen / Drawers</td>' in page
+    assert re.search(r'<td class="location card-category"[^>]*>Home / Kitchen / Drawers</td>', page)
 
 
 def test_details_page_links_every_level(http):

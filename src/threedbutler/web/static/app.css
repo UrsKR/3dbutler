@@ -146,8 +146,14 @@ input, select, textarea {
 .group-keywords:hover { background: var(--error-bg); }
 .keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
+/* SPEC-048 DEP-19: a card's category as one button that opens the category panel */
+.card-category { position: relative; }
+.category-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.2rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; overflow-wrap: anywhere; }
+.category-button:hover { background: var(--accent-soft); }
+.category-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.category-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-308 */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
-.keywords-button:focus-visible .add-hint { visibility: visible; }
+.keywords-button:focus-visible .add-hint, .category-button:focus-visible .add-hint { visibility: visible; }
 /* KWO-08: on the details page, category chips and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
 .model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; }
@@ -311,7 +317,9 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* Move (SPEC-017 CAT-04, step 2h) */
 .button.small { padding: .1rem .5rem; font-size: .8rem; }
-.details .location .move { margin-left: .2rem; }
+.details .location .grouping { margin-left: .2rem; }  /* SPEC-048 DEP-17 */
+.details .location .category-pen { padding: .15rem; }  /* DEP-16 */
+.category-pen[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
 
 /* Rename preview (SPEC-001 LIB-14a, step 2i) */
 .rename-preview { margin: .5rem 0 1rem; }
@@ -330,14 +338,17 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .result-count button.rename-category { border: 0; background: none; cursor: pointer; font: inherit; }
 .result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
 /* SPEC-048 DEP-14: the panel below the result heading */
-.category-panel { display: flex; flex-direction: column; gap: .4rem; width: min(26rem, 100%); box-sizing: border-box;
-  margin: .2rem 0 .8rem; padding: .5rem; background: var(--panel); border: 1px solid var(--line);
+.result-count, .details .location { position: relative; }
+.category-panel { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
+  gap: .4rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; margin: 0; padding: .5rem;
+  color: var(--text); font-size: 1rem; font-weight: normal; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
 .category-panel label { font-size: .85rem; color: var(--muted); }
 .category-panel input { width: 100%; box-sizing: border-box; }
 .category-panel .panel-status { margin: 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
 .category-panel .panel-status.path-error { color: var(--error); }
 .category-panel .buttons { gap: .5rem; margin-top: .1rem; }
+.card-category .category-panel { width: max(100%, 18rem); }  /* DEP-19: at the card */
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
 .icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }

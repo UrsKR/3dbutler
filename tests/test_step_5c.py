@@ -216,16 +216,14 @@ def test_open_and_show_folder(client, collection, opener):
 def test_member_page_links_its_group(client):
     page = client.get(f"/models/{GYM}").text
     assert "Member of" in page and f'href="/groups/{G_DUMMY}"' in page
-    assert f'/models/{GYM}/move' in page  # SPEC-035 MEM-03 (before step 5f: no move link)
+    assert f'/models/{GYM}/category' in page  # SPEC-035 MEM-03; SPEC-048 DEP-16 (before step 5f: no move link)
     assert "Toys &amp; Gaming" in page
 
 
 def test_member_can_be_moved_out(client, collection):
     """Before step 5f a member could not be moved; SPEC-035 MEM-03 allows it."""
-    assert client.get(f"/models/{GYM}/move").status_code == 200
-    response = client.post(f"/models/{GYM}/move", data={"category": "Home", "subcategory": ""},
-                           follow_redirects=False)
-    assert response.status_code == 303
+    response = client.post(f"/models/{GYM}/category", data={"new_path": "Home"})  # SPEC-048 DEP-16
+    assert response.status_code == 200
     assert (collection / "Home" / "Gear Set").is_dir()
 
 

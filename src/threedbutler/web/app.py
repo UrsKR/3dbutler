@@ -74,7 +74,7 @@ from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
 from ..licenses import recognise as recognise_license
 from ..linkfiles import is_web_url
-from ..moving import MoveRefused, move_into_group, move_model, start_group
+from ..moving import MoveRefused, move_into_group, move_model, move_status, start_group, stays
 from ..naming import sanitize_name
 from ..parts import (
     InvalidPartNames,
@@ -974,6 +974,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
         return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
+                      keywords=state.library().model_keywords(group),  # SPEC-048 DEP-21
+                      category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
                       thumbnail_file=None if chosen_picture else group_thumbnail_source(group),
@@ -1241,31 +1243,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(directory)
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
 
-    @app.get("/groups/{group_id}/move")
-    def group_move_get(request: Request, group_id: str):
-        group, response = group_or_404(request, group_id)
-        if response:
-            return response
-        return move_page(request, state.library(), group, {"category": group.location})  # SPEC-048 DEP-06
-
-    @app.post("/groups/{group_id}/move")
-    async def group_move_post(request: Request, group_id: str):
-        """GRP-17: the group folder moves with all members."""
-        group, response = group_or_404(request, group_id)
-        if response:
-            return response
-        library = state.library()
-        form = await request.form()
-        values = {"category": typed_path(form)}
-        if str(form.get("target", "category")) != "category":  # SPEC-035 MEM-06
-            return move_page(request, library, group, values, 400, "A group cannot become a member of a group.")
-        try:
-            target = await run_in_threadpool(move_model, library.root, group.directory, values["category"])
-        except MoveRefused as exc:
-            return move_page(request, library, group, values, 400, str(exc))
-        state.add(target)
-        return RedirectResponse(f"/groups/{group_id}", status_code=303)
-
     def group_delete_page(request: Request, group, status_code: int = 200, error: str | None = None):
         return render(request, "delete_group.html", status_code=status_code, group=group, error=error)
 
@@ -1333,7 +1310,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "model.html", status_code=status_code, model=model,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
-                      keywords=library.model_keywords(model),
+                      keywords=library.model_keywords(model), category_paths=path_choices(library),  # DEP-16
                       suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
@@ -1780,29 +1757,43 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return [(g.record.id, f"{g.record.title} ({g.location or 'Uncategorized'})")
                 for g in library.groups if g.record.id != exclude]
 
-    def move_page(request: Request, library: Library, entry, values: dict, status_code: int = 200,
-                  error: str | None = None):
-        """For a model or a group (GRP-17). A model can also go into a group or start one (SPEC-035, Q-133)."""
-        model = None if entry.is_group else entry
-        values = {"target": "category", "group": "", "group_title": entry.title, **values}
-        return render(request, "move_model.html", status_code=status_code, model=entry, values=values, error=error,
-                      category_paths=path_choices(library), base=entry.url,  # SPEC-048 DEP-06
-                      members=len(entry.member_models) if entry.is_group else None,
-                      groups=group_choices(library, model.group) if model else [],  # MEM-06: no group in a group
-                      member_of=library.get_group(model.group) if model and model.group else None)  # MEM-03
+    def grouping_page(request: Request, library: Library, model, values: dict, status_code: int = 200,
+                      error: str | None = None):
+        """SPEC-048 DEP-17: the group targets of a model (SPEC-035 MEM-01 to MEM-03, MEM-08); its category is
+        changed in place (DEP-16)."""
+        values = {"target": "", "group": "", "group_title": model.title, **values}
+        return render(request, "group_model.html", status_code=status_code, model=model, values=values, error=error,
+                      base=model.url, groups=group_choices(library, model.group),  # MEM-06: no group in a group
+                      member_of=library.get_group(model.group) if model.group else None)  # MEM-03
 
-    @app.get("/models/{model_id}/move")
-    def move_get(request: Request, model_id: str):
+    def after_leaving(library: Library, old_group, target: Path) -> dict:
+        """MEM-03, MEM-07, GRP-26: a member that left its group; the group is removed when it has no members left.
+        Returns the parameters for the page that follows."""
+        params = {}
+        if old_group and target.parent != old_group.directory:
+            forget_member(old_group.directory, target.name)  # MEM-07
+            if not old_group.members:  # GRP-26
+                if remove_if_empty(library.root, old_group.directory):
+                    state.remove_group(old_group.record.id)
+                    params["group_removed"] = old_group.record.title
+                else:
+                    state.rescan()  # reported as "Group without members"
+            else:
+                state.add(old_group.directory)
+        return params
+
+    @app.get("/models/{model_id}/group")
+    def grouping_get(request: Request, model_id: str):
         library, response = library_or_page(request)
         if response:
             return response
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        return move_page(request, library, model, {"category": model.location})  # SPEC-048 DEP-06
+        return grouping_page(request, library, model, {})
 
-    @app.post("/models/{model_id}/move")
-    async def move_post(request: Request, model_id: str):
+    @app.post("/models/{model_id}/group")
+    async def grouping_post(request: Request, model_id: str):
         library, response = library_or_page(request)
         if response:
             return response
@@ -1810,9 +1801,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if model is None:
             return render(request, "not_found.html", status_code=404)
         form = await request.form()
-        values = {name: str(form.get(name, "")) for name in ("group", "group_title")}
-        values["category"] = typed_path(form)  # SPEC-048 DEP-06
-        values["target"] = str(form.get("target", "")) or "category"
+        values = {name: str(form.get(name, "")) for name in ("target", "group", "group_title")}
         old_group = library.get_group(model.group) if model.group else None
         try:
             new_group = None
@@ -1825,33 +1814,69 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     raise MoveRefused("Please choose one of the groups.")
                 target = await run_in_threadpool(move_into_group, library.root, model.directory, group.directory)
             else:
-                target = await run_in_threadpool(move_model, library.root, model.directory, values["category"])
+                raise MoveRefused("Please choose where the model goes.")
         except (MoveRefused, ValueError) as exc:
-            return move_page(request, library, model, values, 400, str(exc))
+            return grouping_page(request, library, model, values, 400, str(exc))
         state.add(new_group or target)
-        params = {}
-        if old_group and target.parent != old_group.directory:  # MEM-03: it left its group
-            forget_member(old_group.directory, model.directory.name)  # MEM-07
-            if not old_group.members:  # GRP-26
-                if remove_if_empty(library.root, old_group.directory):
-                    state.remove_group(old_group.record.id)
-                    params["group_removed"] = old_group.record.title
-                else:
-                    state.rescan()  # reported as "Group without members"
-            else:
-                state.add(old_group.directory)
+        params = after_leaving(library, old_group, target)
         page = f"/groups/{read_group_record(new_group).id}" if new_group else f"/models/{model_id}"
         return RedirectResponse(page + (f"?{urlencode(params)}" if params else ""), status_code=303)
+
+    async def change_category(request: Request, entry, old_group=None):
+        """SPEC-048 DEP-16, DEP-19: move a model or a group (with its members, GRP-17) to the typed path; the
+        answer gives the new path and the page to show, or the reason it was refused."""
+        library = state.library()
+        form = await request.form()
+        new_path = str(form.get("new_path", ""))
+        if old_group and stays(library.root, new_path, old_group.directory):  # Q-302: still in its group
+            return JSONResponse({"path": entry.location, "url": entry.url})
+        try:
+            target = await run_in_threadpool(move_model, library.root, entry.directory, new_path)
+        except MoveRefused as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        state.add(target)
+        params = after_leaving(library, old_group, target)
+        moved = state.library().get_group(entry.record.id) if entry.is_group else state.library().get(entry.record.id)
+        url = entry.url + (f"?{urlencode(params)}" if params else "")
+        return JSONResponse({"path": moved.location if moved else "", "url": url})
+
+    @app.post("/models/{model_id}/category")
+    async def model_category_post(request: Request, model_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"error": "The library is not available."}, status_code=503)
+        model = library.get(model_id)
+        if model is None:
+            return JSONResponse({"error": "The model no longer exists. Please rescan the library."}, status_code=404)
+        return await change_category(request, model, library.get_group(model.group) if model.group else None)
+
+    @app.post("/groups/{group_id}/category")
+    async def group_category_post(request: Request, group_id: str):
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"error": "The library is not available."}, status_code=503)
+        group = library.get_group(group_id)
+        if group is None:
+            return JSONResponse({"error": "The group no longer exists. Please rescan the library."}, status_code=404)
+        return await change_category(request, group)
 
     # --- renaming categories (SPEC-017 CAT-06, D-6 to D-9; SPEC-001 LIB-16) ------------------
 
     @app.get("/categories/describe")
-    def category_describe(request: Request, path: str = "", level: str = ""):
+    def category_describe(request: Request, path: str = "", level: str = "", model: str = "", group: str = ""):
         """SPEC-048 DEP-13: what a typed path will use and create, or why it would be refused; with level (its
         folders joined with "/"), what renaming or moving that level to the path will do, in a word (DEP-15)."""
         library, response = library_or_page(request)
         if response:
             return JSONResponse({"text": "", "error": "The library is not available."}, status_code=503)
+        if model or group:  # DEP-16: moving a model or a group
+            entry = library.get(model) if model else library.get_group(group)
+            if entry is None:
+                return JSONResponse({"text": "", "error": "No longer exists"})
+            member_of = library.get_group(entry.group) if model and entry.group else None
+            text, error = move_status(library.root, entry.directory, path,
+                                      member_of.directory if member_of else None)
+            return JSONResponse({"text": text, "error": error})
         if not level:
             text, error = describe_path(library.root, path)
             return JSONResponse({"text": text, "error": error})

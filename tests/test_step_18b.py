@@ -66,9 +66,8 @@ def test_empty_level_is_refused(text):
 
 def test_move_into_a_new_deeper_level(http, kitchen):
     """AC-5 (DEP-06): the level Lids is created; Home / Kitchen keeps its other model."""
-    response = http.post(f"/models/{RACK}/move", data={"target": "category", "category": "Home / Kitchen / Lids"},
-                         follow_redirects=False)
-    assert response.status_code == 303
+    response = http.post(f"/models/{RACK}/category", data={"new_path": "Home / Kitchen / Lids"})  # DEP-16
+    assert response.status_code == 200
     assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid rack" / "3dbutler.json").is_file()
     assert (kitchen / "Home" / "Kitchen" / "Pot stand").is_dir()
     assert Library(kitchen).get(RACK).path == ("Home", "Kitchen", "Lids")
@@ -76,15 +75,15 @@ def test_move_into_a_new_deeper_level(http, kitchen):
 
 def test_existing_levels_keep_their_spelling(http, kitchen):
     """AC-6 (DEP-07, CAT-09): `home / kitchen / Lids` uses the folders Home and Kitchen."""
-    http.post(f"/models/{RACK}/move", data={"target": "category", "category": "home / kitchen / Lids"})
+    http.post(f"/models/{RACK}/category", data={"new_path": "home / kitchen / Lids"})
     assert sorted(p.name for p in kitchen.iterdir()) == ["Home"]
     assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid rack").is_dir()
 
 
 def test_move_refuses_an_empty_level(http, kitchen):
     """DEP-07: nothing moves; the message names the problem."""
-    response = http.post(f"/models/{RACK}/move", data={"target": "category", "category": "Home //Lids"})
-    assert response.status_code == 400 and "empty level" in response.text
+    response = http.post(f"/models/{RACK}/category", data={"new_path": "Home //Lids"})
+    assert response.status_code == 400 and "empty level" in response.json()["error"]
     assert (kitchen / "Home" / "Kitchen" / "Lid rack").is_dir()
 
 
@@ -101,11 +100,10 @@ def test_empty_levels_are_deleted_at_any_depth(kitchen):
     assert not (kitchen / "A").exists()
 
 
-def test_move_page_has_one_path_field(http):
-    """DEP-06: one field "Category" with the whole path; suggestions of every existing level."""
-    page = http.get(f"/models/{RACK}/move").text
-    assert 'name="subcategory"' not in page
-    assert re.search(r'<input id="category" name="category" value="Home / Kitchen"[^>]* list="category-paths"', page)
+def test_details_page_has_the_path_for_the_panel(http):
+    """DEP-06, DEP-16: the whole path for the panel's one field; suggestions of every existing level."""
+    page = http.get(f"/models/{RACK}").text
+    assert 'data-path="Home / Kitchen"' in page
     assert '<option value="Home / Kitchen">' in page and '<option value="Home">' in page
 
 
@@ -118,9 +116,8 @@ def test_move_a_group_into_a_deeper_level(http, kitchen):
         "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
     make_model(kitchen, "Toys/Set/Member")
     http.post("/rescan", data={"next": "/"})
-    response = http.post(f"/groups/{GROUP}/move", data={"target": "category", "category": "Toys / Figures / Sets"},
-                         follow_redirects=False)
-    assert response.status_code == 303
+    response = http.post(f"/groups/{GROUP}/category", data={"new_path": "Toys / Figures / Sets"})  # DEP-16
+    assert response.status_code == 200
     assert (kitchen / "Toys" / "Figures" / "Sets" / "Set" / "Member" / "3dbutler.json").is_file()
 
 

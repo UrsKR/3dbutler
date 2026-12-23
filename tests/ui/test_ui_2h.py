@@ -44,9 +44,9 @@ def test_move_model(page, live):
     """SPEC-017 AC-3, AC-6."""
     url, library = live
     page.goto(f"{url}/models/{ID}")
-    page.get_by_role("link", name="Move").click()
-    page.get_by_label("Category", exact=True).fill("garden / Tools")  # SPEC-048 DEP-06
-    page.get_by_role("button", name="Move").click()
+    page.get_by_role("button", name="Change category of Lid rack").click()  # SPEC-048 DEP-16
+    page.get_by_label("Path", exact=True).fill("garden / Tools")  # SPEC-048 DEP-06
+    page.get_by_role("button", name="Save").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     expect(page.locator(".location")).to_contain_text("Garden / Tools")
     assert (library / "Garden" / "Tools" / "Lid rack").is_dir()

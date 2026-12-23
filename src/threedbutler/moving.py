@@ -18,7 +18,12 @@ _rmdir = os.rmdir
 
 
 class MoveRefused(ValueError):
-    """The model cannot be moved; nothing was changed (LIB-16)."""
+    """The model cannot be moved; nothing was changed (LIB-16). short: the reason in a few words, for the panel's
+    line (SPEC-048 DEP-15, DEP-16)."""
+
+    def __init__(self, message: str, short: str = ""):
+        super().__init__(message)
+        self.short = short
 
 
 def _target_parent(root: Path, category: str | None, subcategory: str | None) -> Path:
@@ -26,8 +31,32 @@ def _target_parent(root: Path, category: str | None, subcategory: str | None) ->
     try:
         resolved = resolve_levels(root, levels_of(category, subcategory))
     except PathRefused as refused:
-        raise MoveRefused(str(refused)) from None
+        raise MoveRefused(str(refused), refused.short) from None
     return resolved[-1].folder if resolved else root
+
+
+def move_status(root: Path, directory: Path, text: str, group_dir: Path | None = None) -> tuple[str, str | None]:
+    """SPEC-048 DEP-16: what moving the model or group to the typed path will do, "Move" or "No change" ("Leave
+    group" for a member, whose path is its group's, Q-302), or ("", the reason in a few words)."""
+    if not directory.is_dir():
+        return "", "No longer exists"
+    try:
+        parent = _target_parent(root, text, None)
+    except MoveRefused as refused:
+        return "", refused.short or str(refused)
+    if parent == (group_dir.parent if group_dir else directory.parent):
+        return "No change", None
+    if _clash(parent, directory.name):
+        return "", "Already exists"
+    return ("Leave group" if group_dir else "Move"), None
+
+
+def stays(root: Path, text: str, group_dir: Path) -> bool:
+    """Q-302: a member's path that is its group's own keeps it in the group."""
+    try:
+        return _target_parent(root, text, None) == group_dir.parent
+    except MoveRefused:
+        return False
 
 
 def move_model(root: Path, directory: Path, category: str | None, subcategory: str | None = None) -> Path:
@@ -38,14 +67,15 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
     """
     what = "group" if (directory / GROUP_RECORD_NAME).is_file() else "model"  # SPEC-014 GRP-17
     if what == "model" and not (directory / SIDECAR_NAME).is_file():
-        raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.")
+        raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.",
+                          "No longer exists")
     parent = _target_parent(root, category, subcategory)
     if parent == directory.parent:
         return directory  # D-1: location unchanged
     if parent.is_dir():
         for entry in parent.iterdir():
             if names_equal(entry.name, directory.name):
-                raise MoveRefused(f"{entry} already exists. Nothing was moved.")
+                raise MoveRefused(f"{entry} already exists. Nothing was moved.", "Already exists")
     missing = [p for p in (parent, *parent.parents) if p.is_relative_to(root) and p != root and not p.exists()]
     created: list[Path] = []
     target = parent / directory.name

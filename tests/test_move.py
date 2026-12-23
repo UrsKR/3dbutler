@@ -173,23 +173,22 @@ def client(config_dir, library, lid):
 
 
 def test_details_offer_move(client):
-    """DET-14."""
+    """DET-14; SPEC-048 DEP-16: the category is changed in place, with the pen icon next to it."""
     page = client.get(f"/models/{ID}").text
-    assert f'href="/models/{ID}/move"' in page
+    assert f'data-edit-category="/models/{ID}/category"' in page
 
 
-def test_move_page(client):
-    """D-1: prefilled, with suggestions."""
-    page = client.get(f"/models/{ID}/move").text
-    assert 'id="category" name="category" value="Home / Kitchen"' in page  # SPEC-048 DEP-06
-    assert 'name="subcategory"' not in page
+def test_move_panel_data(client):
+    """D-1: prefilled, with suggestions (SPEC-048 DEP-06, DEP-16)."""
+    page = client.get(f"/models/{ID}").text
+    assert 'data-path="Home / Kitchen"' in page
     assert '<option value="Garden">' in page and '<option value="Home / Kitchen">' in page
 
 
-def test_move_via_page(client, library):
+def test_move_via_panel(client, library):
     """AC-6: same address afterwards, overview counts updated."""
-    response = client.post(f"/models/{ID}/move", data={"category": "garden", "subcategory": ""}, follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}"
+    response = client.post(f"/models/{ID}/category", data={"new_path": "garden"})
+    assert response.json() == {"path": "Garden", "url": f"/models/{ID}"}
     assert (library / "Garden" / "Lid rack").is_dir() and not (library / "Home").exists()
     page = client.get(f"/models/{ID}").text
     assert '<a href="/?cat=Garden">Garden</a>' in page
@@ -197,22 +196,19 @@ def test_move_via_page(client, library):
     assert "Home" not in overview.split('class="categories"')[1].split("</nav>")[0]
 
 
-def test_refusal_via_page(client, library):
+def test_refusal_via_panel(client, library):
     make_model(library, "Garden/Lid rack")
-    response = client.post(f"/models/{ID}/move", data={"category": "Garden", "subcategory": ""})
-    assert response.status_code == 400
-    assert 'role="alert"' in response.text and "already exists" in response.text
-    assert 'value="Garden"' in response.text  # typed input is kept
+    response = client.post(f"/models/{ID}/category", data={"new_path": "Garden"})
+    assert response.status_code == 400 and "already exists" in response.json()["error"]
     assert (library / "Home" / "Kitchen" / "Lid rack").is_dir()
 
 
 def test_unknown_model(client):
-    assert client.get("/models/unknown/move").status_code == 404
-    assert client.post("/models/unknown/move", data={"category": "x"}).status_code == 404
+    assert client.post("/models/unknown/category", data={"new_path": "x"}).status_code == 404
 
 
-def test_sidecar_untouched_via_page(client, library):
+def test_sidecar_untouched_via_panel(client, library):
     before = json.loads((library / "Home" / "Kitchen" / "Lid rack" / "3dbutler.json").read_text(encoding="utf-8"))
-    client.post(f"/models/{ID}/move", data={"category": "Garden", "subcategory": "Tools"})
+    client.post(f"/models/{ID}/category", data={"new_path": "Garden / Tools"})
     after = json.loads((library / "Garden" / "Tools" / "Lid rack" / "3dbutler.json").read_text(encoding="utf-8"))
     assert after == before

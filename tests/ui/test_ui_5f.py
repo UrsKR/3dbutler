@@ -63,7 +63,7 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     page.get_by_role("button", name=re.compile("Rescan")).click()
 
     page.get_by_text("Lid rack").first.click()
-    page.get_by_role("link", name="Move to another category or group").click()
+    page.get_by_role("link", name="Add to a group").click()  # SPEC-048 DEP-17
     page.get_by_label("Title of the new group").fill("Kitchen helpers")  # selects "Create new group and move into it"
     expect(page.get_by_role("radio", name="Create new group and move into it")).to_be_checked()
     page.get_by_role("button", name="Move").click()
@@ -72,7 +72,7 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
 
     page.goto(url)
     page.get_by_text("Hook", exact=True).click()
-    page.get_by_role("link", name="Move to another category or group").click()
+    page.get_by_role("link", name="Add to a group").click()
     page.get_by_label("Group", exact=True).select_option(label="Shelf (Home / Slatwall)")
     expect(page.get_by_role("radio", name="Move into existing group")).to_be_checked()
     page.get_by_role("button", name="Move").click()

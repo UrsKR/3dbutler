@@ -4,15 +4,13 @@ document.querySelectorAll("input[data-path-field]").forEach((field) => {
   const status = document.getElementById(field.getAttribute("aria-describedby"));
   const form = field.form;
   const button = form && form.querySelector("button[type=submit].primary");
-  const target = field.closest(".move-target")?.querySelector("input[type=radio]");  // the move page (SPEC-035)
   let problem = status && status.classList.contains("path-error");
   let timer = null;
   let asked = 0;
 
   const update = () => {
     if (!button) return;
-    const counts = !field.disabled && (!target || target.checked);
-    button.disabled = Boolean(problem && counts);
+    button.disabled = Boolean(problem && !field.disabled);
   };
 
   const ask = async () => {
@@ -34,7 +32,7 @@ document.querySelectorAll("input[data-path-field]").forEach((field) => {
     clearTimeout(timer);
     timer = setTimeout(ask, 200);
   });
-  form?.querySelectorAll("input[type=radio], select[data-group-choice]").forEach((choice) =>
-    choice.addEventListener("change", () => setTimeout(update)));  // after group-choice.js and move.js
+  form?.querySelectorAll("select[data-group-choice]").forEach((choice) =>
+    choice.addEventListener("change", () => setTimeout(update)));  // after group-choice.js
   update();
 });

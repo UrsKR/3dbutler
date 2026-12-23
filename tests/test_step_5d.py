@@ -82,7 +82,7 @@ def cards(page):
 def test_group_page_links_to_edit_and_move(client):
     page = client.get(f"/groups/{G_DUMMY}").text
     assert f'href="/groups/{G_DUMMY}/edit"' in page
-    assert f'href="/groups/{G_DUMMY}/move"' in page
+    assert f'data-edit-category="/groups/{G_DUMMY}/category"' in page  # SPEC-048 DEP-16, DEP-18
 
 
 def test_edit_page_shows_title_description_and_own_files(client):
@@ -235,11 +235,8 @@ def test_thumbnail_must_be_a_previewable_file_of_the_group(client):
 
 def test_move_group_with_members(client, collection):
     """AC-13: the group folder with all members is at the new place; the pages keep their addresses."""
-    page = client.get(f"/groups/{G_SHELF}/move").text
-    assert "Move Shelf" in page and "2 members" in page
-    response = client.post(f"/groups/{G_SHELF}/move", data={"category": "Workshop", "subcategory": "Wall"},
-                           follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_SHELF}"
+    response = client.post(f"/groups/{G_SHELF}/category", data={"new_path": "Workshop / Wall"})  # SPEC-048 DEP-16
+    assert response.json() == {"path": "Workshop / Wall", "url": f"/groups/{G_SHELF}"}
     group = collection / "Workshop/Wall/Shelf"
     assert (group / GROUP_FILE).is_file() and (group / "Cloud" / "Cloud 80 x 80.stl").is_file()
     assert not (collection / "Home/Slatwall/Shelf").exists()
@@ -253,8 +250,8 @@ def test_move_group_with_members(client, collection):
 
 def test_move_refused_on_name_clash(client, collection):
     (collection / "Workshop/Shelf").mkdir(parents=True)
-    response = client.post(f"/groups/{G_SHELF}/move", data={"category": "Workshop", "subcategory": ""})
-    assert response.status_code == 400 and "already exists" in response.text
+    response = client.post(f"/groups/{G_SHELF}/category", data={"new_path": "Workshop"})
+    assert response.status_code == 400 and "already exists" in response.json()["error"]
     assert (collection / "Home/Slatwall/Shelf" / GROUP_FILE).is_file()
 
 
@@ -263,8 +260,8 @@ def test_model_cannot_be_moved_into_a_group_folder(client, collection):
     make_group(collection, "Home/Bins", "9a1e0c6e-0000-4000-8000-0000000000b1")
     make_model(collection, "Home/Bins/Small", files=("small.stl",))
     hook = Library(collection).search("Hook")[0].id
-    response = client.post(f"/models/{hook}/move", data={"category": "Home", "subcategory": "Bins"})
-    assert response.status_code == 400 and "group folder" in response.text
+    response = client.post(f"/models/{hook}/category", data={"new_path": "Home / Bins"})
+    assert response.status_code == 400 and "group folder" in response.json()["error"]
     assert (collection / "Home/Slatwall/Hook").is_dir()
 
 

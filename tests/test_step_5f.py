@@ -68,39 +68,42 @@ def contents(directory):
 
 
 def move(client, model_id, **data):
-    return client.post(f"/models/{model_id}/move", data=data, follow_redirects=False)
+    """The group targets (SPEC-048 DEP-17: the grouping page)."""
+    return client.post(f"/models/{model_id}/group", data=data, follow_redirects=False)
+
+
+def move_to(client, model_id, path):
+    """A category (SPEC-048 DEP-16: in place on the details page); the answer names the page to show."""
+    return client.post(f"/models/{model_id}/category", data={"new_path": path})
 
 
 # --- the move page (Q-133) -----------------------------------------------------------------------------
 
 def test_move_page_offers_groups_and_new_group(client):
-    page = text(client.get(f"/models/{HOOK}/move"))
+    page = text(client.get(f"/models/{HOOK}/group"))
     assert 'value="new-group">' in page and 'name="group_title"' in page
     assert f'<option value="{G_SHELF}">Shelf (Home / Slatwall)</option>' in page
     assert f'<option value="{G_DUMMY}">Droid7 (Toys & Gaming / Miniatures)</option>' in page
     assert 'value="Hook"' in page  # the new group's title is proposed from the model's (MEM-01)
-    assert "Move into a category" in page and "Move into existing group" in page
+    assert "Move into a category" not in page and "Move into existing group" in page  # SPEC-048 DEP-17
     assert "Create new group and move into it" in page
 
 
 def test_member_move_page_offers_every_target(client):
     """MEM-03, MEM-08: not its own group; a new group is offered to members too (Q-135)."""
-    response = client.get(f"/models/{CLOUD}/move")
+    response = client.get(f"/models/{CLOUD}/group")
     assert response.status_code == 200
     page = text(response)
     assert f'<option value="{G_DUMMY}">' in page and f'<option value="{G_SHELF}">' not in page
-    assert 'value="new-group">' in page and 'value="group">' in page  # both enabled
+    assert 'value="new-group">' in page and 'value="group" checked>' in page  # both enabled
     assert "next to “Shelf”" in page
-    assert f'href="/models/{CLOUD}/move"' in client.get(f"/models/{CLOUD}").text
+    assert f'href="/models/{CLOUD}/group"' in client.get(f"/models/{CLOUD}").text
 
 
-def test_group_move_page_shows_group_targets_disabled(client):
-    """MEM-06, MEM-08: a group cannot become a member; the targets are shown, disabled, with the reason."""
-    page = text(client.get(f"/groups/{G_SHELF}/move"))
-    assert 'value="group" disabled' in page and 'value="new-group" disabled' in page
-    assert "A group cannot be placed in a group." in page
-    response = client.post(f"/groups/{G_SHELF}/move", data={"target": "group", "group": G_DUMMY})
-    assert response.status_code == 400
+def test_group_has_no_grouping_page(client):
+    """MEM-06; SPEC-048 DEP-18: a group cannot become a member, and only changes its category in place."""
+    assert client.get(f"/groups/{G_SHELF}/move").status_code == 404
+    assert client.post(f"/groups/{G_SHELF}/move", data={"target": "group", "group": G_DUMMY}).status_code == 404
     assert (Library(client.app.state.library_root).get_group(G_SHELF).directory.name == "Shelf")
 
 
@@ -204,8 +207,8 @@ def test_move_into_own_group_refused(client, collection):
 
 def test_member_leaves_group(client, collection):
     """AC-4, first part."""
-    response = move(client, CLOUD, target="category", category="Workshop", subcategory="")
-    assert response.status_code == 303 and response.headers["location"] == f"/models/{CLOUD}"
+    response = move_to(client, CLOUD, "Workshop")
+    assert response.json()["url"] == f"/models/{CLOUD}"
     assert (collection / "Workshop/Cloud/cloud.stl").is_file()
     page = client.get(f"/models/{CLOUD}").text
     assert "Member of" not in page and "Workshop" in page
@@ -215,11 +218,11 @@ def test_member_leaves_group(client, collection):
 
 def test_last_member_leaving_removes_empty_group(client, collection):
     """AC-4, second part: the group is removed and the page says so."""
-    move(client, CLOUD, target="category", category="Workshop", subcategory="")
-    response = move(client, HOOKS, target="category", category="Workshop", subcategory="")
-    assert response.status_code == 303
+    move_to(client, CLOUD, "Workshop")
+    response = move_to(client, HOOKS, "Workshop")
+    assert response.status_code == 200
     assert not (collection / "Home/Slatwall/Shelf").exists()
-    assert "The empty group “Shelf” was removed." in text(client.get(response.headers["location"]))
+    assert "The empty group “Shelf” was removed." in text(client.get(response.json()["url"]))
     assert client.get(f"/groups/{G_SHELF}").status_code == 404
 
 
@@ -237,7 +240,7 @@ def test_move_between_groups(client, collection):
 def test_leaving_clears_chosen_thumbnail(client, collection):
     """AC-7 (MEM-07)."""
     client.post(f"/groups/{G_SHELF}/thumbnail-file", data={"name": "Cloud/cloud.stl"})
-    move(client, CLOUD, target="category", category="Workshop", subcategory="")
+    move_to(client, CLOUD, "Workshop")
     assert read_group_record(collection / "Home/Slatwall/Shelf").preview_file is None
 
 
@@ -247,10 +250,10 @@ def test_other_member_leaving_keeps_chosen_thumbnail(client, collection):
     assert read_group_record(collection / "Home/Slatwall/Shelf").preview_file == "Cloud/cloud.stl"
 
 
-def test_plain_category_move_still_works(client, collection):
-    """The form of step 2 without a target field moves to a category."""
-    assert move(client, HOOK, category="Workshop", subcategory="Wall").status_code == 303
-    assert (collection / "Workshop/Wall/Hook").is_dir()
+def test_grouping_page_needs_a_target(client, collection):
+    """SPEC-048 DEP-17: the grouping page no longer moves to a category."""
+    assert move(client, HOOK, category="Workshop", subcategory="Wall").status_code == 400
+    assert (collection / "Home/Slatwall/Hook").is_dir()
 
 
 # --- creating and importing into a group (MEM-04, MEM-05) ---------------------------------------------
@@ -351,12 +354,11 @@ def test_member_move_page_says_how_to_leave_the_group(config_dir, library):
     make_model(library, "Toys/Minis/Droid7/Core", id=CORE, files=("frame.stl",))
     save_settings(config_dir, Settings(library))
     client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-    page = text(client.get(f"/models/{CORE}/move"))
-    assert "Member of the group “Droid7”." in page
-    assert 'value="category"' in page and "Move out of “Droid7” into a category" in page
+    page = text(client.get(f"/models/{CORE}/group"))
+    assert "Member of the group “Droid7”. To take it out of the group, change its category on its page." in page
+    assert 'value="category"' not in page  # SPEC-048 DEP-17
     assert 'value="group" disabled' in page and "There is no other group yet." in page  # MEM-08
-    assert 'value="new-group">' in page
-    response = client.post(f"/models/{CORE}/move", data={"target": "category", "category": "Toys",
-                                                          "subcategory": "Minis"}, follow_redirects=False)
-    assert response.status_code == 303
-    assert (library / "Toys/Minis/Core/frame.stl").is_file()
+    assert 'value="new-group" checked' in page
+    response = client.post(f"/models/{CORE}/category", data={"new_path": "Toys"})  # Q-302: leaves the group
+    assert response.status_code == 200
+    assert (library / "Toys/Core/frame.stl").is_file()

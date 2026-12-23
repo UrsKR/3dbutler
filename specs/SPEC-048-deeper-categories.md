@@ -5,8 +5,9 @@
   DEP-09, DEP-13 for the "Rename or move" page) built 2026-12-23, checked by the user; 18d (DEP-14, DEP-15: the
   panel in place of the page; Q-296 to Q-299) built 2026-12-23, checked by the user; 18e (DEP-16 to DEP-18:
   category in place on the details pages, a grouping page; Q-300 to Q-304) approved by the user 2026-12-23,
-  DEP-19 (the category on the overview's cards; Q-306 to Q-309) added 2026-12-23, in review; 18f (DEP-20:
-  inserting levels; Q-310) in review. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
+  DEP-19 (the category on the overview's cards; Q-306 to Q-309) and DEP-21 (category and keywords on the group
+  page; Q-311) added and approved 2026-12-23; 18e built 2026-12-23, awaiting the user's check; 18f (DEP-20:
+  inserting levels; Q-310) approved 2026-12-23. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
   approved by the user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user,
   2026-12-21; refined 2026-12-23)
 - Owner: (user)
@@ -58,7 +59,8 @@ me sort them into categories of any depth, so that I need not restructure my lib
   (user, 2026-12-23). See DEP-17.
 - Q-302: for a member of a group, the category pen holds the group's path; a different path takes the model
   out of the group into that category, and the line says "Leave group" (user, 2026-12-23). See DEP-16.
-- Q-303: the grouping page has the icon of two overlapping squares, the label "Add to a group" ("Change group"
+- Q-303: the grouping page has the icon of two overlapping squares (changed 2026-12-23 to a dashed frame around two
+  shapes, which does not look like a copy icon), the label "Add to a group" ("Change group"
   for a member), the title "Group <title>" and the address `/models/<id>/group` (user, 2026-12-23). See DEP-17.
 - Q-304: the old addresses `/models/<id>/move` and `/groups/<id>/move` are removed (user, 2026-12-23).
 - Q-306: the category on each card and list row of the overview is a button that opens the same panel, so a
@@ -70,6 +72,9 @@ me sort them into categories of any depth, so that I need not restructure my lib
   focus, as "Add keywords" (Q-252) (user, 2026-12-23). See DEP-19.
 - Q-309: on the details page the levels stay links, with the pen icon next to them (DEP-16), for now; whether
   the path becomes one button like the keywords is asked again together with Q-305 (user, 2026-12-23).
+- Q-311: the details page of a group shows category and keywords just as a model's does: the path with a link
+  per level and the pen icon (DEP-16), the levels as marked chips (CAT-11, as long as Q-305 keeps them), and the
+  keywords of its members (GRP-04), which are not editable there (SPEC-051 KWO-09) (user, 2026-12-23). See DEP-21.
 - Q-310: a path below the level's own path inserts levels instead of being refused as "Inside itself": step 18f
   (user, 2026-12-23). See DEP-20.
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
@@ -116,7 +121,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DEP-14 | The pen icon in the result heading is a button; it opens a panel below the heading, as the keyword panel does (SPEC-051 KWO-01, KWO-04): a field "Path" holding the level's whole path, with the suggestions of DEP-06, the line of DEP-15, and the buttons "Save" and "Cancel". Enter saves, as "Save" does; Escape, "Cancel" and a click outside close the panel without saving, and the focus returns to the pen icon. Saving does what the page of 18c did (DEP-08, DEP-09, DEP-10), checked again by the server; afterwards the overview shows the level at its new place. A refusal when saving is shown in the panel, which stays open. The page "Rename or move" and its address are removed (Q-297). | Must |
+| DEP-14 | The pen icon in the result heading is a button; it opens a panel below the heading, as an overlay that moves nothing on the page, as the keyword panel does (SPEC-051 KWO-01, KWO-04; overlay: user, 2026-12-23): a field "Path" holding the level's whole path, with the suggestions of DEP-06, the line of DEP-15, and the buttons "Save" and "Cancel". Enter saves, as "Save" does; Escape, "Cancel" and a click outside close the panel without saving, and the focus returns to the pen icon. Saving does what the page of 18c did (DEP-08, DEP-09, DEP-10), checked again by the server; afterwards the overview shows the level at its new place. A refusal when saving is shown in the panel, which stays open. The page "Rename or move" and its address are removed (Q-297). | Must |
 | DEP-15 | The panel's line says while typing only what saving will do: "Rename", "Move" or "No change" (for a member of a group on its details page also "Leave group", DEP-16); a path that would be refused shows a short reason in red and disables "Save" and Enter: "Already exists", "Inside itself", "Empty path", "Empty level", "Model folder in path", "Group folder in path", "File in path", "Unusable name", or "No longer exists" for a level removed meanwhile (Q-298). | Must |
 
 ### Step 18e: category in place on the details pages (user, 2026-12-23)
@@ -124,8 +129,9 @@ me sort them into categories of any depth, so that I need not restructure my lib
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | DEP-16 | On the details page of a model and of a group, a pen icon next to the category path opens the panel of DEP-14 below it, holding the whole path; saving moves the model folder (a group with all its members, GRP-17) as the category target of the Move page did (LIB-15, LIB-16, MEM-06), and the page then shows the new path. The line says "Move" or "No change", or a reason in red (DEP-15). For a member of a group, the field holds the group's path; a different path takes the model out of the group into that category (MEM-03, GRP-26, MEM-07), and the line says "Leave group" instead of "Move" (Q-302). | Must |
-| DEP-17 | The Move page of a model keeps only the group targets: "Move into existing group" and "Create new group and move into it" (MEM-01 to MEM-03, MEM-08). It is opened by a new icon of two overlapping squares (Q-301, Q-303), labelled "Add to a group" ("Change group" for a member); the page is titled "Group <title>" and has the address `/models/<id>/group`. The category target and its path field are removed from it; `/models/<id>/move` is removed (Q-304). | Must |
+| DEP-17 | The Move page of a model keeps only the group targets: "Move into existing group" and "Create new group and move into it" (MEM-01 to MEM-03, MEM-08). It is opened by a new icon, a dashed frame around two shapes as the "Group" command of drawing programs (Q-301, Q-303; two overlapping squares looked like a copy icon, changed by the user 2026-12-23), labelled "Add to a group" ("Change group" for a member); the page is titled "Group <title>" and has the address `/models/<id>/group`. The category target and its path field are removed from it; `/models/<id>/move` is removed (Q-304). | Must |
 | DEP-19 | On each card (grid view) and row (list view) of the overview, the category path of a model or group is one button with the accessible name "Change category of <title>"; it opens the panel of DEP-14 at the card, holding the item's whole path, and saving moves the item as on its details page (DEP-16; a group with its members, Q-307; a member is not a card of its own). After saving, the card shows the new path; the overview keeps its filters, search and scroll position, and a card that no longer matches stays until the overview is reloaded or filtered again (Q-306, as KWO-05). A card without a category shows "Add category" in muted text while the pointer is over the card or the button has the focus (Q-308, as Q-252). Without JavaScript the path stays plain text (as KWO-06). | Must |
+| DEP-21 | The details page of a group shows category and keywords as a model's details page does (Q-311): the path (DEP-05, DEP-16), the levels as marked chips (CAT-11; Q-305 applies to both pages alike), and the keywords of its members (GRP-04, Q-127) as chips, with the tooltip and light red background of KWO-09 while the pointer is over them; they open no panel. This extends SPEC-014 GRP-13. | Must |
 | DEP-18 | The details page of a group no longer offers the Move page: a group can only change its category (DEP-16). Its icon and the address `/groups/<id>/move` are removed (Q-304). | Must |
 
 ### Step 18f: inserting levels (user, 2026-12-23)
@@ -188,6 +194,9 @@ me sort them into categories of any depth, so that I need not restructure my lib
   shows Workshop / Wall and stays until the overview is filtered again; Escape returns the focus to the button.
 - **AC-19** (DEP-19, Q-308): Given "Loose" in the library folder, its card shows "Add category" only while the
   pointer is over it; saving `Garden` moves it to `Garden/Loose/`.
+- **AC-21** (DEP-21): Given group "Shelf" in Home / Slatwall whose members have the keywords "wall" and "gift",
+  its details page shows Home / Slatwall with the pen icon, the chips "Home" and "Slatwall" marked as category
+  and subcategory, and "wall" and "gift" with the tooltip of KWO-09.
 - **AC-20** (DEP-20): Given Home / Kitchen / Drawers with "Handle" and the subfolder level Small, when the path
   is changed to `Home / Kitchen / Drawers / Inner`, then the line says "Move", and after saving `Home/Kitchen/
   Drawers/Inner/Handle/` and `Home/Kitchen/Drawers/Inner/Small/` exist and `Home/Kitchen/Drawers/` holds only

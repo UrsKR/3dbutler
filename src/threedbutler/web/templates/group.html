@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% from "_category.html" import category_line %}
+{% from "_path_field.html" import path_choices %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
 <script src="{{ static('sections.js') }}" defer></script>
+<script src="{{ static('category-panel.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[1] if "/" in f.name else f.name %}
@@ -27,13 +30,14 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <section class="location" aria-label="Category">
-    {% for level in group.path %}{# SPEC-048 DEP-05: a link per level #}
-      {% if not loop.first %} / {% endif %}<a href="{{ group.path[:loop.index]|path_query }}">{{ level }}</a>
-    {% else %}
-      <a href="/?direct=1">Uncategorized</a>{# DEP-03, Q-286 #}
-    {% endfor %}
-    <a class="icon-link move" href="/groups/{{ r.id }}/move" aria-label="Move to another category" title="Move to another category"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M1.5 3.5h4.2l1.5 1.6h7.3v8.4h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 9.3h5.2M8.3 7.3l2 2-2 2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{# SPEC-014 GRP-17: with all members #}
+    {{ category_line(group, "group") }}{# SPEC-048 DEP-16, DEP-18; SPEC-014 GRP-17: with all members #}
   </section>
+
+  <div class="model-keywords">{# SPEC-048 DEP-21: as on a model's page; the members' keywords, not editable (KWO-09) #}
+    {% set marked = keywords|rejectattr(1, "equalto", "keyword")|list %}
+    {% if marked %}<ul class="chips">{% for name, kind in marked %}<li class="chip {{ kind }}" title="{{ kind }}">{{ name }}</li>{% endfor %}</ul>{% endif %}
+    {% if group.keywords %}<div class="card-keywords group-keywords" title="Keywords of a group come from its members; edit them on the members' pages."><ul class="chips">{% for k in group.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul></div>{% endif %}
+  </div>
 
   {% if r.description %}
   <section class="description">{{ r.description }}</section>
@@ -167,4 +171,5 @@
 
   <p class="hint">Directory: <code>{{ group.directory }}</code></p>
 </article>
+{{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
 {% endblock %}

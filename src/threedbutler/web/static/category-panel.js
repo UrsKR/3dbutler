@@ -1,14 +1,51 @@
 /*
- * SPEC-048 DEP-14, DEP-15: rename or move the selected category level in a panel below the result heading.
- * The pen icon opens a field with the level's whole path, the existing paths as suggestions (DEP-06), a line
- * that says in a word what saving will do or, in red, why it would be refused, and "Save" and "Cancel".
- * Enter saves; Escape, "Cancel" and a click outside close without saving and return the focus to the pen icon.
- * The server checks again when saving; the overview then shows the level at its new place.
+ * SPEC-048 DEP-14 to DEP-16, DEP-19: change a category path in a panel: a field with the whole path, the
+ * existing paths as suggestions (DEP-06), a line that says in a word what saving will do or, in red, why it would
+ * be refused, and "Save" and "Cancel". Enter saves; Escape, "Cancel" and a click outside close without saving and
+ * return the focus to the button that opened the panel. The server checks again when saving.
+ *
+ * Three places open it:
+ *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
+ *    the level at its new place;
+ *  - the pen icon on a model's or a group's details page moves it (DEP-16); the page is then shown again;
+ *  - the category on a card or list row of the overview moves the model or group (DEP-19); the card then shows
+ *    its new path and stays until the overview is reloaded or filtered again (Q-306, as SPEC-051 KWO-05).
+ * Without this script the cards' paths stay plain text (as KWO-06).
  */
 (function () {
   "use strict";
 
-  let open = null;  // {button, panel, input, status, save, level, timer, asked, problem}
+  const TRIGGERS = ".rename-category, .category-pen, .category-button";
+  let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving}
+
+  function showOnButton(button, path) {
+    button.dataset.path = path;
+    if (path) {
+      button.textContent = path;
+    } else {
+      const hint = document.createElement("span");
+      hint.className = "add-hint";
+      hint.textContent = "Add category";  // Q-308: shown on hover or focus
+      button.replaceChildren(hint);
+    }
+  }
+
+  function setUp(root) {  // DEP-19: the category of each card and list row becomes a button
+    root.querySelectorAll(".card-category[data-edit-category]:not([data-ready])").forEach((cell) => {
+      cell.dataset.ready = "true";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "category-button";
+      button.dataset.editCategory = cell.dataset.editCategory;
+      button.dataset.describe = cell.dataset.describe;
+      button.setAttribute("aria-label", `Change category of ${cell.dataset.title}`);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", "false");
+      const path = cell.textContent.trim();
+      cell.replaceChildren(button);
+      showOnButton(button, path);
+    });
+  }
 
   function show(state, text, problem) {
     state.problem = Boolean(problem);
@@ -17,11 +54,16 @@
     state.save.disabled = state.problem;
   }
 
+  function describeQuery(state) {
+    const { button } = state;
+    const which = button.dataset.level ? `level=${encodeURIComponent(button.dataset.level)}` : button.dataset.describe;
+    return `path=${encodeURIComponent(state.input.value)}&${which}`;
+  }
+
   async function ask(state) {
     const number = ++state.asked;
-    const query = `path=${encodeURIComponent(state.input.value)}&level=${encodeURIComponent(state.level)}`;
     try {
-      const response = await fetch(`/categories/describe?${query}`);
+      const response = await fetch(`/categories/describe?${describeQuery(state)}`);
       const data = await response.json();
       if (number !== state.asked || open !== state) return;  // an answer to an older text
       show(state, data.text, data.error);
@@ -34,12 +76,23 @@
     if (state.problem || state.saving) return;
     state.saving = true;
     state.save.disabled = true;
-    const body = new URLSearchParams({ cat: state.level, new_path: state.input.value });
+    const { button } = state;
+    const level = button.dataset.level;
+    const body = new URLSearchParams({ new_path: state.input.value });
+    if (level) body.set("cat", level);
     try {
-      const response = await fetch("/categories/rename", { method: "POST", body });
+      const response = await fetch(level ? "/categories/rename" : button.dataset.editCategory, { method: "POST", body });
       const data = await response.json().catch(() => ({}));
-      if (response.ok && data.url) { window.location.assign(data.url); return; }
-      if (open === state) show(state, "", data.error || "The level could not be changed.");
+      if (response.ok) {
+        if (button.classList.contains("category-button")) {  // DEP-19: the card stays and shows its new path
+          showOnButton(button, data.path);
+          close(true);
+        } else {
+          window.location.assign(data.url);
+        }
+        return;
+      }
+      if (open === state) show(state, "", data.error || "The change could not be saved.");
     } catch {
       if (open === state) show(state, "", "The change could not be saved: 3D Butler did not answer.");
     }
@@ -64,6 +117,16 @@
     return node;
   }
 
+  function place(button, panel) {  // an overlay below what opened it, as the keyword panel (user, 2026-12-23)
+    if (button.dataset.level) {
+      button.closest(".result-count").append(panel);  // DEP-14: below the result heading
+    } else if (button.classList.contains("category-button")) {
+      button.parentElement.append(panel);  // DEP-19: at the card
+    } else {
+      button.closest(".location").append(panel);  // DEP-16: below the category line
+    }
+  }
+
   function openPanel(button) {
     close(false);
     const panel = element("div", "category-panel");
@@ -74,8 +137,9 @@
     const input = element("input");
     input.id = "category-panel-path";
     input.type = "text";
-    input.value = button.dataset.path;
+    input.value = button.dataset.path || "";
     input.autocomplete = "off";
+    input.placeholder = "Empty for Uncategorized";
     input.setAttribute("list", "category-paths");
     input.setAttribute("aria-describedby", "category-panel-status");
     const status = element("p", "panel-status");
@@ -88,10 +152,10 @@
     cancel.type = "button";
     buttons.append(saveButton, cancel);
     panel.append(label, input, status, buttons);
-    button.closest(".result-bar").after(panel);
+    place(button, panel);
     button.setAttribute("aria-expanded", "true");
-    const state = { button, panel, input, status, save: saveButton, level: button.dataset.level,
-                    timer: null, asked: 0, problem: false, saving: false };
+    const state = { button, panel, input, status, save: saveButton, timer: null, asked: 0, problem: false,
+                    saving: false };
     open = state;
     input.focus();
     input.select();
@@ -99,7 +163,7 @@
   }
 
   document.addEventListener("click", (event) => {
-    const button = event.target.closest(".rename-category");
+    const button = event.target.closest(TRIGGERS);
     if (button) {
       if (open && open.button === button) close(true);
       else openPanel(button);
@@ -128,7 +192,9 @@
     state.timer = setTimeout(() => ask(state), 200);
   });
 
+  setUp(document);
   document.body.addEventListener("htmx:afterSwap", () => {  // filters replace the results and the panel
     if (open && !document.contains(open.panel)) open = null;
+    setUp(document);
   });
 })();

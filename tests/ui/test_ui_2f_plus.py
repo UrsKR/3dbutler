@@ -116,7 +116,7 @@ def test_choice_overrides_system(page, live):
     assert not is_dark(page)
 
 
-PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/move", "/keywords", "/settings", "/models/new",
+PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/settings", "/models/new",
          "/models/import-folder", "/models/unknown", "/?cat=Home"]
 
 

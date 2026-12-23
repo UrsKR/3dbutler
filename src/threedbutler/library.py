@@ -662,5 +662,5 @@ class Library:
         """Keywords of a model including every level of its category path, marked (CAT-11, SPEC-048 DEP-05): the
         first level as category, the deeper ones as subcategory."""
         marked = [(name, "category" if depth == 0 else "subcategory") for depth, name in enumerate(model.path)]
-        marked.extend((k, "keyword") for k in model.record.keywords)
+        marked.extend((k, "keyword") for k in model.keywords)  # a group: its members' (SPEC-048 DEP-21)
         return marked

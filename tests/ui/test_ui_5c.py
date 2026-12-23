@@ -69,6 +69,6 @@ def test_group_card_thumbnail_and_pages(page, live):
     expect(page.locator(".viewer .dimensions")).to_contain_text("20", timeout=15000)
     page.get_by_role("link", name="Cloud", exact=True).click()
     expect(page.get_by_text("Member of")).to_be_visible()
-    expect(page.get_by_role("link", name="Move to another category or group")).to_have_count(1)  # SPEC-035 MEM-03
+    expect(page.get_by_role("link", name="Change group")).to_have_count(1)  # SPEC-035 MEM-03; SPEC-048 DEP-17
     page.get_by_role("link", name="Shelf").click()
     expect(page).to_have_url(f"{live}/groups/{GROUP}")

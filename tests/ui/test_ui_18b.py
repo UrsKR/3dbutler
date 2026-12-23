@@ -41,21 +41,22 @@ def live(tmp_path):
     thread.join(timeout=5)
 
 
-def test_move_page_describes_the_path_while_typing(page, live):
-    """AC-6 (DEP-07, DEP-13): existing levels in their spelling; a refused path disables the button."""
+def test_details_page_describes_the_path_while_typing(page, live):
+    """AC-6 (DEP-07) with the panel of step 18e (DEP-16, DEP-15): a refused path disables the button."""
     url, library = live
-    page.goto(f"{url}/models/{RACK}/move")
-    field = page.get_by_role("combobox", name="Category")
-    status = page.locator("#category-status")
-    move = page.get_by_role("button", name="Move", exact=True)
-    expect(status).to_have_text("Existing: Home / Kitchen.")
+    page.goto(f"{url}/models/{RACK}")
+    page.get_by_role("button", name="Change category of Lid rack").click()
+    field = page.get_by_role("combobox", name="Path")
+    status = page.locator("#category-panel-status")
+    move = page.get_by_role("button", name="Save", exact=True)
+    expect(status).to_have_text("No change")
     field.fill("home / kitchen / Lids")
-    expect(status).to_have_text("Existing: Home / Kitchen. New: Lids.")
+    expect(status).to_have_text("Move")
     field.fill("Home / Kitchen / Pot stand")
-    expect(status).to_have_text("Home / Kitchen / Pot stand is a model folder, not a category.")
+    expect(status).to_have_text("Model folder in path")
     expect(move).to_be_disabled()
     field.fill("Home //Lids")
-    expect(status).to_contain_text("empty level")
+    expect(status).to_have_text("Empty level")
     expect(move).to_be_disabled()
     field.fill("home / kitchen / Lids")
     expect(move).to_be_enabled()
