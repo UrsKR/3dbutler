@@ -1,7 +1,9 @@
 # SPEC-048: Folders deeper than category and subcategory
 
-- Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, awaiting the user's check; 18b (DEP-06 to
-  DEP-10) open. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
+- Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, checked by the user; 18b (adding: DEP-06,
+  DEP-07, DEP-10 to DEP-13 for the forms) and 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
+  move" page) open. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
+  user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
   2026-12-23)
 - Owner: (user)
 - Related: SPEC-017 (CAT-01 to CAT-12), SPEC-001 (LIB-02, LIB-05, LIB-15, LIB-16), SPEC-004 (ADD-02,
@@ -31,6 +33,15 @@ me sort them into categories of any depth, so that I need not restructure my lib
   guesses groups from the folder structure, which is ambiguous with category paths of any depth; GRP-11
   is withdrawn. New groups come from "Import folder" (GRP-27 to GRP-29) and the move page (MEM-01); a
   folder with own model files and model sub-folders goes to SPEC-049 (Q-245) (user, 2026-12-23).
+- Q-292: the list of "Import folder" no longer guesses groups either (GRP-29 withdrawn); importing one
+  chosen folder as a group stays (GRP-27, GRP-28) (user, 2026-12-23). See DEP-11.
+- Q-293: in the list, folders at any depth inside the chosen folder are imported with their whole path
+  inside it; none is skipped as too deep (user, 2026-12-23). See DEP-11.
+- Q-294: the proposed path of a single imported folder is taken from the folders above it up to a stop
+  folder: at least two levels, unless a stop folder is met among them (user, 2026-12-23). See DEP-12.
+- Q-295: renaming and moving a level is one page with one field for the whole path, with suggestions,
+  a live description of the effect and refusals before saving; the same help goes into the Category
+  field of the other forms (user, 2026-12-23). See DEP-06, DEP-08, DEP-09, DEP-13.
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
 - Q-243: no "Directly in <level>", which would repeat the names (user, 2026-12-23); see DEP-03 and Q-286.
 - Q-285: a level is added only by moving or adding a model into it; there are no empty levels (user, 2026-12-23).
@@ -62,11 +73,14 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DEP-06 | The pages New model, Import folder and Move (ADD-10, ADD-48, CAT-04) choose the target with one field "Category" for the whole path in place of the two fields "Category" and "Subcategory". It suggests the existing paths while typing; typing a path that does not exist yet adds the missing levels as new folders when the model is saved or moved (Q-285). Empty means the root. | Must |
+| DEP-06 | The pages New model, Import folder (one folder, one group, "Category for all" of a list) and Move (of a model and of a group) (ADD-10, ADD-48, CAT-04, GRP-17, GRP-27, GRP-28) choose the target with one field "Category" for the whole path, levels separated by "/", in place of the two fields "Category" and "Subcategory". It suggests the existing paths while typing (Q-295); typing a path that does not exist yet adds the missing levels as new folders when the model is saved or moved (Q-285). Empty means the root. Below the field, DEP-13 describes the target. | Must |
 | DEP-07 | Each level of the path follows the naming rule of LIB-05 and is compared ignoring case and leading or trailing spaces (CAT-09); a level that matches an existing one uses the existing folder's spelling. Empty levels (e.g. `Home //Kitchen`) are refused with a message. | Must |
-| DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. | Must |
-| DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). A target that already exists is refused, so that two levels are never merged silently (Q-288). | Should |
+| DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. The pen icon in the result heading is offered for every selected level and opens one page "Rename or move" with one field holding the level's whole path (Q-295); changing only its last part renames the level. | Must |
+| DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path on the same page (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). Refused: a target that already exists, so that two levels are never merged silently (Q-288); a target inside the level itself; an empty path (a level cannot become the root). | Should |
 | DEP-10 | Levels that become empty through a move, rename or delete in 3D Butler are deleted (CAT-05, at every depth). | Must |
+| DEP-11 | In the list of "Import folder" (ADD-21, ADD-23), each listed folder gets the path of the folders between the chosen folder and it, at any depth (Q-293); nothing is skipped as too deep. The list proposes no group rows (Q-292, GRP-29 withdrawn): a folder whose sub-folders hold model files is a level of the path. "Import as one group" (GRP-28) and importing one chosen folder as a group (GRP-27) stay. | Must |
+| DEP-12 | For one imported folder or group (ADD-42, GRP-27), the proposed path consists of the folders above it, from the nearest upwards, ending below the first stop folder: at least the two folders above, unless a stop folder is among them; further up only while no stop folder is met (Q-294). Stop folders: the user's home folder, the top of a disk or mounted volume, and folders named (ignoring case) Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints. | Must |
+| DEP-13 | Below each path field (DEP-06, DEP-08), a line says while typing what will happen (Q-295): for each level whether it exists (and in which spelling, DEP-07) or will be created; on the "Rename or move" page, e.g. "Renames Drawers to Drawer parts" or "Moves Drawers with 3 models into Home / Kitchen". A path that would be refused (DEP-07, DEP-09) is named with the reason and the button is disabled until it is changed; the server checks again when saving. | Must |
 
 ## Acceptance criteria
 
@@ -87,6 +101,18 @@ me sort them into categories of any depth, so that I need not restructure my lib
   existing folders `Home` and `Kitchen` are used.
 - **AC-7** (DEP-08): Given "Handle" in Home / Kitchen / Drawers, when the user renames "Drawers" to
   "Drawer Parts", then "Handle" is at `<root>/Home/Kitchen/Drawer Parts/Handle/`.
+- **AC-9** (DEP-11): Given a chosen folder with `Home/Slatwall/Shelf/Hook/` and `Home/Slatwall/Shelf/Bracket/`
+  with STLs and `A/B/C/D/Deep/` with an STL, when the user opens it in "Import folder", then the list shows
+  three model rows: Hook and Bracket with the path Home / Slatwall / Shelf, Deep with A / B / C / D; no
+  group row and nothing too deep.
+- **AC-10** (DEP-12): Given `<home>/Downloads/Printables/Home/Kitchen/Lid rack/`, the proposed path is
+  Printables / Home / Kitchen; given `<home>/Documents/3D Models/Home/Kitchen/Lid rack/`, Home / Kitchen;
+  given `<home>/Downloads/Lid rack/`, the root (empty); given `/data/archive/Lid rack/` with no stop folder
+  below the top of the disk, data / archive.
+- **AC-11** (DEP-13): Given the level Home / Kitchen / Drawers with 3 models, when the user types
+  `Home / Kitchen / Drawer parts` on its "Rename or move" page, then the page says "Renames Drawers to
+  Drawer parts"; when the user types `Home / Kitchen / Drawers / Inner`, it says the level cannot be moved
+  into itself and the button is disabled.
 - **AC-8** (DEP-09): Given the level `Kitchen / Drawers` and no `Home / Kitchen / Drawers`, when the user
   changes its path to `Home / Kitchen / Drawers`, then everything in it is moved there; if
   `Home / Kitchen / Drawers` exists, the change is refused with a message.
@@ -115,7 +141,4 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 ## Open questions
 
-- None (Q-239 to Q-243, Q-285 to Q-288 and Q-291 answered; see Decisions).
-- For step 18b (to raise before it starts): "Import folder" still offers groups only at the third level
-  of the chosen folder (GRP-29), and skips folders deeper than category / subcategory in a list
-  ("deeper than category / subcategory"). Both are tied to the old fixed depth.
+- None (Q-239 to Q-243, Q-285 to Q-288 and Q-291 to Q-295 answered; see Decisions).

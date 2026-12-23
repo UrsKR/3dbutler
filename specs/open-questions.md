@@ -98,6 +98,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-240 | A maximum depth? | None (user, 2026-12-23). | SPEC-048 DEP-01 |
 | Q-241 | Category, model or group folder at any depth? | Model record or own model files: model; group record: group; else a level; new groups only as GRP-11 (user, 2026-12-23; revised by Q-291). | SPEC-048 DEP-04 |
 | Q-291 | Groups next to category paths of any depth: still needed, and does the rescan still guess them (GRP-11)? | Groups stay; the rescan no longer adopts groups by folder structure (GRP-11 withdrawn); new groups from Import folder and the move page; own model files plus model sub-folders: SPEC-049 Q-245 (user, 2026-12-23). | SPEC-048 DEP-04; SPEC-014 GRP-11, GRP-25 |
+| Q-292 | Import list: still guess groups (GRP-29)? | No, as the rescan (Q-291); GRP-27, GRP-28 stay (user, 2026-12-23). | SPEC-048 DEP-11 |
+| Q-293 | Import list: folders deeper than two levels? | Imported with their whole path inside the chosen folder (user, 2026-12-23). | SPEC-048 DEP-11 |
+| Q-294 | Proposed path of one imported folder? | Folders above it up to a stop folder; at least two unless a stop folder is among them (user, 2026-12-23). | SPEC-048 DEP-12 |
+| Q-295 | Renaming and moving a level? | One page, one path field, suggestions, live effect, refusals before saving; same help in the other path fields (user, 2026-12-23). | SPEC-048 DEP-06, DEP-08, DEP-09, DEP-13 |
 | Q-242 | Category fields in the record and on the edit page? | Categories can be added and edited at any depth (user, 2026-12-23). | SPEC-048 DEP-06 to DEP-09 |
 | Q-243 | "Without subcategory" with deeper paths? | Not "Directly in <level>"; a short fixed name (user, 2026-12-23; Q-286). | SPEC-048 DEP-03 |
 | Q-285 | Add a level without a model? | No; only by moving or adding a model into it (user, 2026-12-23). | SPEC-048 DEP-06 |
