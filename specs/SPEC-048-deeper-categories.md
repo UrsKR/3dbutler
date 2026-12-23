@@ -2,7 +2,9 @@
 
 - Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, checked by the user; 18b (adding: DEP-06,
   DEP-07, DEP-10 to DEP-13 for the forms) built 2026-12-23, checked by the user; 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
-  move" page) built 2026-12-23, awaiting the user's check. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
+  move" page) built 2026-12-23, checked by the user; 18d (DEP-14, DEP-15: the panel in place of the page; Q-296
+  to Q-299) approved by the user 2026-12-23; 18e (DEP-16 to DEP-18: category in place on the details pages,
+  a grouping page; Q-300, Q-301) in review (Q-302 to Q-304 answered). DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
   user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
   2026-12-23)
 - Owner: (user)
@@ -42,6 +44,21 @@ me sort them into categories of any depth, so that I need not restructure my lib
 - Q-295: renaming and moving a level is one page with one field for the whole path, with suggestions,
   a live description of the effect and refusals before saving; the same help goes into the Category
   field of the other forms (user, 2026-12-23). See DEP-06, DEP-08, DEP-09, DEP-13.
+- Q-296: renaming or moving a level happens in a panel below the result heading, like the keyword panel
+  (SPEC-051), instead of a page of its own (user, 2026-12-23). See DEP-14.
+- Q-297: the "Rename or move" page of 18c is removed (user, 2026-12-23).
+- Q-298: the panel's line shows only the operation ("Rename", "Move", "No change") or, in red, a short
+  reason (user, 2026-12-23). See DEP-15.
+- Q-299: the path fields of New model, Import folder and Move keep their longer line (user, 2026-12-23).
+- Q-300: the category of a model or group is changed in place on its details page, with the panel of 18d; the
+  "Move" page keeps only the group targets (user, 2026-12-23). See DEP-16, DEP-17.
+- Q-301: the page for the group targets gets a new icon that shows it is about grouping, not moving
+  (user, 2026-12-23). See DEP-17.
+- Q-302: for a member of a group, the category pen holds the group's path; a different path takes the model
+  out of the group into that category, and the line says "Leave group" (user, 2026-12-23). See DEP-16.
+- Q-303: the grouping page has the icon of two overlapping squares, the label "Add to a group" ("Change group"
+  for a member), the title "Group <title>" and the address `/models/<id>/group` (user, 2026-12-23). See DEP-17.
+- Q-304: the old addresses `/models/<id>/move` and `/groups/<id>/move` are removed (user, 2026-12-23).
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
 - Q-243: no "Directly in <level>", which would repeat the names (user, 2026-12-23); see DEP-03 and Q-286.
 - Q-285: a level is added only by moving or adding a model into it; there are no empty levels (user, 2026-12-23).
@@ -75,12 +92,27 @@ me sort them into categories of any depth, so that I need not restructure my lib
 |----|-------------|----------|
 | DEP-06 | The pages New model, Import folder (one folder, one group, "Category for all" of a list) and Move (of a model and of a group) (ADD-10, ADD-48, CAT-04, GRP-17, GRP-27, GRP-28) choose the target with one field "Category" for the whole path, levels separated by "/", in place of the two fields "Category" and "Subcategory". It suggests the existing paths while typing (Q-295); typing a path that does not exist yet adds the missing levels as new folders when the model is saved or moved (Q-285). Empty means the root. Below the field, DEP-13 describes the target. | Must |
 | DEP-07 | Each level of the path follows the naming rule of LIB-05 and is compared ignoring case and leading or trailing spaces (CAT-09); a level that matches an existing one uses the existing folder's spelling. Empty levels (e.g. `Home //Kitchen`) are refused with a message. | Must |
-| DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. The pen icon in the result heading is offered for every selected level and opens one page "Rename or move" with one field holding the level's whole path (Q-295); changing only its last part renames the level. | Must |
+| DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. The pen icon in the result heading is offered for every selected level and opens one field holding the level's whole path (Q-295): built in 18c as a page "Rename or move", replaced in 18d by the panel of DEP-14 (Q-296, Q-297); changing only its last part renames the level. | Must |
 | DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path on the same page (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). Refused: a target that already exists, so that two levels are never merged silently (Q-288); a target inside the level itself; an empty path (a level cannot become the root). | Should |
 | DEP-10 | Levels that become empty through a move, rename or delete in 3D Butler are deleted (CAT-05, at every depth). | Must |
 | DEP-11 | In the list of "Import folder" (ADD-21, ADD-23), each listed folder gets the path of the folders between the chosen folder and it, at any depth (Q-293); nothing is skipped as too deep. The list proposes no group rows (Q-292, GRP-29 withdrawn): a folder whose sub-folders hold model files is a level of the path. "Import as one group" (GRP-28) and importing one chosen folder as a group (GRP-27) stay. | Must |
 | DEP-12 | For one imported folder or group (ADD-42, GRP-27), the proposed path consists of the folders above it, from the nearest upwards, ending below the first stop folder: at least the two folders above, unless a stop folder is among them; further up only while no stop folder is met (Q-294). Stop folders: the user's home folder, the top of a disk or mounted volume, and folders named (ignoring case) Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints. | Must |
-| DEP-13 | Below each path field (DEP-06, DEP-08), a line says while typing what will happen (Q-295): for each level whether it exists (and in which spelling, DEP-07) or will be created; on the "Rename or move" page, e.g. "Renames Drawers to Drawer parts" or "Moves Drawers with 3 models into Home / Kitchen". A path that would be refused (DEP-07, DEP-09) is named with the reason and the button is disabled until it is changed; the server checks again when saving. | Must |
+| DEP-13 | (For renaming and moving a level, since 18d: DEP-15.) Below each path field (DEP-06, DEP-08), a line says while typing what will happen (Q-295): for each level whether it exists (and in which spelling, DEP-07) or will be created; on the "Rename or move" page, e.g. "Renames Drawers to Drawer parts" or "Moves Drawers with 3 models into Home / Kitchen". A path that would be refused (DEP-07, DEP-09) is named with the reason and the button is disabled until it is changed; the server checks again when saving. | Must |
+
+### Step 18d: renaming and moving in place (user, 2026-12-23)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| DEP-14 | The pen icon in the result heading is a button; it opens a panel below the heading, as the keyword panel does (SPEC-051 KWO-01, KWO-04): a field "Path" holding the level's whole path, with the suggestions of DEP-06, the line of DEP-15, and the buttons "Save" and "Cancel". Enter saves, as "Save" does; Escape, "Cancel" and a click outside close the panel without saving, and the focus returns to the pen icon. Saving does what the page of 18c did (DEP-08, DEP-09, DEP-10), checked again by the server; afterwards the overview shows the level at its new place. A refusal when saving is shown in the panel, which stays open. The page "Rename or move" and its address are removed (Q-297). | Must |
+| DEP-15 | The panel's line says while typing only what saving will do: "Rename", "Move" or "No change" (for a member of a group on its details page also "Leave group", DEP-16); a path that would be refused shows a short reason in red and disables "Save" and Enter: "Already exists", "Inside itself", "Empty path", "Empty level", "Model folder in path", "Group folder in path", "File in path", "Unusable name", or "No longer exists" for a level removed meanwhile (Q-298). | Must |
+
+### Step 18e: category in place on the details pages (user, 2026-12-23)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| DEP-16 | On the details page of a model and of a group, a pen icon next to the category path opens the panel of DEP-14 below it, holding the whole path; saving moves the model folder (a group with all its members, GRP-17) as the category target of the Move page did (LIB-15, LIB-16, MEM-06), and the page then shows the new path. The line says "Move" or "No change", or a reason in red (DEP-15). For a member of a group, the field holds the group's path; a different path takes the model out of the group into that category (MEM-03, GRP-26, MEM-07), and the line says "Leave group" instead of "Move" (Q-302). | Must |
+| DEP-17 | The Move page of a model keeps only the group targets: "Move into existing group" and "Create new group and move into it" (MEM-01 to MEM-03, MEM-08). It is opened by a new icon of two overlapping squares (Q-301, Q-303), labelled "Add to a group" ("Change group" for a member); the page is titled "Group <title>" and has the address `/models/<id>/group`. The category target and its path field are removed from it; `/models/<id>/move` is removed (Q-304). | Must |
+| DEP-18 | The details page of a group no longer offers the Move page: a group can only change its category (DEP-16). Its icon and the address `/groups/<id>/move` are removed (Q-304). | Must |
 
 ## Acceptance criteria
 
@@ -113,6 +145,24 @@ me sort them into categories of any depth, so that I need not restructure my lib
   `Home / Kitchen / Drawer parts` on its "Rename or move" page, then the page says "Renames Drawers to
   Drawer parts"; when the user types `Home / Kitchen / Drawers / Inner`, it says the level cannot be moved
   into itself and the button is disabled.
+- **AC-12** (DEP-14): Given the level Home / Kitchen / Drawers selected in the overview, when the user clicks
+  the pen icon, then a panel opens below the heading with `Home / Kitchen / Drawers` in the field; when the
+  user types `Home / Kitchen / Drawer parts` and presses Enter, then the folder is renamed and the overview
+  shows Home / Kitchen / Drawer parts; Escape closes the panel without change.
+- **AC-13** (DEP-15): Given AC-12, the line says "No change" at first, "Rename" for `Home / Kitchen / Drawer
+  parts`, "Move" for `Home / Drawers`, and "Inside itself" in red for `Home / Kitchen / Drawers / Inner`, with
+  "Save" disabled.
+- **AC-14** (DEP-16): Given model "Hook" in `Home/Slatwall/Hook/`, when the user opens the category pen on its
+  details page, types `Workshop / Wall` and presses Enter, then the model is at `Workshop/Wall/Hook/` and the
+  page shows Workshop / Wall; the line said "No change" at first and "Move" after typing.
+- **AC-15** (DEP-16, Q-302): Given member "Cloud" of group "Shelf" in `Home/Slatwall/Shelf/`, the pen holds
+  `Home / Slatwall`; typing `Workshop` shows "Leave group", and saving puts the model at `Workshop/Cloud/`
+  without "Member of".
+- **AC-16** (DEP-16, DEP-18): Given group "Shelf" with two members, when its category is changed to `Workshop`
+  on its details page, then `Workshop/Shelf/` holds both members; the group page has no Move icon, and
+  `/groups/<id>/move` answers 404.
+- **AC-17** (DEP-17): Given model "Hook", its details page has "Add to a group", which opens "Group Hook" at
+  `/models/<id>/group` with only the two group targets; `/models/<id>/move` answers 404.
 - **AC-8** (DEP-09): Given the level `Kitchen / Drawers` and no `Home / Kitchen / Drawers`, when the user
   changes its path to `Home / Kitchen / Drawers`, then everything in it is moved there; if
   `Home / Kitchen / Drawers` exists, the change is refused with a message.
@@ -141,4 +191,5 @@ me sort them into categories of any depth, so that I need not restructure my lib
 
 ## Open questions
 
-- None (Q-239 to Q-243, Q-285 to Q-288 and Q-291 to Q-295 answered; see Decisions).
+- None for this spec (Q-239 to Q-243, Q-285 to Q-288 and Q-291 to Q-304 answered; see Decisions). Q-305
+  (removing the category chips of CAT-11) was raised during 18e and deferred by the user into a separate change.

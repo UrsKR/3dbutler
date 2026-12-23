@@ -98,6 +98,16 @@ affected spec. Answered questions stay here for traceability.
 | Q-240 | A maximum depth? | None (user, 2026-12-23). | SPEC-048 DEP-01 |
 | Q-241 | Category, model or group folder at any depth? | Model record or own model files: model; group record: group; else a level; new groups only as GRP-11 (user, 2026-12-23; revised by Q-291). | SPEC-048 DEP-04 |
 | Q-291 | Groups next to category paths of any depth: still needed, and does the rescan still guess them (GRP-11)? | Groups stay; the rescan no longer adopts groups by folder structure (GRP-11 withdrawn); new groups from Import folder and the move page; own model files plus model sub-folders: SPEC-049 Q-245 (user, 2026-12-23). | SPEC-048 DEP-04; SPEC-014 GRP-11, GRP-25 |
+| Q-296 | Rename or move a level: where? | In a panel below the result heading, like the keyword panel (user, 2026-12-23). | SPEC-048 DEP-14 |
+| Q-297 | Keep the "Rename or move" page? | No, removed (user, 2026-12-23). | SPEC-048 DEP-14 |
+| Q-298 | Texts of the panel's line? | Only the operation, or a short reason in red (user, 2026-12-23). | SPEC-048 DEP-15 |
+| Q-299 | Shorten the line of the other path fields? | No (user, 2026-12-23). | SPEC-048 DEP-13 |
+| Q-300 | Bring the Move page in line with 18d? | Category in place on the details pages; the page keeps the group targets (user, 2026-12-23). | SPEC-048 DEP-16, DEP-17 |
+| Q-301 | Icon of the reduced page? | A new icon showing grouping, not moving (user, 2026-12-23). | SPEC-048 DEP-17 |
+| Q-302 | Category pen for a member of a group? | Holds the group's path; a different path leaves the group, line "Leave group" (user, 2026-12-23). | SPEC-048 DEP-16 |
+| Q-303 | Icon, label, title and address of the grouping page? | Two overlapping squares; "Add to a group" / "Change group"; "Group <title>"; `/models/<id>/group` (user, 2026-12-23). | SPEC-048 DEP-17 |
+| Q-304 | Remove the old Move addresses? | Yes, removed (user, 2026-12-23). | SPEC-048 DEP-17, DEP-18 |
+| Q-305 | Remove the keyword-like display of category names (CAT-11: chips on the details and edit pages, entries on the Keywords page), now that categories have any depth? | Deferred by the user (2026-12-23) into a separate change; not part of step 18e. | SPEC-017 CAT-11 |
 | Q-292 | Import list: still guess groups (GRP-29)? | No, as the rescan (Q-291); GRP-27, GRP-28 stay (user, 2026-12-23). | SPEC-048 DEP-11 |
 | Q-293 | Import list: folders deeper than two levels? | Imported with their whole path inside the chosen folder (user, 2026-12-23). | SPEC-048 DEP-11 |
 | Q-294 | Proposed path of one imported folder? | Folders above it up to a stop folder; at least two unless a stop folder is among them (user, 2026-12-23). | SPEC-048 DEP-12 |
