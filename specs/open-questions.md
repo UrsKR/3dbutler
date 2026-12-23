@@ -12,11 +12,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
 | Q-237 | SPEC-047 | 7z and RAR as well? Python reads neither without extra libraries (to verify). | | |
 | Q-238 | SPEC-047 | one archive with many models (crowdfunding rewards): show it as one model with a long list, or offer later to split it into models (would need extraction, so not in this spec)? | | |
-| Q-239 | SPEC-048 | which option (A, B, C, or another)? | | |
-| Q-240 | SPEC-048 | for option A: a maximum depth, or none? | | |
-| Q-241 | SPEC-048 | how to tell a category folder from a model or group folder at any depth? Proposal: a folder with model files is a model; a folder without own model files whose sub-folders are models is a category (or a group, by GRP-11's other conditions). What about a folder with both (SPEC-049)? | | |
-| Q-242 | SPEC-048 | what happens to the existing fields "category" and "subcategory" in the sidecar (SPEC-002) and on the edit page? | | |
-| Q-243 | SPEC-048 | the overview's filters "Without category" / "Without subcategory" (OVR-14) with deeper paths? | | |
 | Q-244 | SPEC-049 | which sub-folders belong to the model: all, only those without own sub-folders, or only those with typical names (STL, Supported, Unsupported, Parts, Files)? Or should the user decide per folder? | | |
 | Q-245 | SPEC-049 | should a folder with own model files and model sub-folders become a group automatically at any level, or be marked as group by the user (GRP-19)? | | |
 | Q-246 | SPEC-049 | does renaming a model rename the files in its sub-folders (rules of LIB-14)? | | |
@@ -25,9 +20,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-249 | SPEC-050 | one by one, all of a kind at once, or both? With one confirmation for a whole batch? | | |
 | Q-250 | SPEC-050 | an undo of a whole clean-up session (a log of the moves), or only the safety of each step? | | |
 | Q-251 | SPEC-050 | does SPEC-048 or SPEC-049 change first which problems exist? (Their answers shrink this spec.) | | |
-| Q-252 | SPEC-051 | how does it open: right-click on a card (a menu of 3D Butler's own; the browser's menu would be replaced there), a small keyword icon on each card, or both? | | |
-| Q-253 | SPEC-051 | selecting several cards (checkboxes in a selection mode) for keywords in bulk: now or later? | | |
-| Q-254 | SPEC-051 | on a group's card: keywords of the group's own record, of all members, or not offered (a group card shows its members' keywords, GRP-04)? | | |
 | Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
 | Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
 | Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
@@ -102,6 +94,20 @@ affected spec. Answered questions stay here for traceability.
 | Q-212 | Part names also in search or the 3D view? | 3D view yes, search no (user, 2026-12-23). | SPEC-045 PNF-05 |
 | Q-283 | Leave out the "Part" column where part names replace file names? | Yes (user, 2026-12-23). | SPEC-045 PNF-04 |
 | Q-284 | Group's own files treated like a member? | Yes (user, 2026-12-23). | SPEC-045 PNF-02 |
+| Q-239 | Deeper folders: which option? | A, any number of levels; split into 18a (recognise, show) and 18b (edit) (user, 2026-12-23). | SPEC-048 |
+| Q-240 | A maximum depth? | None (user, 2026-12-23). | SPEC-048 DEP-01 |
+| Q-241 | Category, model or group folder at any depth? | Model record or own model files: model; group record: group; else a level; new groups only as GRP-11 (user, 2026-12-23). | SPEC-048 DEP-04 |
+| Q-242 | Category fields in the record and on the edit page? | Categories can be added and edited at any depth (user, 2026-12-23). | SPEC-048 DEP-06 to DEP-09 |
+| Q-243 | "Without subcategory" with deeper paths? | Not "Directly in <level>"; a short fixed name (user, 2026-12-23; Q-286). | SPEC-048 DEP-03 |
+| Q-285 | Add a level without a model? | No; only by moving or adding a model into it (user, 2026-12-23). | SPEC-048 DEP-06 |
+| Q-286 | Name of the entry for the models directly in a level? | "Uncategorized" at every level, root included (user, 2026-12-23). | SPEC-048 DEP-03 |
+| Q-287 | Levels below the second collapsed? | Yes, until the parent is selected (user, 2026-12-23). | SPEC-048 DEP-02 |
+| Q-288 | Moving a level onto an existing one? | Refused, no merge (user, 2026-12-23). | SPEC-048 DEP-09 |
+| Q-253 | Keywords for several models at once? | Later, deferred spec (user, 2026-12-23). | SPEC-051 KWO-07 |
+| Q-254 | Keywords on group cards? | Not offered in this step (user, 2026-12-23). | SPEC-051 KWO-04 |
+| Q-289 | Save each keyword change at once? | Yes (user, 2026-12-23). | SPEC-051 KWO-02 |
+| Q-252 | How does the keyword panel open? | Clicking the card's keywords; "Add keywords" on hover or focus when there are none (user, 2026-12-23). | SPEC-051 KWO-01 |
+| Q-290 | A card that no longer matches the filter? | Stays until the next reload or filter change (user, 2026-12-23). | SPEC-051 KWO-05 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

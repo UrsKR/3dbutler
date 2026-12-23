@@ -1,6 +1,6 @@
 # SPEC-051: Keywords from the overview
 
-- Status: Draft (roadmap step 21; user, 2026-12-21)
+- Status: In Review (roadmap step 21, built first of steps 18 to 22; user, 2026-12-21; refined 2026-12-23)
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 
@@ -14,29 +14,60 @@ keywords from the overview would be faster, e.g. by right-click on a card.
 As a maker tagging many models, I want to add and remove keywords from the overview, so that I need not
 open every model.
 
+## Decisions
+
+- Q-252: clicking a card's keywords opens the panel; no extra icon on every card. A card without keywords
+  shows "Add keywords" only while the pointer is over the card or the button has the keyboard focus
+  (user, 2026-12-23: option b).
+- Q-253: several models at once later, in a deferred spec of its own, SPEC-057 (user, 2026-12-23).
+- Q-254: not offered on group cards in this step (user, 2026-12-23).
+- Q-289: each change is saved at once, without a Save button (user, 2026-12-23).
+- Q-290: a card that no longer matches the filter stays until the next reload or filter change
+  (user, 2026-12-23).
+
 ## Requirements (draft)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| KWO-01 | From a card of the overview, the user can add and remove keywords of that model, with the autocomplete of KEY-02. How it opens: Q-252. | Must |
-| KWO-02 | Several models can be selected and get or lose a keyword together: Q-253. | Should |
-| KWO-03 | The action can be used with the keyboard, not only with the mouse, as the Import menu (OVR-17). | Must |
-| KWO-04 | Groups: Q-254. | Must |
-| KWO-05 | The overview keeps its filters, search and scroll position after the change. | Must |
+| KWO-01 | On each model card of the overview (grid view) and each row (list view), the keywords are one button with the accessible name "Edit keywords of <title>"; a click on them, or Enter or Space, opens a small panel at the card with the model's keywords as chips with a remove button and an input with the suggestions of KEY-04; Enter or a comma adds a keyword, as on the edit page (KEY-02, KEY-03). A card or row without keywords shows "Add keywords" in muted text in their place while the pointer is over it or the button has the keyboard focus (Q-252). | Must |
+| KWO-02 | Each change is saved at once, without a Save button, and the card shows the new keywords. A change made meanwhile elsewhere (MOD-09) is not overwritten: the panel says so and shows the current keywords. Nothing else of the model is changed (Q-289). | Must |
+| KWO-03 | The button and the panel work with the keyboard: the button is reachable with Tab; Escape closes the panel and returns the focus to the button (as the Import menu, OVR-17). | Must |
+| KWO-04 | Group cards do not offer the action (Q-254); their members' keywords are edited on the members' pages. | Must |
+| KWO-05 | The overview keeps its filters, search and scroll position after a change. A card that no longer matches the filter after a change stays until the overview is reloaded or filtered again (Q-290). | Must |
+| KWO-06 | Without JavaScript, the keywords stay plain text and no "Add keywords" is shown; keywords are edited on the model's edit page as today. | Should |
+| KWO-07 | Several models at once: SPEC-057 (Q-253). | Deferred |
 
 ## Acceptance criteria (draft)
 
-- **AC-1** (KWO-01, KWO-05): Given the overview filtered by "Home", when the user adds the keyword "kitchen"
-  to a card, then the card shows it and the overview still shows "Home".
+- **AC-1** (KWO-01, KWO-02, KWO-05): Given the overview filtered by "Home", when the user adds the keyword
+  "kitchen" to the card "Lid rack", then the card shows "kitchen", the sidecar contains it, and the
+  overview still shows "Home" at the same scroll position.
+- **AC-2** (KWO-01): Given "Lid rack" with the keyword "gift", when the user removes it in the panel, then
+  the card no longer shows it and the sidecar no longer contains it.
+- **AC-5** (KWO-01, Q-252): Given "Battery stand" without keywords, then its card shows no "Add keywords"
+  until the pointer is over the card; clicking it opens the panel.
+- **AC-3** (KWO-03): Given the overview, when the user tabs to "Edit keywords" of a card and presses Enter,
+  then the panel opens with the focus in its input; Escape closes it and the focus is on the button again.
+- **AC-4** (KWO-02): Given the sidecar of "Lid rack" changed by hand after the overview was opened, when
+  the user adds a keyword, then nothing is overwritten and the panel shows the current keywords with a
+  message.
+
+## Considerations
+
+- **The card:** only its picture and title are a link (to the model's page); the keyword chips are outside
+  it, so they can become a button without a button inside a link. In the list view the keywords have a
+  cell of their own.
+- **Chips as a button:** today the chips do nothing when clicked, so no existing behaviour is lost.
+- **Right-click** (as the feedback suggested) is not offered: it would replace the browser's own menu on
+  the card (e.g. "Open in new tab") and cannot be seen or reached with the keyboard.
+- **Saving at once** fits the panel's small size and needs no "unsaved changes" handling; the edit page
+  keeps its Save button.
 
 ## Out of scope
 
 - Renaming or merging keywords (exists on the Keywords page, KEY-05 and following).
+- Editing other fields from the overview.
 
 ## Open questions
 
-- Q-252: how does it open: right-click on a card (a menu of 3D Butler's own; the browser's menu would be
-  replaced there), a small keyword icon on each card, or both?
-- Q-253: selecting several cards (checkboxes in a selection mode) for keywords in bulk: now or later?
-- Q-254: on a group's card: keywords of the group's own record, of all members, or not offered (a group
-  card shows its members' keywords, GRP-04)?
+- None (Q-252 to Q-254, Q-289 and Q-290 answered; see Decisions).

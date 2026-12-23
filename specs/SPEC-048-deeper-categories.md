@@ -1,8 +1,9 @@
 # SPEC-048: Folders deeper than category and subcategory
 
-- Status: Draft (roadmap step 18; user, 2026-12-21)
+- Status: In Review (roadmap step 18, split into 18a and 18b; user, 2026-12-21; refined 2026-12-23)
 - Owner: (user)
-- Related: SPEC-017 (CAT-08), SPEC-001 (LIB-02), SPEC-004 (ADD-02, ADD-07), SPEC-014 (GRP-11), SPEC-049,
+- Related: SPEC-017 (CAT-01 to CAT-12), SPEC-001 (LIB-02, LIB-05, LIB-15, LIB-16), SPEC-004 (ADD-02,
+  ADD-07, ADD-10, ADD-48), SPEC-005 (OVR-13, OVR-14), SPEC-007 (KEY-05), SPEC-014 (GRP-11), SPEC-049,
   SPEC-050
 
 ## Purpose
@@ -13,42 +14,94 @@ folder structures are common in real libraries, and reporting them all makes a l
 
 ## User story
 
-As a maker with a deeper folder structure, I want 3D Butler to take my models where they are, so that I
-need not restructure my library first.
+As a maker with a deeper folder structure, I want 3D Butler to take my models where they are and to let
+me sort them into categories of any depth, so that I need not restructure my library first.
 
-## Options (for Q-239)
+## Decisions
 
-- A: any number of category levels (a category path, e.g. `Home / Kitchen / Drawers`); navigation as a
-  tree.
-- B: keep two levels; deeper levels become keywords of the model.
-- C: keep two levels and the report; the guided clean-up (SPEC-050) proposes moves.
+- Q-239: option A, any number of category levels (a category path such as `Home / Kitchen / Drawers`),
+  built in two steps: 18a recognises and shows deeper paths, 18b edits them (user, 2026-12-23).
+- Q-240: no maximum depth (user, 2026-12-23).
+- Q-241: a folder with a model record or own model files is a model, and the scan does not look inside
+  it (nesting: SPEC-049); a folder with a group record is a group at any depth; every other folder is a
+  category level; new groups are adopted only where GRP-11 adopts them today (user, 2026-12-23).
+- Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
+- Q-243: no "Directly in <level>", which would repeat the names (user, 2026-12-23); see DEP-03 and Q-286.
+- Q-285: a level is added only by moving or adding a model into it; there are no empty levels (user, 2026-12-23).
+- Q-286: the entry for the models directly in a level is "Uncategorized" at every level, the root included
+  (replacing "Without category") (user, 2026-12-23).
+- Q-287: levels below the second are collapsed until their parent is selected (user, 2026-12-23).
+- Q-288: moving a level onto an existing one is refused; levels are never merged (user, 2026-12-23).
 
-## Requirements (draft, for option A)
+## Terms
+
+- **Category path:** the folders between the library root and a model or group folder, e.g.
+  `Home / Kitchen / Drawers`. Each folder is a **level**. Category and subcategory of today are the first
+  two levels of the path. The path is shown with " / " between the levels; "/" cannot occur in a folder
+  name (LIB-05), so the separator is unambiguous.
+
+## Requirements
+
+### Step 18a: recognise and show
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DEP-01 | A model can lie at any depth below the root; the folders above it form its category path. | Must |
-| DEP-02 | The category navigation shows the path as a tree; selecting a level includes everything below it (as CAT for subcategories today). | Must |
-| DEP-03 | Changing a model's category path moves its folder (as CAT-04), creating folders as needed. | Must |
-| DEP-04 | Renaming a level renames its folder (as CAT-06). | Should |
-| DEP-05 | Recognising models and groups (ADD-02, GRP-11) no longer depends on a fixed depth: Q-241. | Must |
+| DEP-01 | A model or group can lie at any depth below the root (Q-240); the folders above it form its category path (Q-241). CAT-08 ("needs sorting") no longer applies. | Must |
+| DEP-02 | The category navigation of the overview shows the paths as a tree with counts at every level; selecting a level shows everything at and below it (as a category includes its subcategories today, OVR-13). Levels below the second are collapsed until their parent is selected (Q-287). | Must |
+| DEP-03 | An entry "Uncategorized" shows the models directly in a level: at the root (replacing "Without category", OVR-14) and within every level that has models of its own next to deeper levels (replacing "Without subcategory"). Its place in the tree shows its level; when selected, the results are headed with the path, e.g. "Home / Kitchen · Uncategorized" (Q-243, Q-286). As today, the entry is left out when it would show no model. | Must |
+| DEP-04 | Recognising models and groups (ADD-02, GRP-11) follows Q-241 at any depth; GRP-11 keeps adopting new groups only at the third level. | Must |
+| DEP-05 | The text search, the keyword lists (CAT-11, KEY-05), the cards and the details pages use the whole category path: every level is a filter, and the details page shows every level as a link. | Must |
 
-## Acceptance criteria (draft)
+### Step 18b: add and edit
 
-- **AC-1** (DEP-01): Given `<root>/Home/Kitchen/Drawers/Handle/` with `handle.stl`, when the library is
-  rescanned, then "Handle" is adopted with the category path Home / Kitchen / Drawers.
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| DEP-06 | The pages New model, Import folder and Move (ADD-10, ADD-48, CAT-04) choose the target with one field "Category" for the whole path in place of the two fields "Category" and "Subcategory". It suggests the existing paths while typing; typing a path that does not exist yet adds the missing levels as new folders when the model is saved or moved (Q-285). Empty means the root. | Must |
+| DEP-07 | Each level of the path follows the naming rule of LIB-05 and is compared ignoring case and leading or trailing spaces (CAT-09); a level that matches an existing one uses the existing folder's spelling. Empty levels (e.g. `Home //Kitchen`) are refused with a message. | Must |
+| DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. | Must |
+| DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). A target that already exists is refused, so that two levels are never merged silently (Q-288). | Should |
+| DEP-10 | Levels that become empty through a move, rename or delete in 3D Butler are deleted (CAT-05, at every depth). | Must |
+
+## Acceptance criteria
+
+- **AC-1** (DEP-01, DEP-04): Given `<root>/Home/Kitchen/Drawers/Handle/` with `handle.stl`, when the
+  library is rescanned, then "Handle" is adopted with the category path Home / Kitchen / Drawers and no
+  "needs sorting" is reported.
+- **AC-2** (DEP-02): Given "Handle" in Home / Kitchen / Drawers and "Lid rack" in Home / Kitchen, when the
+  user selects "Home / Kitchen", then both are shown; when the user selects "Drawers", only "Handle".
+- **AC-3** (DEP-03): Given AC-2, then the entry "Uncategorized" within "Home / Kitchen" shows only "Lid rack",
+  headed "Home / Kitchen · Uncategorized".
+- **AC-4** (DEP-05): Given AC-1, when the user searches "drawers", then "Handle" is found; its details
+  page shows Home / Kitchen / Drawers with a link per level.
+- **AC-5** (DEP-06): Given "Lid rack" in Home / Kitchen, when the user moves it to `Home / Kitchen / Lids`,
+  then it is at `<root>/Home/Kitchen/Lids/Lid rack/`, the level "Lids" exists and Home / Kitchen keeps its
+  other models.
+- **AC-6** (DEP-07): Given the level "Kitchen", when the user types `home / kitchen / Lids`, then the
+  existing folders `Home` and `Kitchen` are used.
+- **AC-7** (DEP-08): Given "Handle" in Home / Kitchen / Drawers, when the user renames "Drawers" to
+  "Drawer Parts", then "Handle" is at `<root>/Home/Kitchen/Drawer Parts/Handle/`.
+- **AC-8** (DEP-09): Given the level `Kitchen / Drawers` and no `Home / Kitchen / Drawers`, when the user
+  changes its path to `Home / Kitchen / Drawers`, then everything in it is moved there; if
+  `Home / Kitchen / Drawers` exists, the change is refused with a message.
+
+## Considerations
+
+- **Usable without 3D Butler:** the folders stay the only place of the path; nothing about the path is
+  written into the records (CAT-03).
+- **Adding a level without a model:** a level exists only as a folder with something in it; an empty
+  folder would be deleted (CAT-05) or reported (ADD-07). So a new level is added by moving or adding a
+  model into it (DEP-06), not on its own (Q-285).
+- **Addresses:** the overview's filter addresses use `cat` and `sub` today; 18a needs one parameter for
+  the whole path. Old bookmarks with `cat` and `sub` keep working.
+- **Size:** 18a touches the scan, the navigation, the filters, search and the keyword lists; 18b the
+  three forms, the rename page and moving folders. Each step gets its own review.
 
 ## Out of scope
 
 - Models outside the library root.
+- Model folders inside model folders and groups outside the third level (SPEC-049).
+- Merging two levels into one.
 
 ## Open questions
 
-- Q-239: which option (A, B, C, or another)?
-- Q-240: for option A: a maximum depth, or none?
-- Q-241: how to tell a category folder from a model or group folder at any depth? Proposal: a folder with
-  model files is a model; a folder without own model files whose sub-folders are models is a category
-  (or a group, by GRP-11's other conditions). What about a folder with both (SPEC-049)?
-- Q-242: what happens to the existing fields "category" and "subcategory" in the sidecar (SPEC-002) and
-  on the edit page?
-- Q-243: the overview's filters "Without category" / "Without subcategory" (OVR-14) with deeper paths?
+- None (Q-239 to Q-243 and Q-285 to Q-288 answered; see Decisions).

@@ -175,6 +175,7 @@ input, select, textarea {
 .model-list .title { font-weight: 600; text-decoration: none; color: var(--text); }
 .model-list .date { white-space: nowrap; color: var(--muted); font-size: .85rem; }
 .thumbnail.small { width: 48px; aspect-ratio: 4 / 3; }
+.model-list .thumb-link { display: block; line-height: 0; }  /* OVR-07: the thumbnail opens the model */
 .types .type { display: inline-block; margin-right: .3rem; font-size: .75rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; }
 
 /* --- path picker (ADR-0002) ---------------------------------------------------------- */

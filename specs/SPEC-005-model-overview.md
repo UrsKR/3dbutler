@@ -1,6 +1,6 @@
 # SPEC-005: Model overview
 
-- Status: Implemented (OVR-17 in step 4c, 2026-12-16; the rest 2026-12-15; deferred and withdrawn requirements excluded). OVR-18 (top bar stays visible) added and approved 2026-12-23, built in step 17, awaiting the user's check. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
+- Status: Implemented (OVR-17 in step 4c, 2026-12-16; the rest 2026-12-15; deferred and withdrawn requirements excluded). OVR-18 (top bar stays visible) added and approved 2026-12-23, implemented in step 17 (checked and approved by the user). Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-13: OVR-07, OVR-08 and OVR-14 detailed / added at the user's request and approved (build step 1b); OVR-08a withdrawn.
   Revised 2026-12-14: OVR-14 aligned with the implementation (P-01); OVR-04 keeps the search text when filtering (P-02, build step 2).
 - Related: SPEC-006, SPEC-007, SPEC-009
@@ -24,7 +24,7 @@ specific one quickly, so that I don't have to dig through folders.
 | OVR-04 | The system shall provide a text search over title, creator, description and keywords (original title dropped 2026-12-15, Q-104). Search is case-insensitive and updates while typing. Selecting a category, keyword or file type keeps the current search text, also when it was typed without reloading the page (P-02). | Must |
 | OVR-05 | The system shall allow filtering by one or more keywords (models must have all selected keywords). | Must |
 | OVR-06 | The system shall allow sorting by title, date added and date modified. | Should |
-| OVR-07 | The system shall offer a toggle between a grid view (cards, as in OVR-02) and a compact list view (one row per model: small thumbnail, title, category / subcategory, keywords, file types, date modified). The toggle keeps search, filters and sorting. The last chosen view is remembered in the browser (cookie, Q-059). | Must |
+| OVR-07 | The system shall offer a toggle between a grid view (cards, as in OVR-02) and a compact list view (one row per model: small thumbnail, title, category / subcategory, keywords, file types, date modified). The toggle keeps search, filters and sorting. The last chosen view is remembered in the browser (cookie, Q-059). In the list view, the small thumbnail opens the model's page as the title does (user, 2026-12-23); it is not a second stop for the keyboard or screen readers, which use the title link. | Must |
 | OVR-08 | The system shall allow filtering by file type: the user selects one or more of the CAD and printable types of FIL-02 (FCStd, 3MF, STL, OBJ in this order; SPEC-020); a model matches if it has a file of at least one selected type (Q-058). The available types and the number of models having each are shown, like the keyword filter. Further file types (other files, OBJ, STEP, ...) are added to this filter by their own specs (SPEC-018, SPEC-020 to SPEC-026). | Must |
 | OVR-08a | Negated file type filter "without printable file". | Withdrawn (Q-060) |
 | OVR-09 | The system shall show the number of models matching the current search and filters. | Should |

@@ -52,6 +52,16 @@ def test_list_row_content(client):
         assert expected in row
 
 
+def test_list_thumbnail_opens_the_model(client):
+    """OVR-07 (2026-12-23): the small thumbnail is a link to the model, kept out of the tab order."""
+    page = client.get("/", params={"q": "a", "view": "list"})
+    row = page.text[page.text.index('class="model-row"'):]
+    cell = row[:row.index("</td>")]
+    title_link = row[row.index('<a class="title" href="'):].split('"')[3]
+    assert f'<a class="thumb-link" href="{title_link}" tabindex="-1" aria-hidden="true">' in cell
+    assert 'class="thumbnail small' in cell
+
+
 def test_view_toggle_links_keep_query(client):
     page = client.get("/", params={"q": "a"})
     assert "view=list" in page.text and "q=a" in page.text
