@@ -62,8 +62,8 @@
 | [SPEC-041](SPEC-041-folder-fixes.md) | Fixing folder problems from the problems list | Implemented (step 8g, version 0.8.5) |
 | [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
 | [SPEC-043](SPEC-043-group-own-files-to-members.md) | Moving a group's own model files into member folders | Implemented (9c, 0.9.2) |
-| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible sections on the group and model pages | Approved, built (step 15) |
-| [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Draft, to be refined (step 16) |
+| [SPEC-044](SPEC-044-collapsible-members.md) | Collapsible sections on the group and model pages | Implemented (step 15) |
+| [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | In Review (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
 | [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Draft (step 17) |

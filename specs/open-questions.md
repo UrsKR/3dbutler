@@ -34,12 +34,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
-| Q-207 | SPEC-045 | Which files must have a part name: all, or CAD and printable (as rule 0)? How are the other files shown then? | Open. | |
-| Q-208 | SPEC-045 | Where is the file name still shown (tooltip, edit page, switch, column)? | Open. | |
-| Q-209 | SPEC-045 | Hiding automatic, or a setting (per model, per group, global)? | Open. | |
-| Q-210 | SPEC-045 | Groups: one condition for the whole page, or per member section? | Open. | |
-| Q-211 | SPEC-045 | Single-part models: show the title or nothing in place of file names? | Open. | |
-| Q-212 | SPEC-045 | Use part names also in search or the 3D view's file label? | Open. | |
 
 ## Answered
 
@@ -100,6 +94,14 @@ affected spec. Answered questions stay here for traceability.
 | Q-280 | Which file sections? | Model page, grouped by type and by part; group page tables stay without sections (user, 2026-12-23). | SPEC-044 COL-07 |
 | Q-281 | Remember the file sections' state per model or per kind of section? | Per model (user, 2026-12-23). | SPEC-044 COL-08 |
 | Q-282 | Initial state of the file sections? | All expanded (user, 2026-12-23). | SPEC-044 COL-08 |
+| Q-207 | Which files need a part name? | CAD and printable only; other files show file names (user, 2026-12-23). | SPEC-045 PNF-01 |
+| Q-208 | Where is the file name still shown? | Tooltip and edit page (user, 2026-12-23). | SPEC-045 PNF-03 |
+| Q-209 | Automatic or a setting? | Automatic (user, 2026-12-23). | SPEC-045 PNF-01 |
+| Q-210 | Groups: whole page or per member? | Per member; one fully part-named member is enough for it (user, 2026-12-23). | SPEC-045 PNF-02 |
+| Q-211 | Single-part models? | Leave as they are for now (user, 2026-12-23). | SPEC-045 |
+| Q-212 | Part names also in search or the 3D view? | 3D view yes, search no (user, 2026-12-23). | SPEC-045 PNF-05 |
+| Q-283 | Leave out the "Part" column where part names replace file names? | Yes (user, 2026-12-23). | SPEC-045 PNF-04 |
+| Q-284 | Group's own files treated like a member? | Yes (user, 2026-12-23). | SPEC-045 PNF-02 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

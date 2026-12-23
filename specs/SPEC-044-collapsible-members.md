@@ -1,6 +1,6 @@
 # SPEC-044: Collapsible sections on the group and model pages
 
-- Status: Approved (user, 2026-12-23); built in step 15, awaiting the user's check
+- Status: Implemented (step 15, 2026-12-23; checked and approved by the user; COL-04 moved to SPEC-056, Deferred)
 - Owner: (user)
 - Related: SPEC-014 (GRP-13, the group's details page), SPEC-035 (MEM-05, the members' heading),
   SPEC-006 (DET-04, the model's file list grouped by type), SPEC-027 (PRT-03, grouped by part)
@@ -83,9 +83,12 @@ the files I work with are seen at a glance.
   longer line up.
 - **Remembering (Q-206):** state kept in the browser (local storage) applies to that browser only. The
   own window of SPEC-039 keeps its storage between launches (`private_mode=False` with a storage path,
-  built in step 10). Clearing the browser's site data forgets the state; that is acceptable.
-- **Keys:** the state is stored per group and member; using the member's id rather than its title keeps
-  it valid when a member is renamed (to settle in the implementation).
+  built in step 10). Clearing the browser's site data forgets the state; that is acceptable. The browser and the own window keep separate
+  states; keeping the state in the library's records or in 3D Butler's settings folder instead was
+  considered and not wanted (user, 2026-12-23).
+- **Keys:** the state is stored per group by member id, so it stays valid when a member is renamed; per
+  model and grouping by section (type sections by kind, part sections by part name, so renaming a part
+  forgets that section's state).
 
 ## Out of scope
 
