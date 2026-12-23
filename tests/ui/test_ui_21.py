@@ -170,6 +170,23 @@ def test_list_view_and_groups(page, live):
     expect(card(page, "Gear Kit").locator(".chip")).to_have_text(["gears"])
 
 
+def test_group_keywords_react_in_red(page, live):
+    """KWO-09, AC-7: light red on hover, with the tooltip; a click opens nothing."""
+    url, _ = live
+    page.goto(f"{url}/?view=grid")
+    keywords = card(page, "Gear Kit").locator(".group-keywords")
+    expect(keywords).to_have_attribute("title", "Keywords of a group come from its members; edit them on the members' pages.")
+    before = keywords.evaluate("e => getComputedStyle(e).backgroundColor")
+    keywords.hover()
+    page.wait_for_timeout(100)
+    after = keywords.evaluate("e => getComputedStyle(e).backgroundColor")
+    error_bg = page.evaluate("""() => { const p = document.createElement("p"); p.style.background = "var(--error-bg)";
+        document.body.append(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }""")
+    assert before != after and after == error_bg
+    keywords.click()
+    expect(page.locator(".keyword-panel")).to_have_count(0)
+
+
 def test_after_live_search(page, live):
     """KWO-01: the results the live search puts in place get the buttons too."""
     url, _ = live

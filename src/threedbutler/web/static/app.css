@@ -142,6 +142,8 @@ input, select, textarea {
 .card-keywords { position: relative; }
 .keywords-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; }
 .keywords-button:hover { background: var(--accent-soft); }
+.group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* SPEC-051 KWO-09 */
+.group-keywords:hover { background: var(--error-bg); }
 .keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,

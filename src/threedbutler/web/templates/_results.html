@@ -1,7 +1,7 @@
 {% from "_icons.html" import own_icon %}
 {% macro keyword_chips(m) %}{# SPEC-051 KWO-01, KWO-04, KWO-06: keyword-panel.js makes a model's keywords a button #}
 {%- set chips %}{% if m.keywords %}<ul class="chips small">{% for k in m.keywords %}<li class="chip">{{ k }}</li>{% endfor %}</ul>{% endif %}{% endset %}
-{%- if m.is_group %}{{ chips }}
+{%- if m.is_group %}{% if m.keywords %}<div class="card-keywords small group-keywords" title="Keywords of a group come from its members; edit them on the members' pages.">{{ chips }}</div>{% endif %}{# KWO-09 #}
 {%- else %}<div class="card-keywords small" data-edit-keywords="/models/{{ m.id }}/keywords" data-title="{{ m.title }}">{{ chips }}</div>
 {%- endif %}{% endmacro %}
 {% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04, SPEC-009 D-8 #}

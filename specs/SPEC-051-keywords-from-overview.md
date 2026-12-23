@@ -1,7 +1,8 @@
 # SPEC-051: Keywords from the overview
 
 - Status: Implemented (step 21, 2026-12-23; checked and approved by the user); KWO-08 (details page)
-  added at the user's request 2026-12-23
+  added at the user's request 2026-12-23; KWO-09 (group cards say why they are not editable) added at the
+  user's request 2026-12-23, built, awaiting the user's check
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 
@@ -37,6 +38,7 @@ open every model.
 | KWO-05 | The overview keeps its filters, search and scroll position after a change. A card that no longer matches the filter after a change stays until the overview is reloaded or filtered again (Q-290). | Must |
 | KWO-06 | Without JavaScript, the keywords stay plain text and no "Add keywords" is shown; keywords are edited on the model's edit page as today. | Should |
 | KWO-07 | Several models at once: SPEC-057 (Q-253). | Deferred |
+| KWO-09 | On a group card or row (KWO-04), the keywords show the tooltip "Keywords of a group come from its members; edit them on the members' pages." while the pointer is over them, and their background turns light red, as the editable keywords of a model turn light blue (user, 2026-12-23). A group without keywords shows nothing. | Must |
 | KWO-08 | A model's details page offers the same one-click editing (user, 2026-12-23): its keywords are one button that opens the panel of KWO-01 to KWO-03. Category and subcategory, shown there as chips (CAT-11), stay outside the button and are changed by moving the model (CAT-04). A model without keywords shows "Add keywords" while the pointer is over the page's top block (title, category, keywords, information) or the button has the keyboard focus (as Q-252). | Must |
 
 ## Acceptance criteria
@@ -46,6 +48,9 @@ open every model.
   overview still shows "Home" at the same scroll position.
 - **AC-2** (KWO-01): Given "Lid rack" with the keyword "gift", when the user removes it in the panel, then
   the card no longer shows it and the sidecar no longer contains it.
+- **AC-7** (KWO-09): Given group "Gear Kit" with the member keyword "gears", when the pointer is over its keywords,
+  then the tooltip says that they come from its members and the background is light red; no panel opens on a
+  click.
 - **AC-5** (KWO-01, Q-252): Given "Battery stand" without keywords, then its card shows no "Add keywords"
   until the pointer is over the card; clicking it opens the panel.
 - **AC-3** (KWO-03): Given the overview, when the user tabs to "Edit keywords" of a card and presses Enter,

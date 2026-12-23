@@ -155,3 +155,13 @@ def test_details_page_without_keywords_has_the_container(client):
     http, _ = client
     page = http.get(f"/models/{STAND}").text
     assert f'data-edit-keywords="/models/{STAND}/keywords" data-title="Battery stand"></div>' in page
+
+
+def test_group_keywords_say_why_they_are_not_editable(client):
+    """KWO-09, AC-7: a tooltip on a group's keywords; no panel (KWO-04)."""
+    http, _ = client
+    for view in ("grid", "list"):
+        page = http.get(f"/?view={view}").text
+        block = re.search(r'<div class="card-keywords small group-keywords"[^>]*>', page).group(0)
+        assert 'title="Keywords of a group come from its members; edit them on the members\' pages."' in block
+        assert "data-edit-keywords" not in block
