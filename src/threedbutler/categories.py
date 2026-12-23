@@ -71,6 +71,7 @@ class Relocation:
     folder: Path  # the level now
     parent: list[Level]  # the levels of the new parent, from the root
     name: str  # the new folder name (LIB-05)
+    inserting: bool = False  # DEP-20: into new levels below its own place
 
     @property
     def target(self) -> Path:
@@ -83,6 +84,9 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
     if not new_levels:
         raise RenameRefused("The new path cannot be empty: a level cannot become the library folder itself.",
                             "Empty path")
+    inserted = _inserting(root, folder, len(old_levels), new_levels)
+    if inserted:
+        return inserted
     try:
         parent = resolve_levels(root, new_levels[:-1])
         name = sanitize_name(new_levels[-1].strip())
@@ -91,9 +95,7 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
     except ValueError:
         raise RenameRefused(f"“{new_levels[-1].strip()}” does not give a usable folder name.",
                             "Unusable name") from None
-    parent_folder = parent[-1].folder if parent else root
-    if parent_folder == folder or parent_folder.is_relative_to(folder):
-        raise RenameRefused("A level cannot be moved into itself.", "Inside itself")
+    parent_folder = parent[-1].folder if parent else root  # never inside the level: that inserts (DEP-20)
     if parent_folder.is_dir():
         for entry in parent_folder.iterdir():
             if entry != folder and names_equal(entry.name, name):
@@ -101,6 +103,55 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
                 raise RenameRefused(f"{here} already exists. Levels are not merged; to combine them, "
                                     "move the models one by one.", "Already exists")
     return Relocation(root, folder, parent, name)
+
+
+def _inserting(root: Path, folder: Path, depth: int, new_levels) -> Relocation | None:
+    """DEP-20: a new path that starts with the level's own path and goes deeper inserts levels below it; the
+    added levels are always new, as the level's content moves into the last of them."""
+    if len(new_levels) <= depth:
+        return None
+    try:
+        own = resolve_levels(root, new_levels[:depth])
+    except PathRefused:
+        return None
+    if own[-1].folder != folder:
+        return None
+    added: list[Level] = []
+    parent = folder
+    for name in new_levels[depth:]:
+        try:
+            name = sanitize_name(name.strip())
+        except ValueError:
+            raise RenameRefused(f"“{name.strip()}” does not give a usable folder name.", "Unusable name") from None
+        parent = parent / name
+        added.append(Level(name, parent, False))
+    return Relocation(root, folder, [*own, *added[:-1]], added[-1].name, inserting=True)
+
+
+def _insert(plan: Relocation) -> Path:
+    """DEP-20: rename the level to a temporary name next to itself, create it again with the new levels, and move
+    it in under its new name; a failed step undoes the ones before (LIB-16)."""
+    folder, target = plan.folder, plan.target
+    between = folder.parent / f".3dbutler-insert-{uuid.uuid4().hex[:8]}"
+    try:
+        _rename(folder, between)
+    except OSError as exc:
+        raise RenameRefused(f"The level could not be moved: {exc.strerror or exc}. Nothing was changed.") from None
+    created: list[Path] = []
+    try:
+        for made in (folder, *(level.folder for level in plan.parent if not level.exists)):
+            made.mkdir()
+            created.append(made)
+        _rename(between, target)
+    except OSError as exc:
+        for made in reversed(created):
+            try:
+                made.rmdir()
+            except OSError:
+                pass
+        _rename(between, folder)
+        raise RenameRefused(f"The level could not be moved: {exc.strerror or exc}. Nothing was changed.") from None
+    return target
 
 
 def relocation_status(root: Path, old_levels, new_text: str) -> tuple[str, str | None]:
@@ -121,6 +172,8 @@ def relocate_level(root: Path, old_levels, new_levels) -> Path:
     LIB-16); missing levels of the new parent are created, and levels left empty deleted (DEP-10). Returns the
     new folder. Raises RenameRefused and changes nothing if that is not possible."""
     plan = plan_relocation(root, old_levels, tuple(new_levels))
+    if plan.inserting:
+        return _insert(plan)
     folder, target = plan.folder, plan.target
     if target == folder and plan.name == folder.name:
         return folder

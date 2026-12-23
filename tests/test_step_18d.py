@@ -63,7 +63,6 @@ def test_operation_only(deep):
 
 @pytest.mark.parametrize("path, reason", [
     ("Kitchen / Drawers", "Already exists"),
-    ("Home / Kitchen / Drawers / Inner", "Inside itself"),
     ("", "Empty path"),
     ("  ", "Empty path"),
     ("Home // Drawers", "Empty level"),
@@ -87,7 +86,8 @@ def test_describe_endpoint_for_a_level(http):
     """DEP-15: the panel asks with the level it renames or moves."""
     get = lambda path: http.get("/categories/describe", params={"path": path, "level": "Home/Kitchen/Drawers"}).json()
     assert get("Home / Drawers") == {"text": "Move", "error": None}
-    assert get("Home / Kitchen / Drawers / Inner") == {"text": "", "error": "Inside itself"}
+    assert get("Home / Kitchen / Drawers / Inner") == {"text": "Move", "error": None}  # DEP-20: inserts
+    assert get("Kitchen / Drawers") == {"text": "", "error": "Already exists"}
     assert http.get("/categories/describe", params={"path": "Home / Car", "level": "Home/Garage"}).json() == {
         "text": "", "error": "No longer exists"}
 

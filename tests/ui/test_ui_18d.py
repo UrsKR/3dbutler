@@ -75,8 +75,8 @@ def test_status_and_refusal_before_saving(page, live):
     field.fill("Home / Drawers")
     expect(status).to_have_text("Move")
     expect(save).to_be_enabled()
-    field.fill("Home / Kitchen / Drawers / Inner")
-    expect(status).to_have_text("Inside itself")
+    field.fill("Home / Kitchen / Lid rack / Drawers")
+    expect(status).to_have_text("Model folder in path")
     expect(status).to_have_class("panel-status path-error")
     expect(save).to_be_disabled()
     field.press("Enter")
@@ -108,3 +108,16 @@ def test_escape_cancel_and_click_outside(page, live):
     page.locator("h1, .result-count").first.click(position={"x": 2, "y": 2})
     expect(panel).to_have_count(0)
     assert (library / "Home" / "Kitchen" / "Drawers").is_dir()
+
+
+def test_insert_a_level(page, live):
+    """AC-20 (DEP-20): a path below the level's own inserts a level; the overview shows it."""
+    url, library = live
+    _pen, panel = open_panel(page, url)
+    field = panel.get_by_role("combobox", name="Path")
+    field.fill("Home / Kitchen / Drawers / Inner")
+    expect(panel.get_by_role("status")).to_have_text("Move")
+    field.press("Enter")
+    expect(page.locator(".result-count")).to_contain_text("2 models in Home / Kitchen / Drawers / Inner")
+    assert [p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()] == ["Inner"]
+    assert (library / "Home" / "Kitchen" / "Drawers" / "Inner" / "Handle").is_dir()

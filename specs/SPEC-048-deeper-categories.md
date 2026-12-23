@@ -6,8 +6,8 @@
   panel in place of the page; Q-296 to Q-299) built 2026-12-23, checked by the user; 18e (DEP-16 to DEP-18:
   category in place on the details pages, a grouping page; Q-300 to Q-304) approved by the user 2026-12-23,
   DEP-19 (the category on the overview's cards; Q-306 to Q-309) and DEP-21 (category and keywords on the group
-  page; Q-311) added and approved 2026-12-23; 18e built 2026-12-23, awaiting the user's check; 18f (DEP-20:
-  inserting levels; Q-310) approved 2026-12-23. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
+  page; Q-311) added and approved 2026-12-23; 18e built 2026-12-23, checked by the user; 18f (DEP-20:
+  inserting levels; Q-310) approved 2026-12-23, built 2026-12-23, awaiting the user's check. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
   approved by the user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user,
   2026-12-21; refined 2026-12-23)
 - Owner: (user)
@@ -122,7 +122,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | DEP-14 | The pen icon in the result heading is a button; it opens a panel below the heading, as an overlay that moves nothing on the page, as the keyword panel does (SPEC-051 KWO-01, KWO-04; overlay: user, 2026-12-23): a field "Path" holding the level's whole path, with the suggestions of DEP-06, the line of DEP-15, and the buttons "Save" and "Cancel". Enter saves, as "Save" does; Escape, "Cancel" and a click outside close the panel without saving, and the focus returns to the pen icon. Saving does what the page of 18c did (DEP-08, DEP-09, DEP-10), checked again by the server; afterwards the overview shows the level at its new place. A refusal when saving is shown in the panel, which stays open. The page "Rename or move" and its address are removed (Q-297). | Must |
-| DEP-15 | The panel's line says while typing only what saving will do: "Rename", "Move" or "No change" (for a member of a group on its details page also "Leave group", DEP-16); a path that would be refused shows a short reason in red and disables "Save" and Enter: "Already exists", "Inside itself", "Empty path", "Empty level", "Model folder in path", "Group folder in path", "File in path", "Unusable name", or "No longer exists" for a level removed meanwhile (Q-298). | Must |
+| DEP-15 | The panel's line says while typing only what saving will do: "Rename", "Move" or "No change" (for a member of a group on its details page also "Leave group", DEP-16); a path that would be refused shows a short reason in red and disables "Save" and Enter: "Already exists", "Inside itself" (until step 18f, DEP-20), "Empty path", "Empty level", "Model folder in path", "Group folder in path", "File in path", "Unusable name", or "No longer exists" for a level removed meanwhile (Q-298). | Must |
 
 ### Step 18e: category in place on the details pages (user, 2026-12-23)
 
@@ -176,8 +176,9 @@ me sort them into categories of any depth, so that I need not restructure my lib
   user types `Home / Kitchen / Drawer parts` and presses Enter, then the folder is renamed and the overview
   shows Home / Kitchen / Drawer parts; Escape closes the panel without change.
 - **AC-13** (DEP-15): Given AC-12, the line says "No change" at first, "Rename" for `Home / Kitchen / Drawer
-  parts`, "Move" for `Home / Drawers`, and "Inside itself" in red for `Home / Kitchen / Drawers / Inner`, with
-  "Save" disabled.
+  parts`, "Move" for `Home / Drawers`, and "Model folder in path" in red for `Home / Kitchen / Lid rack / Drawers`,
+  with "Save" disabled. (Until step 18f, `Home / Kitchen / Drawers / Inner` showed "Inside itself"; it now inserts
+  a level, DEP-20.)
 - **AC-14** (DEP-16): Given model "Hook" in `Home/Slatwall/Hook/`, when the user opens the category pen on its
   details page, types `Workshop / Wall` and presses Enter, then the model is at `Workshop/Wall/Hook/` and the
   page shows Workshop / Wall; the line said "No change" at first and "Move" after typing.

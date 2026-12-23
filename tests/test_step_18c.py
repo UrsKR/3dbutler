@@ -68,10 +68,7 @@ def test_target_that_exists_is_refused(deep):
     refused(deep, DRAWERS, ("Home", "Kitchen", "lid rack"), "already exists")  # a model folder there (D-7)
 
 
-def test_target_inside_itself_is_refused(deep):
-    """DEP-09: a level cannot go into itself."""
-    refused(deep, ("Home", "Kitchen"), ("Home", "Kitchen", "Drawers", "Kitchen"), "into itself")
-    refused(deep, ("Home",), ("home", "Inner"), "into itself")
+# A target inside the level itself inserts levels since step 18f: tests/test_step_18f.py (DEP-20).
 
 
 def test_empty_path_is_refused(deep):
