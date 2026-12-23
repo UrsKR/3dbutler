@@ -1,6 +1,6 @@
 # SPEC-055: What's new after an update
 
-- Status: Implemented (step 13, 2026-12-23; check by the user open). Approved by the user 2026-12-22 (Q-269)
+- Status: Implemented (step 13, 2026-12-23; checked and approved by the user). Approved by the user 2026-12-22 (Q-269)
 - Owner: (user)
 - Related: SPEC-011 (settings), SPEC-038 (applications, metainfo), SPEC-040 (updates with Homebrew), SPEC-052 (user guidance, first start)
 

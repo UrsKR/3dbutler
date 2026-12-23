@@ -88,6 +88,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-268 | Where can the changes be opened again? | A link "What's new" on the settings page, with the full history (user, 2026-12-22). | SPEC-055 NEW-06 |
 | Q-269 | Build it before the release of 1.1.0, or after step 12b? | After step 12, as step 13 (user, 2026-12-22). | Roadmap |
 | Q-270 | Settings from 1.0.x without a last seen version? | Treat as "last saw 1.0.0" (user, 2026-12-22). | SPEC-055 NEW-04 |
+| Q-271 | STEP: one filter entry for `.step` and `.stp`, or two? | One entry "STEP" (user, 2026-12-23). | SPEC-021 STE-01, STE-04 |
+| Q-272 | STEP 3D preview: deferred, or evaluate occt-import-js now? | Deferred (user, 2026-12-23). | SPEC-021 STE-05 |
+| Q-273 | G-code: category "printable", or a category of its own? | Printable (user, 2026-12-23). | SPEC-025 GCO-01 |
+| Q-274 | G-code details: which values, and where? | All values of GCO-02, in a "Print details" block below the file list; the G-code row links to it (user, 2026-12-23). | SPEC-025 GCO-02, GCO-07 |
+| Q-275 | Thumbnail order of the G-code picture? | After images, before CAD pictures (user, 2026-12-23). | SPEC-025 GCO-03 |
+| Q-276 | `.bgcode`: classify only, or also read its details? | Classify only (user, 2026-12-23). | SPEC-025 GCO-05 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |
