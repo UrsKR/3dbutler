@@ -7,7 +7,8 @@
   category in place on the details pages, a grouping page; Q-300 to Q-304) approved by the user 2026-12-23,
   DEP-19 (the category on the overview's cards; Q-306 to Q-309) and DEP-21 (category and keywords on the group
   page; Q-311) added and approved 2026-12-23; 18e built 2026-12-23, checked by the user; 18f (DEP-20:
-  inserting levels; Q-310) approved 2026-12-23, built 2026-12-23, awaiting the user's check. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
+  inserting levels; Q-310) approved 2026-12-23, built 2026-12-23, checked by the user; 18g (DEP-22: merging
+  levels; Q-312, Q-313) in review. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
   approved by the user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user,
   2026-12-21; refined 2026-12-23)
 - Owner: (user)
@@ -75,6 +76,10 @@ me sort them into categories of any depth, so that I need not restructure my lib
 - Q-311: the details page of a group shows category and keywords just as a model's does: the path with a link
   per level and the pen icon (DEP-16), the levels as marked chips (CAT-11, as long as Q-305 keeps them), and the
   keywords of its members (GRP-04), which are not editable there (SPEC-051 KWO-09) (user, 2026-12-23). See DEP-21.
+- Q-312: a level may be moved onto an existing level, which merges them: its content goes into that level, unless
+  a name exists on both sides (user, 2026-12-23; revises Q-288 and SPEC-017 D-7, which refused every existing
+  target). This is also the reverse of inserting a level (DEP-20). See DEP-22.
+- Q-313: the line says "Merge" for it; a clash shows in red (user, 2026-12-23). See DEP-22.
 - Q-310: a path below the level's own path inserts levels instead of being refused as "Inside itself": step 18f
   (user, 2026-12-23). See DEP-20.
 - Q-242: categories can be added and edited at any depth (user, 2026-12-23); see DEP-06 to DEP-09.
@@ -111,7 +116,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
 | DEP-06 | The pages New model, Import folder (one folder, one group, "Category for all" of a list) and Move (of a model and of a group) (ADD-10, ADD-48, CAT-04, GRP-17, GRP-27, GRP-28) choose the target with one field "Category" for the whole path, levels separated by "/", in place of the two fields "Category" and "Subcategory". It suggests the existing paths while typing (Q-295); typing a path that does not exist yet adds the missing levels as new folders when the model is saved or moved (Q-285). Empty means the root. Below the field, DEP-13 describes the target. | Must |
 | DEP-07 | Each level of the path follows the naming rule of LIB-05 and is compared ignoring case and leading or trailing spaces (CAT-09); a level that matches an existing one uses the existing folder's spelling. Empty levels (e.g. `Home //Kitchen`) are refused with a message. | Must |
 | DEP-08 | Any level can be renamed (CAT-06 at every depth): its folder is renamed, and everything in it keeps its place below. The pen icon in the result heading is offered for every selected level and opens one field holding the level's whole path (Q-295): built in 18c as a page "Rename or move", replaced in 18d by the panel of DEP-14 (Q-296, Q-297); changing only its last part renames the level. | Must |
-| DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path on the same page (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). Refused: a target that already exists, so that two levels are never merged silently (Q-288); a target inside the level itself; an empty path (a level cannot become the root). | Should |
+| DEP-09 | Any level can be moved to another place in the tree, with everything in it, by editing its whole path on the same page (e.g. `Kitchen / Drawers` to `Home / Kitchen / Drawers`), as a safe move (LIB-16). Refused: a target that already exists, so that two levels are never merged silently (Q-288; since step 18g an existing level is merged with, DEP-22); a target inside the level itself (since step 18f: inserts levels, DEP-20); an empty path (a level cannot become the root). | Should |
 | DEP-10 | Levels that become empty through a move, rename or delete in 3D Butler are deleted (CAT-05, at every depth). | Must |
 | DEP-11 | In the list of "Import folder" (ADD-21, ADD-23), each listed folder gets the path of the folders between the chosen folder and it, at any depth (Q-293); nothing is skipped as too deep. The list proposes no group rows (Q-292, GRP-29 withdrawn): a folder whose sub-folders hold model files is a level of the path. "Import as one group" (GRP-28) and importing one chosen folder as a group (GRP-27) stay. | Must |
 | DEP-12 | For one imported folder or group (ADD-42, GRP-27), the proposed path consists of the folders above it, from the nearest upwards, ending below the first stop folder: at least the two folders above, unless a stop folder is among them; further up only while no stop folder is met (Q-294). Stop folders: the user's home folder, the top of a disk or mounted volume, and folders named (ignoring case) Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints. | Must |
@@ -139,6 +144,12 @@ me sort them into categories of any depth, so that I need not restructure my lib
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | DEP-20 | A new path that starts with the level's own path and has more levels below it (e.g. Home / Kitchen / Drawers to Home / Kitchen / Drawers / Inner) inserts levels: everything in the level, including subfolders whose names match the added levels, moves to the last new level, which is created with the levels between it and the old place; the old level keeps its place and name and holds only the new levels (Q-310). The folder is renamed to a temporary name next to itself, the old level is created again, then the missing levels, then the folder is moved in under its new name; if a step fails, the steps before it are undone and nothing is changed (LIB-16). The line says "Move"; "Inside itself" is no longer shown (DEP-15). | Must |
+
+### Step 18g: merging levels (user, 2026-12-23)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| DEP-22 | A new path that names an existing level (case ignored; not the level itself, and not a model or group folder) merges the level into it (Q-312): everything directly in the level moves into the existing level, and the level, now empty, is removed, as are levels left empty above it (DEP-10). The line says "Merge" (Q-313). Refused when a folder or file directly in the level has the name of one directly in the existing level (case ignored; LIB-15, LIB-16): the line says "Name clash: <name>" in red ("Name clash: <name> and <n> more" for several), and nothing changes. Folders are not merged further down: a clash is refused, not merged level by level (simplicity first). System files that do not keep a folder from counting as empty (D-5, e.g. `.DS_Store`) are no clash; the level's own are deleted. This covers the reverse of DEP-20: Home / Kitchen / Drawers / Inner to Home / Kitchen / Drawers. The moves are safe moves: when one fails, the entries moved so far go back and nothing is changed. | Must |
 
 ## Acceptance criteria
 
@@ -202,6 +213,13 @@ me sort them into categories of any depth, so that I need not restructure my lib
   is changed to `Home / Kitchen / Drawers / Inner`, then the line says "Move", and after saving `Home/Kitchen/
   Drawers/Inner/Handle/` and `Home/Kitchen/Drawers/Inner/Small/` exist and `Home/Kitchen/Drawers/` holds only
   `Inner`; when the move of the folder fails, `Home/Kitchen/Drawers/` is as before.
+- **AC-22** (DEP-22): Given Home / Kitchen / Drawers holding only the level Inner with "Handle" and "Knob", when
+  Inner's path is changed to `Home / Kitchen / Drawers`, then the line says "Merge", and after saving "Handle"
+  and "Knob" are directly in `Home/Kitchen/Drawers/` and `Inner` is gone.
+- **AC-23** (DEP-22): Given Kitchen / Drawers with "Handle" and "Old handle" and Home / Kitchen / Drawers with
+  "Handle", when Kitchen / Drawers is changed to `home / kitchen / drawers`, then the line says "Name clash:
+  Handle" in red, "Save" is disabled, and nothing changes; without the clash, both models end in
+  `Home/Kitchen/Drawers/` and `Kitchen/` is removed.
 - **AC-8** (DEP-09): Given the level `Kitchen / Drawers` and no `Home / Kitchen / Drawers`, when the user
   changes its path to `Home / Kitchen / Drawers`, then everything in it is moved there; if
   `Home / Kitchen / Drawers` exists, the change is refused with a message.
