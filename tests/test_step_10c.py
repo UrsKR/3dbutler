@@ -67,7 +67,7 @@ def test_release_checks_the_window_on_linux():
 def test_version_and_release_notes():
     """Q-219: a new version, because the dependencies on Linux changed."""
     assert tuple(int(part) for part in project()["project"]["version"].split(".")) >= (0, 10, 2)
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert "0.10.2" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 
 
@@ -121,7 +121,7 @@ def test_flatpak_menu_entry_has_the_launcher_categories():
 def test_version_with_the_menu_categories():
     """Q-219: 0.10.2 is released; the Flatpak changes, so a new version."""
     assert tuple(int(part) for part in project()["project"]["version"].split(".")) >= (0, 10, 3)
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert "0.10.3" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 
 
@@ -149,7 +149,7 @@ def test_menu_text_does_not_repeat_the_name():
 def test_version_with_the_shorter_menu_text():
     """Q-219: 0.10.3 is released; the menu entry changes, so a new version: 1.0.0, the first proper release (user, 2026-12-20)."""
     assert tuple(int(part) for part in project()["project"]["version"].split(".")) >= (1, 0, 0)
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert "1.0.0" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 
 

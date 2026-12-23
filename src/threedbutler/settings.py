@@ -8,12 +8,15 @@ from pathlib import Path
 
 import platformdirs
 
+from . import __version__
+
 APP_NAME = "3DButler"
 SETTINGS_FILE = "settings.json"
 DEFAULT_PORT = 8765
 CONFIG_DIR_ENV = "THREEDBUTLER_CONFIG_DIR"
 CACHE_DIR_ENV = "THREEDBUTLER_CACHE_DIR"
 APPEARANCES = ("light", "dark", "system")  # SPEC-032 APP-01; "system" is the default (APP-02)
+VERSION_BEFORE_WHATS_NEW = "1.0.0"  # SPEC-055 Q-270: settings without a last seen version
 
 
 class SettingsError(Exception):
@@ -25,6 +28,8 @@ class Settings:
     library_root: Path | None
     port: int = DEFAULT_PORT
     appearance: str = "system"
+    # SPEC-055 NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
+    last_seen_version: str = __version__
 
 
 def default_config_dir() -> Path:
@@ -47,6 +52,13 @@ def _path(value) -> Path | None:
     return Path(value) if value else None
 
 
+def _version(value) -> str:
+    """Q-270: a missing or malformed last seen version counts as 1.0.0."""
+    if isinstance(value, str) and value and all(part.isdigit() for part in value.split(".")):
+        return value
+    return VERSION_BEFORE_WHATS_NEW
+
+
 def load_settings(config_dir: Path) -> Settings:
     path = config_dir / SETTINGS_FILE
     if not path.exists():
@@ -57,6 +69,7 @@ def load_settings(config_dir: Path) -> Settings:
             library_root=_path(data.get("library_root")),  # a former "slicer_path" is ignored (Q-090)
             port=int(data.get("port", DEFAULT_PORT)),
             appearance=data.get("appearance") if data.get("appearance") in APPEARANCES else "system",
+            last_seen_version=_version(data.get("last_seen_version")),
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
         raise SettingsError(f"{path}: {error}") from error
@@ -68,6 +81,7 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         "library_root": str(settings.library_root) if settings.library_root else None,
         "port": settings.port,
         "appearance": settings.appearance,
+        "last_seen_version": settings.last_seen_version,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
     try:

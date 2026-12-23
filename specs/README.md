@@ -73,7 +73,7 @@
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 21) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
 | [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred |
-| [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Approved (step 13) |
+| [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Implemented (step 13) |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

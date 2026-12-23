@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_release.html" import release_text %}
+{% block title %}What's new - 3D Butler{% endblock %}
+{% block content %}
+<section class="narrow whats-new-history">{# SPEC-055 NEW-06: the full history, newest first #}
+  <h1>What's new</h1>
+  {% for release in releases %}
+  <section aria-label="3D Butler {{ release.version }}">
+    <h2>3D Butler {{ release.version }} <span class="hint">{{ release.date }}</span></h2>
+    {{ release_text(release) }}
+  </section>
+  {% endfor %}
+</section>
+{% endblock %}

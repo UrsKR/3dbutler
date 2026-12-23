@@ -42,7 +42,23 @@
     {% if rescan.not_adopted %}<p class="warning" role="status">{{ rescan.not_adopted|plural("folder") }} could not be adopted. {% if request.url.path == "/" %}See the list below.{% else %}<a href="/?rescanned=1#problems">See the list in the overview</a>{% endif %}</p>{% endif %}
   </div>
   {% endif %}
+  {% if whats_new %}{% from "_release.html" import release_text %}{# SPEC-055 NEW-01, NEW-04 #}
+  <dialog class="whats-new" open aria-labelledby="whats-new-title">
+    <h2 id="whats-new-title">What's new in 3D Butler {{ version }}</h2>
+    {% for release in whats_new %}
+    <section>
+      {% if whats_new|length > 1 %}<h3>3D Butler {{ release.version }}</h3>{% endif %}
+      {{ release_text(release) }}
+    </section>
+    {% endfor %}
+    <form method="post" action="/whats-new/seen" class="buttons">{# NEW-02 #}
+      <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+      <button type="submit" class="primary" autofocus>Close</button>
+    </form>
+  </dialog>
+  <script src="{{ static('whats-new.js') }}" defer></script>
+  {% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <footer>3D Butler {{ version }}</footer>
+  <footer>3D Butler {{ version }} &middot; <a href="/whats-new">What's new</a></footer>{# SPEC-055 NEW-06 #}
 </body>
 </html>

@@ -15,6 +15,6 @@ def test_version_after_1_0_0():
     released, so 1.0.1 never appears as a release."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["version"] == "1.1.0" == threedbutler.__version__
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
     assert releases[:2] == ["1.1.0", "1.0.0"]

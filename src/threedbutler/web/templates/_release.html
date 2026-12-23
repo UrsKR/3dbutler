@@ -1,0 +1,6 @@
+{# SPEC-055: one release's changes, from the metainfo file (Q-265) #}
+{% macro release_text(release) %}
+{% for paragraph in release.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+{% if release.items %}<ul>{% for item in release.items %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+{% if not release.paragraphs and not release.items %}<p class="hint">No notes for this version.</p>{% endif %}
+{% endmacro %}

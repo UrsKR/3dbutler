@@ -426,3 +426,14 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .chip .own-icon { margin-right: .3em; }
 .details .fields .own-icon { margin-right: .15em; }
 .model-card .card-title .own-icon, .model-list .own-icon { margin-left: .3em; }
+
+/* SPEC-055: what's new */
+dialog.whats-new { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 20; }
+dialog.whats-new:not(:modal) { position: fixed; inset: 2rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); }  /* without JavaScript */
+dialog.whats-new::backdrop { background: var(--backdrop); }
+dialog.whats-new h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+dialog.whats-new h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
+dialog.whats-new ul, .whats-new-history ul { padding-left: 1.25rem; }
+dialog.whats-new li, .whats-new-history li { margin-bottom: .35rem; }
+dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }

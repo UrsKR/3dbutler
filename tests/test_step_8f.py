@@ -79,7 +79,7 @@ def test_readme_linux_download():
 
 # --- findings of the user's check on KDE (2026-12-18) --------------------------------------------------
 
-METAINFO = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+METAINFO = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
 
 
 def test_flatpak_opens_the_browser_without_a_display():

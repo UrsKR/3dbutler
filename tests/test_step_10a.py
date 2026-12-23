@@ -505,6 +505,6 @@ def test_version_and_release_notes():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = tuple(int(part) for part in project["project"]["version"].split("."))
     assert version >= (0, 10, 0)
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
     assert "0.10.0" in releases

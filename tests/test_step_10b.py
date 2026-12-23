@@ -188,6 +188,6 @@ def test_version_and_release_notes():
     """Q-219: a new version, because the answer to a second start changed."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert tuple(int(part) for part in project["project"]["version"].split(".")) >= (0, 10, 1)
-    metainfo = ROOT / "src" / "threedbutler_app" / "io.github.urskr.threedbutler-app.metainfo.xml"
+    metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     assert "0.10.1" in [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
 

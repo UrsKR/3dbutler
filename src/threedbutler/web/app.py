@@ -8,7 +8,7 @@ import hashlib
 import re
 import secrets
 import threading
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse
@@ -102,6 +102,7 @@ from ..preview import (
     thumbnail_source,
     too_large,
 )
+from ..releases import load_releases, releases_since
 from ..renaming import RenameFailed, apply_rename, plan_rename
 from ..settings import (
     APPEARANCES,
@@ -362,8 +363,16 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except SettingsError:
             return "system"
 
+    def whats_new() -> list:
+        """SPEC-055 NEW-01, NEW-04: the releases since the last one the user saw; none without settings."""
+        try:
+            return releases_since(state.settings().last_seen_version, __version__)
+        except SettingsError:
+            return []
+
     def render(request: Request, name: str, status_code: int = 200, **context):
         context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
+        context.setdefault("whats_new", whats_new())
         if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
             context.setdefault("rescan", state.last_rescan)
         return templates.TemplateResponse(request, name, context, status_code=status_code)
@@ -595,10 +604,28 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
                 return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
-        save_settings(state.config_dir, Settings(root, current.port, chosen))
+        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen))  # NEW-02
         if not state.library_override:
             app.state.library_root = root
         return RedirectResponse("/", status_code=303)
+
+    # --- SPEC-055: what's new ------------------------------------------------------------------
+
+    @app.post("/whats-new/seen")
+    async def whats_new_seen(request: Request):
+        """NEW-02: closing the dialog stores the running version; back to the page it was shown on."""
+        form = await request.form()
+        try:
+            save_settings(state.config_dir, replace(state.settings(), last_seen_version=__version__))
+        except (SettingsError, OSError):
+            pass
+        return RedirectResponse(local_target(str(form.get("next", ""))), status_code=303)
+
+    @app.get("/whats-new")
+    def whats_new_page(request: Request):
+        """NEW-06: the history, newest first; only versions with a description (user, 2026-12-23)."""
+        described = [r for r in load_releases() if r.paragraphs or r.items]
+        return render(request, "whats_new.html", releases=described, whats_new=[])
 
     @app.post("/settings/launcher")
     async def settings_launcher(request: Request):

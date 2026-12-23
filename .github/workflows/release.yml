@@ -106,7 +106,12 @@ jobs:
 
       # The software centre's name and version for 3D Butler (SPEC-038, check of 8f)
       - name: Check the AppStream metadata
-        run: appstreamcli validate --no-net src/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml
+        run: appstreamcli validate --no-net src/threedbutler/io.github.urskr.threedbutler-app.metainfo.xml
+
+      # SPEC-055 Q-265: the file lives in the package; the Flatpak module (pyproject.toml) takes it from
+      # Briefcase's copy of the application's sources
+      - name: Put the AppStream metadata next to the application's sources
+        run: cp src/threedbutler/io.github.urskr.threedbutler-app.metainfo.xml src/threedbutler_app/
 
       # Briefcase wants the icons as PNG files named by size (SPEC-038 decisions for 8f)
       - name: Prepare the icons

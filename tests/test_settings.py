@@ -69,10 +69,11 @@ def test_validate_library_root(tmp_path):
 
 
 def test_old_settings_file_with_slicer_still_loads(config_dir, tmp_path):
-    """Q-090: a slicer path from before SPEC-010 was withdrawn is ignored."""
+    """Q-090: a slicer path from before SPEC-010 was withdrawn is ignored. SPEC-055 Q-270: such an old file
+    has no last seen version and counts as having seen 1.0.0."""
     (config_dir / "settings.json").write_text(json.dumps(
         {"library_root": str(tmp_path), "slicer_path": "/Applications/Creality Print.app", "port": 9000}), encoding="utf-8")
-    assert load_settings(config_dir) == Settings(library_root=tmp_path, port=9000)
+    assert load_settings(config_dir) == Settings(library_root=tmp_path, port=9000, last_seen_version="1.0.0")
 
 
 def test_saved_file_has_no_slicer(config_dir, tmp_path):
