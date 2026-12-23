@@ -1,6 +1,6 @@
 # SPEC-025: G-code files
 
-- Status: Implemented (step 14b, 2026-12-23, version 1.1.0; check by the user open). Approved by the user 2026-12-23. Earlier: Deferred (decision 2026-12-13, Q-036: one
+- Status: Implemented (step 14b, 2026-12-23, version 1.1.0; checked and approved by the user). Approved by the user 2026-12-23. Earlier: Deferred (decision 2026-12-13, Q-036: one
   spec per file type, later)
 - Owner: (user)
 - Related: SPEC-003 (FIL-02, FIL-08, FIL-10), SPEC-009 (PRV-03, PRV-05), SPEC-012 and SPEC-023 FUS-04 (pictures

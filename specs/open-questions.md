@@ -34,9 +34,6 @@ affected spec. Answered questions stay here for traceability.
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
-| Q-204 | SPEC-044 | Initial state of the member sections? | All expanded. | |
-| Q-205 | SPEC-044 | "Collapse all" and "Expand all"? | Yes. | |
-| Q-206 | SPEC-044 | Remember the collapsed state per group in the browser? | Yes; otherwise every preview click expands everything again. | |
 | Q-207 | SPEC-045 | Which files must have a part name: all, or CAD and printable (as rule 0)? How are the other files shown then? | Open. | |
 | Q-208 | SPEC-045 | Where is the file name still shown (tooltip, edit page, switch, column)? | Open. | |
 | Q-209 | SPEC-045 | Hiding automatic, or a setting (per model, per group, global)? | Open. | |
@@ -96,6 +93,13 @@ affected spec. Answered questions stay here for traceability.
 | Q-276 | `.bgcode`: classify only, or also read its details? | Classify only (user, 2026-12-23). | SPEC-025 GCO-05 |
 | Q-277 | Preview icon for G-code rows with a picture? | Yes, showing it in place of the 3D view (user, 2026-12-23). | SPEC-025 GCO-08 |
 | Q-278 | Tidying G-code files? | No tidy name when another model file has the same name without extension; otherwise as before (user, 2026-12-23). | SPEC-025 GCO-09 |
+| Q-204 | Initial state of the member sections? | All expanded (user, 2026-12-23). | SPEC-044 COL-03 |
+| Q-205 | "Collapse all" and "Expand all"? | Yes (user, 2026-12-23). | SPEC-044 COL-04 |
+| Q-206 | Remember the collapsed state per group in the browser? | Yes, per member, also when the user comes back to the group later (user, 2026-12-23). | SPEC-044 COL-05 |
+| Q-279 | Collapsible sections of a model's file list: in SPEC-044 or a new spec? | Extend SPEC-044, step 15 (user, 2026-12-23). | SPEC-044 COL-07 |
+| Q-280 | Which file sections? | Model page, grouped by type and by part; group page tables stay without sections (user, 2026-12-23). | SPEC-044 COL-07 |
+| Q-281 | Remember the file sections' state per model or per kind of section? | Per model (user, 2026-12-23). | SPEC-044 COL-08 |
+| Q-282 | Initial state of the file sections? | All expanded (user, 2026-12-23). | SPEC-044 COL-08 |
 | Q-200 | Own model files of a group: one new member per name, or all into one? | One per name without extension, as FIX-01 for unsorted models (user, 2026-12-19). | SPEC-043 |
 | Q-201 | Move link files into the new member when exactly one is created? | Yes; otherwise they stay with the group (user, 2026-12-19). | SPEC-043 |
 | Q-202 | New members without the keyword "auto-adopted"? | Yes, no keyword (user, 2026-12-19). | SPEC-043 |

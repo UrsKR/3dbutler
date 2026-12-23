@@ -3,7 +3,7 @@
 - Status: Draft (noted at the user's request 2026-12-19; to be refined; scheduled at the end of the roadmap)
 - Owner: (user)
 - Related: SPEC-027 (part names, PRT-03, PRT-04, PRT-07, PRT-08, PRT-11), SPEC-006 (details page,
-  DET-04), SPEC-014 (GRP-13, group page), SPEC-044 (collapsible members), SPEC-001 (LIB-14, rule 0)
+  DET-04), SPEC-014 (GRP-13, group page), SPEC-044 (collapsible sections), SPEC-001 (LIB-14, rule 0)
 
 ## Purpose
 
