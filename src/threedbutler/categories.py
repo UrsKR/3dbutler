@@ -11,14 +11,18 @@ from .groups import GROUP_RECORD_NAME
 from .moving import remove_empty_directories
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
-from .text import plural
 
 # Replaceable in tests to simulate failures (D-8).
 _rename = os.rename
 
 
 class RenameRefused(ValueError):
-    """The level cannot be renamed or moved; nothing was changed (LIB-16)."""
+    """The level cannot be renamed or moved; nothing was changed (LIB-16). short: the reason in a few words, for
+    the panel's line (SPEC-048 DEP-15)."""
+
+    def __init__(self, message: str, short: str = ""):
+        super().__init__(message)
+        self.short = short
 
 
 def _find(parent: Path, name: str, label: str) -> Path:
@@ -46,7 +50,7 @@ def level_folder(root: Path, levels) -> Path:
             folder = _find(folder, name, "level")
         except RenameRefused:
             raise RenameRefused(f"The level “{label(levels[:depth + 1])}” no longer exists. "
-                                "Please rescan the library.") from None
+                                "Please rescan the library.", "No longer exists") from None
     return folder
 
 
@@ -77,41 +81,39 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
     """Check a rename or move of the level old_levels to new_levels; raises RenameRefused (DEP-09, DEP-13)."""
     folder = level_folder(root, old_levels)
     if not new_levels:
-        raise RenameRefused("The new path cannot be empty: a level cannot become the library folder itself.")
+        raise RenameRefused("The new path cannot be empty: a level cannot become the library folder itself.",
+                            "Empty path")
     try:
         parent = resolve_levels(root, new_levels[:-1])
         name = sanitize_name(new_levels[-1].strip())
     except PathRefused as refused:
-        raise RenameRefused(str(refused)) from None
+        raise RenameRefused(str(refused), refused.short) from None
     except ValueError:
-        raise RenameRefused(f"“{new_levels[-1].strip()}” does not give a usable folder name.") from None
+        raise RenameRefused(f"“{new_levels[-1].strip()}” does not give a usable folder name.",
+                            "Unusable name") from None
     parent_folder = parent[-1].folder if parent else root
     if parent_folder == folder or parent_folder.is_relative_to(folder):
-        raise RenameRefused("A level cannot be moved into itself.")
+        raise RenameRefused("A level cannot be moved into itself.", "Inside itself")
     if parent_folder.is_dir():
         for entry in parent_folder.iterdir():
             if entry != folder and names_equal(entry.name, name):
                 here = label([*(level.name for level in parent), entry.name])
                 raise RenameRefused(f"{here} already exists. Levels are not merged; to combine them, "
-                                    "move the models one by one.")
+                                    "move the models one by one.", "Already exists")
     return Relocation(root, folder, parent, name)
 
 
-def describe_relocation(root: Path, old_levels, new_text: str, models: int) -> tuple[str, str | None]:
-    """DEP-13: what renaming or moving the level will do, e.g. "Renames Drawers to Drawer parts.", or ("", the
-    reason it would be refused). models: the number of models in the level."""
+def relocation_status(root: Path, old_levels, new_text: str) -> tuple[str, str | None]:
+    """SPEC-048 DEP-15: what saving the panel will do, "Rename", "Move" or "No change", or ("", the reason in a
+    few words) if it would be refused (Q-298)."""
     try:
         plan = plan_relocation(root, old_levels, parse_levels(new_text))
     except (RenameRefused, PathRefused) as refused:
-        return "", str(refused)
+        return "", refused.short or str(refused)
     old = plan.folder
-    if plan.target.parent == old.parent:
-        return ("No change.", None) if plan.name == old.name else (f"Renames {old.name} to {plan.name}.", None)
-    into = f"into {label(level.name for level in plan.parent)}" if plan.parent else "to the first level"
-    renamed = "" if names_equal(plan.name, old.name) else f", as {plan.name}"
-    created = [level.name for level in plan.parent if not level.exists]
-    new = f" New: {label(created)}." if created else ""
-    return f"Moves {old.name} with {plural(models, 'model')} {into}{renamed}.{new}", None
+    if plan.target.parent != old.parent:
+        return "Move", None
+    return ("No change", None) if plan.name == old.name else ("Rename", None)
 
 
 def relocate_level(root: Path, old_levels, new_levels) -> Path:

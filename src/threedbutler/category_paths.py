@@ -18,7 +18,12 @@ STOP_NAMES = {name.casefold() for name in (
 
 
 class PathRefused(ValueError):
-    """The typed path cannot be used; nothing was changed (DEP-07, DEP-13)."""
+    """The typed path cannot be used; nothing was changed (DEP-07, DEP-13). short: the reason in a few words,
+    for the panel's line (DEP-15)."""
+
+    def __init__(self, message: str, short: str = ""):
+        super().__init__(message)
+        self.short = short
 
 
 def parse_levels(text: str | None) -> tuple[str, ...]:
@@ -27,7 +32,7 @@ def parse_levels(text: str | None) -> tuple[str, ...]:
         return ()
     levels = tuple(part.strip() for part in text.split(SEPARATOR))
     if not all(levels):
-        raise PathRefused(EMPTY_LEVEL)
+        raise PathRefused(EMPTY_LEVEL, "Empty level")
     return levels
 
 
@@ -67,14 +72,14 @@ def resolve_levels(root: Path, levels) -> list[Level]:
         try:
             folder = resolve_folder(parent, name)
         except ValueError:
-            raise PathRefused(f"“{name}” does not give a usable folder name.") from None
+            raise PathRefused(f"“{name}” does not give a usable folder name.", "Unusable name") from None
         here = label([*(level.name for level in resolved), folder.name])
         if folder.exists() and not folder.is_dir():
-            raise PathRefused(f"{here} is a file, not a folder.")
+            raise PathRefused(f"{here} is a file, not a folder.", "File in path")
         if (folder / SIDECAR_NAME).exists():
-            raise PathRefused(f"{here} is a model folder, not a category.")
+            raise PathRefused(f"{here} is a model folder, not a category.", "Model folder in path")
         if (folder / GROUP_RECORD_NAME).exists():
-            raise PathRefused(f"{here} is a group folder, not a category.")
+            raise PathRefused(f"{here} is a group folder, not a category.", "Group folder in path")
         resolved.append(Level(folder.name, folder, folder.exists()))
         parent = folder
     return resolved

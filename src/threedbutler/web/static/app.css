@@ -325,6 +325,17 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 /* Rename category (SPEC-017 CAT-06, step 2j) */
 .result-count .rename-category { display: inline-flex; vertical-align: -1px; margin-left: .35rem; padding: .15rem; border-radius: 4px; color: var(--muted); }
 .result-count .rename-category:hover, .result-count .rename-category:focus-visible { color: var(--accent); background: var(--accent-soft); }
+.result-count button.rename-category { border: 0; background: none; cursor: pointer; font: inherit; }
+.result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+/* SPEC-048 DEP-14: the panel below the result heading */
+.category-panel { display: flex; flex-direction: column; gap: .4rem; width: min(26rem, 100%); box-sizing: border-box;
+  margin: .2rem 0 .8rem; padding: .5rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
+.category-panel label { font-size: .85rem; color: var(--muted); }
+.category-panel input { width: 100%; box-sizing: border-box; }
+.category-panel .panel-status { margin: 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
+.category-panel .panel-status.path-error { color: var(--error); }
+.category-panel .buttons { gap: .5rem; margin-top: .1rem; }
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
 .icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }

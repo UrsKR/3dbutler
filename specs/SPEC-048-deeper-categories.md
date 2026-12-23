@@ -3,7 +3,7 @@
 - Status: Partly implemented: 18a (DEP-01 to DEP-05) built 2026-12-23, checked by the user; 18b (adding: DEP-06,
   DEP-07, DEP-10 to DEP-13 for the forms) built 2026-12-23, checked by the user; 18c (editing levels: DEP-08, DEP-09, DEP-13 for the "Rename or
   move" page) built 2026-12-23, checked by the user; 18d (DEP-14, DEP-15: the panel in place of the page; Q-296
-  to Q-299) approved by the user 2026-12-23; 18e (DEP-16 to DEP-18: category in place on the details pages,
+  to Q-299) built 2026-12-23, awaiting the user's check; 18e (DEP-16 to DEP-18: category in place on the details pages,
   a grouping page; Q-300, Q-301) in review (Q-302 to Q-304 answered). DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c approved by the
   user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user, 2026-12-21; refined
   2026-12-23)
@@ -141,7 +141,7 @@ me sort them into categories of any depth, so that I need not restructure my lib
   Printables / Home / Kitchen; given `<home>/Documents/3D Models/Home/Kitchen/Lid rack/`, Home / Kitchen;
   given `<home>/Downloads/Lid rack/`, the root (empty); given `/data/archive/Lid rack/` with no stop folder
   below the top of the disk, data / archive.
-- **AC-11** (DEP-13): Given the level Home / Kitchen / Drawers with 3 models, when the user types
+- **AC-11** (DEP-13; since 18d replaced by AC-13): Given the level Home / Kitchen / Drawers with 3 models, when the user types
   `Home / Kitchen / Drawer parts` on its "Rename or move" page, then the page says "Renames Drawers to
   Drawer parts"; when the user types `Home / Kitchen / Drawers / Inner`, it says the level cannot be moved
   into itself and the button is disabled.

@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
+{% from "_path_field.html" import path_choices %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
 <script src="{{ static('menu.js') }}" defer></script>
 <script type="module" src="{{ static('thumbnails.js') }}"></script>
-<script src="{{ static('keyword-panel.js') }}" defer></script>{% endblock %}
+<script src="{{ static('keyword-panel.js') }}" defer></script>
+<script src="{{ static('category-panel.js') }}" defer></script>{% endblock %}
 {% block actions %}
   <details class="menu">{# SPEC-005 OVR-17 #}
     <summary class="button primary">Import</summary>
@@ -129,4 +131,5 @@
   </section>
 </div>
 <datalist id="keyword-suggestions">{% for name, _ in keyword_counts %}<option value="{{ name }}">{% endfor %}</datalist>{# SPEC-051 KWO-01, KEY-04 #}
+{{ path_choices(category_paths) }}{# SPEC-048 DEP-14 #}
 {% endblock %}

@@ -113,31 +113,22 @@ def client(config_dir, shelf):
 
 
 def test_overview_offers_rename(client):
-    """D-6; SPEC-048 DEP-08: one page "Rename or move" for every level."""
-    assert 'href="/categories/rename?cat=Home"' in client.get("/?cat=Home").text
+    """D-6; SPEC-048 DEP-08, DEP-14: a pen icon for every level, which opens the panel."""
+    assert 'data-level="Home"' in client.get("/?cat=Home").text
     page = client.get("/?cat=Home&sub=Kitchen").text
-    assert 'href="/categories/rename?cat=Home%2FKitchen"' in page
+    assert 'data-level="Home/Kitchen"' in page
     # D-6: a pen icon, named for screen readers and as tooltip, no visible text
     assert 'aria-label="Rename or move Home / Kitchen" title="Rename or move Home / Kitchen"' in page and "<svg" in page
     assert ">Rename or move Home / Kitchen<" not in page
-    assert "/categories/rename" not in client.get("/").text
-    assert "/categories/rename" not in client.get("/?nocat=1").text
-    assert "/categories/rename" not in client.get("/?cat=Home&nosub=1").text
+    assert 'class="rename-category"' not in client.get("/").text
+    assert 'class="rename-category"' not in client.get("/?nocat=1").text
+    assert 'class="rename-category"' not in client.get("/?cat=Home&nosub=1").text
 
 
-def test_rename_page(client):
-    """SPEC-048 DEP-08: the whole path in one field; old addresses with cat and sub still open the page."""
-    page = client.get("/categories/rename?cat=Home&sub=Kitchen").text
-    assert 'name="new_path" value="Home / Kitchen"' in page and "<h1>Rename or move Home / Kitchen</h1>" in page
-    assert client.get("/categories/rename?cat=Attic").status_code == 404
-
-
-def test_rename_via_page(client, shelf):
-    """AC-10, D-9: same model addresses, index updated without a rescan."""
-    response = client.post("/categories/rename", data={"cat": "Home", "sub": "Kitchen", "new_name": "Cooking"},
-                           follow_redirects=False)
-    assert response.status_code == 303
-    assert response.headers["location"] == "/?cat=Home%2FCooking"  # SPEC-048 DEP-02
+def test_rename_via_panel(client, shelf):
+    """AC-10, D-9: same model addresses, index updated without a rescan; old addresses with cat and sub."""
+    response = client.post("/categories/rename", data={"cat": "Home", "sub": "Kitchen", "new_path": "Home / Cooking"})
+    assert response.json() == {"url": "/?cat=Home%2FCooking"}  # SPEC-048 DEP-02, DEP-14
     overview = client.get("/?cat=Home&sub=Cooking").text
     assert "Lid rack" in overview
     sidebar = client.get("/").text.split('class="categories"')[1].split("</nav>")[0]
@@ -148,8 +139,7 @@ def test_rename_via_page(client, shelf):
     assert keywords == ["Kitchen"]  # CAT-12
 
 
-def test_refusal_via_page(client, shelf):
-    response = client.post("/categories/rename", data={"cat": "Home", "new_name": "Garden"})
-    assert response.status_code == 400 and 'role="alert"' in response.text and "already exists" in response.text
-    assert 'value="Garden"' in response.text
+def test_refusal_via_panel(client, shelf):
+    response = client.post("/categories/rename", data={"cat": "Home", "new_path": "Garden"})
+    assert response.status_code == 400 and "already exists" in response.json()["error"]
     assert (shelf / "Home").is_dir()

@@ -28,7 +28,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
 from ..bulk_import import BulkGroup, BulkJob, preview_bulk
-from ..categories import RenameRefused, describe_relocation, level_folder, relocate_level
+from ..categories import RenameRefused, level_folder, relocate_level, relocation_status
 from ..category_paths import PathRefused, describe_path, parse_levels
 from ..creators import OWN_CREATION, is_own_creation
 from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
@@ -496,6 +496,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
+            "category_paths": path_choices(library),  # SPEC-048 DEP-14 with DEP-06
             "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
             "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
             "adopted_filter": adopted,
@@ -1844,70 +1845,42 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- renaming categories (SPEC-017 CAT-06, D-6 to D-9; SPEC-001 LIB-16) ------------------
 
-    def level_page(request: Request, library: Library, folder: Path, new_path: str, status_code: int = 200,
-                   error: str | None = None):
-        """SPEC-048 DEP-08, DEP-09, DEP-13: one page to rename or move a level, with its whole path."""
-        levels = folder.relative_to(library.root).parts
-        status = describe_relocation(library.root, levels, new_path, models_in(library, folder))
-        return render(request, "rename_category.html", status_code=status_code, levels=levels,
-                      new_path=new_path, error=error, status=status, category_paths=path_choices(library))
-
-    def models_in(library: Library, folder: Path) -> int:
-        return sum(1 for m in library.models if m.directory.is_relative_to(folder))
-
     @app.get("/categories/describe")
     def category_describe(request: Request, path: str = "", level: str = ""):
         """SPEC-048 DEP-13: what a typed path will use and create, or why it would be refused; with level (its
-        folders joined with "/"), what renaming or moving that level to the path will do."""
+        folders joined with "/"), what renaming or moving that level to the path will do, in a word (DEP-15)."""
         library, response = library_or_page(request)
         if response:
             return JSONResponse({"text": "", "error": "The library is not available."}, status_code=503)
         if not level:
             text, error = describe_path(library.root, path)
             return JSONResponse({"text": text, "error": error})
-        levels = parse_levels(level)
-        try:
-            count = models_in(library, level_folder(library.root, levels))
-        except RenameRefused as refused:
-            return JSONResponse({"text": "", "error": str(refused)})
-        text, error = describe_relocation(library.root, levels, path, count)
+        text, error = relocation_status(library.root, parse_levels(level), path)
         return JSONResponse({"text": text, "error": error})
-
-    @app.get("/categories/rename")
-    def category_rename_get(request: Request):
-        library, response = library_or_page(request)
-        if response:
-            return response
-        try:
-            folder = level_folder(library.root, category_filter(request.query_params))  # DEP-08: any depth
-        except RenameRefused:
-            return render(request, "not_found.html", status_code=404)
-        return level_page(request, library, folder, " / ".join(folder.relative_to(library.root).parts))
 
     @app.post("/categories/rename")
     async def category_rename_post(request: Request):
+        """SPEC-048 DEP-14: saving the panel below the result heading (DEP-08, DEP-09, DEP-10); the answer names
+        the overview of the level at its new place, or the reason it was refused."""
         library, response = library_or_page(request)
         if response:
-            return response
+            return JSONResponse({"error": "The library is not available."}, status_code=503)
         form = await request.form()
         old_levels = category_filter(form)
-        if "new_path" in form:  # DEP-08, DEP-09
-            new_path = str(form.get("new_path", ""))
-        else:  # an older form: only the new name of the level (CAT-06)
-            new_path = " / ".join([*old_levels[:-1], str(form.get("new_name", "")).strip()])
+        new_path = str(form.get("new_path", ""))
         try:
             old = level_folder(library.root, old_levels)
         except RenameRefused as exc:
-            return render(request, "not_found.html", status_code=404, message=str(exc))
+            return JSONResponse({"error": str(exc)}, status_code=404)
         try:
             target = await run_in_threadpool(relocate_level, library.root, old_levels, parse_levels(new_path))
         except (RenameRefused, PathRefused) as exc:
-            return level_page(request, library, old, new_path, 400, str(exc))
+            return JSONResponse({"error": str(exc)}, status_code=400)
         if target != old:
             for card in list(library.cards):  # D-9: index updated without a full rescan; a group with its members
                 if card.directory.is_relative_to(old):
                     state.add(target / card.directory.relative_to(old))
-        return RedirectResponse(path_query(target.relative_to(library.root).parts), status_code=303)  # DEP-02
+        return JSONResponse({"url": path_query(target.relative_to(library.root).parts)})  # DEP-02
 
     # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------
 
