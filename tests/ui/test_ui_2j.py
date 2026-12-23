@@ -59,7 +59,8 @@ def test_refusal(page, live):
     url, library = live
     page.goto(url + "/?cat=Home")
     page.get_by_role("button", name="Rename or move Home").click()
+    make_model(library, "Garden/Kitchen/Rake")  # SPEC-048 DEP-22: a merge is refused on a name clash
     page.get_by_label("Path").fill("garden")
-    expect(page.locator(".category-panel .panel-status")).to_have_text("Already exists")  # SPEC-048 DEP-15
+    expect(page.locator(".category-panel .panel-status")).to_have_text("Name clash: Kitchen")
     expect(page.get_by_role("button", name="Save")).to_be_disabled()
     assert (library / "Home").is_dir()

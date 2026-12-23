@@ -62,7 +62,7 @@ def test_operation_only(deep):
 
 
 @pytest.mark.parametrize("path, reason", [
-    ("Kitchen / Drawers", "Already exists"),
+    ("Home / Kitchen / Lid rack", "Already exists"),  # a model folder (since step 18g a level is merged with)
     ("", "Empty path"),
     ("  ", "Empty path"),
     ("Home // Drawers", "Empty level"),
@@ -87,7 +87,7 @@ def test_describe_endpoint_for_a_level(http):
     get = lambda path: http.get("/categories/describe", params={"path": path, "level": "Home/Kitchen/Drawers"}).json()
     assert get("Home / Drawers") == {"text": "Move", "error": None}
     assert get("Home / Kitchen / Drawers / Inner") == {"text": "Move", "error": None}  # DEP-20: inserts
-    assert get("Kitchen / Drawers") == {"text": "", "error": "Already exists"}
+    assert get("Kitchen / Drawers") == {"text": "Merge", "error": None}  # DEP-22
     assert http.get("/categories/describe", params={"path": "Home / Car", "level": "Home/Garage"}).json() == {
         "text": "", "error": "No longer exists"}
 
@@ -157,8 +157,9 @@ def test_unchanged_path_saves_nothing(http, deep):
 
 def test_refusal_when_saving(http, deep):
     """DEP-14: the server checks again; the reason is shown in the panel, nothing changes."""
+    make_model(deep, "Kitchen/Drawers/Handle")  # DEP-22: a name clash
     response = http.post("/categories/rename", data={"cat": "Kitchen/Drawers", "new_path": "Home / Kitchen / Drawers"})
-    assert response.status_code == 400 and "already exists" in response.json()["error"]
+    assert response.status_code == 400 and "exist in both" in response.json()["error"]
     assert (deep / "Kitchen" / "Drawers").is_dir()
 
 

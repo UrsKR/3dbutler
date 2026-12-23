@@ -68,11 +68,13 @@ def refused(root, category, subcategory, new_name, text):
     assert snapshot(root) == before
 
 
-def test_no_merging(shelf):
-    """AC-11, D-7."""
-    refused(shelf, "Home", None, "garden", "already exists")
+def test_merging_unless_names_clash(shelf):
+    """AC-11, D-7; since SPEC-048 step 18g an existing level is merged with, unless names clash (DEP-22)."""
+    (shelf / "Garden" / "Kitchen").mkdir()
+    refused(shelf, "Home", None, "garden", "Kitchen exist in both")
     (shelf / "Home" / "Storage").mkdir()
-    refused(shelf, "Home", "Kitchen", "storage", "already exists")
+    assert rename_category(shelf, "Home", "Kitchen", "storage") == shelf / "Home" / "Storage"
+    assert (shelf / "Home" / "Storage" / "Lid rack").is_dir() and not (shelf / "Home" / "Kitchen").exists()
 
 
 def test_name_of_model_folder_or_file(shelf):
@@ -140,6 +142,7 @@ def test_rename_via_panel(client, shelf):
 
 
 def test_refusal_via_panel(client, shelf):
+    (shelf / "Garden" / "Kitchen").mkdir()  # SPEC-048 DEP-22: a name clash
     response = client.post("/categories/rename", data={"cat": "Home", "new_path": "Garden"})
-    assert response.status_code == 400 and "already exists" in response.json()["error"]
+    assert response.status_code == 400 and "exist in both" in response.json()["error"]
     assert (shelf / "Home").is_dir()

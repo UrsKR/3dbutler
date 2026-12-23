@@ -63,8 +63,9 @@ def refused(root, old, new, text):
 
 
 def test_target_that_exists_is_refused(deep):
-    """AC-8 (DEP-09, Q-288): levels are never merged."""
-    refused(deep, ("Kitchen", "Drawers"), DRAWERS, "already exists")
+    """AC-8 (DEP-09, Q-288); since step 18g an existing level is merged with unless names clash (DEP-22)."""
+    make_model(deep, "Kitchen/Drawers/Handle")
+    refused(deep, ("Kitchen", "Drawers"), DRAWERS, "exist in both")
     refused(deep, DRAWERS, ("Home", "Kitchen", "lid rack"), "already exists")  # a model folder there (D-7)
 
 

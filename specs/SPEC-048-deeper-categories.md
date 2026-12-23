@@ -8,7 +8,7 @@
   DEP-19 (the category on the overview's cards; Q-306 to Q-309) and DEP-21 (category and keywords on the group
   page; Q-311) added and approved 2026-12-23; 18e built 2026-12-23, checked by the user; 18f (DEP-20:
   inserting levels; Q-310) approved 2026-12-23, built 2026-12-23, checked by the user; 18g (DEP-22: merging
-  levels; Q-312, Q-313) in review. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
+  levels; Q-312, Q-313) approved 2026-12-23, built 2026-12-23, awaiting the user's check. DEP-11 to DEP-13 added (Q-292 to Q-295) and the split into 18b and 18c
   approved by the user 2026-12-23. Approved (user, 2026-12-23); roadmap step 18, split into 18a and 18b (user,
   2026-12-21; refined 2026-12-23)
 - Owner: (user)

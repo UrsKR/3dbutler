@@ -41,7 +41,7 @@
           <li>Models can lie in folders of any depth; the category list shows every level. A rescan no longer turns folders into groups on its own.</li>
           <li>New model and Import folder take the whole category path in one field, such as "Home / Kitchen / Lids", and say while typing which levels exist and which will be created.</li>
           <li>Import folder takes over folder structures of any depth and proposes a category from the folders above the chosen one.</li>
-          <li>Any category level can be renamed or moved with everything in it, by editing its path right below the overview's heading; a short note says what will happen before saving. Adding levels after its own path inserts them, such as "Home / Kitchen / Drawers / Small parts".</li>
+          <li>Any category level can be renamed or moved with everything in it, by editing its path right below the overview's heading; a short note says what will happen before saving. Adding levels after its own path inserts them, such as "Home / Kitchen / Drawers / Small parts"; the path of an existing level merges the two, unless names clash.</li>
           <li>Keywords can be edited with one click, in the overview and on a model's page: click its keywords.</li>
           <li>A model's or group's category is changed in place: click it on its card in the overview, or the pen next to it on its page. Adding a model to a group has a page of its own.</li>
           <li>A group's page shows its category and its members' keywords, as a model's page does.</li>

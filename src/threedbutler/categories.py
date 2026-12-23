@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .category_paths import Level, PathRefused, label, parse_levels, resolve_levels
 from .groups import GROUP_RECORD_NAME
-from .moving import remove_empty_directories
+from .moving import METADATA_FILES, remove_empty_directories
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
 
@@ -72,10 +72,11 @@ class Relocation:
     parent: list[Level]  # the levels of the new parent, from the root
     name: str  # the new folder name (LIB-05)
     inserting: bool = False  # DEP-20: into new levels below its own place
+    into: Path | None = None  # DEP-22: the existing level it is merged into
 
     @property
     def target(self) -> Path:
-        return (self.parent[-1].folder if self.parent else self.root) / self.name
+        return self.into or (self.parent[-1].folder if self.parent else self.root) / self.name
 
 
 def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
@@ -100,9 +101,65 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
         for entry in parent_folder.iterdir():
             if entry != folder and names_equal(entry.name, name):
                 here = label([*(level.name for level in parent), entry.name])
-                raise RenameRefused(f"{here} already exists. Levels are not merged; to combine them, "
-                                    "move the models one by one.", "Already exists")
+                if not _is_level(entry):
+                    raise RenameRefused(f"{here} already exists and is not a category level.", "Already exists")
+                _check_clashes(root, folder, entry)  # DEP-22: merged with
+                return Relocation(root, folder, parent, entry.name, into=entry)
     return Relocation(root, folder, parent, name)
+
+
+def _is_level(folder: Path) -> bool:
+    return folder.is_dir() and not (folder / SIDECAR_NAME).exists() and not (folder / GROUP_RECORD_NAME).exists()
+
+
+def _content(folder: Path) -> list[Path]:
+    """What a merge moves: everything directly in the folder except the system files of D-5."""
+    return sorted((entry for entry in folder.iterdir()
+                   if not (entry.is_file() and entry.name.lower() in METADATA_FILES)),
+                  key=lambda entry: entry.name.casefold())
+
+
+def _check_clashes(root: Path, folder: Path, into: Path) -> None:
+    """DEP-22: a name directly in both levels refuses the merge; levels are not merged further down."""
+    taken = {entry.name.casefold() for entry in _content(into) if entry != folder}
+    clashes = [entry.name for entry in _content(folder) if entry.name.casefold() in taken]
+    if clashes:
+        more = f" and {len(clashes) - 1} more" if len(clashes) > 1 else ""
+        here = label(into.relative_to(root).parts)
+        raise RenameRefused(f"{folder.name} cannot be merged into {here}: {', '.join(clashes)} exist in both. "
+                            "Nothing was changed.", f"Name clash: {clashes[0]}{more}")
+
+
+def _merge(plan: Relocation) -> Path:
+    """DEP-22: move everything in the level into the existing one and remove the level; a failed move puts back
+    what was moved so far (LIB-16)."""
+    folder, into = plan.folder, plan.into
+    between = folder.parent / f".3dbutler-merge-{uuid.uuid4().hex[:8]}"  # its own name may be taken in into
+    try:
+        _rename(folder, between)
+    except OSError as exc:
+        raise RenameRefused(f"The level could not be merged: {exc.strerror or exc}. Nothing was changed.") from None
+    moved: list[tuple[Path, Path]] = []
+    try:
+        for entry in _content(between):
+            _rename(entry, into / entry.name)
+            moved.append((entry, into / entry.name))
+    except OSError as exc:
+        for source, target in reversed(moved):
+            _rename(target, source)
+        _rename(between, folder)
+        raise RenameRefused(f"The level could not be merged: {exc.strerror or exc}. Nothing was changed.") from None
+    for entry in between.iterdir():  # the system files of D-5
+        try:
+            entry.unlink()
+        except OSError:
+            pass
+    try:
+        between.rmdir()
+    except OSError:
+        pass  # reported at the next scan
+    remove_empty_directories(plan.root, folder.parent)  # DEP-10
+    return into
 
 
 def _inserting(root: Path, folder: Path, depth: int, new_levels) -> Relocation | None:
@@ -162,6 +219,8 @@ def relocation_status(root: Path, old_levels, new_text: str) -> tuple[str, str |
     except (RenameRefused, PathRefused) as refused:
         return "", refused.short or str(refused)
     old = plan.folder
+    if plan.into:
+        return "Merge", None  # DEP-22, Q-313
     if plan.target.parent != old.parent:
         return "Move", None
     return ("No change", None) if plan.name == old.name else ("Rename", None)
@@ -174,6 +233,8 @@ def relocate_level(root: Path, old_levels, new_levels) -> Path:
     plan = plan_relocation(root, old_levels, tuple(new_levels))
     if plan.inserting:
         return _insert(plan)
+    if plan.into:
+        return _merge(plan)
     folder, target = plan.folder, plan.target
     if target == folder and plan.name == folder.name:
         return folder

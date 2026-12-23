@@ -121,3 +121,21 @@ def test_insert_a_level(page, live):
     expect(page.locator(".result-count")).to_contain_text("2 models in Home / Kitchen / Drawers / Inner")
     assert [p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()] == ["Inner"]
     assert (library / "Home" / "Kitchen" / "Drawers" / "Inner" / "Handle").is_dir()
+
+
+def test_merge_a_level_back(page, live):
+    """AC-22 (DEP-22): the reverse of inserting a level."""
+    url, library = live
+    _pen, panel = open_panel(page, url)
+    field = panel.get_by_role("combobox", name="Path")
+    field.fill("Home / Kitchen / Drawers / Inner")
+    field.press("Enter")
+    expect(page.locator(".result-count")).to_contain_text("in Home / Kitchen / Drawers / Inner")
+    page.get_by_role("button", name="Rename or move Home / Kitchen / Drawers / Inner").click()
+    field = page.get_by_role("combobox", name="Path")
+    field.fill("Home / Kitchen / Drawers")
+    expect(page.locator("#category-panel-status")).to_have_text("Merge")
+    field.press("Enter")
+    expect(page).to_have_url(f"{url}/?cat=Home%2FKitchen%2FDrawers")
+    expect(page.locator(".result-count")).not_to_contain_text("Inner")
+    assert sorted(p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()) == ["Handle", "Knob"]
