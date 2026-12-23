@@ -77,6 +77,19 @@ def missing_part_names(files: list[FileEntry], names: dict[str, str]) -> tuple[i
     return sum(1 for f in relevant if not normalize_part_name(names.get(f.name) or "")), len(relevant)
 
 
+def shown_part_names(files: list[FileEntry], file_info: dict) -> dict[str, str]:
+    """SPEC-045 PNF-01: file name -> part name for every file with one, when all CAD and printable files have
+    a part name (the condition of rule 0, PRT-07; Q-207); otherwise empty, and so for single-part models
+    (PRT-11, Q-211)."""
+    if is_single_part(files):
+        return {}
+    names = part_names(file_info)
+    missing, total = missing_part_names(files, names)
+    if total == 0 or missing:
+        return {}
+    return {f.name: part for f in files if (part := normalize_part_name(names.get(f.name) or ""))}
+
+
 def is_single_part(files: Iterable[FileEntry]) -> bool:
     """PRT-11 (Q-094, Q-098): no CAD format and no printable format (extension, case ignored) occurs twice."""
     formats = [PurePath(f.name).suffix.casefold() for f in files

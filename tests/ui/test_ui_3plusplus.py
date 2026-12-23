@@ -78,7 +78,8 @@ def test_tidy_single_file_asks_first(page, live):
     assert "bracket_final2.stl" in files(model)
     button.click()
     dialog(page).get_by_role("button", name="Rename").click()
-    expect(page.get_by_role("cell", name="Shelf - bracket.stl", exact=True)).to_be_visible()
+    # SPEC-045 PNF-01, PNF-03: all parts are named, so the row shows the part name, the file name as tooltip
+    expect(page.locator('.part-label[title="Shelf - bracket.stl"]')).to_have_text("bracket")
     assert "Shelf - bracket.stl" in files(model)
 
 

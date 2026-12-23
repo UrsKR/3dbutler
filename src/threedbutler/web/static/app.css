@@ -254,6 +254,8 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .files .section-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin: 0 .15rem 0 0; }
 .files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .files tbody.collapsed tr:not(.group-row) { display: none; }
+/* SPEC-045 PNF-03: a part name in place of a file name; the file name is its tooltip */
+.files .part-label { text-decoration: underline dotted var(--muted); text-underline-offset: .2em; }
 
 /* Appearance choice (SPEC-032 APP-01) */
 fieldset.appearance { border: 1px solid var(--line); border-radius: var(--radius); margin: .8rem 0 0; padding: .4rem .9rem .7rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }

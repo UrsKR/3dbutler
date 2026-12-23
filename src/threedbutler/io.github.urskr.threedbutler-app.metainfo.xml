@@ -36,6 +36,7 @@
           <li>Improved renaming flow</li>
           <li>STEP and G-code files are recognised; G-code shows its print details and thumbnail.</li>
           <li>Members on group pages and file sections on model pages can be collapsed; 3D Butler remembers which.</li>
+          <li>When all CAD and printable files of a model have part names, the file list shows the part names.</li>
         </ul>
       </description>
     </release>

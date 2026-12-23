@@ -83,6 +83,7 @@ from ..parts import (
     orphaned_parts,
     part_names,
     rule_zero_note,
+    shown_part_names,
     single_part_note,
     sorted_files,
 )
@@ -942,7 +943,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                    for m in group.member_models]
         chosen = group.record.preview_file
-        return render(request, "group.html", status_code=status_code, group=group, members=members, error=error,
+        # SPEC-045 PNF-02: per member, and the group's own files like a member (Q-284)
+        labels = shown_part_names(group.files, group.record.file_info)
+        for m in group.member_models:
+            labels |= {f"{m.directory.name}/{name}": part
+                       for name, part in shown_part_names(m.files, m.record.file_info).items()}
+        return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
                       thumbnail_file=None if chosen_picture else group_thumbnail_source(group),
@@ -1286,6 +1292,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         single = is_single_part(model.files)  # PRT-11, SPEC-027 D-6: no part names shown
         names = {} if single else part_names(model.record.file_info)
         has_parts = any(names.get(f.name) for f in model.files)
+        labels = shown_part_names(model.files, model.record.file_info)  # SPEC-045 PNF-01
         if has_parts and group == "part":  # PRT-03, SPEC-027 D-2
             sections = [("part", heading, files) for heading, files in group_by_part(model.files, names)]
         else:
@@ -1305,7 +1312,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       keywords=library.model_keywords(model),
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
-                      has_parts=has_parts,
+                      has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=None if requested_picture else initial_preview(  # DET-03, D-6

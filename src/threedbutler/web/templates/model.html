@@ -61,49 +61,50 @@
   </section>
   </div>
 
+  {# SPEC-045 PNF-05: the view names a part-named file by its part name #}{% set shown_label = labels.get(shown.name, shown.name) if shown else "" %}
   {# SPEC-009 PRV-01 to PRV-03, PRV-06 to PRV-08, PRV-11; SPEC-006 DET-03 #}
   {% if shown and is_image(shown.name) %}{# SPEC-046 IMG-05, IMG-06 #}
   <section class="viewer picture-view image-view" aria-label="Preview image">
-    <img src="/models/{{ r.id }}/files/{{ shown.name|urlencode }}" alt="{{ shown.name }}">
-    <p class="viewer-status" role="status" hidden>{{ shown.name }} could not be shown.</p>
+    <img src="/models/{{ r.id }}/files/{{ shown.name|urlencode }}" alt="{{ shown_label }}">
+    <p class="viewer-status" role="status" hidden>{{ shown_label }} could not be shown.</p>
     <div class="viewer-bar">
-      <span class="viewer-name" title="{{ shown.name }}">{{ shown.name }}</span>
+      <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown.name }}">
-        <button type="submit" class="icon-link" aria-label="Use {{ shown.name }} as thumbnail" title="Use {{ shown.name }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
+        <button type="submit" class="icon-link" aria-label="Use {{ shown_label }} as thumbnail" title="Use {{ shown_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
     </div>
   </section>
   {% elif shown %}{% set large = too_large(shown) %}
-  <section class="viewer" aria-label="3D preview" data-src="/models/{{ r.id }}/files/{{ shown.name|urlencode }}" data-format="{{ preview_format(shown.name) }}" data-name="{{ shown.name }}" data-on-demand="{{ 'true' if large else 'false' }}" data-state="{{ 'waiting' if large else 'loading' }}">
-    <canvas aria-label="3D view of {{ shown.name }}"></canvas>
-    <p class="viewer-status" role="status">{% if large %}{{ shown.name }} is large and is shown on request.{% else %}Loading {{ shown.name }}&hellip;{% endif %}</p>
+  <section class="viewer" aria-label="3D preview" data-src="/models/{{ r.id }}/files/{{ shown.name|urlencode }}" data-format="{{ preview_format(shown.name) }}" data-name="{{ shown_label }}" data-on-demand="{{ 'true' if large else 'false' }}" data-state="{{ 'waiting' if large else 'loading' }}">
+    <canvas aria-label="3D view of {{ shown_label }}"></canvas>
+    <p class="viewer-status" role="status">{% if large %}{{ shown_label }} is large and is shown on request.{% else %}Loading {{ shown_label }}&hellip;{% endif %}</p>
     {% if large %}<button type="button" class="show-preview">Show preview ({{ shown.size|filesize }})</button>{% endif %}
     <div class="viewer-bar">
-      <span class="viewer-name" title="{{ shown.name }}">{{ shown.name }}</span>
+      <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
       <span class="dimensions"></span>
       {# DET-09, SPEC-009 D-7: offered for the shown file; the markers are in the file list #}
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown.name }}">
-        <button type="submit" class="icon-link" aria-label="Use {{ shown.name }} as thumbnail" title="Use {{ shown.name }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
+        <button type="submit" class="icon-link" aria-label="Use {{ shown_label }} as thumbnail" title="Use {{ shown_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
       <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 8a5 5 0 1 0 1.5-3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4.3 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </section>
-  {% elif shown_picture %}{# SPEC-012 FCP-02, SPEC-023 FUS-04, SPEC-025 GCO-03, GCO-08 #}
+  {% elif shown_picture %}{% set picture_label = labels.get(shown_picture.name, shown_picture.name) %}{# SPEC-012 FCP-02, SPEC-023 FUS-04, SPEC-025 GCO-03, GCO-08 #}
   <section class="viewer picture-view" aria-label="Preview picture">
-    <img src="{{ picture_url(model, shown_picture) }}" alt="Picture of {{ shown_picture.name }}">
+    <img src="{{ picture_url(model, shown_picture) }}" alt="Picture of {{ picture_label }}">
     <div class="viewer-bar">
-      <span class="viewer-name" title="{{ shown_picture.name }}">{{ shown_picture.name }}</span>
+      <span class="viewer-name" title="{{ shown_picture.name }}">{{ picture_label }}</span>
       <span class="picture-note">Picture saved by {{ picture_program(shown_picture.name) }}</span>
       {% if shown_picture.name in gcode_pictures and not (chosen_picture and chosen_picture.name == shown_picture.name) %}{# SPEC-025 GCO-10 #}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown_picture.name }}">
-        <button type="submit" class="icon-link" aria-label="Use {{ shown_picture.name }} as thumbnail" title="Use {{ shown_picture.name }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
+        <button type="submit" class="icon-link" aria-label="Use {{ picture_label }} as thumbnail" title="Use {{ picture_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
     </div>
@@ -151,16 +152,16 @@
         <button type="submit" name="action" value="reveal" class="icon-link prominent" aria-label="Show folder in file manager" title="Show folder in file manager"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M1.5 12.5v-9h4.2l1.5 1.6h5.3v2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.5 12.5l2-5.4h11l-2 5.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
       </form>
     </div>
-    {% set columns = 6 if has_parts else 5 %}
+    {% set columns = 6 if part_column else 5 %}
     {% if sections %}
     <table class="files" data-collapse-key="model:{{ r.id }}:{{ group }}">{# SPEC-044 COL-07, COL-08 #}
-      <colgroup><col class="col-name">{% if has_parts %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
-      <thead><tr><th>Name</th>{% if has_parts %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <colgroup><col class="col-name">{% if part_column %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
+      <thead><tr><th>Name</th>{% if part_column %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
       {% for css, heading, files in sections %}
       <tbody class="files-group files-{{ css }}" data-section="{{ heading if css == 'part' else css }}">
         <tr class="group-row"><th colspan="{{ columns }}" scope="rowgroup">{{ heading }} · {{ files|length }}</th></tr>
         {% for f in files %}
-        <tr><td>{{ f.name }}</td>{% if has_parts %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+        <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ f.name }}">{{ labels[f.name] }}</span>{% else %}{{ f.name }}{% endif %}</td>{% if part_column %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
             {% if (thumbnail_file and thumbnail_file.name == f.name) or (picture and picture.name == f.name) %}<span class="thumb-badge" role="img" aria-label="Current thumbnail" title="Current thumbnail"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="14" height="11.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.9 12.4 6.4 8l3.3 3.3 2-2 3.4 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.6" cy="6.6" r="1.25" fill="currentColor"/><path class="knockout" d="M10.6 14.6l2.9 2.9 5.4-6.6" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="check" d="M10.6 14.6l2.9 2.9 5.4-6.6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>{% endif %}
             {% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == f.name) or (not shown and shown_picture and shown_picture.name == f.name) %} aria-current="true"{% endif %} aria-label="Preview {{ f.name }}" title="Preview {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 1.5 14 4.7v6.6L8 14.5 2 11.3V4.7z M2 4.7 8 8l6-3.3M8 8v6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></a>{% endif %}

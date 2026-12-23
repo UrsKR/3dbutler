@@ -94,7 +94,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-280 | Which file sections? | Model page, grouped by type and by part; group page tables stay without sections (user, 2026-12-23). | SPEC-044 COL-07 |
 | Q-281 | Remember the file sections' state per model or per kind of section? | Per model (user, 2026-12-23). | SPEC-044 COL-08 |
 | Q-282 | Initial state of the file sections? | All expanded (user, 2026-12-23). | SPEC-044 COL-08 |
-| Q-207 | Which files need a part name? | CAD and printable only; other files show file names (user, 2026-12-23). | SPEC-045 PNF-01 |
+| Q-207 | Which files need a part name? | CAD and printable only; once they are all named, every file with a part name shows it, other files too (user, 2026-12-23). | SPEC-045 PNF-01 |
 | Q-208 | Where is the file name still shown? | Tooltip and edit page (user, 2026-12-23). | SPEC-045 PNF-03 |
 | Q-209 | Automatic or a setting? | Automatic (user, 2026-12-23). | SPEC-045 PNF-01 |
 | Q-210 | Groups: whole page or per member? | Per member; one fully part-named member is enough for it (user, 2026-12-23). | SPEC-045 PNF-02 |
