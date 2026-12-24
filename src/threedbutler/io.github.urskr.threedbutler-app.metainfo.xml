@@ -28,6 +28,11 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.1" date="2026-12-24">
+      <description>
+        <p>The list of changes in version 1.1.0 is shown correctly in What's new and in Linux software centres.</p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-24">
       <description>
         <ul>

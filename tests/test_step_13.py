@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from conftest import make_model
 from fastapi.testclient import TestClient
+from markupsafe import escape
 
 import threedbutler
 from threedbutler.releases import is_newer, load_releases, releases_since
@@ -43,7 +44,7 @@ def test_linux_build_takes_the_metainfo_from_the_package():
 def test_releases_newest_first_with_dates():
     releases = load_releases()
     assert releases[0].version == threedbutler.__version__
-    assert [r.version for r in releases][:2] == ["1.1.0", "1.0.0"]
+    assert [r.version for r in releases][:3] == ["1.1.1", "1.1.0", "1.0.0"]
     assert releases[-1].version == "0.8.0"
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r.date) for r in releases)
 
@@ -100,7 +101,8 @@ def test_dialog_after_an_update(config_dir, library):
     shown = dialog(client.get("/").text)
     assert shown is not None
     assert f"What's new in 3D Butler {threedbutler.__version__}" in shown
-    assert load_releases()[0].items[0] in shown or load_releases()[0].paragraphs[0] in shown
+    current = load_releases()[0]
+    assert str(escape((current.paragraphs + current.items)[0])) in shown
 
 
 def test_dialog_on_other_pages_too(config_dir, library):
@@ -137,7 +139,7 @@ def test_skipped_versions_newest_first(config_dir, library):
     client = client_having_seen(config_dir, library, "0.10.3")
     shown = dialog(client.get("/").text)
     headings = re.findall(r"<h3>3D Butler ([\d.]+)", shown)
-    assert headings == ["1.1.0", "1.0.0"]
+    assert headings == ["1.1.1", "1.1.0", "1.0.0"]
 
 
 def test_no_dialog_when_up_to_date(config_dir, library):
@@ -182,6 +184,6 @@ def test_history_lists_all_versions_newest_first(config_dir, library):
     page = client.get("/whats-new").text
     headings = re.findall(r"<h2>3D Butler ([\d.]+)", page)
     assert headings == [r.version for r in load_releases() if r.paragraphs or r.items]
-    assert headings[:2] == ["1.1.0", "1.0.0"]
+    assert headings[:3] == ["1.1.1", "1.1.0", "1.0.0"]
     assert "0.10.3" not in page  # NEW-06 (user, 2026-12-23): only versions with a description
     assert dialog(page) is None
