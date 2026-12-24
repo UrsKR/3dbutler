@@ -53,9 +53,9 @@
           </li>
           <li>New file types
             <ul>
-              * Bitmap images (png, jpg)
-              * STEP
-              * G-Code
+              <li>Bitmap images (png, jpg)</li>
+              <li>STEP</li>
+              <li>G-Code</li>
             </ul>
           </li>
         </ul>
