@@ -66,8 +66,8 @@
 | [SPEC-045](SPEC-045-part-names-instead-of-file-names.md) | Part names instead of file names | Implemented (step 16) |
 | [SPEC-046](SPEC-046-images-as-thumbnails.md) | Images as thumbnails | Implemented (step 11) |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
-| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Partly implemented (step 18: 18a to 18g built; 18g awaiting the user's check) |
-| [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft (step 19) |
+| [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Implemented (step 18) |
+| [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Draft, on hold (SPEC-050 first) |
 | [SPEC-050](SPEC-050-guided-cleanup.md) | Guided clean-up of the library | Draft (step 20) |
 | [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21); KWO-09 awaiting the user's check |
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 22) |
@@ -76,6 +76,7 @@
 | [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Implemented (step 13) |
 | [SPEC-056](SPEC-056-collapse-all.md) | "Collapse all" and "Expand all" on the group page | Deferred |
 | [SPEC-057](SPEC-057-bulk-keywords.md) | Keywords for several models at once | Deferred |
+| [SPEC-058](SPEC-058-part-names-by-pattern.md) | Part names from file names by a regular expression | Deferred |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

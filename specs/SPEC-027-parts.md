@@ -29,7 +29,7 @@ from model title and part name (LIB-14, rule 0).
 | PRT-03 | The system shall show the part name in the file list of the details page and allow sorting/grouping the file list by part. | Must |
 | PRT-04 | The system shall allow the same part name on several files (e.g. CAD and printable file of the same part). | Must |
 | PRT-05 | When a file is renamed or removed outside 3D Butler, the system shall show its part name as orphaned after a rescan and let the user re-assign or drop it, instead of silently losing it. | Should |
-| PRT-06 | The system shall propose a part name derived from the file name (e.g. `pen-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
+| PRT-06 | (Generalised by SPEC-058, deferred: part names from file names by a regular expression.) The system shall propose a part name derived from the file name (e.g. `pen-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
 | PRT-07 | When every CAD and printable file of a model has a part name, renaming the model renames them to `<title> - <part name>.<extension>` (LIB-14, rule 0; Q-051). | Must |
 | PRT-08 | The system shall show, while part names are edited, whether all CAD and printable files have one, i.e. whether rule 0 applies at the next rename. | Should |
 | PRT-09 | Part name plus extension shall be unique within a model; a duplicate is reported when it is entered. | Must |

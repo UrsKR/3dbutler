@@ -12,17 +12,19 @@ affected spec. Answered questions stay here for traceability.
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
 | Q-237 | SPEC-047 | 7z and RAR as well? Python reads neither without extra libraries (to verify). | | |
 | Q-238 | SPEC-047 | one archive with many models (crowdfunding rewards): show it as one model with a long list, or offer later to split it into models (would need extraction, so not in this spec)? | | |
-| Q-244 | SPEC-049 | which sub-folders belong to the model: all, only those without own sub-folders, or only those with typical names (STL, Supported, Unsupported, Parts, Files)? Or should the user decide per folder? | | |
-| Q-245 | SPEC-049 | should a folder with own model files and model sub-folders become a group automatically at any level, or be marked as group by the user (GRP-19)? | | |
-| Q-246 | SPEC-049 | does renaming a model rename the files in its sub-folders (rules of LIB-14)? | | |
-| Q-247 | SPEC-049 | do sub-folders without model files (`Images/`, `Docs/`) belong to the model too (their images for SPEC-046, their files in the file list)? | | |
 | Q-248 | SPEC-050 | which proposals per kind? For example: too deep -> move up to a chosen category; nested -> make a group, make a sub-folder part of the model (SPEC-049) or move the inner folder out; files outside model folders -> create model folders (exists, SPEC-041). | | |
 | Q-249 | SPEC-050 | one by one, all of a kind at once, or both? With one confirmation for a whole batch? | | |
 | Q-250 | SPEC-050 | an undo of a whole clean-up session (a log of the moves), or only the safety of each step? | | |
-| Q-251 | SPEC-050 | does SPEC-048 or SPEC-049 change first which problems exist? (Their answers shrink this spec.) | | |
+| Q-326 | SPEC-050 | order of the kinds in the clean-up wizard: waits for the counts per kind of the library that gave the feedback | | |
+| Q-327 | SPEC-050 | does the wizard remember skipped problems for the next time, or start over each time? | | |
 | Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
 | Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
 | Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
+| Q-321 | SPEC-058 | "find part names" by regular expression: derive them from the file names, or search existing part names? | Derive them from the file names. | |
+| Q-322 | SPEC-058 | which part of the match is the part name: first capture group, a named group, or the whole match; with or without extension? | | |
+| Q-323 | SPEC-058 | overwrite part names already set, or fill only empty ones? | | |
+| Q-324 | SPEC-058 | which guidance first (examples from the model's own file names, ready-made patterns, marking a part of a file name)? | | |
+| Q-325 | SPEC-058 | also on the group page per member, or for several models at once? | | |
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
@@ -115,6 +117,17 @@ affected spec. Answered questions stay here for traceability.
 | Q-311 | Group page: category and keywords like a model's? | Yes, just like a model's details page; members' keywords not editable there (user, 2026-12-23). | SPEC-048 DEP-21 |
 | Q-312 | Allow merging levels (the reverse of inserting one is refused as "already exists")? | Yes: into any existing level, refused on a name clash (user, 2026-12-23; revises Q-288). | SPEC-048 DEP-22 |
 | Q-313 | The line's word for a merge? | "Merge"; a clash in red (user, 2026-12-23). | SPEC-048 DEP-22 |
+| Q-244 | which sub-folders belong to the model: all, only those without own sub-folders, or only those with typical names (STL, Supported, Unsupported, Parts, Files)? Or should the user decide per folder? | Every sub-folder without its own sidecar or group record, at any depth (user, 2026-12-23). | SPEC-049 NST-01 |
+| Q-245 | should a folder with own model files and model sub-folders become a group automatically at any level, or be marked as group by the user (GRP-19)? | One model; groups only by the user's choice, via SPEC-050 (user, 2026-12-23). | SPEC-049 NST-01 |
+| Q-246 | does renaming a model rename the files in its sub-folders (rules of LIB-14)? | No: sub-folders and their files keep their names (user, 2026-12-23). | SPEC-049 NST-01 |
+| Q-247 | do sub-folders without model files (`Images/`, `Docs/`) belong to the model too (their images for SPEC-046, their files in the file list)? | Yes, by the rule of Q-244 (user, 2026-12-23). | SPEC-049 NST-01 |
+| Q-315 | A folder without own model files whose sub-folders hold model files (Knight/STL, Knight/Supported)? | As today: the sub-folders are adopted as models; fixed by hand (SPEC-050) (user, 2026-12-23). | SPEC-049 |
+| Q-316 | Inner model (own sidecar inside a model) and outer model on the pages? | Linked both ways; the outer model's category (user, 2026-12-23). | SPEC-049 NST-05 |
+| Q-317 | A card for an inner model? | Yes, its own (user, 2026-12-23). | SPEC-049 NST-05 |
+| Q-318 | Moving, renaming, deleting with inner models? | Taken along; the delete confirmation names them; renaming leaves inner names; a category change takes it out (user, 2026-12-23). | SPEC-049 NST-06 |
+| Q-319 | Import folder for a folder with own model files and model sub-folders? | "One model" (preselected) or "A group"; with one model, "Own model" per sub-folder (user, 2026-12-23). | SPEC-049 NST-09 |
+| Q-320 | The same in the list of Import folder? | One row, one model; "Own model" per sub-folder (user, 2026-12-23). | SPEC-049 NST-10 |
+| Q-251 | does SPEC-048 or SPEC-049 change first which problems exist? (Their answers shrink this spec.) | Answered by the state of the specs: SPEC-048 built ("too deep" gone), SPEC-049 on hold (2026-12-23). | SPEC-050 |
 | Q-314 | The overview filtered to "Uncategorized" has no pen in the result heading (it is no folder). Options: a pen whose panel moves all models and groups shown there into a typed level; "Add category" always visible on the cards in this view; both. | Deferred by the user (2026-12-23) for later consideration; nothing changes for now. | SPEC-048 DEP-14, DEP-19 |
 | Q-310 | A path below the level's own path? | Inserts levels instead of "Inside itself": step 18f (user, 2026-12-23). | SPEC-048 DEP-20 |
 | Q-292 | Import list: still guess groups (GRP-29)? | No, as the rescan (Q-291); GRP-27, GRP-28 stay (user, 2026-12-23). | SPEC-048 DEP-11 |
