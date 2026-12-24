@@ -28,9 +28,8 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.1.0" date="2026-12-21">
+    <release version="1.1.0" date="2026-12-24">
       <description>
-        <p>Quality of life:</p>
         <ul>
           <li>New and noteworthy screen</li>
           <li>Improved renaming flow</li>
@@ -40,19 +39,11 @@
           <li>One-click keyword editing</li>
           <li>One-click categorizing</li>
           <li>Groups show their categories</li>
-        </ul>
-        <p>Functional changes:</p>
-        <ul>
           <li>Models can lie in folders of any depth</li>
           <li>The category list shows every level</li>
           <li>Importing models in folders of any depth</li>
           <li>Categories can be merged and shifted</li>
-        </ul>
-        <p>New file types:</p>
-        <ul>
-          <li>Bitmap images (PNG, JPG)</li>
-          <li>STEP</li>
-          <li>G-code</li>
+          <li>New file types: bitmap images (PNG, JPG), STEP and G-code</li>
         </ul>
       </description>
     </release>
