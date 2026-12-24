@@ -31,20 +31,33 @@
     <release version="1.1.0" date="2026-12-21">
       <description>
         <ul>
-          <li>New and noteworthy screen</li>
-          <li>Bitmap images are first class citizens and can stand in for missing thumbnails.</li>
-          <li>Improved renaming flow</li>
-          <li>STEP and G-code files are recognised; G-code shows its print details and thumbnail.</li>
-          <li>Members on group pages and file sections on model pages can be collapsed; 3D Butler remembers which.</li>
-          <li>When all CAD and printable files of a model have part names, the file list shows the part names.</li>
-          <li>The top bar stays visible while scrolling.</li>
-          <li>Models can lie in folders of any depth; the category list shows every level. A rescan no longer turns folders into groups on its own.</li>
-          <li>New model and Import folder take the whole category path in one field, such as "Home / Kitchen / Lids", and say while typing which levels exist and which will be created.</li>
-          <li>Import folder takes over folder structures of any depth and proposes a category from the folders above the chosen one.</li>
-          <li>Any category level can be renamed or moved with everything in it, by editing its path right below the overview's heading; a short note says what will happen before saving. Adding levels after its own path inserts them, such as "Home / Kitchen / Drawers / Small parts"; the path of an existing level merges the two, unless names clash.</li>
-          <li>Keywords can be edited with one click, in the overview and on a model's page: click its keywords.</li>
-          <li>A model's or group's category is changed in place: click it on its card in the overview, or the pen next to it on its page. Adding a model to a group has a page of its own.</li>
-          <li>A group's page shows its category and its members' keywords, as a model's page does.</li>
+          <li>Quality of Life
+            <ul>
+              <li>New and noteworthy screen</li>
+              <li>Improved renaming flow</li>
+              <li>Collapsible group members and file types</li>
+              <li>File names are hidden when all functional files of a model have part names</li>
+              <li>Top bar stays visible while scrolling</li>
+              <li>One-click keyword editing</li>
+              <li>One-click categorizing</li>
+              <li>Groups show their categories</li>
+            </ul>
+          </li>
+          <li>Functional Changes
+            <ul>
+              <li>Models can lie in folders of any depth</li>
+              <li>The category list shows every level</li>
+              <li>Importing models in folder of any depth</li>
+              <li>Categories can be merged and shifted.</li>
+            </ul>
+          </li>
+          <li>New file types
+            <ul>
+              * Bitmap images (png, jpg)
+              * STEP
+              * G-Code
+            </ul>
+          </li>
         </ul>
       </description>
     </release>
