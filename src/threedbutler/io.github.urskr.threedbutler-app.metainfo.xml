@@ -30,34 +30,29 @@
   <releases>
     <release version="1.1.0" date="2026-12-21">
       <description>
+        <p>Quality of life:</p>
         <ul>
-          <li>Quality of Life
-            <ul>
-              <li>New and noteworthy screen</li>
-              <li>Improved renaming flow</li>
-              <li>Collapsible group members and file types</li>
-              <li>File names are hidden when all functional files of a model have part names</li>
-              <li>Top bar stays visible while scrolling</li>
-              <li>One-click keyword editing</li>
-              <li>One-click categorizing</li>
-              <li>Groups show their categories</li>
-            </ul>
-          </li>
-          <li>Functional Changes
-            <ul>
-              <li>Models can lie in folders of any depth</li>
-              <li>The category list shows every level</li>
-              <li>Importing models in folder of any depth</li>
-              <li>Categories can be merged and shifted.</li>
-            </ul>
-          </li>
-          <li>New file types
-            <ul>
-              <li>Bitmap images (png, jpg)</li>
-              <li>STEP</li>
-              <li>G-Code</li>
-            </ul>
-          </li>
+          <li>New and noteworthy screen</li>
+          <li>Improved renaming flow</li>
+          <li>Collapsible group members and file types</li>
+          <li>File names are hidden when all functional files of a model have part names</li>
+          <li>Top bar stays visible while scrolling</li>
+          <li>One-click keyword editing</li>
+          <li>One-click categorizing</li>
+          <li>Groups show their categories</li>
+        </ul>
+        <p>Functional changes:</p>
+        <ul>
+          <li>Models can lie in folders of any depth</li>
+          <li>The category list shows every level</li>
+          <li>Importing models in folders of any depth</li>
+          <li>Categories can be merged and shifted</li>
+        </ul>
+        <p>New file types:</p>
+        <ul>
+          <li>Bitmap images (PNG, JPG)</li>
+          <li>STEP</li>
+          <li>G-code</li>
         </ul>
       </description>
     </release>
