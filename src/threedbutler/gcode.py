@@ -37,7 +37,8 @@ def _is_text_gcode(path: Path) -> bool:
 
 
 def _read_parts(path: Path) -> tuple[str, str] | None:
-    """The start and the end of the file as text (the same text twice for a short file)."""
+    """The start and the end of the file as text (the same text twice for a short file), with the line endings
+    of Windows (CRLF) read as LF."""
     try:
         with path.open("rb") as stream:
             head = stream.read(HEAD_BYTES)
@@ -49,7 +50,8 @@ def _read_parts(path: Path) -> tuple[str, str] | None:
                 tail = stream.read()
     except OSError:
         return None
-    return head.decode("utf-8", "replace"), tail.decode("utf-8", "replace")
+    return (head.decode("utf-8", "replace").replace("\r\n", "\n"),
+            tail.decode("utf-8", "replace").replace("\r\n", "\n"))
 
 
 def _setting(text: str, name: str) -> str | None:

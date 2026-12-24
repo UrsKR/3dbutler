@@ -50,6 +50,9 @@ and changed behaviour without looking for release notes.
 - **AC-5** (NEW-06): Given any settings, when the user opens "What's new" in the footer, then the
   changes of every version with a description are listed, newest first; 0.10.3 (no description) is not.
 
+The `<description>` texts of the individual versions are not tested (NEW-07 is checked by hand when
+writing them); tests cover the metainfo file and how its texts are shown (user, 2026-12-24).
+
 ## Known constraints (checked 2026-12-22)
 
 - The metainfo file (until step 13 `src/threedbutler_app/io.github.urskr.threedbutler-app.metainfo.xml`) is used by the

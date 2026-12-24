@@ -48,22 +48,6 @@ def test_releases_newest_first_with_dates():
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r.date) for r in releases)
 
 
-def test_current_version_describes_its_changes():
-    """NEW-03: the text of the current version comes with the application."""
-    current = load_releases()[0]
-    assert current.paragraphs or current.items
-    text = " ".join(current.paragraphs + current.items)
-    assert "image" in text.lower() and "thumbnail" in text.lower()
-
-
-def test_texts_are_written_for_users():
-    """NEW-07: no requirement IDs, no question numbers, no internal step numbers."""
-    for release in load_releases():
-        for text in release.paragraphs + release.items:
-            assert not re.search(r"\b[A-Z]{2,4}-\d{2,3}\b", text), text
-            assert not re.search(r"\bstep \d", text, re.IGNORECASE), text
-
-
 def test_version_comparison():
     assert is_newer("1.10.0", "1.9.0") and is_newer("1.1.0", "1.0.0") and not is_newer("1.0.0", "1.0.0")
     assert [r.version for r in releases_since("0.10.3", "1.1.0")] == ["1.1.0", "1.0.0"]

@@ -134,6 +134,14 @@ def test_largest_picture(tmp_path):
     assert gcode_picture(write(tmp_path, "clip.gcode", gcode())) == LARGE
 
 
+def test_windows_line_endings(tmp_path):
+    """GCO-02, GCO-03: a file with CRLF line endings (written on Windows) is read as one with LF."""
+    path = tmp_path / "clip.gcode"
+    path.write_bytes(gcode().replace("\n", "\r\n").encode("utf-8"))
+    assert gcode_picture(path) == LARGE
+    assert print_details(path) == print_details(write(tmp_path, "lf.gcode", gcode()))
+
+
 def test_no_or_damaged_picture(tmp_path):
     """AC-4: no picture, or one that is not a PNG, counts as none."""
     assert gcode_picture(write(tmp_path, "a.gcode", gcode(pictures=()))) is None
