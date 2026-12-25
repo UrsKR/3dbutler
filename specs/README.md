@@ -79,6 +79,7 @@
 | [SPEC-058](SPEC-058-part-names-by-pattern.md) | Part names from file names by a regular expression | Deferred |
 | [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Implemented (step 20b) |
 | [SPEC-060](SPEC-060-split-into-models.md) | Splitting a model into several models | Implemented (steps 20a, 20g) |
+| [SPEC-061](SPEC-061-dialogs-and-shortcuts.md) | Dialogs and keyboard shortcuts | Approved (step 23a, not started); 23b Draft |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

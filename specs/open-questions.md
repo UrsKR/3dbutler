@@ -23,6 +23,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-357 | SPEC-050 | UI review of step 20: folder names in the settings, in the import result and on the split page are shown in very small type. | The size of the surrounding text, everywhere on these pages. | OK (user, 2026-12-25). CLN-21 |
 | Q-358 | SPEC-060 | SPL-12: files that belong to no model when the folder is dissolved: they cannot stay in it, and loose in the parent category they would be reported as a problem. | "Copy to every model" (preselected), "Move to" one model, or "Delete for good". "Leave" and "Ignore" are not offered. | OK (user, 2026-12-25). SPL-12 |
 | Q-359 | SPEC-060 | SPL-12: sub-folders of the dissolved folder? | Those with model files move to the parent category as models. If there is a sub-folder without model files (e.g. pictures), or an ignored one, dissolving is not offered and the page says why. | OK (user, 2026-12-25). SPL-12 |
+| Q-360 | SPEC-061 | Do edit model and edit group become dialogs? | They stay pages, with the shortcuts: many fields and lists of files and part names. | OK (user, 2026-12-25). DLG-11 |
+| Q-361 | SPEC-061 | Esc in a dialog with unsaved input: ask first or close? | Ask, but only if something was changed. | Close straight away for now (user, 2026-12-25). DLG-05 |
+| Q-362 | SPEC-061 | Does Cmd+Enter confirm deleting as well? | Yes; plain Enter still lands on "Cancel". | OK (user, 2026-12-25). DLG-07, DLG-10 |
+| Q-363 | SPEC-061 | 23a: "Delete model" has two buttons, "Delete model and files" and "Remove from 3D Butler only". Which one does Cmd+Enter press? | The two become a choice with "Delete model and files" preselected, and there is one button that is named after the choice. | Cmd+Enter deletes for good. "Remove from 3D Butler only" becomes "Forget this model", which marks the folder as ignored (user, 2026-12-25). DLG-07, DLG-13 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -39,6 +43,16 @@ affected spec. Answered questions stay here for traceability.
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
+
+## To ask again before step 23b starts
+
+| ID | Spec | Question | Proposal | Answer |
+|----|------|----------|----------|--------|
+| Q-364 | SPEC-061 | Is the "import model dialog" to be reviewed "New model" only, or also "Import folder" for a single folder? | "New model" only; "Import folder" was reviewed at the end of step 20. | |
+| Q-365 | SPEC-061 | Files first, with the title proposed from the first model file? | Yes. | |
+| Q-366 | SPEC-061 | Which fields are always visible? | Files, title and category; group, keywords, source links and description under "More details". | |
+| Q-367 | SPEC-061 | Should dropping files on the dialog be possible (part of ADD-30, deferred)? | Yes, on the dialog only; ADD-30 stays deferred otherwise. Dropping in the own window is still to be verified. | |
+| Q-368 | SPEC-061 | Is anything else in "New model" a nuisance today? | - | |
 
 ## Answered
 
