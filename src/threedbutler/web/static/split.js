@@ -1,4 +1,4 @@
-// Splitting a model (SPEC-060 SPL-02 to SPL-06, SPL-10): files move between the proposed models on the page, so that it
+// Splitting a model (SPEC-060 SPL-02 to SPL-06, SPL-10, SPL-12, SPL-13): files move between the proposed models on the page, so that it
 // always shows what "Split" will do. Nothing is saved before that.
 (() => {
   const form = document.querySelector(".split-form");
@@ -17,11 +17,11 @@
 
   const boxes = () => [...models.children];
   const title = (box) => box.querySelector("input[name=title]");
-  const asGroup = () => form.elements.result.value === "group";
-  const choices = (row) => {
-    if (asGroup()) return ["own"];
-    return row.dataset.modelFile === "yes" ? ["ignore"] : ["leave", "copy", "ignore", "delete"];
-  };
+  const result = () => form.querySelector("input[name=result]:checked").value;
+  const OTHERS = { separate: ["leave", "copy", "ignore", "delete"], group: ["own"], dissolve: ["copy", "delete"] };
+  const MODEL_FILES = { separate: ["ignore"], group: ["own"], dissolve: [] };
+  const choices = (row) => (row.dataset.modelFile === "yes" ? MODEL_FILES : OTHERS)[result()];
+  const stem = (row) => row.querySelector(".split-name").textContent.replace(/\.[^.]+$/, "");
 
   function option(value, text) {
     const element = document.createElement("option");
@@ -31,6 +31,9 @@
   }
 
   function refresh() {
+    [...restList.children].filter((row) => !choices(row).length).forEach((row) => {  // it has to belong to a model
+      insert(addModel(stem(row)).querySelector("ul"), row);
+    });
     boxes().forEach((box) => { if (!box.querySelector(".split-file")) box.remove(); });
     const named = boxes().map((box) => [box.dataset.key, title(box).value.trim() || "(no name)"]);
     form.querySelectorAll(".split-file").forEach((row) => {
@@ -50,9 +53,11 @@
     });
     form.querySelector("[data-count]").textContent = boxes().length;
     rest.hidden = !restList.children.length;
-    all.hidden = asGroup() || !restList.querySelector("[data-model-file=no]");
-    form.querySelector("[data-hint-separate]").hidden = asGroup();
-    form.querySelector("[data-hint-group]").hidden = !asGroup();
+    all.hidden = result() === "group" || !restList.querySelector("[data-model-file=no]");
+    all.replaceChildren(all.options[0], ...OTHERS[result()].map((key) => option(key, LABELS[key])));
+    form.querySelectorAll("[data-hint]").forEach((hint) => {
+      hint.hidden = !hint.dataset.hint.split(" ").includes(result());
+    });
     combine.disabled = models.querySelectorAll("input[type=checkbox]:checked").length < 2;
   }
 
@@ -74,9 +79,8 @@
 
   function moved(select) {
     const row = select.closest(".split-file");
-    const fileName = row.querySelector(".split-name").textContent;
     let box = boxes().find((b) => b.dataset.key === select.value);
-    if (select.value === "new") box = addModel(fileName.replace(/\.[^.]+$/, ""));
+    if (select.value === "new") box = addModel(stem(row));
     insert(box ? box.querySelector("ul") : restList, row);
     refresh();
     row.querySelector("select").focus();

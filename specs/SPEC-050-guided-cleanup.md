@@ -1,9 +1,10 @@
 # SPEC-050: What is this folder? Sorting an unsorted library
 
-- Status: Approved (user, 2026-12-25), step 20c built and checked by the user
+- Status: Implemented (approved by the user, 2026-12-25), step 20c built and checked by the user
   2026-12-25; step 20d built and checked by the user 2026-12-25; step
   20e built and checked by the user 2026-12-25; step 20f, added by the user, built and checked by the
-  user the same day; the user interface of step 20 is still to be reviewed; Q-344 to Q-351 answered (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+  user the same day; step 20g, the review of the user interface (CLN-19 to CLN-22), built and checked by the
+  user 2026-12-25; Q-344 to Q-351 answered (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
@@ -100,8 +101,8 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| CLN-01 | A rescan adopts clear folders as today (ADD-01; Q-332) and does not adopt unclear ones. The rescan report and the overview say how many folders need an answer, with the action "Sort folders". Of unclear folders inside each other, only the highest counts. | Must |
-| CLN-02 | "Sort folders" shows one folder at a time: its path, its files and sub-folders, why 3D Butler asks, its place in the whole ("3 of 14"), and the question "What is this folder?" with the answers of CLN-03. It also offers "Show folder", "Later" (asked again next time) and "Stop". | Must |
+| CLN-01 | A rescan adopts clear folders as today (ADD-01; Q-332) and does not adopt unclear ones. The rescan report and the overview say how many folders are unclear, with a link to the questions (worded by CLN-22). Of unclear folders inside each other, only the highest counts. | Must |
+| CLN-02 | The page of the questions shows one folder at a time: its path, its files and sub-folders, why 3D Butler asks, its place in the whole ("3 of 14"), and the question "What is this folder?" with the answers of CLN-03. It also offers "Show folder", "Later" (asked again next time) and "Stop". | Must |
 | CLN-03 | The answers, each with a line that says what it changes on disk: **One model** (one record; its sub-folders are part of it, SPEC-059); **Several models** (own files are split as in SPEC-060, with its page and consent; sub-folders with model files become models where they are, or are asked about if unclear; a single own file, as `box.3mf`, gets a folder of its name); **A group** (a group record; each sub-folder with model files becomes a member, the folder's own files belong to the group); **Ignore and don't ask again**, below "Ignore" (CLN-06). "A group" is offered only when there are sub-folders with model files. In a group's member folder, only "One model" and "Ignore" are offered. | Must |
 | CLN-04 | For U1 nothing is preselected, since "One model" would be wrong for a category with a loose file; the page shows the number of sub-folders with model files and their names (Q-335). For U2 and U3, "One model" is preselected: it moves nothing and can be changed later by splitting (Q-319). Nothing happens before the user confirms an answer. | Must |
 | CLN-05 | ~~One answer for all remaining folders with the same reason.~~ | Withdrawn (user, 2026-12-25): the risk of a mistake is too high. Every folder gets its own answer, in the library and for U4 (Q-340). |
@@ -186,10 +187,21 @@ Approved (user, 2026-12-25); what each answer does with the details follows the 
   gets the record's title. The source links of a model with a record come from the record only, not from its link files
   again. Values of a wrong kind in a record are left out.
 
+### Review of the user interface
+
+Decided by the user after seeing all sub-steps of step 20 (2026-12-25, Q-352 to Q-359; the split page: SPEC-060 SPL-12 to SPL-15).
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| CLN-19 | "Import folder": the introduction has two sentences. "Import as one group" and "Category for all" are in a section "Options" that is closed unless one of them is in use. After an import, "To the overview" stands below the list of what is left; "Import another folder" is removed (Q-355). | Must |
+| CLN-20 | The page before details are lost is titled "Make Vase one model?" with the button "Make it one model", or "Make Vase a group?" with "Make it a group" (Q-356). | Must |
+| CLN-21 | File and folder names have the size of the text around them in the settings, in the import result and on the split page (Q-357). | Must |
+| CLN-22 | The notice in the overview says "3D Butler is not sure about 6 folders. Tell it what they are", in the colour of hints; the last page of the questions is named accordingly (Q-353). | Must |
+
 ## Acceptance criteria
 
 - **AC-1** (CLN-01): Given the four folders of the table above without records, when the library is rescanned,
-  then "Lamp" and the bundle are adopted and the overview says that 2 folders need an answer.
+  then "Lamp" and the bundle are adopted and the overview says that 3D Butler is not sure about 2 folders.
 - **AC-2** (CLN-02 to CLN-04): Given `Box/` from the table, then nothing is preselected; when "One model" is chosen and
   confirmed, then `Box/` has one record, no file has moved, and its page lists `lid.stl` with the part "Lid".
 - **AC-3** (CLN-03): Given `Box/`, when "A group" is confirmed, then the group "Box" has the member "Lid" and

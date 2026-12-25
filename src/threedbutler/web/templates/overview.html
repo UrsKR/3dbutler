@@ -95,7 +95,7 @@
     {% if removed %}<p class="notice" role="status">&ldquo;{{ removed }}&rdquo; was removed from 3D Butler; its files are still in the library folder.</p>{% endif %}
     {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# SPEC-004 ADD-09 #}
     {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# SPEC-041 #}
-    {% if library.questions %}{% set open = library.questions|length %}<p class="notice sort-notice" role="status">{{ open|plural("folder") }} {{ "needs" if open == 1 else "need" }} an answer. <a href="/sort">Sort folders</a></p>{% endif %}{# SPEC-050 CLN-01 #}
+    {% if library.questions %}{% set open = library.questions|length %}<p class="warning sort-notice" role="status">3D Butler is not sure about {{ open|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if open == 1 else "they are" }}</a></p>{% endif %}{# SPEC-050 CLN-01, CLN-22 #}
     {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan; SPEC-041 fixes #}
     <details class="problems" id="problems"{% if rescan or problems_open %} open{% endif %}>
       <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>

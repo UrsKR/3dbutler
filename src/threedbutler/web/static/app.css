@@ -81,6 +81,11 @@ h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
 h2 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
 .launcher { margin-top: 2rem; border-top: 1px solid var(--line); }  /* SPEC-016 LCH-06 */
 code { font-size: .85em; }
+/* SPEC-050 CLN-21: names of files and folders read like the text around them */
+.ignored code, #bulk-status code, .bulk-skipped code, .split-page code {
+  font-family: ui-monospace, monospace;  /* browsers shrink text whose only font is "monospace" */
+  font-size: 1em;
+}
 
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
@@ -333,7 +338,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .combine-form legend { padding: 0; margin-bottom: .4rem; font-weight: 600; }
 .combine-files td { overflow-wrap: anywhere; }
 .ignored-section { margin-top: 2rem; }
-.split-link { font-size: .9rem; }
 .split-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); margin: .5rem 0; padding: .5rem .8rem; }
 .split-form .split-result label { display: flex; align-items: center; gap: .4rem; font-weight: normal; margin: .2rem 0; }
 .split-form .split-models-head { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
@@ -488,6 +492,7 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .chosen-folder .sort-choice:has(input:checked) { border-color: var(--accent); }
 .chosen-folder .sort-choice .hint { display: block; }
 .chosen-folder input[type=radio] { width: auto; flex: none; margin: .25rem 0 0; }
+.bulk-options > summary { cursor: pointer; font-weight: 600; margin: .5rem 0; }
 .bulk-result summary { cursor: pointer; font-weight: 600; margin: .75rem 0 .25rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
 

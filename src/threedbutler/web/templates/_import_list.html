@@ -10,6 +10,8 @@
     <h2>{{ listing.rows|length|plural("folder") }} {{ "left" if listing.started else "found" }}</h2>
     {% if listing.started %}<p>The folders you have already dealt with are not listed. <a href="/models/import-folder?path={{ path|urlencode }}&amp;all=1">Show all folders again</a></p>{% endif %}
     {% if listing.rows %}
+    <details class="bulk-options"{% if listing.as_group or category %} open{% endif %}>{# CLN-19 #}
+    <summary>Options</summary>
     {% if listing.group_offered %}
     <label class="checkbox-line"><input type="checkbox" name="as_group" value="1"{% if listing.as_group %} checked{% endif %}> Import as one group named “{{ listing.source.name }}”</label>
     {% endif %}
@@ -32,6 +34,7 @@
       <button type="submit" name="update" value="1" formnovalidate>Update list</button>
     </fieldset>
     {% endif %}
+    </details>
     {% if listing.has_choice %}{% include "_import_hint.html" %}{% endif %}
     <table class="bulk-list">
       <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if listing.says_becomes %}<th>Becomes</th>{% endif %}{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
@@ -67,7 +70,7 @@
     <h3>Not imported</h3>
     <ul class="bulk-skipped">{% for rel, reason in listing.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
     {% endif %}
-    {% if listing.rows %}<div class="buttons"><button type="submit" class="primary">Import selected folders</button> <a href="/">{{ "Stop" if listing.started else "Cancel" }}</a></div>
+    {% if listing.rows %}<div class="buttons"><button type="submit" class="primary">Import selected folders</button> <a href="/">{{ "To the overview" if listing.started else "Cancel" }}</a></div>
     {% if listing.has_choice %}<p class="hint">Folders you do not select, or that have no answer yet, are listed again afterwards.</p>{% endif %}{% endif %}
   </form>
   {% endif %}

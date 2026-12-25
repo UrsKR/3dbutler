@@ -6,5 +6,6 @@
   <h1>Import folder</h1>
   {% include "_bulk_status.html" %}
   {% include "_import_list.html" %}{# SPEC-050 CLN-14: what is left #}
+  {% if finished and not listing %}<div class="buttons"><a class="button primary" href="/">To the overview</a></div>{% endif %}{# CLN-19; with a list, below it #}
 </section>
 {% endblock %}

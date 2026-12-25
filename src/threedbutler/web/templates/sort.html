@@ -38,10 +38,10 @@
       <a href="/sort?after={{ key|urlencode }}">Later</a> <a href="/">Stop</a></div>
   </form>
   {% else %}
-  <h1>Sort folders</h1>
-  {% if total %}<p>That was the last one. {{ total|plural("folder") }} still {{ "needs" if total == 1 else "need" }} an answer.</p>
+  <h1>Unclear folders</h1>
+  {% if total %}<p>That was the last one. 3D Butler is still not sure about {{ total|plural("folder") }}.</p>
   <div class="buttons"><a class="button" href="/sort">Start again</a> <a href="/">Back to the overview</a></div>
-  {% else %}<p>No folder needs an answer.</p>
+  {% else %}<p>3D Butler knows what all folders are.</p>
   <div class="buttons"><a class="button" href="/">Back to the overview</a></div>{% endif %}
   {% endif %}
 </section>

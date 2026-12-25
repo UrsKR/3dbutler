@@ -77,16 +77,16 @@ def test_the_four_folders(library, web):
     lib = Library(library)
     assert sorted(m.title for m in lib.models) == ["Bundle", "Lamp"]
     assert asked(library) == [("Box", Reason.OWN_FILES), ("Dragon", Reason.KINDS)]
-    assert "2 folders need an answer" in page and 'href="/sort"' in page
+    assert "not sure about 2 folders" in page and 'href="/sort"' in page
     assert lib.problems == [] and files(library) == before
     page = web.get("/").text  # also without a rescan
-    assert page.count("2 folders need an answer") == 1
+    assert page.count("not sure about 2 folders") == 1
 
 
 def test_one_folder_is_grammatical_and_shown_on_other_pages(box, library, web):
     make_model(library, "Hook", id=ID)
     page = web.post("/rescan", data={"next": f"/models/{ID}"}).text
-    assert "1 folder needs an answer" in page and 'href="/sort"' in page
+    assert "not sure about 1 folder." in page and 'href="/sort"' in page
 
 
 @pytest.mark.parametrize(("names", "unclear"), [
@@ -332,7 +332,7 @@ def test_page(box, library, web):
     page = web.get("/sort?after=Box").text
     assert "2 of 2" in page and re.search(r'value="one"[^>]* checked', page)
     page = web.get("/sort?after=Dragon").text
-    assert "2 folders still need an answer" in page and 'href="/sort"' in page
+    assert "still not sure about 2 folders" in page and 'href="/sort"' in page
     assert web.get("/sort?at=Nothing").status_code == 404
 
 

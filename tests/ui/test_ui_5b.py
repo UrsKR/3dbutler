@@ -81,6 +81,7 @@ def test_import_shelf_as_one_group(page, live):
     url, library, source = live
     open_import(page, url, source / "Home" / "Slatwall" / "Shelf")
     expect(page.get_by_role("heading", name="2 folders found")).to_be_visible()
+    page.get_by_text("Options", exact=True).click()  # SPEC-050 CLN-19
     page.get_by_label("Import as one group named “Shelf”").check()
     page.get_by_role("button", name="Update list").click()
     expect(page.get_by_label("Title")).to_have_value("Shelf")

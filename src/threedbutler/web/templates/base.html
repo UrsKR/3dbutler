@@ -39,7 +39,7 @@
     {% if models_adopted %}<p class="notice" role="status">{{ models_adopted|plural("model") }} {{ "was" if models_adopted == 1 else "were" }} adopted and labelled &ldquo;auto-adopted&rdquo;. <a href="/?adopted=last">Show them</a></p>{% endif %}
     {% if rescan.gained %}<p class="notice" role="status">{{ rescan.gained|length|plural("model") }} gained the files of {{ "its" if rescan.gained|length == 1 else "their" }} sub-folders: {{ rescan.gained[:10]|join(", ") }}{% if rescan.gained|length > 10 %} and {{ rescan.gained|length - 10 }} more{% endif %}.</p>{% endif %}{# SPEC-059 SUB-09 #}
     {% if rescan.removed_groups %}<p class="notice" role="status">{{ rescan.removed_groups|length|plural("empty group") }} {{ "was" if rescan.removed_groups|length == 1 else "were" }} removed: {{ rescan.removed_groups|join(", ") }}.</p>{% endif %}
-    {% if rescan.questions and request.url.path != "/" %}<p class="notice" role="status">{{ rescan.questions|plural("folder") }} {{ "needs" if rescan.questions == 1 else "need" }} an answer. <a href="/sort">Sort folders</a></p>{% endif %}{# SPEC-050 CLN-01; the overview has its own #}
+    {% if rescan.questions and request.url.path != "/" %}<p class="warning" role="status">3D Butler is not sure about {{ rescan.questions|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if rescan.questions == 1 else "they are" }}</a></p>{% endif %}{# SPEC-050 CLN-01; the overview has its own #}
     {% if rescan.not_adopted %}<p class="warning" role="status">{{ rescan.not_adopted|plural("folder") }} could not be adopted. {% if request.url.path == "/" %}See the list below.{% else %}<a href="/?rescanned=1#problems">See the list in the overview</a>{% endif %}</p>{% endif %}
   </div>
   {% endif %}

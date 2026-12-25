@@ -1,7 +1,8 @@
 # SPEC-060: Splitting a model into several models
 
 - Status: Implemented (step 20a, 2026-12-25; covered by `tests/test_step_20a.py` and `tests/ui/test_ui_20a.py`;
-  approved and checked by the user, "good for now"). The user interface is reviewed at the end of step 20
+  approved and checked by the user, "good for now"). SPL-12 to SPL-15: step 20g, built and checked by the user 2026-12-25, covered by
+  `tests/test_step_20g.py` and `tests/ui/test_ui_20g.py`
 - Owner: (user)
 - Related: SPEC-050 (the answer "Several models"), SPEC-041 (FIX-01), SPEC-043 (own files into member
   folders), SPEC-001 (LIB-05, LIB-16), SPEC-014 (groups)
@@ -38,6 +39,15 @@ checking and correcting the proposal, so that I can find, tag and print each one
 | SPL-08 | The change is safe (LIB-16): if a step fails, or a file has changed since the page was opened, everything is as before and a message names the reason. Files are deleted last, after everything else has succeeded; if one cannot be deleted, it stays and the message names it. | Must |
 | SPL-09 | Afterwards the overview shows the category level with the new models, or the new group's page opens. | Must |
 
+Added after a request by the user (user, 2026-12-25, with Q-352, Q-354, Q-358 and Q-359):
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| SPL-12 | The choice of SPL-04 is titled "What happens to the folder?" with the answers "Treat it as a category with separate models", "Treat it as a group with these models as members" and "Dissolve it: Move the models to “Minis” and delete it afterwards" (with the name of the parent category, or "the library folder"). When dissolving, the new models get their folders in the parent folder, and the emptied folder is removed. A name that is already taken there is refused with a message; the folder's own name can be used. Everything else is as for separate models, including SPL-07 and SPL-08. It is also offered for "Several models" of an unclear folder in the library (SPEC-050 CLN-03). This is an exception to "every file stays below the folder it was in" (SPEC-050), at the user's explicit choice. | Must |
+| SPL-13 | When dissolving, a file that belongs to no model can be moved to a model, copied to every model (preselected) or deleted; "Leave" and "Ignore" are not offered (Q-358). A model file has to belong to a model. | Must |
+| SPL-14 | When dissolving, sub-folders with model files move to the parent folder as well and are models of their own there, as with separate models. If the folder has a sub-folder without model files, or ignored or hidden files or folders, dissolving is not offered and the page says why (Q-359). | Must |
+| SPL-15 | "Split into models" is an icon next to the group icon below the title of the model, with this text as tooltip and accessible name (Q-352). The split page says "Propose models: By name / By first word"; the sentence about details is left out for a folder without a record (Q-354). | Must |
+
 ## Acceptance criteria
 
 - **AC-1** (SPL-01, SPL-02): Given model "Bundle" with the six files above, then "By name" proposes goblin (2
@@ -62,11 +72,21 @@ checking and correcting the proposal, so that I can find, tag and print each one
 - **AC-7** (SPL-01): Given a model with one file name in two formats, or a member of a group, then "Split into
   models" is not offered.
 
+- **AC-10** (SPL-12, SPL-13): Given `Minis/Bundle/` with `cat.stl`, `dog.stl` and `readme.txt`, when it is dissolved, then
+  `Minis/cat/` and `Minis/dog/` are models with their file and `readme.txt` each, with the details of "Bundle", and
+  `Minis/Bundle/` is gone.
+- **AC-11** (SPL-12): Given a model `Minis/cat/` exists already, then dissolving is refused with a message and nothing has changed.
+- **AC-12** (SPL-14): Given `Bundle/` also has `images/` without model files, then dissolving is not offered and the page names
+  `images`.
+
 ## Notes from building (2026-12-25)
 
 - A name that is already taken, by another new model or in the folder, is refused with a message instead of
   getting a ` (2)`, so that the page shows the real folder names; proposed names are free from the start.
 - Splitting needs at least two models, or one when a model file stays in the folder (ignored or the group's own).
+- Dissolving (SPL-12): if a new model or a sub-folder has the folder's own name, the folder is first renamed to
+  "Bundle (rest)", a visible name. If a file cannot be deleted, the folder stays with it and the page names both.
+  A sub-folder whose name is taken in the parent folder also means that dissolving is not offered (SPL-14).
 - When two levels are merged (SPEC-048 DEP-22), their ignore notes are joined and are no name clash.
 
 ## Out of scope

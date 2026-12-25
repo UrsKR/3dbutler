@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% from "_category.html" import category_line, grouping_icon %}
+{% from "_category.html" import category_line, grouping_icon, split_icon %}
 {% from "_path_field.html" import path_choices %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
@@ -26,6 +26,7 @@
     {% endif %}
     {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303 #}
     <a class="icon-link grouping" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}">{{ grouping_icon() }}</a>
+    {% if splittable %}<a class="icon-link grouping" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
   </section>
 
   <div class="model-keywords">{# CAT-11; SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
@@ -143,7 +144,6 @@
         {% endif %}
         {% endif %}
       </div>
-      {% if splittable %}<a class="split-link" href="/models/{{ r.id }}/split" title="For a folder that holds several unrelated models">Split into models</a>{% endif %}{# SPEC-060 SPL-01 #}
       {% if has_parts %}
       <nav class="group-choice" aria-label="Group files">Group by:
         <a href="?group=type"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>

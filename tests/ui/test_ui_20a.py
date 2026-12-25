@@ -78,11 +78,11 @@ def test_as_a_group(page, live):
     base, folder = live
     page.goto(f"{base}/models/{ID}/split?by=word")
     expect(page.locator(".split-model")).to_have_count(4)
-    page.get_by_label("A group with these models as members").check()
+    page.get_by_label("Treat it as a group with these models as members").check()
     expect(page.get_by_label("Where notes.txt goes")).to_have_value("own")
     expect(page.get_by_label("For all files in no model")).to_be_hidden()
     page.get_by_role("link", name="By name").click()  # keeps the choice
-    expect(page.get_by_label("A group with these models as members")).to_be_checked()
+    expect(page.get_by_label("Treat it as a group with these models as members")).to_be_checked()
     page.get_by_role("button", name="Split", exact=True).click()
     page.wait_for_url(re.compile("/groups/"))
     expect(page.get_by_role("heading", name="Bundle")).to_be_visible()

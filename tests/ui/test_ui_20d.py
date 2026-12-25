@@ -53,7 +53,7 @@ def live(tmp_path):
 def test_combine_and_keep_separate(page, live):
     base, library = live
     page.goto(base)
-    page.get_by_role("link", name="Sort folders").click()
+    page.get_by_role("link", name="Tell it what").click()
     expect(page.get_by_role("heading", name="Do these belong together?")).to_be_visible()
     shot(page, "question")
     page.get_by_role("button", name="Continue").click()
@@ -74,7 +74,7 @@ def test_combine_and_keep_separate(page, live):
     shot(page, "settings")
     page.get_by_role("button", name="Ask again about Elf").click()
     expect(page.get_by_role("heading", name="Models kept separate")).to_have_count(0)
-    expect(page.get_by_text("1 folder needs an answer.")).to_be_visible()
+    expect(page.get_by_text("not sure about 1 folder.")).to_be_visible()
 
 
 def test_combine_by_hand(page, live):

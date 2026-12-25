@@ -135,21 +135,23 @@ from ..settings import (
     save_settings,
     validate_library_root,
 )
-from ..sidecar import SidecarError, now_iso, read_sidecar, write_sidecar
+from ..sidecar import SIDECAR_NAME, SidecarError, now_iso, read_sidecar, write_sidecar
 from ..sorting import GROUP as MAKE_GROUP
 from ..sorting import IGNORE, ONE, SEVERAL, AnswerRefused, look, losses
 from ..sorting import answer as give_answer
-from ..splitting import GROUP as AS_GROUP
 from ..splitting import (
+    DISSOLVE,
     SEPARATE,
     FilesChanged,
     Split,
     SplitModel,
     SplitRefused,
     can_split,
+    cannot_dissolve,
     propose_split,
     split_model,
 )
+from ..splitting import GROUP as AS_GROUP
 from ..splitting import stamp as split_stamp
 from ..subfolders import in_sub_folder
 from ..system import Opener, SystemOpener, is_program_file
@@ -1983,12 +1985,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- splitting a model into several (SPEC-060) -----------------------------------------------
 
+    def parent_name(folder: Path) -> str:
+        """SPL-12: where the models of a dissolved folder go."""
+        return "the library folder" if folder.parent == state.library().root else f"“{folder.parent.name}”"
+
+    def wanted_result(value, folder: Path, *others: str) -> str:
+        """The choice in the address, if it is possible for the folder."""
+        return value if value in others or (value == DISSOLVE and not cannot_dissolve(folder)) else SEPARATE
+
     def split_page(request: Request, model, split: Split, by: str, seen: str, status_code: int = 200,
                    error: str | None = None):
         page = f"/models/{model.record.id}"
         return render(request, "split.html", status_code=status_code, title=model.record.title,
                       directory=model.directory, action=f"{page}/split", base="?", back=page, split=split, by=by, stamp=seen,
-                      is_model_file=is_model_file, error=error,
+                      is_model_file=is_model_file, error=error, has_details=True, parent=parent_name(model.directory),
+                      cannot_dissolve=cannot_dissolve(model.directory),
                       sub_folders=any(in_sub_folder(f.name) for f in model.files))
 
     def splittable_or_page(request: Request, model_id: str):
@@ -2007,10 +2018,20 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return model, None
 
     def split_messages(split: Split, outcome) -> list[tuple[str, str]]:
+        if split.result == DISSOLVE and outcome.left:
+            where = f"the folder “{outcome.left.name}”"
+            return [("warning", f"{name} could not be deleted and is still in {where}.") for name in outcome.not_deleted
+                    ] or [("warning", f"The models were moved, but {where} could not be removed.")]
         ignored = sum(1 for choice in split.rest.values() if choice == IGNORE)
         text = f"{plural(ignored, 'file')} {'is' if ignored == 1 else 'are'} ignored now.{SEE_SETTINGS}"
         return ([("notice", text)] if ignored else []) + [
             ("warning", f"{name} could not be deleted and is still in the folder.") for name in outcome.not_deleted]
+
+    def dissolved(folder: Path, split: Split, outcome) -> list[tuple[str, str]]:
+        """SPL-12."""
+        if split.result != DISSOLVE or outcome.left:
+            return []
+        return [("notice", f"{folder.name} was dissolved. Its models are in {parent_name(folder)} now.")]
 
     def split_from(form) -> tuple[Split, str]:
         """The split as the page shows it, and how its proposal was made."""
@@ -2035,7 +2056,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         by = "word" if request.query_params.get("by") == "word" else "name"
-        result = AS_GROUP if request.query_params.get("result") == AS_GROUP else SEPARATE
+        result = wanted_result(request.query_params.get("result"), model.directory, AS_GROUP)
         return split_page(request, model, propose_split(model.directory, by, result), by,
                           split_stamp(model.directory))
 
@@ -2052,7 +2073,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             outcome = await run_in_threadpool(split_model, model.directory, split, seen)
         except FilesChanged as exc:
             state.rescan()
-            fresh = propose_split(model.directory, by, split.result if split.result == AS_GROUP else SEPARATE)
+            fresh = propose_split(model.directory, by, wanted_result(split.result, model.directory, AS_GROUP))
             return split_page(request, model, fresh, by, split_stamp(model.directory), 409,
                               f"{exc} Please check the new proposal.")
         except SplitRefused as exc:
@@ -2061,9 +2082,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         thumbnails.prune(thumbnail_ids())  # PRV-13
         if split.result == AS_GROUP:
             return RedirectResponse(f"/groups/{read_group_record(outcome.directory).id}", status_code=303)
-        state.fix_messages = split_messages(split, outcome)
+        state.fix_messages = [*dissolved(model.directory, split, outcome), *split_messages(split, outcome)]
         level = outcome.directory.relative_to(state.library().root).parts
-        return RedirectResponse(path_query(level), status_code=303)
+        return RedirectResponse(path_query(level) if level else "/", status_code=303)
 
     # --- "What is this folder?" (SPEC-050) ----------------------------------------------------------
 
@@ -2175,7 +2196,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "split.html", status_code=status_code, split=split, by=by, stamp=seen, error=error,
                       title=folder.name, directory=folder, action="/sort/split", folder_key=key,
                       base="/sort/split?" + urlencode({"path": key}) + "&", back="/sort?" + urlencode({"at": key}),
-                      is_model_file=is_model_file, sub_folders=True)
+                      is_model_file=is_model_file, sub_folders=True, parent=parent_name(folder),
+                      cannot_dissolve=cannot_dissolve(folder), has_details=(folder / SIDECAR_NAME).is_file())
 
     @app.get("/sort/split")
     def sort_split_get(request: Request, path: str = ""):
@@ -2183,7 +2205,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         by = "word" if request.query_params.get("by") == "word" else "name"
-        return folder_split_page(request, path, folder, propose_split(folder, by), by, split_stamp(folder))
+        result = wanted_result(request.query_params.get("result"), folder)
+        return folder_split_page(request, path, folder, propose_split(folder, by, result), by, split_stamp(folder))
 
     @app.post("/sort/split")
     async def sort_split_post(request: Request):
@@ -2194,19 +2217,22 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         split, by = split_from(form)
-        split.result = SEPARATE
+        if split.result != DISSOLVE:  # SPL-12; a group is an answer of its own
+            split.result = SEPARATE
         seen = str(form.get("stamp", ""))
         try:
             outcome = await run_in_threadpool(split_model, folder, split, seen, state.library().adoption_label, 1)
         except FilesChanged as exc:
             state.rescan()
-            return folder_split_page(request, key, folder, propose_split(folder, by), by, split_stamp(folder), 409,
+            fresh = propose_split(folder, by, wanted_result(split.result, folder))
+            return folder_split_page(request, key, folder, fresh, by, split_stamp(folder), 409,
                                      f"{exc} Please check the new proposal.")
         except SplitRefused as exc:
             return folder_split_page(request, key, folder, split, by, seen, 400, str(exc))
         state.rescan(adopt=True)
         thumbnails.prune(thumbnail_ids())  # PRV-13
-        state.fix_messages = [("notice", f"{folder.name} is a category with separate models now."),
+        category = [("notice", f"{folder.name} is a category with separate models now.")]
+        state.fix_messages = [*(category if split.result == SEPARATE else dissolved(folder, split, outcome)),
                               *split_messages(split, outcome)]
         return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
 

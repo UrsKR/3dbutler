@@ -24,32 +24,39 @@
 </fieldset>
 {% endmacro %}
 {% block content %}
-<section class="narrow">
+<section class="narrow split-page">
   <h1>Split {{ title }}</h1>
   <p class="hint">Now in: <code>{{ directory }}</code></p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <nav class="group-choice" aria-label="Proposal">Group files:
+  <nav class="group-choice" aria-label="Proposal">Propose models:
     <a href="{{ base }}by=name&amp;result={{ split.result }}" data-by title="Files with the same name, or whose name continues another file's name"{% if by == "name" %} aria-current="true"{% endif %}>By name</a>
     <a href="{{ base }}by=word&amp;result={{ split.result }}" data-by title="Files whose names start with the same word"{% if by == "word" %} aria-current="true"{% endif %}>By first word</a>
   </nav>
   <form method="post" action="{{ action }}" class="form split-form">
     <input type="hidden" name="stamp" value="{{ stamp }}"><input type="hidden" name="by" value="{{ by }}">
-    {% if folder_key %}<input type="hidden" name="path" value="{{ folder_key }}"><input type="hidden" name="result" value="separate">{# SPEC-050 CLN-03 #}
-    {% else %}<fieldset class="split-result">
-      <legend>The folder becomes</legend>
-      <label><input type="radio" name="result" value="separate"{% if split.result != "group" %} checked{% endif %}> A category with separate models</label>
-      <label><input type="radio" name="result" value="group"{% if split.result == "group" %} checked{% endif %}> A group with these models as members</label>
-    </fieldset>{% endif %}
+    {% if folder_key %}<input type="hidden" name="path" value="{{ folder_key }}">{% endif %}{# SPEC-050 CLN-03 #}
+    <fieldset class="split-result">{# SPL-12 #}
+      <legend>What happens to the folder?</legend>
+      {% set dissolve = split.result == "dissolve" and not cannot_dissolve %}
+      <label><input type="radio" name="result" value="separate"{% if split.result != "group" and not dissolve %} checked{% endif %}> Treat it as a category with separate models</label>
+      {% if not folder_key %}<label><input type="radio" name="result" value="group"{% if split.result == "group" %} checked{% endif %}> Treat it as a group with these models as members</label>{% endif %}
+      {% if cannot_dissolve %}<p class="hint">The folder cannot be dissolved: {{ cannot_dissolve }}.</p>{# SPL-14 #}
+      {% else %}<label><input type="radio" name="result" value="dissolve"{% if dissolve %} checked{% endif %}> Dissolve it: Move the models to {{ parent }} and delete it afterwards</label>{% endif %}
+    </fieldset>
     <div class="split-models-head"><h2>Models · <span data-count>{{ split.models|length }}</span></h2>
       <button type="button" class="small" data-combine disabled>Combine selected</button></div>
-    <p class="hint">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names. Every model takes over the description, keywords, creator, license and source links.{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own{{ " at the next rescan" if not folder_key }}.{% endif %}</p>
+    {% set details %}{% if has_details %} Every model takes over the description, keywords, creator, license and source links.{% endif %}{% endset %}{# SPL-15 #}
+    {% set later = " at the next rescan" if not folder_key else "" %}
+    <p class="hint" data-hint="separate group">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own{{ later }}.{% endif %}</p>
+    <p class="hint" data-hint="dissolve">Each model gets a folder of its name in {{ parent }}. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders are moved there too and become models of their own{{ later }}.{% endif %}</p>
     <div data-models>{% for m in split.models %}{{ model_box("m" ~ loop.index0, m.title, m.files) }}{% endfor %}</div>
     <template data-model-template>{{ model_box("", "", []) }}</template>
     <section data-rest{% if not split.rest %} hidden{% endif %}>
       <div class="split-models-head"><h2>Files in no model</h2>
-        <select data-all aria-label="For all files in no model"><option value="">For all...</option>{% for key in ("leave", "copy", "ignore", "delete") %}<option value="{{ key }}">{{ choices[key] }}</option>{% endfor %}</select></div>
-      <p class="hint" data-hint-separate>A file copied to every model does not stay in the folder itself. Files left in the folder are reported in the problems list. Ignored files stay there too, without being reported. Deleted files cannot be restored.</p>
-      <p class="hint" data-hint-group>These files stay in the folder and belong to the group.</p>
+        <select data-all aria-label="For all files in no model"><option value="">For all...</option></select></div>
+      <p class="hint" data-hint="separate">A file copied to every model does not stay in the folder itself. Files left in the folder are reported in the problems list. Ignored files stay there too, without being reported. Deleted files cannot be restored.</p>
+      <p class="hint" data-hint="dissolve">Deleted files cannot be restored.</p>
+      <p class="hint" data-hint="group">These files stay in the folder and belong to the group.</p>
       <ul class="split-rest">{% for name, choice in split.rest.items() %}{{ file_row(name, choice) }}{% endfor %}</ul>
     </section>
     <div class="buttons"><button type="submit" class="primary">Split</button> <a href="{{ back }}">Cancel</a></div>

@@ -26,6 +26,5 @@
   <details class="bulk-result"{% if not listing %} open{% endif %}><summary>Imported</summary>
   <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code></li>{% endfor %}</ul></details>
   {% endif %}
-  <div class="buttons"><a class="button{% if not listing %} primary{% endif %}" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
   {% endif %}
 </div>

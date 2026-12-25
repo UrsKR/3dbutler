@@ -67,7 +67,7 @@ def test_adopted_kinds_are_asked_about_and_stay_in_the_library(dragon, library, 
     lib = Library(library)
     assert asked(library) == [("Dragon", Reason.MODELS)] and len(lib.models) == 2 and lib.problems == []
     page = web.get("/").text
-    assert "1 folder needs an answer" in page
+    assert "not sure about 1 folder." in page
     page = web.get("/sort").text
     assert "Do these belong together?" in page and re.search(r'value="one"[^>]* checked', page)
     assert "Keep them separate" in page and "A group" in page and 'value="ignore"' not in page and "lost" not in page
@@ -132,7 +132,7 @@ def test_combine_from_the_question(dragon, library, web):
     refused = web.post("/combine", data=hidden(page))
     assert refused.status_code == 400 and "Please choose the creator." in refused.text
     page = web.post("/combine", data={**hidden(page), "creator_name": "0"}).text
-    assert "Dragon is one model now." in page and "No folder needs an answer." in page
+    assert "Dragon is one model now." in page and "knows what all folders are." in page
     lib = Library(library)
     assert [(m.title, m.record.creator_name, m.record.keywords) for m in lib.models] == [("Dragon", "Ann", ["red", "big"])]
     assert len(lib.models[0].files) == 3 and files(library) == before and lib.questions == []
