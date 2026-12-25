@@ -31,13 +31,13 @@
     <release version="1.2.0" date="2026-12-25">
       <description>
         <ul>
-          <li>A model that holds several unrelated models, such as a bundle, can be split into separate models or a group</li>
-          <li>Files in the sub-folders of a model belong to it: they are shown, imported and named after their sub-folder. Rescan the library to pick them up</li>
-          <li>When it is unclear whether a folder is one model, several models or a group, 3D Butler asks instead of deciding alone</li>
-          <li>Models that belong together can be combined into one model</li>
+          <li>Models can hold further models over any depth in the file system</li>
+          <li>Models can be split and merged</li>
+          <li>Vastly improved cleanup / import guidance</li>
+          <li>Reworked import flows</li>
           <li>Folders imported from another 3D Butler library keep their details</li>
-          <li>Settings and other short decisions open in a dialog; Esc cancels, Cmd+Enter or Ctrl+Enter confirms</li>
-          <li>Adding a model starts with its files, which can also be dropped on the dialog, and proposes the title</li>
+          <li>Less full page, more modal dialog</li>
+          <li>Hotkeys throughout: Esc cancels, Cmd+Enter or Ctrl+Enter confirms</li>
         </ul>
       </description>
     </release>
