@@ -1,4 +1,4 @@
-"""Steps 20e and 20f in a real browser: "What is this folder?" and details in "Import folder" (SPEC-050 CLN-10, CLN-14,
+"""Steps 20e and 20f in a real browser: "What is this folder?" and details in "Add folder" (SPEC-050 CLN-10, CLN-14,
 CLN-15, CLN-17, CLN-18)."""
 
 import os

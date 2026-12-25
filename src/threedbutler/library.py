@@ -40,7 +40,7 @@ class LibraryNotFound(Exception):
         self.root = root
 
 
-# SPEC-004 D-16: why a folder without a record is not adopted; also the reasons in the list of "Import folder"
+# SPEC-004 D-16: why a folder without a record is not adopted; also the reasons in the list of "Add folder"
 HOLDS_MODELS = "has model files of its own and models in its sub-folders"
 INSIDE_FOLDER = "inside a folder that has model files of its own"
 

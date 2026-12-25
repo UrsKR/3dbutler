@@ -1,4 +1,4 @@
-"""Step 4c: one "Import folder" action (SPEC-004 ADD-40, ADD-46 c, ADD-48; AC-21, AC-22) and the "Import"
+"""Step 4c: one "Add folder" action (SPEC-004 ADD-40, ADD-46 c, ADD-48; AC-21, AC-22) and the "Add"
 menu in the overview's top bar (SPEC-005 OVR-17)."""
 
 import pytest
@@ -77,11 +77,11 @@ def test_update_list_keeps_the_list(client, tmp_path):
 
 
 def test_import_menu_on_the_overview(client):
-    """OVR-17: one "Import" button with two entries."""
+    """OVR-17: one "Add" button with two entries."""
     page = client.get("/").text
-    assert '<summary class="button primary">Import</summary>' in page
-    menu = page[page.index('<summary class="button primary">Import</summary>'):]
+    assert '<summary class="button primary">Add</summary>' in page
+    menu = page[page.index('<summary class="button primary">Add</summary>'):]
     menu = menu[:menu.index("</details>")]
-    assert 'href="/models/new"' in menu and ">New model<" in menu
-    assert 'href="/models/import-folder"' in menu and ">Import folder<" in menu
+    assert 'href="/models/new"' in menu and ">Model<" in menu
+    assert 'href="/models/import-folder"' in menu and ">Folder<" in menu
     assert "Bulk import" not in page

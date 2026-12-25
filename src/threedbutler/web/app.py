@@ -1042,7 +1042,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/models/bulk-import")
     def bulk_get(request: Request):
-        """ADD-48: there is one "Import folder" page; this address only forwards to it."""
+        """ADD-48: there is one "Add folder" page; this address only forwards to it."""
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
         query = urlencode([(k, v) for k, v in request.query_params.multi_items()])
@@ -1110,7 +1110,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if progress and progress is job.progress:
             try:
                 listing = preview_bulk(state.library().root, progress.source, **progress.values, progress=progress)
-            except (ValueError, OSError):  # e.g. a disk that was taken out; "Import folder" explains it
+            except (ValueError, OSError):  # e.g. a disk that was taken out; "Add folder" explains it
                 listing = None
             if listing and not listing.rows:
                 listing, state.import_progress = None, None

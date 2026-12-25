@@ -1,4 +1,4 @@
-// New model and Import folder (SPEC-035 MEM-04): while a group is chosen, the category fields are not used and
+// Add folder (SPEC-035 MEM-04): while a group is chosen, the category fields are not used and
 // are disabled.
 document.querySelectorAll("select[data-group-choice]").forEach((select) => {
   const form = select.form;

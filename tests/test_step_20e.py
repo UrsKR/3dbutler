@@ -1,4 +1,4 @@
-"""Step 20e: "What is this folder?" in "Import folder" (SPEC-050 CLN-10, CLN-11, CLN-14 to CLN-16, CLN-18, AC-8,
+"""Step 20e: "What is this folder?" in "Add folder" (SPEC-050 CLN-10, CLN-11, CLN-14 to CLN-16, CLN-18, AC-8,
 AC-10 to AC-13)."""
 
 import re

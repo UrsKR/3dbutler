@@ -259,7 +259,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 button[disabled] { opacity: .55; cursor: not-allowed; }
 .picker-new-folder { margin-right: auto; }
 
-/* Import folder (ADD-41) */
+/* Add folder (ADD-41) */
 .import-files { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .import-files th, .import-files td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--line); }
 .import-target code { word-break: break-all; }
@@ -515,7 +515,7 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .bulk-result summary { cursor: pointer; font-weight: 600; margin: .75rem 0 .25rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
 
-/* Step 4c: "Import" menu (SPEC-005 OVR-17) and the merged import page (SPEC-004 ADD-48) */
+/* Step 4c: "Add" menu (SPEC-005 OVR-17) and the merged import page (SPEC-004 ADD-48) */
 details.menu { position: relative; }
 details.menu > summary { list-style: none; cursor: pointer; }
 details.menu > summary::-webkit-details-marker { display: none; }

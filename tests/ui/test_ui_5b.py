@@ -56,8 +56,8 @@ def live(tmp_path):
 
 def open_import(page, url, path):
     page.goto(f"{url}/")
-    page.get_by_text("Import", exact=True).click()  # OVR-17
-    page.get_by_role("link", name="Import folder").click()
+    page.get_by_text("Add", exact=True).click()  # OVR-17
+    page.get_by_role("link", name="Folder", exact=True).click()
     page.get_by_label("Folder").fill(str(path))
     page.get_by_role("button", name="Show preview").click()
 

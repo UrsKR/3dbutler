@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}New model - 3D Butler{% endblock %}
+{% block title %}Add model - 3D Butler{% endblock %}
 {% from "_path_field.html" import path_field, path_choices %}
 {% block content %}
 <section class="narrow" data-keys>{# SPEC-061 DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
-  <h1>New model</h1>
+  <h1>Add model</h1>
   <p>The selected files are copied into the library; the originals stay where they are.
-     To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}">Import folder</a>.</p>
+     To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}">Add folder</a>.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <form method="post" action="/models" enctype="multipart/form-data" class="form" data-new-model="{{ model_endings }}">

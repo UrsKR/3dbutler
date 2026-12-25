@@ -32,6 +32,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-366 | SPEC-061 | Which fields are always visible? | Files, title and category; group, keywords, source links and description under "More details". | Files, title and category; the group is shown only when coming from a group, since a model can be moved into one later (user, 2026-12-25). DLG-22, DLG-23 |
 | Q-367 | SPEC-061 | Should dropping files on the dialog be possible (part of ADD-30, deferred)? | Yes, on the dialog only; ADD-30 stays deferred otherwise. Dropping in the own window is still to be verified. | OK (user, 2026-12-25). DLG-25 |
 | Q-368 | SPEC-061 | Is anything else in "New model" a nuisance today? | - | No; it should be a dialog, as it is smaller now (user, 2026-12-25). DLG-20 |
+| Q-369 | SPEC-061 | 23c: do the main buttons follow the new wording? Today "Create model" in "Add model" and "Import" in "Add folder". | "Add model" and "Add folder". The list keeps "Import selected". | |
+| Q-370 | SPEC-061 | 23c: does choosing a folder in the folder browser continue at once, without another click? | Yes; "Continue" is only needed for a typed or pasted path. | |
+| Q-371 | SPEC-061 | 23c: from the overview, a single folder can be added directly into any group today. Drop that, as in "Add model"? | Yes; the way into a group is its page, or moving the model later. | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

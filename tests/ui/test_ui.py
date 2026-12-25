@@ -75,9 +75,9 @@ def test_import_dialog(page, live_server, tmp_path):
     source.parent.mkdir()
     source.write_bytes(STL_BYTES)
     page.goto(url)
-    page.get_by_text("Import", exact=True).click()  # SPEC-005 OVR-17: in the "Import" menu
-    page.get_by_role("link", name="New model").click()
-    dialog = page.get_by_role("dialog", name="New model")  # SPEC-061 DLG-20
+    page.get_by_text("Add", exact=True).click()  # SPEC-005 OVR-17: in the "Add" menu
+    page.get_by_role("link", name="Model", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Add model")  # SPEC-061 DLG-20
     dialog.get_by_label("Title").fill("Cable Tidy")
     dialog.get_by_label("Category", exact=True).fill("Home / Study")  # SPEC-048 DEP-06
     dialog.get_by_label("Files").set_input_files(str(source))

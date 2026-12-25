@@ -1,4 +1,4 @@
-"""Import folder: copy a single model folder from anywhere on the disk into the library.
+"""Add folder: copy a single model folder from anywhere on the disk into the library.
 
 SPEC-004 ADD-40 to ADD-47. The source folder is only read, never changed.
 """

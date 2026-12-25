@@ -1,4 +1,4 @@
-"""What "Import folder" finds in the source and what each answer makes of it (SPEC-050 CLN-10, CLN-11, CLN-15): the
+"""What "Add folder" finds in the source and what each answer makes of it (SPEC-050 CLN-10, CLN-11, CLN-15): the
 source gets the same test as the library. The source is only read; carry_out() copies into the library."""
 
 import shutil

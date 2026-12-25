@@ -1,4 +1,4 @@
-"""Step 5b: importing groups with "Import folder" (SPEC-014 GRP-27 to GRP-31, AC-18 to AC-21; SPEC-004 ADD-48;
+"""Step 5b: importing groups with "Add folder" (SPEC-014 GRP-27 to GRP-31, AC-18 to AC-21; SPEC-004 ADD-48;
 Q-129)."""
 
 import json

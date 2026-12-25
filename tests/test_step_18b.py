@@ -218,7 +218,7 @@ def test_import_folder_page_has_one_path_field(http, kitchen, tmp_path, monkeypa
     assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid rack 2" / "lid.stl").is_file()
 
 
-# --- the list of Import folder (DEP-11) -----------------------------------------------------------
+# --- the list of Add folder (DEP-11) -----------------------------------------------------------
 
 def test_list_has_whole_paths_and_no_group_rows(kitchen, tmp_path):
     """AC-9 (DEP-11, Q-292, Q-293)."""

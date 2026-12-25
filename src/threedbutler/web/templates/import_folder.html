@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Import folder - 3D Butler{% endblock %}
+{% block title %}Add folder - 3D Butler{% endblock %}
 {% from "_path_field.html" import path_field, path_choices %}
 {% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}" data-keys>
-  <h1>Import folder</h1>
+  <h1>Add folder</h1>
   <p>Choose the folder of a model, or a folder with several models in it; if it is unclear what a folder is, you are
      asked. The files are copied into the library, and the chosen folder stays unchanged.</p>
   {% if last and last.finished %}<p class="hint"><a href="/models/bulk-import/progress">Result of the last import of several folders</a></p>{% endif %}

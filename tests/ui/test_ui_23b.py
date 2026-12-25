@@ -1,4 +1,4 @@
-"""Step 23b in a real browser: "New model" as a dialog, with files dropped on it (SPEC-061 AC-20 to AC-25)."""
+"""Step 23b in a real browser: "Add model" as a dialog, with files dropped on it (SPEC-061 AC-20 to AC-25)."""
 
 import json
 import os
@@ -68,9 +68,9 @@ def downloads(tmp_path):
 
 def open_new(page, url):
     page.goto(url)
-    page.get_by_text("Import", exact=True).click()
-    page.get_by_role("link", name="New model").click()
-    dialog = page.get_by_role("dialog", name="New model")
+    page.get_by_text("Add", exact=True).click()
+    page.get_by_role("link", name="Model", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Add model")
     expect(dialog).to_be_visible()
     return dialog
 
@@ -129,9 +129,9 @@ def test_from_a_group(page, live, downloads):
     """AC-23."""
     url, library = live
     page.goto(f"{url}/groups/{SHELF}")
-    link = page.get_by_role("link", name="New model in this group")
+    link = page.get_by_role("link", name="Add model to this group")
     link.click()
-    dialog = page.get_by_role("dialog", name="New model")
+    dialog = page.get_by_role("dialog", name="Add model")
     expect(dialog.locator("[data-fixed-group]")).to_have_text("Shelf (Home)")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)
     shot(page, "group")
@@ -272,7 +272,7 @@ def test_folders_for_import_folder(page, live, downloads, case):
     dialog.get_by_label("Files", exact=True).set_input_files(downloads / "other.stl")
     drop(page, paths, *middle(dialog))
     problem = dialog.locator("[data-drop-problem]")
-    expect(problem).to_contain_text("Import folder")
+    expect(problem).to_contain_text("Add folder")
     assert chosen(dialog) == ["other.stl"]
     drop(page, [downloads / "cable_clip.stl"], *middle(dialog))
     expect(problem).to_be_empty()
