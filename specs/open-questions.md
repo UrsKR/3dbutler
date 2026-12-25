@@ -7,7 +7,6 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
-| Q-334 | SPEC-050 | offer "Combine into one model" also by hand, in the overview at a category level? | Yes. | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -132,6 +131,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-331 | Where is "Ignore" kept? | In a small file in the ignored folder (user, 2026-12-25). | SPEC-050 CLN-06 |
 | Q-332 | Adopt clear folders right away? | Yes (user, 2026-12-25). | SPEC-050 CLN-01 |
 | Q-333 | Recognise bundles (many different first words in the file names)? | No; the user splits them (user, 2026-12-25). | SPEC-050 |
+| Q-334 | Offer "Combine into one model" also by hand, at a category level? | Yes (user, 2026-12-25). | SPEC-050 CLN-13 |
+| Q-335 | What is preselected for a folder with own model files and model sub-folders? | Nothing; the user picks (user, 2026-12-25). Revises Q-319 for this case. | SPEC-050 CLN-04 |
+| Q-336 | May "One model" be applied to all such folders at once? | Yes, with a list in which each can be unticked (user, 2026-12-25). | SPEC-050 CLN-05 |
+| Q-337 | Split step 20c? | Yes: 20c the question, 20d combining models, 20e "Import folder" (user, 2026-12-25). | SPEC-050 |
 | Q-330 | Automatic part name for files in deeper sub-folders? | The whole path, "Supported / Large" (user, 2026-12-25). | SPEC-059 SUB-03 |
 | Q-328 | Files that match no model when splitting? | Ask: move to one model, copy to every model, delete, ignore and don't ask again (noted in a file), or leave and report as today; model files can be ignored too (user, 2026-12-25). | SPEC-060 SPL-03, SPL-10, SPL-11 |
 | Q-329 | Does every new model take over the old one's details when splitting? | Yes, all of them (user, 2026-12-25). | SPEC-060 SPL-07 |

@@ -1,7 +1,7 @@
 # SPEC-050: What is this folder? Sorting an unsorted library
 
 - Status: Draft, for the user's review (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
-  and 20d). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
+  to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
   SPEC-001 (LIB-13, LIB-16), SPEC-014 (groups), SPEC-041 (folder fixes)
@@ -29,12 +29,17 @@ Butler.
 
 - Checked with invented folders (2026-12-25):
 
-| Folder | Today | Reported |
+| Folder | Before step 20b | Reported |
 |--------|-------|----------|
 | Bundle: six files of four unrelated models | adopted as one model | no |
 | `Dragon/STL/`, `Dragon/Supported/` | adopted as two models "STL" and "Supported" | no |
 | `Lamp/` with `lamp.stl` and `images/` | adopted; `images/` neither shown nor imported | no |
 | `Box/` with `box.3mf` and `Lid/lid.stl` | neither adopted nor imported | yes |
+
+  Since step 20b, `images/` belongs to "Lamp"; the other three are unchanged.
+- A single loose file makes a whole category unclear (checked with invented folders, 2026-12-25): `Minis/` with
+  `dice.stl` and the folders `Orc/`, `Elf/` and `Troll/` looks to 3D Butler exactly like `Box/`.
+- "STEP" is a file format as well as a word: "Doorstep" and "Step stool" contain it.
 
 - In the library that gave the feedback, models inside models are the most frequent problem, and folders deeper
   than category and subcategory the second (Q-326; user, 2026-12-25). SPEC-048 has solved the second.
@@ -53,6 +58,8 @@ Butler.
 - Q-249: one answer for many folders, except "Several models". Q-250: no undo of a session. Q-331: "Ignore" is
   kept in a file in the folder. Q-332: clear folders are adopted right away. Q-333: bundles are
   not recognised; the user splits them (user, 2026-12-25).
+- Q-334: combining can also be started by hand. Q-335: nothing is preselected for U1. Q-336: "One model" can be
+  applied to all U1 folders, each of which can be unticked. Q-337: three steps, 20c to 20e (user, 2026-12-25).
 
 ## Terms
 
@@ -60,8 +67,12 @@ A folder is **unclear** when it has no record, is not ignored, lies in no model 
 
 - **U1, model inside model:** it holds model files and also has sub-folders with model files.
 - **U2, split by kind of file:** it holds no model files itself, has at least two sub-folders with model files,
-  and the name of each of these contains a file format known to 3D Butler (STL, 3MF, ...) or "supported" or
-  "unsupported".
+  and the name of each of these contains, as a whole word, a file format known to 3D Butler (STL, 3MF, ...) or
+  "supported" or "unsupported". "Doorstep" does not count, and "Step stool" next to "Doorstep" is not U2.
+
+**Not unclear:** a folder without a record that has loose model files and already holds models or groups with a
+record, at any depth. It is a category level; it stays in the problems list with "Create model folder(s)" for the
+loose files (SPEC-041), so that no answer can turn a sorted category into one model.
 
 A folder with a model record that contains another model's record is unclear as well (**U3**). So is a folder like U2 whose
 sub-folders have already been adopted as models (**U4**), unless the user chose to keep them (CLN-12).
@@ -77,17 +88,22 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 |----|-------------|----------|
 | CLN-01 | A rescan adopts clear folders as today (ADD-01; Q-332) and does not adopt unclear ones. The rescan report and the overview say how many folders need an answer, with the action "Sort folders". Of unclear folders inside each other, only the highest counts. | Must |
 | CLN-02 | "Sort folders" shows one folder at a time: its path, its files and sub-folders, why 3D Butler asks, its place in the whole ("3 of 14"), and the question "What is this folder?" with the answers of CLN-03. It also offers "Show folder", "Later" (asked again next time) and "Stop". | Must |
-| CLN-03 | The answers, each with a line that says what it changes on disk: **One model** (one record; its sub-folders are part of it, SPEC-059); **Several models** (own files are split as in SPEC-060, with its page and consent; sub-folders with model files become models where they are, or are asked about if unclear); **A group** (a group record; each sub-folder with model files becomes a member, the folder's own files belong to the group); **Ignore and don't ask again**, below "Ignore" (CLN-06). "A group" is offered only when there are sub-folders with model files. In a group's member folder, only "One model" and "Ignore" are offered. | Must |
-| CLN-04 | "One model" is preselected: it moves nothing and can be changed later by splitting (Q-319). Nothing happens before the user confirms an answer. | Must |
-| CLN-05 | "One model", "A group" and "Ignore" can be applied to all remaining folders with the same reason (U1 to U3) at once, after a confirmation that lists them. "Several models" cannot, since every move needs its own consent (Q-249). | Should |
+| CLN-03 | The answers, each with a line that says what it changes on disk: **One model** (one record; its sub-folders are part of it, SPEC-059); **Several models** (own files are split as in SPEC-060, with its page and consent; sub-folders with model files become models where they are, or are asked about if unclear; a single own file, as `box.3mf`, gets a folder of its name); **A group** (a group record; each sub-folder with model files becomes a member, the folder's own files belong to the group); **Ignore and don't ask again**, below "Ignore" (CLN-06). "A group" is offered only when there are sub-folders with model files. In a group's member folder, only "One model" and "Ignore" are offered. | Must |
+| CLN-04 | For U1 nothing is preselected, since "One model" would be wrong for a category with a loose file; the page shows the number of sub-folders with model files and their names (Q-335). For U2 and U3, "One model" is preselected: it moves nothing and can be changed later by splitting (Q-319). Nothing happens before the user confirms an answer. | Must |
+| CLN-05 | "One model", "A group" and "Ignore" can be applied to all remaining folders with the same reason (U1 to U3) at once, after a confirmation that lists each folder with the number of its sub-folders; each can be unticked (Q-336). "Several models" cannot, since every move needs its own consent (Q-249). | Should |
 | CLN-06 | An ignored folder and everything below it is neither adopted, shown nor reported. This is noted in a small file in the folder, `3dbutler-ignore.json`, which can instead name single files to ignore there (built in step 20a, SPEC-060 SPL-11). "Sort folders" lists the ignored folders and files with "Ask again", which removes the note (Q-331). | Must |
 | CLN-07 | For U3, "One model" removes the inner models' records and "A group" makes them members with their details kept. The confirmation names the models whose details would be lost. | Must |
 | CLN-08 | Every answer is safe (LIB-16): if it fails, everything is as before and the reason is shown. | Must |
+| CLN-09 | "Model folder inside another model folder" (the three texts of SPEC-004 D-16) is no longer listed as a problem where it is asked about. All other problems stay in the problems list with their fixes (SPEC-041). | Must |
+
+### Step 20d: combining models
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
 | CLN-12 | For U4 (`Dragon/` with the models "STL" and "Supported"), the question is "Do these belong together?", with the answers **One model** (preselected), **A group** and **Keep them separate** (not asked again; noted in the file of CLN-06, and the models stay as they are). "One model" moves no file: the models' records are replaced by one for the folder, and the former models become parts (SPEC-059). The page shows the result before anything changes: the title (the folder's name, can be changed), the files with their parts, and the details. Keywords and source links are joined. For description, creator and license, a single value is taken over; where the models differ, the user chooses. | Must |
 | CLN-13 | The same page can be opened by the user as "Combine into one model" for a category level that holds only models, at least two, directly in its sub-folders. This serves folders whose names 3D Butler does not recognise, and is the counterpart of "Split into models" (Q-334). | Should |
-| CLN-09 | "Model folder inside another model folder" is no longer listed as a problem, since it is asked about. All other problems stay in the problems list with their fixes (SPEC-041). | Must |
 
-### Step 20d: importing a folder
+### Step 20e: importing a folder
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -98,14 +114,15 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 
 - **AC-1** (CLN-01): Given the four folders of the table above without records, when the library is rescanned,
   then "Lamp" and the bundle are adopted and the overview says that 2 folders need an answer.
-- **AC-2** (CLN-02 to CLN-04): Given `Box/` from the table, then "One model" is preselected; when it is
+- **AC-2** (CLN-02 to CLN-04): Given `Box/` from the table, then nothing is preselected; when "One model" is chosen and
   confirmed, then `Box/` has one record, no file has moved, and its page lists `lid.stl` with the part "Lid".
 - **AC-3** (CLN-03): Given `Box/`, when "A group" is confirmed, then the group "Box" has the member "Lid" and
   the own file `box.3mf`, and no file has moved.
 - **AC-4** (CLN-03): Given `Set/` with `a.stl`, `b.stl` and `Set/Base/base.stl`, when "Several models" is
   chosen, then the split page opens for `a.stl` and `b.stl` and nothing moves before its confirmation; going back leads to the question again.
 - **AC-5** (CLN-05): Given five U1 folders, when "One model" is applied to all, then the confirmation lists them
-  and each gets one record.
+  with their numbers of sub-folders; when one is unticked, the other four get one record each and the fifth is
+  still asked about.
 - **AC-6** (CLN-06): Given an ignored folder, when the library is rescanned, then it is neither adopted nor
   counted; after "Ask again" it is asked about.
 - **AC-7** (CLN-07): Given a model record in `Box/` and in `Box/Lid/`, when "One model" is chosen, then the
@@ -126,4 +143,4 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 
 ## Open questions
 
-- Q-334: offer "Combine into one model" also by hand, in the overview at a category level (CLN-13)? Proposal: yes.
+- None (Q-334 to Q-337 answered; see Decisions).

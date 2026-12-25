@@ -1,7 +1,7 @@
 # SPEC-059: Files in a model's sub-folders
 
 - Status: Implemented (step 20b, 2026-12-25; approved by the user 2026-12-25, revised the same day for existing
-  libraries: SUB-02, SUB-03, SUB-06, SUB-09), waits for the user's check; replaces SPEC-049
+  libraries: SUB-02, SUB-03, SUB-06, SUB-09), checked by the user; replaces SPEC-049
 - Owner: (user)
 - Related: SPEC-003 (FIL-03), SPEC-027 (part names), SPEC-045, SPEC-001 (LIB-13, LIB-14), SPEC-009 (PRV-05),
   SPEC-004 (ADD-43), SPEC-050 (the answer "One model")

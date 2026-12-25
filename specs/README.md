@@ -68,7 +68,7 @@
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
 | [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Implemented (step 18) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Withdrawn (replaced by SPEC-059 and SPEC-050) |
-| [SPEC-050](SPEC-050-guided-cleanup.md) | What is this folder? Sorting an unsorted library | Draft, for review (steps 20c, 20d) |
+| [SPEC-050](SPEC-050-guided-cleanup.md) | What is this folder? Sorting an unsorted library | Draft, for review (steps 20c to 20e) |
 | [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21); KWO-09 checked by the user |
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 22) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
@@ -77,7 +77,7 @@
 | [SPEC-056](SPEC-056-collapse-all.md) | "Collapse all" and "Expand all" on the group page | Deferred |
 | [SPEC-057](SPEC-057-bulk-keywords.md) | Keywords for several models at once | Deferred |
 | [SPEC-058](SPEC-058-part-names-by-pattern.md) | Part names from file names by a regular expression | Deferred |
-| [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Implemented (step 20b), user's check open |
+| [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Implemented (step 20b) |
 | [SPEC-060](SPEC-060-split-into-models.md) | Splitting a model into several models | Implemented (step 20a); UI review at the end of step 20 |
 
 Open questions: [open-questions.md](open-questions.md)
