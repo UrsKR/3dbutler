@@ -45,19 +45,15 @@ The system needs Microsoft's Edge WebView2 runtime. Should your Windows installa
 
 To run the newest code:
 
-1. Install uv (commands from the uv documentation):
+1. Install uv:
    - macOS and Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
    - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
    - or with Homebrew (`brew install uv`) or WinGet (`winget install --id=astral-sh.uv -e`)
 2. Get a copy of this repository (clone it, or download and unpack it).
-3. In that folder, install 3D Butler as a command:
-
-   ```sh
-   uv tool install .
-   ```
+3. In that folder, install 3D Butler as a command: `uv tool install .`.
 4. If the command `3dbutler` is not found afterwards, run `uv tool update-shell` and open a new terminal.
-5. Start it: `3dbutler`. 
-6. Create a launcher, so that you can start 3D Butler without a terminal: `3dbutler --create-launcher`. 
+5. Start it: `3dbutler`.
+6. Create a launcher, so that you can start 3D Butler without a terminal: `3dbutler --create-launcher`.
 
 #### Updating
 Run `uv tool install --reinstall .` in the folder with the new version. 
