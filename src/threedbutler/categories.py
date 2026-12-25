@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .category_paths import Level, PathRefused, label, parse_levels, resolve_levels
 from .groups import GROUP_RECORD_NAME
+from .ignoring import IGNORE_NAME, ignore_files, ignored_files
 from .moving import METADATA_FILES, remove_empty_directories
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
@@ -113,9 +114,10 @@ def _is_level(folder: Path) -> bool:
 
 
 def _content(folder: Path) -> list[Path]:
-    """What a merge moves: everything directly in the folder except the system files of D-5."""
+    """What a merge moves: everything directly in the folder except the system files of D-5 and the note of ignored
+    files, which is joined with the other level's (SPEC-060 SPL-11)."""
     return sorted((entry for entry in folder.iterdir()
-                   if not (entry.is_file() and entry.name.lower() in METADATA_FILES)),
+                   if not (entry.is_file() and entry.name.lower() in {*METADATA_FILES, IGNORE_NAME})),
                   key=lambda entry: entry.name.casefold())
 
 
@@ -144,12 +146,14 @@ def _merge(plan: Relocation) -> Path:
         for entry in _content(between):
             _rename(entry, into / entry.name)
             moved.append((entry, into / entry.name))
+        if names := ignored_files(between):
+            ignore_files(into, names)
     except OSError as exc:
         for source, target in reversed(moved):
             _rename(target, source)
         _rename(between, folder)
         raise RenameRefused(f"The level could not be merged: {exc.strerror or exc}. Nothing was changed.") from None
-    for entry in between.iterdir():  # the system files of D-5
+    for entry in between.iterdir():  # the system files of D-5 and the joined note
         try:
             entry.unlink()
         except OSError:

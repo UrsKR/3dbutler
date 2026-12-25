@@ -23,6 +23,7 @@ from .filetypes import (
     type_key,
 )
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
+from .ignoring import IGNORE_NAME, ignored_files
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
 from .text import plural
@@ -246,6 +247,7 @@ class ScanResult:
     not_adoptable: int = 0  # candidates reported as nested (ADD-07 a)
     groups: list[GroupEntry] = field(default_factory=list)
     empty_groups: list[GroupEntry] = field(default_factory=list)  # a rescan removes them (GRP-26)
+    ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), SPEC-060 SPL-11
 
 
 def check_root(root: Path) -> None:
@@ -256,8 +258,9 @@ def check_root(root: Path) -> None:
 def list_files(directory: Path) -> list[FileEntry]:
     """Files directly in a model directory, without sidecar and hidden files (FIL-03)."""
     entries = []
+    ignored = ignored_files(directory)  # SPEC-060 SPL-11
     for entry in os.scandir(directory):
-        if not entry.is_file() or entry.name in RECORD_NAMES or is_ignored(entry.name):
+        if not entry.is_file() or entry.name in RECORD_NAMES or is_ignored(entry.name) or entry.name in ignored:
             continue
         stat = entry.stat()
         entries.append(FileEntry(
@@ -269,7 +272,7 @@ def list_files(directory: Path) -> list[FileEntry]:
     return sorted(entries, key=lambda f: f.name.casefold())
 
 
-RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME}
+RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
 
 
 @dataclass
@@ -280,6 +283,7 @@ class _Folder:
     model_files: int
     other_files: int
     subfolders: int
+    ignored: list[str]  # files the user told 3D Butler to ignore (SPEC-060 SPL-11)
 
 
 def _odd_name(name: str) -> bool:
@@ -298,10 +302,12 @@ def scan_library(root: Path) -> ScanResult:
     folders: list[_Folder] = []
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
-        visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES]
+        noted = ignored_files(Path(current)) if IGNORE_NAME in files else set()
+        visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
         count = sum(1 for f in visible if is_model_file(f))
         folders.append(_Folder(Path(current), SIDECAR_NAME in files, GROUP_RECORD_NAME in files,
-                               count, len(visible) - count, len(dirs)))
+                               count, len(visible) - count, len(dirs),
+                               sorted(noted.intersection(files), key=str.casefold)))
 
     def inside(path: Path, outer: set[Path]) -> bool:
         return any(p in outer for p in path.parents if p.is_relative_to(root) and p != root)
@@ -322,7 +328,7 @@ def scan_library(root: Path) -> ScanResult:
     for unit in units:
         around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
 
-    result = ScanResult()
+    result = ScanResult(ignored=[(f.path, name) for f in folders for name in f.ignored])
     group_dirs: dict[Path, GroupEntry] = {}
     seen_ids: dict[str, Path] = {}
     for folder in folders:
@@ -383,7 +389,7 @@ def scan_library(root: Path) -> ScanResult:
         elif folder.other_files:
             kind = ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES
             result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
-        elif not folder.subfolders:
+        elif not folder.subfolders and not folder.ignored:
             result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path, fix=DELETE_FOLDER))  # FIX-02
     for model in result.models:
         group = group_dirs.get(model.directory.parent)
@@ -473,6 +479,7 @@ class Library:
         self.models: list[ModelEntry] = []
         self.groups: list[GroupEntry] = []
         self.problems: list[Problem] = []
+        self.ignored: list[tuple[Path, str]] = []
         self.refresh()
 
     def refresh(self, adopt: bool = False) -> AdoptionReport:
@@ -500,6 +507,7 @@ class Library:
         self.groups = sorted(result.groups, key=lambda g: _sort_key(g.record.title))
         self._groups_by_id = {g.record.id: g for g in self.groups}
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
+        self.ignored = result.ignored
         self._by_id = {m.record.id: m for m in self.models}
         self._link_groups()
         return report

@@ -1,6 +1,6 @@
 # SPEC-059: Files in a model's sub-folders
 
-- Status: Draft, for the user's review (2026-12-25; step 20b; replaces SPEC-049)
+- Status: Approved (user, 2026-12-25), step 20b, not started; replaces SPEC-049
 - Owner: (user)
 - Related: SPEC-003 (FIL-03), SPEC-027 (part names), SPEC-045, SPEC-001 (LIB-13, LIB-14), SPEC-009 (PRV-05),
   SPEC-004 (ADD-43), SPEC-050 (the answer "One model")

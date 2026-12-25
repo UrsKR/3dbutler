@@ -13,9 +13,10 @@ def test_version_after_1_0_0():
     """1.0.0 is released (user, 2026-12-21). The rename button below the table (SPEC-001 D-1) made it 1.0.1;
     images as thumbnails (SPEC-046), a larger user-visible change, make it 1.1.0 (user, 2026-12-21). Not yet
     released, so 1.0.1 never appears as a release. 1.1.1 corrects the list of changes of 1.1.0, which the Linux
-    software centre's check refused and the What's new dialog showed run together (user, 2026-12-24)."""
+    software centre's check refused and the What's new dialog showed run together (user, 2026-12-24).
+    Splitting a model (SPEC-060), a larger user-visible change, makes it 1.2.0."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "1.1.1" == threedbutler.__version__
+    assert project["project"]["version"] == "1.2.0" == threedbutler.__version__
     metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
-    assert releases[:3] == ["1.1.1", "1.1.0", "1.0.0"]
+    assert releases[:3] == ["1.2.0", "1.1.1", "1.1.0"]

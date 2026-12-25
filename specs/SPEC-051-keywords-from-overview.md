@@ -2,7 +2,7 @@
 
 - Status: Implemented (step 21, 2026-12-23; checked and approved by the user); KWO-08 (details page)
   added at the user's request 2026-12-23; KWO-09 (group cards say why they are not editable) added at the
-  user's request 2026-12-23, built, awaiting the user's check
+  user's request 2026-12-23, built, checked and approved by the user
 - Owner: (user)
 - Related: SPEC-007 (keywords), SPEC-005 (overview), SPEC-014 (GRP-04)
 

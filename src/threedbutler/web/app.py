@@ -66,6 +66,7 @@ from ..folder_import import import_folder, preview_folder
 from ..gcode import print_details
 from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
+from ..ignoring import ask_again
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..launchers import LauncherError, Launchers
@@ -121,6 +122,18 @@ from ..settings import (
     validate_library_root,
 )
 from ..sidecar import now_iso, read_sidecar, write_sidecar
+from ..splitting import GROUP as AS_GROUP
+from ..splitting import (
+    SEPARATE,
+    FilesChanged,
+    Split,
+    SplitModel,
+    SplitRefused,
+    can_split,
+    propose_split,
+    split_model,
+)
+from ..splitting import stamp as split_stamp
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import inner_path, plural
 from ..tidying import plan_tidy, plan_tidy_file, tidy_names, tidy_offered
@@ -594,6 +607,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     messages.append(("warning", str(exc)))
             if deleted:
                 messages.insert(0, ("notice", f"Deleted {plural(deleted, 'empty folder')}."))
+        elif action == "ask-again" and (key, str(form.get("name", ""))) in {  # SPEC-060 SPL-11
+                (inner_path(folder, library.root), name) for folder, name in library.ignored}:
+            folder, name = library.root / key, str(form.get("name", ""))
+            try:
+                await run_in_threadpool(ask_again, folder, name)
+            except OSError as exc:
+                messages.append(("warning", f"{name} is still ignored: {exc.strerror or exc}"))
         else:
             return render(request, "not_found.html", status_code=404)
         try:  # FIX-05: the list shows the new state; new model folders are adopted (ADD-01)
@@ -1328,6 +1348,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       chosen_picture=chosen,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record),  # SPEC-034 TDY-04
+                      splittable=not model.group and can_split(f.name for f in model.files),  # SPEC-060 SPL-01
                       print_blocks=print_blocks(model))  # SPEC-025 GCO-02, GCO-07
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
@@ -1821,6 +1842,78 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         params = after_leaving(library, old_group, target)
         page = f"/groups/{read_group_record(new_group).id}" if new_group else f"/models/{model_id}"
         return RedirectResponse(page + (f"?{urlencode(params)}" if params else ""), status_code=303)
+
+    # --- splitting a model into several (SPEC-060) -----------------------------------------------
+
+    def split_page(request: Request, model, split: Split, by: str, seen: str, status_code: int = 200,
+                   error: str | None = None):
+        return render(request, "split.html", status_code=status_code, model=model, split=split, by=by, stamp=seen,
+                      is_model_file=is_model_file, error=error)
+
+    def splittable_or_page(request: Request, model_id: str):
+        """SPL-01: the model, or the page that says why it cannot be split."""
+        library, response = library_or_page(request)
+        if response:
+            return None, response
+        model = library.get(model_id)
+        if model is None or not model.directory.is_dir():
+            return None, render(request, "not_found.html", status_code=404)
+        if model.group:
+            return None, details_page(request, library, model, 400, "A member of a group cannot be split.")
+        if not can_split(f.name for f in model.files):
+            return None, details_page(request, library, model, 400, "The names of the model's files are too much "
+                                                                    "alike to split it into several models.")
+        return model, None
+
+    @app.get("/models/{model_id}/split")
+    def split_get(request: Request, model_id: str):
+        model, response = splittable_or_page(request, model_id)
+        if response:
+            return response
+        by = "word" if request.query_params.get("by") == "word" else "name"
+        result = AS_GROUP if request.query_params.get("result") == AS_GROUP else SEPARATE
+        return split_page(request, model, propose_split(model.directory, by, result), by,
+                          split_stamp(model.directory))
+
+    @app.post("/models/{model_id}/split")
+    async def split_post(request: Request, model_id: str):
+        """SPL-06: does exactly what the page shows."""
+        model, response = splittable_or_page(request, model_id)
+        if response:
+            return response
+        form = await request.form()
+
+        def values(name: str) -> list[str]:
+            return [str(v) for v in form.getlist(name)]
+
+        by = "word" if form.get("by") == "word" else "name"
+        models = {key: SplitModel(title.strip(), []) for key, title in
+                  zip(values("model"), values("title"), strict=False)}
+        rest = {}
+        for name, to in zip(values("file"), values("to"), strict=False):
+            if to in models:
+                models[to].files.append(name)
+            else:
+                rest[name] = to
+        split = Split(str(form.get("result", "")), [m for m in models.values() if m.files], rest)
+        seen = str(form.get("stamp", ""))
+        try:
+            outcome = await run_in_threadpool(split_model, model.directory, split, seen)
+        except FilesChanged as exc:
+            state.rescan()
+            fresh = propose_split(model.directory, by, split.result if split.result == AS_GROUP else SEPARATE)
+            return split_page(request, model, fresh, by, split_stamp(model.directory), 409,
+                              f"{exc} Please check the new proposal.")
+        except SplitRefused as exc:
+            return split_page(request, model, split, by, seen, 400, str(exc))
+        state.rescan()
+        thumbnails.prune(thumbnail_ids())  # PRV-13
+        if split.result == AS_GROUP:
+            return RedirectResponse(f"/groups/{read_group_record(outcome.directory).id}", status_code=303)
+        state.fix_messages = [("warning", f"{name} could not be deleted and is still in the folder.")
+                              for name in outcome.not_deleted]
+        level = outcome.directory.relative_to(state.library().root).parts
+        return RedirectResponse(path_query(level), status_code=303)
 
     async def change_category(request: Request, entry, old_group=None):
         """SPEC-048 DEP-16, DEP-19: move a model or a group (with its members, GRP-17) to the typed path; the

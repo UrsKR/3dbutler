@@ -1,0 +1,267 @@
+"""Splitting a model into several models (SPEC-060). propose() suggests which files belong together; the user
+corrects it on the page; split_model() moves the files into a folder per model, or undoes everything."""
+
+import hashlib
+import os
+import re
+import shutil
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .filetypes import is_model_file
+from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
+from .ignoring import IGNORE_NAME, ignore_files
+from .library import list_files
+from .naming import sanitize_name, unique_name
+from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
+
+SEPARATE, GROUP = "separate", "group"  # SPL-04
+LEAVE, COPY, IGNORE, DELETE, OWN = "leave", "copy", "ignore", "delete", "own"  # SPL-03, SPL-10
+
+_SEPARATORS = " _-.("  # SPL-02
+_WORDS = re.compile(r"[ _\-.(]+")
+
+# Replaceable in tests to simulate failures (SPL-08).
+_rename = os.rename
+_delete = os.unlink
+_remove_record = os.unlink
+
+
+class SplitRefused(ValueError):
+    """The model was not split; nothing was changed."""
+
+
+class FilesChanged(SplitRefused):
+    """SPL-08: the folder is not as it was when the page was opened."""
+
+
+@dataclass
+class SplitModel:
+    title: str
+    files: list[str]
+
+
+@dataclass
+class Split:
+    result: str  # SEPARATE or GROUP
+    models: list[SplitModel]
+    rest: dict[str, str] = field(default_factory=dict)  # file that goes to no model -> what happens to it
+
+
+@dataclass
+class Outcome:
+    directory: Path  # the former model folder: now a category level or a group
+    not_deleted: list[str]
+
+
+# --- the proposal (SPL-02) -------------------------------------------------------------------------------
+
+def _continues(stem: str, head: str) -> bool:
+    return stem == head or (stem.startswith(head) and stem[len(head)] in _SEPARATORS)
+
+
+def _first_word(stem: str) -> str:
+    return next((word for word in _WORDS.split(stem) if word), stem)
+
+
+def propose(names: Iterable[str], by: str = "name") -> tuple[list[SplitModel], list[str]]:
+    """The proposed models with their files, and the other files that share no model's name. by: "name" (the same
+    name, or one that continues another's) or "word" (the same first word)."""
+    names = sorted(names, key=str.casefold)
+    stems = {name: Path(name).stem for name in names}
+    model_files = [name for name in names if is_model_file(name)]
+    heads: dict[str, str] = {}  # what the names of a model have in common, ignoring case -> its title
+    if by == "word":
+        for name in model_files:
+            word = _first_word(stems[name])
+            others = {stems[n].casefold() for n in model_files
+                      if _first_word(stems[n]).casefold() == word.casefold()}
+            heads.setdefault(word.casefold(), stems[name] if len(others) == 1 else word)
+    else:
+        for name in sorted(model_files, key=lambda n: len(stems[n])):
+            if not any(_continues(stems[name].casefold(), head) for head in heads):
+                heads[stems[name].casefold()] = stems[name]
+
+    def head_of(name: str) -> str | None:
+        stem = stems[name]
+        if by == "word":
+            word = _first_word(stem).casefold()
+            return word if word in heads else None
+        return next((head for head in heads if _continues(stem.casefold(), head)), None)
+
+    files: dict[str, list[str]] = {head: [] for head in heads}
+    others = []
+    for name in names:
+        head = head_of(name)
+        if head is None:
+            others.append(name)
+        else:
+            files[head].append(name)
+    models = [SplitModel(heads[head].strip(), found) for head, found in files.items()]
+    return sorted(models, key=lambda m: m.title.casefold()), others
+
+
+def can_split(names: Iterable[str]) -> bool:
+    """SPL-01."""
+    return len(propose(names)[0]) >= 2
+
+
+def propose_split(directory: Path, by: str = "name", result: str = SEPARATE) -> Split:
+    """The proposal for a model folder, with names that are free in it. Only reads."""
+    models, others = propose([f.name for f in list_files(directory)], by)
+    taken = {p.name for p in directory.iterdir()}
+    for model in models:
+        model.title = unique_name(taken, model.title) if model.title.casefold() in {
+            n.casefold() for n in taken} else model.title
+        taken.add(model.title)
+    return Split(result, models, dict.fromkeys(others, LEAVE if result == SEPARATE else OWN))
+
+
+def stamp(directory: Path) -> str:
+    """SPL-08: identifies the record and the files the page was made from."""
+    digest = hashlib.sha256((directory / SIDECAR_NAME).read_bytes())
+    for f in list_files(directory):
+        digest.update(f"{f.name}\0{f.size}\0{f.modified.timestamp()}\0".encode("utf-8", "surrogatepass"))
+    return digest.hexdigest()
+
+
+# --- the change (SPL-03 to SPL-08, SPL-10, SPL-11) ---------------------------------------------------------
+
+def _folders(directory: Path, split: Split) -> dict[str, SplitModel]:
+    """Folder name -> model; refuses names that cannot be used."""
+    taken = {p.name.casefold() for p in directory.iterdir()}
+    folders: dict[str, SplitModel] = {}
+    for model in split.models:
+        title = model.title.strip()
+        if not title:
+            raise SplitRefused(f"The model with {', '.join(model.files)} needs a name.")
+        try:
+            name = sanitize_name(title)
+        except ValueError:
+            raise SplitRefused(f"“{title}” does not give a usable folder name.") from None
+        if name.casefold() in {n.casefold() for n in folders}:
+            raise SplitRefused(f"The name “{title}” is used twice. Combine the two models or rename one.")
+        if name.casefold() in taken:
+            raise SplitRefused(f"“{name}” already exists in the folder. Please choose another name.")
+        if not any(is_model_file(f) for f in model.files):
+            raise SplitRefused(f"“{title}” has no model file.")
+        folders[name] = model
+    return folders
+
+
+def _check(directory: Path, split: Split) -> dict[str, SplitModel]:
+    if split.result not in (SEPARATE, GROUP):
+        raise SplitRefused("Please choose what the folder becomes.")
+    assigned = [name for model in split.models for name in model.files] + list(split.rest)
+    if sorted(assigned) != sorted(f.name for f in list_files(directory)):
+        raise FilesChanged("The files in the folder have changed. Nothing was split.")
+    for name, choice in split.rest.items():
+        allowed = {OWN} if split.result == GROUP else {IGNORE} if is_model_file(name) else {
+            LEAVE, COPY, IGNORE, DELETE}
+        if choice not in allowed:
+            raise SplitRefused(f"Please choose what happens to {name}.")
+    stays = any(is_model_file(name) for name in split.rest)
+    if len(split.models) < (1 if stays else 2):
+        raise SplitRefused("There must be at least two models to split into.")
+    return _folders(directory, split)
+
+
+def _new_record(old: ModelRecord, title: str, files: Iterable[str]) -> ModelRecord:
+    """SPL-07: the old model's details; part names and the chosen thumbnail follow their files."""
+    record = ModelRecord.new(title)
+    record.description, record.creator_name, record.license = old.description, old.creator_name, old.license
+    record.keywords, record.source_urls, record.extra = list(old.keywords), list(old.source_urls), dict(old.extra)
+    files = set(files)
+    record.file_info = {name: info for name, info in old.file_info.items() if name in files}
+    record.preview_file = old.preview_file if old.preview_file in files else None
+    return record
+
+
+def _new_group(old: ModelRecord, split: Split, folders: dict[str, SplitModel]) -> GroupRecord:
+    group = GroupRecord.new(old.title)
+    group.description = old.description
+    group.file_info = {name: info for name, info in old.file_info.items() if name in split.rest}
+    if old.preview_file in split.rest:
+        group.preview_file = old.preview_file
+    else:
+        group.preview_file = next((f"{folder}/{old.preview_file}" for folder, model in folders.items()
+                                   if old.preview_file in model.files), None)
+    return group
+
+
+def _restore(path: Path, content: bytes | None) -> None:
+    if content is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_bytes(content)
+
+
+def split_model(directory: Path, split: Split, seen: str) -> Outcome:
+    """Split the model as given; seen is the stamp of the page. Raises SplitRefused and leaves everything as it
+    was if that is not possible (LIB-16). Files are deleted last, when nothing else can fail."""
+    try:
+        if stamp(directory) != seen:
+            raise FilesChanged("The model or its files have changed since the page was opened. Nothing was split.")
+        folders = _check(directory, split)
+        old = read_sidecar(directory)
+        note = (directory / IGNORE_NAME).read_bytes() if (directory / IGNORE_NAME).is_file() else None
+    except (OSError, SidecarError) as error:
+        raise SplitRefused(f"The model could not be read: {error}. Nothing was changed.") from None
+    copied = [name for name, choice in split.rest.items() if choice == COPY]
+    ignored = [name for name, choice in split.rest.items() if choice == IGNORE]
+    undo: list[Callable[[], None]] = []
+    what = ""
+    first = directory / next(iter(folders))
+    try:
+        for folder, model in folders.items():
+            what = target = directory / folder
+            target.mkdir()
+            undo.append(target.rmdir)
+            for name in [*model.files, *(copied if target == first else [])]:
+                what = directory / name
+                _rename(what, target / name)
+                undo.append(lambda name=name, target=target: _rename(target / name, directory / name))
+            for name in copied:
+                if target == first:
+                    continue  # moved there, so that no original is left over
+                what = directory / name
+                undo.append(lambda name=name, target=target: (target / name).unlink(missing_ok=True))
+                shutil.copy2(first / name, target / name)
+            what = target / SIDECAR_NAME
+            write_sidecar(target, _new_record(old, model.title, [*model.files, *copied]))
+            undo.append(what.unlink)
+        if split.result == GROUP:
+            what = directory / GROUP_RECORD_NAME
+            write_group_record(directory, _new_group(old, split, folders))
+            undo.append(what.unlink)
+        if ignored:
+            what = directory / IGNORE_NAME
+            undo.append(lambda: _restore(directory / IGNORE_NAME, note))
+            ignore_files(directory, ignored)
+        what = directory / SIDECAR_NAME
+        _remove_record(what)
+    except OSError as error:
+        left = _undo(undo)
+        done = "Nothing was changed." if not left else (
+            "Not everything could be put back; please check the folder " + str(directory) + ".")
+        raise SplitRefused(f"The model could not be split: {Path(what).name}: {error.strerror or error}. "
+                           f"{done}") from None
+    not_deleted = []
+    for name in (name for name, choice in split.rest.items() if choice == DELETE):
+        try:
+            _delete(directory / name)
+        except OSError:
+            not_deleted.append(name)
+    return Outcome(directory, not_deleted)
+
+
+def _undo(steps: list[Callable[[], None]]) -> int:
+    """Take the steps back, last first; returns how many could not be."""
+    failed = 0
+    for step in reversed(steps):
+        try:
+            step()
+        except OSError:
+            failed += 1
+    return failed

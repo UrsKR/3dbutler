@@ -14,6 +14,7 @@ from pathlib import Path
 from .discovery import source_links
 from .filetypes import is_ignored, is_model_file
 from .groups import GROUP_RECORD_NAME, read_group_record, write_group_record
+from .ignoring import IGNORE_NAME, ignored_files
 from .linkfiles import is_link_file
 from .naming import sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, write_sidecar
@@ -24,8 +25,9 @@ class FixError(Exception):
 
 
 def _visible_files(folder: Path) -> list[str]:
+    skipped = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME, *ignored_files(folder)}  # SPEC-060 SPL-11
     return sorted(p.name for p in folder.iterdir()
-                  if p.is_file() and not is_ignored(p.name) and p.name not in (SIDECAR_NAME, GROUP_RECORD_NAME))
+                  if p.is_file() and not is_ignored(p.name) and p.name not in skipped)
 
 
 def _unique(taken: set[str], name: str) -> str:
@@ -142,7 +144,7 @@ def delete_empty_folder(root: Path, folder: Path) -> None:
         if entry.is_dir():
             what = "the hidden folder" if is_ignored(entry.name) else "the folder"
             raise FixError(f"{label} was not deleted: it holds {what} {entry.name}.")
-        if not is_ignored(entry.name):
+        if not is_ignored(entry.name) and entry.name != IGNORE_NAME:  # a note whose files are gone
             raise FixError(f"{label} was not deleted: it is no longer empty ({entry.name}).")
     try:
         shutil.rmtree(folder)

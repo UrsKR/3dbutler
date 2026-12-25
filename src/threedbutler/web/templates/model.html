@@ -143,6 +143,7 @@
         {% endif %}
         {% endif %}
       </div>
+      {% if splittable %}<a class="split-link" href="/models/{{ r.id }}/split" title="For a folder that holds several unrelated models">Split into models</a>{% endif %}{# SPEC-060 SPL-01 #}
       {% if has_parts %}
       <nav class="group-choice" aria-label="Group files">Group by:
         <a href="?group=type"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>
