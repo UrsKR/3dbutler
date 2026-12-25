@@ -261,7 +261,7 @@ def test_grouping_page_needs_a_target(client, collection):
 def test_group_page_links_to_new_model_and_import(client):
     """AC-5, MEM-05."""
     page = client.get(f"/groups/{G_SHELF}").text
-    assert (f'href="/models/new?group={G_SHELF}" aria-label="New model in this group" '
+    assert (f'href="/models/new?group={G_SHELF}" data-dialog aria-label="New model in this group" '
             'title="New model in this group"><svg') in page  # icons like "Add files" (2026-12-17)
     assert (f'href="/models/import-folder?group={G_SHELF}" aria-label="Import a folder into this group" '
             'title="Import a folder into this group"><svg') in page
@@ -270,13 +270,13 @@ def test_group_page_links_to_new_model_and_import(client):
 def test_new_model_page_with_group_chosen(client):
     page = text(client.get(f"/models/new?group={G_SHELF}"))
     assert f'<option value="{G_SHELF}" selected>Shelf (Home / Slatwall)</option>' in page
-    assert re.search(r'<input id="category"[^>]* disabled', page) and 'name="subcategory"' not in page
+    assert 'name="category"' not in page and "No group" not in page  # SPEC-061 DLG-23: in place of the category
 
 
 def test_new_model_page_without_group_has_category_fields_enabled(client):
     page = client.get("/models/new").text
     assert not re.search(r'<input id="category"[^>]* disabled', page)
-    assert 'data-group-choice' in page
+    assert 'name="group"' not in page  # SPEC-061 DLG-23: only from a group's page
 
 
 def test_new_model_in_group(client, collection):

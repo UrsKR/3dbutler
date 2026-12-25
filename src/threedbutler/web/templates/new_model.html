@@ -1,46 +1,50 @@
 {% extends "base.html" %}
 {% block title %}New model - 3D Butler{% endblock %}
 {% from "_path_field.html" import path_field, path_choices %}
-{% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>
-<script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow" data-keys>
+<section class="narrow" data-keys>{# SPEC-061 DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
   <h1>New model</h1>
   <p>The selected files are copied into the library; the originals stay where they are.
-     To take over a whole folder, use <a href="/models/import-folder">Import folder</a>.</p>
+     To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}">Import folder</a>.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <form method="post" action="/models" enctype="multipart/form-data" class="form">
+  <form method="post" action="/models" enctype="multipart/form-data" class="form" data-new-model="{{ model_endings }}">
+    <label for="files">Files</label>
+    <input id="files" name="files" type="file" multiple required autofocus aria-describedby="files-hint">
+    <p class="chosen-files" data-chosen-files aria-live="polite"></p>
+    <p class="field-error" data-drop-problem role="alert"></p>
+    <p class="hint" id="files-hint">Choose files or drop them here. At least one model file ({{ model_types }}). Other files are copied as well;
+       links in .webloc, .url and .desktop files become source links.</p>
+
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ values.title }}" required>
 
-    {{ path_field(values.category, disabled=values.group) }}{{ path_choices(category_paths) }}
-
-{% if groups %}{# SPEC-035 MEM-04 #}
+    {% if group %}{# DLG-23: only from a group's page, in place of the category #}
     <label for="group">Group</label>
-    <select id="group" name="group" data-group-choice>
-      <option value="">No group</option>
-      {% for id, label in groups %}<option value="{{ id }}"{% if values.group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    <select id="group" name="group">
+      {% for id, label in groups %}<option value="{{ id }}"{% if group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    <p class="hint">With a group, the model is created in the group folder and takes the group's category.</p>
+    <p class="hint">The model is created in the group folder and takes the group's category.</p>
+    {% else %}
+    {{ path_field(values.category) }}{{ path_choices(category_paths) }}
     {% endif %}
 
-    <label for="files">Files</label>
-    <input id="files" name="files" type="file" multiple required>
-    <p class="hint">At least one model file ({{ model_types }}). Other files are copied as well;
-       links in .webloc, .url and .desktop files become source links.</p>
+    <details class="more-fields"{% if values.keywords or values.source_urls or values.description %} open{% endif %}>{# DLG-22 #}
+      <summary>More details</summary>
+      <div class="form">
+        <label for="keywords">Keywords</label>
+        <input id="keywords" name="keywords" value="{{ values.keywords }}" placeholder="desk, cable">
 
-    <label for="keywords">Keywords</label>
-    <input id="keywords" name="keywords" value="{{ values.keywords }}" placeholder="desk, cable">
+        <label for="source_urls">Source links</label>
+        <textarea id="source_urls" name="source_urls" rows="2" placeholder="One link per line">{{ values.source_urls }}</textarea>
 
-    <label for="source_urls">Source links</label>
-    <textarea id="source_urls" name="source_urls" rows="2" placeholder="One link per line">{{ values.source_urls }}</textarea>
-
-    <label for="description">Description</label>
-    <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
+      </div>
+    </details>
 
     <div class="buttons decide">
-      <a class="button" href="/" data-cancel>Cancel</a>
+      <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>
       <button type="submit" class="primary">Create model</button>
     </div>
   </form>

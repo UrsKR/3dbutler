@@ -1,8 +1,8 @@
 # SPEC-061: Dialogs and keyboard shortcuts
 
 - Status: Partly implemented. Stage 23a (dialogs and shortcuts) built and checked by the user 2026-12-25
-  (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`). Stage 23b (review of "New model") In Review,
-  its questions answered
+  (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`). Stage 23b (review of "New model") approved and
+  built 2026-12-25 (`tests/test_step_23b.py`, `tests/ui/test_ui_23b.py`), check by the user open
 - Owner: (user)
 - Related: SPEC-011 (settings), SPEC-004 (ADD-10 to ADD-13, "New model"), SPEC-006 (DET-13, unsaved changes),
   SPEC-029 (deleting), SPEC-034 (tidying), SPEC-035 (groups), SPEC-039 (own window), SPEC-051 (keyword panel),
@@ -141,7 +141,16 @@ several steps stay pages.
 
 ### To verify while building
 
-- Whether files can be dropped on the dialog in the application's own window (SPEC-039), per system.
+- Whether files can be dropped on the dialog in the application's own window (SPEC-039), per system. Open; verified in
+  Chromium only.
+
+### Built (2026-12-25)
+
+- Opened by its address or without the dialog, the page has the same form, title proposal and drop area; only the
+  chosen files are lost there on a refusal, as the browser does not keep them.
+- While files are being copied, Esc and "Cancel" do not close the dialog.
+- If the chosen group no longer exists, the category takes its place.
+- With more than one file, the names of the chosen files are listed below the field (at most ten).
 
 ## Out of scope
 

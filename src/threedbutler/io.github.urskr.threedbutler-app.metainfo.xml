@@ -37,6 +37,7 @@
           <li>Models that belong together can be combined into one model</li>
           <li>Folders imported from another 3D Butler library keep their details</li>
           <li>Settings and other short decisions open in a dialog; Esc cancels, Cmd+Enter or Ctrl+Enter confirms</li>
+          <li>New model starts with the files, which can be dropped on it, and proposes the title</li>
         </ul>
       </description>
     </release>

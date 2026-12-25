@@ -52,6 +52,7 @@ from ..editing import (
 )
 from ..files import add_files
 from ..filetypes import (
+    FILE_TYPES,
     FileCategory,
     format_name,
     image_media_type,
@@ -785,8 +786,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return [level.label for level in library.category_tree().levels()]
 
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
-        return render(request, "new_model.html", status_code=status_code, error=error, values=values or {},
-                      category_paths=path_choices(library), groups=group_choices(library))  # SPEC-035 MEM-04
+        values, groups = values or {}, group_choices(library)
+        group = next((id for id, _ in groups if id == values.get("group")), None)  # SPEC-061 DLG-23
+        return render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group,
+                      category_paths=path_choices(library), groups=groups, model_endings=" ".join(FILE_TYPES))
 
     def chosen_group(library: Library, group_id: str):
         """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
@@ -794,7 +797,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return None
         group = library.get_group(group_id)
         if group is None:
-            raise ValueError("The chosen group no longer exists. Please choose another one.")
+            raise ValueError("The chosen group no longer exists. Please choose where the model belongs.")
         return group.directory
 
     @app.get("/models/new")

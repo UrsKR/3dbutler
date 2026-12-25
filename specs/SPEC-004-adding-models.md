@@ -74,7 +74,7 @@ warnings. Starting the application only reads the library and adopts nothing.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-10 | The system shall offer a "new model" dialog in which the user enters a title and selects one or more files from anywhere on the computer. | Must |
+| ADD-10 | The system shall offer a "new model" dialog in which the user enters a title and selects one or more files from anywhere on the computer. (Reviewed in step 23b: SPEC-061 DLG-20 to DLG-25.) | Must |
 | ADD-11 | The system shall copy the selected files into a new model directory in the category and subcategory the user chooses (SPEC-017; directory name per LIB-05) and create the sidecar. The original files remain unchanged. | Must |
 | ADD-12 | The dialog shall allow entering keywords, description and source link at creation time. Typed source links follow DET-05b: an entry that is not an `http` or `https` address refuses the import with a message naming it (decision 2026-12-14; previously such entries were dropped silently). | Should |
 | ADD-13 | The system shall reject the import if none of the selected files is a supported model file, with an explanation. Other files (images, PDFs, ...) are accepted in addition to at least one model file. | Must |

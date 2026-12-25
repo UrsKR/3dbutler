@@ -25,10 +25,17 @@
     const title = state.dialog.querySelector("h1");
     if (title) title.id = "page-dialog-title";
     window.threedbutler.showKeys(state.dialog);
+    window.threedbutler.pathFields(state.dialog);
   }
 
   function close(state) {
     if (state.dialog.open) state.dialog.close();  // the browser's "close" event does the rest
+    else if (!state.dialog.isConnected) closed(state);  // closed by the user while the answer was on its way
+  }
+
+  function setBusy(state, busy) {  // while a form is sent, e.g. with large files, the dialog stays (DLG-20)
+    state.busy = busy;
+    state.dialog.setAttribute("aria-busy", busy);
   }
 
   function closed(state) {
@@ -52,8 +59,9 @@
       dialog.setAttribute("aria-labelledby", "page-dialog-title");
       const state = { dialog, opener, path: url.pathname, changed: false, busy: false, next: null };
       dialog.addEventListener("close", (event) => { if (event.target === dialog) closed(state); });
-      fill(state, content);
+      dialog.addEventListener("cancel", (event) => { if (event.target === dialog && state.busy) event.preventDefault(); });
       document.body.append(dialog);
+      fill(state, content);
       open = state;
       dialog.showModal();
       const field = dialog.querySelector("[autofocus]");  // DLG-10
@@ -69,7 +77,7 @@
     const body = new FormData(form);
     if (submitter && submitter.name) body.append(submitter.name, submitter.value);
     if (!body.has("next")) body.append("next", here());
-    state.busy = true;
+    setBusy(state, true);
     try {
       let response = await fetch(form.getAttribute("action"), { method: "POST", body, headers: HEADERS });
       const next = response.headers.get("X-Location");
@@ -89,27 +97,40 @@
       }
       const content = await contentOf(response);
       if (!content) throw new Error("no page");
+      if (!state.dialog.isConnected) {  // the browser lets a second Escape through
+        window.threedbutler.tell("The change was refused, nothing was saved.");
+        return;
+      }
+      const chosen = [...state.dialog.querySelectorAll("input[type=file]")].map((input) => [input.name, input.files]);
       fill(state, content);
+      chosen.forEach(([name, files]) => {  // the server cannot send them back (DLG-24)
+        const input = state.dialog.querySelector(`input[type=file][name="${name}"]`);
+        if (!input || !files.length) return;
+        input.files = files;
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
       const field = state.dialog.querySelector("[autofocus]");
       if (field) field.focus();
     } catch {
       window.threedbutler.tell("The change could not be saved: 3D Butler did not answer.");
     } finally {
-      state.busy = false;
+      setBusy(state, false);
     }
   }
 
   document.addEventListener("click", (event) => {
     if (active() && open.dialog.contains(event.target) && event.target.closest("[data-cancel]")) {
       event.preventDefault();
-      close(open);
+      if (!open.busy) close(open);
       return;
     }
     const link = event.target.closest("a[data-dialog]");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (new URL(link.href).pathname === location.pathname) return;  // the page itself
     event.preventDefault();
-    if (!active() && !opening) show(link.href, link);
+    const menu = link.closest("details.menu");
+    if (menu) menu.open = false;
+    if (!active() && !opening) show(link.href, menu ? menu.querySelector("summary") : link);
   });
 
   document.addEventListener("submit", (event) => {  // after confirm.js, which may ask first

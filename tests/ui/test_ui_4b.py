@@ -81,4 +81,4 @@ def test_import_menu_keyboard(page, live):
     expect(new_model).to_be_hidden()
     page.get_by_text("Import", exact=True).click()
     new_model.click()
-    expect(page).to_have_url(f"{url}/models/new")
+    expect(page.get_by_role("dialog", name="New model")).to_be_visible()  # SPEC-061 DLG-20

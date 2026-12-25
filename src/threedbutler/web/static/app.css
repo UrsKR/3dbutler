@@ -220,6 +220,12 @@ input, select, textarea {
 /* The deciding buttons, everywhere in the order of the folder browser: Cancel, then the main button, on the right */
 .decide { justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
 .decide .aside { order: -1; margin-right: auto; }
+.page-dialog[aria-busy="true"] button.primary { opacity: .55; cursor: progress; }
+.drop-target { outline: 3px dashed var(--accent); outline-offset: -3px; }
+.chosen-files { font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
+.chosen-files:empty { display: none; }
+.more-fields { margin-top: .6rem; }
+.more-fields > summary { cursor: pointer; font-weight: 600; width: max-content; }
 kbd { font: inherit; font-size: .8em; opacity: .7; margin-left: .6em; white-space: nowrap; }
 
 /* --- path picker (ADR-0002) ---------------------------------------------------------- */

@@ -81,20 +81,13 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
 
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="New model in this group").click()
-    expect(page.get_by_label("Group", exact=True)).to_have_value(GROUP)
-    expect(page.get_by_label("Category", exact=True)).to_be_disabled()  # MEM-04 (2026-12-17)
-    header = page.locator('label[for="category"]')
-    grey = header.evaluate("e => getComputedStyle(e).color")
-    assert grey != page.locator('label[for="title"]').evaluate("e => getComputedStyle(e).color")  # headers greyed
-    page.get_by_label("Group", exact=True).select_option("")
-    expect(page.get_by_label("Category", exact=True)).to_be_enabled()
-    assert header.evaluate("e => getComputedStyle(e).color") != grey  # normal again
-    page.get_by_label("Group", exact=True).select_option(GROUP)
-    expect(page.get_by_label("Category", exact=True)).to_be_disabled()
-    page.get_by_label("Title").fill("Bin")
+    dialog = page.get_by_role("dialog", name="New model")  # SPEC-061 DLG-20
+    expect(dialog.get_by_label("Group", exact=True)).to_have_value(GROUP)
+    expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)  # SPEC-061 DLG-23
+    dialog.get_by_label("Title").fill("Bin")
     stl = tmp_path / "bin.stl"
     binary_stl(stl)
-    page.get_by_label("Files").set_input_files(str(stl))
-    page.get_by_role("button", name="Create model").click()
+    dialog.get_by_label("Files").set_input_files(str(stl))
+    dialog.get_by_role("button", name="Create model").click()
     expect(page.get_by_text("Member of")).to_be_visible()
     assert (library / "Home/Slatwall/Shelf/Bin/bin.stl").is_file()

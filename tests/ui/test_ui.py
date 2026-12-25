@@ -77,10 +77,11 @@ def test_import_dialog(page, live_server, tmp_path):
     page.goto(url)
     page.get_by_text("Import", exact=True).click()  # SPEC-005 OVR-17: in the "Import" menu
     page.get_by_role("link", name="New model").click()
-    page.get_by_label("Title").fill("Cable Tidy")
-    page.get_by_label("Category", exact=True).fill("Home / Study")  # SPEC-048 DEP-06
-    page.get_by_label("Files").set_input_files(str(source))
-    page.get_by_role("button", name="Create model").click()
+    dialog = page.get_by_role("dialog", name="New model")  # SPEC-061 DLG-20
+    dialog.get_by_label("Title").fill("Cable Tidy")
+    dialog.get_by_label("Category", exact=True).fill("Home / Study")  # SPEC-048 DEP-06
+    dialog.get_by_label("Files").set_input_files(str(source))
+    dialog.get_by_role("button", name="Create model").click()
     page.wait_for_url("**/models/*")
     assert page.locator("h1").inner_text() == "Cable Tidy"
     assert (library / "Home" / "Study" / "Cable Tidy" / "tidy.stl").exists()
