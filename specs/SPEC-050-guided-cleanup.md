@@ -1,8 +1,8 @@
 # SPEC-050: What is this folder? Sorting an unsorted library
 
 - Status: Approved (user, 2026-12-25), step 20c built and checked by the user
-  2026-12-25; step 20d built 2026-12-25, waits for the user's check; step
-  20e open (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+  2026-12-25; step 20d built and checked by the user 2026-12-25; step
+  20e open, step 20f added by the user the same day; Q-344 to Q-349 answered the same day (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
@@ -122,6 +122,30 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 |----|-------------|----------|
 | CLN-10 | "Import folder" applies the same test. Unclear folders are rows of their own, marked "What is this folder?", with the answers of CLN-03; "Ignore" means "Do not import". Every other row with several differently named model files can be switched from "One model" to "Several models" by the user. This replaces skipping them, and always importing U1 as a group (GRP-27). | Must |
 | CLN-11 | The answers change only the copy; the source stays unchanged. For "Several models", the split is planned as in SPEC-060 and carried out while copying. | Must |
+
+**Today** (checked with invented folders, 2026-12-25): in the list, `Box/` and `Minis/` (U1) are "Not imported", with
+everything in them; `Dragon/` (U2) gives two models "STL" and "Supported"; a bundle is one row and one model. When `Box/`
+or `Minis/` is the chosen folder itself, it is always imported as a group; a chosen `Dragon/` gives the list of its two
+sub-folders. `3dbutler-ignore.json` in the source has no effect, and of a model record in the source, the
+creator and keywords are not taken over.
+
+Added after the user's answers to Q-344 to Q-347 (user, 2026-12-25):
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| CLN-14 | Each unclear row of the list has a selection field with its answers, preselected as in CLN-04 and CLN-12. The import takes the rows that are ticked and answered. Afterwards the list is shown again with the remaining rows: those without an answer, those not ticked and those that failed, with the reason. Rows answered with "Do not import" leave the list. This repeats until the list is empty or the user stops (Q-344). 3D Butler remembers what is done only until it is closed or another folder is chosen. | Must |
+| CLN-15 | "Several models" in the list uses the split proposed from the file names (SPL-02), without a page to edit it. The row shows the resulting models before the import. Once, in a clearly visible place above the list and not in every row, the page says that models can be split or combined later in the library, and that the source stays unchanged (Q-344, Q-345). | Must |
+| CLN-16 | Files and folders ignored in the source (CLN-06) are not imported; the page names them under "Not imported" (Q-347). | Must |
+| CLN-18 | If the folder entered at the top of the page is itself unclear, the page asks "What is this folder?" for it, with the same answers and preselection; it is no longer always imported as a group (GRP-27) or shown as a list of its sub-folders (Q-346). | Must |
+
+### Step 20f: taking over details when importing
+
+Added by the user (2026-12-25, Q-347). The "Added" date is that of the import (Q-348). A model whose details are taken over does not
+get the keyword "auto-adopted", which marks models whose details are missing (Q-349).
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| CLN-17 | When an imported folder has a model record, the new model takes over its title, description, creator, license, keywords, source links, part names and chosen thumbnail. A group record is taken over in the same way, and its folder is imported as a group. The new records get IDs of their own. The category comes from the import as before. A record that cannot be read is reported, and the folder is imported without its details. The source stays unchanged. | Must |
 
 ## Acceptance criteria
 

@@ -68,7 +68,7 @@
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Deferred |
 | [SPEC-048](SPEC-048-deeper-categories.md) | Folders deeper than category and subcategory | Implemented (step 18) |
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Withdrawn (replaced by SPEC-059 and SPEC-050) |
-| [SPEC-050](SPEC-050-guided-cleanup.md) | What is this folder? Sorting an unsorted library | Partly implemented (steps 20c and 20d; 20e open) |
+| [SPEC-050](SPEC-050-guided-cleanup.md) | What is this folder? Sorting an unsorted library | Partly implemented (steps 20c and 20d; 20e and 20f open) |
 | [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21); KWO-09 checked by the user |
 | [SPEC-052](SPEC-052-user-guidance.md) | User guidance | Draft (step 22) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |

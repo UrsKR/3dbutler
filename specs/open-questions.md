@@ -7,6 +7,12 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
+| Q-344 | SPEC-050 | 20e: where are unclear folders answered, and what happens to those without an answer? | In the list: each unclear row has a selection field with the answers. Preselected as in the library (U2 "One model", U1 nothing). Rows without an answer are not imported; the page says so before the import, the result lists them. | In the list, but the answered rows are imported first, then the list is shown again with the rest, so that the user can work through it piece by piece; the hint about splitting and combining later stands once in a clearly visible place, not in every row (user, 2026-12-25). CLN-14, CLN-15 |
+| Q-345 | SPEC-050 | 20e: "Several models" for a row: a page to edit the split, as in the library, or the proposal as it is? | The proposal as it is, by file names; the row shows the resulting models before the import. The source is unchanged, and models can be corrected in the library afterwards. | Yes; the page says explicitly while importing that the models can be edited later (user, 2026-12-25). CLN-15 |
+| Q-346 | SPEC-050 | 20e: the chosen folder is itself unclear (today U1: always a group; U2: a list of its sub-folders). | The page asks "What is this folder?" as well, with the same answers. | Yes, ask (user, 2026-12-25). CLN-18 |
+| Q-347 | SPEC-050 | 20e: records in the source, e.g. a folder from another library: respect ignored folders, take over model details? | Ignored files and folders are not imported. Details are not taken over, as today; a feature of its own if wanted. | Ignored: yes. Taking over details becomes part of step 20 (user, 2026-12-25): step 20f. CLN-16, CLN-17 |
+| Q-348 | SPEC-050 | 20f: which "Added" date does a model with a record get? | The date of the import, as for every import. | OK (user, 2026-12-25). CLN-17 |
+| Q-349 | SPEC-050 | 20f: does a model whose details are taken over get the keyword "auto-adopted"? | No: the keyword marks models whose details are still missing. | OK (user, 2026-12-25). CLN-17 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
