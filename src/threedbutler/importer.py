@@ -5,8 +5,9 @@ SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
 
 import re
 import shutil
+from contextlib import nullcontext
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
 from .category_paths import levels_of, resolve_levels
@@ -16,6 +17,7 @@ from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .sidecar import ModelRecord, write_sidecar
+from .subfolders import set_part_names
 
 
 class ImportRejected(ValueError):
@@ -25,7 +27,18 @@ class ImportRejected(ValueError):
 @dataclass
 class UploadedFile:
     filename: str
-    stream: BinaryIO
+    stream: BinaryIO | None = None
+    source: Path | None = None  # in place of stream: opened only while it is copied
+    folder: str = ""  # the sub-folder of the model it goes to, "/" between levels (SPEC-059 SUB-08)
+
+    @classmethod
+    def from_model(cls, directory: Path, name: str) -> "UploadedFile":
+        """A file of the model folder to copy; name as in library.model_files."""
+        path = PurePosixPath(name)
+        return cls(path.name, source=directory / name, folder="" if len(path.parts) == 1 else str(path.parent))
+
+    def open(self):
+        return self.source.open("rb") if self.source else nullcontext(self.stream)
 
 
 def _base_name(filename: str) -> str:
@@ -85,19 +98,25 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     """Create model_dir (and missing folders above it) with copies of the files and the sidecar. The caller
     removes what was created if this fails (ADD-45)."""
     model_dir.mkdir(parents=True)
-    names: set[str] = set()
+    taken: dict[str, set[str]] = {}
+    copied: list[str] = []
     urls = list(urls)
     for upload in files:
+        folder = "/".join(sanitize_name(level) for level in upload.folder.split("/")) if upload.folder else ""
+        names = taken.setdefault(folder.casefold(), set())
         name = unique_name(names, sanitize_name(_base_name(upload.filename)))
         names.add(name)
-        target = model_dir / name
-        with target.open("xb") as out:
-            shutil.copyfileobj(upload.stream, out, length=1024 * 1024)
-        if is_link_file(name):
+        (model_dir / folder).mkdir(parents=True, exist_ok=True)
+        target = model_dir / folder / name
+        with upload.open() as stream, target.open("xb") as out:
+            shutil.copyfileobj(stream, out, length=1024 * 1024)
+        copied.append(f"{folder}/{name}" if folder else name)
+        if is_link_file(name) and not folder:
             url = read_link_file(target)
             if url:
                 urls.append(url)
     record.source_urls = list(dict.fromkeys(u for u in urls if is_web_url(u)))
     record.keywords = normalize_keywords(keywords or [])
     record.description = description.strip()
+    set_part_names(record, copied)  # SPEC-059 SUB-03
     write_sidecar(model_dir, record)

@@ -17,6 +17,7 @@ from .filetypes import is_image, or_list, type_label
 from .gcode import gcode_picture
 from .library import FileEntry
 from .sidecar import ModelRecord
+from .subfolders import in_sub_folder
 
 PREVIEW_LIMIT = 300 * 1024 * 1024  # PRV-07, Q-107: larger files are previewed only on demand
 MAX_THUMBNAIL = 2 * 1024 * 1024  # D-2
@@ -68,7 +69,8 @@ def thumbnail_source(record: ModelRecord, files: list[FileEntry]) -> FileEntry |
         chosen = next((f for f in files if f.name == record.preview_file and can_be_thumbnail(f.name)), None)
         if chosen:
             return chosen
-    return _first_printable(files) or _first_image(files)
+    direct = [f for f in files if not in_sub_folder(f.name)]  # SPEC-059 SUB-07: these come first
+    return (_first_printable(direct) or _first_printable(files) or _first_image(direct) or _first_image(files))
 
 
 def _first_image(files: list[FileEntry]) -> FileEntry | None:
@@ -95,8 +97,9 @@ def group_thumbnail_source(group) -> FileEntry | None:
         match = next((f for f in files if f.name == chosen and can_be_thumbnail(f.name)), None)
         if match:
             return match
-    return (_first_printable(group.files) or _first_printable(group.member_files)
-            or _first_image(group.files) or _first_image(group.member_files))
+    direct = [f for f in group.member_files if f.name.count("/") == 1]  # SPEC-059 SUB-07
+    return (_first_printable(group.files) or _first_printable(direct) or _first_printable(group.member_files)
+            or _first_image(group.files) or _first_image(direct) or _first_image(group.member_files))
 
 
 def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str | None) -> FileEntry | None:
@@ -162,7 +165,7 @@ def picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
         return None
     for suffix in PICTURE_TYPES:
         candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == suffix),
-                            key=lambda f: (f.name.casefold(), f.name))
+                            key=lambda f: (in_sub_folder(f.name), f.name.casefold(), f.name))
         found = next((f for f in candidates if stored_picture(directory / f.name) is not None), None)
         if found:
             return found

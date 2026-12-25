@@ -130,7 +130,8 @@ def test_own_files_and_model_subfolders_are_reported_nested(library):
     lib = Library(library)
     report = lib.refresh(adopt=True)
     assert not report.adopted and not lib.groups
-    assert {p.path.name for p in lib.problems if p.kind is ProblemKind.NESTED} == {"Robot", "Arm"}
+    assert [(p.kind, p.path.name) for p in lib.problems] == [
+        (ProblemKind.NESTED, "Robot"), (ProblemKind.INSIDE_NESTED, "Arm")]
 
 
 # --- the tree and the filters (DEP-02, DEP-03) ------------------------------------------------

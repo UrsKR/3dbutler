@@ -74,8 +74,8 @@ def test_nested_are_skipped(library, source):
     preview = preview_bulk(library, source)
     assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("ok", "ok", None, None)]
     assert sorted((rel, reason) for rel, reason in preview.skipped) == [
-        ("Home/Shelf", "model folder inside another model folder, or containing one"),
-        ("Home/Shelf/Variant", "model folder inside another model folder, or containing one")]
+        ("Home/Shelf", "has model files of its own and models in its sub-folders"),
+        ("Home/Shelf/Variant", "inside a folder that has model files of its own")]
 
 
 def test_hidden_folders_and_other_files_ignored(library, source):

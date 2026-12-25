@@ -101,7 +101,7 @@ def test_no_group_at_second_level(library):
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.groups == []
-    assert kinds(lib.problems) == [("NESTED", "Shelf"), ("NESTED", "Variant")]
+    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
 
 
 def test_member_link_files(library):
@@ -199,28 +199,29 @@ def test_folder_inside_member_is_nested(library):
     assert (group / GROUP_FILE).exists()
     assert not (group / "Cloud" / "3dbutler.json").exists()  # as Home/Shelf with Variant (SPEC-004 AC-3)
     assert not (group / "Cloud" / "Variant" / "3dbutler.json").exists()
-    assert kinds(lib.problems) == [("NESTED", "Cloud"), ("NESTED", "Variant")]
+    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Cloud")]
     assert len(lib.groups[0].members) == 2
 
 
-def test_folder_inside_existing_member_is_nested(library):
-    """GRP-12: below a member that already is a model, only the inner folder is reported."""
+def test_folder_inside_existing_member_belongs_to_it(library):
+    """SPEC-059 SUB-01 (revises GRP-12): below a member that already is a model."""
     make_group(library, "Home/Slatwall/Shelf")
     make_model(library, "Home/Slatwall/Shelf/Cloud")
     folder(library, "Home/Slatwall/Shelf/Cloud/Variant", "v.stl")
     lib = Library(library)
-    assert kinds(lib.problems) == [("NESTED", "Variant")]
+    assert lib.problems == []
+    assert "Cloud/Variant/v.stl" in [f.name for f in lib.groups[0].member_files]
     assert len(lib.groups[0].members) == 1
 
 
-def test_model_at_third_level_with_sub_folders_stays_nested(library):
+def test_model_at_third_level_with_sub_folders_stays_a_model(library):
     """GRP-11: only a folder without sidecar becomes a group."""
     make_model(library, "Home/Slatwall/Shelf")
     folder(library, "Home/Slatwall/Shelf/Cloud", "c.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.groups == []
-    assert kinds(lib.problems) == [("NESTED", "Cloud")]
+    assert lib.problems == [] and len(lib.models) == 1  # SPEC-059 SUB-01
 
 
 def test_group_candidate_inside_model_is_not_adopted(library):
@@ -230,7 +231,7 @@ def test_group_candidate_inside_model_is_not_adopted(library):
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.groups == [] and not (library / "Home" / "Desk" / "Parts" / GROUP_FILE).exists()
-    assert kinds(lib.problems) == [("NESTED", "Left")]
+    assert lib.problems == []  # SPEC-059 SUB-01
 
 
 def test_invalid_group_record(library):

@@ -13,9 +13,7 @@ from .filetypes import is_ignored, is_model_file
 from .folder_import import import_folder
 from .group_import import GroupMember, import_group
 from .importer import ImportRejected, plan_target
-from .library import check_root
-
-NESTED = "model folder inside another model folder, or containing one"  # ADD-02, LIB-13
+from .library import HOLDS_MODELS, INSIDE_FOLDER, check_root, model_files
 
 
 @dataclass
@@ -88,23 +86,24 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
     check_bulk_source(root, source)
     group_values = (title, category, subcategory)
     for_all = levels_of(category, subcategory)  # DEP-07
-    found: dict[Path, int] = {}
+    found: list[Path] = []
     for current, dirs, files in os.walk(source):
         dirs[:] = [d for d in dirs if not is_ignored(d)]
-        count = sum(1 for f in files if not is_ignored(f) and is_model_file(f))
-        if count:
-            found[Path(current)] = sum(1 for f in files if not is_ignored(f))
+        if any(not is_ignored(f) and is_model_file(f) for f in files):
+            found.append(Path(current))
 
     def parents(path: Path) -> list[Path]:
         return [p for p in path.parents if p.is_relative_to(source)]
 
+    known = set(found)
     around = {p for path in found for p in parents(path)}  # contain another
     candidates, skipped = [], []
-    for path, files in found.items():
+    for path in found:
         relative = path.relative_to(source)
         name = relative.as_posix() if relative.parts else "."
-        if path in around or any(p in found for p in parents(path)):  # LIB-13
-            skipped.append((name, NESTED))
+        inside = any(p in known for p in parents(path))
+        if inside or path in around:  # LIB-13, D-16
+            skipped.append((name, INSIDE_FOLDER if inside else HOLDS_MODELS))
             continue
         folders = tuple(p.strip() for p in relative.parts[:-1] if p.strip())
         path_ = for_all or folders
@@ -114,7 +113,7 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
         except PathRefused as refused:  # DEP-13: e.g. a level that is a model folder in the library
             skipped.append((name, str(refused)))
             continue
-        candidates.append(BulkCandidate(path, name, title_, path_, files, target))
+        candidates.append(BulkCandidate(path, name, title_, path_, len(model_files(path)), target))
     candidates.sort(key=lambda c: c.relative.casefold())
     skipped.sort(key=lambda s: s[0].casefold())
     preview = BulkPreview(source, candidates, skipped)

@@ -32,6 +32,7 @@
       <description>
         <ul>
           <li>A model that holds several unrelated models, such as a bundle, can be split into separate models or a group</li>
+          <li>Files in the sub-folders of a model belong to it: they are shown, imported and named after their sub-folder. Rescan the library to pick them up</li>
         </ul>
       </description>
     </release>

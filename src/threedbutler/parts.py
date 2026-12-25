@@ -8,9 +8,9 @@ from pathlib import PurePath
 from .library import FileCategory, FileEntry
 from .naming import sanitize_name
 from .sidecar import ModelRecord
+from .subfolders import PART_NAME, folder_part, in_sub_folder
 from .text import plural
 
-PART_NAME = "part_name"
 WITHOUT_PART = "Without part name"
 _ORDER = {FileCategory.CAD: 0, FileCategory.PRINTABLE: 1, FileCategory.OTHER: 2}
 
@@ -43,12 +43,13 @@ def part_names(file_info: dict) -> dict[str, str]:
 
 
 def check_part_names(names: dict[str, str]) -> dict[str, str]:
-    """PRT-09, D-3: unusable names and names that would give the same file name under rule 0."""
+    """PRT-09, D-3: unusable names and names that would give the same file name under rule 0. Files in sub-folders
+    are never renamed and may share a part name (SPEC-059 SUB-04)."""
     problems: dict[str, str] = {}
     seen: dict[tuple[str, str], list[str]] = {}
     for file_name, typed in names.items():
         part = normalize_part_name(typed)
-        if not part:
+        if not part or in_sub_folder(file_name):
             continue
         try:
             key = (sanitize_name(part).casefold(), PurePath(file_name).suffix.casefold())
@@ -79,22 +80,47 @@ def missing_part_names(files: list[FileEntry], names: dict[str, str]) -> tuple[i
 
 def shown_part_names(files: list[FileEntry], file_info: dict) -> dict[str, str]:
     """SPEC-045 PNF-01: file name -> part name for every file with one, when all CAD and printable files have
-    a part name (the condition of rule 0, PRT-07; Q-207); otherwise empty, and so for single-part models
-    (PRT-11, Q-211)."""
+    a part name (the condition of rule 0, PRT-07; Q-207) and no part name occurs twice for a file type
+    (SPEC-059 SUB-05); otherwise empty, and so for single-part models (PRT-11, Q-211)."""
     if is_single_part(files):
         return {}
     names = part_names(file_info)
     missing, total = missing_part_names(files, names)
     if total == 0 or missing:
         return {}
-    return {f.name: part for f in files if (part := normalize_part_name(names.get(f.name) or ""))}
+    shown = {f.name: part for f in files if (part := normalize_part_name(names.get(f.name) or ""))}
+    kinds = {(part.casefold(), PurePath(name).suffix.casefold()) for name, part in shown.items()}
+    return shown if len(kinds) == len(shown) else {}
+
+
+def short_names(files: Iterable[FileEntry], names: dict[str, str]) -> dict[str, str]:
+    """SPEC-059 SUB-02: the names without the sub-folder, for files whose part name still repeats it. For pages
+    that show the part name next to the file name."""
+    return {f.name: PurePath(f.name).name for f in files if in_sub_folder(f.name)
+            and normalize_part_name(names.get(f.name) or "") == normalize_part_name(folder_part(f.name))}
 
 
 def is_single_part(files: Iterable[FileEntry]) -> bool:
-    """PRT-11 (Q-094, Q-098): no CAD format and no printable format (extension, case ignored) occurs twice."""
-    formats = [PurePath(f.name).suffix.casefold() for f in files
-               if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
-    return len(formats) == len(set(formats))
+    """PRT-11 (Q-094, Q-098): no CAD format and no printable format (extension, case ignored) occurs twice, and none
+    is in a sub-folder (SPEC-059 SUB-06)."""
+    relevant = [f.name for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
+    formats = [PurePath(name).suffix.casefold() for name in relevant]
+    return not any(in_sub_folder(name) for name in relevant) and len(formats) == len(set(formats))
+
+
+def direct_files(files: Iterable[FileEntry]) -> list[FileEntry]:
+    """The files directly in the folder, the only ones a rename changes (SPEC-059 SUB-06)."""
+    return [f for f in files if not in_sub_folder(f.name)]
+
+
+def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> str | None:
+    """PRT-08, SPEC-059 SUB-06: the note of the edit page's part names, for the files a rename changes."""
+    direct = direct_files(files)
+    if len(direct) < len(files) and is_single_part(direct):
+        if missing_part_names(direct, {})[1] == 0:
+            return None
+        return f"Renaming the model names the CAD and printable files directly in its folder “{title}.<extension>”."
+    return rule_zero_note(*missing_part_names(direct, names), title)
 
 
 def single_part_note(files: Iterable[FileEntry], title: str) -> str | None:
@@ -118,7 +144,7 @@ def rule_zero_note(missing: int, total: int, title: str, noun: str = "model") ->
 
 
 def sorted_files(files: Iterable[FileEntry]) -> list[FileEntry]:
-    return sorted(files, key=lambda f: (_ORDER[f.category], f.name.casefold(), f.name))
+    return sorted(files, key=lambda f: (_ORDER[f.category], in_sub_folder(f.name), f.name.casefold(), f.name))
 
 
 def group_by_part(files: list[FileEntry], names: dict[str, str]) -> list[tuple[str, list[FileEntry]]]:
@@ -170,6 +196,8 @@ def apply_part_changes(record: ModelRecord, changes: PartChanges) -> None:
         info = dict(record.file_info.get(name) or {})
         if part:
             info[PART_NAME] = part
+        elif in_sub_folder(name) and PART_NAME in info:
+            info[PART_NAME] = ""  # cleared, so that it is not filled in again (SPEC-059 SUB-03)
         else:
             info.pop(PART_NAME, None)
         if info:

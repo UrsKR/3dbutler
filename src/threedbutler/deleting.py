@@ -3,8 +3,15 @@
 import os
 from pathlib import Path
 
-from .groups import GROUP_RECORD_NAME, noun, read_record, remove_empty_group, write_record
-from .library import list_files
+from .groups import (
+    GROUP_RECORD_NAME,
+    GroupRecord,
+    noun,
+    read_record,
+    remove_empty_group,
+    write_record,
+)
+from .library import list_files, model_files
 from .moving import remove_empty_directories
 from .sidecar import SIDECAR_NAME, now_iso
 from .text import inner_path
@@ -22,15 +29,17 @@ def _reason(exc: OSError) -> str:
 
 
 def delete_file(directory: Path, name: str) -> None:
-    """TRS-01, TRS-01a, TRS-01b: one file directly in the model folder, never the sidecar; for a group, one of
+    """TRS-01, TRS-01a, TRS-01b: one file of the model (SPEC-059 SUB-01), never the sidecar; for a group, one of
     its own files (SPEC-014 GRP-16), never a member's."""
     record = read_record(directory)
-    if name not in {f.name for f in list_files(directory)}:
+    files = list_files if isinstance(record, GroupRecord) else model_files
+    if name not in {f.name for f in files(directory)}:
         raise DeleteFailed(f"{name} is not a file of this {noun(record)}.")
     try:
         _unlink(directory / name)
     except OSError as exc:
         raise DeleteFailed(f"{name} could not be deleted: {_reason(exc)}. Nothing was changed.") from None
+    remove_empty_directories(directory, (directory / name).parent)  # a sub-folder left empty (LIB-19)
     record.file_info.pop(name, None)  # part name and anything else stored for the file
     if record.preview_file == name:
         record.preview_file = None  # back to automatic (SPEC-009)

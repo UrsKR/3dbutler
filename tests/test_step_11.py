@@ -103,15 +103,15 @@ def test_cad_picture_without_images_as_before(client, library):
     assert card_thumbnail(client.get("/").text)["src"].startswith(f"/models/{ID}/picture/lid.FCStd")
 
 
-def test_images_in_sub_folders_do_not_count(client, library):
-    """AC-3, Q-232."""
+def test_images_in_sub_folders_count(client, library):
+    """SPEC-059 SUB-07 (revises AC-3, Q-232)."""
     directory = model(library, files=("part.obj",))
     (directory / "Images").mkdir()
     (directory / "Images" / "photo.jpg").write_bytes(png())
     (directory / "part.obj").unlink()
     page = client.get("/").text
-    assert "data-thumb-source" not in page
-    assert client.get(f"/models/{ID}/files/{quote('Images/photo.jpg')}").status_code == 404
+    assert f'data-thumb-source="/models/{ID}/files/Images/photo.jpg"' in page
+    assert client.get(f"/models/{ID}/files/{quote('Images/photo.jpg')}").status_code == 200
 
 
 # --- IMG-02: choosing an image ---------------------------------------------------------------------------------

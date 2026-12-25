@@ -68,15 +68,17 @@ def test_preview_with_user_values(library, source):
 
 
 def test_preview_lists_skipped_subdirectories(library, source):
-    """ADD-43, AC-11: sub-directories are not imported; hidden entries are not shown."""
+    """SPEC-059 SUB-08 (revises ADD-43): only models of their own are left out; hidden entries are not shown."""
     (source / "Images").mkdir()
     (source / "Images" / "photo2.jpg").write_bytes(b"jpeg")
     (source / "Bins").mkdir()
     (source / "Bins" / "bin.stl").write_bytes(STL_BYTES)
+    make_model(source, "Shade")
     (source / ".git").mkdir()
     (source / ".DS_Store").write_bytes(b"x")
     preview = preview_folder(library, source)
-    assert preview.skipped_directories == ["Bins", "Images"]
+    assert preview.skipped_directories == ["Shade"]
+    assert [f.name for f in preview.files][-2:] == ["Bins/bin.stl", "Images/photo2.jpg"]
     assert ".DS_Store" not in [f.name for f in preview.files]
 
 
@@ -176,13 +178,13 @@ def test_import_with_changed_values(library, source):
     assert model_dir == library / "Kitchenware" / "Lid rack"
 
 
-def test_import_only_direct_files(library, source):
-    """ADD-43, AC-11."""
+def test_import_copies_sub_folders(library, source):
+    """SPEC-059 SUB-08 (revises ADD-43, AC-11)."""
     (source / "Bins").mkdir()
     (source / "Bins" / "bin.stl").write_bytes(STL_BYTES)
     (source / ".DS_Store").write_bytes(b"x")
     model_dir = import_folder(library, source)
-    assert not (model_dir / "Bins").exists()
+    assert (model_dir / "Bins" / "bin.stl").read_bytes() == STL_BYTES
     assert not (model_dir / ".DS_Store").exists()
 
 

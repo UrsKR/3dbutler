@@ -60,8 +60,8 @@ def test_category_folder_with_models_and_loose_model_files_offers_create(library
 
 def test_model_files_inside_a_model_offer_no_fix(library):
     model = make_model(library, "Figures/Knight")
-    put(model / "parts", "arm.stl")
-    assert problem(library, ProblemKind.NESTED, model / "parts").fix == ""
+    make_model(model, "parts")  # with a record of its own (SPEC-059 SUB-01)
+    assert problem(library, ProblemKind.INNER_MODEL, model / "parts").fix == ""
 
 
 def test_empty_folder_offers_delete(library):

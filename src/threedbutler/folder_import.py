@@ -4,14 +4,13 @@ SPEC-004 ADD-40 to ADD-47. The source folder is only read, never changed.
 """
 
 import os
-from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
 from .category_paths import Level, WithPath, levels_of, propose_path, resolve_levels
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .importer import ImportRejected, UploadedFile, import_model, plan_target
-from .library import FileEntry, check_root, list_files
+from .library import FileEntry, check_root, model_files, model_folders
 
 
 @dataclass
@@ -22,7 +21,7 @@ class FolderPreview(WithPath):
     title: str
     path: tuple[str, ...]
     files: list[FileEntry]
-    skipped_directories: list[str]
+    skipped_directories: list[str]  # with a record of their own (SPEC-059 SUB-01)
     target: Path
     levels: list[Level]
 
@@ -64,14 +63,14 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
                    subcategory: str | None = None, group_dir: Path | None = None) -> FolderPreview:
     """ADD-41, ADD-42: the proposal (or the user's values) and the resulting model directory."""
     check_root(root)
-    entries = check_source(root, source)
+    check_source(root, source)
     title, path = values_of(source, title, category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")
     target, _ = plan_target(root, title, path, group_dir)  # SPEC-035 MEM-04
     return FolderPreview(
-        source=source, title=title, path=path, files=list_files(source),
-        skipped_directories=[e.name for e in entries if e.is_dir()],
+        source=source, title=title, path=path, files=model_files(source),
+        skipped_directories=model_folders(source)[1],
         target=target, levels=[] if group_dir else resolve_levels(root, path),
     )
 
@@ -79,12 +78,9 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
                   subcategory: str | None = None, keywords: list[str] | None = None,
                   group_dir: Path | None = None) -> Path:
-    """ADD-43 to ADD-45: copy the files directly in source into a new model directory."""
+    """ADD-43 to ADD-45, SPEC-059 SUB-08: copy the files of source and its sub-folders into a new model directory."""
     check_root(root)
     check_source(root, source)
     title, path = values_of(source, title, category, subcategory)
-    with ExitStack() as stack:
-        uploads = [UploadedFile(f.name, stack.enter_context((source / f.name).open("rb")))
-                   for f in list_files(source)]
-        return import_model(root, title, uploads, category="/".join(path),
-                            keywords=keywords, group_dir=group_dir)
+    uploads = [UploadedFile.from_model(source, f.name) for f in model_files(source)]
+    return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir)

@@ -21,6 +21,7 @@ class AdoptionReport:
     not_adoptable: int = 0  # nested candidates (ADD-02)
     failed: list = field(default_factory=list)  # Problem entries of kind ADOPTION_FAILED
     removed_groups: list[str] = field(default_factory=list)  # titles of empty groups removed (GRP-26)
+    gained: list[str] = field(default_factory=list)  # titles of models that gained sub-folder files (SPEC-059 SUB-09)
 
     @property
     def not_adopted(self) -> int:
@@ -29,7 +30,7 @@ class AdoptionReport:
     @property
     def anything(self) -> bool:
         """Something to report after a rescan (ADD-09, D-12, GRP-25, GRP-26)."""
-        return bool(self.adopted or self.not_adopted or self.removed_groups)
+        return bool(self.adopted or self.not_adopted or self.removed_groups or self.gained)
 
 
 def source_links(directory: Path) -> list[str]:

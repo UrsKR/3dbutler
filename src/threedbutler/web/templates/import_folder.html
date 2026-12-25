@@ -10,7 +10,7 @@
   <p>If the folder has {{ model_types }} files directly in it, it becomes one model, or a group when folders in it
      have such files too. Otherwise the folders below it with such files are listed: each becomes a model, or
      several together a group. Models of a group or of the list are labelled &ldquo;auto-adopted&rdquo;. The files
-     are copied into the library; the chosen folder stays unchanged.</p>
+     are copied into the library, with the sub-folders of a model; the chosen folder stays unchanged.</p>
   {% if last and last.finished %}<p class="hint"><a href="/models/bulk-import/progress">Result of the last import of several folders</a></p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
@@ -75,11 +75,11 @@
       <tbody>{% for m in preview.members %}<tr><td>{{ m.name }}</td><td>{{ m.files }}</td></tr>{% endfor %}</tbody>
     </table>
     {% if preview.skipped_directories %}
-    <p class="hint import-skipped">Not imported (no model files directly in them, or below a member):
+    <p class="hint import-skipped">Not imported (no model files directly in them, or models of their own):
       {{ preview.skipped_directories | join(", ") }}</p>
     {% endif %}
     {% elif preview.skipped_directories %}
-    <p class="hint import-skipped">Not imported (sub-folders):
+    <p class="hint import-skipped">Not imported (models of their own):
       {{ preview.skipped_directories | join(", ") }}</p>
     {% endif %}
     {% endif %}

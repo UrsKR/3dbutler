@@ -24,7 +24,7 @@ and printable files derived from them. 3D Butler must know which is which.
 |----|-------------|----------|
 | FIL-01 | The system shall allow any number of files per model. | Must |
 | FIL-02 | The system shall classify each file by its extension (case-insensitive) into CAD, Printable or Other, according to the table above. | Must |
-| FIL-03 | The system shall determine the files of a model from the files directly in its model directory (no sub-directories, Q-024), not from a separately maintained list, so that files added outside 3D Butler are picked up. Hidden files and the sidecar itself are excluded (LIB-18). | Must |
+| FIL-03 | The system shall determine the files of a model from the files directly in its model directory (no sub-directories, Q-024), not from a separately maintained list, so that files added outside 3D Butler are picked up. (Revised by SPEC-059 SUB-01: files in sub-folders belong to the model too.) Hidden files and the sidecar itself are excluded (LIB-18). | Must |
 | FIL-04 | The system shall show for each file: name, category, format, size and modification date. | Must |
 | FIL-05 | The system shall allow adding files from anywhere on the computer to an existing model (copied into the model directory). | Must |
 | FIL-05a | Adding never overwrites: a file whose name already exists in the model (ignoring case, including `3dbutler.json`) gets a number, e.g. `clip (2).stl` (LIB-05). Names are made valid on all platforms; hidden files are skipped. If copying fails, none of the files of that action remain. Link files added this way are not read as source links. (proposed in step 2f, confirmed by the user 2026-12-14) | Must |
@@ -33,7 +33,7 @@ and printable files derived from them. 3D Butler must know which is which.
 | FIL-08 | The file type registry shall be extensible so that further formats (e.g. STEP, OBJ, `.gcode`/`.bgcode`) can be added later without changing the data model. | Should |
 | FIL-09 | The system shall offer "Show in file manager" for the model directory: it opens the directory in the system file manager (macOS: `open <directory>`, verified; Windows: `explorer <directory>`, to verify; Linux: `xdg-open <directory>`, to verify), encapsulated in the platform layer (NFR-04). There is no per-file "show" button, to keep the file list uncluttered (decided by the user 2026-12-14). Until SPEC-029, this is how the user removes files: in the file manager, followed by a rescan (Q-080). | Must |
 | FIL-10 | The system shall allow opening a CAD file in its default application (FreeCAD). | Should |
-| FIL-11 | "Open" shall not be offered for program and script files (e.g. `.app`, `.exe`, `.bat`, `.cmd`, `.command`, `.sh`, `.ps1`, `.msi`, `.jar`, `.scr`, `.vbs`), so that a downloaded model folder cannot start a program through 3D Butler; the folder can still be shown in the file manager (FIL-09). Only files directly in the model directory can be opened or shown. (proposed in step 2f, confirmed by the user 2026-12-14) | Must |
+| FIL-11 | "Open" shall not be offered for program and script files (e.g. `.app`, `.exe`, `.bat`, `.cmd`, `.command`, `.sh`, `.ps1`, `.msi`, `.jar`, `.scr`, `.vbs`), so that a downloaded model folder cannot start a program through 3D Butler; the folder can still be shown in the file manager (FIL-09). Only files of the model (FIL-03, SPEC-059 SUB-01) can be opened or shown. (proposed in step 2f, confirmed by the user 2026-12-14) | Must |
 
 ## Acceptance criteria
 

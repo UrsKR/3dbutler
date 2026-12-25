@@ -63,7 +63,7 @@ def test_nested_model_is_reported(library):
     make_model(library, "Home/Slatwall/Shelf/Variant")
     result = scan_library(library)
     assert [m.record.title for m in result.models] == ["Shelf"]
-    assert [(p.kind, p.path.name) for p in result.problems] == [(ProblemKind.NESTED, "Variant")]
+    assert [(p.kind, p.path.name) for p in result.problems] == [(ProblemKind.INNER_MODEL, "Variant")]
 
 
 def test_invalid_sidecar_is_reported_and_others_still_load(library):
@@ -85,17 +85,18 @@ def test_duplicate_id_is_reported(library):
     assert [p.kind for p in result.problems] == [ProblemKind.DUPLICATE_ID]
 
 
-def test_files_are_listed_directly_from_the_directory(library):
-    """FIL-03, FIL-04, LIB-18: direct files only, without sidecar and hidden files."""
+def test_files_are_listed_from_the_directory(library):
+    """FIL-03, FIL-04, LIB-18, SPEC-059 SUB-01: without sidecar and hidden files, those in sub-folders last."""
     directory = make_model(library, "Home/Clip", files=("clip.FCStd", "clip.stl", "info.pdf"))
     (directory / ".DS_Store").write_bytes(b"x")
     (directory / "sub").mkdir()
-    (directory / "sub" / "ignored.stl").write_bytes(b"x")
+    (directory / "sub" / "part.stl").write_bytes(b"x")
     model = by_title(scan_library(library))["Clip"]
     assert [(f.name, f.category) for f in model.files] == [
         ("clip.FCStd", FileCategory.CAD),
         ("clip.stl", FileCategory.PRINTABLE),
         ("info.pdf", FileCategory.OTHER),
+        ("sub/part.stl", FileCategory.PRINTABLE),
     ]
     assert model.files[1].size > 0
     assert model.files[1].modified is not None

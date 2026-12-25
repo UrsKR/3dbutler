@@ -34,7 +34,7 @@ every part has a name, the file list can show the part names and hide the file n
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| PNF-01 | On a model's details page, when every CAD and printable file has a part name (the condition of rule 0, PRT-07), the file list shows the part name in place of the file name for every file that has one, other files included. Files without a part name show their file names (Q-207). The switch is automatic (Q-209). | Must |
+| PNF-01 | On a model's details page, when every CAD and printable file has a part name (the condition of rule 0, PRT-07), the file list shows the part name in place of the file name for every file that has one, other files included. Files without a part name show their file names (Q-207). The switch is automatic (Q-209). Revised by SPEC-059 SUB-05: file names stay when a part name occurs twice for a file type. | Must |
 | PNF-02 | On a group's details page, the condition of PNF-01 applies per member section: a member whose CAD and printable files all have part names shows part names; the other members show file names (Q-210). The group's own files are treated like a member (Q-284). | Must |
 | PNF-03 | Where a part name replaces a file name, the file name is shown as a tooltip of the part name (Q-208). The edit page keeps showing the file names next to the part name fields, as today (PRT-01). | Must |
 | PNF-04 | Where PNF-01 shows part names, the list leaves out its "Part" column, which would repeat them (Q-283). | Must |

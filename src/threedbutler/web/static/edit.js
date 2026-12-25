@@ -92,6 +92,7 @@
       rows.forEach((row) => {
         const file = row.dataset.file;
         const part = normalize(row.querySelector('input[name="part_name"]').value);
+        if (file.includes("/")) return; // SPEC-059 SUB-04, SUB-06: never renamed, may share a part name
         if (row.dataset.category === "cad" || row.dataset.category === "printable") {
           total += 1;
           if (!part) missing += 1;

@@ -80,12 +80,15 @@ from ..naming import sanitize_name
 from ..parts import (
     InvalidPartNames,
     PartChanges,
+    direct_files,
     group_by_part,
     is_single_part,
     missing_part_names,
     orphaned_parts,
     part_names,
+    rename_note,
     rule_zero_note,
+    short_names,
     shown_part_names,
     single_part_note,
     sorted_files,
@@ -134,6 +137,7 @@ from ..splitting import (
     split_model,
 )
 from ..splitting import stamp as split_stamp
+from ..subfolders import in_sub_folder
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import inner_path, plural
 from ..tidying import plan_tidy, plan_tidy_file, tidy_names, tidy_offered
@@ -1334,6 +1338,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
+                      short_names=short_names(model.files, names) if has_parts and not labels else {},  # SUB-02
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=None if requested_picture else initial_preview(  # DET-03, D-6
@@ -1348,7 +1353,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       chosen_picture=chosen,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record),  # SPEC-034 TDY-04
-                      splittable=not model.group and can_split(f.name for f in model.files),  # SPEC-060 SPL-01
+                      splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPEC-060
                       print_blocks=print_blocks(model))  # SPEC-025 GCO-02, GCO-07
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
@@ -1359,10 +1364,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return {name: (f"print-details-{i}", details)
                 for i, (name, details) in enumerate(((n, d) for n, d in found if d), start=1)}
 
-    @app.get("/models/{model_id}/files/{name}")
+    @app.get("/models/{model_id}/files/{name:path}")
     def model_file(request: Request, model_id: str, name: str):
-        """The content of an STL, 3MF or OBJ file or an image (SPEC-046) directly in the model folder, for the view and
-        the thumbnail."""
+        """The content of an STL, 3MF or OBJ file or an image (SPEC-046) of the model, for the view and the
+        thumbnail."""
         library, response = library_or_page(request)
         if response:
             return response
@@ -1399,7 +1404,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}?{urlencode({'preview': shown})}", status_code=303)
 
-    @app.get("/models/{model_id}/picture/{name}")
+    @app.get("/models/{model_id}/picture/{name:path}")
     def stored_picture_image(request: Request, model_id: str, name: str):
         """SPEC-012 FCP-02, FCP-03, SPEC-023 FUS-04: the picture stored in a CAD file of the model, read on
         demand."""
@@ -1456,7 +1461,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if action == "reveal" and name:  # FIL-09: the model directory only, no per-file show
             return details_page(request, library, model, 400, "Only the model folder can be shown in the file manager.")
         if name:
-            names = {f.name for f in model.files}  # FIL-11: only files directly in the model directory
+            names = {f.name for f in model.files}  # FIL-11: only files of the model
             if name not in names:
                 return render(request, "not_found.html", status_code=404)
             target = model.directory / name
@@ -1512,7 +1517,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       part_files=[] if single else files,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
                       single=single, single_part=single_part_note(files, model.record.title) if single else None,
-                      rule_zero=rule_zero_note(*missing_part_names(files, parts), model.record.title),
+                      rule_zero=rename_note(files, parts, model.record.title),
+                      sub_folders=any(in_sub_folder(f.name) for f in files),  # SPEC-059 SUB-06
                       part_problems=part_problems or {}, plan=plan,
                       files=files,  # SPEC-029 D-1: delete icons
                       tidy=tidy_offered(files, model.record, plan_tidy(model.directory, model.record)))  # TDY-01
@@ -1848,7 +1854,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def split_page(request: Request, model, split: Split, by: str, seen: str, status_code: int = 200,
                    error: str | None = None):
         return render(request, "split.html", status_code=status_code, model=model, split=split, by=by, stamp=seen,
-                      is_model_file=is_model_file, error=error)
+                      is_model_file=is_model_file, error=error,
+                      sub_folders=any(in_sub_folder(f.name) for f in model.files))
 
     def splittable_or_page(request: Request, model_id: str):
         """SPL-01: the model, or the page that says why it cannot be split."""
@@ -1860,7 +1867,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return None, render(request, "not_found.html", status_code=404)
         if model.group:
             return None, details_page(request, library, model, 400, "A member of a group cannot be split.")
-        if not can_split(f.name for f in model.files):
+        if not can_split(f.name for f in direct_files(model.files)):
             return None, details_page(request, library, model, 400, "The names of the model's files are too much "
                                                                     "alike to split it into several models.")
         return model, None

@@ -81,7 +81,8 @@
     {% elif part_files or orphans %}
     <fieldset class="part-names" id="part-names" data-title="{{ model.record.title }}">
       <legend>Part names</legend>
-      {% if rule_zero %}<p class="rule-zero hint" role="status">{{ rule_zero }}</p>{% endif %}
+      {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
+      {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
       {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
       {% if part_files %}
       <table class="part-table">

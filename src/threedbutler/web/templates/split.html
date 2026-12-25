@@ -41,7 +41,7 @@
     </fieldset>
     <div class="split-models-head"><h2>Models · <span data-count>{{ split.models|length }}</span></h2>
       <button type="button" class="small" data-combine disabled>Combine selected</button></div>
-    <p class="hint">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names. Every model takes over the description, keywords, creator, license and source links.</p>
+    <p class="hint">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names. Every model takes over the description, keywords, creator, license and source links.{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own at the next rescan.{% endif %}</p>
     <div data-models>{% for m in split.models %}{{ model_box("m" ~ loop.index0, m.title, m.files) }}{% endfor %}</div>
     <template data-model-template>{{ model_box("", "", []) }}</template>
     <section data-rest{% if not split.rest %} hidden{% endif %}>

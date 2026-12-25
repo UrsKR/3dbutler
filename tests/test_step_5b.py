@@ -6,7 +6,7 @@ import plistlib
 import time
 
 import pytest
-from conftest import STL_BYTES, snapshot
+from conftest import STL_BYTES, make_model, snapshot
 from fastapi.testclient import TestClient
 
 from threedbutler.bulk_import import BulkGroup, BulkJob, preview_bulk
@@ -71,15 +71,16 @@ def test_folder_with_files_and_model_folders_is_a_group(outside):
 def test_group_preview(library, outside):
     """GRP-27: proposals, own files, members, what is not imported."""
     group = droid7(outside)
-    folder(group, "Core/Variant", "v.stl")  # below a member
+    folder(group, "Core/Variant", "v.stl")  # below a member: belongs to it (SPEC-059 SUB-08)
+    make_model(group, "Core/Arm")  # a model of its own (SUB-01)
     (group / "Docs").mkdir()
     (group / "Docs" / "notes.txt").write_text("x")
     preview = preview_group(library, group)
     assert (preview.title, preview.category, preview.subcategory) == ("Droid7", "Toys & Gaming", "Miniatures")
     assert preview.target == library / "Toys & Gaming" / "Miniatures" / "Droid7"
     assert [f.name for f in preview.files] == ["droid7.3mf"]
-    assert [(m.name, m.files) for m in preview.members] == [("Core", 1), ("Fitted Torso", 2), ("Gear Set", 2)]
-    assert preview.skipped_directories == ["Core/Variant", "Docs"]
+    assert [(m.name, m.files) for m in preview.members] == [("Core", 2), ("Fitted Torso", 2), ("Gear Set", 2)]
+    assert preview.skipped_directories == ["Core/Arm", "Docs"]
     assert preview.category_is_new and preview.subcategory_is_new
 
 

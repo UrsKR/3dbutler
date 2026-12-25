@@ -77,7 +77,7 @@
 | [SPEC-056](SPEC-056-collapse-all.md) | "Collapse all" and "Expand all" on the group page | Deferred |
 | [SPEC-057](SPEC-057-bulk-keywords.md) | Keywords for several models at once | Deferred |
 | [SPEC-058](SPEC-058-part-names-by-pattern.md) | Part names from file names by a regular expression | Deferred |
-| [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Approved (step 20b) |
+| [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Implemented (step 20b), user's check open |
 | [SPEC-060](SPEC-060-split-into-models.md) | Splitting a model into several models | Implemented (step 20a); UI review at the end of step 20 |
 
 Open questions: [open-questions.md](open-questions.md)

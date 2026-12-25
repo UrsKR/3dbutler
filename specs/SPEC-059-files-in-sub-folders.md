@@ -1,7 +1,7 @@
 # SPEC-059: Files in a model's sub-folders
 
-- Status: Approved (user, 2026-12-25; revised the same day for existing libraries: SUB-02, SUB-03, SUB-06, SUB-09),
-  step 20b, not started, waits for the user's go; replaces SPEC-049
+- Status: Implemented (step 20b, 2026-12-25; approved by the user 2026-12-25, revised the same day for existing
+  libraries: SUB-02, SUB-03, SUB-06, SUB-09), waits for the user's check; replaces SPEC-049
 - Owner: (user)
 - Related: SPEC-003 (FIL-03), SPEC-027 (part names), SPEC-045, SPEC-001 (LIB-13, LIB-14), SPEC-009 (PRV-05),
   SPEC-004 (ADD-43), SPEC-050 (the answer "One model")
@@ -28,6 +28,8 @@ need not flatten the folders.
 - Q-330: deeper sub-folders give the whole path, "Supported / Large" (user, 2026-12-25).
 - No models inside models: a sub-folder is either part of the model or, in a group, a member (SPEC-049
   withdrawn, user, 2026-12-25).
+- The sub-folder is left out of the shown file name while the Part column repeats it (user, 2026-12-25). Accepted:
+  files of the same name differ only in the Part column, and the name changes with the part name.
 - Kept from SPEC-049: every sub-folder at any depth belongs to the model (Q-244, Q-247), and renaming the model
   leaves sub-folders and their files as they are (Q-246).
 
@@ -36,7 +38,7 @@ need not flatten the folders.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | SUB-01 | The files in all sub-folders of a model folder, at any depth, are files of the model (revises FIL-03). Hidden files and folders are left out, and so are sub-folders with their own model or group record (still reported, LIB-13) and everything below them. | Must |
-| SUB-02 | The details page lists these files with the model's other files, in the same sections by type, with the sub-folder in front of the name (`Base/base.stl`) and the part name in the Part column. "Group by: Part" (PRT-03) shows one section per part. Preview, open, slicer and thumbnail choice work as for other files. | Must |
+| SUB-02 | The details page lists these files with the model's other files, in the same sections by type, with the part name in the Part column. While the part name is the sub-folder's (SUB-03), the name is shown without the sub-folder (`base.stl`); after the part name is changed or cleared, the sub-folder is shown in front of it (`Base/base.stl`). The label of the view follows the same rule. The whole path stays as tooltip, on the edit page, and on a group's page, which has no Part column. "Group by: Part" (PRT-03) shows one section per part. Preview, open, slicer and thumbnail choice work as for other files. | Must |
 | SUB-03 | Each file in a sub-folder gets the sub-folder's name as part name once, with the whole path for deeper sub-folders ("Supported / Large", Q-330): when a folder becomes a model (adoption, an answer of SPEC-050, import), and at a rescan (ADD-01) for files that have no entry yet, also in models that already have a record. It is stored in the record as any part name and can be changed or cleared like one. Clearing it keeps an empty entry, so that it is not filled in again. A part name that exists is never overwritten, and filling them in does not change the model's date of change. | Must |
 | SUB-04 | Files in sub-folders may share a part name: PRT-09 (unique per file type) applies only to files directly in the model folder, the only ones that a rename names by part. | Must |
 | SUB-05 | Part names replace file names (SPEC-045 PNF-01, PNF-02) only when, in addition to the present condition, no part name occurs more than once for the same file type in that list. Otherwise the file names are shown, with the Part column. | Must |
@@ -64,7 +66,9 @@ need not flatten the folders.
   has the part "Supported" and the other part names and the date of change are unchanged.
 - **AC-8** (SUB-01, SUB-03, SUB-09): Given model "Knight" with a record, `knight.stl` and `Base/base.stl`, when the
   library is rescanned, then nothing is reported as a problem, the report names "Knight", its page lists
-  `Base/base.stl` with the part "Base", and a second rescan reports nothing.
+  `base.stl` with the part "Base", and a second rescan reports nothing.
+- **AC-10** (SUB-02): Given AC-8, then the details page shows `base.stl` with the tooltip `Base/base.stl` and the
+  part "Base"; when the part name is changed to "Foot", it shows `Base/base.stl`.
 - **AC-9** (SUB-06): Given `Box/` with `box.3mf` and `Lid/lid.stl`, then its page shows the part "Lid".
 
 ## Out of scope

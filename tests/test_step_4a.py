@@ -170,17 +170,18 @@ def test_nested_candidates_are_not_adopted(library):
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.models == []
-    assert kinds(lib.problems) == [("NESTED", "Shelf"), ("NESTED", "Variant")]
+    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
 
 
-def test_candidate_inside_model_is_not_adopted(library):
-    """LIB-13: a folder with model files inside an existing model."""
+def test_folder_inside_model_belongs_to_it(library):
+    """SPEC-059 SUB-01 (revises LIB-13): a folder with model files inside an existing model is no model."""
     make_model(library, "Home/Shelf")
     folder(library, "Home/Shelf/STL", "b.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert not (library / "Home" / "Shelf" / "STL" / "3dbutler.json").exists()
-    assert kinds(lib.problems) == [("NESTED", "STL")]
+    assert lib.problems == []
+    assert "STL/b.stl" in [f.name for f in lib.models[0].files]
 
 
 def test_candidate_containing_model_is_not_adopted(library):
@@ -235,7 +236,7 @@ def test_problems_are_reported_at_start_too(library):
     """Reading the library reports the same, without adopting (ADD-07, LIB-12)."""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    assert kinds(scan_library(library).problems) == [("NESTED", "Shelf"), ("NESTED", "Variant")]
+    assert kinds(scan_library(library).problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
 
 
 # --- overview (ADD-07, ADD-09, D-12) -------------------------------------------------------------
@@ -284,7 +285,7 @@ def test_warnings_grouped_and_open_after_rescan(client, library):
 def test_message_counts_are_grammatical(client, library):
     """NFR-11."""
     make_model(library, "Home/Shelf")
-    folder(library, "Home/Shelf/Variant", "b.stl")
+    folder(library, "Home", "loose.stl")  # model files next to a model (LIB-13)
     assert "1 folder could not be adopted" in rescan(client).text
 
 

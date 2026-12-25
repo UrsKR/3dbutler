@@ -28,7 +28,7 @@ what the model really looks like.
 - Q-230: images appear as rows of the file list with the preview icon; clicking it shows the image in the
   place of the 3D view.
 - Q-231: JPG (`.jpg`, `.jpeg`), PNG and WebP.
-- Q-232: only images directly in the model folder; sub-folders are decided with SPEC-049.
+- Q-232: only images directly in the model folder; sub-folders are decided with SPEC-049. (Now they count too, SPEC-059 SUB-07; replaces AC-3.)
 - Q-233: a member's image may be a group's thumbnail, as a member's 3D file may (GRP-14).
 - Images get their own heading in the file list, separate from "Other files" (user, 2026-12-21).
 
@@ -72,7 +72,7 @@ what the model really looks like.
 ## Out of scope
 
 - Editing, cropping or rotating images; galleries.
-- Images in sub-folders (SPEC-049) and inside ZIP archives (SPEC-047).
+- Images inside ZIP archives (SPEC-047).
 - Fetching images from the internet (no network features, SPEC-000).
 
 ## Open questions

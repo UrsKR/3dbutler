@@ -1,7 +1,6 @@
 """Importing a folder as a group (SPEC-014 GRP-27, GRP-30; Q-129). The source folder is only read."""
 
 import shutil
-from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from .filetypes import is_ignored, is_model_file
 from .folder_import import _is_inside, check_source, values_of
 from .groups import GroupRecord, write_group_record
 from .importer import ImportRejected, UploadedFile, plan_target, write_model
-from .library import FileEntry, check_root, list_files
+from .library import FileEntry, check_root, list_files, model_files, model_folders
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .sidecar import ModelRecord
 
@@ -19,7 +18,7 @@ from .sidecar import ModelRecord
 class GroupMember:
     source: Path
     name: str  # the folder name; the member's title (GRP-30)
-    files: int  # files directly in it (ADD-43)
+    files: int  # with those in its sub-folders (SPEC-059 SUB-08)
 
 
 @dataclass
@@ -43,17 +42,15 @@ def _sorted(directory: Path) -> list[Path]:
 
 def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
     """The sub-folders with model files directly in them, and the folders that are not imported: sub-folders
-    without model files, and folders below a member (GRP-27)."""
+    without model files (GRP-27), and folders below a member with a record of their own (SPEC-059 SUB-01)."""
     members: list[GroupMember] = []
     skipped: list[str] = []
     for path in _sorted(source):
         if not path.is_dir():
             continue
-        entries = _sorted(path)
-        files = [p for p in entries if p.is_file()]
-        if any(is_model_file(p.name) for p in files):
-            members.append(GroupMember(path, path.name, len(files)))
-            skipped.extend(f"{path.name}/{p.name}" for p in entries if p.is_dir())
+        if any(p.is_file() and is_model_file(p.name) for p in _sorted(path)):
+            members.append(GroupMember(path, path.name, len(model_files(path))))
+            skipped.extend(f"{path.name}/{folder}" for folder in model_folders(path)[1])
         else:
             skipped.append(path.name)
     return members, sorted(skipped, key=str.casefold)
@@ -114,10 +111,8 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
         for member in found:
             member_record = ModelRecord.new(member.name)
             member_dir = group_dir / unique_dir_name(group_dir, sanitize_name(member_record.title))
-            with ExitStack() as stack:
-                uploads = [UploadedFile(f.name, stack.enter_context((member.source / f.name).open("rb")))
-                           for f in list_files(member.source)]
-                write_model(member_dir, member_record, uploads, [], keywords=[label])  # ADD-06, ADD-27
+            uploads = [UploadedFile.from_model(member.source, f.name) for f in model_files(member.source)]
+            write_model(member_dir, member_record, uploads, [], keywords=[label])  # ADD-06, ADD-27
         write_group_record(group_dir, record)
     except BaseException:
         for directory in reversed(created):

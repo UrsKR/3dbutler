@@ -32,8 +32,8 @@ from model title and part name (LIB-14, rule 0).
 | PRT-06 | (Generalised by SPEC-058, deferred: part names from file names by a regular expression.) The system shall propose a part name derived from the file name (e.g. `pen-tray-right-rear-bracket.stl` -> "right rear bracket") when the model is adopted or imported. | Could, after the first version (Q-052) |
 | PRT-07 | When every CAD and printable file of a model has a part name, renaming the model renames them to `<title> - <part name>.<extension>` (LIB-14, rule 0; Q-051). | Must |
 | PRT-08 | The system shall show, while part names are edited, whether all CAD and printable files have one, i.e. whether rule 0 applies at the next rename. | Should |
-| PRT-09 | Part name plus extension shall be unique within a model; a duplicate is reported when it is entered. | Must |
-| PRT-11 | A model in which no CAD format and no printable format (extension, case ignored) occurs more than once is **single-part**: it is assumed to have no sub-parts (Q-094, Q-098). Part names are not offered or shown for it (D-6, Q-095), and renaming names its files `<title>.<extension>` right away (LIB-14, Q-096). | Must |
+| PRT-09 | Part name plus extension shall be unique within a model; a duplicate is reported when it is entered. Files in sub-folders may share a part name (SPEC-059 SUB-04). | Must |
+| PRT-11 | A model in which no CAD format and no printable format (extension, case ignored) occurs more than once is **single-part**: it is assumed to have no sub-parts (Q-094, Q-098). Part names are not offered or shown for it (D-6, Q-095), and renaming names its files `<title>.<extension>` right away (LIB-14, Q-096). For files in sub-folders see SPEC-059 SUB-06. | Must |
 
 ## Acceptance criteria
 

@@ -7,7 +7,7 @@ from .filetypes import FileCategory
 from .groups import GroupRecord, noun
 from .library import FileEntry, list_files
 from .naming import sanitize_name
-from .parts import missing_part_names, part_names
+from .parts import direct_files, missing_part_names, part_names
 from .renaming import FileRename, RenamePlan, conflicts, plan_rename, single_part, split_name
 from .sidecar import ModelRecord
 
@@ -42,6 +42,7 @@ def tidy_offered(files: list[FileEntry], record: Record, plan: RenamePlan) -> bo
     """TDY-01: single-part, or every CAD and printable file has a part name; and something would change."""
     if not plan.changes:
         return False
+    files = direct_files(files)  # SPEC-059 SUB-06
     if single_part(files, record):
         return True
     missing, total = missing_part_names(files, part_names(record.file_info))

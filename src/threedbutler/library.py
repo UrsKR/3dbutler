@@ -25,7 +25,8 @@ from .filetypes import (
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .ignoring import IGNORE_NAME, ignored_files
 from .naming import names_equal, sanitize_name
-from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
+from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
+from .subfolders import PART_NAME, set_part_names
 from .text import plural
 
 
@@ -37,11 +38,18 @@ class LibraryNotFound(Exception):
         self.root = root
 
 
+# SPEC-004 D-16: why a folder without a record is not adopted; also the reasons in the list of "Import folder"
+HOLDS_MODELS = "has model files of its own and models in its sub-folders"
+INSIDE_FOLDER = "inside a folder that has model files of its own"
+
+
 class ProblemKind(Enum):
-    """In display order (SPEC-004 D-12). The first ones keep folders out of the library: NESTED (LIB-13),
+    """In display order (SPEC-004 D-12). The first ones keep folders out of the library: nested ones (LIB-13, D-16),
     ADOPTION_FAILED (ADD-07). ("Needs sorting", CAT-08, was withdrawn with SPEC-048 DEP-01.)"""
 
-    NESTED = "Model folder inside another model folder, or containing one"
+    NESTED = f"Not adopted: {HOLDS_MODELS}"
+    INSIDE_NESTED = f"Not adopted: {INSIDE_FOLDER}"
+    INNER_MODEL = "Not shown: a model inside another model"
     NESTED_GROUP = "Group folder inside a group or model folder"  # SPEC-014 GRP-10, Q-115
     ADOPTION_FAILED = "Could not be adopted"
     INVALID_SIDECAR = "Invalid sidecar file"
@@ -256,7 +264,7 @@ def check_root(root: Path) -> None:
 
 
 def list_files(directory: Path) -> list[FileEntry]:
-    """Files directly in a model directory, without sidecar and hidden files (FIL-03)."""
+    """Files directly in a folder, without records, hidden and ignored files (FIL-03, SPEC-060 SPL-11)."""
     entries = []
     ignored = ignored_files(directory)  # SPEC-060 SPL-11
     for entry in os.scandir(directory):
@@ -270,6 +278,34 @@ def list_files(directory: Path) -> list[FileEntry]:
             modified=datetime.fromtimestamp(stat.st_mtime, UTC),
         ))
     return sorted(entries, key=lambda f: f.name.casefold())
+
+
+def model_folders(directory: Path) -> tuple[list[str], list[str]]:
+    """SPEC-059 SUB-01: the sub-folders of a model at any depth, and those left out because they have a record of
+    their own; as paths in the model folder with "/"."""
+    own, left_out = [], []
+    for current, dirs, _ in os.walk(directory):
+        inside = Path(current).relative_to(directory)
+        kept = []
+        for name in sorted((d for d in dirs if not is_ignored(d)), key=str.casefold):
+            path = (inside / name).as_posix()
+            if any((directory / path / record).is_file() for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
+                left_out.append(path)
+            else:
+                kept.append(name)
+                own.append(path)
+        dirs[:] = kept
+    return sorted(own, key=lambda path: path.casefold().split("/")), left_out
+
+
+def model_files(directory: Path) -> list[FileEntry]:
+    """SPEC-059 SUB-01, SUB-07: the files of a model: those directly in its folder, then those in its sub-folders,
+    named by their path in the model folder ("Base/base.stl")."""
+    files = list_files(directory)
+    for folder in model_folders(directory)[0]:
+        files.extend(FileEntry(f"{folder}/{f.name}", f.category, f.size, f.modified)
+                     for f in list_files(directory / folder))
+    return files
 
 
 RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
@@ -361,10 +397,12 @@ def scan_library(root: Path) -> ScanResult:
                 result.empty_groups.append(entry)  # GRP-26
             continue
         group_dir = path.parent if path.parent in group_like else None  # a member (GRP-08, GRP-10)
-        # LIB-13: a model counts as nested only inside another model, a candidate inside either
+        # LIB-13: a model counts as nested only inside another model, a candidate inside another candidate; a
+        # folder without a record inside a model belongs to it (SPEC-059 SUB-01)
         if inside(path, models if folder.sidecar else units):
-            if folder.sidecar or folder.model_files:
-                result.problems.append(Problem(ProblemKind.NESTED, path, "" if folder.sidecar else "not adopted"))
+            if folder.sidecar or folder.model_files and not inside(path, models):
+                kind = ProblemKind.INNER_MODEL if folder.sidecar else ProblemKind.INSIDE_NESTED
+                result.problems.append(Problem(kind, path))
                 result.not_adoptable += not folder.sidecar
             continue  # anything else in a model folder belongs to the model
         if _odd_name(path.name):
@@ -382,7 +420,7 @@ def scan_library(root: Path) -> ScanResult:
             result.models.append(make_entry(root, path, record, group_dir))
         elif folder.model_files:
             if path in around:  # LIB-13; SPEC-041 Q-190: its loose model files can get model folders
-                result.problems.append(Problem(ProblemKind.NESTED, path, "not adopted", CREATE_MODELS))
+                result.problems.append(Problem(ProblemKind.NESTED, path, fix=CREATE_MODELS))
                 result.not_adoptable += 1
             else:
                 result.candidates.append(path)
@@ -414,7 +452,7 @@ def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path
     """Index entry for a model directory; its category path from its location (CAT-01), for a member from its
     group's (SPEC-014 GRP-08)."""
     return ModelEntry(record=record, directory=directory, path=category_path(root, group_dir or directory),
-                      files=list_files(directory))
+                      files=model_files(directory))
 
 
 # --- index -------------------------------------------------------------------------------
@@ -503,6 +541,8 @@ class Library:
                 except OSError:
                     pass  # stays, and is reported as a group without members
             result = scan_library(self.root)
+        if adopt:
+            report.gained = self._name_sub_folder_parts(result.models, set(report.adopted))
         self.models = sorted(result.models, key=lambda m: _sort_key(m.record.title))
         self.groups = sorted(result.groups, key=lambda g: _sort_key(g.record.title))
         self._groups_by_id = {g.record.id: g for g in self.groups}
@@ -511,6 +551,25 @@ class Library:
         self._by_id = {m.record.id: m for m in self.models}
         self._link_groups()
         return report
+
+    @staticmethod
+    def _name_sub_folder_parts(models: list[ModelEntry], adopted: set[str]) -> list[str]:
+        """SPEC-059 SUB-03: files in sub-folders get their part name once, also in existing records; the date of
+        change stays. Returns the titles of the existing models that gained model files this way (SUB-09)."""
+        gained = []
+        for model in models:
+            new = set_part_names(model.record, (f.name for f in model.files))
+            if not new:
+                continue
+            try:
+                write_sidecar(model.directory, model.record)
+            except OSError:
+                for name in new:  # tried again at the next rescan
+                    del model.record.file_info[name][PART_NAME]
+                continue
+            if model.record.id not in adopted and any(is_model_file(name) for name in new):
+                gained.append(model.record.title)
+        return sorted(gained, key=_sort_key)
 
     def _link_groups(self) -> None:
         for group in self.groups:
