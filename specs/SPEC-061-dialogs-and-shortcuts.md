@@ -1,7 +1,8 @@
 # SPEC-061: Dialogs and keyboard shortcuts
 
-- Status: Stage 23a (dialogs and shortcuts) built 2026-12-25 (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`); the
-  settings tried by the user, the check of the other dialogs by the user open. Stage 23b (review of "New model") Draft
+- Status: Partly implemented. Stage 23a (dialogs and shortcuts) built and checked by the user 2026-12-25
+  (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`). Stage 23b (review of "New model") In Review,
+  its questions answered
 - Owner: (user)
 - Related: SPEC-011 (settings), SPEC-004 (ADD-10 to ADD-13, "New model"), SPEC-006 (DET-13, unsaved changes),
   SPEC-029 (deleting), SPEC-034 (tidying), SPEC-035 (groups), SPEC-039 (own window), SPEC-051 (keyword panel),
@@ -99,11 +100,12 @@ several steps stay pages.
 ### To verify while building
 
 - Whether Esc and Cmd/Ctrl+Enter reach the page in the application's own window on all three systems (SPEC-039).
+  macOS: the keys work in text fields as expected (checked by the user, 2026-12-25); Windows and Linux open.
 
 ## Stage 23b: review of "New model"
 
-"New model" is one of the oldest parts of 3D Butler (ADD-10 to ADD-13). This stage is a proposal; it is refined and approved
-on its own, after 23a has been tried (Q-364 to Q-368).
+"New model" is one of the oldest parts of 3D Butler (ADD-10 to ADD-13). The user answered Q-364 to Q-368 on
+2026-12-25; the stage is approved on its own.
 
 ### What it is like today
 
@@ -114,15 +116,32 @@ on its own, after 23a has been tried (Q-364 to Q-368).
   again.
 - "Cancel" always leads to the overview, even if "New model" was opened from a group.
 
-### Proposed requirements
+### Requirements
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-20 | "New model" is a dialog as in stage 23a. "Cancel" returns to the page it was opened from. | Must |
-| DLG-21 | The files come first. The title is proposed from the name of the first model file, as long as the user has not typed one. | Must |
-| DLG-22 | Title and category are always visible; group, keywords, source links and description are in a section "More details" that is closed at first, and open if the dialog was opened from a group. | Should |
-| DLG-23 | If the import is refused, the chosen files stay chosen. | Must |
-| DLG-24 | Files can be dropped on the dialog. | Could |
+| DLG-20 | "New model" is a dialog as in stage 23a (DLG-02 to DLG-12), opened from the "Import" menu and from a group's page. "Cancel" returns to the page below. After "Create model", the new model's page is shown, as today. | Must |
+| DLG-21 | The files come first. The title is proposed from the name of the first model file, without its ending, until the user has typed a title. | Must |
+| DLG-22 | Always visible are files, title and category. Keywords, source links and description are in a section "More details", which is closed unless something is entered in it. | Must |
+| DLG-23 | The group is asked for only if the dialog was opened from a group's page: then "Group", with that group chosen, stands in place of the category, which comes from the group. Otherwise there is no such field; the model can be moved into a group later (user, 2026-12-25). This changes SPEC-035 MEM-04 for "New model"; "Import folder" stays as it is. | Must |
+| DLG-24 | If the import is refused, the dialog stays open and the chosen files stay chosen, with everything else that was entered. | Must |
+| DLG-25 | Files can be dropped anywhere on the dialog, but not on the rest of the window (ADD-30 stays deferred otherwise). They replace the files chosen before, as choosing does. A dropped folder is refused with a hint to "Import folder". | Must |
+
+### Acceptance criteria
+
+- **AC-20** (DLG-20, DLG-21): Given the overview, when the user opens "New model" and chooses `readme.txt` and
+  `cable_clip.stl`, then the title is "cable_clip"; Cmd+Enter creates the model and shows its page.
+- **AC-21** (DLG-21): Given a title typed by the user, when files are chosen afterwards, then the title stays.
+- **AC-22** (DLG-22, DLG-23): Opened from the overview, there is no field for a group, and "More details" is closed.
+- **AC-23** (DLG-20, DLG-23): Opened from the group "Shelf", the group is chosen and there is no category; "Create model"
+  creates a member of "Shelf", "Cancel" leads back to the group's page.
+- **AC-24** (DLG-24): Given only `readme.txt` is chosen, when the user creates the model, then the dialog shows the message,
+  and `readme.txt`, title and category are still there.
+- **AC-25** (DLG-25): When `cable_clip.stl` is dropped on the dialog, then it is chosen as with the file field.
+
+### To verify while building
+
+- Whether files can be dropped on the dialog in the application's own window (SPEC-039), per system.
 
 ## Out of scope
 
@@ -137,8 +156,8 @@ Answered:
 - Q-360: edit model and group stay pages, with the shortcuts (user, 2026-12-25).
 - Q-361: Esc closes straight away, for now (user, 2026-12-25).
 - Q-362: Cmd+Enter confirms deleting too (user, 2026-12-25).
-
 - Q-363: Cmd+Enter in "Delete model" deletes for good; "Remove from 3D Butler only" becomes "Forget this model" and
   ignores the folder (user, 2026-12-25). DLG-13
 
-Before 23b: Q-364 to Q-368, see [open-questions.md](open-questions.md).
+- Q-364 to Q-368: answered (user, 2026-12-25): "New model" only; files first; the group only when coming from a group; files
+  can be dropped on the dialog; nothing else. DLG-20 to DLG-25
