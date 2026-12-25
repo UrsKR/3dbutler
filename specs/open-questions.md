@@ -7,6 +7,12 @@ affected spec. Answered questions stay here for traceability.
 
 | ID | Spec | Question | Proposal | Answer |
 |----|------|----------|----------|--------|
+| Q-338 | SPEC-050 | ask about kinds of files with a loose model file | Yes; the names show that it is no category. |Yes (user, 2026-12-25). |
+| Q-339 | SPEC-050 | keep part names when models are combined? | Yes, for U4 and for U3; only files without a part name get the sub-folder's. |Yes, for U4 and U3; only files without a part name get the sub-folder's (user, 2026-12-25). |
+| Q-340 | SPEC-050 | one answer for many U4 folders? | Yes; folders whose models differ in description, creator or license are left out and asked about one by one. | No, one folder at a time (user, 2026-12-25). |
+| Q-341 | SPEC-050 | change the title while combining? | No; the title is the folder's name and can be changed afterwards on the edit page. |No; the title is the folder's name, changed afterwards on the edit page (user, 2026-12-25). |
+| Q-342 | SPEC-050 | where does "Combine into one model" appear? | As a link in the overview when a category level is selected, only if the level holds nothing but at least two models; the page lists them all before anything changes. |A link in the overview at a selected category level that holds nothing but at least two models; the page lists them all first (user, 2026-12-25). |
+| Q-343 | SPEC-050 | undo "Several models" and "Keep them separate"? | These folders are listed with the ignored ones, with "Ask again". | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -126,14 +132,14 @@ affected spec. Answered questions stay here for traceability.
 | Q-248 | Which proposals per kind of problem? | Replaced by one question, "What is this folder?", with the answers one model, several models, a group, ignore (user, 2026-12-25). | SPEC-050 CLN-03 |
 | Q-326 | Order of the kinds; counts of the library that gave the feedback? | Models inside models are the most frequent, folders deeper than category and subcategory the second (solved by SPEC-048) (user, 2026-12-25). | SPEC-050 |
 | Q-327 | Does the wizard remember skipped problems? | "Later" asks again; "Ignore" is remembered (user, 2026-12-25: ignoring is one of the answers). | SPEC-050 CLN-02, CLN-06 |
-| Q-249 | The same answer for many folders at once? | Yes, except "Several models" (user, 2026-12-25). | SPEC-050 CLN-05 |
+| Q-249 | The same answer for many folders at once? | ~~Yes, except "Several models"~~ (user, 2026-12-25). Withdrawn with Q-336: no. | SPEC-050 CLN-05 |
 | Q-250 | Undo a whole session of answers? | No; each answer is safe (user, 2026-12-25). | SPEC-050 CLN-08 |
 | Q-331 | Where is "Ignore" kept? | In a small file in the ignored folder (user, 2026-12-25). | SPEC-050 CLN-06 |
 | Q-332 | Adopt clear folders right away? | Yes (user, 2026-12-25). | SPEC-050 CLN-01 |
 | Q-333 | Recognise bundles (many different first words in the file names)? | No; the user splits them (user, 2026-12-25). | SPEC-050 |
 | Q-334 | Offer "Combine into one model" also by hand, at a category level? | Yes (user, 2026-12-25). | SPEC-050 CLN-13 |
 | Q-335 | What is preselected for a folder with own model files and model sub-folders? | Nothing; the user picks (user, 2026-12-25). Revises Q-319 for this case. | SPEC-050 CLN-04 |
-| Q-336 | May "One model" be applied to all such folders at once? | Yes, with a list in which each can be unticked (user, 2026-12-25). | SPEC-050 CLN-05 |
+| Q-336 | May "One model" be applied to all such folders at once? | ~~Yes, with a list in which each can be unticked~~ (user, 2026-12-25). Withdrawn after trying it (user, 2026-12-25): no. | SPEC-050 CLN-05 |
 | Q-337 | Split step 20c? | Yes: 20c the question, 20d combining models, 20e "Import folder" (user, 2026-12-25). | SPEC-050 |
 | Q-330 | Automatic part name for files in deeper sub-folders? | The whole path, "Supported / Large" (user, 2026-12-25). | SPEC-059 SUB-03 |
 | Q-328 | Files that match no model when splitting? | Ask: move to one model, copy to every model, delete, ignore and don't ask again (noted in a file), or leave and report as today; model files can be ignored too (user, 2026-12-25). | SPEC-060 SPL-03, SPL-10, SPL-11 |

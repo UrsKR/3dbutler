@@ -1,4 +1,4 @@
-"""Step 20c in a real browser: sorting unclear folders (SPEC-050 AC-1, AC-2, AC-4, AC-5, AC-7)."""
+"""Step 20c in a real browser: sorting unclear folders (SPEC-050 AC-1, AC-2, AC-4, AC-7)."""
 
 import os
 import socket
@@ -61,14 +61,8 @@ def test_sort_folders(page, live):
     expect(page.locator("input[name=answer]:checked")).to_have_count(0)
     shot(page, "question")
     page.get_by_role("radio", name="One model").check()
-    page.get_by_label("The same answer for other folders").check()
     page.get_by_role("button", name="Continue").click()
-    expect(page.locator(".sort-list li")).to_have_count(4)  # Box, Crate, Set, Tin
-    page.get_by_role("checkbox", name="Crate").uncheck()
-    page.get_by_role("checkbox", name="Set").uncheck()
-    shot(page, "all")
-    page.get_by_role("button", name="One model").click()
-    expect(page.get_by_text("2 folders are one model each now.")).to_be_visible()
+    expect(page.get_by_text("Box is one model now.")).to_be_visible()
 
     expect(page.locator(".sort-folder code")).to_have_text("Crate")
     page.get_by_role("link", name="Later").click()
@@ -90,15 +84,19 @@ def test_sort_folders(page, live):
     page.get_by_role("button", name="Split", exact=True).click()
     assert (library / "Set" / "a" / "a.stl").is_file()
 
+    page.get_by_role("link", name="Later").click()  # Tin
     expect(page.locator(".sort-folder code")).to_have_text("Vase")
     shot(page, "inner")
     page.get_by_role("button", name="Continue").click()
     expect(page.get_by_text("The details of this model are lost")).to_contain_text("Insert")
     shot(page, "loss")
     page.get_by_role("button", name="One model").click()
-    expect(page.get_by_text("1 folder still needs an answer.")).to_be_visible()
+    expect(page.get_by_text("2 folders still need an answer.")).to_be_visible()
     page.get_by_role("link", name="Start again").click()
     page.get_by_role("radio", name="Ignore and don't ask again").check()
+    page.get_by_role("button", name="Continue").click()
+    expect(page.locator(".sort-folder code")).to_have_text("Tin")
+    page.get_by_role("radio", name="One model").check()
     page.get_by_role("button", name="Continue").click()
     expect(page.get_by_text("No folder needs an answer.")).to_be_visible()
     shot(page, "end")

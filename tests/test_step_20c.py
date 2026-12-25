@@ -1,8 +1,7 @@
-"""Step 20c: "What is this folder?" for the library (SPEC-050 CLN-01 to CLN-09, AC-1 to AC-7)."""
+"""Step 20c: "What is this folder?" for the library (SPEC-050 CLN-01 to CLN-09, AC-1 to AC-4, AC-6, AC-7)."""
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 from conftest import SIDECAR, STL_BYTES, make_model
@@ -326,7 +325,7 @@ def test_an_ignored_folder_in_a_model_and_in_a_level(library):
     assert folder_ignored(library / "Two" / "Old") and (library / "Two" / "Old" / "o.stl").is_file()
 
 
-# --- the page (CLN-02, CLN-04, CLN-05, CLN-07) --------------------------------------------------------------------
+# --- the page (CLN-02, CLN-04, CLN-07) --------------------------------------------------------------------
 
 def test_page(box, library, web):
     """AC-2."""
@@ -364,30 +363,20 @@ def test_a_loss_is_confirmed(library, web):
     data = {"path": "Box", "stamp": look(library, question(library, "Box")).stamp, "answer": ONE}
     page = web.post("/sort", data=data).text
     assert "Lid" in page and "lost" in page and tree(library) == before
-    chosen = re.search(r'name="folder" value="([^"]+)"', page).group(1)
-    web.post("/sort/apply", data={"answer": ONE, "folder": chosen})
+    fields = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', page))
+    fields.pop("next")  # of the rescan button in the top bar
+    assert fields == {**data, "confirmed": "1"}
+    web.post("/sort", data=fields)
     assert not (library / "Box" / "Lid" / SIDECAR).exists()
 
 
-def test_the_same_answer_for_all(library, web):
-    """AC-5; the folders put off before stay out of it."""
-    put(library, *(f"{n}/{f}" for n in "ABCDEF" for f in ("x.stl", "Sub/s.stl", "Sub2/s.stl")))
-    put(library, "Dragon/STL/d.stl", "Dragon/3MF/d.3mf")
-    before = tree(library)
-    data = {"path": "B", "stamp": look(library, question(library, "B")).stamp, "answer": ONE, "all": "1"}
-    page = web.post("/sort", data=data).text
-    chosen = re.findall(r'name="folder" value="([^"]+)"', page)
-    assert len(chosen) == 5 and page.count("2 sub-folders") == 5 and tree(library) == before
-    page = web.post("/sort/apply", data={"answer": ONE, "folder": chosen[:4]}).text
-    assert "4 folders" in page
-    assert sorted(m.title for m in Library(library).models) == ["B", "C", "D", "E"]
-    assert [p for p, _ in asked(library)] == ["A", "Dragon", "F"]
-
-
-def test_several_models_not_for_all(box, library, web):
-    """Q-249."""
-    data = {"path": "Box", "stamp": look(library, question(library, "Box")).stamp, "answer": SEVERAL, "all": "1"}
-    assert "Split Box" in web.post("/sort", data=data).text
+def test_every_folder_gets_its_own_answer(library, web):
+    """CLN-05 withdrawn: nothing is offered for several folders."""
+    put(library, "A/x.stl", "A/Sub/s.stl", "B/x.stl", "B/Sub/s.stl")
+    assert "checkbox" not in web.get("/sort").text
+    data = {"path": "A", "stamp": look(library, question(library, "A")).stamp, "answer": ONE, "all": "1"}
+    web.post("/sort", data=data)
+    assert asked(library) == [("B", Reason.OWN_FILES)]
 
 
 def test_the_folder_is_shown(box, library, config_dir):
@@ -438,17 +427,11 @@ def test_a_failure_leaves_everything_as_it_was(library, monkeypatch, what, fails
     assert calls and tree(library) == before
 
 
-def test_one_failure_does_not_stop_the_others(library, web, monkeypatch):
-    put(library, "A/x.stl", "A/Sub/s.stl", "B/x.stl", "B/Sub/s.stl")
-    original = sorting._write_model
-
-    def failing(directory: Path, record):
-        if directory.name == "A":
-            raise PermissionError(13, "Permission denied")
-        original(directory, record)
+def test_a_failure_is_shown_with_the_question(box, library, web, monkeypatch):
+    def failing(*_):
+        raise PermissionError(13, "Permission denied")
 
     monkeypatch.setattr(sorting, "_write_model", failing)
-    data = {"path": "A", "stamp": look(library, question(library, "A")).stamp, "answer": ONE, "all": "1"}
-    chosen = re.findall(r'name="folder" value="([^"]+)"', web.post("/sort", data=data).text)
-    page = web.post("/sort/apply", data={"answer": ONE, "folder": chosen}).text
-    assert "Permission denied" in page and [m.title for m in Library(library).models] == ["B"]
+    data = {"path": "Box", "stamp": look(library, question(library, "Box")).stamp, "answer": ONE}
+    page = web.post("/sort", data=data)
+    assert page.status_code == 409 and "Permission denied" in page.text and "What is this folder?" in page.text

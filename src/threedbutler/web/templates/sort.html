@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_ignored.html" import ignored_list %}
 {% block title %}What is this folder? - 3D Butler{% endblock %}
-{# SPEC-050 CLN-02 to CLN-07: one unclear folder at a time #}
+{# SPEC-050 CLN-02 to CLN-04, CLN-07: one unclear folder at a time #}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% macro choice(value, title) %}
 <label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}>
@@ -34,7 +34,6 @@
       {% if "group" in view.answers %}{% call choice("group", "A group") %}No file moves. {{ names(view.members, 5) }} {{ "becomes a member" if view.members|length == 1 else "become members" }}{% if view.own %}; the folder's own files belong to the group{% endif %}.{% if group_lost %} Some details of the model are lost, since a group has none.{% endif %}{% endcall %}{% endif %}
       {% call choice("ignore", "Ignore and don't ask again") %}No file moves. {{ "The model is no longer shown, and" if view.record else "3D Butler neither shows nor reports the folder, and" }} everything in it is left alone.{% endcall %}
     </fieldset>
-    {% if same > 1 %}<label class="sort-all"><input type="checkbox" name="all" value="1"> <span>The same answer for other folders like this one ({{ same - 1 }}). You choose them in the next step. Not possible with &ldquo;Several models&rdquo;.</span></label>{% endif %}
     <div class="buttons"><button type="submit" class="primary">Continue</button>
       <a href="/sort?after={{ key|urlencode }}">Later</a> <a href="/">Stop</a></div>
   </form>

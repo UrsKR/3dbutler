@@ -1,6 +1,7 @@
 # SPEC-050: What is this folder? Sorting an unsorted library
 
-- Status: Approved (user, 2026-12-25), step 20c built 2026-12-25, waits for the user's check; steps 20d and
+- Status: Approved (user, 2026-12-25), step 20c built and checked by the user
+  2026-12-25; steps 20d and
   20e open (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
@@ -56,11 +57,11 @@ Butler.
 - **Light touch** in the library: every file keeps its name and stays below the folder it was in, and every move
   needs the user's consent. A user who does not want files moved can ignore the folder, or choose one model or a
   group instead.
-- Q-249: one answer for many folders, except "Several models". Q-250: no undo of a session. Q-331: "Ignore" is
+- Q-249, Q-336, Q-340: no answer for many folders at once; every folder is answered by itself (user, 2026-12-25,
+  after trying it in step 20c). Q-250: no undo of a session. Q-331: "Ignore" is
   kept in a file in the folder. Q-332: clear folders are adopted right away. Q-333: bundles are
   not recognised; the user splits them (user, 2026-12-25).
-- Q-334: combining can also be started by hand. Q-335: nothing is preselected for U1. Q-336: "One model" can be
-  applied to all U1 folders, each of which can be unticked. Q-337: three steps, 20c to 20e (user, 2026-12-25).
+- Q-334: combining can also be started by hand. Q-335: nothing is preselected for U1. Q-337: three steps, 20c to 20e (user, 2026-12-25).
 
 ## Terms
 
@@ -97,7 +98,7 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 | CLN-02 | "Sort folders" shows one folder at a time: its path, its files and sub-folders, why 3D Butler asks, its place in the whole ("3 of 14"), and the question "What is this folder?" with the answers of CLN-03. It also offers "Show folder", "Later" (asked again next time) and "Stop". | Must |
 | CLN-03 | The answers, each with a line that says what it changes on disk: **One model** (one record; its sub-folders are part of it, SPEC-059); **Several models** (own files are split as in SPEC-060, with its page and consent; sub-folders with model files become models where they are, or are asked about if unclear; a single own file, as `box.3mf`, gets a folder of its name); **A group** (a group record; each sub-folder with model files becomes a member, the folder's own files belong to the group); **Ignore and don't ask again**, below "Ignore" (CLN-06). "A group" is offered only when there are sub-folders with model files. In a group's member folder, only "One model" and "Ignore" are offered. | Must |
 | CLN-04 | For U1 nothing is preselected, since "One model" would be wrong for a category with a loose file; the page shows the number of sub-folders with model files and their names (Q-335). For U2 and U3, "One model" is preselected: it moves nothing and can be changed later by splitting (Q-319). Nothing happens before the user confirms an answer. | Must |
-| CLN-05 | "One model", "A group" and "Ignore" can be applied to all remaining folders with the same reason (U1 to U3) at once, after a confirmation that lists each folder with the number of its sub-folders; each can be unticked (Q-336). "Several models" cannot, since every move needs its own consent (Q-249). | Should |
+| CLN-05 | ~~One answer for all remaining folders with the same reason.~~ | Withdrawn (user, 2026-12-25): the risk of a mistake is too high. Every folder gets its own answer, in the library and for U4 (Q-340). |
 | CLN-06 | An ignored folder and everything below it is neither adopted, shown nor reported. This is noted in a small file in the folder, `3dbutler-ignore.json`, which can instead name single files to ignore there (built in step 20a, SPEC-060 SPL-11). "Sort folders" lists the ignored folders and files with "Ask again", which removes the note (Q-331). | Must |
 | CLN-07 | For U3, "One model" removes the inner models' records and "A group" makes them members with their details kept. The confirmation names the models whose details would be lost. | Must |
 | CLN-08 | Every answer is safe (LIB-16): if it fails, everything is as before and the reason is shown. | Must |
@@ -127,9 +128,7 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
   the own file `box.3mf`, and no file has moved.
 - **AC-4** (CLN-03): Given `Set/` with `a.stl`, `b.stl` and `Set/Base/base.stl`, when "Several models" is
   chosen, then the split page opens for `a.stl` and `b.stl` and nothing moves before its confirmation; going back leads to the question again.
-- **AC-5** (CLN-05): Given five U1 folders, when "One model" is applied to all, then the confirmation lists them
-  with their numbers of sub-folders; when one is unticked, the other four get one record each and the fifth is
-  still asked about.
+- **AC-5** (CLN-05): Withdrawn with CLN-05.
 - **AC-6** (CLN-06): Given an ignored folder, when the library is rescanned, then it is neither adopted nor
   counted; after "Ask again" it is asked about.
 - **AC-7** (CLN-07): Given a model record in `Box/` and in `Box/Lid/`, when "One model" is chosen, then the
@@ -150,4 +149,14 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 
 ## Open questions
 
-- None (Q-334 to Q-337 answered; see Decisions).
+Q-334 to Q-337 are answered (see Decisions). Open for step 20d:
+
+- Q-338: `Dragon/` with the models "STL" and "Supported" and a loose `dragon.3mf`: ask as for U4? Today only the problems list shows it (checked 2026-12-25). **Answer:** Yes (user, 2026-12-25).
+- Q-339: Do part names the user gave in the former models stay when they are combined? "One model" for U3 (step 20c) replaces them by the sub-folder's name (checked 2026-12-25). **Answer:** Yes, for U4 and U3; only files without a part name get the sub-folder's (user, 2026-12-25).
+- Q-340: Can one answer be given for many U4 folders at once? CLN-05 covers U1 to U3 only. **Answer:** No, one folder at a time (user, 2026-12-25).
+- Q-341: CLN-12 lets the user change the title while combining, which would also have to rename the folder (LIB-14). **Answer:** No; the title is the folder's name, changed afterwards on the edit page (user, 2026-12-25).
+- Q-342: CLN-13: where is it offered? It always takes all models of the level. **Answer:** A link in the overview at a selected category level that holds nothing but at least two models; the page lists them all first (user, 2026-12-25).
+- Q-343: How is this taken back? Proposal: These folders are listed with the ignored ones, with "Ask again". **Answer:** Yes, for both, which leave the same note (user, 2026-12-25). Open: where the list is kept.
+
+Taken over without a question, unless the user objects: the combined model has the earliest "Added" date and the
+first chosen thumbnail of its models.

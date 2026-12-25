@@ -1,23 +1,16 @@
 {% extends "base.html" %}
-{% set titles = {"one": "One model", "group": "A group", "ignore": "Ignore and don't ask again"} %}
-{% block title %}{{ titles[answer] }} - 3D Butler{% endblock %}
-{# SPEC-050 CLN-05, CLN-07: the folders an answer is for, and the details it loses #}
+{% set title = "One model" if answer == "one" else "A group" %}
+{% block title %}{{ title }} - 3D Butler{% endblock %}
+{# SPEC-050 CLN-07: the details an answer loses, before anything changes #}
 {% block content %}
 <section class="narrow sort-page">
-  <h1>{{ titles[answer] }}?</h1>
-  <p>{% if answer == "one" %}Each folder becomes one model, and its sub-folders become parts.{% elif answer == "group" %}Each folder becomes a group, and its sub-folders with model files become members.{% else %}3D Butler neither shows nor reports these folders any more.{% endif %} No file moves.</p>
-  {% if left_out %}<p class="hint">{{ left_out|plural("folder") }} like this {{ "is" if left_out == 1 else "are" }} not listed, since this answer is not possible there.</p>{% endif %}
-  <form method="post" action="/sort/apply" class="form sort-form">
-    <input type="hidden" name="answer" value="{{ answer }}">
-    <ul class="sort-list">
-      {% for key, view in rows %}{% set lost = losses(view, answer) %}
-      <li>{% if rows|length == 1 %}<input type="hidden" name="folder" value="{{ view.stamp }}:{{ key }}">{% endif %}
-        <label>{% if rows|length > 1 %}<input type="checkbox" name="folder" value="{{ view.stamp }}:{{ key }}" checked>{% endif %}
-          <span><code>{{ key }}</code> <span class="hint">{{ view.folders|length|plural("sub-folder") }}</span></span></label>
-        {% if lost %}<p class="warning">{% if answer == "one" %}The details of {{ "this model" if lost|length == 1 else "these models" }} are lost, such as keywords and description: {{ lost|join(", ") }}.{% else %}These details of the model are lost, since a group has none: {{ lost|join(", ") }}.{% endif %}</p>{% endif %}
-      </li>{% endfor %}
-    </ul>
-    <div class="buttons"><button type="submit" class="primary">{{ titles[answer] }}</button> <a href="/sort?at={{ rows[0][0]|urlencode }}">Back</a></div>
+  <h1>{{ title }}?</h1>
+  <div class="sort-folder"><code>{{ key }}</code></div>
+  <p>{% if answer == "one" %}The folder becomes one model, and its sub-folders become parts.{% else %}The folder becomes a group, and its sub-folders with model files become members.{% endif %} No file moves.</p>
+  <p class="warning">{% if answer == "one" %}The details of {{ "this model" if lost|length == 1 else "these models" }} are lost, such as keywords and description: {{ lost|join(", ") }}.{% else %}These details of the model are lost, since a group has none: {{ lost|join(", ") }}.{% endif %}</p>
+  <form method="post" action="/sort">
+    <input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="stamp" value="{{ view.stamp }}"><input type="hidden" name="answer" value="{{ answer }}"><input type="hidden" name="confirmed" value="1">
+    <div class="buttons"><button type="submit" class="primary">{{ title }}</button> <a href="/sort?at={{ key|urlencode }}">Back</a></div>
   </form>
 </section>
 {% endblock %}
