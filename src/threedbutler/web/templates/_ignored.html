@@ -1,10 +1,18 @@
-{% macro ignored_list(library, next) %}{# SPEC-060 SPL-11, SPEC-050 CLN-06: ignored files, and folders (without a file name) #}
-<ul class="ignored">
-  {% for folder, name in library.ignored %}{% set key = folder|inner_path(library.root) %}
-  <li><code>{{ key ~ "/" if folder != library.root }}{{ name }}</code>
-    <span class="problem-actions"><form method="post" action="/problems/fix" class="inline">
-      <input type="hidden" name="action" value="ask-again"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="small" aria-label="Ask again about {{ name or key }}">Ask again</button></form></span>
-  </li>{% endfor %}
-</ul>
+{% macro again(key, label, kind, name="") %}
+<li><code>{{ label }}</code>
+  <span class="problem-actions"><form method="post" action="/problems/fix" class="inline">
+    <input type="hidden" name="action" value="ask-again"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="next" value="/settings">
+    <button type="submit" class="small" aria-label="Ask again about {{ name or key }}">Ask again</button></form></span>
+</li>
+{% endmacro %}
+{% macro ignored_section(library) %}{# SPEC-060 SPL-11, SPEC-050 CLN-06, CLN-12: what the user is not asked about again #}
+{% if library.ignored or library.separate %}
+<section class="ignored-section" id="ignored">
+  {% if library.ignored %}<h2>Ignored files and folders</h2>
+  <p class="hint">3D Butler neither shows nor reports these.</p>
+  <ul class="ignored">{% for folder, name in library.ignored %}{% set key = folder|inner_path(library.root) %}{{ again(key, (key ~ "/" if folder != library.root else "") ~ name, "file" if name else "folder", name) }}{% endfor %}</ul>{% endif %}
+  {% if library.separate %}<h2>Models kept separate</h2><p class="hint">The models in these folders look like parts of one model, but you keep them separate.</p>
+  <ul class="ignored">{% for folder in library.separate %}{% set key = folder|inner_path(library.root) %}{{ again(key, key ~ "/", "separate") }}{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
 {% endmacro %}

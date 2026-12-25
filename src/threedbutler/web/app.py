@@ -30,6 +30,8 @@ from .. import __version__
 from ..bulk_import import BulkGroup, BulkJob, preview_bulk
 from ..categories import RenameRefused, level_folder, relocate_level, relocation_status
 from ..category_paths import PathRefused, describe_path, parse_levels
+from ..combining import SINGLE, CombineRefused, ModelsChanged, combinable, combine
+from ..combining import propose as propose_one
 from ..creators import OWN_CREATION, is_own_creation
 from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
 from ..discovery import LABEL, AdoptionReport
@@ -132,7 +134,7 @@ from ..settings import (
     save_settings,
     validate_library_root,
 )
-from ..sidecar import now_iso, read_sidecar, write_sidecar
+from ..sidecar import SidecarError, now_iso, read_sidecar, write_sidecar
 from ..sorting import GROUP as MAKE_GROUP
 from ..sorting import IGNORE, ONE, SEVERAL, AnswerRefused, look, losses
 from ..sorting import answer as give_answer
@@ -224,6 +226,9 @@ def typed_path(form) -> str:
 def path_query(path) -> str:
     """The overview address of a category path (DEP-05)."""
     return "/?" + urlencode({"cat": "/".join(path)})
+
+
+SEE_SETTINGS = " You can change this in the settings."  # SPEC-050 CLN-06
 
 
 def static_url(path: str) -> str:
@@ -515,6 +520,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                      if v and not (k == "sort" and v == "title")]
             return "/?" + urlencode(pairs) if pairs else "/"
 
+        combine_url = None  # SPEC-050 CLN-13: only for the whole level
+        if path and not (text or keywords or file_types or own or adopted or direct) and (
+                level := level_to_combine(library, path)):
+            combine_url = "/combine?" + urlencode({"path": inner_path(level, library.root)}, safe="/")
         context = {
             "models": models, "library": library, "text": text, "keywords": keywords,
             "path": path, "direct": direct, "sort": sort,
@@ -528,6 +537,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
             "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
             "adopted_filter": adopted,
+            "combine_url": combine_url,
             "own": own, "own_count": library.own_creation_count(),  # SPEC-031 OWN-04
             "selected_keywords": {k.casefold() for k in keywords},
             "fix_messages": state.fix_messages, "problems_open": params.get("problems") == "1",  # SPEC-041
@@ -622,13 +632,18 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     messages.append(("warning", str(exc)))
             if deleted:
                 messages.insert(0, ("notice", f"Deleted {plural(deleted, 'empty folder')}."))
-        elif action == "ask-again" and (key, str(form.get("name", ""))) in {  # SPEC-060 SPL-11
-                (inner_path(folder, library.root), name) for folder, name in library.ignored}:
-            folder, name = library.root / key, str(form.get("name", ""))
+        elif action == "ask-again":  # SPEC-060 SPL-11, SPEC-050 CLN-06, CLN-12
+            name, separate = str(form.get("name", "")), form.get("kind") == "separate"
+            if separate:
+                noted = key in {inner_path(folder, library.root) for folder in library.separate}
+            else:
+                noted = (key, name) in {(inner_path(folder, library.root), n) for folder, n in library.ignored}
+            if not noted:
+                return render(request, "not_found.html", status_code=404)
             try:
-                await run_in_threadpool(ask_again, folder, name)
+                await run_in_threadpool(ask_again, library.root / key, name, separate)
             except OSError as exc:
-                messages.append(("warning", f"{name} is still ignored: {exc.strerror or exc}"))
+                messages.append(("warning", f"The note for {name or key} could not be changed: {exc.strerror or exc}"))
         else:
             return render(request, "not_found.html", status_code=404)
         try:  # FIX-05: the list shows the new state; new model folders are adopted (ADD-01)
@@ -637,6 +652,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except (LibraryNotFound, SettingsError, OSError):
             pass
         state.fix_messages = messages
+        if target == "/settings":  # the list of ignored files and folders
+            return RedirectResponse("/settings?rescanned=1#ignored", status_code=303)
         return RedirectResponse(target + ("&" if "?" in target else "?") + "rescanned=1&problems=1#problems",
                                 status_code=303)
 
@@ -648,7 +665,15 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             settings = state.settings()
         except SettingsError as exc:
             settings, error = Settings(None), f"The settings file could not be read: {exc}"
-        return render(request, "settings.html", status_code=status_code, first_start=first_start, error=error,
+        library = None
+        if not first_start and not error:
+            try:
+                library = state.library() if state.library_root() else None
+            except (LibraryNotFound, SettingsError, OSError):
+                pass
+        if library:
+            extra["messages"], state.fix_messages = state.fix_messages, []
+        return render(request, "settings.html", status_code=status_code, first_start=first_start, error=error, library=library,
                       library_root=settings.library_root or "", chosen=settings.appearance,
                       override=state.library_override, launcher=app.state.launchers, packaged=packaged, **extra)
 
@@ -1885,6 +1910,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                                                     "alike to split it into several models.")
         return model, None
 
+    def split_messages(split: Split, outcome) -> list[tuple[str, str]]:
+        ignored = sum(1 for choice in split.rest.values() if choice == IGNORE)
+        text = f"{plural(ignored, 'file')} {'is' if ignored == 1 else 'are'} ignored now.{SEE_SETTINGS}"
+        return ([("notice", text)] if ignored else []) + [
+            ("warning", f"{name} could not be deleted and is still in the folder.") for name in outcome.not_deleted]
+
     def split_from(form) -> tuple[Split, str]:
         """The split as the page shows it, and how its proposal was made."""
         def values(name: str) -> list[str]:
@@ -1934,8 +1965,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         thumbnails.prune(thumbnail_ids())  # PRV-13
         if split.result == AS_GROUP:
             return RedirectResponse(f"/groups/{read_group_record(outcome.directory).id}", status_code=303)
-        state.fix_messages = [("warning", f"{name} could not be deleted and is still in the folder.")
-                              for name in outcome.not_deleted]
+        state.fix_messages = split_messages(split, outcome)
         level = outcome.directory.relative_to(state.library().root).parts
         return RedirectResponse(path_query(level), status_code=303)
 
@@ -1988,7 +2018,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             view = look(library.root, questions[key])
             if what not in view.answers:
                 return sort_page(request, library, key, 400, "Please choose what the folder is.")
-            if what == SEVERAL and view.question.reason is not Reason.KINDS:
+            if what == ONE and view.question.reason is Reason.MODELS:
+                return RedirectResponse("/combine?" + urlencode({"path": key}), status_code=303)
+            if what == SEVERAL and view.question.reason not in (Reason.KINDS, Reason.MODELS):
                 return RedirectResponse("/sort/split?" + urlencode({"path": key}), status_code=303)
             if view.stamp == stamp and losses(view, what) and not form.get("confirmed"):
                 return render(request, "sort_confirm.html", answer=what, key=key, view=view, lost=losses(view, what))
@@ -2004,7 +2036,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return RedirectResponse("/sort", status_code=303)
             return sort_page(request, state.library(), key, 409, f"{exc} Please check the folder again.", what)
         now = {ONE: "one model", MAKE_GROUP: "a group", IGNORE: "ignored", SEVERAL: "a category with separate models"}
-        state.fix_messages = [("notice", f"{view.question.path.name} is {now[what]} now.")]
+        text = f"{view.question.path.name} is {now[what]} now."
+        if what == SEVERAL and view.question.reason is Reason.MODELS:
+            text = f"The models in {view.question.path.name} stay separate."
+        if what in (IGNORE, SEVERAL):
+            text += SEE_SETTINGS
+        state.fix_messages = [("notice", text)]
         state.rescan(adopt=what == SEVERAL)  # there, the sub-folders are adopted like new folders
         thumbnails.prune(thumbnail_ids())  # PRV-13
         return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
@@ -2031,7 +2068,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return None, response
         question = questions_of(library).get(key)
         try:
-            if question and question.reason is not Reason.KINDS and SEVERAL in look(library.root, question).answers:
+            if question and question.reason not in (Reason.KINDS, Reason.MODELS) and SEVERAL in look(library.root, question).answers:
                 return question.path, None
         except OSError:
             pass
@@ -2073,8 +2110,84 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return folder_split_page(request, key, folder, split, by, seen, 400, str(exc))
         state.rescan(adopt=True)
         thumbnails.prune(thumbnail_ids())  # PRV-13
-        state.fix_messages = [("notice", f"{folder.name} is a category with separate models now.")] + [
-            ("warning", f"{name} could not be deleted and is still in the folder.") for name in outcome.not_deleted]
+        state.fix_messages = [("notice", f"{folder.name} is a category with separate models now."),
+                              *split_messages(split, outcome)]
+        return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
+
+    # --- combining models into one (SPEC-050 CLN-12, CLN-13) ------------------------------------------
+
+    def level_to_combine(library, path) -> Path | None:
+        """CLN-13: the folder of a category level that holds nothing but models, at least two; None for others."""
+        wanted = [name.strip().casefold() for name in path]
+        level = next((lv for lv in library.category_tree().levels() if [n.casefold() for n in lv.path] == wanted), None)
+        if level is None or level.children or level.direct < 2:
+            return None
+        try:
+            folder = level_folder(library.root, level.path)
+            inner = [m for m in library.models if m.directory.parent == folder]
+            if len(inner) == level.direct and combinable(folder) and not any(
+                    folder in q.path.parents for q in library.questions):
+                return folder
+        except (OSError, RenameRefused):
+            pass
+        return None
+
+    def to_combine(request: Request, key: str):
+        """(library, folder, asked, None) or the page to show instead."""
+        library, response = library_or_page(request)
+        if response:
+            return None, None, False, response
+        question = questions_of(library).get(key)
+        if question and question.reason is Reason.MODELS:
+            return library, question.path, True, None
+        folder = level_to_combine(library, key.split("/")) if key else None
+        if folder is None:
+            return None, None, False, render(request, "not_found.html", status_code=404)
+        return library, folder, False, None
+
+    def combine_page(request: Request, library, key: str, folder: Path, asked: bool, status_code: int = 200,
+                     error: str | None = None, chosen: dict | None = None):
+        try:
+            proposal = propose_one(library.root, folder)
+        except (OSError, SidecarError, CombineRefused) as exc:
+            text = f"The models in {folder.name} could not be read: {getattr(exc, 'strerror', None) or exc}. Nothing was changed."
+            if asked:
+                return sort_page(request, library, key, 409, text)
+            state.fix_messages = [("warning", text)]
+            return RedirectResponse("/", status_code=303)
+        back = "/sort?" + urlencode({"at": key}, safe="/") if asked else "/?" + urlencode({"cat": key}, safe="/")
+        return render(request, "combine.html", status_code=status_code, key=key, proposal=proposal,
+                      record=proposal.record, chosen=chosen or {}, error=error, back=back)
+
+    @app.get("/combine")
+    def combine_get(request: Request, path: str = ""):
+        library, folder, asked, response = to_combine(request, path)
+        return response or combine_page(request, library, path, folder, asked)
+
+    @app.post("/combine")
+    async def combine_post(request: Request):
+        form = await request.form()
+        key = str(form.get("path", ""))
+        library, folder, asked, response = to_combine(request, key)
+        if response:
+            if key and response.status_code == 404:  # it was possible when the page was opened
+                state.rescan()
+                name = key.rsplit("/", 1)[-1]
+                state.fix_messages = [("warning", f"{name} can no longer be combined. Nothing was changed.")]
+                return RedirectResponse("/", status_code=303)
+            return response
+        chosen = {detail: int(value) for detail in SINGLE if (value := str(form.get(detail, ""))).isdecimal()}
+        try:
+            record = await run_in_threadpool(combine, library.root, folder, chosen, str(form.get("stamp", "")))
+        except ModelsChanged as exc:
+            return combine_page(request, library, key, folder, asked, 409, f"{exc} Please check the new result.")
+        except CombineRefused as exc:
+            return combine_page(request, library, key, folder, asked, 400, str(exc), chosen)
+        state.rescan()
+        thumbnails.prune(thumbnail_ids())  # PRV-13
+        if not asked:
+            return RedirectResponse(f"/models/{record.id}", status_code=303)
+        state.fix_messages = [("notice", f"{record.title} is one model now.")]
         return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
 
     async def change_category(request: Request, entry, old_group=None):

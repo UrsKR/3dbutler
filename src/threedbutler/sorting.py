@@ -15,7 +15,7 @@ from .ignoring import folder_ignored, ignore_folder, keep_separate
 from .library import FileEntry, Question, Reason, list_files, model_files
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, now_iso, read_sidecar, write_sidecar
 from .splitting import take_back
-from .subfolders import in_sub_folder, set_part_names
+from .subfolders import in_sub_folder, moved_info, set_part_names
 
 ONE, SEVERAL, GROUP, IGNORE = "one", "several", "group", "ignore"  # CLN-03
 
@@ -93,12 +93,16 @@ def look(root: Path, question: Question) -> FolderView:
             answers.append(SEVERAL)
         if members and not groups:  # no group in a group (GRP-10)
             answers.append(GROUP)
-    return FolderView(question, own, folders, members, models, groups, record, [*answers, IGNORE], digest.hexdigest())
+    if question.reason is Reason.MODELS:
+        answers = [ONE, SEVERAL, *(a for a in answers if a == GROUP)]
+    else:
+        answers.append(IGNORE)
+    return FolderView(question, own, folders, members, models, groups, record, answers, digest.hexdigest())
 
 
 def losses(view: FolderView, what: str) -> list[str]:
     """CLN-07: the models whose details "One model" removes; the details of the model that a group cannot hold."""
-    if what == ONE:
+    if what == ONE and view.question.reason is not Reason.MODELS:  # combining keeps the details (CLN-12)
         return [title for _, title in [*view.models, *view.groups]]
     if what == GROUP and view.record:
         r = view.record
@@ -118,13 +122,15 @@ def answer(root: Path, question: Question, what: str, label: str, seen: str) -> 
             raise FolderChanged(f"{folder.name} has changed since the page was opened. Nothing was changed.")
         if what not in view.answers:
             raise AnswerRefused(f"This answer is not possible for {folder.name}. Nothing was changed.")
+        if what == ONE and question.reason is Reason.MODELS:
+            raise AnswerRefused(f"The models in {folder.name} have to be combined. Nothing was changed.")
         if what == ONE:
             _one_model(view, label, undo)
         elif what == GROUP:
             _group(view, label, undo)
         elif what == IGNORE:
             ignore_folder(folder)
-        elif question.reason is Reason.KINDS:
+        elif question.reason in (Reason.KINDS, Reason.MODELS):
             keep_separate(folder)  # the next rescan adopts the sub-folders where they are
         else:
             raise AnswerRefused(f"The files of {folder.name} have to be split first. Nothing was changed.")
@@ -135,9 +141,9 @@ def answer(root: Path, question: Question, what: str, label: str, seen: str) -> 
         raise AnswerRefused(f"The answer for {folder.name} could not be carried out: {reason}. {done}") from None
 
 
-def _remove_record(path: Path, undo: list[Callable[[], None]]) -> None:
+def remove_record(path: Path, undo: list[Callable[[], None]], remove: Callable) -> None:
     content = path.read_bytes()
-    _remove(path)
+    remove(path)
     undo.append(lambda: path.write_bytes(content))
 
 
@@ -154,14 +160,19 @@ def _one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> 
     # the files below the inner records belong to the model as soon as those are gone
     names = [f.name for f in model_files(folder)]
     for inner, _ in [*view.models, *view.groups]:
+        try:  # part names the user gave there stay (Q-339)
+            old = read_sidecar(inner) if (inner / SIDECAR_NAME).is_file() else read_group_record(inner)
+            record.file_info |= moved_info(old, inner.relative_to(folder).as_posix())
+        except SidecarError:
+            pass  # it cannot be read; the page has named it
         names += [f"{inner.relative_to(folder).as_posix()}/{f.name}" for f in model_files(inner)]
     set_part_names(record, names)
     undo.append(lambda: path.unlink(missing_ok=True) if before is None else path.write_bytes(before))
     _write_model(folder, record)
     for inner, _ in view.models:
-        _remove_record(inner / SIDECAR_NAME, undo)
+        remove_record(inner / SIDECAR_NAME, undo, _remove)
     for inner, _ in view.groups:
-        _remove_record(inner / GROUP_RECORD_NAME, undo)
+        remove_record(inner / GROUP_RECORD_NAME, undo, _remove)
 
 
 def _group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
@@ -182,4 +193,4 @@ def _group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None
     undo.append(lambda: (folder / GROUP_RECORD_NAME).unlink(missing_ok=True))
     _write_group(folder, group)
     if view.record:
-        _remove_record(folder / SIDECAR_NAME, undo)
+        remove_record(folder / SIDECAR_NAME, undo, _remove)

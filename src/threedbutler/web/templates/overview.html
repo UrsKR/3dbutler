@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_ignored.html" import ignored_list %}
 {% from "_icons.html" import own_icon %}
 {% from "_path_field.html" import path_choices %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
@@ -97,9 +96,9 @@
     {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# SPEC-004 ADD-09 #}
     {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# SPEC-041 #}
     {% if library.questions %}{% set open = library.questions|length %}<p class="notice sort-notice" role="status">{{ open|plural("folder") }} {{ "needs" if open == 1 else "need" }} an answer. <a href="/sort">Sort folders</a></p>{% endif %}{# SPEC-050 CLN-01 #}
-    {% if library.problems or library.ignored %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan; SPEC-041 fixes #}
+    {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan; SPEC-041 fixes #}
     <details class="problems" id="problems"{% if rescan or problems_open %} open{% endif %}>
-      <summary>{% if library.problems %}{{ library.problems|length|plural("problem") }} found while reading the library{% else %}{{ library.ignored|length|plural("ignored file" if library.ignored|map(attribute=1)|min else "ignored item") }}{% endif %}</summary>
+      <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>
       {% set empties = empty_folders(library) %}
       {% if empties %}
       <form method="post" action="/problems/fix" class="problems-all" data-confirm="{{ delete_all_confirmation(library) }}" data-confirm-action="Delete">{# FIX-03 #}
@@ -126,10 +125,6 @@
         </li>{% endfor %}
       </ul>
       {% endfor %}
-      {% if library.ignored %}{# SPEC-060 SPL-11 #}
-      <h3>Ignored · {{ library.ignored|length }}</h3>
-      {{ ignored_list(library, request.url.path) }}
-      {% endif %}
     </details>
     {% endif %}
 

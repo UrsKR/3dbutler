@@ -18,6 +18,20 @@ def folder_part(name: str) -> str:
     return " / ".join(part.strip() for part in PurePosixPath(name).parts[:-1])
 
 
+def moved_info(record: ModelRecord, folder: str) -> dict[str, dict]:
+    """What a record says about its files, when they become files of the model around it (SPEC-050 Q-339): part names
+    the user gave stay; those taken from a sub-folder are left out, since the path is longer now."""
+    found = {}
+    for name, info in record.file_info.items():
+        if not isinstance(info, dict):
+            continue
+        if in_sub_folder(name) and info.get(PART_NAME) == folder_part(name):
+            info = {key: value for key, value in info.items() if key != PART_NAME}
+        if info:
+            found[f"{folder}/{name}"] = info
+    return found
+
+
 def set_part_names(record: ModelRecord, names: Iterable[str]) -> list[str]:
     """SUB-03: give each file in a sub-folder its part name, unless it has an entry, which is empty when the user
     cleared it. Changes only record; returns the files that got one."""

@@ -99,7 +99,10 @@ def test_cancel_and_ask_again(page, live):
     page.get_by_label("For all files in no model").select_option("Ignore and don't ask again")
     page.get_by_role("button", name="Split", exact=True).click()
     page.wait_for_url(re.compile(r"\?cat="))
-    page.get_by_text("2 ignored files").click()
+    expect(page.get_by_text("2 files are ignored now. You can change this in the settings.")).to_be_visible()
+    page.goto(f"{base}/settings")
     page.get_by_role("button", name="Ask again about notes.txt").click()
+    expect(page.get_by_role("button", name="Ask again about")).to_have_count(1)  # license.txt stays ignored
+    page.goto(base)
+    page.locator("details.problems summary").click()
     expect(page.get_by_text("Files outside any model folder")).to_be_visible()
-    expect(page.get_by_text("Ignored · 1")).to_be_visible()

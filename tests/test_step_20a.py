@@ -397,8 +397,8 @@ def test_ask_again(library, config_dir, bundle):
     split.rest["wizard.stl"] = "ignore"
     web = client(config_dir, library)
     web.post(f"/models/{ID}/split", data=form(bundle, split))
-    page = web.get("/").text
-    assert "1 ignored file" in page and "Ask again" in page
+    assert "Ask again" not in web.get("/").text
+    assert "Ask again" in web.get("/settings").text
     data = {"action": "ask-again", "path": "Minis/Bundle", "name": "wizard.stl"}
     page = web.post("/problems/fix", data=data).text
     assert not (bundle / IGNORE_NAME).exists() and ProblemKind.NESTED.value in page and "Ask again" not in page

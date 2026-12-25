@@ -100,5 +100,7 @@ def test_sort_folders(page, live):
     page.get_by_role("button", name="Continue").click()
     expect(page.get_by_text("No folder needs an answer.")).to_be_visible()
     shot(page, "end")
+    page.get_by_role("link", name="Settings").click()
     page.get_by_role("button", name="Ask again about Crate").click()
+    page.get_by_role("link", name="Sort folders").click()
     expect(page.locator(".sort-folder code")).to_have_text("Crate")

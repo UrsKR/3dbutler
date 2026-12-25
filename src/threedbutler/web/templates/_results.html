@@ -19,7 +19,7 @@
       {% if path and not direct %}{# SPEC-017 CAT-06, D-6; SPEC-048 DEP-08, DEP-14: every level; category-panel.js opens the panel #}
         {% set label = "Rename or move " ~ path|join(" / ") %}
         <button type="button" class="rename-category" data-level="{{ path|join('/') }}" data-path="{{ path|join(' / ') }}" aria-label="{{ label }}" title="{{ label }}" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></button>
-      {% endif %}</p>
+      {% endif %}{% if combine_url %} <a class="combine-link" href="{{ combine_url }}">Combine into one model</a>{% endif %}{# SPEC-050 CLN-13 #}</p>
     <nav class="view-toggle" aria-label="View">
       <a href="{{ link(view='grid') }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>
       <a href="{{ link(view='list') }}" {% if view == 'list' %}aria-current="true"{% endif %}>List</a>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ignored.html" import ignored_section %}
 {% block title %}Settings - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('picker.js') }}" defer></script>{% endblock %}
 {% block content %}
@@ -34,6 +35,9 @@
     {% endif %}
     <button type="submit" class="primary">Save</button>
   </form>
+
+  {% for level, message in messages or [] %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}
+  {% if library %}{{ ignored_section(library) }}{% endif %}
 
   {% if not first_start and not packaged %}
   <section class="launcher">{# SPEC-016 LCH-06 #}

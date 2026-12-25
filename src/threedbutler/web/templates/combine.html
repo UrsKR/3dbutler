@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Combine into {{ record.title }} - 3D Butler{% endblock %}
+{# SPEC-050 CLN-12, CLN-13: the one model, before anything changes #}
+{% block content %}
+<section class="narrow sort-page">
+  <h1>Combine into one model</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>{{ proposal.models|length|plural("model") }} {{ "becomes" if proposal.models|length == 1 else "become" }} one: {{ proposal.models|join(", ") }}. No file moves.</p>
+  <form method="post" action="/combine" class="form combine-form">
+    <input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="stamp" value="{{ proposal.stamp }}">
+    <dl class="fields">
+      <dt>Title</dt><dd>{{ record.title }} <span class="hint">The name of the folder; you can change it later.</span></dd>
+      {% if record.keywords %}<dt>Keywords</dt><dd>{{ record.keywords|join(", ") }}</dd>{% endif %}
+      {% for detail, label in [("creator_name", "Creator"), ("license", "License"), ("description", "Description")] %}
+      {% if record[detail] %}<dt>{{ label }}</dt><dd class="combine-text">{{ record[detail] }}</dd>{% endif %}{% endfor %}
+      {% if record.source_urls %}<dt>Source links</dt><dd>{% for url in record.source_urls %}{{ url }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+    </dl>
+    {% for detail, label in [("creator_name", "Creator"), ("license", "License"), ("description", "Description")] %}{% if detail in proposal.choices %}
+    <fieldset class="combine-choice"><legend>{{ label }}: the models differ, please choose</legend>
+      {% for value, titles in proposal.choices[detail] %}
+      <label class="sort-choice"><input type="radio" name="{{ detail }}" value="{{ loop.index0 }}" required{% if chosen.get(detail) == loop.index0 %} checked{% endif %}>
+        <span><span class="combine-text">{{ value }}</span><span class="hint">{{ titles|join(", ") }}</span></span></label>{% endfor %}
+    </fieldset>{% endif %}{% endfor %}
+    <h2>{{ proposal.files|length|plural("file") }}</h2>
+    <table class="files combine-files"><thead><tr><th>File</th><th>Part</th></tr></thead>
+      <tbody>{% for name, part in proposal.files %}<tr><td>{{ name }}</td><td>{{ part }}</td></tr>{% endfor %}</tbody></table>
+    <div class="buttons"><button type="submit" class="primary">Combine</button> <a href="{{ back }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

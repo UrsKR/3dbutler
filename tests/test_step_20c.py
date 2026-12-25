@@ -123,12 +123,6 @@ def test_a_category_with_records_is_not_asked_about(library, record):
     assert (ProblemKind.NESTED, library / "Minis", "create-models") in [(p.kind, p.path, p.fix) for p in result.problems]
 
 
-def test_partly_adopted_kinds_are_not_asked_about(library):
-    put(library, "Dragon/STL/d.stl")
-    make_model(library, "Dragon/Supported")
-    assert asked(library) == []
-
-
 def test_model_with_a_model_inside(library):
     """U3."""
     make_model(library, "Box", id=ID)
@@ -156,7 +150,7 @@ def test_one_model_takes_in_the_inner_ones(library):
     """AC-7."""
     make_model(library, "Box", id=ID, keywords=["home"])
     make_model(library, "Box/Lid", title="My lid", id=INNER)
-    make_model(library, "Box/Set/Hinge")
+    make_model(library, "Box/Set/Hinge", file_info={"model.stl": {"part_name": "Pin"}})  # stays (Q-339)
     (library / "Box" / "Set" / GROUP_RECORD_NAME).write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
     before = files(library)
     view = look(library, question(library, "Box"))
@@ -166,6 +160,7 @@ def test_one_model_takes_in_the_inner_ones(library):
     assert [m.title for m in lib.models] == ["Box"] and lib.models[0].record.keywords == ["home"]
     assert lib.models[0].record.id == ID and len(lib.models[0].files) == 3
     assert lib.models[0].record.file_info["Lid/model.stl"] == {"part_name": "Lid"}
+    assert lib.models[0].record.file_info["Set/Hinge/model.stl"] == {"part_name": "Pin"}
     assert files(library) == before and lib.questions == []
 
 
@@ -297,9 +292,10 @@ def test_ignore_and_ask_again(box, library, web):
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.questions == [] and lib.models == [] and lib.problems == [] and lib.ignored == [(box, "")]
-    page = web.get("/sort").text
+    assert "Ask again" not in web.get("/sort").text + web.get("/").text
+    page = web.get("/settings").text
     assert "Box/" in page and "Ask again" in page
-    web.post("/problems/fix", data={"action": "ask-again", "path": "Box", "name": "", "next": "/sort"})
+    web.post("/problems/fix", data={"action": "ask-again", "path": "Box", "name": "", "next": "/settings"})
     assert asked(library) == [("Box", Reason.OWN_FILES)] and not (box / IGNORE_NAME).exists()
 
 

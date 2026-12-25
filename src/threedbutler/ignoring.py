@@ -1,6 +1,6 @@
 """What the user told 3D Butler about a folder without a record: a small file in it names the files to ignore
 (SPEC-060 SPL-11), says that the whole folder is ignored (SPEC-050 CLN-06), or that its sub-folders are separate
-models (CLN-03). So the note moves with the folder and holds on another computer. What is ignored is read as if it
+models (CLN-03, CLN-12). So the note moves with the folder and holds on another computer. What is ignored is read as if it
 were not there."""
 
 import json
@@ -61,9 +61,12 @@ def keep_separate(directory: Path) -> None:
     _write(directory, **{_SEPARATE: True})
 
 
-def ask_again(directory: Path, name: str) -> None:
-    """Take a file out of the note, or the folder itself if name is empty. Raises OSError."""
-    if name:
+def ask_again(directory: Path, name: str = "", separate: bool = False) -> None:
+    """Take a file out of the note; without a name, the folder itself, or that its models are separate. Raises
+    OSError."""
+    if separate:
+        _write(directory, **{_SEPARATE: False})
+    elif name:
         _write(directory, files=sorted(ignored_files(directory) - {name}, key=str.casefold))
     else:
         _write(directory, **{_FOLDER: False})

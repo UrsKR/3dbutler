@@ -81,6 +81,7 @@ class Reason(Enum):
     OWN_FILES = "own files"  # U1: model files of its own and sub-folders with model files
     KINDS = "kinds"  # U2: its sub-folders are named after kinds of files
     INNER_MODEL = "inner model"  # U3: a model with other models in it
+    MODELS = "models"  # U4: like U2, but its sub-folders are models already; they stay in the library meanwhile
 
 
 @dataclass
@@ -276,6 +277,7 @@ class ScanResult:
     ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), SPEC-060 SPL-11;
     # without a name, the folder itself (SPEC-050 CLN-06)
     questions: list[Question] = field(default_factory=list)  # in path order (SPEC-050 CLN-01)
+    separate: list[Path] = field(default_factory=list)  # folders whose models are kept separate (CLN-12)
 
 
 def check_root(root: Path) -> None:
@@ -369,6 +371,7 @@ def scan_library(root: Path) -> ScanResult:
     check_root(root)
     folders: list[_Folder] = []
     left_out: list[tuple[Path, str]] = []
+    separate: set[Path] = set()
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
         if IGNORE_NAME in files and Path(current) != root and folder_ignored(Path(current)):  # SPEC-050 CLN-06
@@ -376,6 +379,8 @@ def scan_library(root: Path) -> ScanResult:
             dirs[:] = []
             continue
         noted = ignored_files(Path(current)) if IGNORE_NAME in files else set()
+        if IGNORE_NAME in files and not RECORD_NAMES.intersection(files) - {IGNORE_NAME} and kept_separate(Path(current)):
+            separate.add(Path(current))
         visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
         count = sum(1 for f in visible if is_model_file(f))
         folders.append(_Folder(Path(current), SIDECAR_NAME in files, GROUP_RECORD_NAME in files,
@@ -405,19 +410,25 @@ def scan_library(root: Path) -> ScanResult:
         return {p for path in paths for p in path.parents if p != root and p.is_relative_to(root)}
 
     over_models, over_records = above(models), above(models | records)
-    parts: dict[Path, list[Path]] = {}  # folder -> its direct sub-folders with model files
+    parts: dict[Path, list[Path]] = {}  # folder -> its direct sub-folders with model files or a model record
     for f in below:
-        if f.model_files:
+        if f.model_files or f.sidecar:
             parts.setdefault(f.path.parent, []).append(f.path)
 
-    def by_kind(path: Path) -> bool:
-        """SPEC-050 U2."""
+    def by_kind(path: Path) -> Reason | None:
+        """SPEC-050 U2, U4: sub-folders named after kinds of files, without records or with models among them."""
         found = parts.get(path, [])
-        return (len(found) >= 2 and path not in over_records and all(_KINDS.search(p.name) for p in found)
-                and not kept_separate(path))
+        if len(found) < 2 or not all(_KINDS.search(p.name) for p in found) or path in separate:
+            return None
+        if path not in over_records:
+            return Reason.KINDS
+        if any(path in r.parents for r in records) or any(path in m.parents and m.parent != path for m in models):
+            return None  # groups or deeper models
+        return Reason.MODELS
 
     asked: set[Path] = set()
-    result = ScanResult(ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
+    undecided: set[Path] = set()  # U4
+    result = ScanResult(separate=sorted(separate, key=_path_order), ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
                                        key=lambda entry: (_path_order(entry[0]), entry[1].casefold())))
 
     def ask(path: Path, reason: Reason) -> None:
@@ -458,6 +469,8 @@ def scan_library(root: Path) -> ScanResult:
                 result.empty_groups.append(entry)  # GRP-26
             continue
         group_dir = path.parent if path.parent in group_like else None  # a member (GRP-08, GRP-10)
+        if not folder.sidecar and inside(path, undecided):  # a sub-folder that is no model yet waits for the answer
+            continue
         # LIB-13: a model counts as nested only inside another model, a candidate inside another candidate; a
         # folder without a record inside a model belongs to it (SPEC-059 SUB-01)
         if inside(path, models if folder.sidecar else units):
@@ -481,6 +494,9 @@ def scan_library(root: Path) -> ScanResult:
             result.models.append(make_entry(root, path, record, group_dir))
             if path in over_models:
                 ask(path, Reason.INNER_MODEL)
+        elif by_kind(path) is Reason.MODELS:
+            undecided.add(path)
+            result.questions.append(Question(path, Reason.MODELS))
         elif folder.model_files:
             if path in around and path not in over_records:
                 ask(path, Reason.OWN_FILES)
@@ -587,6 +603,7 @@ class Library:
         self.problems: list[Problem] = []
         self.ignored: list[tuple[Path, str]] = []
         self.questions: list[Question] = []
+        self.separate: list[Path] = []
         self.adoption_label = LABEL
         self.refresh()
 
@@ -619,6 +636,7 @@ class Library:
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self.ignored = result.ignored
         self.questions = result.questions
+        self.separate = result.separate
         report.questions = len(result.questions)
         self._by_id = {m.record.id: m for m in self.models}
         self._link_groups()
