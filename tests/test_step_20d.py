@@ -70,7 +70,7 @@ def test_adopted_kinds_are_asked_about_and_stay_in_the_library(dragon, library, 
     assert "not sure about 1 folder." in page
     page = web.get("/sort").text
     assert "Do these belong together?" in page and re.search(r'value="one"[^>]* checked', page)
-    assert "Keep them separate" in page and "A group" in page and 'value="ignore"' not in page and "lost" not in page
+    assert "Keep them separate" in page and "A group of related models" in page and 'value="ignore"' not in page and "lost" not in page
 
 
 @pytest.mark.parametrize("extra", ["Dragon/dragon.3mf", "Dragon/readme.txt", "Dragon/3MF/new.3mf"])

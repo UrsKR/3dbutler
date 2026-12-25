@@ -48,9 +48,9 @@ def test_bulk_import(page, live):
     url, library, source = live
     page.goto(f"{url}/")
     page.get_by_text("Add", exact=True).click()  # OVR-17 menu
-    page.get_by_role("link", name="Folder", exact=True).click()
-    page.get_by_label("Folder").fill(str(source))
-    page.get_by_role("button", name="Show preview").click()  # ADD-48: the list, as there are no files directly in it
+    page.get_by_role("link", name="Add folder").click()
+    page.get_by_label("Folder", exact=True).fill(str(source))
+    page.get_by_role("button", name="Continue").click()  # ADD-48: the list, as there are no files directly in it
     expect(page.get_by_role("heading", name="3 folders found")).to_be_visible()
     page.get_by_label("Import hook").uncheck()  # ADD-22
     page.get_by_role("button", name="Import selected folders").click()
@@ -68,12 +68,12 @@ def test_import_menu_keyboard(page, live):
     """SPEC-005 AC-9 (OVR-17): opens, offers both entries, closes with Escape and with a click outside."""
     url, _, _ = live
     page.goto(f"{url}/")
-    new_model = page.get_by_role("link", name="Model", exact=True)
+    new_model = page.get_by_role("link", name="Add model")
     expect(new_model).to_be_hidden()
     page.get_by_text("Add", exact=True).focus()
     page.keyboard.press("Enter")
     expect(new_model).to_be_visible()
-    expect(page.get_by_role("link", name="Folder", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Add folder")).to_be_visible()
     page.keyboard.press("Escape")
     expect(new_model).to_be_hidden()
     page.get_by_text("Add", exact=True).click()

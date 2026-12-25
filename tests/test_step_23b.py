@@ -60,7 +60,7 @@ def test_from_a_group(web, library):
     assert f'<input type="hidden" name="group" value="{SHELF}">' in page and "Shelf (Home)" in page
     assert "<select" not in page  # fixed (user, 2026-12-25)
     assert 'name="category"' not in page
-    assert f'href="/models/import-folder?group={SHELF}">Add folder</a>' in page
+    assert f'href="/models/import-folder?group={SHELF}" data-dialog>Add folder</a>' in page
     assert f'href="/groups/{SHELF}" data-cancel' in page  # opened as a page
     response = web.post("/models", data={"title": "Bin", "group": SHELF}, files=STL, headers=DIALOG)
     assert response.status_code == 204 and response.headers["x-location"].startswith("/models/")

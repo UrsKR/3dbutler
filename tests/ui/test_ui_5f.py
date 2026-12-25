@@ -88,6 +88,6 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     stl = tmp_path / "bin.stl"
     binary_stl(stl)
     dialog.get_by_label("Files").set_input_files(str(stl))
-    dialog.get_by_role("button", name="Create model").click()
+    dialog.get_by_role("button", name="Add model").click()
     expect(page.get_by_text("Member of")).to_be_visible()
     assert (library / "Home/Slatwall/Shelf/Bin/bin.stl").is_file()

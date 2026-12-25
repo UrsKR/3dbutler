@@ -4,6 +4,7 @@ Step 1: overview (SPEC-005), settings and first start (SPEC-011), import dialog
 (SPEC-004), minimal details page (OVR-03), local-only protection (NFR-07, ADR-0001).
 """
 
+import contextlib
 import hashlib
 import re
 import secrets
@@ -368,6 +369,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.globals["instance"] = instance
     templates.env.globals.update(model_types=model_types_text(), preview_types=preview_types_text(),
                                  automatic_order=automatic_order_text())  # SPEC-020: texts follow the registry
+    templates.env.globals["answer_names"] = {  # SPEC-050 CLN-03, SPEC-061 DLG-39: the same everywhere
+        ONE: "One model", SEVERAL: "Several unrelated models", MAKE_GROUP: "A group of related models"}
     templates.env.globals["liveness_interval"] = 5000  # LCH-14: milliseconds between checks
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 
@@ -787,10 +790,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
         values = values or {}
-        group, group_label = next((g for g in group_choices(library) if g[0] == values.get("group")),
-                                  (None, None))  # SPEC-061 DLG-23
+        group, group_label = known_group(library, values.get("group", ""))
         return render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group,
                       category_paths=path_choices(library), group_label=group_label, model_endings=" ".join(FILE_TYPES))
+
+    def known_group(library: Library, group_id: str) -> tuple[str, str]:
+        """SPEC-061 DLG-23, DLG-35: the group a form was opened from, with its label; empty if there is none."""
+        return next((choice for choice in group_choices(library) if choice[0] == group_id), ("", ""))
 
     def chosen_group(library: Library, group_id: str):
         """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
@@ -861,37 +867,64 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             row.answer = answer if answer in row.answers else ""
         if not title:
             raise ValueError("Please enter a title.")
-        if row.answer == SEVERAL:
-            row.target = resolve_levels(library.root, (*category, title))[-1].folder
-        else:
-            row.target, _ = plan_target(library.root, title, category, chosen_group(library, group))
+        row.target = folder_target(library, title, category, row.answer, group)
         row.levels = [] if group else resolve_levels(library.root, category)
         return row
+
+    def folder_target(library: Library, title: str, levels: tuple[str, ...], answer: str | None, group: str) -> Path:
+        """What will be created for a chosen folder; with "Several models" the title becomes a level."""
+        if answer == SEVERAL:
+            return resolve_levels(library.root, (*levels, title))[-1].folder
+        return plan_target(library.root, title, levels, chosen_group(library, group))[0]
+
+    @app.get("/models/import-folder/target")
+    def import_folder_target(request: Request, title: str = "", category: str = "", answer: str = "",
+                             group: str = ""):
+        """SPEC-061 DLG-33: the target while the user types; the source is not read for it."""
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"target": "", "error": "The library is not available."}, status_code=503)
+        try:
+            if not title.strip():
+                raise ValueError("Please enter a title.")
+            found = folder_target(library, title.strip(), parse_levels(category), answer, group)
+        except (ValueError, OSError) as error:
+            return JSONResponse({"target": "", "error": str(error)})
+        return JSONResponse({"target": str(found), "error": ""})
 
     def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
                            status_code: int = 200, error: str | None = None, group: str = "",
                            answer: str | None = None):
         """Without a path: only the folder field. With a path: the preview (ADD-41), the question what the folder is
         (SPEC-050 CLN-18), or the refusal. group: the group to import into (SPEC-035 MEM-04)."""
-        preview, row, rejected, shown = None, None, False, error
+        def read(values: dict | None, group: str):
+            row = chosen_folder(library, path, values, answer, group)
+            return row, row or preview_folder(library.root, Path(path).expanduser(), **(values or {}),
+                                              group_dir=chosen_group(library, group))
+
+        row, entry, target, shown = None, None, None, error
         if path:
-            source = Path(path).expanduser()
             try:
-                row = chosen_folder(library, path, values, answer, group)
-                if row is None and not error:
-                    extra = {"group_dir": chosen_group(library, group)} if group else {}
-                    preview = preview_folder(library.root, source, **(values or {}), **extra)
+                row, entry = read(values, group)
+                target = entry.target if row is None or row.answer else None
             except ImportRejected as exc:  # ADD-46
-                shown, status_code, rejected = error or str(exc), 400, True
-            except ValueError as exc:  # e.g. empty title: keep the user's values
                 shown, status_code = error or str(exc), 400
+            except ValueError as exc:  # e.g. empty title: the same page again, with the user's values (DLG-36)
+                shown, status_code = error or str(exc), 400
+                usable = values and {"title": values["title"].strip() or "-", "subcategory": None,
+                                     "category": None if values["category"] is None else ""}
+                with contextlib.suppress(ValueError, OSError):
+                    row, entry = read(usable, "")
             except OSError as exc:
                 shown, status_code = error or f"The folder could not be read: {exc.strerror or exc}", 400
-        fields = (preview or row).__dict__ if preview or row else values or {}
-        show_fields = bool(preview or row) or (bool(values) and not rejected)
-        return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview, row=row,
-                      error=shown, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
-                      last=state.bulk_job, group=group, groups=group_choices(library),
+        group, group_label = known_group(library, group)
+        typed = values if target is None and values else {}
+        category = typed.get("category")
+        return render(request, "import_folder.html", status_code=status_code, path=path, entry=entry, row=row,
+                      preview=None if row else entry, target=target, error=shown, file_type=file_type, listing=None,
+                      title=typed.get("title", entry.title if entry else ""),
+                      category=entry.path_text if entry and category is None else category,
+                      last=state.bulk_job, group=group, group_label=group_label,
                       category_paths=path_choices(library))  # SPEC-048 DEP-06
 
     def file_type(name: str) -> str:
@@ -940,7 +973,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if path and shows_list(library, path):
             if group:  # SPEC-035 MEM-04
                 return import_folder_page(request, library, path, None, 400, not_into_group(path), group)
-            return bulk_page(request, path, list_values(params, path))
+            page = bulk_page(request, path, list_values(params, path))
+            if request.headers.get("x-dialog") and page.status_code == 200:  # SPEC-061 DLG-34: a page of its own
+                return Response(status_code=204, headers={"X-Location": f"{request.url.path}?{request.url.query}"})
+            return page
         return import_folder_page(request, library, path, folder_values(params), group=group,
                                   answer=params.get("answer"))
 
@@ -1027,7 +1063,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 error = (f"The folder {path} contains no model file ({model_types_text()}), neither directly in it "
                          "nor in a folder below it.")
         return render(request, "import_folder.html", status_code=status_code, error=error, last=state.bulk_job,
-                      preview=None, row=None, fields={}, show_fields=False, file_type=file_type,
+                      entry=None, group="", file_type=file_type,
                       **list_context(path, values, listing))
 
     def start_import(library: Library, items: list, skipped: list, not_selected: int, progress: Progress):

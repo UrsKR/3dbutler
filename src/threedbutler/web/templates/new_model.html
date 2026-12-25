@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Add model - 3D Butler{% endblock %}
-{% from "_path_field.html" import path_field, path_choices %}
+{% from "_path_field.html" import fixed_group, path_field, path_choices %}
 {% block content %}
 <section class="narrow" data-keys>{# SPEC-061 DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
   <h1>Add model</h1>
   <p>The selected files are copied into the library; the originals stay where they are.
-     To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}">Add folder</a>.</p>
+     To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}" data-dialog>Add folder</a>.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <form method="post" action="/models" enctype="multipart/form-data" class="form" data-new-model="{{ model_endings }}">
@@ -20,11 +20,8 @@
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ values.title }}" required>
 
-    {% if group %}{# DLG-23: only from a group's page, in place of the category #}
-    <p class="fixed-label">Group</p>
-    <p class="fixed-value" data-fixed-group>{{ group_label }}</p>
-    <input type="hidden" name="group" value="{{ group }}">
-    <p class="hint">The model is created in the group folder and takes the group's category.</p>
+    {% if group %}
+    {{ fixed_group(group, group_label) }}
     {% else %}
     {{ path_field(values.category) }}{{ path_choices(category_paths) }}
     {% endif %}
@@ -45,7 +42,7 @@
 
     <div class="buttons decide">
       <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>
-      <button type="submit" class="primary">Create model</button>
+      <button type="submit" class="primary">Add model</button>
     </div>
   </form>
 </section>

@@ -262,7 +262,10 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 /* Add folder (ADD-41) */
 .import-files { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .import-files th, .import-files td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--line); }
-.import-target code { word-break: break-all; }
+.chosen-path { align-items: baseline; justify-content: space-between; }
+.chosen-path button { white-space: nowrap; }
+.chosen-path code, .import-target code { font-family: ui-monospace, monospace; font-size: .9rem; overflow-wrap: anywhere; }
+.import-target { margin: 0; }
 
 /* Details page (SPEC-006, step 2b) */
 .details .location { color: var(--muted); margin: -.5rem 0 1rem; display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }

@@ -52,20 +52,20 @@ def test_import_folder_end_to_end(page, live, source):
     url, library = live
     page.goto(url)
     page.get_by_text("Add", exact=True).click()  # SPEC-005 OVR-17: in the "Add" menu
-    page.get_by_role("link", name="Folder", exact=True).click()
-    page.get_by_label("Folder").fill(str(source))
-    page.get_by_role("button", name="Show preview").click()
-    expect(page.get_by_label("Title")).to_have_value("Lid rack")
-    expect(page.get_by_label("Category", exact=True)).to_have_value("Home / Kitchen")  # SPEC-048 DEP-06
-    expect(page.locator(".import-files")).to_contain_text("lid.stl")
-    expect(page.locator(".import-files")).to_contain_text("notes.txt")
-    expect(page.get_by_text("Existing: Home. New: Kitchen.")).to_be_visible()  # DEP-13
+    page.get_by_role("link", name="Add folder").click()
+    dialog = page.get_by_role("dialog", name="Add folder")  # SPEC-061 DLG-30
+    dialog.get_by_label("Folder", exact=True).fill(str(source))
+    dialog.get_by_role("button", name="Continue").click()
+    expect(dialog.get_by_label("Title")).to_have_value("Lid rack")
+    expect(dialog.get_by_label("Category", exact=True)).to_have_value("Home / Kitchen")  # SPEC-048 DEP-06
+    expect(dialog.locator(".import-files")).to_contain_text("lid.stl")
+    expect(dialog.locator(".import-files")).to_contain_text("notes.txt")
+    expect(dialog.get_by_text("Existing: Home. New: Kitchen.")).to_be_visible()  # DEP-13
 
-    page.get_by_label("Category", exact=True).fill("Home")
-    page.get_by_role("button", name="Update preview").click()
-    expect(page.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid rack"))
+    dialog.get_by_label("Category", exact=True).fill("Home")
+    expect(dialog.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid rack"))
 
-    page.get_by_role("button", name="Import").click()
+    dialog.get_by_role("button", name="Add folder").click()
     expect(page.get_by_role("heading", name="Lid rack")).to_be_visible()
     assert (library / "Home" / "Lid rack" / "lid.stl").exists()
     page.goto(url)
@@ -76,7 +76,7 @@ def test_choose_button_fills_path(page, live, source):
     """ADD-40: the path picker starts at the typed path and fills the folder field."""
     url, _ = live
     page.goto(url + "/models/import-folder")
-    page.get_by_label("Folder").fill(str(source.parent))
+    page.get_by_label("Folder", exact=True).fill(str(source.parent))
     page.get_by_role("button", name="Choose ...").click()
     dialog = page.locator("dialog.picker")
     expect(dialog.locator(".picker-path")).to_have_text(str(source.parent))
@@ -84,13 +84,14 @@ def test_choose_button_fills_path(page, live, source):
     expect(dialog.locator(".picker-path")).to_have_text(str(source))
     dialog.get_by_role("button", name="Choose this folder").click()
     expect(dialog).to_have_count(0)
-    expect(page.get_by_label("Folder")).to_have_value(str(source))
+    expect(page.locator("[data-chosen-folder]")).to_have_text(str(source))  # SPEC-061 DLG-30: continues at once
+    expect(page.get_by_label("Title")).to_have_value("Lid rack")
 
 
 def test_refusal_is_shown(page, live, tmp_path):
     """ADD-46, AC-13."""
     url, library = live
     page.goto(url + "/models/import-folder")
-    page.get_by_label("Folder").fill(str(library))
-    page.get_by_role("button", name="Show preview").click()
+    page.get_by_label("Folder", exact=True).fill(str(library))
+    page.get_by_role("button", name="Continue").click()
     expect(page.get_by_role("alert")).to_contain_text("inside the library")

@@ -263,7 +263,7 @@ def test_group_page_links_to_new_model_and_import(client):
     page = client.get(f"/groups/{G_SHELF}").text
     assert (f'href="/models/new?group={G_SHELF}" data-dialog aria-label="Add model to this group" '
             'title="Add model to this group"><svg') in page  # icons like "Add files" (2026-12-17)
-    assert (f'href="/models/import-folder?group={G_SHELF}" aria-label="Add folder to this group" '
+    assert (f'href="/models/import-folder?group={G_SHELF}" data-dialog aria-label="Add folder to this group" '
             'title="Add folder to this group"><svg') in page
 
 
@@ -308,8 +308,8 @@ def test_import_folder_into_group(client, collection, source):
     """MEM-04: the preview shows the target in the group; the import creates the member."""
     page = text(client.get("/models/import-folder", params={"path": str(source), "group": G_SHELF}))
     assert str(collection / "Home/Slatwall/Shelf/Wall bin") in page
-    assert f'<option value="{G_SHELF}" selected>' in page
-    assert re.search(r'<input id="category"[^>]* disabled', page)  # MEM-04 (2026-12-17)
+    assert f'name="group" value="{G_SHELF}"' in page and "<select" not in page  # SPEC-061 DLG-35: fixed
+    assert 'name="category"' not in page
     response = client.post("/models/import-folder", data={
         "path": str(source), "previewed": str(source), "title": "Wall bin", "category": "", "subcategory": "",
         "group": G_SHELF}, follow_redirects=False)

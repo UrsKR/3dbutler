@@ -71,4 +71,4 @@ def test_new_model_page_describes_the_path(page, live):
     page.goto(f"{url}/models/new")
     page.get_by_role("combobox", name="Category").fill("Garden / Tools")
     expect(page.locator("#category-status")).to_have_text("New: Garden / Tools.")
-    expect(page.get_by_role("button", name="Create model")).to_be_enabled()
+    expect(page.get_by_role("button", name="Add model")).to_be_enabled()

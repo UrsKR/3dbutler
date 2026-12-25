@@ -281,5 +281,5 @@ def test_the_list_names_groups_and_notes_without_any_choice(web, tmp_path):
     (source / "Broken" / SIDECAR).write_text("{", encoding="utf-8")
     page = web.get("/models/import-folder", params={"path": str(source)}).text
     assert "<select" not in page.split("<h1>")[1] and "can be split or combined later" not in page
-    assert "A group" in page and "Members: Ann, Bob" in page
+    assert "A group of related models" in page and "Members: Ann, Bob" in page
     assert "Not taken over: all details, since the record cannot be read" in page

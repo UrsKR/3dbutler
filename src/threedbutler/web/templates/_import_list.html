@@ -1,7 +1,7 @@
 {# SPEC-004 ADD-21 to ADD-23, ADD-48; Q-119 option B: the list of model folders below the chosen folder;
    SPEC-014 GRP-28: one group; SPEC-048 DEP-06, DEP-11: whole paths, one path field;
    SPEC-050 CLN-10, CLN-14, CLN-15: unclear folders, worked through piece by piece #}
-{% set answer_names = {"one": "One model", "several": "Several models", "group": "A group", "ignore": "Do not import"} %}
+{% set answer_names = dict(answer_names, ignore="Do not import") %}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% from "_path_field.html" import path_field, path_choices %}
   {% if listing %}
@@ -22,7 +22,7 @@
       <label for="title">Title</label>
       <input id="title" name="title" value="{{ group.title }}" required>
       {{ path_field(group.path_text) }}{{ path_choices(category_paths) }}
-      <p class="hint">Proposed from the folder's path; change it as needed. The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
+      <p class="hint">The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
       <p class="import-target"><code>{{ group.target }}</code></p>
       <button type="submit" name="update" value="1" formnovalidate>Update list</button>
     </fieldset>

@@ -57,18 +57,18 @@ def live(tmp_path):
 def open_import(page, url, path):
     page.goto(f"{url}/")
     page.get_by_text("Add", exact=True).click()  # OVR-17
-    page.get_by_role("link", name="Folder", exact=True).click()
-    page.get_by_label("Folder").fill(str(path))
-    page.get_by_role("button", name="Show preview").click()
+    page.get_by_role("link", name="Add folder").click()
+    page.get_by_label("Folder", exact=True).fill(str(path))
+    page.get_by_role("button", name="Continue").click()
 
 
 def test_import_droid7_as_group(page, live):
     """AC-18 (GRP-27, GRP-31)."""
     url, library, source = live
     open_import(page, url, source / "Toys & Gaming" / "Miniatures" / "Droid7")
-    page.get_by_role("radio", name="A group").check()  # SPEC-050 CLN-18: asked since step 20e
+    page.get_by_role("radio", name="A group of related models").check()  # SPEC-050 CLN-18: asked since step 20e
     expect(page.get_by_text("3 members: Core, Fitted Torso, Gear Set")).to_be_visible()
-    page.get_by_role("button", name="Import", exact=True).click()
+    page.get_by_role("button", name="Add folder").click()
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
     expect(page.get_by_role("status")).to_contain_text("1 group was imported: Droid7 (3 members)")
     group = library / "Toys & Gaming" / "Miniatures" / "Droid7"

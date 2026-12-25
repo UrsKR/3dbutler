@@ -351,8 +351,7 @@ def test_enter_in_the_import_form_still_imports(page, live, tmp_path):
     make_model(tmp_path / "Downloads", "Clip", files=("clip.stl",))
     page.goto(f"{base}/models/import-folder?path={tmp_path / 'Downloads' / 'Clip'}")
     shot(page, "import")
-    cancel, main, update = (page.locator(".decide").get_by_text(t).bounding_box()["x"]
-                            for t in ("Cancel", "Import", "Update preview"))
-    assert update < cancel < main
+    cancel, main = (page.locator(".decide").get_by_text(t).bounding_box()["x"] for t in ("Cancel", "Add folder"))
+    assert cancel < main
     page.get_by_label("Title").press("Enter")
     page.wait_for_url(re.compile("/models/[0-9a-f-]+$"))

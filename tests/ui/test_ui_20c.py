@@ -71,7 +71,7 @@ def test_sort_folders(page, live):
     page.get_by_role("button", name="Continue").click()
 
     expect(page.locator(".sort-folder code")).to_have_text("Set")
-    page.get_by_role("radio", name="Several models").check()
+    page.get_by_role("radio", name="Several unrelated models").check()
     page.get_by_role("button", name="Continue").click()
     expect(page.locator(".split-model")).to_have_count(2)
     page.get_by_role("link", name="By first word").click()
@@ -79,7 +79,7 @@ def test_sort_folders(page, live):
     shot(page, "split")
     page.get_by_role("link", name="Cancel").click()
     expect(page.locator(".sort-folder code")).to_have_text("Set")
-    page.get_by_role("radio", name="Several models").check()
+    page.get_by_role("radio", name="Several unrelated models").check()
     page.get_by_role("button", name="Continue").click()
     page.get_by_role("button", name="Split", exact=True).click()
     assert (library / "Set" / "a" / "a.stl").is_file()

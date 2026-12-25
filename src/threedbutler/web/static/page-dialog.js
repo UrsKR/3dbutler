@@ -2,7 +2,8 @@
  * Pages as dialogs (SPEC-061 DLG-01 to DLG-05, DLG-10, DLG-12): a link with data-dialog shows the <section> of its
  * page in a dialog over the present page. Its forms are sent in the background with the header X-Dialog; instead of
  * redirecting, the server then names the next page in X-Location. If that is the dialog's own page, the dialog stays
- * open; any other answer than that is shown in it, e.g. a refusal. Without JavaScript the link opens the page.
+ * open; any other answer than that is shown in it, e.g. a refusal. Links with data-dialog in a dialog, and its forms
+ * with the method "get", show the next page in the same dialog; the server names a page that is none in X-Location. Without JavaScript the link opens the page.
  */
 (function () {
   "use strict";
@@ -33,8 +34,9 @@
     else if (!state.dialog.isConnected) closed(state);  // closed by the user while the answer was on its way
   }
 
-  function setBusy(state, busy) {  // while a form is sent, e.g. with large files, the dialog stays (DLG-20)
+  function setBusy(state, busy, saving = false) {  // while files are copied, the dialog stays (DLG-20)
     state.busy = busy;
+    state.saving = saving;
     state.dialog.setAttribute("aria-busy", busy);
   }
 
@@ -59,13 +61,12 @@
       dialog.setAttribute("aria-labelledby", "page-dialog-title");
       const state = { dialog, opener, path: url.pathname, changed: false, busy: false, next: null };
       dialog.addEventListener("close", (event) => { if (event.target === dialog) closed(state); });
-      dialog.addEventListener("cancel", (event) => { if (event.target === dialog && state.busy) event.preventDefault(); });
+      dialog.addEventListener("cancel", (event) => { if (event.target === dialog && state.saving) event.preventDefault(); });
       document.body.append(dialog);
       fill(state, content);
       open = state;
       dialog.showModal();
-      const field = dialog.querySelector("[autofocus]");  // DLG-10
-      if (field) field.focus();
+      focusFirst(state);
     } catch {
       location.assign(url);
     } finally {
@@ -73,11 +74,50 @@
     }
   }
 
+  function focusFirst(state) {
+    const field = state.dialog.querySelector("[autofocus]");  // DLG-10
+    if (field) field.focus();
+  }
+
+  async function load(state, address) {  // another page in the same dialog (DLG-30, DLG-37)
+    const url = new URL(address, location.href);
+    setBusy(state, true);
+    try {
+      const response = await fetch(url, { headers: HEADERS });
+      if (!state.dialog.isConnected) return;  // closed by the user in the meantime
+      const next = response.redirected ? response.url : response.headers.get("X-Location");
+      if (next) {
+        state.next = new URL(next, location.href).href;
+        close(state);
+        return;
+      }
+      const content = await contentOf(response);
+      if (!content) throw new Error("no page");
+      if (!state.dialog.isConnected) return;  // closed by the user in the meantime
+      state.path = url.pathname;
+      fill(state, content);
+      focusFirst(state);
+    } catch {
+      window.threedbutler.tell("The page could not be shown: 3D Butler did not answer.");
+    } finally {
+      setBusy(state, false);
+    }
+  }
+
+  function goTo(address) {  // in the open dialog, or as a page
+    if (!active()) location.assign(address);
+    else if (!open.busy) load(open, address);
+  }
+  window.threedbutler = Object.assign(window.threedbutler || {}, { goTo });
+
   async function send(state, form, submitter) {
+    if (form.method === "get") {
+      return load(state, `${form.getAttribute("action")}?${new URLSearchParams(new FormData(form))}`);
+    }
     const body = new FormData(form);
     if (submitter && submitter.name) body.append(submitter.name, submitter.value);
     if (!body.has("next")) body.append("next", here());
-    setBusy(state, true);
+    setBusy(state, true, true);
     try {
       let response = await fetch(form.getAttribute("action"), { method: "POST", body, headers: HEADERS });
       const next = response.headers.get("X-Location");
@@ -109,8 +149,7 @@
         input.files = files;
         input.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: "kept" }));
       });
-      const field = state.dialog.querySelector("[autofocus]");
-      if (field) field.focus();
+      focusFirst(state);
     } catch {
       window.threedbutler.tell("The change could not be saved: 3D Butler did not answer.");
     } finally {
@@ -121,16 +160,21 @@
   document.addEventListener("click", (event) => {
     if (active() && open.dialog.contains(event.target) && event.target.closest("[data-cancel]")) {
       event.preventDefault();
-      if (!open.busy) close(open);
+      if (!open.saving) close(open);
       return;
     }
     const link = event.target.closest("a[data-dialog]");
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (active()) {  // a link in the dialog
+      event.preventDefault();
+      goTo(link.href);
+      return;
+    }
     if (new URL(link.href).pathname === location.pathname) return;  // the page itself
     event.preventDefault();
     const menu = link.closest("details.menu");
     if (menu) menu.open = false;
-    if (!active() && !opening) show(link.href, menu ? menu.querySelector("summary") : link);
+    if (!opening) show(link.href, menu ? menu.querySelector("summary") : link);
   });
 
   document.addEventListener("submit", (event) => {  // after confirm.js, which may ask first

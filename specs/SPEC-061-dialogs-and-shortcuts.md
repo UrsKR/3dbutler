@@ -1,9 +1,10 @@
 # SPEC-061: Dialogs and keyboard shortcuts
 
-- Status: Partly implemented. Stage 23a (dialogs and shortcuts) built and checked by the user 2026-12-25
+- Status: Implemented. Stage 23a (dialogs and shortcuts) built and checked by the user 2026-12-25
   (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`). Stage 23b (review of "New model") approved and
   built 2026-12-25 and checked by the user
-  (`tests/test_step_23b.py`, `tests/ui/test_ui_23b.py`). Stage 23c (review of "Add folder") In Review
+  (`tests/test_step_23b.py`, `tests/ui/test_ui_23b.py`). Stage 23c (review of "Add folder") approved and
+  built 2026-12-25 (`tests/test_step_23c.py`, `tests/ui/test_ui_23c.py`), checked by the user
 - Owner: (user)
 - Related: SPEC-011 (settings), SPEC-004 (ADD-10 to ADD-13, "New model"), SPEC-006 (DET-13, unsaved changes),
   SPEC-029 (deleting), SPEC-034 (tidying), SPEC-035 (groups), SPEC-039 (own window), SPEC-051 (keyword panel),
@@ -128,7 +129,7 @@ several steps stay pages.
 | DLG-24 | If the import is refused, the dialog stays open and the chosen files stay chosen, with everything else that was entered. | Must |
 | DLG-25 | Files can be dropped anywhere on the dialog, but not on the rest of the window (ADD-30 stays deferred otherwise). They replace the files chosen before, as choosing does. A dropped folder: DLG-26. | Must |
 | DLG-26 | If a single folder without sub-folders is dropped, its files are chosen, without hidden files and those of the operating system, and the title is proposed from the folder's name. Refused with a hint to "Import folder", leaving the chosen files as they are: a folder with sub-folders, several folders, a folder together with files, and a folder with 3D Butler details, which only "Import folder" takes over. A folder without files is refused with a message (user, 2026-12-25). | Must |
-| DLG-27 | Wording (user, 2026-12-25): the button "Import" of the top bar is called "Add", its entries "Model" and "Folder". "New model" is called "Add model", "Import folder" is called "Add folder"; on a group's page "Add model to this group" and "Add folder to this group". Requirements and specs written before use the old names. | Must |
+| DLG-27 | Wording (user, 2026-12-25): the button "Import" of the top bar is called "Add", its entries "Add model" and "Add folder" (at first "Model" and "Folder"; changed with Q-369). "New model" is called "Add model", "Import folder" is called "Add folder"; on a group's page "Add model to this group" and "Add folder to this group". Requirements and specs written before use the old names. | Must |
 
 ### Acceptance criteria
 
@@ -161,7 +162,7 @@ several steps stay pages.
 
 ## Stage 23c: review of "Add folder"
 
-Asked for by the user on 2026-12-25, after stage 23b. In Review: nothing is built before it is approved.
+Asked for by the user on 2026-12-25, after stage 23b, and approved the same day with the answers to Q-369 to Q-371.
 
 ### What it is like today
 
@@ -175,13 +176,15 @@ Asked for by the user on 2026-12-25, after stage 23b. In Review: nothing is buil
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-30 | "Add folder" is a dialog (DLG-02 to DLG-12), opened from the "Add" menu and from a group's page. It first asks only for the folder. Choosing one in the folder browser continues at once; after typing or pasting a path, the main button "Continue" does (Q-370). | Must |
+| DLG-30 | "Add folder" is a dialog (DLG-02 to DLG-12), opened from the "Add" menu and from a group's page. It first asks only for the folder. Choosing one in the folder browser continues at once; after typing or pasting a path, the main button "Continue" does (Q-370; confirmed by the user after trying it, 2026-12-25). | Must |
 | DLG-31 | If the folder becomes one model, the same dialog then shows title and category, proposed as today (ADD-42, SPEC-048 DEP-12), in the look of "Add model". The files are in a closed section named by their number, e.g. "12 files". What is not taken over stays visible. The folder can still be changed; that starts over with the proposals for the new one. | Must |
 | DLG-32 | If it is unclear what the folder is, the dialog also asks "What is this folder?", with the answers and preselection of today (SPEC-050 CLN-18). | Must |
 | DLG-33 | The line "Will be created" follows title, category and answer while they are changed. The button "Update preview" is removed. | Must |
 | DLG-34 | A folder in which several folders are found leads from the dialog to the list, which stays a page as it is today. After adding one model, its page is shown; after "Several models" or "A group", the progress page, as today. | Must |
 | DLG-35 | The group is as in DLG-23: opened from a group's page, it is shown as text in place of the category and cannot be changed; otherwise there is no such field (Q-371). This changes SPEC-035 MEM-04 for a single folder. What cannot go into a group is refused as today. | Must |
 | DLG-36 | If something is refused, the dialog stays open with the message and everything that was entered. | Must |
+| DLG-38 | The main button of "Add model" is called "Add model", that of "Add folder" is called "Add folder" (Q-369). The list keeps "Import selected folders". | Must |
+| DLG-39 | Wording, after a first look (user, 2026-12-25): the answers to "What is this folder?" are "One model", "Several unrelated models" and "A group of related models", in the dialog, in the list and for folders in the library (SPEC-050 CLN-03; older texts there use the short names). The note above them is one line: "None of this is final. Models can be split or combined later." The hint "Proposed from the folder's path" is removed. | Must |
 | DLG-37 | The link "Add folder" in "Add model" shows "Add folder" in the same dialog, with the group kept. | Should |
 
 What happens to the files, the proposals, the recognition of models and groups and the taking over of details do not
@@ -189,7 +192,7 @@ change (SPEC-004 ADD-40 to ADD-48, SPEC-050, SPEC-059).
 
 ### Acceptance criteria
 
-- **AC-30** (DLG-30, DLG-31): Given the overview, when the user opens "Add" > "Folder" and chooses `Home/Kitchen/Lid rack/`
+- **AC-30** (DLG-30, DLG-31): Given the overview, when the user opens "Add" > "Add folder" and chooses `Home/Kitchen/Lid rack/`
   in the folder browser, then the dialog shows title "Lid rack" and category "Home / Kitchen", and the files are in a
   closed section; Cmd+Enter adds the model and shows its page.
 - **AC-31** (DLG-33): When the title is changed to "Lid holder", then "Will be created" names `Lid holder` without a button
@@ -204,6 +207,14 @@ change (SPEC-004 ADD-40 to ADD-48, SPEC-050, SPEC-059).
 - **AC-36** (DLG-37): Given "Add model" opened from "Shelf", when the user follows "Add folder", then the dialog shows
   "Add folder" with the group "Shelf"; Esc leads back to the group's page.
 
+### Built (2026-12-25)
+
+- Once a folder is recognised, its path is shown as text with "Choose another ...", which opens the folder browser there.
+- While the target cannot be named (no answer yet, a path that is refused), "Will be created" is hidden.
+- After a refusal, the question what the folder is and its answer are kept too; before, they were lost in some cases.
+- Esc and "Cancel" work while a folder is looked at, but not while it is being added.
+- Opened by its address, "Add folder" is a page with the same steps.
+
 ### Out of scope of this stage
 
 - Dropping a folder on "Add folder": the browser gives the page the files of a dropped folder, but not its path, which
@@ -217,7 +228,7 @@ change (SPEC-004 ADD-40 to ADD-48, SPEC-050, SPEC-059).
 
 ## Open questions
 
-Answered (Q-369 to Q-371 open):
+Answered:
 
 - Q-360: edit model and group stay pages, with the shortcuts (user, 2026-12-25).
 - Q-361: Esc closes straight away, for now (user, 2026-12-25).
@@ -227,3 +238,5 @@ Answered (Q-369 to Q-371 open):
 
 - Q-364 to Q-368: answered (user, 2026-12-25): "New model" only; files first; the group only when coming from a group; files
   can be dropped on the dialog; nothing else. DLG-20 to DLG-25
+- Q-369 to Q-371: answered (user, 2026-12-25): buttons and menu entries "Add model" and "Add folder"; choosing a folder
+  continues at once, to be judged when built; the group only when coming from a group. DLG-27, DLG-30, DLG-35, DLG-38

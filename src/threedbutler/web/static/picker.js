@@ -120,6 +120,7 @@
     if (chosen) {
       input.value = chosen;
       validate(input);
+      input.dispatchEvent(new CustomEvent("picked", { bubbles: true }));  // SPEC-061 DLG-30
     }
   });
 })();

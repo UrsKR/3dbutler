@@ -8,4 +8,11 @@
 {%- set text, problem = describe_path(value or "") %}
 <p id="{{ name }}-status" class="hint path-status{{ ' path-error' if problem }}" data-path-status aria-live="polite">{{ problem or text }}</p>
 {%- endmacro %}
+{# SPEC-061 DLG-23, DLG-35: opened from a group's page, in place of the category #}
+{% macro fixed_group(id, label) %}
+<p class="fixed-label">Group</p>
+<p class="fixed-value" data-fixed-group>{{ label }}</p>
+<input type="hidden" name="group" value="{{ id }}">
+<p class="hint">The model is created in the group folder and takes the group's category.</p>
+{%- endmacro %}
 {% macro path_choices(paths) %}<datalist id="category-paths">{% for p in paths %}<option value="{{ p }}">{% endfor %}</datalist>{% endmacro %}

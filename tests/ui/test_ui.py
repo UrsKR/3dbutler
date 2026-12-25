@@ -76,12 +76,12 @@ def test_import_dialog(page, live_server, tmp_path):
     source.write_bytes(STL_BYTES)
     page.goto(url)
     page.get_by_text("Add", exact=True).click()  # SPEC-005 OVR-17: in the "Add" menu
-    page.get_by_role("link", name="Model", exact=True).click()
+    page.get_by_role("link", name="Add model").click()
     dialog = page.get_by_role("dialog", name="Add model")  # SPEC-061 DLG-20
     dialog.get_by_label("Title").fill("Cable Tidy")
     dialog.get_by_label("Category", exact=True).fill("Home / Study")  # SPEC-048 DEP-06
     dialog.get_by_label("Files").set_input_files(str(source))
-    dialog.get_by_role("button", name="Create model").click()
+    dialog.get_by_role("button", name="Add model").click()
     page.wait_for_url("**/models/*")
     assert page.locator("h1").inner_text() == "Cable Tidy"
     assert (library / "Home" / "Study" / "Cable Tidy" / "tidy.stl").exists()

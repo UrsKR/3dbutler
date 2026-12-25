@@ -69,7 +69,7 @@ def downloads(tmp_path):
 def open_new(page, url):
     page.goto(url)
     page.get_by_text("Add", exact=True).click()
-    page.get_by_role("link", name="Model", exact=True).click()
+    page.get_by_role("link", name="Add model").click()
     dialog = page.get_by_role("dialog", name="Add model")
     expect(dialog).to_be_visible()
     return dialog
@@ -180,9 +180,9 @@ def test_a_path_problem_in_the_dialog(page, live):
     dialog = open_new(page, url)
     dialog.get_by_label("Category", exact=True).fill("Home //Lids")
     expect(dialog.locator("[data-path-status]")).to_contain_text("empty level")
-    expect(dialog.get_by_role("button", name="Create model")).to_be_disabled()
+    expect(dialog.get_by_role("button", name="Add model")).to_be_disabled()
     dialog.get_by_label("Category", exact=True).fill("Garden")
-    expect(dialog.get_by_role("button", name="Create model")).to_be_enabled()
+    expect(dialog.get_by_role("button", name="Add model")).to_be_enabled()
 
 
 def test_drop_files(page, live, downloads):

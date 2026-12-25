@@ -55,8 +55,8 @@ def live(tmp_path):
 
 def open_import(page, base, path):
     page.goto(f"{base}/models/import-folder")
-    page.get_by_label("Folder").fill(str(path))
-    page.get_by_role("button", name="Show preview").click()
+    page.get_by_label("Folder", exact=True).fill(str(path))
+    page.get_by_role("button", name="Continue").click()
 
 
 def test_piece_by_piece(page, live):
@@ -66,7 +66,7 @@ def test_piece_by_piece(page, live):
     expect(page.get_by_role("heading", name="4 folders found")).to_be_visible()
     expect(page.get_by_text("Models can be split or combined later")).to_have_count(1)
     expect(page.get_by_text("cat, dog")).to_be_hidden()
-    page.get_by_label("What Bundle becomes").select_option("Several models")
+    page.get_by_label("What Bundle becomes").select_option("Several unrelated models")
     expect(page.get_by_text("cat, dog")).to_be_visible()  # without loading the page again
     page.get_by_label("Import Lamp").uncheck()
     shot(page, "list")
@@ -90,11 +90,11 @@ def test_the_folder_itself(page, live):
     open_import(page, base, source / "Box")
     expect(page.get_by_role("group", name="What is this folder?")).to_be_visible()
     shot(page, "chosen")
-    page.get_by_role("button", name="Import", exact=True).click()
+    page.get_by_role("button", name="Add folder").click()
     expect(page.get_by_role("alert")).to_contain_text("Please choose what the folder is.")
     page.get_by_label("Category", exact=True).fill("Home")
-    page.get_by_role("radio", name="Several models").check()
-    page.get_by_role("button", name="Import", exact=True).click()
+    page.get_by_role("radio", name="Several unrelated models").check()
+    page.get_by_role("button", name="Add folder").click()
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
     assert models(library) == ["Home/Box/Lid", "Home/Box/box"]
 

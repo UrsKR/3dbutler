@@ -34,11 +34,6 @@
     timers.set(field, setTimeout(() => ask(field), 200));
   });
 
-  document.addEventListener("change", (event) => {
-    if (!event.target.matches("select[data-group-choice]")) return;
-    setTimeout(() => event.target.form.querySelectorAll("input[data-path-field]").forEach(update));  // after group-choice.js
-  });
-
   const pathFields = (container) => container.querySelectorAll("input[data-path-field]").forEach(update);
   window.threedbutler = Object.assign(window.threedbutler || {}, { pathFields });  // for code that builds a dialog
   pathFields(document);
