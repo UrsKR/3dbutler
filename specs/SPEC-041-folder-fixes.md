@@ -81,7 +81,8 @@ other warning, I want to open its folder in the file manager with one click.
 - **Where "Files outside any model folder" comes from (checked in the code 2026-12-18):** model files
   (FCStd, 3MF, STL) in the library root, and other files in a folder that also has subfolders. Model
   files in a category folder that also holds model folders are reported differently, as "Not
-  adopted: has model files of its own and models in its sub-folders" (LIB-13, SPEC-004 D-16). "Create model folder(s)" is
+  adopted: has model files of its own and models in its sub-folders" (LIB-13, SPEC-004 D-16; without any record in
+  the sub-folders, the folder is asked about instead, SPEC-050). "Create model folder(s)" is
   offered there too, for the loose model files only (Q-190).
 - **Show folder (FIX-06):** the building block exists (FIL-09, `reveal_command`); for a warning about
   files the folder containing them is opened. In the Linux Flatpak it goes through the portal, like

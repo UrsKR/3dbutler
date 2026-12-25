@@ -170,7 +170,7 @@ def test_nested_candidates_are_not_adopted(library):
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.models == []
-    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
+    assert lib.problems == [] and [q.path.name for q in lib.questions] == ["Shelf"]  # SPEC-050 CLN-01
 
 
 def test_folder_inside_model_belongs_to_it(library):
@@ -236,7 +236,8 @@ def test_problems_are_reported_at_start_too(library):
     """Reading the library reports the same, without adopting (ADD-07, LIB-12)."""
     folder(library, "Home/Shelf", "a.stl")
     folder(library, "Home/Shelf/Variant", "b.stl")
-    assert kinds(scan_library(library).problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
+    result = scan_library(library)
+    assert result.problems == [] and [q.path.name for q in result.questions] == ["Shelf"]  # SPEC-050 CLN-01
 
 
 # --- overview (ADD-07, ADD-09, D-12) -------------------------------------------------------------
@@ -275,6 +276,8 @@ def test_warnings_grouped_and_open_after_rescan(client, library):
     folder(library, "Home/Shelf/Variant", "b.stl")
     folder(library, "Home/Desk", "c.stl")
     folder(library, "Home/Desk/Legs", "d.stl")
+    make_model(library, "Home/Shelf/Old")  # with records, they are categories and not asked about (SPEC-050)
+    make_model(library, "Home/Desk/Old")
     page = rescan(client).text
     assert re.search(r'<details class="problems"[^>]* open>', page)
     assert "4 folders could not be adopted" in page

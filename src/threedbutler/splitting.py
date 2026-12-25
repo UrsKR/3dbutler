@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .discovery import new_record
 from .filetypes import is_model_file
 from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
 from .ignoring import IGNORE_NAME, ignore_files
@@ -120,7 +121,8 @@ def propose_split(directory: Path, by: str = "name", result: str = SEPARATE) -> 
 
 def stamp(directory: Path) -> str:
     """SPL-08: identifies the record and the files the page was made from."""
-    digest = hashlib.sha256((directory / SIDECAR_NAME).read_bytes())
+    record = directory / SIDECAR_NAME
+    digest = hashlib.sha256(record.read_bytes() if record.is_file() else b"")
     for f in list_files(directory):
         digest.update(f"{f.name}\0{f.size}\0{f.modified.timestamp()}\0".encode("utf-8", "surrogatepass"))
     return digest.hexdigest()
@@ -150,7 +152,7 @@ def _folders(directory: Path, split: Split) -> dict[str, SplitModel]:
     return folders
 
 
-def _check(directory: Path, split: Split) -> dict[str, SplitModel]:
+def _check(directory: Path, split: Split, least: int) -> dict[str, SplitModel]:
     if split.result not in (SEPARATE, GROUP):
         raise SplitRefused("Please choose what the folder becomes.")
     assigned = [name for model in split.models for name in model.files] + list(split.rest)
@@ -162,7 +164,7 @@ def _check(directory: Path, split: Split) -> dict[str, SplitModel]:
         if choice not in allowed:
             raise SplitRefused(f"Please choose what happens to {name}.")
     stays = any(is_model_file(name) for name in split.rest)
-    if len(split.models) < (1 if stays else 2):
+    if len(split.models) < (1 if stays else least):
         raise SplitRefused("There must be at least two models to split into.")
     return _folders(directory, split)
 
@@ -197,14 +199,17 @@ def _restore(path: Path, content: bytes | None) -> None:
         path.write_bytes(content)
 
 
-def split_model(directory: Path, split: Split, seen: str) -> Outcome:
+def split_model(directory: Path, split: Split, seen: str, label: str = "", least: int = 2) -> Outcome:
     """Split the model as given; seen is the stamp of the page. Raises SplitRefused and leaves everything as it
-    was if that is not possible (LIB-16). Files are deleted last, when nothing else can fail."""
+    was if that is not possible (LIB-16). Files are deleted last, when nothing else can fail.
+    A folder without a record (SPEC-050 CLN-03) is split like a new model with the keyword label; least is the
+    number of models needed."""
     try:
         if stamp(directory) != seen:
             raise FilesChanged("The model or its files have changed since the page was opened. Nothing was split.")
-        folders = _check(directory, split)
-        old = read_sidecar(directory)
+        folders = _check(directory, split, least)
+        recorded = (directory / SIDECAR_NAME).is_file()
+        old = read_sidecar(directory) if recorded else new_record(directory, label)
         note = (directory / IGNORE_NAME).read_bytes() if (directory / IGNORE_NAME).is_file() else None
     except (OSError, SidecarError) as error:
         raise SplitRefused(f"The model could not be read: {error}. Nothing was changed.") from None
@@ -239,10 +244,11 @@ def split_model(directory: Path, split: Split, seen: str) -> Outcome:
             what = directory / IGNORE_NAME
             undo.append(lambda: _restore(directory / IGNORE_NAME, note))
             ignore_files(directory, ignored)
-        what = directory / SIDECAR_NAME
-        _remove_record(what)
+        if recorded:
+            what = directory / SIDECAR_NAME
+            _remove_record(what)
     except OSError as error:
-        left = _undo(undo)
+        left = take_back(undo)
         done = "Nothing was changed." if not left else (
             "Not everything could be put back; please check the folder " + str(directory) + ".")
         raise SplitRefused(f"The model could not be split: {Path(what).name}: {error.strerror or error}. "
@@ -256,7 +262,7 @@ def split_model(directory: Path, split: Split, seen: str) -> Outcome:
     return Outcome(directory, not_deleted)
 
 
-def _undo(steps: list[Callable[[], None]]) -> int:
+def take_back(steps: list[Callable[[], None]]) -> int:
     """Take the steps back, last first; returns how many could not be."""
     failed = 0
     for step in reversed(steps):

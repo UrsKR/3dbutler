@@ -23,6 +23,8 @@ class AdoptionReport:
     removed_groups: list[str] = field(default_factory=list)  # titles of empty groups removed (GRP-26)
     gained: list[str] = field(default_factory=list)  # titles of models that gained sub-folder files (SPEC-059 SUB-09)
 
+    questions: int = 0  # unclear folders the user is asked about (SPEC-050 CLN-01)
+
     @property
     def not_adopted(self) -> int:
         return self.not_adoptable + len(self.failed)
@@ -30,7 +32,7 @@ class AdoptionReport:
     @property
     def anything(self) -> bool:
         """Something to report after a rescan (ADD-09, D-12, GRP-25, GRP-26)."""
-        return bool(self.adopted or self.not_adopted or self.removed_groups or self.gained)
+        return bool(self.adopted or self.not_adopted or self.removed_groups or self.gained or self.questions)
 
 
 def source_links(directory: Path) -> list[str]:
@@ -44,10 +46,16 @@ def source_links(directory: Path) -> list[str]:
     return links
 
 
-def adopt(directory: Path, label: str) -> ModelRecord:
-    """ADD-03: a sidecar with the trimmed folder name as title; nothing else is written. Raises OSError."""
+def new_record(directory: Path, label: str) -> ModelRecord:
+    """ADD-03, ADD-06: the record of an adopted folder, titled by its trimmed name; not written. Raises OSError."""
     record = ModelRecord.new(directory.name)
     record.keywords = [label]
     record.source_urls = source_links(directory)
+    return record
+
+
+def adopt(directory: Path, label: str) -> ModelRecord:
+    """ADD-03: a sidecar; nothing else is written. Raises OSError."""
+    record = new_record(directory, label)
     write_sidecar(directory, record)
     return record

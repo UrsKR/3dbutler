@@ -14,7 +14,7 @@ from threedbutler.deleting import delete_file
 from threedbutler.folder_import import import_folder, preview_folder
 from threedbutler.group_import import import_group, preview_group
 from threedbutler.ignoring import ignore_files
-from threedbutler.library import Library, ProblemKind, model_files, scan_library
+from threedbutler.library import Library, model_files, scan_library
 from threedbutler.parts import shown_part_names
 from threedbutler.preview import group_thumbnail_source, thumbnail_source
 from threedbutler.renaming import apply_rename, plan_rename
@@ -69,7 +69,7 @@ def test_folders_with_their_own_record_are_left_out(library):
     put(directory, "Set/s.stl")
     (directory / "Set" / "3dbutler-group.json").write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
     assert names(model_files(directory)) == ["knight.stl"]
-    assert ProblemKind.INNER_MODEL in [p.kind for p in scan_library(library).problems]
+    assert [q.path for q in scan_library(library).questions] == [directory]  # SPEC-050 U3
 
 
 def test_ignored_files_in_sub_folders(library):
@@ -246,8 +246,11 @@ def test_nested_folders_have_a_text_per_case(library, config_dir):
     """SPEC-004 D-16."""
     put(library / "Box", "box.stl")
     put(library / "Box" / "Lid", "lid.stl")
-    model(library, "Knight", "knight.stl")
-    model(library, "Knight/Inner", "i.stl")
+    model(library, "Box/Knight", "knight.stl")  # with a record, the folder is not asked about (SPEC-050)
+    broken = library / "Broken"
+    put(broken, "b.stl")
+    (broken / "3dbutler.json").write_text("{", encoding="utf-8")
+    model(library, "Broken/Inner", "i.stl")
     page = client(config_dir, library).get("/").text
     for text in ("Not adopted: has model files of its own and models in its sub-folders",
                  "Not adopted: inside a folder that has model files of its own",

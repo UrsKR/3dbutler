@@ -1,0 +1,10 @@
+{% macro ignored_list(library, next) %}{# SPEC-060 SPL-11, SPEC-050 CLN-06: ignored files, and folders (without a file name) #}
+<ul class="ignored">
+  {% for folder, name in library.ignored %}{% set key = folder|inner_path(library.root) %}
+  <li><code>{{ key ~ "/" if folder != library.root }}{{ name }}</code>
+    <span class="problem-actions"><form method="post" action="/problems/fix" class="inline">
+      <input type="hidden" name="action" value="ask-again"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="name" value="{{ name }}"><input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="small" aria-label="Ask again about {{ name or key }}">Ask again</button></form></span>
+  </li>{% endfor %}
+</ul>
+{% endmacro %}

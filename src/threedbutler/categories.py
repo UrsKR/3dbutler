@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .category_paths import Level, PathRefused, label, parse_levels, resolve_levels
 from .groups import GROUP_RECORD_NAME
-from .ignoring import IGNORE_NAME, ignore_files, ignored_files
+from .ignoring import IGNORE_NAME, folder_ignored, ignore_files, ignored_files
 from .moving import METADATA_FILES, remove_empty_directories
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
@@ -110,7 +110,8 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
 
 
 def _is_level(folder: Path) -> bool:
-    return folder.is_dir() and not (folder / SIDECAR_NAME).exists() and not (folder / GROUP_RECORD_NAME).exists()
+    return (folder.is_dir() and not (folder / SIDECAR_NAME).exists() and not (folder / GROUP_RECORD_NAME).exists()
+            and not folder_ignored(folder))
 
 
 def _content(folder: Path) -> list[Path]:

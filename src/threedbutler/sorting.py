@@ -1,0 +1,185 @@
+""""What is this folder?" (SPEC-050): look() gathers what the page shows about an unclear folder, answer() does what
+the user chose. No answer here moves a file; "Several models" for a folder with files of its own goes through
+splitting.py."""
+
+import hashlib
+import os
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from .discovery import new_record
+from .filetypes import is_ignored, is_model_file
+from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record, write_group_record
+from .ignoring import folder_ignored, ignore_folder, keep_separate
+from .library import FileEntry, Question, Reason, list_files, model_files
+from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, now_iso, read_sidecar, write_sidecar
+from .splitting import take_back
+from .subfolders import in_sub_folder, set_part_names
+
+ONE, SEVERAL, GROUP, IGNORE = "one", "several", "group", "ignore"  # CLN-03
+
+# Replaceable in tests to simulate failures (CLN-08).
+_write_model = write_sidecar
+_write_group = write_group_record
+_remove = os.unlink
+
+
+class AnswerRefused(ValueError):
+    """The answer was not carried out; nothing was changed."""
+
+
+class FolderChanged(AnswerRefused):
+    """The folder is not as it was when the page was opened."""
+
+
+@dataclass
+class FolderView:
+    question: Question
+    own: list[FileEntry]  # the files directly in the folder
+    folders: list[tuple[str, int]]  # sub-folders with model files, at any depth, with their number
+    members: list[str]  # the direct sub-folders that would be members of a group
+    models: list[tuple[Path, str]]  # inner folders with a model record, with their titles
+    groups: list[tuple[Path, str]]  # the same with a group record
+    record: ModelRecord | None  # the folder's own (U3)
+    answers: list[str]
+    stamp: str  # identifies what the page was made from
+
+    @property
+    def preselected(self) -> str:
+        """CLN-04, Q-335."""
+        return "" if self.question.reason is Reason.OWN_FILES else ONE
+
+
+def _title(directory: Path, read: Callable) -> str:
+    try:
+        return read(directory).title
+    except SidecarError:
+        return directory.name
+
+
+def look(root: Path, question: Question) -> FolderView:
+    """Only reads. Raises OSError if the folder is gone."""
+    top = question.path
+    own = list_files(top)
+    folders, members, models, groups = [], [], [], []
+    digest = hashlib.sha256()
+    for current, dirs, files in os.walk(top):
+        folder = Path(current)
+        dirs[:] = sorted((d for d in dirs if not is_ignored(d) and not folder_ignored(folder / d)), key=str.casefold)
+        name = folder.relative_to(top).as_posix()
+        for file in sorted(f for f in files if not is_ignored(f)):
+            stat = (folder / file).stat()
+            digest.update(f"{name}/{file}\0{stat.st_size}\0{stat.st_mtime_ns}\0".encode("utf-8", "surrogatepass"))
+        if folder == top:
+            continue
+        count = sum(1 for f in list_files(folder) if is_model_file(f.name))
+        if count:
+            folders.append((name, count))
+        if SIDECAR_NAME in files:
+            models.append((folder, _title(folder, read_sidecar)))
+        elif GROUP_RECORD_NAME in files:
+            groups.append((folder, _title(folder, read_group_record)))
+        if folder.parent == top and (count or SIDECAR_NAME in files):
+            members.append(name)
+    try:
+        record = read_sidecar(top) if (top / SIDECAR_NAME).is_file() else None
+    except SidecarError as error:
+        raise OSError(str(error)) from error
+    in_group = any((p / GROUP_RECORD_NAME).is_file() for p in top.parents if p != root and p.is_relative_to(root))
+    answers = [ONE]
+    if not in_group:  # CLN-03: a group's member folder holds one model
+        if question.reason is Reason.KINDS or any(is_model_file(f.name) for f in own):
+            answers.append(SEVERAL)
+        if members and not groups:  # no group in a group (GRP-10)
+            answers.append(GROUP)
+    return FolderView(question, own, folders, members, models, groups, record, [*answers, IGNORE], digest.hexdigest())
+
+
+def losses(view: FolderView, what: str) -> list[str]:
+    """CLN-07: the models whose details "One model" removes; the details of the model that a group cannot hold."""
+    if what == ONE:
+        return [title for _, title in [*view.models, *view.groups]]
+    if what == GROUP and view.record:
+        r = view.record
+        return [label for label, value in (("Keywords", r.keywords), ("Creator", r.creator_name),
+                                           ("License", r.license), ("Source links", r.source_urls)) if value]
+    return []
+
+
+def answer(root: Path, question: Question, what: str, label: str, seen: str) -> None:
+    """Carry out an answer; label is the keyword of adopted models, seen the stamp of the page. Raises
+    AnswerRefused and leaves everything as it was if that is not possible (CLN-08, LIB-16)."""
+    folder = question.path
+    undo: list[Callable[[], None]] = []
+    try:
+        view = look(root, question)
+        if view.stamp != seen:
+            raise FolderChanged(f"{folder.name} has changed since the page was opened. Nothing was changed.")
+        if what not in view.answers:
+            raise AnswerRefused(f"This answer is not possible for {folder.name}. Nothing was changed.")
+        if what == ONE:
+            _one_model(view, label, undo)
+        elif what == GROUP:
+            _group(view, label, undo)
+        elif what == IGNORE:
+            ignore_folder(folder)
+        elif question.reason is Reason.KINDS:
+            keep_separate(folder)  # the next rescan adopts the sub-folders where they are
+        else:
+            raise AnswerRefused(f"The files of {folder.name} have to be split first. Nothing was changed.")
+    except (OSError, SidecarError) as error:
+        left = take_back(undo)
+        done = "Not everything could be put back; please check the folder." if left else "Nothing was changed."
+        reason = getattr(error, "strerror", None) or error
+        raise AnswerRefused(f"The answer for {folder.name} could not be carried out: {reason}. {done}") from None
+
+
+def _remove_record(path: Path, undo: list[Callable[[], None]]) -> None:
+    content = path.read_bytes()
+    _remove(path)
+    undo.append(lambda: path.write_bytes(content))
+
+
+def _one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
+    """One record; the sub-folders become parts (SPEC-059). The inner records go, so that nothing is a model in
+    a model (CLN-07)."""
+    folder = view.question.path
+    path = folder / SIDECAR_NAME
+    record, before = view.record, path.read_bytes() if view.record else None
+    if record is None:
+        record = new_record(folder, label)
+    else:
+        record.updated_at = now_iso()
+    # the files below the inner records belong to the model as soon as those are gone
+    names = [f.name for f in model_files(folder)]
+    for inner, _ in [*view.models, *view.groups]:
+        names += [f"{inner.relative_to(folder).as_posix()}/{f.name}" for f in model_files(inner)]
+    set_part_names(record, names)
+    undo.append(lambda: path.unlink(missing_ok=True) if before is None else path.write_bytes(before))
+    _write_model(folder, record)
+    for inner, _ in view.models:
+        _remove_record(inner / SIDECAR_NAME, undo)
+    for inner, _ in view.groups:
+        _remove_record(inner / GROUP_RECORD_NAME, undo)
+
+
+def _group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
+    """A group record; each direct sub-folder with model files is a member, with its own details if it has any."""
+    folder = view.question.path
+    for name in view.members:
+        member = folder / name
+        if (member / SIDECAR_NAME).is_file():
+            continue
+        record = new_record(member, label)
+        set_part_names(record, (f.name for f in model_files(member)))
+        undo.append(lambda path=member / SIDECAR_NAME: path.unlink(missing_ok=True))
+        _write_model(member, record)
+    group = GroupRecord.new(view.record.title if view.record else folder.name)
+    if view.record:
+        group.description, group.preview_file = view.record.description, view.record.preview_file
+        group.file_info = {name: info for name, info in view.record.file_info.items() if not in_sub_folder(name)}
+    undo.append(lambda: (folder / GROUP_RECORD_NAME).unlink(missing_ok=True))
+    _write_group(folder, group)
+    if view.record:
+        _remove_record(folder / SIDECAR_NAME, undo)

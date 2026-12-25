@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Split {{ model.record.title }} - 3D Butler{% endblock %}
+{% block title %}Split {{ title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('split.js') }}" defer></script>{% endblock %}
 {# SPEC-060 SPL-02 to SPL-06, SPL-10: the page always shows what "Split" will do; split.js keeps it up to date #}
 {% set choices = {"leave": "Leave in the folder", "copy": "Copy to every model", "ignore": "Ignore and don't ask again", "delete": "Delete for good", "own": "Keep as the group's own"} %}
@@ -25,23 +25,24 @@
 {% endmacro %}
 {% block content %}
 <section class="narrow">
-  <h1>Split {{ model.record.title }}</h1>
-  <p class="hint">Now in: <code>{{ model.directory }}</code></p>
+  <h1>Split {{ title }}</h1>
+  <p class="hint">Now in: <code>{{ directory }}</code></p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <nav class="group-choice" aria-label="Proposal">Group files:
-    <a href="?by=name&amp;result={{ split.result }}" data-by title="Files with the same name, or whose name continues another file's name"{% if by == "name" %} aria-current="true"{% endif %}>By name</a>
-    <a href="?by=word&amp;result={{ split.result }}" data-by title="Files whose names start with the same word"{% if by == "word" %} aria-current="true"{% endif %}>By first word</a>
+    <a href="{{ base }}by=name&amp;result={{ split.result }}" data-by title="Files with the same name, or whose name continues another file's name"{% if by == "name" %} aria-current="true"{% endif %}>By name</a>
+    <a href="{{ base }}by=word&amp;result={{ split.result }}" data-by title="Files whose names start with the same word"{% if by == "word" %} aria-current="true"{% endif %}>By first word</a>
   </nav>
-  <form method="post" action="/models/{{ model.record.id }}/split" class="form split-form">
+  <form method="post" action="{{ action }}" class="form split-form">
     <input type="hidden" name="stamp" value="{{ stamp }}"><input type="hidden" name="by" value="{{ by }}">
-    <fieldset class="split-result">
+    {% if folder_key %}<input type="hidden" name="path" value="{{ folder_key }}"><input type="hidden" name="result" value="separate">{# SPEC-050 CLN-03 #}
+    {% else %}<fieldset class="split-result">
       <legend>The folder becomes</legend>
       <label><input type="radio" name="result" value="separate"{% if split.result != "group" %} checked{% endif %}> A category with separate models</label>
       <label><input type="radio" name="result" value="group"{% if split.result == "group" %} checked{% endif %}> A group with these models as members</label>
-    </fieldset>
+    </fieldset>{% endif %}
     <div class="split-models-head"><h2>Models · <span data-count>{{ split.models|length }}</span></h2>
       <button type="button" class="small" data-combine disabled>Combine selected</button></div>
-    <p class="hint">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names. Every model takes over the description, keywords, creator, license and source links.{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own at the next rescan.{% endif %}</p>
+    <p class="hint">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names. Every model takes over the description, keywords, creator, license and source links.{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own{{ " at the next rescan" if not folder_key }}.{% endif %}</p>
     <div data-models>{% for m in split.models %}{{ model_box("m" ~ loop.index0, m.title, m.files) }}{% endfor %}</div>
     <template data-model-template>{{ model_box("", "", []) }}</template>
     <section data-rest{% if not split.rest %} hidden{% endif %}>
@@ -51,7 +52,7 @@
       <p class="hint" data-hint-group>These files stay in the folder and belong to the group.</p>
       <ul class="split-rest">{% for name, choice in split.rest.items() %}{{ file_row(name, choice) }}{% endfor %}</ul>
     </section>
-    <div class="buttons"><button type="submit" class="primary">Split</button> <a href="/models/{{ model.record.id }}">Cancel</a></div>
+    <div class="buttons"><button type="submit" class="primary">Split</button> <a href="{{ back }}">Cancel</a></div>
   </form>
 </section>
 {% endblock %}

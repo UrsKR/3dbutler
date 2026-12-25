@@ -5,6 +5,7 @@ SPEC-005 (search, filters, sorting). Reading never writes anything (LIB-12).
 """
 
 import os
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
@@ -14,6 +15,7 @@ from . import discovery, groups
 from .creators import is_own_creation
 from .discovery import LABEL, AdoptionReport
 from .filetypes import (
+    FILE_TYPES,
     FileCategory,
     classify,
     filter_types,
@@ -23,7 +25,7 @@ from .filetypes import (
     type_key,
 )
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
-from .ignoring import IGNORE_NAME, ignored_files
+from .ignoring import IGNORE_NAME, folder_ignored, ignored_files, kept_separate
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import PART_NAME, set_part_names
@@ -71,6 +73,22 @@ class Problem:
     path: Path
     detail: str = ""
     fix: str = ""  # SPEC-041: the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
+
+
+class Reason(Enum):
+    """Why a folder is unclear (SPEC-050)."""
+
+    OWN_FILES = "own files"  # U1: model files of its own and sub-folders with model files
+    KINDS = "kinds"  # U2: its sub-folders are named after kinds of files
+    INNER_MODEL = "inner model"  # U3: a model with other models in it
+
+
+@dataclass
+class Question:
+    """SPEC-050 CLN-01: a folder the user is asked about before anything is done with it."""
+
+    path: Path
+    reason: Reason
 
 
 @dataclass
@@ -255,7 +273,9 @@ class ScanResult:
     not_adoptable: int = 0  # candidates reported as nested (ADD-07 a)
     groups: list[GroupEntry] = field(default_factory=list)
     empty_groups: list[GroupEntry] = field(default_factory=list)  # a rescan removes them (GRP-26)
-    ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), SPEC-060 SPL-11
+    ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), SPEC-060 SPL-11;
+    # without a name, the folder itself (SPEC-050 CLN-06)
+    questions: list[Question] = field(default_factory=list)  # in path order (SPEC-050 CLN-01)
 
 
 def check_root(root: Path) -> None:
@@ -289,6 +309,8 @@ def model_folders(directory: Path) -> tuple[list[str], list[str]]:
         kept = []
         for name in sorted((d for d in dirs if not is_ignored(d)), key=str.casefold):
             path = (inside / name).as_posix()
+            if folder_ignored(directory / path):  # SPEC-050 CLN-06
+                continue
             if any((directory / path / record).is_file() for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
                 left_out.append(path)
             else:
@@ -330,14 +352,29 @@ def _odd_name(name: str) -> bool:
         return True
 
 
+def _path_order(path: Path) -> list[str]:
+    return [part.casefold() for part in path.parts]
+
+
+# SPEC-050 U2: the file formats and words that name a kind of file rather than a model, as whole words
+_KINDS = re.compile(r"(?<![^\W_])(?:" + "|".join(sorted(
+    {re.escape(key) for ext, (_, _, label) in FILE_TYPES.items() for key in (ext[1:], label.lower())}
+    | {"supported", "unsupported", "presupported"})) + r")s?(?![^\W_])", re.IGNORECASE)
+
+
 def scan_library(root: Path) -> ScanResult:
     """Read the library: models (directories with a sidecar), groups (folders with a group record, SPEC-014),
     candidates for adoption (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02) and
     everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads."""
     check_root(root)
     folders: list[_Folder] = []
+    left_out: list[tuple[Path, str]] = []
     for current, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
+        if IGNORE_NAME in files and Path(current) != root and folder_ignored(Path(current)):  # SPEC-050 CLN-06
+            left_out.append((Path(current), ""))
+            dirs[:] = []
+            continue
         noted = ignored_files(Path(current)) if IGNORE_NAME in files else set()
         visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
         count = sum(1 for f in visible if is_model_file(f))
@@ -364,7 +401,29 @@ def scan_library(root: Path) -> ScanResult:
     for unit in units:
         around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
 
-    result = ScanResult(ignored=[(f.path, name) for f in folders for name in f.ignored])
+    def above(paths: set[Path]) -> set[Path]:
+        return {p for path in paths for p in path.parents if p != root and p.is_relative_to(root)}
+
+    over_models, over_records = above(models), above(models | records)
+    parts: dict[Path, list[Path]] = {}  # folder -> its direct sub-folders with model files
+    for f in below:
+        if f.model_files:
+            parts.setdefault(f.path.parent, []).append(f.path)
+
+    def by_kind(path: Path) -> bool:
+        """SPEC-050 U2."""
+        found = parts.get(path, [])
+        return (len(found) >= 2 and path not in over_records and all(_KINDS.search(p.name) for p in found)
+                and not kept_separate(path))
+
+    asked: set[Path] = set()
+    result = ScanResult(ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
+                                       key=lambda entry: (_path_order(entry[0]), entry[1].casefold())))
+
+    def ask(path: Path, reason: Reason) -> None:
+        asked.add(path)
+        result.questions.append(Question(path, reason))
+
     group_dirs: dict[Path, GroupEntry] = {}
     seen_ids: dict[str, Path] = {}
     for folder in folders:
@@ -374,6 +433,8 @@ def scan_library(root: Path) -> ScanResult:
                 result.problems.append(Problem(ProblemKind.LOOSE_FILES, path,
                                                plural(folder.model_files + folder.other_files, "file"),
                                                CREATE_MODELS if folder.model_files else ""))  # FIX-01
+            continue
+        if inside(path, asked):  # only the highest folder is asked about (SPEC-050 CLN-01, CLN-09)
             continue
         if path in records:
             if path not in group_like:
@@ -418,12 +479,18 @@ def scan_library(root: Path) -> ScanResult:
                 continue
             seen_ids[record.id] = path
             result.models.append(make_entry(root, path, record, group_dir))
+            if path in over_models:
+                ask(path, Reason.INNER_MODEL)
         elif folder.model_files:
-            if path in around:  # LIB-13; SPEC-041 Q-190: its loose model files can get model folders
+            if path in around and path not in over_records:
+                ask(path, Reason.OWN_FILES)
+            elif path in around:  # LIB-13; SPEC-041 Q-190: a category; its loose files can get model folders
                 result.problems.append(Problem(ProblemKind.NESTED, path, fix=CREATE_MODELS))
                 result.not_adoptable += 1
             else:
                 result.candidates.append(path)
+        elif by_kind(path):
+            ask(path, Reason.KINDS)
         elif folder.other_files:
             kind = ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES
             result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
@@ -436,6 +503,7 @@ def scan_library(root: Path) -> ScanResult:
             group.members.append(model.record.id)
     result.problems.extend(Problem(ProblemKind.GROUP_WITHOUT_MEMBERS, g.directory)
                            for g in result.groups if not g.members)  # GRP-26
+    result.questions.sort(key=lambda q: _path_order(q.path))
     return result
 
 
@@ -518,6 +586,8 @@ class Library:
         self.groups: list[GroupEntry] = []
         self.problems: list[Problem] = []
         self.ignored: list[tuple[Path, str]] = []
+        self.questions: list[Question] = []
+        self.adoption_label = LABEL
         self.refresh()
 
     def refresh(self, adopt: bool = False) -> AdoptionReport:
@@ -525,9 +595,9 @@ class Library:
         that can be adopted get a sidecar first (ADD-03)."""
         result = scan_library(self.root)
         report = AdoptionReport(not_adoptable=result.not_adoptable)
+        spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
+        self.adoption_label = label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
         if adopt and (result.candidates or result.empty_groups):  # no groups adopted (GRP-11 withdrawn, Q-291)
-            spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
-            label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
             for directory in result.candidates:
                 try:
                     report.adopted.append(discovery.adopt(directory, label).id)
@@ -548,6 +618,8 @@ class Library:
         self._groups_by_id = {g.record.id: g for g in self.groups}
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self.ignored = result.ignored
+        self.questions = result.questions
+        report.questions = len(result.questions)
         self._by_id = {m.record.id: m for m in self.models}
         self._link_groups()
         return report

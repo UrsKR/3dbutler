@@ -61,6 +61,7 @@ def test_category_folder_with_models_and_loose_model_files_offers_create(library
 def test_model_files_inside_a_model_offer_no_fix(library):
     model = make_model(library, "Figures/Knight")
     make_model(model, "parts")  # with a record of its own (SPEC-059 SUB-01)
+    (model / "3dbutler.json").write_text("{", encoding="utf-8")  # a readable one is asked about (SPEC-050)
     assert problem(library, ProblemKind.INNER_MODEL, model / "parts").fix == ""
 
 

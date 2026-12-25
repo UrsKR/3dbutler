@@ -122,7 +122,8 @@ def test_group_inside_a_group_is_still_reported(library):
 
 
 def test_own_files_and_model_subfolders_are_reported_nested(library):
-    """Q-291: a folder with own model files and model sub-folders is no group any more (SPEC-049, Q-245)."""
+    """Q-291: a folder with own model files and model sub-folders is no group any more; it is asked about
+    (SPEC-050 CLN-01)."""
     folder = library / "Toys" / "Figures" / "Robot"
     (folder / "Arm").mkdir(parents=True)
     (folder / "robot.3mf").write_bytes(b"3mf")
@@ -130,8 +131,7 @@ def test_own_files_and_model_subfolders_are_reported_nested(library):
     lib = Library(library)
     report = lib.refresh(adopt=True)
     assert not report.adopted and not lib.groups
-    assert [(p.kind, p.path.name) for p in lib.problems] == [
-        (ProblemKind.NESTED, "Robot"), (ProblemKind.INSIDE_NESTED, "Arm")]
+    assert not lib.problems and [q.path.name for q in lib.questions] == ["Robot"]
 
 
 # --- the tree and the filters (DEP-02, DEP-03) ------------------------------------------------

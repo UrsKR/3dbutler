@@ -1,6 +1,7 @@
 # SPEC-050: What is this folder? Sorting an unsorted library
 
-- Status: Draft, for the user's review (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+- Status: Approved (user, 2026-12-25), step 20c built 2026-12-25, waits for the user's check; steps 20d and
+  20e open (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
@@ -68,7 +69,7 @@ A folder is **unclear** when it has no record, is not ignored, lies in no model 
 - **U1, model inside model:** it holds model files and also has sub-folders with model files.
 - **U2, split by kind of file:** it holds no model files itself, has at least two sub-folders with model files,
   and the name of each of these contains, as a whole word, a file format known to 3D Butler (STL, 3MF, ...) or
-  "supported" or "unsupported". "Doorstep" does not count, and "Step stool" next to "Doorstep" is not U2.
+  "supported", "unsupported" or "presupported"; the plural ("STLs") counts too. "Doorstep" does not count, and "Step stool" next to "Doorstep" is not U2.
 
 **Not unclear:** a folder without a record that has loose model files and already holds models or groups with a
 record, at any depth. It is a category level; it stays in the problems list with "Create model folder(s)" for the
@@ -76,6 +77,12 @@ loose files (SPEC-041), so that no answer can turn a sorted category into one mo
 
 A folder with a model record that contains another model's record is unclear as well (**U3**). So is a folder like U2 whose
 sub-folders have already been adopted as models (**U4**), unless the user chose to keep them (CLN-12).
+
+Details settled while building step 20c (2026-12-25): the sub-folders of U1 may lie at any depth. A folder like U2 of
+which only some sub-folders are models is not asked about. After "Several models" for U2, a note in the file of
+CLN-06 keeps it from being asked about again. Models made by an answer get the keyword "auto-adopted" like those of a
+rescan, since their details are missing as well. Answers other than "Ignore" that lose details (CLN-07) lead
+to a confirmation page; "A group" for U3 names the outer model's details that a group cannot hold.
 
 A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC-060) or in the import list
 (CLN-10).

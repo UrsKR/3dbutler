@@ -101,7 +101,7 @@ def test_no_group_at_second_level(library):
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.groups == []
-    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Shelf")]
+    assert lib.problems == [] and [q.path.name for q in lib.questions] == ["Shelf"]  # SPEC-050 CLN-01
 
 
 def test_member_link_files(library):
@@ -199,7 +199,7 @@ def test_folder_inside_member_is_nested(library):
     assert (group / GROUP_FILE).exists()
     assert not (group / "Cloud" / "3dbutler.json").exists()  # as Home/Shelf with Variant (SPEC-004 AC-3)
     assert not (group / "Cloud" / "Variant" / "3dbutler.json").exists()
-    assert kinds(lib.problems) == [("INSIDE_NESTED", "Variant"), ("NESTED", "Cloud")]
+    assert lib.problems == [] and [q.path.name for q in lib.questions] == ["Cloud"]  # SPEC-050 CLN-01
     assert len(lib.groups[0].members) == 2
 
 

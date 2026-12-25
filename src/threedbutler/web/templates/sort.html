@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_ignored.html" import ignored_list %}
+{% block title %}What is this folder? - 3D Butler{% endblock %}
+{# SPEC-050 CLN-02 to CLN-07: one unclear folder at a time #}
+{% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
+{% macro choice(value, title) %}
+<label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}>
+  <span><strong>{{ title }}</strong><span class="hint">{{ caller() }}</span></span></label>
+{% endmacro %}
+{% block content %}
+<section class="narrow sort-page">
+  {% for level, message in messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}
+  {% if view %}
+  {% set q = view.question %}{% set reason = q.reason.name %}{% set lost = losses(view, "one") %}{% set group_lost = losses(view, "group") %}
+  <p class="hint">Folder {{ position }} of {{ total }}</p>
+  <h1>What is this folder?</h1>
+  <div class="sort-folder"><code>{{ key }}</code>
+    <form method="post" action="/sort/reveal" class="inline"><input type="hidden" name="path" value="{{ key }}"><button type="submit" class="small">Show folder</button></form></div>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>{% if reason == "OWN_FILES" %}It has model files of its own and also sub-folders with model files.
+    {%- elif reason == "KINDS" %}Its sub-folders are named after kinds of files, so they may belong to one model.
+    {%- else %}It is a model and contains other models, which are not shown at the moment.{% endif %}</p>
+  <dl class="fields">
+    <dt>{{ view.own|length|plural("file") }}</dt><dd>{{ names(view.own|map(attribute="name")|list, 12) if view.own else "none directly in the folder" }}</dd>
+    <dt>{{ view.folders|length|plural("sub-folder") }} with model files</dt>
+    <dd>{% set rows = [] %}{% for name, count in view.folders %}{% set _ = rows.append(name ~ " (" ~ count ~ ")") %}{% endfor %}{{ names(rows, 12) }}</dd>
+    {% if view.models %}<dt>{{ view.models|length|plural("model") }} inside</dt><dd>{{ names(view.models|map(attribute=1)|list, 12) }}</dd>{% endif %}
+  </dl>
+  <form method="post" action="/sort" class="form sort-form">
+    <input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="stamp" value="{{ view.stamp }}">
+    <fieldset><legend class="visually-hidden">What is this folder?</legend>
+      {% call choice("one", "One model") %}No file moves. The sub-folders become parts of the model.{% if lost %} The details of {{ names(lost, 5) }} are lost.{% endif %}{% endcall %}
+      {% if "several" in view.answers %}{% call choice("several", "Several models") %}{% if reason == "KINDS" %}No file moves. Each sub-folder with model files becomes a model where it is.{% else %}The folder's own files get folders of their own; you see which before anything moves. Sub-folders with model files become models where they are.{% endif %}{% endcall %}{% endif %}
+      {% if "group" in view.answers %}{% call choice("group", "A group") %}No file moves. {{ names(view.members, 5) }} {{ "becomes a member" if view.members|length == 1 else "become members" }}{% if view.own %}; the folder's own files belong to the group{% endif %}.{% if group_lost %} Some details of the model are lost, since a group has none.{% endif %}{% endcall %}{% endif %}
+      {% call choice("ignore", "Ignore and don't ask again") %}No file moves. {{ "The model is no longer shown, and" if view.record else "3D Butler neither shows nor reports the folder, and" }} everything in it is left alone.{% endcall %}
+    </fieldset>
+    {% if same > 1 %}<label class="sort-all"><input type="checkbox" name="all" value="1"> <span>The same answer for other folders like this one ({{ same - 1 }}). You choose them in the next step. Not possible with &ldquo;Several models&rdquo;.</span></label>{% endif %}
+    <div class="buttons"><button type="submit" class="primary">Continue</button>
+      <a href="/sort?after={{ key|urlencode }}">Later</a> <a href="/">Stop</a></div>
+  </form>
+  {% else %}
+  <h1>Sort folders</h1>
+  {% if total %}<p>That was the last one. {{ total|plural("folder") }} still {{ "needs" if total == 1 else "need" }} an answer.</p>
+  <div class="buttons"><a class="button" href="/sort">Start again</a> <a href="/">Back to the overview</a></div>
+  {% else %}<p>No folder needs an answer.</p>
+  <div class="buttons"><a class="button" href="/">Back to the overview</a></div>{% endif %}
+  {% endif %}
+  {% if library.ignored %}
+  <details class="sort-ignored"{% if not view %} open{% endif %}><summary>Ignored &middot; {{ library.ignored|length }}</summary>{{ ignored_list(library, "/sort") }}</details>
+  {% endif %}
+</section>
+{% endblock %}

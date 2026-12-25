@@ -168,7 +168,9 @@ The source folder is only read, never changed.
 - **D-16 Texts for nested folders (user, 2026-12-25).** One text for all cases was unclear. A folder without a record
   that has model files and holds candidates or models: "Not adopted: has model files of its own and models in its
   sub-folders". A candidate inside such a folder: "Not adopted: inside a folder that has model files of its own".
-  A model with a record inside another model: "Not shown: a model inside another model". The list of "Import
+  A model with a record inside another model: "Not shown: a model inside another model". Since SPEC-050 (step 20c)
+  most of these folders are asked about instead; the texts remain for categories that already hold records and for
+  a model inside one whose record cannot be read. The list of "Import
   folder" gives the first two reasons in the same words.
 - **D-15 Notes at every read (decided during step 4a, confirmed by the user 2026-12-16).** The reports of ADD-07 are made
   whenever the library is read, also at start; reading never writes (LIB-12). Only the

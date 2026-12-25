@@ -70,7 +70,15 @@ from ..ignoring import ask_again
 from ..importer import ImportRejected, UploadedFile, import_model
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..launchers import LauncherError, Launchers
-from ..library import CREATE_MODELS, DELETE_FOLDER, FileEntry, Library, LibraryNotFound
+from ..library import (
+    CREATE_MODELS,
+    DELETE_FOLDER,
+    FileEntry,
+    Library,
+    LibraryNotFound,
+    Question,
+    Reason,
+)
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
 from ..licenses import recognise as recognise_license
@@ -125,6 +133,9 @@ from ..settings import (
     validate_library_root,
 )
 from ..sidecar import now_iso, read_sidecar, write_sidecar
+from ..sorting import GROUP as MAKE_GROUP
+from ..sorting import IGNORE, ONE, SEVERAL, AnswerRefused, FolderChanged, look, losses
+from ..sorting import answer as give_answer
 from ..splitting import GROUP as AS_GROUP
 from ..splitting import (
     SEPARATE,
@@ -1853,7 +1864,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def split_page(request: Request, model, split: Split, by: str, seen: str, status_code: int = 200,
                    error: str | None = None):
-        return render(request, "split.html", status_code=status_code, model=model, split=split, by=by, stamp=seen,
+        page = f"/models/{model.record.id}"
+        return render(request, "split.html", status_code=status_code, title=model.record.title,
+                      directory=model.directory, action=f"{page}/split", base="?", back=page, split=split, by=by, stamp=seen,
                       is_model_file=is_model_file, error=error,
                       sub_folders=any(in_sub_folder(f.name) for f in model.files))
 
@@ -1872,6 +1885,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                                                     "alike to split it into several models.")
         return model, None
 
+    def split_from(form) -> tuple[Split, str]:
+        """The split as the page shows it, and how its proposal was made."""
+        def values(name: str) -> list[str]:
+            return [str(v) for v in form.getlist(name)]
+
+        by = "word" if form.get("by") == "word" else "name"
+        models = {key: SplitModel(title.strip(), []) for key, title in
+                  zip(values("model"), values("title"), strict=False)}
+        rest = {}
+        for name, to in zip(values("file"), values("to"), strict=False):
+            if to in models:
+                models[to].files.append(name)
+            else:
+                rest[name] = to
+        split = Split(str(form.get("result", "")), [m for m in models.values() if m.files], rest)
+        return split, by
+
     @app.get("/models/{model_id}/split")
     def split_get(request: Request, model_id: str):
         model, response = splittable_or_page(request, model_id)
@@ -1889,20 +1919,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         form = await request.form()
-
-        def values(name: str) -> list[str]:
-            return [str(v) for v in form.getlist(name)]
-
-        by = "word" if form.get("by") == "word" else "name"
-        models = {key: SplitModel(title.strip(), []) for key, title in
-                  zip(values("model"), values("title"), strict=False)}
-        rest = {}
-        for name, to in zip(values("file"), values("to"), strict=False):
-            if to in models:
-                models[to].files.append(name)
-            else:
-                rest[name] = to
-        split = Split(str(form.get("result", "")), [m for m in models.values() if m.files], rest)
+        split, by = split_from(form)
         seen = str(form.get("stamp", ""))
         try:
             outcome = await run_in_threadpool(split_model, model.directory, split, seen)
@@ -1921,6 +1938,185 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                               for name in outcome.not_deleted]
         level = outcome.directory.relative_to(state.library().root).parts
         return RedirectResponse(path_query(level), status_code=303)
+
+    # --- "What is this folder?" (SPEC-050) ----------------------------------------------------------
+
+    def questions_of(library) -> dict[str, Question]:
+        """The unclear folders by their path in the library, in the order in which they are asked about."""
+        return {inner_path(q.path, library.root): q for q in library.questions}
+
+    def order(key: str) -> list[str]:
+        return key.casefold().split("/")
+
+    def sort_page(request: Request, library, key: str | None, status_code: int = 200, error: str | None = None,
+                  chosen: str | None = None):
+        """CLN-02: the question about the folder, or the end of the list."""
+        questions = questions_of(library)
+        view = look(library.root, questions[key]) if key else None
+        messages, state.fix_messages = state.fix_messages, []
+        keys = list(questions)
+        same = [k for k in keys[keys.index(key):] if questions[k].reason is view.question.reason] if view else []
+        return render(request, "sort.html", status_code=status_code, library=library, key=key, view=view, error=error,
+                      messages=messages, total=len(keys), position=keys.index(key) + 1 if key else 0,
+                      same=len(same), chosen=view.preselected if view and chosen is None else chosen, losses=losses)
+
+    @app.get("/sort")
+    def sort_get(request: Request, at: str = "", after: str = ""):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        keys = list(questions_of(library))
+        if at and at not in keys:
+            return render(request, "not_found.html", status_code=404)
+        try:
+            return sort_page(request, library, at or next((k for k in keys if order(k) > order(after) or not after), None))
+        except OSError:  # gone since the library was read
+            state.rescan()
+            return RedirectResponse("/", status_code=303)
+
+    async def give_answers(library, what: str, folders: list[tuple[str, str]]) -> str:
+        """Carry out one answer for folders given as (path, stamp); reports each failure and goes on. Returns the
+        last failure of a changed folder."""
+        questions, done, changed = questions_of(library), [], ""
+        for key, stamp in folders:
+            try:
+                if key not in questions:
+                    raise AnswerRefused(f"{key} needs no answer any more. Nothing was changed.")
+                await run_in_threadpool(give_answer, library.root, questions[key], what, library.adoption_label, stamp)
+                done.append(questions[key].path.name)
+            except FolderChanged as exc:
+                changed = str(exc)
+                state.fix_messages.append(("warning", changed))
+            except AnswerRefused as exc:
+                state.fix_messages.append(("warning", str(exc)))
+        if done:
+            what_now = {ONE: ("is one model", "are one model each"), IGNORE: ("is ignored", "are ignored"),
+                        MAKE_GROUP: ("is a group", "are groups"),
+                        SEVERAL: ("is a category with separate models", "are categories")}[what]
+            text = f"{done[0]} {what_now[0]} now." if len(done) == 1 else f"{plural(len(done), 'folder')} {what_now[1]} now."
+            state.fix_messages.insert(0, ("notice", text))
+        state.rescan(adopt=what == SEVERAL)  # there, the sub-folders are adopted like new folders
+        thumbnails.prune(thumbnail_ids())  # PRV-13
+        return changed
+
+    @app.post("/sort")
+    async def sort_post(request: Request):
+        """CLN-03 to CLN-05, CLN-07: carries out the answer, or shows first what it splits, loses or is for."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        key, what, stamp = (str(form.get(name, "")) for name in ("path", "answer", "stamp"))
+        questions = questions_of(library)
+        if key not in questions:
+            return render(request, "not_found.html", status_code=404)
+        try:
+            view = look(library.root, questions[key])
+            if what not in view.answers:
+                return sort_page(request, library, key, 400, "Please choose what the folder is.")
+            if what == SEVERAL and view.question.reason is not Reason.KINDS:
+                return RedirectResponse("/sort/split?" + urlencode({"path": key}), status_code=303)
+            keys = list(questions)
+            alike = [k for k in keys[keys.index(key):] if questions[k].reason is view.question.reason]
+            if form.get("all") and what != SEVERAL and len(alike) > 1:
+                rows = [(k, look(library.root, questions[k])) for k in alike]
+                possible = [(k, v) for k, v in rows if what in v.answers]
+                return render(request, "sort_confirm.html", answer=what, rows=possible, losses=losses,
+                              left_out=len(rows) - len(possible))
+            if view.stamp == stamp and losses(view, what):
+                return render(request, "sort_confirm.html", answer=what, rows=[(key, view)], losses=losses, left_out=0)
+        except OSError:
+            state.rescan()
+            return RedirectResponse("/sort", status_code=303)
+        changed = await give_answers(library, what, [(key, stamp)])
+        if changed and key in questions_of(state.library()):
+            state.fix_messages = []
+            return sort_page(request, state.library(), key, 409, f"{changed} Please check the folder again.", what)
+        return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
+
+    @app.post("/sort/apply")
+    async def sort_apply(request: Request):
+        """CLN-05, CLN-07: the folders ticked on the confirmation page."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        form = await request.form()
+        what = str(form.get("answer", ""))
+        folders = [(key, stamp) for stamp, _, key in (str(v).partition(":") for v in form.getlist("folder"))]
+        if what not in (ONE, MAKE_GROUP, IGNORE):
+            return render(request, "not_found.html", status_code=404)
+        if not folders:
+            return RedirectResponse("/sort", status_code=303)
+        await give_answers(library, what, folders)
+        return RedirectResponse("/sort?" + urlencode({"after": folders[0][0]}), status_code=303)
+
+    @app.post("/sort/reveal")
+    async def sort_reveal(request: Request):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        key = str((await request.form()).get("path", ""))
+        question = questions_of(library).get(key)
+        if question is None:
+            return render(request, "not_found.html", status_code=404)
+        try:
+            opener.reveal(question.path)
+        except OSError as exc:
+            state.fix_messages = [("warning", f"{key} could not be opened in the file manager: {exc.strerror or exc}")]
+        return RedirectResponse("/sort?" + urlencode({"at": key}), status_code=303)
+
+    def folder_to_split(request: Request, key: str):
+        """CLN-03: an unclear folder with files of its own that may hold several models, or the page to show."""
+        library, response = library_or_page(request)
+        if response:
+            return None, response
+        question = questions_of(library).get(key)
+        try:
+            if question and question.reason is not Reason.KINDS and SEVERAL in look(library.root, question).answers:
+                return question.path, None
+        except OSError:
+            pass
+        return None, render(request, "not_found.html", status_code=404)
+
+    def folder_split_page(request: Request, key: str, folder: Path, split: Split, by: str, seen: str,
+                          status_code: int = 200, error: str | None = None):
+        return render(request, "split.html", status_code=status_code, split=split, by=by, stamp=seen, error=error,
+                      title=folder.name, directory=folder, action="/sort/split", folder_key=key,
+                      base="/sort/split?" + urlencode({"path": key}) + "&", back="/sort?" + urlencode({"at": key}),
+                      is_model_file=is_model_file, sub_folders=True)
+
+    @app.get("/sort/split")
+    def sort_split_get(request: Request, path: str = ""):
+        folder, response = folder_to_split(request, path)
+        if response:
+            return response
+        by = "word" if request.query_params.get("by") == "word" else "name"
+        return folder_split_page(request, path, folder, propose_split(folder, by), by, split_stamp(folder))
+
+    @app.post("/sort/split")
+    async def sort_split_post(request: Request):
+        """CLN-03: "Several models", with the split the page shows; the rescan adopts the sub-folders."""
+        form = await request.form()
+        key = str(form.get("path", ""))
+        folder, response = folder_to_split(request, key)
+        if response:
+            return response
+        split, by = split_from(form)
+        split.result = SEPARATE
+        seen = str(form.get("stamp", ""))
+        try:
+            outcome = await run_in_threadpool(split_model, folder, split, seen, state.library().adoption_label, 1)
+        except FilesChanged as exc:
+            state.rescan()
+            return folder_split_page(request, key, folder, propose_split(folder, by), by, split_stamp(folder), 409,
+                                     f"{exc} Please check the new proposal.")
+        except SplitRefused as exc:
+            return folder_split_page(request, key, folder, split, by, seen, 400, str(exc))
+        state.rescan(adopt=True)
+        thumbnails.prune(thumbnail_ids())  # PRV-13
+        state.fix_messages = [("notice", f"{folder.name} is a category with separate models now.")] + [
+            ("warning", f"{name} could not be deleted and is still in the folder.") for name in outcome.not_deleted]
+        return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
 
     async def change_category(request: Request, entry, old_group=None):
         """SPEC-048 DEP-16, DEP-19: move a model or a group (with its members, GRP-17) to the typed path; the

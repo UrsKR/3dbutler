@@ -63,7 +63,8 @@ def test_nested_model_is_reported(library):
     make_model(library, "Home/Slatwall/Shelf/Variant")
     result = scan_library(library)
     assert [m.record.title for m in result.models] == ["Shelf"]
-    assert [(p.kind, p.path.name) for p in result.problems] == [(ProblemKind.INNER_MODEL, "Variant")]
+    assert [(p.kind, p.path.name) for p in result.problems] == []
+    assert [q.path.name for q in result.questions] == ["Shelf"]  # SPEC-050 U3
 
 
 def test_invalid_sidecar_is_reported_and_others_still_load(library):

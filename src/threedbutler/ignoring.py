@@ -1,5 +1,7 @@
-"""Files the user told 3D Butler to ignore (SPEC-060 SPL-11): a small file in their folder names them, so that
-the note moves with the folder and holds on another computer. Ignored files are read as if they were not there."""
+"""What the user told 3D Butler about a folder without a record: a small file in it names the files to ignore
+(SPEC-060 SPL-11), says that the whole folder is ignored (SPEC-050 CLN-06), or that its sub-folders are separate
+models (CLN-03). So the note moves with the folder and holds on another computer. What is ignored is read as if it
+were not there."""
 
 import json
 from pathlib import Path
@@ -7,31 +9,61 @@ from pathlib import Path
 from .sidecar import SCHEMA_VERSION, write_json
 
 IGNORE_NAME = "3dbutler-ignore.json"
+_FOLDER, _SEPARATE = "folder", "separate"
 
 
-def ignored_files(directory: Path) -> set[str]:
-    """The names noted in the folder; none if there is no note or it cannot be read."""
+def _read(directory: Path) -> dict:
+    """The note; empty if there is none or it cannot be read."""
     try:
         data = json.loads((directory / IGNORE_NAME).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return set()
-    names = data.get("files") if isinstance(data, dict) else None
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def ignored_files(directory: Path) -> set[str]:
+    names = _read(directory).get("files")
     return {name for name in names if isinstance(name, str)} if isinstance(names, list) else set()
 
 
-def _write(directory: Path, names: set[str]) -> None:
-    write_json(directory, IGNORE_NAME, {"schema_version": SCHEMA_VERSION, "files": sorted(names, key=str.casefold)})
+def folder_ignored(directory: Path) -> bool:
+    """The folder and everything below it is ignored (CLN-06)."""
+    return _read(directory).get(_FOLDER) is True
+
+
+def kept_separate(directory: Path) -> bool:
+    """The user said that the sub-folders are models of their own (CLN-03)."""
+    return _read(directory).get(_SEPARATE) is True
+
+
+def _write(directory: Path, **changes) -> None:
+    """Change the note and keep the rest of it; a note that says nothing is removed. Raises OSError."""
+    note = {key: value for key, value in {**_read(directory), **changes}.items() if value}
+    note.pop("schema_version", None)
+    if note:
+        write_json(directory, IGNORE_NAME, {"schema_version": SCHEMA_VERSION, **note})
+    else:
+        (directory / IGNORE_NAME).unlink(missing_ok=True)
 
 
 def ignore_files(directory: Path, names) -> None:
     """Add names to the folder's note. Raises OSError."""
-    _write(directory, ignored_files(directory) | set(names))
+    _write(directory, files=sorted(ignored_files(directory) | set(names), key=str.casefold))
+
+
+def ignore_folder(directory: Path) -> None:
+    """Raises OSError."""
+    _write(directory, **{_FOLDER: True})
+
+
+def keep_separate(directory: Path) -> None:
+    """Raises OSError."""
+    _write(directory, **{_SEPARATE: True})
 
 
 def ask_again(directory: Path, name: str) -> None:
-    """Take a name out of the note; a note without names is removed. Raises OSError."""
-    left = ignored_files(directory) - {name}
-    if left:
-        _write(directory, left)
+    """Take a file out of the note, or the folder itself if name is empty. Raises OSError."""
+    if name:
+        _write(directory, files=sorted(ignored_files(directory) - {name}, key=str.casefold))
     else:
-        (directory / IGNORE_NAME).unlink()
+        _write(directory, **{_FOLDER: False})

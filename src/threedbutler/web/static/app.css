@@ -314,6 +314,20 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .group-choice a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* Splitting a model (SPEC-060) */
+.sort-folder { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin: .5rem 0; }
+.sort-folder code { overflow-wrap: anywhere; font-size: 1.15rem; font-weight: 600; }
+.sort-list code { font-size: .95rem; }
+.sort-page .fields { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.25rem; }
+.sort-page .fields dt { color: var(--muted); }
+.sort-page .fields dd { margin: 0; overflow-wrap: anywhere; }
+.sort-form fieldset { border: 0; margin: 1rem 0; padding: 0; display: grid; gap: .5rem; }
+.sort-form .sort-choice { display: flex; align-items: flex-start; gap: .6rem; margin: 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); font-weight: normal; cursor: pointer; }
+.sort-form .sort-choice:has(input:checked) { border-color: var(--accent); }
+.sort-form .sort-choice .hint { display: block; }
+.sort-form input[type=radio], .sort-form input[type=checkbox] { width: auto; flex: none; margin: .25rem 0 0; }
+.sort-form .sort-all, .sort-list label { display: flex; align-items: flex-start; gap: .6rem; font-weight: normal; margin: 0; }
+.sort-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .5rem; }
+.sort-ignored { margin-top: 2rem; }
 .split-link { font-size: .9rem; }
 .split-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); margin: .5rem 0; padding: .5rem .8rem; }
 .split-form .split-result label { display: flex; align-items: center; gap: .4rem; font-weight: normal; margin: .2rem 0; }
