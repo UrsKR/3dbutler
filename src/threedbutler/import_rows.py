@@ -9,10 +9,12 @@ from pathlib import Path
 from .category_paths import WithPath
 from .filetypes import is_ignored, is_model_file
 from .folder_import import import_folder
-from .group_import import find_members, import_group
+from .group_import import GroupMember, find_members, import_group
 from .groups import GROUP_RECORD_NAME
 from .ignoring import folder_ignored, keep_separate
-from .importer import UploadedFile, import_model, plan_target
+from .import_details import UNREADABLE, one_model, title_of
+from .import_details import group as group_details
+from .importer import Details, UploadedFile, import_model, plan_target
 from .library import (
     INSIDE_FOLDER,
     ProblemKind,
@@ -49,6 +51,7 @@ class Part:
     path: tuple[str, ...]
     folder: Path
     names: list[str]  # its files, as paths in folder
+    details: Details
 
 
 @dataclass
@@ -56,13 +59,35 @@ class Plan:
     """What an answer does."""
 
     parts: list[Part] = field(default_factory=list)  # for "Several models"
-    members: list[str] = field(default_factory=list)  # for "A group"
+    members: list[GroupMember] = field(default_factory=list)  # for "A group"
+    details: Details = field(default_factory=Details)  # of the one model or the group itself (CLN-17)
     left: list[str] = field(default_factory=list)  # what is not imported, as paths in the folder
     later: list[str] = field(default_factory=list)  # sub-folders that are asked about afterwards, relative to the source
 
     @property
     def titles(self) -> list[str]:
         return [part.title for part in self.parts]
+
+    @property
+    def models(self) -> list[Details]:
+        """What each of the new models brings along; for "One model", the plan's own details."""
+        return [each.details for each in [*self.parts, *self.members]] or [self.details]
+
+    @property
+    def brought(self) -> int:
+        """How many of the new models have details."""
+        return sum(1 for details in self.models if details.record)
+
+    @property
+    def left_out(self) -> list[str]:
+        """CLN-17: the details that are not taken over, for the user."""
+        own = list(self.details.left_out)
+        return own + [f"{text} ({each.title if isinstance(each, Part) else each.name})"
+                      for each in [*self.parts, *self.members] for text in each.details.left_out]
+
+    def spell(self, spelling: dict[str, str]) -> None:
+        for details in [self.details, *self.models]:
+            details.spell(spelling)
 
 
 @dataclass
@@ -90,6 +115,11 @@ class BulkCandidate(WithPath):
     @property
     def plan(self) -> Plan:
         return self.plans.get(self.answer, Plan())
+
+    @property
+    def brings_details(self) -> bool:
+        """Q-351."""
+        return any(plan.brought or plan.details.record for plan in self.plans.values())
 
 
 def _inside(path: Path, others) -> bool:
@@ -136,7 +166,16 @@ def _several(found: Found, source: Path, at) -> Plan:
     """The proposal of SPL-02 for the folder's own files; its clear sub-folders are models as they are."""
     folder, plan = found.folder, Plan()
     models, others = propose([f.name for f in list_files(folder)])
-    plan.parts = [Part(m.title, at(folder), folder, m.files) for m in models]
+    if (folder / SIDECAR_NAME).is_file():  # SPL-07: each gets the details of the folder's record
+        own = one_model(folder)
+        own.file_info, own.left_out = {}, [text for text in own.left_out if text == UNREADABLE]
+    else:
+        own = Details()
+    plan.parts = [Part(m.title, at(folder), folder, m.files, own) for m in models]
+    if len(plan.parts) == 1 and own.record:
+        plan.parts[0].title = own.record.title
+    if own.left_out:  # once, not for each of them
+        plan.details.left_out, own.left_out = own.left_out, []
     plan.left = list(others)
     for sub in sub_folders(folder):
         inner = find(sub)[0] if found.reason else []
@@ -144,8 +183,8 @@ def _several(found: Found, source: Path, at) -> Plan:
             if each.reason or each.group:
                 plan.later.append(each.folder.relative_to(source).as_posix())
             else:
-                plan.parts.append(Part(each.folder.name.strip(), at(each.folder.parent), each.folder,
-                                       [f.name for f in all_model_files(each.folder)]))
+                plan.parts.append(Part(title_of(each.folder), at(each.folder.parent), each.folder,
+                                       [f.name for f in all_model_files(each.folder)], one_model(each.folder)))
         if not inner and all_model_files(sub):
             plan.left.append(f"{sub.name}/")
     return plan
@@ -165,7 +204,8 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
         if not any(is_model_file(f.name) for f in files):
             continue
         path = for_all or (base if folder == source else at(folder.parent))
-        row = BulkCandidate(folder, folder.relative_to(source).as_posix(), folder.name.strip(), path, len(files), root,
+        row = BulkCandidate(folder, folder.relative_to(source).as_posix(),
+                            folder.name.strip() if each.reason is Reason.MODELS else title_of(folder), path, len(files), root,
                             each.reason)
         members, left = find_members(folder)
         if each.group and members:
@@ -179,10 +219,12 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
         if as_group:
             row.answers = [a for a in row.answers if a in (ONE, IGNORE)] or [ONE]
         row.answer = "" if each.reason is Reason.OWN_FILES else row.answers[0]  # CLN-04
+        if ONE in row.answers:
+            row.plans[ONE] = Plan(details=one_model(folder, each.reason))
         if SEVERAL in row.answers:
             row.plans[SEVERAL] = _several(each, source, at)
         if GROUP in row.answers:
-            row.plans[GROUP] = Plan(members=[m.name for m in members], left=[f"{name}/" for name in left])
+            row.plans[GROUP] = Plan(members=members, left=[f"{name}/" for name in left], details=group_details(folder))
         yield row
 
 
@@ -190,16 +232,18 @@ def carry_out(root: Path, row: BulkCandidate, label: str) -> list[Path]:
     """Import a row as answered; returns the new model folders, or the one group folder. All or nothing (ADD-45)."""
     category = "/".join(row.path)
     if row.answer == GROUP:
-        return [import_group(root, row.source, row.title, category, None, label=label)]
+        return [import_group(root, row.source, row.title, category, None, label=label, members=row.plan.members,
+                             details=row.plan.details)]
     if row.answer != SEVERAL:
-        return [import_folder(root, row.source, row.title, category, "", keywords=[label], whole=True)]
+        return [import_folder(root, row.source, row.title, category, "", keywords=[label], whole=True,
+                              details=row.plan.details)]
     made: list[Path] = []
     created: list[Path] = []
     try:
         for part in row.plan.parts:
             new = plan_target(root, part.title, part.path)[1]
             made.append(import_model(root, part.title, [UploadedFile.from_model(part.folder, n) for n in part.names],
-                                     category="/".join(part.path), keywords=[label]))
+                                     category="/".join(part.path), keywords=[label], details=part.details))
             created += new
         for level in {folder.parent for folder in made} - {root}:  # the user has said that they are separate (CLN-12)
             if any(q.path == level and q.reason is Reason.MODELS for q in scan_library(level.parent, level).questions):

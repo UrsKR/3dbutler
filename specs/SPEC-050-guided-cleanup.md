@@ -2,8 +2,8 @@
 
 - Status: Approved (user, 2026-12-25), step 20c built and checked by the user
   2026-12-25; step 20d built and checked by the user 2026-12-25; step
-  20e built and checked by the user 2026-12-25; step 20f open, added by the user the same day, with the questions
-  Q-350 and Q-351; Q-344 to Q-349 answered (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+  20e built and checked by the user 2026-12-25; step 20f, added by the user, built and checked by the
+  user the same day; the user interface of step 20 is still to be reviewed; Q-344 to Q-351 answered (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
@@ -165,12 +165,12 @@ get the keyword "auto-adopted", which marks models whose details are missing (Q-
 |----|-------------|----------|
 | CLN-17 | When an imported folder has a model record, the new model takes over its title, description, creator, license, keywords, source links, part names and chosen thumbnail. A group record is taken over in the same way, and its folder is imported as a group. The new records get IDs of their own. The category comes from the import as before. A record that cannot be read is reported, and the folder is imported without its details. The source stays unchanged. | Must |
 
-Proposed (2026-12-25), not yet approved; what each answer does with the details follows the library:
+Approved (user, 2026-12-25); what each answer does with the details follows the library:
 
 - **One model**, a folder with a record: its details. Models inside it lose theirs, except for the part names given
   there, as in CLN-07.
-- **One model**, several models named after kinds of files (U4): combined as in CLN-12. If description, creator or license differ:
-  Q-350.
+- **One model**, several models named after kinds of files (U4): combined as in CLN-12. If description, creator or license differ,
+  that detail is left empty, and the result names the model and what was left out (Q-350).
 - **Several models:** each model made from the files of a folder with a record gets that record's details; part names and
   thumbnail follow their files (SPL-07). Sub-folders with a record of their own keep their details.
 - **A group:** members with a record keep their details. If the folder itself has a model record, the group takes over title,
@@ -181,8 +181,10 @@ Proposed (2026-12-25), not yet approved; what each answer does with the details 
 - Part names and the thumbnail follow a file whose name has to be changed when copying (LIB-05).
 - Models without a record in the same import get "auto-adopted" as before; the result says how many models came with
   their details.
-
-Open questions for step 20f: Q-350, Q-351 (`open-questions.md`).
+- Details are always taken over; the list says which folders bring them along (Q-351).
+- Settled while building step 20f (2026-12-25): if the files of a folder with a record give a single model with "Several models", it
+  gets the record's title. The source links of a model with a record come from the record only, not from its link files
+  again. Values of a wrong kind in a record are left out.
 
 ## Acceptance criteria
 
@@ -214,10 +216,10 @@ Open questions for step 20f: Q-350, Q-351 (`open-questions.md`).
   later is shown once, above the list.
 - **AC-13** (CLN-16): Given an ignored folder and an ignored file in the source, then neither is imported and both are
   named under "Not imported".
-- **AC-14** (CLN-17, proposed): Given a folder with a model record (title, creator, keywords, a part name, a chosen thumbnail) in the
+- **AC-14** (CLN-17): Given a folder with a model record (title, creator, keywords, a part name, a chosen thumbnail) in the
   source, when it is imported from a list, then the new model has these details, an ID of its own, the import's date
   as "Added" and no keyword "auto-adopted"; the source is unchanged.
-- **AC-15** (CLN-17, proposed): Given a folder whose record cannot be read, when it is imported, then the model is created without
+- **AC-15** (CLN-17): Given a folder whose record cannot be read, when it is imported, then the model is created without
   details and the result names the folder.
 
 ## Out of scope

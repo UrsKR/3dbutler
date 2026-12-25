@@ -8,9 +8,9 @@
 <section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
   <p>Choose the folder of a model, or a folder with several models in it, at any depth. A folder with {{ model_types }}
-     files becomes a model; if it is unclear what a folder is, you are asked. Models of a list or a group are labelled
-     &ldquo;auto-adopted&rdquo;. The files are copied into the library, with the sub-folders of a model; the chosen
-     folder stays unchanged.</p>
+     files becomes a model; if it is unclear what a folder is, you are asked. Details from another 3D Butler library are
+     taken over; other models of a list or a group are labelled &ldquo;auto-adopted&rdquo;. The files are copied into the
+     library, with the sub-folders of a model; the chosen folder stays unchanged.</p>
   {% if last and last.finished %}<p class="hint"><a href="/models/bulk-import/progress">Result of the last import of several folders</a></p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
@@ -62,13 +62,16 @@
       {% if row.reason %}<p>{% if row.reason.name == "OWN_FILES" %}It has model files of its own and also sub-folders with model files
         {%- elif row.reason.name == "INNER_MODEL" %}It is a model and contains other models
         {%- else %}Its sub-folders are named after kinds of files, so they may belong to one model{% endif %}: {{ names(row.folders, 12) }}.</p>{% endif %}
+      {% if row.brings_details %}<p>Its 3D Butler details are taken over.</p>{% endif %}
       {% if row.answers|length > 1 %}{% include "_import_hint.html" %}{% endif %}
-      {% call choice("one", "One model") %}All {{ row.files|plural("file") }}; the sub-folders become parts of the model.{% endcall %}
+      {% call choice("one", "One model") %}All {{ row.files|plural("file") }}; the sub-folders become parts of the model.{% if row.plans.one.left_out %} Not taken over: {{ row.plans.one.left_out|join("; ") }}.{% endif %}{% endcall %}
       {% if several %}{% call choice("several", "Several models") %}The title becomes a level of the category, with the models {{ names(several.titles, 12) }}
         {%- if several.later %}. You are asked about {{ names(several.later, 5) }} afterwards{% endif %}
-        {%- if several.left %}. Not imported: {{ names(several.left, 5) }}{% endif %}.{% endcall %}{% endif %}
-      {% if members %}{% call choice("group", "A group") %}{{ members.members|length|plural("member") }}: {{ names(members.members, 12) }}. The folder's own files belong to the group
-        {%- if members.left %}. Not imported: {{ names(members.left, 5) }}{% endif %}.{% endcall %}{% endif %}
+        {%- if several.left %}. Not imported: {{ names(several.left, 5) }}{% endif %}
+        {%- if several.left_out %}. Not taken over: {{ several.left_out|join("; ") }}{% endif %}.{% endcall %}{% endif %}
+      {% if members %}{% call choice("group", "A group") %}{{ members.members|length|plural("member") }}: {{ names(members.members|map(attribute="name")|list, 12) }}. The folder's own files belong to the group
+        {%- if members.left %}. Not imported: {{ names(members.left, 5) }}{% endif %}
+        {%- if members.left_out %}. Not taken over: {{ members.left_out|join("; ") }}{% endif %}.{% endcall %}{% endif %}
     </fieldset>
     {% if row.answer %}<h2>Will be created</h2>
     <p class="import-target"><code>{{ row.target }}</code></p>{% endif %}
@@ -77,6 +80,8 @@
     <h2>Will be created</h2>
     <p class="import-target"><code>{{ preview.target }}</code></p>
 
+    {% if preview.details.record %}<p>Its 3D Butler details are taken over.</p>{% endif %}
+    {% if preview.details.left_out %}<p>Not taken over: {{ preview.details.left_out|join("; ") }}.</p>{% endif %}
     {% if preview.files %}
     <table class="import-files">
       <thead><tr><th>File</th><th>Type</th><th>Size</th></tr></thead>

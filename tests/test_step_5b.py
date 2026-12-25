@@ -98,7 +98,7 @@ def test_import_group_with_chosen_members(library, outside):
     """GRP-28: only the selected folders become members."""
     source = shelf(outside)
     group = import_group(library, source, "Shelf", "Home", "Slatwall", label=LABEL,
-                         members=[source / "Cloud", source / "4mm Hooks Spacer"])
+                         members=[m for m in find_members(source)[0] if m.name in ("Cloud", "4mm Hooks Spacer")])
     assert sorted(p.name for p in group.iterdir() if p.is_dir()) == ["4mm Hooks Spacer", "Cloud"]
 
 

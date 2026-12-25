@@ -10,11 +10,11 @@ from pathlib import Path
 
 from .category_paths import PathRefused, WithPath, levels_of, propose_path
 from .group_import import GroupMember, import_group
-from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, carry_out, find, rows
+from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, Plan, carry_out, find, rows
 from .importer import ImportRejected, plan_target
 from .library import check_root, list_files
 from .sidecar import SidecarError
-from .sorting import GROUP, SEVERAL
+from .sorting import GROUP, ONE, SEVERAL
 
 
 @dataclass
@@ -74,6 +74,11 @@ class BulkPreview:
     def has_choice(self) -> bool:
         """CLN-15: some row can become several models or be asked about."""
         return any(len(row.answers) > 1 for row in self.candidates)
+
+    @property
+    def says_becomes(self) -> bool:
+        """The list says what each row becomes, unless all are plain models."""
+        return self.has_choice or any(row.answer == GROUP or row.plan.left_out for row in self.candidates)
 
 
 def _inside(path: Path, other: Path) -> bool:
@@ -145,7 +150,7 @@ def _as_group(root: Path, source: Path, candidates: list[BulkCandidate], title: 
     if not title:
         raise ValueError("Please enter a title.")
     target, _ = plan_target(root, title, path)
-    members = [GroupMember(c.source, c.source.name, c.files) for c in candidates]
+    members = [GroupMember(c.source, c.title, c.files, c.plans[ONE].details) for c in candidates]
     return BulkGroup(source, source.name, title, path, _files(source), members, target)
 
 
@@ -167,6 +172,10 @@ class BulkJob:
     imported_groups: list[tuple[str, Path, int]] = field(default_factory=list)  # (relative, folder, members)
     finished: bool = False
     progress: Progress | None = None  # CLN-14
+    spelling: dict[str, str] = field(default_factory=dict)  # keywords as the library spells them (KEY-04a)
+    with_details: int = 0  # models that brought their details along (CLN-17)
+    member_details: int = 0  # the same for members of groups
+    not_taken_over: list[tuple[str, str]] = field(default_factory=list)  # (relative, details)
 
     def __post_init__(self):
         self.total = len(self.candidates)
@@ -175,11 +184,13 @@ class BulkJob:
         for candidate in self.candidates:
             self.current = candidate.relative
             whole = isinstance(candidate, BulkGroup)
+            plan = Plan(members=candidate.members) if whole else candidate.plan
+            plan.spell(self.spelling)
             try:
                 if whole:  # GRP-30
                     directories = [import_group(self.root, candidate.source, candidate.title,
                                                 "/".join(candidate.path), None, label=self.label,
-                                                members=[m.source for m in candidate.members])]
+                                                members=candidate.members)]
                 else:
                     directories = carry_out(self.root, candidate, self.label)
             except (OSError, ValueError) as error:  # ADD-24: report and go on
@@ -188,16 +199,20 @@ class BulkJob:
                 if self.progress and not whole:
                     self.progress.errors[candidate.relative] = reason
             else:
-                self._imported(candidate, directories, whole)
+                self._imported(candidate, plan, directories, whole)
             self.done += 1
         self.current = None
         self.finished = True
 
-    def _imported(self, candidate, directories: list[Path], whole: bool) -> None:
+    def _imported(self, candidate, plan: Plan, directories: list[Path], whole: bool) -> None:
+        if plan.members:
+            self.member_details += plan.brought
+        else:
+            self.with_details += plan.brought
+        self.not_taken_over += [(candidate.relative, text) for text in plan.left_out]
         for directory in directories:
             if whole or candidate.answer == GROUP:
-                members = candidate.members if whole else candidate.plan.members
-                self.imported_groups.append((candidate.relative, directory, len(members)))
+                self.imported_groups.append((candidate.relative, directory, len(plan.members)))
             else:
                 self.imported.append((candidate.relative, directory))
             if self.on_imported:
@@ -205,7 +220,7 @@ class BulkJob:
         if not whole:
             reason = NOT_A_MEMBER if candidate.answer == GROUP else NOT_IN_A_MODEL
             prefix = "" if candidate.relative == "." else f"{candidate.relative}/"
-            self.skipped.extend((prefix + name, reason) for name in candidate.plan.left)
+            self.skipped.extend((prefix + name, reason) for name in plan.left)
         if self.progress and whole:
             self.progress.done |= {m.source.relative_to(candidate.source).as_posix() for m in candidate.members}
         elif self.progress:

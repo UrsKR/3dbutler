@@ -1,4 +1,5 @@
-"""Step 20e in a real browser: "What is this folder?" in "Import folder" (SPEC-050 CLN-10, CLN-14, CLN-15, CLN-18)."""
+"""Steps 20e and 20f in a real browser: "What is this folder?" and details in "Import folder" (SPEC-050 CLN-10, CLN-14,
+CLN-15, CLN-17, CLN-18)."""
 
 import os
 import socket
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import pytest
 import uvicorn
-from conftest import SIDECAR, STL_BYTES
+from conftest import SIDECAR, STL_BYTES, make_model
 from playwright.sync_api import expect
 
 from threedbutler.settings import Settings, save_settings
@@ -96,3 +97,23 @@ def test_the_folder_itself(page, live):
     page.get_by_role("button", name="Import", exact=True).click()
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
     assert models(library) == ["Home/Box/Lid", "Home/Box/box"]
+
+
+def test_details_are_taken_over(page, live):
+    """AC-14, Q-350, Q-351."""
+    base, _, source = live
+    make_model(source, "Clamp", title="Table clamp", creator_name="Ann", keywords=["tool"])
+    make_model(source, "Elf/STL", creator_name="Ann", license="CC0")
+    make_model(source, "Elf/3MF", creator_name="Bob")
+    open_import(page, base, source)
+    expect(page.get_by_text("Brings 3D Butler details along")).to_have_count(2)
+    expect(page.get_by_text("Not taken over: the creator")).to_be_visible()
+    shot(page, "details")
+    page.get_by_label("Import Box").uncheck()
+    page.get_by_role("button", name="Import selected folders").click()
+    expect(page.get_by_text("2 with their details")).to_be_visible()
+    expect(page.get_by_text("Details that were not taken over:")).to_be_visible()
+    shot(page, "details-result")
+    page.goto(base)
+    page.get_by_role("link", name="Table clamp").first.click()
+    expect(page.get_by_text("Ann").first).to_be_visible()

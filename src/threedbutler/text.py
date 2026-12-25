@@ -10,6 +10,11 @@ def plural(count: int, singular: str, plural_form: str | None = None) -> str:
     return f"{count} {word}"
 
 
+def listed(items: list[str]) -> str:
+    """"a", "a and b", "a, b and c"."""
+    return " and ".join(filter(None, [", ".join(items[:-1]), *items[-1:]]))
+
+
 def inner_path(path: PurePath, root: PurePath) -> str:
     """A path inside the library or a folder, with "/" on all platforms (NFR-13)."""
     return path.relative_to(root).as_posix()

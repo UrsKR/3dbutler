@@ -475,6 +475,7 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .bulk-list .becomes { display: block; margin-top: .25rem; }
 /* SPEC-050 CLN-15: only the chosen answer is explained; all of them where :has is not supported */
 @supports selector(:has(*)) {
+  .bulk-list td:not(:has(option[value=one]:checked)) .becomes-one,
   .bulk-list td:not(:has(option[value=several]:checked)) .becomes-several,
   .bulk-list td:not(:has(option[value=group]:checked)) .becomes-group { display: none; }
 }

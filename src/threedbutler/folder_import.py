@@ -9,8 +9,10 @@ from pathlib import Path
 
 from .category_paths import Level, WithPath, levels_of, propose_path, resolve_levels
 from .filetypes import is_ignored, is_model_file, model_types_text
-from .importer import ImportRejected, UploadedFile, import_model, plan_target
+from .import_details import one_model, title_of
+from .importer import Details, ImportRejected, UploadedFile, import_model, plan_target
 from .library import FileEntry, all_model_files, check_root, model_files, model_folders
+from .sidecar import SIDECAR_NAME
 
 
 @dataclass
@@ -24,6 +26,7 @@ class FolderPreview(WithPath):
     skipped_directories: list[str]  # with a record of their own (SPEC-059 SUB-01)
     target: Path
     levels: list[Level]
+    details: Details  # what it brings along (SPEC-050 CLN-17)
 
 
 def _is_inside(path: Path, root: Path) -> bool:
@@ -53,7 +56,7 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
 def values_of(source: Path, title, category, subcategory) -> tuple[str, tuple[str, ...]]:
     """The title and the category path. None for both category and subcategory means "use the proposal"
     (ADD-42, SPEC-048 DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
-    title = source.name.strip() if title is None else title.strip()
+    title = title_of(source) if title is None else title.strip()  # SPEC-050 CLN-17
     if category is None and subcategory is None:
         return title, propose_path(source)
     return title, levels_of(category, subcategory)
@@ -72,16 +75,22 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
         source=source, title=title, path=path, files=model_files(source),
         skipped_directories=model_folders(source)[1],
         target=target, levels=[] if group_dir else resolve_levels(root, path),
+        details=one_model(source) if (source / SIDECAR_NAME).is_file() else Details(),
     )
 
 
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
                   subcategory: str | None = None, keywords: list[str] | None = None,
-                  group_dir: Path | None = None, whole: bool = False) -> Path:
+                  group_dir: Path | None = None, whole: bool = False,
+                  details: Details | None = None) -> Path:
     """ADD-43 to ADD-45, SPEC-059 SUB-08: copy the files of source and its sub-folders into a new model directory.
-    whole: with the models inside; the folder needs no model file of its own (SPEC-050 "One model")."""
+    whole: with the models inside; the folder needs no model file of its own (SPEC-050 "One model").
+    details: what it brings along, otherwise read here (CLN-17); keywords are for a model without any."""
     check_root(root)
     check_source(root, source, whole)
     title, path = values_of(source, title, category, subcategory)
     uploads = [UploadedFile.from_model(source, f.name) for f in (all_model_files if whole else model_files)(source)]
-    return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir)
+    if details is None and (source / SIDECAR_NAME).is_file():
+        details = one_model(source)
+    return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir,
+                        details=details)

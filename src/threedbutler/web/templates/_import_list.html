@@ -34,7 +34,7 @@
     {% endif %}
     {% if listing.has_choice %}{% include "_import_hint.html" %}{% endif %}
     <table class="bulk-list">
-      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if listing.has_choice %}<th>Becomes</th>{% endif %}{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
+      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if listing.says_becomes %}<th>Becomes</th>{% endif %}{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
       <tbody>
       {% for row in listing.rows %}
         <tr><td><input type="checkbox" name="selected" value="{{ row.relative }}"{% if row.selected %} checked{% endif %} aria-label="Import {{ row.relative }}"></td>
@@ -43,17 +43,20 @@
               {%- if row.reason.name == "OWN_FILES" %}Model files of its own, and sub-folders with model files
               {%- elif row.reason.name == "INNER_MODEL" %}A model with other models in it
               {%- else %}Sub-folders named after kinds of files{% endif %}: {{ names(row.folders, 5) }}</span>{% endif %}
+            {%- if row.brings_details %}<br><span class="hint">Brings 3D Butler details along</span>{% endif %}
             {%- if row.error %}<br><span class="row-error">Could not be imported: {{ row.error }}</span>{% endif %}</td>
-          {% if listing.has_choice %}<td>
+          {% if listing.says_becomes %}<td>
             {%- if row.answers|length > 1 %}<select name="answer:{{ row.relative }}" aria-label="What {{ row.relative }} becomes">
               {% if row.reason and row.reason.name == "OWN_FILES" or not row.answer %}<option value=""{% if not row.answer %} selected{% endif %}>Please choose</option>{% endif %}
               {% for answer in row.answers %}<option value="{{ answer }}"{% if row.answer == answer %} selected{% endif %}>{{ answer_names[answer] }}</option>{% endfor %}
             </select>
-            {%- for answer, plan in row.plans.items() %}<span class="hint becomes becomes-{{ answer }}">
+            {%- else %}{{ answer_names[row.answers[0]] }}{% endif %}
+            {%- for answer, plan in row.plans.items() if answer in row.answers and (answer != "one" or plan.left_out) %}
+            <span class="hint becomes{% if row.answers|length > 1 %} becomes-{{ answer }}{% endif %}">
               {%- if answer == "several" %}{{ names(plan.titles, 12) }}{% if plan.later %}{{ "; " if plan.titles }}asked about afterwards: {{ names(plan.later, 5) }}{% endif %}
-              {%- else %}Members: {{ names(plan.members, 12) }}{% endif %}
-              {%- if plan.left %}; not imported: {{ names(plan.left, 5) }}{% endif %}</span>{% endfor %}
-            {%- else %}{{ answer_names[row.answers[0]] }}{% endif %}</td>{% endif %}
+              {%- elif answer == "group" %}Members: {{ names(plan.members|map(attribute="name")|list, 12) }}{% endif %}
+              {%- if plan.left %}; not imported: {{ names(plan.left, 5) }}{% endif %}
+              {%- if plan.left_out %}{{ ". " if answer != "one" }}Not taken over: {{ plan.left_out|join("; ") }}{% endif %}</span>{% endfor %}</td>{% endif %}
           {% if not listing.as_group %}<td>{{ row.path_text }}</td>{% endif %}
           <td>{{ row.files }}</td></tr>
       {% endfor %}

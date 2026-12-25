@@ -35,6 +35,7 @@
           <li>Files in the sub-folders of a model belong to it: they are shown, imported and named after their sub-folder. Rescan the library to pick them up</li>
           <li>When it is unclear whether a folder is one model, several models or a group, 3D Butler asks instead of deciding alone</li>
           <li>Models that belong together can be combined into one model</li>
+          <li>Folders imported from another 3D Butler library keep their details</li>
         </ul>
       </description>
     </release>

@@ -67,6 +67,7 @@ from ..folder_import import import_folder, preview_folder, values_of
 from ..gcode import print_details
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..ignoring import ask_again
+from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
 from ..importer import ImportRejected, UploadedFile, import_model, plan_target
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
@@ -832,6 +833,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 found[0].reason or found[0].group or not has_model_files(path)):
             return None
         title, category = values_of(source, **(values or {"title": None, "category": None, "subcategory": None}))
+        if values is None and found[0].reason is Reason.MODELS:
+            title = source.name.strip()  # Q-341
         row = next(rows(library.root, source, found, (), (*category, title)), None)
         if row is None:
             return None
@@ -949,7 +952,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 if bulk_running():
                     return RedirectResponse("/models/bulk-import/progress", status_code=303)
                 return start_import(library, [row], [], 0, Progress(source, base=(*row.path, row.title)))
-            model_dir = await run_in_threadpool(import_folder, library.root, source, **values,
+            details = row.plan.details if row else one_model(source)
+            details.spell({k.casefold(): k for k, _ in library.keyword_counts()})  # KEY-04a
+            model_dir = await run_in_threadpool(import_folder, library.root, source, **values, details=details,
                                                 group_dir=chosen_group(library, group), whole=row is not None)
         except ValueError as exc:  # includes ImportRejected
             return import_folder_page(request, library, path, values, 400, str(exc), group, answer)
@@ -1013,7 +1018,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.import_progress = progress
         spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
         job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
-                      on_imported=state.add, skipped=skipped, not_selected=not_selected, progress=progress)
+                      on_imported=state.add, skipped=skipped, not_selected=not_selected, progress=progress, spelling=spelling)
         state.bulk_job = job
         threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
         return RedirectResponse("/models/bulk-import/progress", status_code=303)

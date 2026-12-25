@@ -6,13 +6,14 @@ SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
 import re
 import shutil
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
 from .category_paths import levels_of, resolve_levels
 from .editing import normalize_keywords, parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
+from .groups import GroupRecord
 from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import sanitize_name, unique_dir_name, unique_name
@@ -39,6 +40,33 @@ class UploadedFile:
 
     def open(self):
         return self.source.open("rb") if self.source else nullcontext(self.stream)
+
+
+@dataclass
+class Details:
+    """What an imported folder brings along (SPEC-050 CLN-17); read by import_details.py. File names are those of the
+    source."""
+
+    record: "ModelRecord | GroupRecord | None" = None  # None: there are none, or they cannot be read
+    file_info: dict[str, dict] = field(default_factory=dict)  # part names from the models inside
+    left_out: list[str] = field(default_factory=list)  # what is not taken over, for the user
+
+    def spell(self, spelling: dict[str, str]) -> None:
+        """KEY-04a: keywords as the library spells them (lower case -> spelling)."""
+        if isinstance(self.record, ModelRecord):
+            self.record.keywords = [spelling.setdefault(k.casefold(), k) for k in normalize_keywords(self.record.keywords)]
+
+    def fill(self, record: "ModelRecord | GroupRecord", names: dict[str, str]) -> None:
+        """Give the details to a new record; names: file in the source -> copied file (LIB-05)."""
+        info = (self.record.file_info if self.record else {}) | self.file_info
+        record.file_info = {names[name]: dict(entry) for name, entry in info.items() if name in names}
+        if self.record:
+            record.description, record.extra = self.record.description, dict(self.record.extra)
+            record.preview_file = names.get(self.record.preview_file)
+        if isinstance(self.record, ModelRecord) and isinstance(record, ModelRecord):
+            record.creator_name, record.license = self.record.creator_name, self.record.license
+            record.keywords = list(self.record.keywords)
+            record.source_urls = [url for url in self.record.source_urls if is_web_url(url)]
 
 
 def _base_name(filename: str) -> str:
@@ -68,9 +96,10 @@ def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -
 def import_model(root: Path, title: str, files: list[UploadedFile], *, category: str | None = None,
                  subcategory: str | None = None, keywords: list[str] | None = None,
                  description: str = "", source_urls: list[str] | None = None,
-                 group_dir: Path | None = None) -> Path:
+                 group_dir: Path | None = None, details: Details | None = None) -> Path:
     """Create a new model directory with copies of the given files. Returns the directory. category may hold the
-    whole path (SPEC-048 DEP-06). With group_dir, in that group folder (SPEC-035 MEM-04)."""
+    whole path (SPEC-048 DEP-06). With group_dir, in that group folder (SPEC-035 MEM-04). With
+    details that have a record, those count instead of the link files, keywords and description (SPEC-050 CLN-17)."""
     check_root(root)
     record = ModelRecord.new(title)  # raises ValueError for an empty title (MOD-02)
     levels = levels_of(category, subcategory)  # DEP-07
@@ -85,7 +114,7 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
         raise ImportRejected(str(error)) from error
     model_dir, created = plan_target(root, record.title, levels, group_dir)
     try:
-        write_model(model_dir, record, selected, urls, keywords, description)
+        write_model(model_dir, record, selected, urls, keywords, description, details)
     except BaseException:
         for directory in reversed(created):
             shutil.rmtree(directory, ignore_errors=True)
@@ -94,12 +123,13 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
 
 
 def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile], urls: list[str],
-                keywords: list[str] | None = None, description: str = "") -> None:
+                keywords: list[str] | None = None, description: str = "",
+                details: Details | None = None) -> dict[str, str]:
     """Create model_dir (and missing folders above it) with copies of the files and the sidecar. The caller
-    removes what was created if this fails (ADD-45)."""
+    removes what was created if this fails (ADD-45). Returns the names of the copies by those in the source."""
     model_dir.mkdir(parents=True)
     taken: dict[str, set[str]] = {}
-    copied: list[str] = []
+    copied: dict[str, str] = {}
     urls = list(urls)
     for upload in files:
         folder = "/".join(sanitize_name(level) for level in upload.folder.split("/")) if upload.folder else ""
@@ -110,7 +140,8 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
         target = model_dir / folder / name
         with upload.open() as stream, target.open("xb") as out:
             shutil.copyfileobj(stream, out, length=1024 * 1024)
-        copied.append(f"{folder}/{name}" if folder else name)
+        old = _base_name(upload.filename)
+        copied[f"{upload.folder}/{old}" if upload.folder else old] = f"{folder}/{name}" if folder else name
         if is_link_file(name) and not folder:
             url = read_link_file(target)
             if url:
@@ -118,5 +149,8 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     record.source_urls = list(dict.fromkeys(u for u in urls if is_web_url(u)))
     record.keywords = normalize_keywords(keywords or [])
     record.description = description.strip()
-    set_part_names(record, copied)  # SPEC-059 SUB-03
+    if details:
+        details.fill(record, copied)
+    set_part_names(record, copied.values())  # SPEC-059 SUB-03
     write_sidecar(model_dir, record)
+    return copied
