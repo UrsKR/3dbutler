@@ -13,17 +13,17 @@
     <input id="files" name="files" type="file" multiple required autofocus aria-describedby="files-hint">
     <p class="chosen-files" data-chosen-files aria-live="polite"></p>
     <p class="field-error" data-drop-problem role="alert"></p>
-    <p class="hint" id="files-hint">Choose files or drop them here. At least one model file ({{ model_types }}). Other files are copied as well;
+    <p class="hint" id="files-hint">Choose files or drop them here, or a folder without sub-folders.
+       At least one model file ({{ model_types }}). Other files are copied as well;
        links in .webloc, .url and .desktop files become source links.</p>
 
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ values.title }}" required>
 
     {% if group %}{# DLG-23: only from a group's page, in place of the category #}
-    <label for="group">Group</label>
-    <select id="group" name="group">
-      {% for id, label in groups %}<option value="{{ id }}"{% if group == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
+    <p class="fixed-label">Group</p>
+    <p class="fixed-value" data-fixed-group>{{ group_label }}</p>
+    <input type="hidden" name="group" value="{{ group }}">
     <p class="hint">The model is created in the group folder and takes the group's category.</p>
     {% else %}
     {{ path_field(values.category) }}{{ path_choices(category_paths) }}

@@ -1,5 +1,5 @@
 /*
- * "New model" (SPEC-061 DLG-21, DLG-25), as a dialog and as a page: the first model file proposes the title until the
+ * "New model" (SPEC-061 DLG-21, DLG-25, DLG-26), as a dialog and as a page: the first model file proposes the title until the
  * user types one, and files can be dropped on the form. Everything listens on the document, because the form comes and
  * goes with its dialog.
  */
@@ -7,6 +7,7 @@
   "use strict";
 
   const SHOWN = 10;  // names of chosen files
+  const DETAILS = ["3dbutler.json", "3dbutler-group.json"];
   let proposal = null;  // the title proposed last
 
   const form = () => document.querySelector("form[data-new-model]");
@@ -24,14 +25,18 @@
     input.form.querySelector("[data-chosen-files]").textContent =  // the browser itself names a single file only
       names.length < 2 ? "" : names.slice(0, SHOWN).join(", ") + (more > 0 ? ` and ${more} more` : "");
     input.form.querySelector("[data-drop-problem]").textContent = "";
+    if (event.detail === "kept") return;  // after a refusal: the title came back with the page
     const endings = input.form.dataset.newModel.split(" ");
     const model = names.find((name) => endings.some((ending) => name.toLowerCase().endsWith(ending)));
-    const title = input.form.elements.title;
-    if (model && (!title.value || title.value === proposal)) {
-      proposal = model.replace(/\.[^.]+$/, "");
-      title.value = proposal;
-    }
+    if (model) propose(input.form, model.replace(/\.[^.]+$/, ""));
   });
+
+  function propose(target, text) {
+    const title = target.elements.title;
+    if (title.value && title.value !== proposal) return;
+    proposal = text;
+    title.value = text;
+  }
 
   const withFiles = (event) => Boolean(form()) && event.dataTransfer && event.dataTransfer.types.includes("Files");
 
@@ -59,15 +64,57 @@
     event.preventDefault();
     mark(false);
     if (!over(event)) return;
+    const target = form();
+    const files = event.dataTransfer.files;
+    // the entries can be asked for only now, not after waiting for something
     const entries = [...event.dataTransfer.items].map((item) => item.webkitGetAsEntry && item.webkitGetAsEntry());
-    if (entries.some((entry) => entry && entry.isDirectory)) {
-      form().querySelector("[data-drop-problem]").textContent =
-        "A folder cannot be added here. To take over a whole folder, use \u201cImport folder\u201d.";
-      return;
+    const folder = entries.find((entry) => entry && entry.isDirectory);
+    if (!folder) {
+      if (files.length) choose(target, files);
+    } else if (entries.length > 1) {
+      refuse(target, "Only one folder can be dropped here, and no files with it." + ELSE);
+    } else {
+      fromFolder(folder).then((found) => {
+        if (!target.isConnected) return;
+        if (found.problem) return refuse(target, found.problem);
+        choose(target, found.files);
+        propose(target, folder.name);
+      }, () => refuse(target, "The folder could not be read." + ELSE));
     }
-    if (!event.dataTransfer.files.length) return;
-    const input = form().elements.files;
-    input.files = event.dataTransfer.files;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
   });
+
+  const ELSE = " To take over whole folders, use \u201cImport folder\u201d.";
+
+  function refuse(target, text) {
+    target.querySelector("[data-drop-problem]").textContent = text;
+  }
+
+  function choose(target, files) {
+    const input = target.elements.files;
+    input.files = files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  async function fromFolder(folder) {  // DLG-26
+    const reader = folder.createReader();
+    const entries = [];
+    for (;;) {  // the browser hands them out in portions
+      const portion = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+      if (!portion.length) break;
+      entries.push(...portion);
+    }
+    const shown = entries.filter((entry) => !entry.name.startsWith(".")
+      && !["thumbs.db", "desktop.ini"].includes(entry.name.toLowerCase()));  // as filetypes.is_ignored
+    if (shown.some((entry) => entry.isDirectory)) return { problem: "This folder has sub-folders." + ELSE };
+    if (shown.some((entry) => DETAILS.includes(entry.name))) {
+      return { problem: "This folder has 3D Butler details, which would be lost here." + ELSE };
+    }
+    if (!shown.length) return { problem: "This folder has no files in it." };
+    shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const transfer = new DataTransfer();
+    for (const entry of shown) {
+      transfer.items.add(await new Promise((resolve, reject) => entry.file(resolve, reject)));
+    }
+    return { files: transfer.files };
+  }
 })();

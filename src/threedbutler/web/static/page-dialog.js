@@ -107,7 +107,7 @@
         const input = state.dialog.querySelector(`input[type=file][name="${name}"]`);
         if (!input || !files.length) return;
         input.files = files;
-        input.dispatchEvent(new Event("change", { bubbles: true }));
+        input.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: "kept" }));
       });
       const field = state.dialog.querySelector("[autofocus]");
       if (field) field.focus();

@@ -269,7 +269,7 @@ def test_group_page_links_to_new_model_and_import(client):
 
 def test_new_model_page_with_group_chosen(client):
     page = text(client.get(f"/models/new?group={G_SHELF}"))
-    assert f'<option value="{G_SHELF}" selected>Shelf (Home / Slatwall)</option>' in page
+    assert f'name="group" value="{G_SHELF}"' in page and "Shelf (Home / Slatwall)" in page
     assert 'name="category"' not in page and "No group" not in page  # SPEC-061 DLG-23: in place of the category
 
 

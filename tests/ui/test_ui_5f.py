@@ -82,7 +82,7 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="New model in this group").click()
     dialog = page.get_by_role("dialog", name="New model")  # SPEC-061 DLG-20
-    expect(dialog.get_by_label("Group", exact=True)).to_have_value(GROUP)
+    expect(dialog.locator("[data-fixed-group]")).to_contain_text("Shelf")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)  # SPEC-061 DLG-23
     dialog.get_by_label("Title").fill("Bin")
     stl = tmp_path / "bin.stl"

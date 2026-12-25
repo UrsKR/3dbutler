@@ -123,9 +123,10 @@ several steps stay pages.
 | DLG-20 | "New model" is a dialog as in stage 23a (DLG-02 to DLG-12), opened from the "Import" menu and from a group's page. "Cancel" returns to the page below. After "Create model", the new model's page is shown, as today. | Must |
 | DLG-21 | The files come first. The title is proposed from the name of the first model file, without its ending, until the user has typed a title. | Must |
 | DLG-22 | Always visible are files, title and category. Keywords, source links and description are in a section "More details", which is closed unless something is entered in it. | Must |
-| DLG-23 | The group is asked for only if the dialog was opened from a group's page: then "Group", with that group chosen, stands in place of the category, which comes from the group. Otherwise there is no such field; the model can be moved into a group later (user, 2026-12-25). This changes SPEC-035 MEM-04 for "New model"; "Import folder" stays as it is. | Must |
+| DLG-23 | The group is asked for only if the dialog was opened from a group's page: then "Group" stands in place of the category, which comes from the group. It is shown as text and cannot be changed there (user, 2026-12-25). Otherwise there is no such field; the model can be moved into a group later (user, 2026-12-25). This changes SPEC-035 MEM-04 for "New model"; "Import folder" stays as it is. | Must |
 | DLG-24 | If the import is refused, the dialog stays open and the chosen files stay chosen, with everything else that was entered. | Must |
-| DLG-25 | Files can be dropped anywhere on the dialog, but not on the rest of the window (ADD-30 stays deferred otherwise). They replace the files chosen before, as choosing does. A dropped folder is refused with a hint to "Import folder". | Must |
+| DLG-25 | Files can be dropped anywhere on the dialog, but not on the rest of the window (ADD-30 stays deferred otherwise). They replace the files chosen before, as choosing does. A dropped folder: DLG-26. | Must |
+| DLG-26 | If a single folder without sub-folders is dropped, its files are chosen, without hidden files and those of the operating system, and the title is proposed from the folder's name. Refused with a hint to "Import folder", leaving the chosen files as they are: a folder with sub-folders, several folders, a folder together with files, and a folder with 3D Butler details, which only "Import folder" takes over. A folder without files is refused with a message (user, 2026-12-25). | Must |
 
 ### Acceptance criteria
 
@@ -133,16 +134,19 @@ several steps stay pages.
   `cable_clip.stl`, then the title is "cable_clip"; Cmd+Enter creates the model and shows its page.
 - **AC-21** (DLG-21): Given a title typed by the user, when files are chosen afterwards, then the title stays.
 - **AC-22** (DLG-22, DLG-23): Opened from the overview, there is no field for a group, and "More details" is closed.
-- **AC-23** (DLG-20, DLG-23): Opened from the group "Shelf", the group is chosen and there is no category; "Create model"
+- **AC-23** (DLG-20, DLG-23): Opened from the group "Shelf", the group is named and there is neither a category nor another group to choose; "Create model"
   creates a member of "Shelf", "Cancel" leads back to the group's page.
 - **AC-24** (DLG-24): Given only `readme.txt` is chosen, when the user creates the model, then the dialog shows the message,
   and `readme.txt`, title and category are still there.
 - **AC-25** (DLG-25): When `cable_clip.stl` is dropped on the dialog, then it is chosen as with the file field.
+- **AC-26** (DLG-26): Given the folder "Cable set" with `clip.stl`, `readme.txt` and a hidden file, when it is dropped on the
+  dialog, then the two files are chosen and the title is "Cable set". Given it has a sub-folder, it is refused with the
+  hint.
 
 ### To verify while building
 
-- Whether files can be dropped on the dialog in the application's own window (SPEC-039), per system. Open; verified in
-  Chromium only.
+- Whether files can be dropped on the dialog in the application's own window (SPEC-039), per system: works on macOS
+  (checked by the user, 2026-12-25); Windows and Linux open. Dropping a folder per DLG-26 in the own window: open.
 
 ### Built (2026-12-25)
 

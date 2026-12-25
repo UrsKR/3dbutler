@@ -57,7 +57,8 @@ def test_more_details_open_when_something_is_in_it(web, name):
 def test_from_a_group(web, library):
     """DLG-23, AC-23."""
     page = web.get(f"/models/new?group={SHELF}").text
-    assert re.search(rf'<option value="{SHELF}" selected>', page)
+    assert f'<input type="hidden" name="group" value="{SHELF}">' in page and "Shelf (Home)" in page
+    assert "<select" not in page  # fixed (user, 2026-12-25)
     assert 'name="category"' not in page
     assert f'href="/models/import-folder?group={SHELF}">Import folder</a>' in page
     assert f'href="/groups/{SHELF}" data-cancel' in page  # opened as a page
@@ -69,7 +70,7 @@ def test_from_a_group(web, library):
 def test_the_group_stays_after_a_refusal(web):
     response = web.post("/models", data={"title": "Bin", "group": SHELF}, files={"files": ("a.txt", b"x")})
     assert response.status_code == 400
-    assert f'<option value="{SHELF}" selected>' in response.text and 'name="category"' not in response.text
+    assert f'name="group" value="{SHELF}"' in response.text and 'name="category"' not in response.text
 
 
 def test_a_group_that_is_gone(web):

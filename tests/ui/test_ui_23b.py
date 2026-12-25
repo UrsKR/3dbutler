@@ -96,7 +96,7 @@ def test_files_give_the_title_and_the_key_creates(page, live, downloads):
     """AC-20, AC-22."""
     url, library = live
     dialog = open_new(page, url)
-    expect(dialog.get_by_label("Group", exact=True)).to_have_count(0)
+    expect(dialog.locator("[data-fixed-group]")).to_have_count(0)
     expect(dialog.get_by_label("Keywords")).to_be_hidden()
     shot(page, "empty")
     dialog.get_by_label("Files", exact=True).set_input_files([downloads / "readme.txt", downloads / "cable_clip.stl"])
@@ -132,7 +132,7 @@ def test_from_a_group(page, live, downloads):
     link = page.get_by_role("link", name="New model in this group")
     link.click()
     dialog = page.get_by_role("dialog", name="New model")
-    expect(dialog.get_by_label("Group", exact=True)).to_have_value(SHELF)
+    expect(dialog.locator("[data-fixed-group]")).to_have_text("Shelf (Home)")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)
     shot(page, "group")
     page.keyboard.press("Escape")
@@ -210,17 +210,80 @@ def test_drop_beside_the_dialog(page, live, downloads):
 
 
 def test_drop_a_folder(page, live, downloads):
-    """DLG-25."""
+    """AC-26: its files are chosen, its name is the title, also after a refusal."""
+    url, library = live
+    folder = downloads / "Cable set"
+    folder.mkdir()
+    (folder / "readme.txt").write_text("Print it.", encoding="utf-8")
+    for name in (".hidden.stl", ".DS_Store", "Thumbs.db"):
+        (folder / name).write_bytes(b"x")
+    dialog = open_new(page, url)
+    drop(page, [folder], *middle(dialog))
+    expect(dialog.get_by_label("Title")).to_have_value("Cable set")
+    assert chosen(dialog) == ["readme.txt"]
+    (folder / "clip.stl").write_bytes(STL_BYTES)
+    drop(page, [folder], *middle(dialog))
+    expect(dialog.locator("[data-chosen-files]")).to_contain_text("clip.stl")
+    assert sorted(chosen(dialog)) == ["clip.stl", "readme.txt"]
+    dialog.get_by_label("Category", exact=True).fill("Home")
+    dialog.get_by_text("More details").click()
+    dialog.get_by_label("Source links").fill("no link")
+    page.keyboard.press(CONFIRM)
+    expect(dialog.locator(".error")).to_be_visible()
+    expect(dialog.get_by_label("Title")).to_have_value("Cable set")
+    dialog.get_by_label("Source links").fill("")
+    page.keyboard.press(CONFIRM)
+    page.wait_for_url("**/models/*")
+    assert {p.name for p in (library / "Home/Cable set").iterdir()} == {"clip.stl", "readme.txt", "3dbutler.json"}
+
+
+def test_a_folder_with_many_files(page, live, downloads):
+    """AC-26: the browser hands them out in portions of a hundred."""
     url, _ = live
+    folder = downloads / "Letters"
+    folder.mkdir()
+    for number in range(230):
+        (folder / f"{number}.stl").write_bytes(STL_BYTES)
+    dialog = open_new(page, url)
+    drop(page, [folder], *middle(dialog))
+    expect(dialog.get_by_label("Title")).to_have_value("Letters")
+    assert len(chosen(dialog)) == 230
+    expect(dialog.locator("[data-chosen-files]")).to_contain_text("and 220 more")
+
+
+@pytest.mark.parametrize("case", ["sub-folder", "two folders", "folder and file", "details"])
+def test_folders_for_import_folder(page, live, downloads, case):
+    """DLG-26: refused with the hint; the files chosen before stay."""
+    url, _ = live
+    first, second = downloads / "one", downloads / "two"
+    for folder in (first, second):
+        folder.mkdir()
+        (folder / "part.stl").write_bytes(STL_BYTES)
+    paths = [first]
+    if case == "sub-folder":
+        (first / "more").mkdir()
+    elif case == "two folders":
+        paths.append(second)
+    elif case == "folder and file":
+        paths.append(downloads / "cable_clip.stl")
+    else:
+        (first / "3dbutler.json").write_text("{}", encoding="utf-8")
     dialog = open_new(page, url)
     dialog.get_by_label("Files", exact=True).set_input_files(downloads / "other.stl")
-    drop(page, [downloads / "a folder"], *middle(dialog))
+    drop(page, paths, *middle(dialog))
     problem = dialog.locator("[data-drop-problem]")
     expect(problem).to_contain_text("Import folder")
     assert chosen(dialog) == ["other.stl"]
-    shot(page, "folder")
     drop(page, [downloads / "cable_clip.stl"], *middle(dialog))
     expect(problem).to_be_empty()
+
+
+def test_an_empty_folder(page, live, downloads):
+    """DLG-26."""
+    url, _ = live
+    dialog = open_new(page, url)
+    drop(page, [downloads / "a folder"], *middle(dialog))
+    expect(dialog.locator("[data-drop-problem]")).to_contain_text("no files")
 
 
 def test_escape_waits_while_the_files_are_copied(page, live, downloads):

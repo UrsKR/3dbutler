@@ -222,6 +222,8 @@ input, select, textarea {
 .decide .aside { order: -1; margin-right: auto; }
 .page-dialog[aria-busy="true"] button.primary { opacity: .55; cursor: progress; }
 .drop-target { outline: 3px dashed var(--accent); outline-offset: -3px; }
+.fixed-label { font-weight: 600; margin: .6rem 0 0; }
+.fixed-value { margin: 0; }
 .chosen-files { font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
 .chosen-files:empty { display: none; }
 .more-fields { margin-top: .6rem; }

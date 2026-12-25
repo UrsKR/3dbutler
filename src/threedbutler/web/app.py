@@ -786,10 +786,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return [level.label for level in library.category_tree().levels()]
 
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
-        values, groups = values or {}, group_choices(library)
-        group = next((id for id, _ in groups if id == values.get("group")), None)  # SPEC-061 DLG-23
+        values = values or {}
+        group, group_label = next((g for g in group_choices(library) if g[0] == values.get("group")),
+                                  (None, None))  # SPEC-061 DLG-23
         return render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group,
-                      category_paths=path_choices(library), groups=groups, model_endings=" ".join(FILE_TYPES))
+                      category_paths=path_choices(library), group_label=group_label, model_endings=" ".join(FILE_TYPES))
 
     def chosen_group(library: Library, group_id: str):
         """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
