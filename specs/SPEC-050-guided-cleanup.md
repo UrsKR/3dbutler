@@ -1,86 +1,122 @@
-# SPEC-050: Guided clean-up of the library
+# SPEC-050: What is this folder? Sorting an unsorted library
 
-- Status: Draft (roadmap step 20; user, 2026-12-21; direction set with the user 2026-12-23: a wizard, one
-  problem at a time; comes before SPEC-049, which is on hold)
+- Status: Draft, for the user's review (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+  and 20d). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
-- Related: SPEC-004 (ADD-07, the problems list), SPEC-041 (folder fixes FIX-01 to FIX-07), SPEC-014 (groups),
-  SPEC-048, SPEC-049 (on hold), SPEC-001 (LIB-05, LIB-16, safe moves)
+- Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
+  SPEC-001 (LIB-13, LIB-16), SPEC-014 (groups), SPEC-041 (folder fixes)
 
 ## Purpose
 
-After the first rescan of an existing collection, the problems list can be long (a user reported 188
-problems, 2026-12-21): "If my library was structured, I wouldn't need a tool like this." That is when people
-need 3D Butler most (user, 2026-12-23). Today the list names each problem and offers some fixes (SPEC-041:
-show folder, delete empty folder, create model folders). A guided clean-up takes the user through the problems
-one at a time and proposes a fix for each, so that an unstructured collection becomes a library step by step.
+People need 3D Butler most when their collection is unsorted. Today a rescan decides alone what each folder
+is. It refuses some folders, and it gets others wrong without saying so. Instead, 3D Butler asks about the
+unclear folders before it adopts them.
 
 ## User story
 
-As a maker with an unstructured collection, I want 3D Butler to take me through the problems one by one,
-propose how to fix each and do it on my confirmation, so that I get a tidy library without sorting folders by
-hand.
+As a maker with an unsorted collection, I want 3D Butler to ask me what an unclear folder is, propose an answer
+and move files only with my consent, so that I get a tidy library in which I still find my way without 3D
+Butler.
 
-## Decisions
+## The two situations
 
-- Form: a wizard, one problem at a time, rather than a page per kind of problem (user, 2026-12-23).
-- Nested model folders are solved with groups where possible ("Make a group"), so that SPEC-049 may not be
-  needed (user, 2026-12-23).
-- Q-251: answered by the state of the specs: SPEC-048 is built ("too deep" no longer exists); SPEC-049 is on
-  hold and changes nothing first.
-- The order of the kinds and which fixes come first wait for the counts per kind of the library that gave
-  the feedback (Q-326).
+- **A, the library itself is unsorted:** the user makes an existing collection the library. It may be
+  reorganised only lightly.
+- **B, importing an unsorted folder:** the source is only read, and the user leaves the order in the library to
+  3D Butler.
 
-## Requirements (draft)
+## Facts
+
+- Checked with invented folders (2026-12-25):
+
+| Folder | Today | Reported |
+|--------|-------|----------|
+| Bundle: six files of four unrelated models | adopted as one model | no |
+| `Dragon/STL/`, `Dragon/Supported/` | adopted as two models "STL" and "Supported" | no |
+| `Lamp/` with `lamp.stl` and `images/` | adopted; `images/` neither shown nor imported | no |
+| `Box/` with `box.3mf` and `Lid/lid.stl` | neither adopted nor imported | yes |
+
+- In the library that gave the feedback, models inside models are the most frequent problem, and folders deeper
+  than category and subcategory the second (Q-326; user, 2026-12-25). SPEC-048 has solved the second.
+- In a tidy real collection, about two thirds of the model folders hold several differently named model files
+  (checked 2026-12-25). Counting the different first words of the names does not find bundles either: the four
+  folders with 8 or more are all one model with many parts, while a real sample bundle of 42 files has a single
+  first word, since all its names begin with the publisher's.
+
+## Decisions (user, 2026-12-25)
+
+- One question, "What is this folder?", replaces the wizard over the problems list.
+- Unclear folders are asked about before they are adopted.
+- **Light touch** in the library: every file keeps its name and stays below the folder it was in, and every move
+  needs the user's consent. A user who does not want files moved can ignore the folder, or choose one model or a
+  group instead.
+- Q-249: one answer for many folders, except "Several models". Q-250: no undo of a session. Q-331: "Ignore" is
+  kept in a file in the folder. Q-332: clear folders are adopted right away. Q-333: bundles are
+  not recognised; the user splits them (user, 2026-12-25).
+
+## Terms
+
+A folder is **unclear** when it has no record, is not ignored, lies in no model folder, and one of these is true:
+
+- **U1, model inside model:** it holds model files and also has sub-folders with model files.
+- **U2, split by kind of file:** it holds no model files itself, has at least two sub-folders with model files,
+  and the name of each of these contains a file format known to 3D Butler (STL, 3MF, ...) or "supported" or
+  "unsupported".
+
+A folder with a model record that contains another model's record is unclear as well (**U3**).
+
+A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC-060) or in the import list
+(CLN-10).
+
+## Requirements
+
+### Step 20c: the library
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| CLN-01 | The problems list offers "Clean up" when it reports at least one problem. It starts a wizard that shows one problem at a time, in the order of the kinds (Q-326) and within a kind alphabetically by path, with its place in the whole ("3 of 188"). | Must |
-| CLN-02 | Each step names the problem and its folder in plain words, shows a proposed fix with its effect (old and new paths, files concerned, as the rename preview does, LIB-14a) and offers: "Fix" (the proposal), other fixes where a kind has them, "Skip", "Show folder" (FIX-06) and "Stop". Which fixes per kind: Q-248, proposal below. | Must |
-| CLN-03 | Nothing is changed before the user chooses a fix; changes are safe (LIB-16): on failure, the steps already done are undone and the wizard names what went wrong. | Must |
-| CLN-04 | After a fix, the folders concerned are rescanned and the wizard moves to the next problem; problems that the fix solved or changed are taken into account (e.g. a group made from a nested folder solves the problems of its members). | Must |
-| CLN-05 | "Stop" ends the wizard; the problems list then shows what is left. Skipped problems stay in the list. | Must |
-| CLN-06 | Doing the same fix for the remaining problems of a kind at once: Q-249. | Should |
-| CLN-07 | Undo of a clean-up session: Q-250. | Could |
+| CLN-01 | A rescan adopts clear folders as today (ADD-01; Q-332) and does not adopt unclear ones. The rescan report and the overview say how many folders need an answer, with the action "Sort folders". Of unclear folders inside each other, only the highest counts. | Must |
+| CLN-02 | "Sort folders" shows one folder at a time: its path, its files and sub-folders, why 3D Butler asks, its place in the whole ("3 of 14"), and the question "What is this folder?" with the answers of CLN-03. It also offers "Show folder", "Later" (asked again next time) and "Stop". | Must |
+| CLN-03 | The answers, each with a line that says what it changes on disk: **One model** (one record; its sub-folders are part of it, SPEC-059); **Several models** (own files are split as in SPEC-060, with its page and consent; sub-folders with model files become models where they are, or are asked about if unclear); **A group** (a group record; each sub-folder with model files becomes a member, the folder's own files belong to the group); **Ignore and don't ask again**, below "Ignore" (CLN-06). "A group" is offered only when there are sub-folders with model files. In a group's member folder, only "One model" and "Ignore" are offered. | Must |
+| CLN-04 | "One model" is preselected: it moves nothing and can be changed later by splitting (Q-319). Nothing happens before the user confirms an answer. | Must |
+| CLN-05 | "One model", "A group" and "Ignore" can be applied to all remaining folders with the same reason (U1 to U3) at once, after a confirmation that lists them. "Several models" cannot, since every move needs its own consent (Q-249). | Should |
+| CLN-06 | An ignored folder and everything below it is neither adopted, shown nor reported. This is noted in a small file in the folder, `3dbutler-ignore.json`, which can instead name single files to ignore there (built in step 20a, SPEC-060 SPL-11). "Sort folders" lists the ignored folders and files with "Ask again", which removes the note (Q-331). | Must |
+| CLN-07 | For U3, "One model" removes the inner models' records and "A group" makes them members with their details kept. The confirmation names the models whose details would be lost. | Must |
+| CLN-08 | Every answer is safe (LIB-16): if it fails, everything is as before and the reason is shown. | Must |
+| CLN-09 | "Model folder inside another model folder" is no longer listed as a problem, since it is asked about. All other problems stay in the problems list with their fixes (SPEC-041). | Must |
 
-### Proposed fixes per kind (Q-248, to be confirmed)
+### Step 20d: importing a folder
 
-| Kind (ADD-07) | Proposed fix | Other fixes |
-|---------------|--------------|-------------|
-| Model folder inside another model folder, or containing one | "Make a group": the outer folder becomes a group (group record, SPEC-014 GRP-09), its folders with model files become members (with a sidecar, keyword "auto-adopted"), its own files the group's own files | "Move out": the inner folder moves next to the outer one (a safe move, LIB-15) |
-| Files outside any model folder | Create model folders (FIX-01) | — |
-| Folder with only other files | Show folder | Delete folder after a confirmation that names its files |
-| Empty folder | Delete folder (FIX-02) | — |
-| Folder name with odd characters or spaces | Rename to a usable name (LIB-05), with the new name shown | — |
-| Same id as another model | Give the copy a new id (the one found second, D-12 order) | — |
-| Invalid sidecar | Show folder (the user repairs or removes it) | Replace with a new sidecar (title from the folder name; the old file kept as a backup, to verify) |
-| Group without members | Remove the group record (the folder stays) | — |
-| Group folder inside a group or model folder | Show folder | — |
-| Could not be adopted | Show folder, with the reason | — |
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| CLN-10 | "Import folder" applies the same test. Unclear folders are rows of their own, marked "What is this folder?", with the answers of CLN-03; "Ignore" means "Do not import". Every other row with several differently named model files can be switched from "One model" to "Several models" by the user. This replaces skipping them, and always importing U1 as a group (GRP-27). | Must |
+| CLN-11 | The answers change only the copy; the source stays unchanged. For "Several models", the split is planned as in SPEC-060 and carried out while copying. | Must |
 
-## Acceptance criteria (draft)
+## Acceptance criteria
 
-- **AC-1** (CLN-01, CLN-02): Given a library with three problems, when the user chooses "Clean up", then the
-  first problem is shown as "1 of 3" with its proposed fix and the old and new paths, and nothing has changed.
-- **AC-2** (CLN-02, CLN-04, Q-248): Given `Figure/` with `figure.3mf` and the model folder `Figure/Base/`, when
-  the user chooses "Make a group", then `Figure/` holds a group record, "Base" is its member, `figure.3mf` its own
-  file, and the wizard goes on with the next problem.
-- **AC-3** (CLN-03): Given a fix whose move fails, then everything is as before and the wizard names the reason.
-- **AC-4** (CLN-05): Given the wizard at "2 of 5", when the user chooses "Stop", then the problems list shows
-  the problems left, the skipped one among them.
+- **AC-1** (CLN-01): Given the four folders of the table above without records, when the library is rescanned,
+  then "Lamp" and the bundle are adopted and the overview says that 2 folders need an answer.
+- **AC-2** (CLN-02 to CLN-04): Given `Box/` from the table, then "One model" is preselected; when it is
+  confirmed, then `Box/` has one record, no file has moved, and its page lists `lid.stl` with the part "Lid".
+- **AC-3** (CLN-03): Given `Box/`, when "A group" is confirmed, then the group "Box" has the member "Lid" and
+  the own file `box.3mf`, and no file has moved.
+- **AC-4** (CLN-03): Given `Set/` with `a.stl`, `b.stl` and `Set/Base/base.stl`, when "Several models" is
+  chosen, then the split page opens for `a.stl` and `b.stl` and nothing moves before its confirmation; going back leads to the question again.
+- **AC-5** (CLN-05): Given five U1 folders, when "One model" is applied to all, then the confirmation lists them
+  and each gets one record.
+- **AC-6** (CLN-06): Given an ignored folder, when the library is rescanned, then it is neither adopted nor
+  counted; after "Ask again" it is asked about.
+- **AC-7** (CLN-07): Given a model record in `Box/` and in `Box/Lid/`, when "One model" is chosen, then the
+  confirmation names "Lid"; with "A group", "Lid" keeps its details.
+- **AC-8** (CLN-10, CLN-11): Given the same folders outside the library, when they are imported with the answers
+  one model for "Dragon" and "Box" and several models for the bundle, then the library holds them accordingly
+  and the source is unchanged.
 
 ## Out of scope
 
-- Changes without the user's confirmation.
-- Fixes for the user's real collection during development (CLAUDE.md: read-only).
-- Recognising part folders by their names (SPEC-049 Q-315).
+- Moving files out of the folder they are in; the user can still move models and levels (SPEC-048).
+- Fixes for the other problems, beyond those of SPEC-041.
+- Recognising bundles (Q-333).
 
 ## Open questions
 
-- Q-248: the fixes per kind (table above): right, and anything missing?
-- Q-249: after a fix, offer "Do the same for the remaining <n> of this kind", with one confirmation that
-  lists them?
-- Q-250: an undo of a whole clean-up session (a log of the moves), or only the safety of each step?
-- Q-326: the order of the kinds: waits for the counts per kind from the library that gave the feedback (the
-  user will look them up).
-- Q-327: does the wizard remember skipped problems for the next time (e.g. "skip for good" per folder), or start
-  over each time?
+- None (Q-248 to Q-250, Q-326, Q-327, Q-331 to Q-333 answered; see Decisions).

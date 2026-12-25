@@ -1,9 +1,8 @@
 # SPEC-049: Model folders inside model folders
 
-- Status: Draft, on hold (user, 2026-12-23: not convinced; too close to groups to have both, even if some
-  functionality is lost; the guided clean-up, SPEC-050, comes first and may solve the nested cases with
-  groups). Refined with the user 2026-12-23 (Q-244 to Q-247, Q-315 to Q-320); kept for traceability. Proposed split: 19a the rule, the pages and inner models (NST-01 to NST-07, NST-11);
-  19b Import folder (NST-08 to NST-10).
+- Status: Withdrawn (user, 2026-12-25): too close to groups to have both. Replaced by SPEC-059 (files in a model's
+  sub-folders) and the question "What is this folder?" of SPEC-050. Refined 2026-12-23 (Q-244 to Q-247, Q-315 to
+  Q-320), never built; kept for traceability.
 - Owner: (user)
 - Related: SPEC-001 (LIB-13, LIB-14), SPEC-004 (ADD-02, ADD-07, ADD-43), SPEC-009 (PRV-05), SPEC-044, SPEC-014
   (GRP-08, GRP-10, GRP-27, GRP-30), SPEC-035 (MEM-03), SPEC-048 (DEP-16), SPEC-050
