@@ -36,6 +36,7 @@
     if (title.value && title.value !== proposal) return;
     proposal = text;
     title.value = text;
+    window.threedbutler.nameHint(target);
   }
 
   const withFiles = (event) => Boolean(form()) && event.dataTransfer && event.dataTransfer.types.includes("Files");

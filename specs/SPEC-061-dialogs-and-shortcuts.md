@@ -179,7 +179,7 @@ Asked for by the user on 2026-12-25, after stage 23b, and approved the same day 
 | DLG-30 | "Add folder" is a dialog (DLG-02 to DLG-12), opened from the "Add" menu and from a group's page. It first asks only for the folder. Choosing one in the folder browser continues at once; after typing or pasting a path, the main button "Continue" does (Q-370; confirmed by the user after trying it, 2026-12-25). | Must |
 | DLG-31 | If the folder becomes one model, the same dialog then shows title and category, proposed as today (ADD-42, SPEC-048 DEP-12), in the look of "Add model". The files are in a closed section named by their number, e.g. "12 files". What is not taken over stays visible. The folder can still be changed; that starts over with the proposals for the new one. | Must |
 | DLG-32 | If it is unclear what the folder is, the dialog also asks "What is this folder?", with the answers and preselection of today (SPEC-050 CLN-18). | Must |
-| DLG-33 | The line "Will be created" follows title, category and answer while they are changed. The button "Update preview" is removed. | Must |
+| DLG-33 | The path under "Will be created" and the button "Update preview" are removed. Only if the folder of the new model or group gets another name than the title, a hint below the title says so, in "Add folder" and in "Add model": "The folder will be called “Lid rack (2)”, because “Lid rack” already exists.", or "The folder will be called “A-B”, because the title is not possible as a folder name." It follows title, category and answer while they are changed. With "Several unrelated models" there is no hint, since the title becomes a category (user, 2026-12-25, after trying a line with the whole path). | Must |
 | DLG-34 | A folder in which several folders are found leads from the dialog to the list, which stays a page as it is today. After adding one model, its page is shown; after "Several models" or "A group", the progress page, as today. | Must |
 | DLG-35 | The group is as in DLG-23: opened from a group's page, it is shown as text in place of the category and cannot be changed; otherwise there is no such field (Q-371). This changes SPEC-035 MEM-04 for a single folder. What cannot go into a group is refused as today. | Must |
 | DLG-36 | If something is refused, the dialog stays open with the message and everything that was entered. | Must |
@@ -195,8 +195,9 @@ change (SPEC-004 ADD-40 to ADD-48, SPEC-050, SPEC-059).
 - **AC-30** (DLG-30, DLG-31): Given the overview, when the user opens "Add" > "Add folder" and chooses `Home/Kitchen/Lid rack/`
   in the folder browser, then the dialog shows title "Lid rack" and category "Home / Kitchen", and the files are in a
   closed section; Cmd+Enter adds the model and shows its page.
-- **AC-31** (DLG-33): When the title is changed to "Lid holder", then "Will be created" names `Lid holder` without a button
-  being pressed.
+- **AC-31** (DLG-33): Given `Home/Lid rack/` in the library, when "Lid rack" is to be added to "Home" with "Add folder" or
+  "Add model", then the hint names "Lid rack (2)"; when the title is changed to "Lid holder", then the hint disappears
+  without a button being pressed.
 - **AC-32** (DLG-32): Given an unclear folder, then the dialog asks what it is; with "Several models" the progress page
   follows.
 - **AC-33** (DLG-34): Given a folder that holds several model folders, then the list is shown as a page.
@@ -210,7 +211,7 @@ change (SPEC-004 ADD-40 to ADD-48, SPEC-050, SPEC-059).
 ### Built (2026-12-25)
 
 - Once a folder is recognised, its path is shown as text with "Choose another ...", which opens the folder browser there.
-- While the target cannot be named (no answer yet, a path that is refused), "Will be created" is hidden.
+- While the name cannot be told (no answer yet, a category that is refused), there is no hint (DLG-33).
 - After a refusal, the question what the folder is and its answer are kept too; before, they were lost in some cases.
 - Esc and "Cancel" work while a folder is looked at, but not while it is being added.
 - Opened by its address, "Add folder" is a page with the same steps.

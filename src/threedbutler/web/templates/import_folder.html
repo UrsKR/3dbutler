@@ -67,6 +67,7 @@
 
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ title }}" required autofocus>
+    <p class="hint name-hint" data-name-hint aria-live="polite">{{ name_hint }}</p>{# SPEC-061 DLG-33: name-hint.js #}
 
     {% if group %}
     {{ fixed_group(group, group_label) }}
@@ -98,10 +99,6 @@
         {%- if members.left_out %}. Not taken over: {{ members.left_out|join("; ") }}{% endif %}.{% endcall %}{% endif %}
     </fieldset>
     {% endif %}
-    <div data-target-shown{% if not target %} hidden{% endif %}>{# DLG-33: add-folder.js keeps it up to date #}
-      <p class="fixed-label">Will be created</p>
-      <p class="import-target"><code data-import-target aria-live="polite">{{ target or '' }}</code></p>
-    </div>
 
     <div class="buttons decide">
       <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>

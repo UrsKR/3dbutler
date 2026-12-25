@@ -343,7 +343,7 @@ def test_the_chosen_folder_is_asked_about(web, source):
 
 def test_a_clear_folder_is_not_asked_about(web, source):
     page = web.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
-    assert "What is this folder?" not in page and "Will be created" in page
+    assert "What is this folder?" not in page and "Will be created" not in page  # SPEC-061 DLG-33
 
 
 def test_the_chosen_folder_needs_an_answer(web, library, source):

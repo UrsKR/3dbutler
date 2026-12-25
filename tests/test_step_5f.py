@@ -307,7 +307,7 @@ def source(tmp_path):
 def test_import_folder_into_group(client, collection, source):
     """MEM-04: the preview shows the target in the group; the import creates the member."""
     page = text(client.get("/models/import-folder", params={"path": str(source), "group": G_SHELF}))
-    assert str(collection / "Home/Slatwall/Shelf/Wall bin") in page
+    assert "The folder will be called" not in page  # SPEC-061 DLG-33: only if the name differs
     assert f'name="group" value="{G_SHELF}"' in page and "<select" not in page  # SPEC-061 DLG-35: fixed
     assert 'name="category"' not in page
     response = client.post("/models/import-folder", data={

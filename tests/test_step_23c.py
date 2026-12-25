@@ -97,21 +97,40 @@ def test_a_refused_path(web, tmp_path):
     assert f'value="{missing}"' in unescape(response.text)
 
 
-def target(web, **params):
-    return web.get(f"{PAGE}/target", params=params).json()
+def hint(web, **params):
+    return web.get("/models/folder-name", params=params).json()["hint"]
 
 
-def test_the_target_while_typing(web, library):
-    """DLG-33, AC-31: the same as the import will use."""
-    assert target(web, title="Lid holder", category="Home / Kitchen") == {
-        "target": str(library / "Home/Kitchen/Lid holder"), "error": ""}
-    assert target(web, title="Hook", category="home/shelf")["error"]  # a group is no category
-    assert target(web, title="Box", category="Home", answer="several")["target"] == str(library / "Home/Box")
-    assert target(web, title="Hook", group=SHELF)["target"] != str(library / "Home/Shelf/Hook")  # the name is taken
-    assert target(web, title="Pot", group=SHELF)["target"] == str(library / "Home/Shelf/Pot")
-    assert target(web, title=" ", category="Home") == {"target": "", "error": "Please enter a title."}
-    assert target(web, title="Pot", group="gone")["error"]
+def test_the_hint_about_the_folder_name(web, library):
+    """DLG-33, AC-31: only if it differs from the title."""
+    make_model(library, "Home/Lid rack")
+    taken = "The folder will be called “Lid rack (2)”, because “Lid rack” already exists."
+    assert hint(web, title="Lid rack", category="Home") == taken
+    assert hint(web, title=" Lid rack ", category="home", answer="one") == taken
+    assert hint(web, title="lid rack", category="Home") == (
+        "The folder will be called “lid rack (2)”, because “lid rack” already exists.")
+    assert hint(web, title="Lid rack", category="Home", answer="group") == taken
+    assert hint(web, title="Lid rack", category="Home / Kitchen") == hint(web, title="Lid holder", category="Home") == ""
+    assert hint(web, title="A/B", category="Home") == (
+        "The folder will be called “A-B”, because the title is not possible as a folder name.")
+    assert "“Hook (2)”" in hint(web, title="Hook", group=SHELF)
     assert not (library / "Home/Kitchen").exists()
+
+
+@pytest.mark.parametrize("params", [
+    {"title": " "}, {"title": "..."}, {"title": "Pot", "group": "gone"}, {"title": "Hook", "category": "Home / Shelf"},
+    {"title": "Home", "answer": "several"}])
+def test_no_hint(web, params):
+    """Refusals are explained elsewhere; with "Several unrelated models" the title becomes a category."""
+    assert hint(web, **params) == ""
+
+
+def test_the_hint_is_there_from_the_start(web, library, source):
+    make_model(library, "Kitchen/Pot")
+    page = web.get(PAGE, params={"path": str(source / "Kitchen" / "Pot")}).text
+    assert "The folder will be called “Pot (2)”" in page and "Will be created" not in page
+    response = web.post("/models", data={"title": "Pot", "category": "Kitchen"}, files={"files": ("a.txt", b"x")})
+    assert response.status_code == 400 and "The folder will be called “Pot (2)”" in response.text
 
 
 def test_opened_as_a_dialog(web):

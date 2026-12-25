@@ -63,7 +63,7 @@ def test_import_folder_end_to_end(page, live, source):
     expect(dialog.get_by_text("Existing: Home. New: Kitchen.")).to_be_visible()  # DEP-13
 
     dialog.get_by_label("Category", exact=True).fill("Home")
-    expect(dialog.locator(".import-target")).to_contain_text(str(library / "Home" / "Lid rack"))
+    expect(dialog.get_by_text("Existing: Home.")).to_be_visible()
 
     dialog.get_by_role("button", name="Add folder").click()
     expect(page.get_by_role("heading", name="Lid rack")).to_be_visible()

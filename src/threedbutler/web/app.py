@@ -788,11 +788,35 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         """SPEC-048 DEP-06: every existing level, with its whole path, for the suggestions of a path field."""
         return [level.label for level in library.category_tree().levels()]
 
+    def name_hint(library: Library, title: str, category: str | None, answer: str | None, group: str) -> str:
+        """SPEC-061 DLG-33: says so if the folder of a new model or group gets another name than the title. Empty for
+        what would be refused, and for "Several unrelated models", where the title becomes a category."""
+        title = title.strip()
+        if not title or answer == SEVERAL:
+            return ""
+        try:
+            wanted = sanitize_name(title)
+            name = plan_target(library.root, title, parse_levels(category), chosen_group(library, group))[0].name
+        except (ValueError, OSError):
+            return ""
+        if name != wanted:
+            return f"The folder will be called “{name}”, because “{wanted}” already exists."
+        if name != title:
+            return f"The folder will be called “{name}”, because the title is not possible as a folder name."
+        return ""
+
+    @app.get("/models/folder-name")
+    def folder_name(request: Request, title: str = "", category: str = "", answer: str = "", group: str = ""):
+        """DLG-33: the hint while the user types."""
+        library, response = library_or_page(request)
+        return JSONResponse({"hint": "" if response else name_hint(library, title, category, answer, group)})
+
     def new_model_page(request: Request, library: Library, status_code: int = 200, error=None, values=None):
         values = values or {}
         group, group_label = known_group(library, values.get("group", ""))
         return render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group,
-                      category_paths=path_choices(library), group_label=group_label, model_endings=" ".join(FILE_TYPES))
+                      category_paths=path_choices(library), group_label=group_label, model_endings=" ".join(FILE_TYPES),
+                      name_hint=name_hint(library, values.get("title", ""), values.get("category"), None, group))
 
     def known_group(library: Library, group_id: str) -> tuple[str, str]:
         """SPEC-061 DLG-23, DLG-35: the group a form was opened from, with its label; empty if there is none."""
@@ -877,21 +901,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return resolve_levels(library.root, (*levels, title))[-1].folder
         return plan_target(library.root, title, levels, chosen_group(library, group))[0]
 
-    @app.get("/models/import-folder/target")
-    def import_folder_target(request: Request, title: str = "", category: str = "", answer: str = "",
-                             group: str = ""):
-        """SPEC-061 DLG-33: the target while the user types; the source is not read for it."""
-        library, response = library_or_page(request)
-        if response:
-            return JSONResponse({"target": "", "error": "The library is not available."}, status_code=503)
-        try:
-            if not title.strip():
-                raise ValueError("Please enter a title.")
-            found = folder_target(library, title.strip(), parse_levels(category), answer, group)
-        except (ValueError, OSError) as error:
-            return JSONResponse({"target": "", "error": str(error)})
-        return JSONResponse({"target": str(found), "error": ""})
-
     def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
                            status_code: int = 200, error: str | None = None, group: str = "",
                            answer: str | None = None):
@@ -919,11 +928,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 shown, status_code = error or f"The folder could not be read: {exc.strerror or exc}", 400
         group, group_label = known_group(library, group)
         typed = values if target is None and values else {}
+        title = typed.get("title", entry.title if entry else "")
         category = typed.get("category")
+        if entry and category is None:
+            category = entry.path_text
         return render(request, "import_folder.html", status_code=status_code, path=path, entry=entry, row=row,
-                      preview=None if row else entry, target=target, error=shown, file_type=file_type, listing=None,
-                      title=typed.get("title", entry.title if entry else ""),
-                      category=entry.path_text if entry and category is None else category,
+                      preview=None if row else entry, error=shown, file_type=file_type, listing=None,
+                      title=title, category=category,
+                      name_hint=name_hint(library, title, category, row and row.answer, group) if target else "",
                       last=state.bulk_job, group=group, group_label=group_label,
                       category_paths=path_choices(library))  # SPEC-048 DEP-06
 

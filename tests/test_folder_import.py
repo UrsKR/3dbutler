@@ -272,7 +272,7 @@ def test_preview_page_with_changed_values(client, source, library):
     page = client.get("/models/import-folder", params={"path": str(source), "previewed": str(source), "title": "Pot lid",
                                                        "category": "Kitchenware", "subcategory": ""})
     assert 'value="Pot lid"' in page.text
-    assert str(library / "Kitchenware" / "Pot lid") in page.text
+    assert 'value="Kitchenware"' in page.text and "New: Kitchenware." in page.text
 
 
 def test_preview_page_refusal(client, library):

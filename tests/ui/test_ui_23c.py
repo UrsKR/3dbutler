@@ -101,22 +101,37 @@ def test_choosing_continues_at_once(page, live):
     assert (library / "Kitchen/Lid rack/notes.txt").is_file()
 
 
-def test_the_target_follows(page, live):
-    """AC-31."""
+def test_the_hint_follows(page, live):
+    """AC-31 in "Add folder"."""
     url, library, source = live
+    make_model(library, "Kitchen/Lid rack")
     dialog = open_folder(page, url)
     type_path(dialog, source / "Kitchen/Lid rack")
-    target = dialog.locator("[data-import-target]")
-    expect(target).to_have_text(str(library / "Kitchen/Lid rack"))
+    hint = dialog.locator("[data-name-hint]")
+    expect(hint).to_have_text("The folder will be called “Lid rack (2)”, because “Lid rack” already exists.")
+    shot(page, "name-taken")
     dialog.get_by_label("Title").fill("Lid holder")
-    expect(target).to_have_text(str(library / "Kitchen/Lid holder"))
+    expect(hint).to_be_empty()
+    dialog.get_by_label("Title").fill("Lid rack")
+    expect(hint).to_contain_text("Lid rack (2)")
     dialog.get_by_label("Category", exact=True).fill("Home")
-    expect(target).to_have_text(str(library / "Home/Lid holder"))
-    dialog.get_by_label("Category", exact=True).fill("Home / Shelf")
-    expect(dialog.get_by_role("button", name="Add folder")).to_be_disabled()
-    expect(target).to_be_hidden()
+    expect(hint).to_be_empty()
+
+
+def test_the_hint_in_add_model(page, live):
+    """AC-31 in "Add model": also for a title proposed from the files."""
+    url, library, source = live
+    make_model(library, "lid")
+    page.goto(url)
+    page.get_by_text("Add", exact=True).click()
+    page.get_by_role("link", name="Add model").click()
+    dialog = page.get_by_role("dialog", name="Add model")
+    dialog.get_by_label("Files", exact=True).set_input_files(source / "Kitchen/Lid rack/lid.stl")
+    hint = dialog.locator("[data-name-hint]")
+    expect(hint).to_have_text("The folder will be called “lid (2)”, because “lid” already exists.")
+    shot(page, "name-taken-model")
     dialog.get_by_label("Category", exact=True).fill("Home")
-    expect(target).to_have_text(str(library / "Home/Lid holder"))
+    expect(hint).to_be_empty()
 
 
 def test_an_unclear_folder(page, live):
@@ -126,7 +141,7 @@ def test_an_unclear_folder(page, live):
     type_path(dialog, source / "Box")
     question = dialog.get_by_role("group", name="What is this folder?")
     expect(question).to_be_visible()
-    expect(dialog.locator("[data-import-target]")).to_be_hidden()
+    expect(dialog.locator("[data-name-hint]")).to_be_empty()
     names = question.locator("strong").all_inner_texts()
     assert names == ["None of this is final.", "One model", "Several unrelated models", "A group of related models"]
     hint = dialog.locator(".import-hint")
@@ -140,7 +155,6 @@ def test_an_unclear_folder(page, live):
     expect(dialog.get_by_role("alert").first).to_contain_text("Please choose what the folder is.")
     expect(dialog.get_by_label("Title", exact=True)).to_have_value("Crate")
     dialog.get_by_role("radio", name="Several unrelated models").check()
-    expect(dialog.locator("[data-import-target]")).to_contain_text("Crate")
     page.keyboard.press(CONFIRM)
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
     assert (library / "Crate/Lid/lid.stl").is_file()
@@ -169,7 +183,7 @@ def test_from_a_group(page, live):
     expect(page).to_have_url(f"{url}/groups/{SHELF}")
     page.get_by_role("link", name="Add folder to this group").click()
     type_path(dialog, source / "Kitchen/Pot")
-    expect(dialog.locator("[data-import-target]")).to_have_text(str(library / "Home/Shelf/Pot"))
+    expect(dialog.get_by_label("Title")).to_have_value("Pot")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)
     shot(page, "group")
     page.keyboard.press(CONFIRM)
@@ -189,11 +203,10 @@ def test_a_refused_path(page, live):
 
 def test_as_a_page(page, live):
     """DLG-12."""
-    url, library, source = live
+    url, _, source = live
     page.goto(f"{url}/models/import-folder")
     page.get_by_label("Folder", exact=True).fill(str(source / "Kitchen/Pot"))
     page.keyboard.press(CONFIRM)
     page.get_by_label("Title").fill("Stew pot")
-    expect(page.locator("[data-import-target]")).to_have_text(str(library / "Kitchen/Stew pot"))
     page.keyboard.press(CONFIRM)
     page.wait_for_url(re.compile("/models/[0-9a-f-]+$"))

@@ -225,7 +225,8 @@ input, select, textarea {
 .fixed-label { font-weight: 600; margin: .6rem 0 0; }
 .fixed-value { margin: 0; }
 .chosen-files { font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
-.chosen-files:empty { display: none; }
+.name-hint { color: var(--warn-text); }
+.name-hint:empty, .chosen-files:empty { display: none; }
 .more-fields { margin-top: .6rem; }
 .more-fields > summary { cursor: pointer; font-weight: 600; width: max-content; }
 kbd { font: inherit; font-size: .8em; opacity: .7; margin-left: .6em; white-space: nowrap; }
