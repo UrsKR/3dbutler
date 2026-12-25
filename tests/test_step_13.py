@@ -174,7 +174,7 @@ def test_footer_links_to_the_history(config_dir, library, path):
     client = client_having_seen(config_dir, library, threedbutler.__version__)
     page = client.get(path).text
     assert f"3D Butler {threedbutler.__version__}" in footer(page)
-    assert re.search(r'<a href="/whats-new">What(&#39;|\')s new</a>', footer(page))
+    assert re.search(r'<a href="/whats-new" data-dialog>What(&#39;|\')s new</a>', footer(page))
     assert 'class="version"' not in page
 
 

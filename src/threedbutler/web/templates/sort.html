@@ -3,11 +3,11 @@
 {# SPEC-050 CLN-02 to CLN-04, CLN-07: one unclear folder at a time #}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% macro choice(value, title) %}
-<label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}>
+<label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}{% if losses(view, value) %} data-dialog-first="/sort/confirm?path={{ key|urlencode }}&amp;answer={{ value }}"{% endif %}>
   <span><strong>{{ title }}</strong><span class="hint">{{ caller() }}</span></span></label>
 {% endmacro %}
 {% block content %}
-<section class="narrow sort-page">
+<section class="narrow sort-page"{% if view %} data-keys{% endif %}>
   {% for level, message in messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}
   {% if view %}
   {% set q = view.question %}{% set reason = q.reason.name %}{% set lost = losses(view, "one") %}{% set group_lost = losses(view, "group") %}
@@ -34,8 +34,8 @@
       {% if "group" in view.answers %}{% call choice("group", "A group") %}No file moves. {{ names(view.members, 5) }} {{ "becomes a member" if view.members|length == 1 else "become members" }}{% if view.own %}; the folder's own files belong to the group{% endif %}.{% if group_lost %} Some details of the model are lost, since a group has none.{% endif %}{% endcall %}{% endif %}
       {% if "ignore" in view.answers %}{% call choice("ignore", "Ignore and don't ask again") %}No file moves. {{ "The model is no longer shown, and" if view.record else "3D Butler neither shows nor reports the folder, and" }} everything in it is left alone.{% endcall %}{% endif %}
     </fieldset>
-    <div class="buttons"><button type="submit" class="primary">Continue</button>
-      <a href="/sort?after={{ key|urlencode }}">Later</a> <a href="/">Stop</a></div>
+    <div class="buttons decide"><a class="button" href="/" data-cancel>Stop</a> <a class="button" href="/sort?after={{ key|urlencode }}">Later</a>
+      <button type="submit" class="primary">Continue</button></div>
   </form>
   {% else %}
   <h1>Unclear folders</h1>

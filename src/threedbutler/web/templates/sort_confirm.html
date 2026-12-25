@@ -3,14 +3,14 @@
 {% block title %}{{ title }} - 3D Butler{% endblock %}
 {# SPEC-050 CLN-07: the details an answer loses, before anything changes #}
 {% block content %}
-<section class="narrow sort-page">
+<section class="narrow sort-page" data-keys>
   <h1>{{ title }}</h1>
   <div class="sort-folder"><code>{{ key }}</code></div>
   <p>{% if answer == "one" %}The folder becomes one model, and its sub-folders become parts.{% else %}The folder becomes a group, and its sub-folders with model files become members.{% endif %} No file moves.</p>
   <p class="warning">{% if answer == "one" %}The details of {{ "this model" if lost|length == 1 else "these models" }} are lost, such as keywords and description: {{ lost|join(", ") }}.{% else %}These details of the model are lost, since a group has none: {{ lost|join(", ") }}.{% endif %}</p>
   <form method="post" action="/sort">
     <input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="stamp" value="{{ view.stamp }}"><input type="hidden" name="answer" value="{{ answer }}"><input type="hidden" name="confirmed" value="1">
-    <div class="buttons"><button type="submit" class="primary">Make it {{ becomes }}</button> <a href="/sort?at={{ key|urlencode }}">Back</a></div>
+    <div class="buttons decide"><a class="button" href="/sort?at={{ key|urlencode }}" data-cancel autofocus>Back</a> <button type="submit" class="primary">Make it {{ becomes }}</button></div>
   </form>
 </section>
 {% endblock %}

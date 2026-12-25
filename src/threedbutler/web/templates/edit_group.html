@@ -3,7 +3,7 @@
 {% block scripts %}<script src="{{ static('edit.js') }}" defer></script>{% endblock %}
 {% block content %}
 {# SPEC-014 GRP-16: title, description and the group's own files; members are edited on their own pages #}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>Edit {{ group.record.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if conflict %}
@@ -28,7 +28,7 @@
       {% endif %}
       {% include "_rename_table.html" %}
       {# SPEC-001 D-1: the same button right below the table, so no scrolling to the end of the form #}
-      {% if not conflict and not plan.conflicts %}<div class="buttons"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
+      {% if not conflict and not plan.conflicts %}<div class="buttons decide"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
     </section>
     {% endif %}
 
@@ -43,7 +43,7 @@
     <fieldset class="part-names" id="part-names" data-title="{{ group.record.title }}" data-noun="group">
       <legend>Files of the group</legend>
       {% if rule_zero %}<p class="rule-zero hint" role="status">{{ rule_zero }}</p>{% endif %}
-      {% if tidy %}<a class="button tidy" href="/groups/{{ group.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
+      {% if tidy %}<a class="button tidy" href="/groups/{{ group.record.id }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
       {% if member_folders %}<button type="submit" form="member-folders" class="button tidy" data-confirm="{{ member_folders }}" data-confirm-action="Create">Move own model files into member folders</button>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
       {% if files %}
       <table class="part-table">
@@ -85,16 +85,16 @@
     <p class="hint">The group has no files of its own. Files are added on the <a href="/groups/{{ group.record.id }}">group page</a>; the members' files are edited on the members' pages.</p>
     {% endif %}
 
-    <div class="buttons">
+    <div class="buttons decide">
+      <a class="button" href="/groups/{{ group.record.id }}" data-cancel>Cancel</a>
       {% if not conflict %}<button type="submit" class="primary">{% if plan and not plan.conflicts %}Rename and save{% else %}Save{% endif %}</button>{% endif %}
-      <a href="/groups/{{ group.record.id }}">Cancel</a>
     </div>
   </form>
   <form id="delete-file" method="post" action="/groups/{{ group.record.id }}/delete-file" data-needs-saved></form>
   {% if member_folders %}<form id="member-folders" method="post" action="/groups/{{ group.record.id }}/member-folders" data-needs-saved></form>{% endif %}
   {% if not conflict %}
   <div class="danger-zone">
-    <a class="button danger" href="/groups/{{ group.record.id }}/delete" data-needs-saved>Delete group</a>
+    <a class="button danger" href="/groups/{{ group.record.id }}/delete" data-needs-saved data-dialog>Delete group</a>
   </div>
   {% endif %}
 </section>

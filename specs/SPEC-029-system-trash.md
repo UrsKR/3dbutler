@@ -31,8 +31,8 @@ No new dependency is added.
 | TRS-01 | The system shall allow deleting a file of a model on the edit page, after a confirmation that names the file (formerly FIL-06; NFR-06). The sidecar cannot be deleted this way. | Must |
 | TRS-01a | After a file is deleted, its entry is dropped from `file_info`; if it was the chosen thumbnail file, the thumbnail choice returns to automatic (SPEC-009); `updated_at` is set. | Must |
 | TRS-01b | If a file cannot be deleted (e.g. locked by another program), nothing is changed and the reason is shown. | Must |
-| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Remove from 3D Butler only": only the sidecar is deleted, the files stay. The confirmation names the model and the number of files that would be deleted. (From step 23a, option (b) is "Forget this model" and ignores the folder instead: SPEC-061 DLG-13.) | Must |
-| TRS-02a | Option (b) leaves a folder with model files and no sidecar, which the next rescan would adopt again (SPEC-004 ADD-01). The confirmation says so. (Obsolete from step 23a: SPEC-061 DLG-13.) | Must |
+| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Forget this model": the folder is ignored, its files and its sidecar stay (since step 23a: SPEC-061 DLG-13; before, "Remove from 3D Butler only" deleted only the sidecar). The confirmation names the model and the number of files that would be deleted. | Must |
+| TRS-02a | ~~Option (b) leaves a folder with model files and no sidecar, which the next rescan would adopt again (SPEC-004 ADD-01). The confirmation says so.~~ | Withdrawn: a forgotten folder is not adopted again (SPEC-061 DLG-13, user, 2026-12-25) |
 | TRS-02b | After a model is deleted, the overview is shown with a message naming the model; its cached thumbnail is removed (PRV-13). | Must |
 | TRS-03 | Category and subcategory directories that become empty through TRS-02 are deleted (LIB-19). | Must |
 | TRS-04 | If deleting a model directory fails midway, the system shall report which files are left; it does not try to restore deleted files (with option A this is not possible). | Must |
@@ -43,7 +43,7 @@ No new dependency is added.
 - **AC-2** (TRS-01a): Given `old.stl` is the chosen thumbnail file, when it is deleted, then the thumbnail choice is automatic.
 - **AC-3** (TRS-01b): Given deleting the file fails, then the file is still in place and the message names the reason.
 - **AC-4** (TRS-02, TRS-03): Given model "Lid rack" is the only model in `Home/Kitchen`, when the user deletes it with "Delete model and files" and confirms, then `<root>/Home/Kitchen/` no longer exists and the model is not in the overview.
-- **AC-5** (TRS-02, TRS-02a): Given model "Lid rack" with `lid.stl`, when the user chooses "Remove from 3D Butler only" and confirms, then `3dbutler.json` is gone, `lid.stl` is still there, and the model is not in the overview until the next rescan.
+- **AC-5** (TRS-02): replaced by SPEC-061 AC-10 ("Forget this model").
 - **AC-6** (TRS-02): Given the user cancels the confirmation, then nothing changes.
 - **AC-7** (TRS-01, D-1): Given single-part model "Clip" with `clip.stl` and `notes.txt`, then its edit page lists both files with a delete icon, and the details page offers no delete action.
 

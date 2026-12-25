@@ -24,7 +24,7 @@
 </fieldset>
 {% endmacro %}
 {% block content %}
-<section class="narrow split-page">
+<section class="narrow split-page" data-keys>
   <h1>Split {{ title }}</h1>
   <p class="hint">Now in: <code>{{ directory }}</code></p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -59,7 +59,7 @@
       <p class="hint" data-hint="group">These files stay in the folder and belong to the group.</p>
       <ul class="split-rest">{% for name, choice in split.rest.items() %}{{ file_row(name, choice) }}{% endfor %}</ul>
     </section>
-    <div class="buttons"><button type="submit" class="primary">Split</button> <a href="{{ back }}">Cancel</a></div>
+    <div class="buttons decide"><a class="button" href="{{ back }}" data-cancel>Cancel</a> <button type="submit" class="primary">Split</button></div>
   </form>
 </section>
 {% endblock %}

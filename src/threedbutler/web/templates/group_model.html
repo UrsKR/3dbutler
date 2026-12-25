@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Group {{ model.record.title }} - 3D Butler{% endblock %}
-{% block scripts %}<script src="{{ static('move.js') }}" defer></script>{% endblock %}
 {% block content %}{# SPEC-048 DEP-17: the group targets; the category is changed on the details page (DEP-16) #}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>Group {{ model.record.title }}</h1>
   <p class="hint">Now in: <code>{{ model.directory }}</code></p>
   {% if member_of %}<p class="hint">Member of the group &ldquo;{{ member_of.record.title }}&rdquo;. To take it out of the group, change its category on its page.</p>{% endif %}{# SPEC-035 MEM-03; Q-302 #}
@@ -23,9 +22,9 @@
       <input id="group_title" name="group_title" value="{{ values.group_title }}" aria-label="Title of the new group" placeholder="Title of the new group">
       <p class="hint">{% if member_of %}The new group is created next to &ldquo;{{ member_of.record.title }}&rdquo;, in the same category; the model leaves &ldquo;{{ member_of.record.title }}&rdquo; and becomes the first member of the new group, unchanged.{% else %}A group folder with this title takes the model's place; the model becomes its first member, unchanged.{% endif %}</p>
     </div>
-    <div class="buttons">
+    <div class="buttons decide">
+      <a class="button" href="{{ base }}" data-cancel>Cancel</a>
       <button type="submit" class="primary">Move</button>
-      <a href="{{ base }}">Cancel</a>
     </div>
   </form>
 </section>

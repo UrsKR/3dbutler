@@ -150,7 +150,9 @@
     saveButton.type = "button";
     const cancel = element("button", "cancel", "Cancel");
     cancel.type = "button";
-    buttons.append(saveButton, cancel);
+    cancel.dataset.cancel = "";
+    buttons.append(cancel, saveButton);
+    window.threedbutler.showKeys(buttons);
     panel.append(label, input, status, buttons);
     place(button, panel);
     button.setAttribute("aria-expanded", "true");
@@ -178,7 +180,7 @@
   document.addEventListener("keydown", (event) => {
     if (!open) return;
     if (event.key === "Escape") { event.preventDefault(); close(true); return; }
-    if (event.target === open.input && event.key === "Enter") {
+    if (event.key === "Enter" && (event.target === open.input || event.metaKey || event.ctrlKey)) {  // SPEC-061 DLG-09
       event.preventDefault();
       save(open);
     }

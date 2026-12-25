@@ -25,7 +25,7 @@
     <span class="member-of">Member of <a href="/groups/{{ member_of.record.id }}">{{ member_of.record.title }}</a></span>
     {% endif %}
     {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303 #}
-    <a class="icon-link grouping" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}">{{ grouping_icon() }}</a>
+    <a class="icon-link grouping" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
     {% if splittable %}<a class="icon-link grouping" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
   </section>
 

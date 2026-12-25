@@ -70,7 +70,7 @@
     <h3>Not imported</h3>
     <ul class="bulk-skipped">{% for rel, reason in listing.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
     {% endif %}
-    {% if listing.rows %}<div class="buttons"><button type="submit" class="primary">Import selected folders</button> <a href="/">{{ "To the overview" if listing.started else "Cancel" }}</a></div>
+    {% if listing.rows %}<div class="buttons decide"><a class="button" href="/" data-cancel>{{ "To the overview" if listing.started else "Cancel" }}</a> <button type="submit" class="primary">Import selected folders</button></div>
     {% if listing.has_choice %}<p class="hint">Folders you do not select, or that have no answer yet, are listed again afterwards.</p>{% endif %}{% endif %}
   </form>
   {% endif %}

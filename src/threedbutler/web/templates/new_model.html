@@ -4,7 +4,7 @@
 {% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>
 <script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>New model</h1>
   <p>The selected files are copied into the library; the originals stay where they are.
      To take over a whole folder, use <a href="/models/import-folder">Import folder</a>.</p>
@@ -39,9 +39,9 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
 
-    <div class="buttons">
+    <div class="buttons decide">
+      <a class="button" href="/" data-cancel>Cancel</a>
       <button type="submit" class="primary">Create model</button>
-      <a href="/">Cancel</a>
     </div>
   </form>
 </section>

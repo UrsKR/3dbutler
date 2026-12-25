@@ -36,6 +36,7 @@
           <li>When it is unclear whether a folder is one model, several models or a group, 3D Butler asks instead of deciding alone</li>
           <li>Models that belong together can be combined into one model</li>
           <li>Folders imported from another 3D Butler library keep their details</li>
+          <li>Settings and other short decisions open in a dialog; Esc cancels, Cmd+Enter or Ctrl+Enter confirms</li>
         </ul>
       </description>
     </release>

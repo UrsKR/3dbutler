@@ -2,7 +2,7 @@
 {% from "_release.html" import release_text %}
 {% block title %}What's new - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow whats-new-history">{# SPEC-055 NEW-06: the full history, newest first #}
+<section class="narrow whats-new-history" data-keys>{# SPEC-055 NEW-06: the full history, newest first #}
   <h1>What's new</h1>
   {% for release in releases %}
   <section aria-label="3D Butler {{ release.version }}">
@@ -10,5 +10,6 @@
     {{ release_text(release) }}
   </section>
   {% endfor %}
+  <div class="buttons decide"><a class="button" href="/" data-cancel>Close</a></div>{# SPEC-061 DLG-01 #}
 </section>
 {% endblock %}

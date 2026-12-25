@@ -270,25 +270,18 @@ def test_delete_model_and_files_removes_empty_categories(library):
     """AC-4 (TRS-02, TRS-03)."""
     model = make_model(library, "Home/Kitchen/Lid rack", files=("lid.stl",))
     make_model(library, "Home/Other")
-    delete_model(library, model, keep_files=False)
+    delete_model(library, model)
     assert not (library / "Home" / "Kitchen").exists()
     assert (library / "Home" / "Other").is_dir()
-
-
-def test_remove_from_3dbutler_only_keeps_files(library):
-    """AC-5 (TRS-02, TRS-02a)."""
-    model = make_model(library, "Home/Lid rack", files=("lid.stl",))
-    delete_model(library, model, keep_files=True)
-    assert names(model) == ["lid.stl"]
 
 
 def test_delete_model_refuses_paths_outside_the_library(library, tmp_path):
     """Safety: only model folders below the root."""
     outside = make_model(tmp_path, "elsewhere")
     with pytest.raises(DeleteFailed):
-        delete_model(library, outside, keep_files=False)
+        delete_model(library, outside)
     with pytest.raises(DeleteFailed):
-        delete_model(library, library, keep_files=False)
+        delete_model(library, library)
     assert (outside / "model.stl").exists()
 
 
@@ -304,7 +297,7 @@ def test_delete_model_failure_names_what_is_left(library, monkeypatch):
 
     monkeypatch.setattr(deleting, "_unlink", unlink)
     with pytest.raises(DeleteFailed, match="locked.stl"):
-        delete_model(library, model, keep_files=False)
+        delete_model(library, model)
     assert (model / "locked.stl").exists()
 
 
@@ -321,18 +314,6 @@ def test_delete_model_page_and_choices(config_dir, library):
     assert not (library / "Home").exists()
     overview = client.get(response.headers["location"]).text
     assert "Lid rack" in overview and "was deleted" in overview
-    assert client.get(f"/models/{ID}").status_code == 404
-
-
-def test_remove_model_from_3dbutler_only_via_web(config_dir, library):
-    """AC-5 (TRS-02a, TRS-02b)."""
-    model = make_model(library, "Home/Lid rack", id=ID, files=("lid.stl",))
-    client = client_for(config_dir, library)
-    assert "rescan" in client.get(f"/models/{ID}/delete").text  # TRS-02a: the page says so
-    response = client.post(f"/models/{ID}/delete", data={"choice": "sidecar"}, follow_redirects=False)
-    assert names(model) == ["lid.stl"]
-    overview = client.get(response.headers["location"]).text
-    assert "removed from 3D Butler" in overview
     assert client.get(f"/models/{ID}").status_code == 404
 
 

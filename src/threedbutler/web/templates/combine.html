@@ -2,7 +2,7 @@
 {% block title %}Combine into {{ record.title }} - 3D Butler{% endblock %}
 {# SPEC-050 CLN-12, CLN-13: the one model, before anything changes #}
 {% block content %}
-<section class="narrow sort-page">
+<section class="narrow sort-page" data-keys>
   <h1>Combine into one model</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p>{{ proposal.models|length|plural("model") }} {{ "becomes" if proposal.models|length == 1 else "become" }} one: {{ proposal.models|join(", ") }}. No file moves.</p>
@@ -24,7 +24,7 @@
     <h2>{{ proposal.files|length|plural("file") }}</h2>
     <table class="files combine-files"><thead><tr><th>File</th><th>Part</th></tr></thead>
       <tbody>{% for name, part in proposal.files %}<tr><td>{{ name }}</td><td>{{ part }}</td></tr>{% endfor %}</tbody></table>
-    <div class="buttons"><button type="submit" class="primary">Combine</button> <a href="{{ back }}">Cancel</a></div>
+    <div class="buttons decide"><a class="button" href="{{ back }}" data-cancel>Cancel</a> <button type="submit" class="primary">Combine</button></div>
   </form>
 </section>
 {% endblock %}

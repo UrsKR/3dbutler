@@ -1,21 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Delete {{ model.record.title }} - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>Delete {{ model.record.title }}</h1>
-  {# SPEC-029 TRS-02, TRS-02a, D-2 #}
+  {# SPEC-029 TRS-02, D-2; SPEC-061 DLG-10, DLG-13 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="hint">Folder: <code>{{ model.directory }}</code></p>
-  <form method="post" action="/models/{{ model.record.id }}/delete" class="form delete-choices">
-    <div class="choice">
-      <button type="submit" name="choice" value="all" class="danger">Delete model and files</button>
-      <p class="hint">Deletes the folder with {{ model.files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <p><strong>Delete model and files</strong> deletes the folder with {{ model.files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <p><strong>Forget this model</strong> deletes nothing: the folder is ignored from now on, so that 3D Butler no longer shows the model. You can bring it back in the settings.</p>
+  <form method="post" action="/models/{{ model.record.id }}/delete" class="form">
+    <div class="buttons decide">
+      <button type="submit" name="choice" value="forget" class="aside">Forget this model</button>
+      <a class="button" href="/models/{{ model.record.id }}/edit" data-cancel autofocus>Cancel</a>
+      <button type="submit" name="choice" value="all" class="primary danger">Delete model and files</button>
     </div>
-    <div class="choice">
-      <button type="submit" name="choice" value="sidecar">Remove from 3D Butler only</button>
-      <p class="hint">Deletes only the model information (<code>3dbutler.json</code>); the files stay in the folder.{% if has_model_files %} The next rescan of the library adds the folder again, because it contains model files.{% endif %}</p>
-    </div>
-    <div class="buttons"><a href="/models/{{ model.record.id }}/edit">Cancel</a></div>
   </form>
 </section>
 {% endblock %}

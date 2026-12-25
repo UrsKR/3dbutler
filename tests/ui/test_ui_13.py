@@ -74,5 +74,5 @@ def test_history_from_the_settings_page(page, live):
     page.goto(f"{url}/settings")
     page.get_by_role("dialog", name=TITLE).get_by_role("button", name="Close").click()
     page.locator("footer").get_by_role("link", name="What's new").click()
-    expect(page).to_have_url(f"{url}/whats-new")
+    expect(page.get_by_role("dialog", name="What's new", exact=True)).to_be_visible()  # SPEC-061 DLG-01
     expect(page.get_by_role("heading", name="3D Butler 1.0.0")).to_be_visible()

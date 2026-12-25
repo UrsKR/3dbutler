@@ -183,7 +183,7 @@ def test_model_page_offers_the_pen_and_grouping(http):
     assert f'data-describe="model={HOOK}"' in button and 'data-path="Home / Slatwall"' in button
     assert 'aria-label="Change category of Hook"' in button
     assert f'href="/models/{HOOK}/group" aria-label="Add to a group"' in page
-    assert "/move" not in page
+    assert '/move"' not in page
     member = page_text(http.get(f"/models/{CLOUD}"))
     assert f'href="/models/{CLOUD}/group" aria-label="Change group"' in member
     assert 'data-path="Home / Slatwall"' in pen(member)
@@ -195,7 +195,7 @@ def test_group_page_offers_the_pen_but_no_move(http):
     button = pen(page)
     assert f'data-edit-category="/groups/{G_SHELF}/category"' in button
     assert f'data-describe="group={G_SHELF}"' in button
-    assert "/move" not in page and "/group\"" not in page
+    assert '/move"' not in page and "/group\"" not in page
 
 
 def test_group_page_shows_category_and_keywords_as_a_model_page(http):

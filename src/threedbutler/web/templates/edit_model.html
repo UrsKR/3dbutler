@@ -2,7 +2,7 @@
 {% block title %}Edit {{ model.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('edit.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>Edit {{ model.record.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if conflict %}
@@ -27,7 +27,7 @@
       {% endif %}
       {% include "_rename_table.html" %}
       {# SPEC-001 D-1: the same button right below the table, so no scrolling to the end of the form #}
-      {% if not conflict and not plan.conflicts %}<div class="buttons"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
+      {% if not conflict and not plan.conflicts %}<div class="buttons decide"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
     </section>
     {% endif %}
 
@@ -68,7 +68,7 @@
     <fieldset class="file-names" id="files">{# SPEC-029 D-1: single-part models have no part names list #}
       <legend>Files</legend>
       {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
-      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
+      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
       <table class="part-table">
         <tbody>
           {% for f in files %}
@@ -83,7 +83,7 @@
       <legend>Part names</legend>
       {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
       {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
-      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved>Tidy file names</a>{% endif %}
+      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
       {% if part_files %}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -122,15 +122,15 @@
     </fieldset>
     {% endif %}
 
-    <div class="buttons">
+    <div class="buttons decide">
+      <a class="button" href="/models/{{ model.record.id }}" data-cancel>Cancel</a>
       {% if not conflict %}<button type="submit" class="primary">{% if plan and not plan.conflicts %}Rename and save{% else %}Save{% endif %}</button>{% endif %}
-      <a href="/models/{{ model.record.id }}">Cancel</a>
     </div>
   </form>
   <form id="delete-file" method="post" action="/models/{{ model.record.id }}/delete-file" data-needs-saved></form>
   {% if not conflict %}
   <div class="danger-zone">{# SPEC-029 D-2: set apart from saving #}
-    <a class="button danger" href="/models/{{ model.record.id }}/delete" data-needs-saved>Delete model</a>
+    <a class="button danger" href="/models/{{ model.record.id }}/delete" data-needs-saved data-dialog>Delete model</a>
   </div>
   {% endif %}
 </section>

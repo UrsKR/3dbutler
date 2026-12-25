@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Delete {{ group.record.title }} - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow" data-keys>
   <h1>Delete {{ group.record.title }}</h1>
-  {# SPEC-014 GRP-18 #}
+  {# SPEC-014 GRP-18; SPEC-061 DLG-10 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="hint">Folder: <code>{{ group.directory }}</code></p>
-  <form method="post" action="/groups/{{ group.record.id }}/delete" class="form delete-choices">
-    <div class="choice">
-      <button type="submit" name="confirm" value="yes" class="danger">Delete group, members and files</button>
-      <p class="hint">Deletes the group folder with {{ group.member_models|length|plural("member") }} and {{ group.all_files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <p>Deletes the group folder with {{ group.member_models|length|plural("member") }} and {{ group.all_files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <form method="post" action="/groups/{{ group.record.id }}/delete" class="form">
+    <div class="buttons decide">
+      <a class="button" href="/groups/{{ group.record.id }}/edit" data-cancel autofocus>Cancel</a>
+      <button type="submit" name="confirm" value="yes" class="primary danger">Delete group, members and files</button>
     </div>
-    <div class="buttons"><a href="/groups/{{ group.record.id }}/edit">Cancel</a></div>
   </form>
 </section>
 {% endblock %}

@@ -211,6 +211,17 @@ input, select, textarea {
 .model-list .thumb-link { display: block; line-height: 0; }  /* OVR-07: the thumbnail opens the model */
 .types .type { display: inline-block; margin-right: .3rem; font-size: .75rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; }
 
+/* --- pages as dialogs, keys on buttons (SPEC-061) ------------------------------------- */
+.page-dialog { width: min(42rem, 92vw); max-height: 88vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem 0; background: var(--panel); color: var(--text); }
+.page-dialog::backdrop { background: var(--backdrop); }
+.page-dialog > .narrow { max-width: none; }
+.page-dialog h1 { font-size: 1.3rem; }
+.page-dialog > section > .buttons:last-child, .page-dialog > section > form:last-child > .buttons:last-child { position: sticky; bottom: -1px; background: var(--panel); border-top: 1px solid var(--line); padding: .75rem 0; }
+/* The deciding buttons, everywhere in the order of the folder browser: Cancel, then the main button, on the right */
+.decide { justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+.decide .aside { order: -1; margin-right: auto; }
+kbd { font: inherit; font-size: .8em; opacity: .7; margin-left: .6em; white-space: nowrap; }
+
 /* --- path picker (ADR-0002) ---------------------------------------------------------- */
 .path-field { display: flex; gap: .5rem; }
 .path-field input { flex: 1; }
@@ -385,7 +396,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .category-panel input { width: 100%; box-sizing: border-box; }
 .category-panel .panel-status { margin: 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
 .category-panel .panel-status.path-error { color: var(--error); }
-.category-panel .buttons { gap: .5rem; margin-top: .1rem; }
+.category-panel .buttons { justify-content: flex-end; gap: .5rem; margin-top: .1rem; }
 .card-category .category-panel { width: max(100%, 18rem); }  /* DEP-19: at the card */
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
@@ -439,9 +450,9 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 /* Step 3++: deleting (SPEC-029 D-1, D-2) and tidying (SPEC-034 D-2) */
 button.danger, .button.danger { color: var(--error); border-color: var(--error); background: var(--panel); }
 button.danger:hover, .button.danger:hover { background: var(--error-bg); }
+button.primary.danger { background: var(--error); color: var(--on-accent); }
+button.primary.danger:hover { background: var(--error); filter: brightness(1.08); }
 .danger-zone { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.delete-choices .choice { margin: 1rem 0; }
-.delete-choices .choice .hint { margin: .35rem 0 0; }
 .part-table td.file-actions { width: 2.5rem; text-align: right; padding-top: .55rem; }
 .file-names .part-table td:first-child { width: auto; padding-top: .55rem; }
 .icon-link.delete-file:hover, .icon-link.delete-file:focus-visible { color: var(--error); background: var(--error-bg); }

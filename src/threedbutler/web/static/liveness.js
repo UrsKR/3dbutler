@@ -38,6 +38,7 @@
       buttons.append(reload);
       notice.append(title, text, buttons);
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+      window.threedbutler.showKeys(notice);  // SPEC-061 DLG-08
       body.append(notice);
       notice.showModal();
     }

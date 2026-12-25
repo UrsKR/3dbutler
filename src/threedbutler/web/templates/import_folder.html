@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Import folder - 3D Butler{% endblock %}
 {% from "_path_field.html" import path_field, path_choices %}
-{% block scripts %}<script src="{{ static('picker.js') }}" defer></script>
-<script src="{{ static('group-choice.js') }}" defer></script>
+{% block scripts %}<script src="{{ static('group-choice.js') }}" defer></script>
 <script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow import-page{% if listing %} wide{% endif %}">
+<section class="narrow import-page{% if listing %} wide{% endif %}" data-keys>
   <h1>Import folder</h1>
   <p>Choose the folder of a model, or a folder with several models in it; if it is unclear what a folder is, you are
      asked. The files are copied into the library, and the chosen folder stays unchanged.</p>
@@ -19,7 +18,7 @@
       <input id="path" name="path" value="{{ path }}" required>
       <button type="button" data-pick="directory" data-target="path">Choose ...</button>
     </div>
-    <div class="buttons"><button type="submit">Show preview</button><a href="/">Cancel</a></div>
+    <div class="buttons decide">{% if not listing.rows %}<a class="button" href="/" data-cancel>Cancel</a> {% endif %}<button type="submit">Show preview</button></div>
   </form>
   {% include "_import_list.html" %}
   {% else %}
@@ -96,14 +95,14 @@
     {% endif %}
     {% endif %}
 
-    <div class="buttons">
+    <div class="buttons decide">
+      <a class="button" href="/" data-cancel>Cancel</a>
       {% if preview or row %}
       <button type="submit" class="primary">Import</button>
-      <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update preview</button>
+      <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate class="aside">Update preview</button>
       {% else %}
       <button type="submit" formmethod="get" formaction="/models/import-folder" class="primary">Show preview</button>
       {% endif %}
-      <a href="/">Cancel</a>
     </div>
   </form>
   {% endif %}

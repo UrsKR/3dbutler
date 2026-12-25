@@ -33,7 +33,14 @@ from ..category_paths import PathRefused, describe_path, parse_levels, resolve_l
 from ..combining import SINGLE, CombineRefused, ModelsChanged, combinable, combine
 from ..combining import propose as propose_one
 from ..creators import OWN_CREATION, is_own_creation
-from ..deleting import DeleteFailed, delete_file, delete_group, delete_model, remove_if_empty
+from ..deleting import (
+    DeleteFailed,
+    delete_file,
+    delete_group,
+    delete_model,
+    forget_model,
+    remove_if_empty,
+)
 from ..discovery import LABEL, AdoptionReport
 from ..editing import (
     ConcurrentChange,
@@ -472,7 +479,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return PlainTextResponse("Cross-site request refused.", status_code=403)
             if request.headers.get("sec-fetch-site") == "cross-site":
                 return PlainTextResponse("Cross-site request refused.", status_code=403)
-        return await call_next(request)
+        response = await call_next(request)
+        if response.status_code == 303 and request.method not in SAFE_METHODS and request.headers.get("x-dialog"):
+            # SPEC-061: page-dialog.js decides; following the redirect would use up the messages of the next page
+            return Response(status_code=204, headers={"X-Location": response.headers["location"]})
+        return response
 
     def library_or_page(request: Request):
         """Returns (library, None) or (None, response) for missing settings or library."""
@@ -538,7 +549,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
             "keyword_counts": library.keyword_counts(),
             "category_paths": path_choices(library),  # SPEC-048 DEP-14 with DEP-06
-            "deleted": params.get("deleted"), "removed": params.get("removed"),  # SPEC-029 TRS-02b
+            "deleted": params.get("deleted"), "forgotten": params.get("forgotten"),  # SPEC-029 TRS-02b
             "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
             "adopted_filter": adopted,
             "combine_url": combine_url,
@@ -677,9 +688,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 pass
         if library:
             extra["messages"], state.fix_messages = state.fix_messages, []
-        return render(request, "settings.html", status_code=status_code, first_start=first_start, error=error, library=library,
-                      library_root=settings.library_root or "", chosen=settings.appearance,
-                      override=state.library_override, launcher=app.state.launchers, packaged=packaged, **extra)
+        values = {"error": error, "library_root": settings.library_root or "", "chosen": settings.appearance} | extra
+        return render(request, "settings.html", status_code=status_code, first_start=first_start, library=library,
+                      override=state.library_override, launcher=app.state.launchers, packaged=packaged, **values)
 
     @app.get("/setup")
     def setup(request: Request):
@@ -701,9 +712,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         chosen = str(form.get("appearance") or current.appearance)  # APP-07: absent on first start
 
         def refused(error: str):
-            return render(request, "settings.html", status_code=400, first_start=False, error=error,
-                          library_root=root_text, chosen=chosen if chosen in APPEARANCES else current.appearance,
-                          override=state.library_override, launcher=app.state.launchers, packaged=packaged)
+            return settings_page(request, first_start=False, status_code=400, error=error, library_root=root_text,
+                                 chosen=chosen if chosen in APPEARANCES else current.appearance)
 
         if chosen not in APPEARANCES:
             return refused(f"Unknown appearance {chosen!r}.")
@@ -718,7 +728,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen))  # NEW-02
         if not state.library_override:
             app.state.library_root = root
-        return RedirectResponse("/", status_code=303)
+        target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # SPEC-061 DLG-04
+        return RedirectResponse(target, status_code=303)
 
     # --- SPEC-055: what's new ------------------------------------------------------------------
 
@@ -1865,8 +1876,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
 
     def delete_page(request: Request, model, status_code: int = 200, error: str | None = None):
-        return render(request, "delete_model.html", status_code=status_code, model=model, error=error,
-                      has_model_files=any(f.category is not FileCategory.OTHER for f in model.files))
+        return render(request, "delete_model.html", status_code=status_code, model=model, error=error)
 
     @app.get("/models/{model_id}/delete")
     def delete_get(request: Request, model_id: str):
@@ -1888,15 +1898,22 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return render(request, "not_found.html", status_code=404)
         form = await request.form()
         choice = str(form.get("choice", ""))
-        if choice not in ("all", "sidecar"):
+        if choice not in ("all", "forget"):
             return delete_page(request, model, 400, "Please choose what to delete.")
         try:
-            await run_in_threadpool(delete_model, library.root, model.directory, choice == "sidecar")
+            if choice == "forget":  # SPEC-061 DLG-13
+                await run_in_threadpool(forget_model, model.directory)
+            else:
+                await run_in_threadpool(delete_model, library.root, model.directory)
         except DeleteFailed as exc:  # TRS-04
             state.rescan()
             return delete_page(request, model, 500, str(exc))
-        state.remove(model_id)
-        key = "deleted" if choice == "all" else "removed"
+        if choice == "all":
+            state.remove(model_id)
+        else:
+            state.rescan()  # the settings list it now
+            library = state.library()
+        key = "deleted" if choice == "all" else "forgotten"
         params = {key: model.record.title}
         group = library.get_group(model.group) if model.group else None
         if group and not group.members:  # SPEC-014 GRP-26: the last member is gone
@@ -2162,6 +2179,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.rescan(adopt=what == SEVERAL)  # there, the sub-folders are adopted like new folders
         thumbnails.prune(thumbnail_ids())  # PRV-13
         return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
+
+    @app.get("/sort/confirm")
+    def sort_confirm(request: Request, path: str = "", answer: str = ""):
+        """CLN-07 as a page of its own, shown in a dialog over the question (SPEC-061 DLG-01)."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        question = questions_of(library).get(path)
+        try:
+            view = look(library.root, question) if question else None
+            if view and answer in view.answers and (lost := losses(view, answer)):
+                return render(request, "sort_confirm.html", answer=answer, key=path, view=view, lost=lost)
+        except OSError:
+            pass
+        return render(request, "not_found.html", status_code=404)
 
     @app.post("/sort/reveal")
     async def sort_reveal(request: Request):

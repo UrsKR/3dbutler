@@ -29,20 +29,22 @@
         buttons.append(b);
         return b;
       };
-      const confirm = button(action || "OK", "yes", true);
-      if (action) button("Cancel", "no", false);
+      const cancel = action ? button("Cancel", "no", false) : null;
+      const confirm = button(action || "OK", "yes", true);  // last, as everywhere (SPEC-061)
+      (cancel || confirm).dataset.cancel = "";  // Escape does the same
       box.append(title, text, buttons);
       box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });
+      window.threedbutler.showKeys(box);  // SPEC-061 DLG-08
       document.body.append(box);
       box.showModal();
-      (action ? box.querySelector("button:last-child") : confirm).focus();  // Cancel by default
+      (cancel || confirm).focus();  // Cancel by default
     });
   }
 
-  window.threedbutler = {
+  window.threedbutler = Object.assign(window.threedbutler || {}, {
     ask: (message, action) => show(message, action || "OK"),
     tell: (message) => show(message, null),
-  };
+  });
 
   const confirmed = new WeakSet();
   document.addEventListener("submit", (event) => {

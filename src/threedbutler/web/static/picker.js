@@ -38,10 +38,11 @@
       const error = element("p", { class: "picker-error", role: "alert" });
       const footer = element("div", { class: "picker-buttons" });
       const newFolder = element("button", { type: "button", class: "picker-new-folder" }, "New folder");
-      const cancel = element("button", { type: "button" }, "Cancel");
+      const cancel = element("button", { type: "button", "data-cancel": "" }, "Cancel");
       const choose = element("button", { type: "button", class: "primary" }, "Choose this folder");
       footer.append(newFolder, cancel, choose);
       dialog.append(heading, roots, nav, hiddenLabel, list, error, footer);
+      window.threedbutler.showKeys(dialog);  // SPEC-061 DLG-08
       document.body.append(dialog);
 
       let state = { path: null, parent: null };
@@ -106,18 +107,19 @@
     if (notice) notice.textContent = result.notice || "";  // SET-16
   }
 
-  document.querySelectorAll("input[data-validate]").forEach((input) => {
-    input.addEventListener("change", () => validate(input));
+  // On the document, so that fields in a dialog work too (SPEC-061).
+  document.addEventListener("change", (event) => {
+    if (event.target.matches("input[data-validate]")) validate(event.target);
   });
 
-  document.querySelectorAll("button[data-pick]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const input = document.getElementById(button.dataset.target);
-      const chosen = await window.pickPath({ kind: button.dataset.pick, start: input.value });
-      if (chosen) {
-        input.value = chosen;
-        validate(input);
-      }
-    });
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-pick]");
+    if (!button) return;
+    const input = document.getElementById(button.dataset.target);
+    const chosen = await window.pickPath({ kind: button.dataset.pick, start: input.value });
+    if (chosen) {
+      input.value = chosen;
+      validate(input);
+    }
   });
 })();

@@ -6,6 +6,7 @@ const dialog = document.querySelector("dialog.whats-new");
 if (dialog && typeof dialog.showModal === "function") {
   const form = dialog.querySelector("form");
   dialog.close();
+  window.threedbutler.showKeys(dialog);  // SPEC-061 DLG-08
   dialog.showModal();
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();

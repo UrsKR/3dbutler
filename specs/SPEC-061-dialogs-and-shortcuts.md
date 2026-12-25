@@ -1,7 +1,7 @@
 # SPEC-061: Dialogs and keyboard shortcuts
 
-- Status: Stage 23a (dialogs and shortcuts) Approved (user, 2026-12-25), not started: waits for the user's go; stage 23b
-  (review of "New model") Draft
+- Status: Stage 23a (dialogs and shortcuts) built 2026-12-25 (`tests/test_step_23a.py`, `tests/ui/test_ui_23a.py`); the
+  settings tried by the user, the check of the other dialogs by the user open. Stage 23b (review of "New model") Draft
 - Owner: (user)
 - Related: SPEC-011 (settings), SPEC-004 (ADD-10 to ADD-13, "New model"), SPEC-006 (DET-13, unsaved changes),
   SPEC-029 (deleting), SPEC-034 (tidying), SPEC-035 (groups), SPEC-039 (own window), SPEC-051 (keyword panel),
@@ -82,6 +82,19 @@ several steps stay pages.
   unsaved changes appears.
 - **AC-8** (DLG-08): On macOS the main button shows "⌘↩", on Windows and Linux "Ctrl+Enter".
 - **AC-9** (DLG-12): Given the address of the settings, when it is opened directly, then the page is shown as before.
+
+### Notes from building
+
+- The settings have one row of buttons at the end, "Save" and "Cancel", which stays visible while the dialog scrolls.
+- If only the appearance was changed, the page below is not loaded again, so that input typed there stays.
+- A click beside a dialog does not close it.
+
+- The deciding buttons have one order everywhere, in dialogs and on pages, as in the folder browser: "Cancel", then the
+  main button, on the right; an action besides stands on the left (user, 2026-12-25).
+- On a page, Esc in a field with suggestions first leaves the field, since the key may have been meant for the
+  suggestions; the next Esc cancels (DLG-06).
+- "New model" has the shortcuts and the order of the buttons already; the rest follows in stage 23b.
+- In "Import folder", Cmd+Enter presses "Show preview" as long as there is no "Import".
 
 ### To verify while building
 

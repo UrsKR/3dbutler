@@ -54,4 +54,4 @@ def test_settings_icon(page, live):
     url, _ = live
     page.goto(url)
     page.get_by_role("link", name="Settings").click()
-    expect(page).to_have_url(f"{url}/settings")
+    expect(page.get_by_role("dialog", name="Settings")).to_be_visible()  # SPEC-061 DLG-01

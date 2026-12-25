@@ -11,6 +11,7 @@ from .groups import (
     remove_empty_group,
     write_record,
 )
+from .ignoring import ignore_folder
 from .library import list_files, model_files
 from .moving import remove_empty_directories
 from .sidecar import SIDECAR_NAME, now_iso
@@ -51,18 +52,19 @@ def delete_file(directory: Path, name: str) -> None:
                            f"{_reason(exc)}.") from None
 
 
-def delete_model(root: Path, directory: Path, keep_files: bool) -> None:
-    """TRS-02, TRS-03, TRS-04: the whole model folder, or only its sidecar (keep_files)."""
+def forget_model(directory: Path) -> None:
+    """SPEC-061 DLG-13: the folder is ignored (SPEC-050 CLN-06); its files and its record stay."""
+    try:
+        ignore_folder(directory)
+    except OSError as exc:
+        raise DeleteFailed(f"The folder could not be ignored: {_reason(exc)}. Nothing was changed.") from None
+
+
+def delete_model(root: Path, directory: Path) -> None:
+    """TRS-02, TRS-03, TRS-04: the whole model folder."""
     root, directory = root.resolve(), directory.resolve()
     if directory == root or not directory.is_relative_to(root) or not (directory / SIDECAR_NAME).is_file():
         raise DeleteFailed(f"{directory} is not a model folder in the library. Nothing was deleted.")
-    if keep_files:
-        try:
-            _unlink(directory / SIDECAR_NAME)
-        except OSError as exc:
-            raise DeleteFailed(f"The model could not be removed: {_reason(exc)}. Nothing was changed.") from None
-        remove_empty_directories(root, directory)  # only if nothing else was in it
-        return
     _delete_tree(root, directory, "model")
 
 
