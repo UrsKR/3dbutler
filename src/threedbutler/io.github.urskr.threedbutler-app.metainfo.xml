@@ -28,7 +28,7 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.2.0" date="2026-12-25">
+    <release version="1.2.0" date="2026-12-26">
       <description>
         <ul>
           <li>Models can hold further models over any depth in the file system</li>
