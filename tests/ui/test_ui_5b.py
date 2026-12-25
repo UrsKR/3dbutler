@@ -66,8 +66,8 @@ def test_import_droid7_as_group(page, live):
     """AC-18 (GRP-27, GRP-31)."""
     url, library, source = live
     open_import(page, url, source / "Toys & Gaming" / "Miniatures" / "Droid7")
-    expect(page.get_by_text("Group with 3 members")).to_be_visible()
-    expect(page.get_by_role("cell", name="Fitted Torso")).to_be_visible()
+    page.get_by_role("radio", name="A group").check()  # SPEC-050 CLN-18: asked since step 20e
+    expect(page.get_by_text("3 members: Core, Fitted Torso, Gear Set")).to_be_visible()
     page.get_by_role("button", name="Import", exact=True).click()
     expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
     expect(page.get_by_role("status")).to_contain_text("1 group was imported: Droid7 (3 members)")

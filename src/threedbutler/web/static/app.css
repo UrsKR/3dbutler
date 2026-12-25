@@ -469,6 +469,25 @@ button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 .bulk-list th, .bulk-list td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
 .bulk-list th { color: var(--muted); font-size: .85rem; }
 .bulk-list td:first-child { width: 2rem; }
+.bulk-list td { vertical-align: top; overflow-wrap: anywhere; }
+.bulk-list select { width: auto; max-width: 100%; margin: 0; }
+.bulk-list .hint { font-size: .85rem; }
+.bulk-list .becomes { display: block; margin-top: .25rem; }
+/* SPEC-050 CLN-15: only the chosen answer is explained; all of them where :has is not supported */
+@supports selector(:has(*)) {
+  .bulk-list td:not(:has(option[value=several]:checked)) .becomes-several,
+  .bulk-list td:not(:has(option[value=group]:checked)) .becomes-group { display: none; }
+}
+.row-error { color: var(--error); font-size: .85rem; }
+.import-hint { margin: 1rem 0; }
+.chosen-folder { border: 0; margin: 1.25rem 0; padding: 0; display: grid; gap: .5rem; }
+.chosen-folder legend { padding: 0; margin-bottom: .3rem; font-weight: 600; font-size: 1.15rem; }
+.chosen-folder p { margin: 0; }
+.chosen-folder .sort-choice { display: flex; align-items: flex-start; gap: .6rem; margin: 0; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); font-weight: normal; cursor: pointer; }
+.chosen-folder .sort-choice:has(input:checked) { border-color: var(--accent); }
+.chosen-folder .sort-choice .hint { display: block; }
+.chosen-folder input[type=radio] { width: auto; flex: none; margin: .25rem 0 0; }
+.bulk-result summary { cursor: pointer; font-weight: 600; margin: .75rem 0 .25rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
 
 /* Step 4c: "Import" menu (SPEC-005 OVR-17) and the merged import page (SPEC-004 ADD-48) */

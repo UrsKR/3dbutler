@@ -1,6 +1,6 @@
 {# SPEC-004 ADD-24, ADD-28: polled every second while the import runs #}
-<div id="bulk-status"{% if not job.finished %} hx-get="/models/bulk-import/progress" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
-  {% if not job.finished %}
+<div id="bulk-status"{% if not finished %} hx-get="/models/bulk-import/progress" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+  {% if not finished %}
   <p role="status">Importing: {{ job.done }} of {{ job.total|plural("folder") }} done.</p>
   <progress max="{{ job.total }}" value="{{ job.done }}">{{ job.done }} / {{ job.total }}</progress>
   {% if job.current %}<p class="hint">Copying <code>{{ job.current }}</code> ...</p>{% endif %}
@@ -19,9 +19,9 @@
   <ul>{% for rel, reason in job.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
   {% endif %}
   {% if job.imported or job.imported_groups %}
-  <h3>Imported</h3>
-  <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code></li>{% endfor %}</ul>
+  <details class="bulk-result"{% if not listing %} open{% endif %}><summary>Imported</summary>
+  <ul class="bulk-imported">{% for rel, directory, members in job.imported_groups %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code> (group, {{ members|plural("member") }})</li>{% endfor %}{% for rel, directory in job.imported %}<li><code>{{ rel }}</code> &rarr; <code>{{ directory|inner_path(job.root) }}</code></li>{% endfor %}</ul></details>
   {% endif %}
-  <div class="buttons"><a class="button primary" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
+  <div class="buttons"><a class="button{% if not listing %} primary{% endif %}" href="/">To the overview</a><a href="/models/import-folder">Import another folder</a></div>
   {% endif %}
 </div>

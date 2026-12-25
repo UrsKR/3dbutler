@@ -1,35 +1,25 @@
 """Bulk import: copy every model folder below a source folder into the library (SPEC-004 ADD-20 to ADD-25,
 ADD-27, ADD-28; Q-119 option B), and groups (SPEC-014 GRP-28, GRP-30, GRP-31). Each folder gets its whole path
-inside the source as category path, at any depth; no group is guessed (SPEC-048 DEP-11; GRP-29 withdrawn,
-Q-292). The source is only read."""
+inside the source as category path, at any depth (SPEC-048 DEP-11). Unclear folders are asked about, and the list is
+worked through piece by piece (SPEC-050 CLN-10, CLN-14); what a row is and becomes is in import_rows.py. The source is
+only read."""
 
-import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .category_paths import PathRefused, WithPath, levels_of, propose_path
-from .filetypes import is_ignored, is_model_file
-from .folder_import import import_folder
 from .group_import import GroupMember, import_group
+from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, carry_out, find, rows
 from .importer import ImportRejected, plan_target
-from .library import HOLDS_MODELS, INSIDE_FOLDER, check_root, model_files
-
-
-@dataclass
-class BulkCandidate(WithPath):
-    source: Path
-    relative: str  # "." for the source folder itself
-    title: str
-    path: tuple[str, ...]  # SPEC-048 DEP-11
-    files: int
-    target: Path
+from .library import check_root, list_files
+from .sidecar import SidecarError
+from .sorting import GROUP, SEVERAL
 
 
 @dataclass
 class BulkGroup(WithPath):
-    """The whole list as one group (GRP-28, relative: the source folder's name), or one chosen folder imported as a
-    group (GRP-27)."""
+    """The whole list as one group (GRP-28); relative: the source folder's name."""
 
     source: Path
     relative: str
@@ -41,18 +31,49 @@ class BulkGroup(WithPath):
 
 
 @dataclass
+class Progress:
+    """CLN-14: what is done of a source; kept until 3D Butler is closed or another folder is chosen."""
+
+    source: Path
+    base: tuple[str, ...] = ()  # the category path of the source's own level, if it was imported as "Several models"
+    values: dict = field(default_factory=dict)  # the list's settings
+    done: set[str] = field(default_factory=set)  # rows imported or not wanted
+    opened: set[str] = field(default_factory=set)  # imported as "Several models": what is left is in their sub-folders
+    unticked: set[str] = field(default_factory=set)
+    errors: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def started(self) -> bool:
+        return bool(self.done or self.opened)
+
+    def finish(self, row: BulkCandidate) -> None:
+        """The row was imported."""
+        self.errors.pop(row.relative, None)
+        if row.answer == SEVERAL and row.reason:
+            self.opened.add(row.relative)
+            self.done |= {part.folder.relative_to(self.source).as_posix() for part in row.plan.parts
+                          if part.folder != row.source}
+        else:
+            self.done.add(row.relative)
+
+
+@dataclass
 class BulkPreview:
     source: Path
     candidates: list[BulkCandidate]
     skipped: list[tuple[str, str]]  # (relative path, reason)
-    groups: list[BulkGroup] = field(default_factory=list)  # since GRP-29 was withdrawn (Q-292): always empty
     group_offered: bool = False  # GRP-28: every listed folder lies directly in the source
     as_group: BulkGroup | None = None  # GRP-28, when chosen
+    started: bool = False  # CLN-14: these are the rows that are left
 
     @property
-    def rows(self) -> list:
-        """Models and groups, in the order of their paths."""
-        return sorted([*self.candidates, *self.groups], key=lambda r: r.relative.casefold())
+    def rows(self) -> list[BulkCandidate]:
+        return self.candidates
+
+    @property
+    def has_choice(self) -> bool:
+        """CLN-15: some row can become several models or be asked about."""
+        return any(len(row.answers) > 1 for row in self.candidates)
 
 
 def _inside(path: Path, other: Path) -> bool:
@@ -74,53 +95,45 @@ def check_bulk_source(root: Path, source: Path) -> None:
 
 
 def _files(directory: Path) -> int:
-    return sum(1 for p in directory.iterdir() if p.is_file() and not is_ignored(p.name))
+    return len(list_files(directory))
 
 
 def preview_bulk(root: Path, source: Path, category: str | None = None, subcategory: str | None = None,
-                 as_group: bool = False, title: str | None = None) -> BulkPreview:
-    """ADD-21, ADD-23: every folder with model files directly in it, with the folders between the source and it
-    as category path (SPEC-048 DEP-11), or the one path for all (Q-119 B; category may hold the whole path).
-    GRP-28: with as_group, title and path are the group's (None: proposed as in DEP-12). Only reads."""
+                 as_group: bool = False, title: str | None = None, answers: dict[str, str] | None = None,
+                 selected: set[str] | None = None, progress: Progress | None = None) -> BulkPreview:
+    """ADD-21, ADD-23, CLN-10: the folders to import, with the folders between the source and each as category path
+    (SPEC-048 DEP-11), or the one path for all (Q-119 B; category may hold the whole path). GRP-28: with as_group,
+    title and path are the group's (None: proposed as in DEP-12). answers and selected are the user's, by relative
+    path; progress says what is done already (CLN-14). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
-    group_values = (title, category, subcategory)
-    for_all = levels_of(category, subcategory)  # DEP-07
-    found: list[Path] = []
-    for current, dirs, files in os.walk(source):
-        dirs[:] = [d for d in dirs if not is_ignored(d)]
-        if any(not is_ignored(f) and is_model_file(f) for f in files):
-            found.append(Path(current))
-
-    def parents(path: Path) -> list[Path]:
-        return [p for p in path.parents if p.is_relative_to(source)]
-
-    known = set(found)
-    around = {p for path in found for p in parents(path)}  # contain another
-    candidates, skipped = [], []
-    for path in found:
-        relative = path.relative_to(source)
-        name = relative.as_posix() if relative.parts else "."
-        inside = any(p in known for p in parents(path))
-        if inside or path in around:  # LIB-13, D-16
-            skipped.append((name, INSIDE_FOLDER if inside else HOLDS_MODELS))
-            continue
-        folders = tuple(p.strip() for p in relative.parts[:-1] if p.strip())
-        path_ = for_all or folders
-        title_ = path.name.strip()
+    progress = progress or Progress(source)
+    for_all = () if as_group else levels_of(category, subcategory)  # DEP-07
+    found, left_out = find(source, frozenset(source / name for name in progress.opened))
+    names = {each.folder: each.folder.relative_to(source).as_posix() for each in found}
+    found = [each for each in found if names[each.folder] not in progress.done]
+    offered = bool(found) and all(each.folder.parent == source for each in found)
+    skipped = [(path.relative_to(source).as_posix(), reason) for path, reason in left_out]
+    candidates = []
+    for each in found:
+        name = names[each.folder]
         try:
-            target, _ = plan_target(root, title_, path_)
+            for row in rows(root, source, [each], for_all, progress.base, as_group and offered):
+                row.target, _ = plan_target(root, row.title, row.path)
+                if answers and name in answers:
+                    row.answer = answers[name] if answers[name] in row.answers else ""
+                row.selected = name not in progress.unticked if selected is None else name in selected
+                row.error = progress.errors.get(name, "")
+                candidates.append(row)
         except PathRefused as refused:  # DEP-13: e.g. a level that is a model folder in the library
             skipped.append((name, str(refused)))
-            continue
-        candidates.append(BulkCandidate(path, name, title_, path_, len(model_files(path)), target))
+        except (OSError, SidecarError) as error:
+            skipped.append((name, f"it could not be read: {getattr(error, 'strerror', None) or error}"))
     candidates.sort(key=lambda c: c.relative.casefold())
     skipped.sort(key=lambda s: s[0].casefold())
-    preview = BulkPreview(source, candidates, skipped)
-    preview.group_offered = bool(candidates) and all(
-        len(Path(c.relative).parts) == 1 and c.relative != "." for c in candidates)
+    preview = BulkPreview(source, candidates, skipped, offered and bool(candidates), started=progress.started)
     if as_group and preview.group_offered:
-        preview.as_group = _as_group(root, source, candidates, *group_values)
+        preview.as_group = _as_group(root, source, candidates, title, category, subcategory)
     return preview
 
 
@@ -153,6 +166,7 @@ class BulkJob:
     errors: list[tuple[str, str]] = field(default_factory=list)  # (relative, message)
     imported_groups: list[tuple[str, Path, int]] = field(default_factory=list)  # (relative, folder, members)
     finished: bool = False
+    progress: Progress | None = None  # CLN-14
 
     def __post_init__(self):
         self.total = len(self.candidates)
@@ -160,25 +174,39 @@ class BulkJob:
     def run(self) -> None:
         for candidate in self.candidates:
             self.current = candidate.relative
-            group = isinstance(candidate, BulkGroup)
+            whole = isinstance(candidate, BulkGroup)
             try:
-                if group:  # GRP-30
-                    directory = import_group(self.root, candidate.source, candidate.title,
-                                             "/".join(candidate.path), None, label=self.label,
-                                             members=[m.source for m in candidate.members])
+                if whole:  # GRP-30
+                    directories = [import_group(self.root, candidate.source, candidate.title,
+                                                "/".join(candidate.path), None, label=self.label,
+                                                members=[m.source for m in candidate.members])]
                 else:
-                    directory = import_folder(self.root, candidate.source, candidate.title,
-                                              "/".join(candidate.path), "", keywords=[self.label])
+                    directories = carry_out(self.root, candidate, self.label)
             except (OSError, ValueError) as error:  # ADD-24: report and go on
                 reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
                 self.errors.append((candidate.relative, reason))
+                if self.progress and not whole:
+                    self.progress.errors[candidate.relative] = reason
             else:
-                if group:
-                    self.imported_groups.append((candidate.relative, directory, len(candidate.members)))
-                else:
-                    self.imported.append((candidate.relative, directory))
-                if self.on_imported:
-                    self.on_imported(directory)
+                self._imported(candidate, directories, whole)
             self.done += 1
         self.current = None
         self.finished = True
+
+    def _imported(self, candidate, directories: list[Path], whole: bool) -> None:
+        for directory in directories:
+            if whole or candidate.answer == GROUP:
+                members = candidate.members if whole else candidate.plan.members
+                self.imported_groups.append((candidate.relative, directory, len(members)))
+            else:
+                self.imported.append((candidate.relative, directory))
+            if self.on_imported:
+                self.on_imported(directory)
+        if not whole:
+            reason = NOT_A_MEMBER if candidate.answer == GROUP else NOT_IN_A_MODEL
+            prefix = "" if candidate.relative == "." else f"{candidate.relative}/"
+            self.skipped.extend((prefix + name, reason) for name in candidate.plan.left)
+        if self.progress and whole:
+            self.progress.done |= {m.source.relative_to(candidate.source).as_posix() for m in candidate.members}
+        elif self.progress:
+            self.progress.finish(candidate)

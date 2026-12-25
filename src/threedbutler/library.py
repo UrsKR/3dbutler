@@ -332,6 +332,15 @@ def model_files(directory: Path) -> list[FileEntry]:
     return files
 
 
+def all_model_files(directory: Path) -> list[FileEntry]:
+    """As model_files, with the files of the models and groups inside: the folder as one model (SPEC-050 CLN-10)."""
+    files = model_files(directory)
+    for folder in model_folders(directory)[1]:
+        files.extend(FileEntry(f"{folder}/{f.name}", f.category, f.size, f.modified)
+                     for f in all_model_files(directory / folder))
+    return files
+
+
 RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
 
 
@@ -364,15 +373,16 @@ _KINDS = re.compile(r"(?<![^\W_])(?:" + "|".join(sorted(
     | {"supported", "unsupported", "presupported"})) + r")s?(?![^\W_])", re.IGNORECASE)
 
 
-def scan_library(root: Path) -> ScanResult:
+def scan_library(root: Path, top: Path | None = None) -> ScanResult:
     """Read the library: models (directories with a sidecar), groups (folders with a group record, SPEC-014),
     candidates for adoption (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02) and
-    everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads."""
+    everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads. With top, a folder below root,
+    only that folder and what is in it."""
     check_root(root)
     folders: list[_Folder] = []
     left_out: list[tuple[Path, str]] = []
     separate: set[Path] = set()
-    for current, dirs, files in os.walk(root):
+    for current, dirs, files in os.walk(top or root):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
         if IGNORE_NAME in files and Path(current) != root and folder_ignored(Path(current)):  # SPEC-050 CLN-06
             left_out.append((Path(current), ""))

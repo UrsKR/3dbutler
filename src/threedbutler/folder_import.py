@@ -10,7 +10,7 @@ from pathlib import Path
 from .category_paths import Level, WithPath, levels_of, propose_path, resolve_levels
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .importer import ImportRejected, UploadedFile, import_model, plan_target
-from .library import FileEntry, check_root, model_files, model_folders
+from .library import FileEntry, all_model_files, check_root, model_files, model_folders
 
 
 @dataclass
@@ -31,7 +31,7 @@ def _is_inside(path: Path, root: Path) -> bool:
     return path == root or path.is_relative_to(root)
 
 
-def check_source(root: Path, source: Path) -> list[os.DirEntry]:
+def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEntry]:
     """ADD-46: refuse unsuitable folders; returns the entries directly in the folder."""
     if not source.exists():
         raise ImportRejected(f"The folder {source} does not exist.")
@@ -45,7 +45,7 @@ def check_source(root: Path, source: Path) -> list[os.DirEntry]:
             entries = sorted((e for e in scan if not is_ignored(e.name)), key=lambda e: e.name.casefold())
     except OSError as error:
         raise ImportRejected(f"The folder {source} cannot be read: {error.strerror or error}") from error
-    if not any(e.is_file() and is_model_file(e.name) for e in entries):
+    if not whole and not any(e.is_file() and is_model_file(e.name) for e in entries):
         raise ImportRejected(f"The folder {source} contains no model file ({model_types_text()}) directly in it.")
     return entries
 
@@ -77,10 +77,11 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
 
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
                   subcategory: str | None = None, keywords: list[str] | None = None,
-                  group_dir: Path | None = None) -> Path:
-    """ADD-43 to ADD-45, SPEC-059 SUB-08: copy the files of source and its sub-folders into a new model directory."""
+                  group_dir: Path | None = None, whole: bool = False) -> Path:
+    """ADD-43 to ADD-45, SPEC-059 SUB-08: copy the files of source and its sub-folders into a new model directory.
+    whole: with the models inside; the folder needs no model file of its own (SPEC-050 "One model")."""
     check_root(root)
-    check_source(root, source)
+    check_source(root, source, whole)
     title, path = values_of(source, title, category, subcategory)
-    uploads = [UploadedFile.from_model(source, f.name) for f in model_files(source)]
+    uploads = [UploadedFile.from_model(source, f.name) for f in (all_model_files if whole else model_files)(source)]
     return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir)

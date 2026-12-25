@@ -6,11 +6,11 @@ import plistlib
 import time
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
+from conftest import STL_BYTES, snapshot
 from fastapi.testclient import TestClient
 
-from threedbutler.bulk_import import BulkGroup, BulkJob, preview_bulk
-from threedbutler.group_import import import_group, is_group_folder, preview_group
+from threedbutler.bulk_import import BulkJob, preview_bulk
+from threedbutler.group_import import find_members, import_group
 from threedbutler.library import Library
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
@@ -59,42 +59,17 @@ def shelf(base, rel="Home/Slatwall/Shelf"):
     return group
 
 
-# --- the group preview (GRP-27) -----------------------------------------------------------------
+# --- the members (GRP-27; the question itself: SPEC-050 CLN-18, test_step_20e.py) ---------------------
 
-def test_folder_with_files_and_model_folders_is_a_group(outside):
-    """GRP-27: recognised; a folder with model files only, or with only model folders, is not."""
-    assert is_group_folder(droid7(outside))
-    assert not is_group_folder(folder(outside, "Single", "a.stl"))
-    assert not is_group_folder(shelf(outside))  # the list (GRP-28)
-
-
-def test_group_preview(library, outside):
-    """GRP-27: proposals, own files, members, what is not imported."""
+def test_members(outside):
+    """The sub-folders with model files, with everything in them; the others are not imported."""
     group = droid7(outside)
     folder(group, "Core/Variant", "v.stl")  # below a member: belongs to it (SPEC-059 SUB-08)
-    make_model(group, "Core/Arm")  # a model of its own (SUB-01)
     (group / "Docs").mkdir()
     (group / "Docs" / "notes.txt").write_text("x")
-    preview = preview_group(library, group)
-    assert (preview.title, preview.category, preview.subcategory) == ("Droid7", "Toys & Gaming", "Miniatures")
-    assert preview.target == library / "Toys & Gaming" / "Miniatures" / "Droid7"
-    assert [f.name for f in preview.files] == ["droid7.3mf"]
-    assert [(m.name, m.files) for m in preview.members] == [("Core", 2), ("Fitted Torso", 2), ("Gear Set", 2)]
-    assert preview.skipped_directories == ["Core/Arm", "Docs"]
-    assert preview.category_is_new and preview.subcategory_is_new
-
-
-def test_group_preview_with_the_users_values(library, outside):
-    preview = preview_group(library, droid7(outside), "Droid 7", "Toys", "")
-    assert (preview.title, preview.category, preview.subcategory) == ("Droid 7", "Toys", None)
-    assert preview.target == library / "Toys" / "Droid 7"
-
-
-def test_group_preview_writes_nothing(library, outside):
-    group = droid7(outside)
-    before = snapshot(library), snapshot(outside)
-    preview_group(library, group)
-    assert (snapshot(library), snapshot(outside)) == before
+    members, skipped = find_members(group)
+    assert [(m.name, m.files) for m in members] == [("Core", 2), ("Fitted Torso", 2), ("Gear Set", 2)]
+    assert skipped == ["Docs"]
 
 
 # --- copying a group (GRP-30) -------------------------------------------------------------------
@@ -146,8 +121,9 @@ def test_group_name_collision(library, outside):
 
 # --- groups in the list (GRP-28; GRP-29 withdrawn with SPEC-048 Q-292) ----------------------------
 
-def test_list_has_no_group_rows(library, outside):
-    """SPEC-048 DEP-11 (GRP-29 withdrawn): the Shelf folder is a level; Droid7 with own files is nested."""
+def test_list_proposes_no_groups(library, outside):
+    """SPEC-048 DEP-11 (GRP-29 withdrawn): the Shelf folder is a level; Droid7 with own files is asked about
+    (SPEC-050 CLN-10)."""
     shelf(outside)
     folder(outside, "Home/hook")
     droid7(outside)
@@ -156,30 +132,10 @@ def test_list_has_no_group_rows(library, outside):
         ("Home/hook", ("Home",)),
         ("Home/Slatwall/Shelf/4mm Hooks Spacer", ("Home", "Slatwall", "Shelf")),
         ("Home/Slatwall/Shelf/5mm Hooks Spacer", ("Home", "Slatwall", "Shelf")),
-        ("Home/Slatwall/Shelf/Cloud", ("Home", "Slatwall", "Shelf"))]
-    assert preview.groups == []
-    assert [rel for rel, _ in preview.skipped] == [
-        "Toys & Gaming/Miniatures/Droid7", "Toys & Gaming/Miniatures/Droid7/Core",
-        "Toys & Gaming/Miniatures/Droid7/Fitted Torso", "Toys & Gaming/Miniatures/Droid7/Gear Set"]
-
-
-def test_no_group_at_second_level_of_the_list(library, outside):
-    """LIB-13: a folder with model files and model sub-folders is no group in a list either."""
-    folder(outside, "Miniatures/Droid7", "droid7.3mf")
-    folder(outside, "Miniatures/Droid7/Core")
-    preview = preview_bulk(library, outside)
-    assert preview.groups == []
-    assert sorted(rel for rel, _ in preview.skipped) == ["Miniatures/Droid7", "Miniatures/Droid7/Core"]
-
-
-def test_member_containing_a_model_folder(library, outside):
-    """LIB-13: the folder containing another is not imported; the others are."""
-    group = shelf(outside)
-    folder(group, "Cloud/Variant", "v.stl")
-    preview = preview_bulk(library, outside)
-    assert [c.title for c in preview.candidates] == ["4mm Hooks Spacer", "5mm Hooks Spacer"]
-    assert sorted(rel for rel, _ in preview_bulk(library, outside).skipped) == [
-        "Home/Slatwall/Shelf/Cloud", "Home/Slatwall/Shelf/Cloud/Variant"]
+        ("Home/Slatwall/Shelf/Cloud", ("Home", "Slatwall", "Shelf")),
+        ("Toys & Gaming/Miniatures/Droid7", ("Toys & Gaming", "Miniatures"))]
+    assert [c.relative for c in preview.candidates if c.answer == ""] == ["Toys & Gaming/Miniatures/Droid7"]
+    assert preview.skipped == []
 
 
 def test_one_group_offered_when_all_folders_are_directly_in_it(library, outside):
@@ -213,9 +169,8 @@ def test_job_with_groups_and_models(library, outside, unreadable):
     hook = [c for c in preview_bulk(library, outside).candidates if c.relative == "Home/hook"]
     as_group = preview_bulk(library, good, as_group=True, category="Home / Slatwall").as_group
     as_group.relative = "Home/Slatwall/Shelf"
-    bad_preview = preview_group(library, bad)
-    bad_group = BulkGroup(bad, "Toys & Gaming/Miniatures/Droid7", bad_preview.title, bad_preview.path,
-                          len(bad_preview.files), bad_preview.members, bad_preview.target)
+    bad_group = next(c for c in preview_bulk(library, outside).candidates if c.source == bad)
+    bad_group.answer = "group"
     unreadable(bad / "Core" / "parts, frame.stl")
     job = BulkJob(library, [*hook, as_group, bad_group], label=LABEL)
     job.run()
@@ -244,14 +199,11 @@ def wait_until_finished(client):
 
 
 def test_group_preview_page(client, outside):
-    """GRP-27 on the page."""
+    """GRP-27 on the page, as an answer to "What is this folder?" (SPEC-050 CLN-18)."""
     source = droid7(outside)
     page = client.get("/models/import-folder", params={"path": str(source)}).text
     assert 'id="title"' in page and 'value="Droid7"' in page
-    assert "Group with 3 members" in page
-    for name in ("Core", "Fitted Torso", "Gear Set", "droid7.3mf"):
-        assert name in page
-    assert "Not imported (sub-folders)" not in page
+    assert "What is this folder?" in page and "3 members: Core, Fitted Torso, Gear Set" in page
 
 
 def test_group_import_from_the_page(client, library, outside):
@@ -259,7 +211,7 @@ def test_group_import_from_the_page(client, library, outside):
     source = droid7(outside)
     response = client.post("/models/import-folder", data={
         "path": str(source), "previewed": str(source), "title": "Droid7",
-        "category": "Toys & Gaming", "subcategory": "Miniatures"}, follow_redirects=False)
+        "category": "Toys & Gaming", "subcategory": "Miniatures", "answer": "group"}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/models/bulk-import/progress"
     page = wait_until_finished(client)
     assert "1 group was imported: Droid7 (3 members)" in page

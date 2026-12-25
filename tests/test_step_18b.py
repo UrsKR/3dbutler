@@ -231,7 +231,7 @@ def test_list_has_whole_paths_and_no_group_rows(kitchen, tmp_path):
         ("A/B/C/D/Deep", ("A", "B", "C", "D")),
         ("Home/Slatwall/Shelf/Bracket", ("Home", "Slatwall", "Shelf")),
         ("Home/Slatwall/Shelf/Hook", ("Home", "Slatwall", "Shelf"))]
-    assert preview.groups == [] and preview.skipped == []
+    assert preview.skipped == []
 
 
 def test_list_category_for_all_takes_a_path(kitchen, tmp_path):

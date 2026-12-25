@@ -13,6 +13,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-347 | SPEC-050 | 20e: records in the source, e.g. a folder from another library: respect ignored folders, take over model details? | Ignored files and folders are not imported. Details are not taken over, as today; a feature of its own if wanted. | Ignored: yes. Taking over details becomes part of step 20 (user, 2026-12-25): step 20f. CLN-16, CLN-17 |
 | Q-348 | SPEC-050 | 20f: which "Added" date does a model with a record get? | The date of the import, as for every import. | OK (user, 2026-12-25). CLN-17 |
 | Q-349 | SPEC-050 | 20f: does a model whose details are taken over get the keyword "auto-adopted"? | No: the keyword marks models whose details are still missing. | OK (user, 2026-12-25). CLN-17 |
+| Q-350 | SPEC-050 | 20f: several models are imported as one, and their description, creator or license differ. In the library a page asks which one to take. | No page during the import: what is the same everywhere is taken over, what differs is left empty, and the result names the model and the details left out. | |
+| Q-351 | SPEC-050 | 20f: always take over details, or let the user switch it off? | Always; the list says which folders bring their details along. | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

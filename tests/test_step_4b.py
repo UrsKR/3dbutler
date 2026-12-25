@@ -65,17 +65,16 @@ def test_source_itself_with_model_files(library, source):
     assert rows(preview_bulk(library, source)) == [(".", "downloads", None, None)]
 
 
-def test_nested_are_skipped(library, source):
-    """ADD-23 with ADD-02, ADD-07; deep folders are listed since SPEC-048 DEP-11."""
+def test_nested_are_asked_about(library, source):
+    """SPEC-050 CLN-10 (before: skipped, ADD-02); deep folders are listed since SPEC-048 DEP-11."""
     folder(source, "Home/Shelf")
     folder(source, "Home/Shelf/Variant")
     folder(source, "A/B/C/D/Deep")
     folder(source, "ok")
     preview = preview_bulk(library, source)
-    assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("ok", "ok", None, None)]
-    assert sorted((rel, reason) for rel, reason in preview.skipped) == [
-        ("Home/Shelf", "has model files of its own and models in its sub-folders"),
-        ("Home/Shelf/Variant", "inside a folder that has model files of its own")]
+    assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("Home/Shelf", "Shelf", "Home", None),
+                             ("ok", "ok", None, None)]
+    assert [c.answer for c in preview.candidates] == ["one", "", "one"] and preview.skipped == []
 
 
 def test_hidden_folders_and_other_files_ignored(library, source):

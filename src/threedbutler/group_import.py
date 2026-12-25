@@ -1,17 +1,18 @@
-"""Importing a folder as a group (SPEC-014 GRP-27, GRP-30; Q-129). The source folder is only read."""
+"""Importing a folder as a group (SPEC-014 GRP-28, GRP-30; SPEC-050 CLN-10). The source folder is only read."""
 
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from .category_paths import Level, WithPath, levels_of, resolve_levels
+from .category_paths import levels_of
 from .filetypes import is_ignored, is_model_file
-from .folder_import import _is_inside, check_source, values_of
+from .folder_import import _is_inside
 from .groups import GroupRecord, write_group_record
+from .ignoring import folder_ignored
 from .importer import ImportRejected, UploadedFile, plan_target, write_model
-from .library import FileEntry, check_root, list_files, model_files, model_folders
+from .library import all_model_files, check_root, list_files
 from .naming import sanitize_name, unique_dir_name, unique_name
-from .sidecar import ModelRecord
+from .sidecar import SIDECAR_NAME, ModelRecord
 
 
 @dataclass
@@ -21,62 +22,24 @@ class GroupMember:
     files: int  # with those in its sub-folders (SPEC-059 SUB-08)
 
 
-@dataclass
-class GroupPreview(WithPath):
-    """What importing a folder as a group would create (GRP-27), with its category path (SPEC-048 DEP-06)."""
-
-    source: Path
-    title: str
-    path: tuple[str, ...]
-    files: list[FileEntry]  # the group's own files
-    members: list[GroupMember]
-    skipped_directories: list[str]  # relative to the group folder
-    target: Path
-    levels: list[Level]
-    is_group: bool = True
-
-
 def _sorted(directory: Path) -> list[Path]:
     return sorted((p for p in directory.iterdir() if not is_ignored(p.name)), key=lambda p: p.name.casefold())
 
 
 def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
-    """The sub-folders with model files directly in them, and the folders that are not imported: sub-folders
-    without model files (GRP-27), and folders below a member with a record of their own (SPEC-059 SUB-01)."""
+    """The sub-folders that become members, with everything in them: those with model files directly in them or a
+    model record (as sorting.look); and the other sub-folders, which are not imported."""
     members: list[GroupMember] = []
     skipped: list[str] = []
     for path in _sorted(source):
-        if not path.is_dir():
+        if not path.is_dir() or folder_ignored(path):
             continue
-        if any(p.is_file() and is_model_file(p.name) for p in _sorted(path)):
-            members.append(GroupMember(path, path.name, len(model_files(path))))
-            skipped.extend(f"{path.name}/{folder}" for folder in model_folders(path)[1])
+        files = all_model_files(path)
+        if any(is_model_file(f.name) and ("/" not in f.name or (path / SIDECAR_NAME).is_file()) for f in files):
+            members.append(GroupMember(path, path.name, len(files)))
         else:
             skipped.append(path.name)
     return members, sorted(skipped, key=str.casefold)
-
-
-def is_group_folder(source: Path) -> bool:
-    """GRP-27: model files directly in the folder and at least one member folder."""
-    try:
-        return (source.is_dir()
-                and any(p.is_file() and is_model_file(p.name) for p in _sorted(source))
-                and bool(find_members(source)[0]))
-    except OSError:
-        return False
-
-
-def preview_group(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                  subcategory: str | None = None) -> GroupPreview:
-    """GRP-27: the proposal (or the user's values) and the resulting group folder. Only reads."""
-    check_root(root)
-    check_source(root, source)
-    title, path = values_of(source, title, category, subcategory)
-    if not title:
-        raise ValueError("Please enter a title.")
-    members, skipped = find_members(source)
-    target, _ = plan_target(root, title, path)
-    return GroupPreview(source, title, path, list_files(source), members, skipped, target, resolve_levels(root, path))
 
 
 def _copy(source: Path, target: Path) -> None:
@@ -87,17 +50,14 @@ def _copy(source: Path, target: Path) -> None:
 def import_group(root: Path, source: Path, title: str, category: str | None, subcategory: str | None, *,
                  label: str, members: list[Path] | None = None) -> Path:
     """GRP-30: copy the group's own files and each member's files; write the group record and a sidecar per
-    member, labelled. All or nothing (ADD-45). members limits the member folders (GRP-28). Returns the
-    group folder."""
+    member, labelled. All or nothing (ADD-45). members: the member folders (GRP-28), else those of find_members.
+    Returns the group folder."""
     check_root(root)
     if _is_inside(source, root) or _is_inside(root, source):  # ADD-25, ADD-46 b
         raise ImportRejected(f"The folder {source} cannot be imported into the library it belongs to.")
     record = GroupRecord.new(title)  # raises ValueError for an empty title
     path = levels_of(category, subcategory)  # SPEC-048 DEP-06, DEP-07
-    found = find_members(source)[0]
-    if members is not None:
-        wanted = set(members)
-        found = [m for m in found if m.source in wanted]
+    found = [m.source for m in find_members(source)[0]] if members is None else sorted(members)
     if not found:
         raise ImportRejected(f"The folder {source} has no folder with model files to import as member.")
     group_dir, created = plan_target(root, record.title, path)
@@ -111,7 +71,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
         for member in found:
             member_record = ModelRecord.new(member.name)
             member_dir = group_dir / unique_dir_name(group_dir, sanitize_name(member_record.title))
-            uploads = [UploadedFile.from_model(member.source, f.name) for f in model_files(member.source)]
+            uploads = [UploadedFile.from_model(member, f.name) for f in all_model_files(member)]
             write_model(member_dir, member_record, uploads, [], keywords=[label])  # ADD-06, ADD-27
         write_group_record(group_dir, record)
     except BaseException:

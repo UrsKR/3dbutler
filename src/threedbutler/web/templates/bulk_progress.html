@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Import folder - 3D Butler{% endblock %}
+{% block scripts %}<script src="{{ static('path-field.js') }}" defer></script>{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow import-page{% if listing %} wide{% endif %}">
   <h1>Import folder</h1>
   {% include "_bulk_status.html" %}
+  {% include "_import_list.html" %}{# SPEC-050 CLN-14: what is left #}
 </section>
 {% endblock %}

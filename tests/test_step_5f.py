@@ -330,14 +330,14 @@ def test_import_page_carries_the_group_before_a_folder_is_chosen(client):
     assert f'name="group" value="{G_SHELF}"' in page
 
 
-def test_group_folder_cannot_be_imported_into_a_group(client, tmp_path):
-    """MEM-04, Q-115."""
+def test_unclear_folder_only_as_one_model_into_a_group(client, tmp_path):
+    """MEM-04, Q-115; since SPEC-050 CLN-18 the user is asked, and "One model" is the only answer."""
     folder = tmp_path / "downloads" / "Set"
     (folder / "Part").mkdir(parents=True)
     (folder / "set.stl").write_bytes(b"solid")
     (folder / "Part" / "part.stl").write_bytes(b"solid")
     response = client.get("/models/import-folder", params={"path": str(folder), "group": G_SHELF})
-    assert response.status_code == 400 and "cannot be imported into a group" in text(response)
+    assert response.status_code == 200 and re.findall(r'name="answer" value="(\w+)"', response.text) == ["one"]
 
 
 def test_list_folder_cannot_be_imported_into_a_group(client, tmp_path):

@@ -1,10 +1,14 @@
 {# SPEC-004 ADD-21 to ADD-23, ADD-48; Q-119 option B: the list of model folders below the chosen folder;
-   SPEC-014 GRP-28: one group; SPEC-048 DEP-06, DEP-11: whole paths, one path field #}
+   SPEC-014 GRP-28: one group; SPEC-048 DEP-06, DEP-11: whole paths, one path field;
+   SPEC-050 CLN-10, CLN-14, CLN-15: unclear folders, worked through piece by piece #}
+{% set answer_names = {"one": "One model", "several": "Several models", "group": "A group", "ignore": "Do not import"} %}
+{% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% from "_path_field.html" import path_field, path_choices %}
   {% if listing %}
   <form method="post" action="/models/bulk-import" class="form">
     <input type="hidden" name="path" value="{{ path }}">
-    <h2>{{ listing.rows|length|plural("folder") }} found</h2>
+    <h2>{{ listing.rows|length|plural("folder") }} {{ "left" if listing.started else "found" }}</h2>
+    {% if listing.started %}<p>The folders you have already dealt with are not listed. <a href="/models/import-folder?path={{ path|urlencode }}&amp;all=1">Show all folders again</a></p>{% endif %}
     {% if listing.rows %}
     {% if listing.group_offered %}
     <label class="checkbox-line"><input type="checkbox" name="as_group" value="1"{% if listing.as_group %} checked{% endif %}> Import as one group named “{{ listing.source.name }}”</label>
@@ -18,24 +22,40 @@
       {{ path_field(group.path_text) }}{{ path_choices(category_paths) }}
       <p class="hint">Proposed from the folder's path; change it as needed. The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
       <p class="import-target"><code>{{ group.target }}</code></p>
-      <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update list</button>
+      <button type="submit" name="update" value="1" formnovalidate>Update list</button>
     </fieldset>
     {% else %}
     <fieldset class="bulk-target">
       <legend>Category for all (optional)</legend>
       <p class="hint">Without it, each folder's category comes from its path inside the chosen folder, as listed. Single models can be moved after the import.</p>
       {{ path_field(category) }}{{ path_choices(category_paths) }}
-      <button type="submit" formmethod="get" formaction="/models/import-folder" formnovalidate>Update list</button>
+      <button type="submit" name="update" value="1" formnovalidate>Update list</button>
     </fieldset>
     {% endif %}
+    {% if listing.has_choice %}{% include "_import_hint.html" %}{% endif %}
     <table class="bulk-list">
-      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
+      <thead><tr><th><span class="visually-hidden">Import</span></th><th>Folder</th>{% if listing.has_choice %}<th>Becomes</th>{% endif %}{% if not listing.as_group %}<th>Category</th>{% endif %}<th>Files</th></tr></thead>
       <tbody>
       {% for row in listing.rows %}
-        <tr><td><input type="checkbox" name="selected" value="{{ row.relative }}" checked aria-label="Import {{ row.relative }}"></td>
-          <td>{{ row.relative }}{% if row.members is defined %}<br><span class="hint">Group with {{ row.members|length|plural("member") }}: {{ row.members|map(attribute="name")|join(", ") }}</span>{% endif %}</td>
+        <tr><td><input type="checkbox" name="selected" value="{{ row.relative }}"{% if row.selected %} checked{% endif %} aria-label="Import {{ row.relative }}"></td>
+          <td>{{ row.relative }}
+            {%- if row.reason %}<br><strong>What is this folder?</strong> <span class="hint">
+              {%- if row.reason.name == "OWN_FILES" %}Model files of its own, and sub-folders with model files
+              {%- elif row.reason.name == "INNER_MODEL" %}A model with other models in it
+              {%- else %}Sub-folders named after kinds of files{% endif %}: {{ names(row.folders, 5) }}</span>{% endif %}
+            {%- if row.error %}<br><span class="row-error">Could not be imported: {{ row.error }}</span>{% endif %}</td>
+          {% if listing.has_choice %}<td>
+            {%- if row.answers|length > 1 %}<select name="answer:{{ row.relative }}" aria-label="What {{ row.relative }} becomes">
+              {% if row.reason and row.reason.name == "OWN_FILES" or not row.answer %}<option value=""{% if not row.answer %} selected{% endif %}>Please choose</option>{% endif %}
+              {% for answer in row.answers %}<option value="{{ answer }}"{% if row.answer == answer %} selected{% endif %}>{{ answer_names[answer] }}</option>{% endfor %}
+            </select>
+            {%- for answer, plan in row.plans.items() %}<span class="hint becomes becomes-{{ answer }}">
+              {%- if answer == "several" %}{{ names(plan.titles, 12) }}{% if plan.later %}{{ "; " if plan.titles }}asked about afterwards: {{ names(plan.later, 5) }}{% endif %}
+              {%- else %}Members: {{ names(plan.members, 12) }}{% endif %}
+              {%- if plan.left %}; not imported: {{ names(plan.left, 5) }}{% endif %}</span>{% endfor %}
+            {%- else %}{{ answer_names[row.answers[0]] }}{% endif %}</td>{% endif %}
           {% if not listing.as_group %}<td>{{ row.path_text }}</td>{% endif %}
-          <td>{{ row.files + (row.members|sum(attribute="files") if row.members is defined else 0) }}</td></tr>
+          <td>{{ row.files }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -44,6 +64,7 @@
     <h3>Not imported</h3>
     <ul class="bulk-skipped">{% for rel, reason in listing.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
     {% endif %}
-    {% if listing.rows %}<div class="buttons"><button type="submit" class="primary">Import selected folders</button></div>{% endif %}
+    {% if listing.rows %}<div class="buttons"><button type="submit" class="primary">Import selected folders</button> <a href="/">{{ "Stop" if listing.started else "Cancel" }}</a></div>
+    {% if listing.has_choice %}<p class="hint">Folders you do not select, or that have no answer yet, are listed again afterwards.</p>{% endif %}{% endif %}
   </form>
   {% endif %}

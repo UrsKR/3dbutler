@@ -2,7 +2,8 @@
 
 - Status: Approved (user, 2026-12-25), step 20c built and checked by the user
   2026-12-25; step 20d built and checked by the user 2026-12-25; step
-  20e open, step 20f added by the user the same day; Q-344 to Q-349 answered the same day (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
+  20e built and checked by the user 2026-12-25; step 20f open, added by the user the same day, with the questions
+  Q-350 and Q-351; Q-344 to Q-349 answered (rewritten 2026-12-25 after the user agreed to the direction; steps 20c
   to 20e; Q-334 to Q-337 answered the same day). Earlier drafts: a wizard over the problems list (2026-12-21, 2026-12-23).
 - Owner: (user)
 - Related: SPEC-059 (files in sub-folders), SPEC-060 (splitting), SPEC-004 (ADD-01, ADD-02, ADD-07, ADD-21),
@@ -123,7 +124,7 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 | CLN-10 | "Import folder" applies the same test. Unclear folders are rows of their own, marked "What is this folder?", with the answers of CLN-03; "Ignore" means "Do not import". Every other row with several differently named model files can be switched from "One model" to "Several models" by the user. This replaces skipping them, and always importing U1 as a group (GRP-27). | Must |
 | CLN-11 | The answers change only the copy; the source stays unchanged. For "Several models", the split is planned as in SPEC-060 and carried out while copying. | Must |
 
-**Today** (checked with invented folders, 2026-12-25): in the list, `Box/` and `Minis/` (U1) are "Not imported", with
+**Before step 20e** (checked with invented folders, 2026-12-25): in the list, `Box/` and `Minis/` (U1) were "Not imported", with
 everything in them; `Dragon/` (U2) gives two models "STL" and "Supported"; a bundle is one row and one model. When `Box/`
 or `Minis/` is the chosen folder itself, it is always imported as a group; a chosen `Dragon/` gives the list of its two
 sub-folders. `3dbutler-ignore.json` in the source has no effect, and of a model record in the source, the
@@ -138,6 +139,23 @@ Added after the user's answers to Q-344 to Q-347 (user, 2026-12-25):
 | CLN-16 | Files and folders ignored in the source (CLN-06) are not imported; the page names them under "Not imported" (Q-347). | Must |
 | CLN-18 | If the folder entered at the top of the page is itself unclear, the page asks "What is this folder?" for it, with the same answers and preselection; it is no longer always imported as a group (GRP-27) or shown as a list of its sub-folders (Q-346). | Must |
 
+Details settled while building step 20e (2026-12-25):
+
+- A folder with loose model files that already holds models with a record is asked about as U1 when importing. In the
+  library it stays in the problems list, but an import would leave everything in it out.
+- "Several models" for an unclear folder imports the models of its own files and its clear sub-folders. Unclear
+  sub-folders and groups in it come back as rows of their own.
+- Files that belong to none of the models, and sub-folders without model files, are not imported with "Several models"; the
+  row and the result name them. In the library they stay where they are.
+- If the models of "Several models" are named after kinds of files, the note of CLN-03 is written in the library, so
+  that they are not asked about again.
+- A row is imported completely or not at all (ADD-45).
+- A folder with a group record is a row with "A group" as its only answer. Its details follow in step 20f.
+- When the list is imported as one group (GRP-28), each row can only be one model or not be imported (CLN-03).
+- For the chosen folder itself (CLN-18), its title becomes a level of the category with "Several models". "Do not import"
+  is not offered, since the page has "Cancel". When importing into a group, "One model" is the only answer (MEM-04).
+- "Update list" keeps the ticks and answers. "Show all folders again" starts from the beginning.
+
 ### Step 20f: taking over details when importing
 
 Added by the user (2026-12-25, Q-347). The "Added" date is that of the import (Q-348). A model whose details are taken over does not
@@ -146,6 +164,25 @@ get the keyword "auto-adopted", which marks models whose details are missing (Q-
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | CLN-17 | When an imported folder has a model record, the new model takes over its title, description, creator, license, keywords, source links, part names and chosen thumbnail. A group record is taken over in the same way, and its folder is imported as a group. The new records get IDs of their own. The category comes from the import as before. A record that cannot be read is reported, and the folder is imported without its details. The source stays unchanged. | Must |
+
+Proposed (2026-12-25), not yet approved; what each answer does with the details follows the library:
+
+- **One model**, a folder with a record: its details. Models inside it lose theirs, except for the part names given
+  there, as in CLN-07.
+- **One model**, several models named after kinds of files (U4): combined as in CLN-12. If description, creator or license differ:
+  Q-350.
+- **Several models:** each model made from the files of a folder with a record gets that record's details; part names and
+  thumbnail follow their files (SPL-07). Sub-folders with a record of their own keep their details.
+- **A group:** members with a record keep their details. If the folder itself has a model record, the group takes over title,
+  description, thumbnail and the part names of its own files, as in the library.
+- Title: the record's title instead of the folder name, also for the new folder (LIB-05). For the chosen folder itself it is
+  the proposal in the field "Title", and what the user enters there counts.
+- Keywords take the spelling the library already uses (KEY-04a). Unknown fields are kept (MOD-07).
+- Part names and the thumbnail follow a file whose name has to be changed when copying (LIB-05).
+- Models without a record in the same import get "auto-adopted" as before; the result says how many models came with
+  their details.
+
+Open questions for step 20f: Q-350, Q-351 (`open-questions.md`).
 
 ## Acceptance criteria
 
@@ -169,6 +206,19 @@ get the keyword "auto-adopted", which marks models whose details are missing (Q-
 - **AC-8** (CLN-10, CLN-11): Given the same folders outside the library, when they are imported with the answers
   one model for "Dragon" and "Box" and several models for the bundle, then the library holds them accordingly
   and the source is unchanged.
+- **AC-10** (CLN-14): Given a list of four folders, when one is answered "Several models", one "Do not import", one
+  has no answer and one is not ticked, then the first is imported and the list is shown again with the last two.
+- **AC-11** (CLN-18): Given `Box/` is entered as the folder to import, then the page asks "What is this folder?" with
+  nothing preselected, and nothing is imported without an answer.
+- **AC-12** (CLN-15): Given a list with several unclear folders, then the hint that models can be split or combined
+  later is shown once, above the list.
+- **AC-13** (CLN-16): Given an ignored folder and an ignored file in the source, then neither is imported and both are
+  named under "Not imported".
+- **AC-14** (CLN-17, proposed): Given a folder with a model record (title, creator, keywords, a part name, a chosen thumbnail) in the
+  source, when it is imported from a list, then the new model has these details, an ID of its own, the import's date
+  as "Added" and no keyword "auto-adopted"; the source is unchanged.
+- **AC-15** (CLN-17, proposed): Given a folder whose record cannot be read, when it is imported, then the model is created without
+  details and the result names the folder.
 
 ## Out of scope
 

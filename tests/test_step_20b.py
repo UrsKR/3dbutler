@@ -12,7 +12,7 @@ from threedbutler import library as library_module
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.deleting import delete_file
 from threedbutler.folder_import import import_folder, preview_folder
-from threedbutler.group_import import import_group, preview_group
+from threedbutler.group_import import find_members, import_group
 from threedbutler.ignoring import ignore_files
 from threedbutler.library import Library, model_files, scan_library
 from threedbutler.parts import shown_part_names
@@ -352,8 +352,8 @@ def test_import_from_the_list(library, source):
 def test_import_of_a_group(library, tmp_path):
     source = tmp_path / "Set"
     put(source, "all.3mf", "Core/core.stl", "Core/Large/core.stl", "Docs/a.txt")
-    preview = preview_group(library, source)
-    assert [m.files for m in preview.members] == [2] and preview.skipped_directories == ["Docs"]
+    members, skipped = find_members(source)
+    assert [m.files for m in members] == [2] and skipped == ["Docs"]
     target = import_group(library, source, "Set", None, None, label="x")
     assert names(model_files(target / "Core")) == ["core.stl", "Large/core.stl"]
     assert parts(target / "Core") == {"Large/core.stl": "Large"}

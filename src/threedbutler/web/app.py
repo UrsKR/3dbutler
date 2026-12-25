@@ -27,9 +27,9 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
 from .. import __version__
-from ..bulk_import import BulkGroup, BulkJob, preview_bulk
+from ..bulk_import import BulkJob, Progress, check_bulk_source, preview_bulk
 from ..categories import RenameRefused, level_folder, relocate_level, relocation_status
-from ..category_paths import PathRefused, describe_path, parse_levels
+from ..category_paths import PathRefused, describe_path, parse_levels, resolve_levels
 from ..combining import SINGLE, CombineRefused, ModelsChanged, combinable, combine
 from ..combining import propose as propose_one
 from ..creators import OWN_CREATION, is_own_creation
@@ -48,7 +48,6 @@ from ..filetypes import (
     FileCategory,
     format_name,
     image_media_type,
-    is_ignored,
     is_image,
     is_model_file,
     model_types_text,
@@ -64,12 +63,12 @@ from ..folder_fixes import (
     plan_model_folders,
     staying_files,
 )
-from ..folder_import import import_folder, preview_folder
+from ..folder_import import import_folder, preview_folder, values_of
 from ..gcode import print_details
-from ..group_import import is_group_folder, preview_group
 from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
 from ..ignoring import ask_again
-from ..importer import ImportRejected, UploadedFile, import_model
+from ..import_rows import BulkCandidate, find, rows
+from ..importer import ImportRejected, UploadedFile, import_model, plan_target
 from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
 from ..launchers import LauncherError, Launchers
 from ..library import (
@@ -80,6 +79,7 @@ from ..library import (
     LibraryNotFound,
     Question,
     Reason,
+    list_files,
 )
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
@@ -262,6 +262,7 @@ class AppState:
         self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
         self.fix_messages: list[tuple[str, str]] = []  # SPEC-041: ("notice" or "warning", text), shown once
         self.bulk_job: BulkJob | None = None  # SPEC-004 ADD-28: one at a time, kept until the next
+        self.import_progress: Progress | None = None  # SPEC-050 CLN-14: the source that is imported piece by piece
 
     def settings(self) -> Settings:
         return load_settings(self.config_dir)
@@ -815,34 +816,61 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- import folder (SPEC-004 ADD-40 to ADD-47) ---------------------------------------
 
-    NOT_A_MEMBER = "no model files directly in it, or below a member"  # SPEC-014 GRP-27
-
     def not_into_group(path: str) -> str:
         """SPEC-035 MEM-04: only a single model can be imported into a group (no nested groups, Q-115)."""
         return (f"The folder {path} cannot be imported into a group: only a folder that becomes one model can. "
                 "Groups are not nested, and a list of folders is imported without a group.")
 
+    def chosen_folder(library: Library, path: str, values: dict | None, answer: str | None,
+                      group: str) -> BulkCandidate | None:
+        """SPEC-050 CLN-18: the folder entered at the top of the page, if the user is asked what it is, with the
+        user's values or the proposal; None for a clear one. Raises ImportRejected, ValueError or OSError."""
+        source = Path(path).expanduser()
+        check_bulk_source(library.root, source)
+        found = find(source)[0]
+        if len(found) != 1 or found[0].folder != source or not (
+                found[0].reason or found[0].group or not has_model_files(path)):
+            return None
+        title, category = values_of(source, **(values or {"title": None, "category": None, "subcategory": None}))
+        row = next(rows(library.root, source, found, (), (*category, title)), None)
+        if row is None:
+            return None
+        row.title, row.path = title, category
+        row.answers = [ONE] if group else [a for a in row.answers if a != IGNORE]  # MEM-04; "Cancel" is on the page
+        if answer is not None or row.answer not in row.answers:
+            row.answer = answer if answer in row.answers else ""
+        if not title:
+            raise ValueError("Please enter a title.")
+        if row.answer == SEVERAL:
+            row.target = resolve_levels(library.root, (*category, title))[-1].folder
+        else:
+            row.target, _ = plan_target(library.root, title, category, chosen_group(library, group))
+        row.levels = [] if group else resolve_levels(library.root, category)
+        return row
+
     def import_folder_page(request: Request, library: Library, path: str, values: dict | None,
-                           status_code: int = 200, error: str | None = None, group: str = ""):
-        """Without a path: only the folder field. With a path: the preview (ADD-41) or the refusal. group: the
-        group to import into (SPEC-035 MEM-04)."""
-        preview, rejected = None, False
-        if path and not error:
+                           status_code: int = 200, error: str | None = None, group: str = "",
+                           answer: str | None = None):
+        """Without a path: only the folder field. With a path: the preview (ADD-41), the question what the folder is
+        (SPEC-050 CLN-18), or the refusal. group: the group to import into (SPEC-035 MEM-04)."""
+        preview, row, rejected, shown = None, None, False, error
+        if path:
             source = Path(path).expanduser()
-            make_preview = preview_group if is_group_folder(source) else preview_folder  # GRP-27
             try:
-                if group and make_preview is preview_group:
-                    raise ImportRejected(not_into_group(path))
-                extra = {"group_dir": chosen_group(library, group)} if group else {}
-                preview = make_preview(library.root, source, **(values or {}), **extra)
+                row = chosen_folder(library, path, values, answer, group)
+                if row is None and not error:
+                    extra = {"group_dir": chosen_group(library, group)} if group else {}
+                    preview = preview_folder(library.root, source, **(values or {}), **extra)
             except ImportRejected as exc:  # ADD-46
-                error, status_code, rejected = str(exc), 400, True
+                shown, status_code, rejected = error or str(exc), 400, True
             except ValueError as exc:  # e.g. empty title: keep the user's values
-                error, status_code = str(exc), 400
-        fields = preview.__dict__ if preview else values or {}
-        show_fields = preview is not None or (bool(values) and not rejected)
-        return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview,
-                      error=error, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
+                shown, status_code = error or str(exc), 400
+            except OSError as exc:
+                shown, status_code = error or f"The folder could not be read: {exc.strerror or exc}", 400
+        fields = (preview or row).__dict__ if preview or row else values or {}
+        show_fields = bool(preview or row) or (bool(values) and not rejected)
+        return render(request, "import_folder.html", status_code=status_code, path=path, preview=preview, row=row,
+                      error=shown, fields=fields, show_fields=show_fields, file_type=file_type, listing=None,
                       last=state.bulk_job, group=group, groups=group_choices(library),
                       category_paths=path_choices(library))  # SPEC-048 DEP-06
 
@@ -861,12 +889,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def has_model_files(path: str) -> bool:
         """ADD-48: a folder with model files directly in it becomes one model; otherwise the list."""
-        folder = Path(path).expanduser()
         try:
-            return folder.is_dir() and any(e.is_file() and is_model_file(e.name) and not is_ignored(e.name)
-                                           for e in folder.iterdir())
+            return any(is_model_file(f.name) for f in list_files(Path(path).expanduser()))
         except OSError:
             return True  # the single-model preview explains why it cannot be read (ADD-46 a)
+
+    def shows_list(library: Library, path: str) -> bool:
+        """ADD-48, SPEC-050 CLN-18: the folder is neither a model nor unclear itself, or is being worked through."""
+        if progress_of(path):
+            return True
+        try:
+            if not Path(path).expanduser().is_dir() or has_model_files(path):
+                return False
+            return chosen_folder(library, path, None, None, "") is None
+        except (ValueError, OSError):
+            return True  # the list explains it
 
     @app.get("/models/import-folder")
     def import_folder_get(request: Request):
@@ -878,11 +915,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         group = params.get("group", "")
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
-        if path and Path(path).expanduser().is_dir() and not has_model_files(path):  # ADD-48: the list
+        if group or params.get("all"):  # "Show all folders again"
+            state.import_progress = None
+        if path and shows_list(library, path):
             if group:  # SPEC-035 MEM-04
                 return import_folder_page(request, library, path, None, 400, not_into_group(path), group)
             return bulk_page(request, path, list_values(params, path))
-        return import_folder_page(request, library, path, folder_values(params), group=group)
+        return import_folder_page(request, library, path, folder_values(params), group=group,
+                                  answer=params.get("answer"))
 
     @app.post("/models/import-folder")
     async def import_folder_post(request: Request):
@@ -892,32 +932,30 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         path = str(form.get("path", "")).strip()
         group = str(form.get("group", ""))
+        answer = str(form["answer"]) if "answer" in form else None
         if not path:
             return import_folder_page(request, library, path, None, 400, "Please choose a folder.", group)
         values = folder_values(form)
         if values is None:  # ADD-41: nothing is written for a folder whose preview was not shown
             return import_folder_page(request, library, path, None, group=group)
         source = Path(path).expanduser()
-        if group and (is_group_folder(source) or not has_model_files(path)):  # SPEC-035 MEM-04
-            return import_folder_page(request, library, path, values, 400, not_into_group(path), group)
-        if is_group_folder(source):  # SPEC-014 GRP-27, GRP-31: runs as the list import does
-            if bulk_running():
-                return RedirectResponse("/models/bulk-import/progress", status_code=303)
-            try:
-                preview = preview_group(library.root, source, **values)
-            except ValueError as exc:
-                return import_folder_page(request, library, path, values, 400, str(exc))
-            group = BulkGroup(source, source.name, preview.title, preview.path,
-                              len(preview.files), preview.members, preview.target)
-            return start_import(library, [group], [(d, NOT_A_MEMBER) for d in preview.skipped_directories], 0)
         try:
-            model_dir = await run_in_threadpool(import_folder, library.root, Path(path).expanduser(), **values,
-                                                group_dir=chosen_group(library, group))
+            row = await run_in_threadpool(chosen_folder, library, path, values, answer, group)
+            if group and (answer not in (None, ONE) or row is None and not has_model_files(path)):  # MEM-04
+                return import_folder_page(request, library, path, values, 400, not_into_group(path), group, answer)
+            if row and not row.answer:  # SPEC-050 CLN-18
+                return import_folder_page(request, library, path, values, 400, "Please choose what the folder is.", group)
+            if row and row.answer != ONE:  # runs as the list import does (GRP-31)
+                if bulk_running():
+                    return RedirectResponse("/models/bulk-import/progress", status_code=303)
+                return start_import(library, [row], [], 0, Progress(source, base=(*row.path, row.title)))
+            model_dir = await run_in_threadpool(import_folder, library.root, source, **values,
+                                                group_dir=chosen_group(library, group), whole=row is not None)
         except ValueError as exc:  # includes ImportRejected
-            return import_folder_page(request, library, path, values, 400, str(exc), group)
+            return import_folder_page(request, library, path, values, 400, str(exc), group, answer)
         except OSError as exc:  # e.g. unreadable file or full disk; nothing remains (ADD-45)
             return import_folder_page(request, library, path, values, 400,
-                                      f"The folder could not be imported: {exc.strerror or exc}", group)
+                                      f"The folder could not be imported: {exc.strerror or exc}", group, answer)
         state.add(model_dir)
         return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)
 
@@ -934,11 +972,30 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return {"as_group": True}
         return {"category": str(data.get("category", "")), "subcategory": str(data.get("subcategory", ""))}
 
+    def progress_of(path: str) -> Progress | None:
+        """CLN-14: what is done of this source, if it is the one worked on."""
+        progress = state.import_progress
+        return progress if progress and path and progress.source == Path(path).expanduser() else None
+
+    def answers_of(form) -> dict[str, str]:
+        """CLN-14: the answers of the rows, by relative path."""
+        return {name.removeprefix("answer:"): str(value) for name, value in form.multi_items()
+                if name.startswith("answer:")}
+
+    def list_context(path: str, values: dict, listing) -> dict:
+        category = " / ".join(p for p in (values.get("category"), values.get("subcategory")) if p and p.strip())
+        return {"path": path, "category": category, "listing": listing,
+                "category_paths": path_choices(state.library())}  # SPEC-048 DEP-06
+
     def bulk_page(request: Request, path: str, values: dict, status_code: int = 200, error: str | None = None,
                   listing=None):
-        if path and not error:
+        if path and not error and listing is None:
             try:
-                listing = preview_bulk(state.library().root, Path(path).expanduser(), **values)
+                source = Path(path).expanduser()
+                listing = preview_bulk(state.library().root, source, **values, progress=progress_of(path))
+                if progress_of(path) and not listing.rows:  # all done: from the start
+                    state.import_progress = None
+                    listing = preview_bulk(state.library().root, source, **values)
             except ValueError as exc:  # includes ImportRejected
                 error, status_code = str(exc), 400
             except OSError as exc:
@@ -947,16 +1004,16 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 listing, status_code = None, 400
                 error = (f"The folder {path} contains no model file ({model_types_text()}), neither directly in it "
                          "nor in a folder below it.")
-        category = " / ".join(p for p in (values.get("category"), values.get("subcategory")) if p and p.strip())
-        return render(request, "import_folder.html", status_code=status_code, path=path, category=category,
-                      listing=listing, error=error, last=state.bulk_job, preview=None, fields={}, show_fields=False,
-                      file_type=file_type, category_paths=path_choices(state.library()))  # SPEC-048 DEP-06
+        return render(request, "import_folder.html", status_code=status_code, error=error, last=state.bulk_job,
+                      preview=None, row=None, fields={}, show_fields=False, file_type=file_type,
+                      **list_context(path, values, listing))
 
-    def start_import(library: Library, items: list, skipped: list, not_selected: int):
+    def start_import(library: Library, items: list, skipped: list, not_selected: int, progress: Progress):
         """ADD-28, GRP-31: one import at a time, in the background."""
+        state.import_progress = progress
         spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
         job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
-                      on_imported=state.add, skipped=skipped, not_selected=not_selected)
+                      on_imported=state.add, skipped=skipped, not_selected=not_selected, progress=progress)
         state.bulk_job = job
         threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
         return RedirectResponse("/models/bulk-import/progress", status_code=303)
@@ -980,29 +1037,63 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         path = str(form.get("path", "")).strip()
         values = list_values(form, path)
         selected = {str(v) for v in form.getlist("selected")}
+        source = Path(path).expanduser()
+        progress = progress_of(path) or Progress(source)
         try:  # computed again: only folders the user saw and selected are imported (ADD-22)
-            preview = preview_bulk(library.root, Path(path).expanduser(), **values)
+            listing = await run_in_threadpool(preview_bulk, library.root, source, **values, answers=answers_of(form),
+                                              selected=selected, progress=progress)
         except ValueError as exc:
             return bulk_page(request, path, values, 400, str(exc))
-        if preview.as_group:  # GRP-28: the selected folders become the members
-            chosen = [c for c in preview.candidates if c.relative in selected]
-            group = preview.as_group
-            group.members = [m for m in group.members if m.source in {c.source for c in chosen}]
-            items, not_selected = ([group] if chosen else []), len(preview.candidates) - len(chosen)
-        else:
-            items = [r for r in preview.rows if r.relative in selected]
-            not_selected = len(preview.rows) - len(items)
-        if not items:
-            return bulk_page(request, path, values, 400, "Please select at least one folder.", listing=preview)
-        return start_import(library, items, preview.skipped, not_selected)
+        except OSError as exc:
+            return bulk_page(request, path, values, 400, f"The folder could not be read: {exc.strerror or exc}")
+        if form.get("update"):  # "Update list": with the user's ticks and answers
+            return bulk_page(request, path, values, listing=listing)
+        chosen = [r for r in listing.rows if r.selected and r.imports]
+        unwanted = {r.relative for r in listing.rows if r.selected and r.answer == IGNORE}
+        if not chosen and not unwanted:
+            return bulk_page(request, path, values, 400, "Please select at least one folder and say what it is.",
+                             listing=listing)
+        # CLN-14: what the list shows next time
+        progress.done |= unwanted
+        progress.unticked = {r.relative for r in listing.rows if not r.selected}
+        progress.values = {} if listing.as_group else values
+        if not chosen:
+            state.import_progress = progress
+            if len(unwanted) == len(listing.rows):
+                state.import_progress = None
+                state.fix_messages = [("notice", f"Nothing is left to import from {source.name}.")]
+                return RedirectResponse("/", status_code=303)
+            return bulk_page(request, path, progress.values)
+        items = chosen
+        if listing.as_group:  # GRP-28: the selected folders become the members
+            members = {r.source for r in chosen}
+            listing.as_group.members = [m for m in listing.as_group.members if m.source in members]
+            items = [listing.as_group]
+        return start_import(library, items, listing.skipped, len(progress.unticked), progress)
 
     @app.get("/models/bulk-import/progress")
     def bulk_progress(request: Request):
-        """ADD-28; the status part is fetched again every second while the import runs (htmx)."""
-        if state.bulk_job is None:
+        """ADD-28; the status part is fetched again every second while the import runs (htmx). When it is finished,
+        the page also lists the folders that are left (SPEC-050 CLN-14)."""
+        job = state.bulk_job
+        if job is None:
             return RedirectResponse("/models/bulk-import", status_code=303)
-        template = "_bulk_status.html" if request.headers.get("hx-request") else "bulk_progress.html"
-        return render(request, template, job=state.bulk_job)
+        finished = job.finished  # read once: it may change while the page is built
+        if not finished:
+            template = "_bulk_status.html" if request.headers.get("hx-request") else "bulk_progress.html"
+            return render(request, template, job=job, finished=False, listing=None)
+        if request.headers.get("hx-request"):  # the whole page, so that the scripts of the list run
+            return Response(headers={"HX-Refresh": "true"})
+        listing, progress = None, state.import_progress
+        if progress and progress is job.progress:
+            try:
+                listing = preview_bulk(state.library().root, progress.source, **progress.values, progress=progress)
+            except (ValueError, OSError):  # e.g. a disk that was taken out; "Import folder" explains it
+                listing = None
+            if listing and not listing.rows:
+                listing, state.import_progress = None, None
+        context = list_context(str(progress.source), progress.values, listing) if listing else {"listing": None}
+        return render(request, "bulk_progress.html", job=job, finished=True, **context)
 
     # --- groups (SPEC-014 GRP-13, GRP-14) ------------------------------------------------------
 
