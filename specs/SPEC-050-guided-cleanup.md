@@ -63,7 +63,8 @@ A folder is **unclear** when it has no record, is not ignored, lies in no model 
   and the name of each of these contains a file format known to 3D Butler (STL, 3MF, ...) or "supported" or
   "unsupported".
 
-A folder with a model record that contains another model's record is unclear as well (**U3**).
+A folder with a model record that contains another model's record is unclear as well (**U3**). So is a folder like U2 whose
+sub-folders have already been adopted as models (**U4**), unless the user chose to keep them (CLN-12).
 
 A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC-060) or in the import list
 (CLN-10).
@@ -82,6 +83,8 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 | CLN-06 | An ignored folder and everything below it is neither adopted, shown nor reported. This is noted in a small file in the folder, `3dbutler-ignore.json`, which can instead name single files to ignore there (built in step 20a, SPEC-060 SPL-11). "Sort folders" lists the ignored folders and files with "Ask again", which removes the note (Q-331). | Must |
 | CLN-07 | For U3, "One model" removes the inner models' records and "A group" makes them members with their details kept. The confirmation names the models whose details would be lost. | Must |
 | CLN-08 | Every answer is safe (LIB-16): if it fails, everything is as before and the reason is shown. | Must |
+| CLN-12 | For U4 (`Dragon/` with the models "STL" and "Supported"), the question is "Do these belong together?", with the answers **One model** (preselected), **A group** and **Keep them separate** (not asked again; noted in the file of CLN-06, and the models stay as they are). "One model" moves no file: the models' records are replaced by one for the folder, and the former models become parts (SPEC-059). The page shows the result before anything changes: the title (the folder's name, can be changed), the files with their parts, and the details. Keywords and source links are joined. For description, creator and license, a single value is taken over; where the models differ, the user chooses. | Must |
+| CLN-13 | The same page can be opened by the user as "Combine into one model" for a category level that holds only models, at least two, directly in its sub-folders. This serves folders whose names 3D Butler does not recognise, and is the counterpart of "Split into models" (Q-334). | Should |
 | CLN-09 | "Model folder inside another model folder" is no longer listed as a problem, since it is asked about. All other problems stay in the problems list with their fixes (SPEC-041). | Must |
 
 ### Step 20d: importing a folder
@@ -107,6 +110,10 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
   counted; after "Ask again" it is asked about.
 - **AC-7** (CLN-07): Given a model record in `Box/` and in `Box/Lid/`, when "One model" is chosen, then the
   confirmation names "Lid"; with "A group", "Lid" keeps its details.
+- **AC-9** (CLN-12): Given `Dragon/` with the models "STL" (creator A, keyword "red") and "Supported" (creator B,
+  keyword "big"), when the user chooses "One model" and creator A, then "Dragon" is one model with both files in
+  their places, the parts "STL" and "Supported", creator A and both keywords. With "Keep them separate", it is
+  not asked about again.
 - **AC-8** (CLN-10, CLN-11): Given the same folders outside the library, when they are imported with the answers
   one model for "Dragon" and "Box" and several models for the bundle, then the library holds them accordingly
   and the source is unchanged.
@@ -119,4 +126,4 @@ A bundle is not recognised (Q-333): the user splits it on the model's page (SPEC
 
 ## Open questions
 
-- None (Q-248 to Q-250, Q-326, Q-327, Q-331 to Q-333 answered; see Decisions).
+- Q-334: offer "Combine into one model" also by hand, in the overview at a category level (CLN-13)? Proposal: yes.
