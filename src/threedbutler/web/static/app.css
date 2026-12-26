@@ -391,8 +391,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .split-form .split-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .split-form .split-file select, .split-form [data-all] { width: 13rem; max-width: 45%; flex: none; font-size: .85rem; }
 .split-form [hidden] { display: none; }
-.orphans h3 { font-size: .95rem; margin: 1rem 0 .2rem; }
-.orphans ul { margin: .2rem 0 .5rem; }
 
 /* Move (SPEC-017 CAT-04, step 2h) */
 .button.small { padding: .1rem .5rem; font-size: .8rem; }
@@ -654,7 +652,7 @@ dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top
 .form-status { margin: 0 auto 0 0; align-self: center; flex: 1 1 12rem; color: var(--error); font-size: .9rem; }
 .file-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
 .part-table td { overflow-wrap: anywhere; }  /* INE-27: long names wrap, the controls stay inside */
-.part-table :is(select, input) { width: 100%; max-width: 100%; box-sizing: border-box; }
+.part-table input { width: 100%; max-width: 100%; box-sizing: border-box; }
 .page-dialog :is(h1, p) { overflow-wrap: anywhere; }
 .part-table .question td { width: auto; padding: .5rem; background: var(--error-bg); }
 .part-table .question div { display: inline-block; white-space: nowrap; }

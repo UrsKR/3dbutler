@@ -17,7 +17,6 @@ from threedbutler.parts import (
     is_single_part,
     missing_part_names,
     normalize_part_name,
-    orphaned_parts,
     rule_zero_note,
 )
 from threedbutler.settings import Settings, save_settings
@@ -64,14 +63,6 @@ def test_unusable_part_name():
 
 def test_empty_names_are_not_duplicates():
     assert check_part_names({"x.stl": "", "y.stl": ""}) == {}
-
-
-# --- orphaned part names (D-5, PRT-05) -----------------------------------------------------------
-
-def test_orphaned_parts():
-    info = {"bracket.stl": {"part_name": "bracket"}, "lid.stl": {"part_name": "lid"},
-            "gone.stl": {"other": 1}, "Lid.3mf": {"part_name": "x"}}
-    assert orphaned_parts(info, ["lid.stl", "lid.3mf"]) == [("Lid.3mf", "x"), ("bracket.stl", "bracket")]
 
 
 # --- rule 0 note (D-4, PRT-08) ---------------------------------------------------------------------
@@ -129,7 +120,7 @@ def test_assign_and_clear(tray):
     assert record.file_info["left.stl"] == {"part_name": "left"}
     assert record.file_info["old.stl"] == {"note": "kept"}
     assert "bracket_v2.stl" not in record.file_info
-    assert record.file_info["bracket.stl"] == {"part_name": "bracket"}  # orphan kept by default
+    assert record.file_info["bracket.stl"] == {"part_name": "bracket"}  # kept while the file is missing (PRT-05)
 
 
 def test_entry_without_content_is_removed(library):
@@ -145,41 +136,7 @@ def test_files_not_present_are_ignored(tray):
     assert "unknown.stl" not in record.file_info
 
 
-def test_orphan_assign_and_drop(tray):
-    """AC-7, D-5."""
-    record = read_sidecar(tray)
-    apply_part_changes(record, PartChanges(present(tray), {"bracket_v2.stl": ""},
-                                           {"bracket.stl": "assign:bracket_v2.stl", "gone.stl": "drop"}))
-    assert record.file_info["bracket_v2.stl"] == {"part_name": "bracket"}
-    assert "bracket.stl" not in record.file_info and "gone.stl" not in record.file_info
-
-
-def test_orphan_assign_to_file_with_part_name_is_refused(tray):
-    """D-5."""
-    record = read_sidecar(tray)
-    with pytest.raises(InvalidPartNames) as caught:
-        apply_part_changes(record, PartChanges(present(tray), {"bracket_v2.stl": "v2"},
-                                               {"bracket.stl": "assign:bracket_v2.stl"}))
-    assert "bracket_v2.stl" in caught.value.problems
-    assert "already has a part name" in caught.value.problems["bracket_v2.stl"]
-
-
-def test_orphan_assign_to_unknown_file_is_refused(tray):
-    record = read_sidecar(tray)
-    with pytest.raises(InvalidPartNames):
-        apply_part_changes(record, PartChanges(present(tray), {}, {"bracket.stl": "assign:nothere.stl"}))
-
-
-def test_assigned_orphan_takes_part_in_uniqueness(tray):
-    """D-3: an assigned orphan becomes a normal part name."""
-    record = read_sidecar(tray)
-    with pytest.raises(InvalidPartNames) as caught:
-        apply_part_changes(record, PartChanges(present(tray), {"left.stl": "Bracket", "bracket_v2.stl": ""},
-                                               {"bracket.stl": "assign:bracket_v2.stl"}))
-    assert set(caught.value.problems) == {"left.stl", "bracket_v2.stl"}
-
-
-def test_kept_orphan_does_not_count_as_duplicate(tray):
+def test_part_name_of_a_missing_file_does_not_count_as_duplicate(tray):
     """D-3."""
     record = read_sidecar(tray)
     apply_part_changes(record, PartChanges(present(tray), {"left.stl": "bracket"}))
@@ -226,9 +183,6 @@ def form_for(client, **overrides):
     files = ["bracket_v2.stl", "left.FCStd", "left.stl", "old.stl"]
     data["part_file"] = files
     data["part_name"] = [overrides.get("parts", {}).get(name, "old" if name == "old.stl" else "") for name in files]
-    if "orphans" in overrides:
-        data["orphan"] = list(overrides["orphans"])
-        data["orphan_action"] = list(overrides["orphans"].values())
     return data
 
 
@@ -244,13 +198,6 @@ def test_edit_page_shows_rule_zero_note(client):
     """D-4."""
     page = client.get(f"/models/{ID}/edit").text
     assert "3 CAD or printable files have no part name yet." in page
-
-
-def test_edit_page_offers_orphan_actions(client):
-    """D-5."""
-    page = client.get(f"/models/{ID}/edit").text
-    assert 'aria-label="What to do with bracket (was bracket.stl)"' in page
-    assert 'value="assign:bracket_v2.stl"' in page and 'value="drop"' in page
 
 
 def test_save_part_names(client, tray):
@@ -274,29 +221,6 @@ def test_duplicate_is_refused_on_save(client, tray):
     assert 'role="alert"' in response.text and "old.stl" in response.text
     assert 'value="Old"' in response.text  # typed input is kept
     assert response.text.count('aria-invalid="true"') == 2
-
-
-def test_orphan_assignment_via_form(client, tray):
-    """AC-7."""
-    data = form_for(client, orphans={"bracket.stl": "assign:bracket_v2.stl", "gone.stl": "drop"})
-    assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
-    info = sidecar(tray)["file_info"]
-    assert info["bracket_v2.stl"] == {"part_name": "bracket"}
-    assert "bracket.stl" not in info and "gone.stl" not in info
-
-
-def test_details_show_orphans(client):
-    """AC-3, D-5."""
-    page = client.get(f"/models/{ID}").text
-    assert "Orphaned part names" in page
-    assert "bracket (was bracket.stl)" in page and "gone (was gone.stl)" in page
-
-
-def test_details_without_orphans(client, tray, library):
-    directory = make_model(library, "Clip", files=("clip.stl",), file_info={"clip.stl": {"part_name": "c"}})
-    client.post("/rescan")
-    model_id = sidecar(directory)["id"]
-    assert "Orphaned part names" not in client.get(f"/models/{model_id}").text
 
 
 def test_group_by_part_on_details(client):
@@ -346,16 +270,16 @@ def clip(library, config_dir):
 def test_single_part_edit_page(clip, config_dir):
     """AC-10, D-6: no part-name fields, and no note about renaming (SPEC-063 INE-09)."""
     page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
-    assert 'name="part_name"' not in page and 'name="orphan_action"' not in page
+    assert 'name="part_name"' not in page
     assert "single part" not in page and "renaming the model" not in page.lower()
 
 
 def test_single_part_details_page(clip, config_dir):
-    """AC-10, D-6: no Part column, no grouping choice, no orphaned part names."""
+    """AC-10, D-6: no Part column, no grouping choice."""
     client = TestClient(create_app(config_dir), base_url=BASE)
     for address in (f"/models/{ID}", f"/models/{ID}?group=part"):
         page = client.get(address).text
-        assert "<th>Part</th>" not in page and "Group by" not in page and "Orphaned part names" not in page
+        assert "<th>Part</th>" not in page and "Group by" not in page
         assert ">Printable files · 2<" in page
 
 

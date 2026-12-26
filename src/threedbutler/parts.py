@@ -1,8 +1,8 @@
-"""Part names for the files of a model (SPEC-027 PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09; D-1 to D-5)."""
+"""Part names for the files of a model (SPEC-027 PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09)."""
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import PurePath
 
 from .library import FileCategory, FileEntry
@@ -25,11 +25,10 @@ class InvalidPartNames(ValueError):
 
 @dataclass
 class PartChanges:
-    """What the edit form sends: present files, typed part names, and an action per orphaned name."""
+    """What the edit form sends: present files and typed part names."""
 
     present: list[str]
     names: dict[str, str]
-    orphan_actions: dict[str, str] = field(default_factory=dict)  # "keep", "drop" or "assign:<file name>"
 
 
 def normalize_part_name(text: str) -> str:
@@ -64,12 +63,6 @@ def check_part_names(names: dict[str, str]) -> dict[str, str]:
                 problems[file_name] = (f"The part name of {file_name} is already used by {others} "
                                        "(same part name and file type).")
     return problems
-
-
-def orphaned_parts(file_info: dict, present: Iterable[str]) -> list[tuple[str, str]]:
-    """PRT-05, D-5: (old file name, part name) for part names whose file is gone, by file name."""
-    files = set(present)
-    return sorted((name, part) for name, part in part_names(file_info).items() if name not in files)
 
 
 def missing_part_names(files: list[FileEntry], names: dict[str, str]) -> tuple[int, int]:
@@ -156,34 +149,12 @@ def group_by_part(files: list[FileEntry], names: dict[str, str]) -> list[tuple[s
 
 
 def apply_part_changes(record: ModelRecord, changes: PartChanges) -> None:
-    """D-1, D-5: change record.file_info in place; raises InvalidPartNames and then changes nothing."""
-    present = set(changes.present)
+    """D-1: change record.file_info in place; raises InvalidPartNames and then changes nothing. Part names of files
+    that are missing stay in the record (PRT-05)."""
     stored = part_names(record.file_info)
     names = {name: normalize_part_name(changes.names.get(name, stored.get(name, ""))) for name in changes.present}
-    problems: dict[str, str] = {}
-    orphans = dict(orphaned_parts(record.file_info, present))
-    removed: list[str] = []
-    for old_name, action in changes.orphan_actions.items():
-        if old_name not in orphans:
-            continue
-        if action == "drop":
-            removed.append(old_name)
-        elif action.startswith("assign:"):
-            target = action.removeprefix("assign:")
-            if target not in present:
-                problems[old_name] = f"{target} is not a file of this model."
-            elif names[target]:
-                problems[target] = (f"{target} already has a part name; clear it to assign "
-                                    f"“{orphans[old_name]}”.")
-            else:
-                names[target] = orphans[old_name]
-                removed.append(old_name)
-    if not problems:
-        problems = check_part_names(names)
-    if problems:
+    if problems := check_part_names(names):
         raise InvalidPartNames(problems)
-    for old_name in removed:
-        del record.file_info[old_name]
     for name, part in names.items():
         info = dict(record.file_info.get(name) or {})
         if part:

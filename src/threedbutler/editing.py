@@ -59,7 +59,7 @@ def _optional(value: str) -> str | None:
 
 
 def change_part_names(directory: Path, expected_fingerprint: str, changes: PartChanges) -> None:
-    """SPEC-063 INE-09, SPEC-027 D-1, D-5: save the part names of a model or of a group's own files; nothing else
+    """SPEC-063 INE-09, SPEC-027 D-1: save the part names of a model or of a group's own files; nothing else
     changes. Raises InvalidPartNames and ConcurrentChange (MOD-09) before anything is written."""
     if fingerprint(directory, _record_name(directory)) != expected_fingerprint:
         raise ConcurrentChange(directory)

@@ -17,9 +17,9 @@ def test_version_after_1_0_0():
     Splitting a model (SPEC-060), a larger user-visible change, makes it 1.2.0.
     The trail and the category chips (SPEC-062), a small change, made it 1.2.1, never released
     (user, 2026-12-26); editing in place (SPEC-063), a larger user-visible change, makes it 1.3.0.
-    1.3.1 corrects errors found while the specs were revised (user, 2026-12-26)."""
+    1.3.1 corrects errors found while the specs were revised (user, 2026-12-26), and so does 1.3.2."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "1.3.1" == threedbutler.__version__
+    assert project["project"]["version"] == "1.3.2" == threedbutler.__version__
     metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
-    assert releases[:3] == ["1.3.1", "1.3.0", "1.2.0"]
+    assert releases[:3] == ["1.3.2", "1.3.1", "1.3.0"]

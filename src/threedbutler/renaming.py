@@ -4,6 +4,7 @@ PRT-07, PRT-10, PRT-11; decisions D-1 to D-6 of SPEC-001)."""
 import hashlib
 import json
 import os
+import re
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
@@ -17,7 +18,7 @@ from .groups import (
     record_name,
     write_record,
 )
-from .library import FileCategory, list_files
+from .library import FileCategory, list_files, model_files
 from .naming import names_equal, sanitize_name
 from .parts import PART_NAME, is_single_part, part_names
 from .sidecar import ModelRecord, now_iso
@@ -90,11 +91,53 @@ def _title_forms(title: str) -> list[str]:
 
 
 def _without_title(stem: str, forms: list[str]) -> str | None:
-    """The rest of stem after a leading old title, or None if it does not start with it (D-2)."""
+    """The rest of stem after a leading old title, or None if it does not start with it (D-2). A title within a
+    longer word is none (Q-401): "Pencil" does not start with "Pen"."""
     for form in forms:
         if form and stem.casefold().startswith(form):
-            return stem[len(form):]
+            rest = stem[len(form):]
+            if not rest[:1].isalnum():
+                return rest
     return None
+
+
+GCODE_SUFFIXES = (".gcode", ".bgcode")
+
+
+def gcode_leaders(files) -> dict[str, str]:
+    """SPEC-025 GCO-09 (Q-403): per G-code file that is named like a model file (without extension, case ignored),
+    that model file, whose name it follows; a printable file goes before a CAD file."""
+    leaders: dict[str, str] = {}
+    for category in (FileCategory.CAD, FileCategory.PRINTABLE):  # the later one wins
+        for f in files:
+            stem, extension = split_name(f.name)
+            if f.category is category and extension.casefold() not in GCODE_SUFFIXES:
+                leaders[stem.casefold()] = f.name
+    return {f.name: leaders[stem.casefold()] for f in files for stem, extension in [split_name(f.name)]
+            if extension.casefold() in GCODE_SUFFIXES and stem.casefold() in leaders}
+
+
+def follow_leaders(renames: list[FileRename], leaders: dict[str, str], names: dict[str, str]) -> list[FileRename]:
+    """Q-403: G-code files get the new names of their model files; names holds the part names before. If the model
+    file keeps its old name as part name (rule 3), so does a G-code file without one."""
+    by_name = {f.old: f for f in renames}
+    result = []
+    for f in renames:
+        if leader := by_name.get(leaders.get(f.old, "")):
+            made = None if names.get(leader.old) else leader.part_after
+            f = FileRename(f.old, split_name(leader.new)[0] + split_name(f.old)[1], f.category,
+                           names.get(f.old) or made)
+        result.append(f)
+    return result
+
+
+def _folder_name(directory: Path, name: str) -> str:
+    """LIB-05: a numbered folder ("Clip (2)") keeps its name while the one without number is taken (Q-402)."""
+    numbered = re.fullmatch(r"(.+) \(\d+\)", directory.name)
+    if numbered and names_equal(numbered[1], name) and any(
+            entry != directory and names_equal(entry.name, name) for entry in directory.parent.iterdir()):
+        return directory.name
+    return name
 
 
 def single_part(files, record: ModelRecord | GroupRecord) -> bool:
@@ -110,6 +153,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
     files = list_files(directory)
     names = part_names(record.file_info)
     single = single_part(files, record)
+    parts_hidden = single_part(model_files(directory), record)  # PRT-11: as on the page
     relevant = [f for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
     rule_zero = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
     per_type = Counter(split_name(f.name)[1].casefold() for f in relevant)
@@ -132,14 +176,15 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
             if part is None:
                 rest = _without_title(stem, forms)
                 part = (stem if rest is None else rest).lstrip(_SEPARATORS) or None
-            if (single and part and per_other[extension.casefold()] == 1
-                    and any(c in part for c in _WORD_BREAKS)):  # Q-131: a long name becomes the title
+            if (parts_hidden and part and per_other[extension.casefold()] == 1
+                    and any(c in part for c in _WORD_BREAKS)):  # Q-131, Q-404
                 new, after = f"{title}{extension}", None
             else:
                 new, after = (f"{title} - {part}{extension}" if part else f"{title}{extension}"), part
         renames.append(FileRename(entry.name, sanitize_name(new), entry.category, after))
 
-    plan = RenamePlan(directory, directory.parent / title, new_title.strip(), renames, noun=noun(record))
+    renames = follow_leaders(renames, gcode_leaders(files), names)
+    plan = RenamePlan(directory, directory.parent / _folder_name(directory, title), new_title.strip(), renames, noun=noun(record))
     plan.conflicts = conflicts(plan, directory)
     return plan
 
@@ -172,6 +217,7 @@ def _updated_file_info(record: ModelRecord | GroupRecord, plan: RenamePlan) -> d
     moved = {f.old: f for f in plan.files}
     info = {name: entry for name, entry in record.file_info.items() if name not in moved}
     for f in plan.files:
+        info.pop(f.new, None)  # Q-405: left by a missing file of this name
         entry = dict(record.file_info.get(f.old) or {})
         if f.part_after:
             entry[PART_NAME] = f.part_after

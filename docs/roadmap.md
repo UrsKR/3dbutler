@@ -65,9 +65,9 @@ No new features meanwhile; each part is finished before the next one starts.
   IDs; `specs/areas/id-map.md` says where old IDs went. The state before is kept in the tag `v1.3.0`. Contradictions are
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
-  the others follow one by one. Done: Categories; Library, records and deleting. In review: File and part names
-  (Q-401 to Q-406). The errors found on the way (Q-395, Q-396, Q-398 to Q-400) are corrected in version 1.3.1
-  (built 2026-12-26).
+  the others follow one by one. Done: Categories; Library, records and deleting; File and part names.
+  The errors found on the way are corrected in version 1.3.1 (Q-395, Q-396, Q-398 to Q-400) and version 1.3.2 (Q-401 to
+  Q-405, and no list of orphaned part names any more), both built 2026-12-26.
 - **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
   behaviour does not change.
 - **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check

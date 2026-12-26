@@ -123,7 +123,6 @@ from ..parts import (
     group_by_part,
     is_single_part,
     missing_part_names,
-    orphaned_parts,
     part_names,
     rename_note,
     rule_zero_note,
@@ -184,7 +183,7 @@ from ..splitting import stamp as split_stamp
 from ..subfolders import in_sub_folder
 from ..system import Opener, SystemOpener, is_program_file
 from ..text import inner_path, plural
-from ..tidying import plan_tidy, plan_tidy_file, tidy_names, tidy_offered
+from ..tidying import plan_tidy, plan_tidy_file, tidied_along, tidy_names, tidy_offered
 
 WEB_DIR = Path(__file__).parent
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
@@ -1271,7 +1270,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
         return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
-                      orphans=orphaned_parts(group.record.file_info, [f.name for f in group.files]),  # SPEC-063 INE-10
                       category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
@@ -1558,7 +1556,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
                       short_names=short_names(model.files, names) if has_parts and not labels else {},  # SUB-02
-                      orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in model.files]),
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
                       error=error, shown=None if requested_picture else initial_preview(  # DET-03, D-6
                           model.record, model.files, preview),
@@ -1571,7 +1568,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                           f.name == model.record.preview_file and can_be_thumbnail(f.name) for f in model.files),
                       chosen_picture=chosen,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
-                      tidy=tidy_names(model.directory, model.record),  # SPEC-034 TDY-04
+                      tidy=tidy_names(model.directory, model.record), tidied_along=tidied_along(model.directory),  # TDY-04, TDY-05
                       splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPEC-060
                       print_blocks=print_blocks(model))  # SPEC-025 GCO-02, GCO-07
 
@@ -1730,10 +1727,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if changes:
             parts |= changes.names
         return render(request, "edit_files.html", status_code=status_code, entry=entry, noun=noun, files=files,
-                      values={"parts": parts, "orphan_actions": changes.orphan_actions if changes else {}},
+                      values={"parts": parts},
                       typed=changes is not None, fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
                       part_files=[] if single else files, single=single,
-                      orphans=[] if single else orphaned_parts(record.file_info, [f.name for f in files]),
                       rule_zero=rule_zero(parts), part_problems=part_problems or {},
                       tidy=tidy_offered(files, record, plan_tidy(entry.directory, record)), **extra)  # TDY-01
 
@@ -1741,15 +1737,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         """page shows the entry's page again with what was typed (DET-05)."""
         form = await request.form()
         stamp = str(form.get("fingerprint", ""))
-        changes = PartChanges(  # SPEC-027 D-1, D-5
+        changes = PartChanges(  # SPEC-027 D-1
             [f.name for f in entry.files],
             dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
-                     strict=False)),
-            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
                      strict=False)))
         try:
             change_part_names(entry.directory, stamp, changes)
-        except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3, D-5
+        except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3
             return page(request, entry, 400, str(exc), changes=changes, stamp=stamp, part_problems=exc.problems)
         except ConcurrentChange:  # MOD-09
             return page(request, entry, 409, f"This {noun(entry.record)} was changed elsewhere since you opened this "

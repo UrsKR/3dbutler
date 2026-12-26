@@ -122,6 +122,7 @@ IDs that are not listed are unchanged.
 
 | Old | New |
 |-----|-----|
+| GCO-09, SPEC-025 AC-8 | GCO-09, AC-NAM-28, AC-NAM-29 |
 | PRT-06 | SPEC-058 (deferred) |
 | PRT-07 | LIB-14, rule 2 (before: rule 0) |
 | PRT-10 | LIB-14, rules 3 and 6 |

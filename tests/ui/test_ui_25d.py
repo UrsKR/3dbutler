@@ -305,8 +305,7 @@ def test_very_long_names(page, live):
     (library / "Home/Hook" / name).write_bytes(STL_BYTES)
     record = library / "Home/Hook/3dbutler.json"
     data = json.loads(record.read_text(encoding="utf-8"))
-    data["file_info"] = {name: {"part_name": "y" * 150}, "left.stl": {"part_name": "L"}, "right.stl": {"part_name": "R"},
-                         "z" * 196 + ".stl": {"part_name": "gone"}}
+    data["file_info"] = {name: {"part_name": "y" * 150}, "left.stl": {"part_name": "L"}, "right.stl": {"part_name": "R"}}
     record.write_text(json.dumps(data), encoding="utf-8")
     (library / "Home/Shelf" / name).write_bytes(STL_BYTES)
     page.goto(url)
@@ -315,7 +314,7 @@ def test_very_long_names(page, live):
     def inside(dialog):
         assert dialog.evaluate("d => d.scrollWidth <= d.clientWidth")
         outer = dialog.bounding_box()
-        for control in dialog.locator("button:visible, a:visible, input:visible, select:visible").all():
+        for control in dialog.locator("button:visible, a:visible, input:visible").all():
             box = control.bounding_box()
             assert box["x"] >= outer["x"] and box["x"] + box["width"] <= outer["x"] + outer["width"]
 
@@ -329,8 +328,6 @@ def test_very_long_names(page, live):
         inside(edit)
         shot(page, f"long-{width}")
         page.keyboard.press("Escape")
-        edit.locator("select").scroll_into_view_if_needed()
-        shot(page, f"long-orphans-{width}")
         edit.get_by_role("link", name="Tidy file names").click()
         tidy = page.get_by_role("dialog", name="Tidy file names of Hook")
         expect(tidy).to_be_visible()

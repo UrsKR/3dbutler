@@ -147,7 +147,6 @@ def test_changing_and_clearing_a_part_name(library, config_dir):
     assert web.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
     web.post("/rescan", data={"next": "/"})
     assert parts(directory) == {"Base/a.stl": "", "Base/b.stl": "Print this"}
-    assert "Orphaned" not in web.get(f"/models/{ID}").text
 
 
 def test_sub_folder_files_may_share_a_part_name(library, config_dir):

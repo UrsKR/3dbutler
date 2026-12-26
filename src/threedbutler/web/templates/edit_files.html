@@ -33,12 +33,11 @@
         </tbody>
       </table>
     </fieldset>
-    {% elif part_files or orphans %}
+    {% elif part_files %}
     <fieldset class="part-names" id="part-names" data-title="{{ entry.title }}" data-noun="{{ noun }}">
       <legend>Part names</legend>
       {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
       {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
-      {% if part_files %}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>
@@ -53,26 +52,6 @@
           {% endfor %}
         </tbody>
       </table>
-      {% endif %}
-      {% if orphans %}
-      <h3>Orphaned part names</h3>
-      <p class="hint">Their files are no longer in the {{ noun }} folder.</p>
-      <table class="part-table orphans">
-        <tbody>
-          {% for old_name, part in orphans %}{% set chosen = values.orphan_actions.get(old_name, 'keep') %}{% set problem = part_problems.get(old_name) %}
-          <tr>
-            <td>{{ part }} (was {{ old_name }})<input type="hidden" name="orphan" value="{{ old_name }}"></td>
-            <td><select name="orphan_action" aria-label="What to do with {{ part }} (was {{ old_name }})"{% if problem %} aria-invalid="true"{% endif %}>
-                <option value="keep"{% if chosen == 'keep' %} selected{% endif %}>Keep</option>
-                <option value="drop"{% if chosen == 'drop' %} selected{% endif %}>Drop</option>
-                {% for f in part_files %}<option value="assign:{{ f.name }}"{% if chosen == 'assign:' ~ f.name %} selected{% endif %}>Assign to {{ f.name }}</option>{% endfor %}
-              </select>
-              {% if problem %}<p class="part-error">{{ problem }}</p>{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      {% endif %}
     </fieldset>
     {% elif noun == "group" %}
     <p class="hint">The group has no files of its own. The members' files are edited on the members' pages.</p>
@@ -82,7 +61,7 @@
 
     <div class="buttons decide">
       <p class="aside form-status" role="status"></p>
-      {% if part_files or orphans %}
+      {% if part_files %}
       <a class="button" href="{{ entry.url }}" data-cancel>Cancel</a>
       {% if not conflict %}<button type="submit" class="primary">Save</button>{% endif %}
       {% else %}

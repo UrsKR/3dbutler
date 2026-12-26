@@ -1,6 +1,6 @@
 # File and part names
 
-- Status: Draft
+- Status: Approved (user, 2026-12-26)
 - Replaces: SPEC-027, SPEC-034, SPEC-045; the parts of SPEC-001 and SPEC-059 that `id-map.md` assigns to this area
 - Related: library, records and deleting (LIB-05, LIB-16); groups; file types; details pages and editing
 
@@ -29,7 +29,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | PRT-11 | A single-part model has no part names: they are neither shown nor asked for. Those in the record are kept and appear again when the model is no longer single-part. A model with model files in sub-folders is never single-part on the pages, nor is a group. | Must |
 | SUB-03 | A file in a sub-folder gets the name of the sub-folder as part name, with the whole path for deeper ones ("Supported / Large"). This happens once: when the model is added, or at the first rescan that finds the file. It can be changed or cleared like any other and is not filled in again. The date of the last change of the model stays. | Must |
 | PRT-02 | Part names stay with their files when 3D Butler renames them. | Must |
-| PRT-05 | If a file with a part name was renamed or deleted with another program, its part name is shown as orphaned after the next rescan. In "Edit files" the user can keep it, drop it or assign it to a file that has none. | Should |
+| PRT-05 | If a file is missing, e.g. because it was renamed or deleted with another program, its part name stays in the record without being shown. If a file of the same name comes back, it has it again. A file that 3D Butler renames to this name does not get it; the old part name is then removed. | Should |
 
 ### Part names on the pages
 
@@ -58,13 +58,16 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | 4 | Otherwise: a model file whose name starts with the old title | the old title in it is replaced | unchanged |
 | 5 | All other model files | unchanged | unchanged |
 | 6 | Other files | `<title> - <part name>.<extension>` | if it has none: the old file name without the old title at its start; if nothing is left, the file becomes `<title>.<extension>` |
-| 7 | Exception to 6: in a single-part model, an other file that is the only one of its type and whose part name has more than one word | `<title>.<extension>` | removed |
+| 7 | Exception to 6: in a model that shows no part names (PRT-11), an other file that is the only one of its type and whose part name has more than one word | `<title>.<extension>` | removed |
 
 - For these rules, only the files directly in the folder decide whether a model is single-part and whether all model files
   have a part name.
-- Case is ignored when a name is compared with the old title. Extensions keep their spelling. All names follow LIB-05.
+- A G-code file with the name of a model file is not named by these rules but like that file (GCO-09).
+- A name starts with the old title only if no letter or digit follows it: `Pencil.stl` does not start with "Pen".
+  Case is ignored. Extensions keep their spelling. All names follow LIB-05.
 - The renaming is refused, and the reason is shown with the names, if two files would get the same name, if a new name
-  belongs to something in the folder that is not renamed, or if a folder of the new name exists already. Changing only
+  belongs to something in the folder that is not renamed, or if a folder of the new name exists already. But a numbered folder (LIB-05),
+  e.g. `Cable Clip (2)`, keeps its name while the one without number is taken. Changing only
   upper and lower case is possible.
 - The choice of the thumbnail follows the file. If a step fails, LIB-16 applies.
 
@@ -76,9 +79,13 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | TDY-02 | It renames the files, and the folder if its name differs from the title, by the rules of LIB-14 with the present title. | Must |
 | TDY-03 | Before that, the names are shown as in LIB-14a. | Must |
 | TDY-04 | In the file list of a model, every file directly in the folder whose tidy name differs from its name has the action "Tidy name". For a file with a part name in a model that is not single-part, this is always `<title> - <part name>.<extension>`, even if other files have no part name. | Must |
-| TDY-05 | It asks first, naming the old and new name, with the warning for CAD files. Only this file is renamed; if there is one of that name already, nothing is changed. | Must |
+| TDY-05 | It asks first, naming the old and new name, with the warning for CAD files. Only this file is renamed, and G-code files that follow it (GCO-09), which the question names; if there is one of that name already, nothing is changed. | Must |
 
-G-code files have an exception, GCO-09 (area "File types").
+### G-code files
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| GCO-09 | A G-code file that has the same name as another model file, except for the extension and ignoring case, gets the same new name as that file, with a new title and with tidying, and never alone. If there are several, a printable file goes before a CAD file. Its part name stays; if it has none and the model file keeps its old name as part name (3), it does the same. | Should |
 
 ## Acceptance criteria
 
@@ -90,7 +97,7 @@ G-code files have an exception, GCO-09 (area "File types").
 | AC-NAM-04 | PRT-11 | Given a single-part model with part names in its record, then no page shows them, and saving "Edit files" leaves them unchanged. |
 | AC-NAM-05 | SUB-03 | Given `Dragon/` with `STL/dragon.stl` and `Supported/Large/dragon.stl`, when it becomes a model, then the part names are "STL" and "Supported / Large". When the second is cleared, it is still empty after a rescan. |
 | AC-NAM-06 | SUB-03 | Given a file is added to `Supported/` with the file manager, when the library is rescanned, then its part name is "Supported"; the other part names and the date of the last change are the same. |
-| AC-NAM-07 | PRT-05 | Given `bracket.stl` with the part name "bracket" is renamed to `bracket_v2.stl` with the file manager, when the library is rescanned, then "bracket" is shown as orphaned. When it is assigned to `bracket_v2.stl`, that file has it and nothing is orphaned; when it is dropped, it is gone. |
+| AC-NAM-07 | PRT-05 | Given `bracket.stl` with the part name "bracket" is renamed to `bracket_v2.stl` with the file manager, when the library is rescanned, then `bracket_v2.stl` has no part name and no page mentions `bracket.stl`. When it is renamed back, it has the part name "bracket" again. |
 | AC-NAM-08 | PNF-01, PNF-03, PNF-04 | Given `bracket_final2.stl` and `bracket.FCStd` (both "bracket"), `shelf.stl` ("shelf"), `manual.pdf` ("manual") and `README.md`, then the list shows "bracket" twice, "shelf", "manual" and `README.md`, without the column "Part"; the tooltip of the first is `bracket_final2.stl`. When `hook.stl` without part name is added, all file names and the column are back. |
 | AC-NAM-09 | PNF-01 | Given two STL files in `Supported/`, both with the part name "Supported", then the list shows file names. |
 | AC-NAM-10 | PNF-02 | Given a group with one member whose files all have part names and one whose files have not, then only the first shows part names. Own files `frame.stl` ("frame") and `lid.stl` ("lid") show theirs. |
@@ -109,6 +116,12 @@ G-code files have an exception, GCO-09 (area "File types").
 | AC-NAM-23 | TDY-01 | Given two STL files, one of them without part name, then "Tidy file names" is not offered; nor is it if all names are tidy. |
 | AC-NAM-24 | TDY-04, TDY-05 | Given "Shelf" with `bracket_final2.stl` ("bracket", the chosen thumbnail) and `shelf.stl`, when the first is tidied in its row, then it is `Shelf - bracket.stl` and still the thumbnail, and `shelf.stl` is unchanged. A file whose name is tidy has no such action. |
 | AC-NAM-25 | TDY-05 | Given `Shelf - Bracket.stl` and `b2.stl` ("bracket"), when `b2.stl` is tidied, then nothing is changed and the message names the reason. |
+| AC-NAM-26 | LIB-14, TDY-02 | Given "Pen" with `Pencil.stl`, `Pen - cap.stl` and `Pencil case.pdf`, when it is renamed to "Desk", then the files are `Pencil.stl`, `Desk - cap.stl` and `Desk - Pencil case.pdf`. |
+| AC-NAM-27 | LIB-14, TDY-02 | Given a second "Cable Clip" with `clip.stl` in `Cable Clip (2)/`, when it is tidied, then the file is `Cable Clip.stl` and the folder is unchanged. If the first one is gone, the folder becomes `Cable Clip/`. Given "Hook" next to them, renaming it to "Cable Clip" is refused. |
+| AC-NAM-28 | GCO-09 | Given "Desk clip" with `clip.stl` and `clip.gcode`, when it is tidied, then the files are `Desk clip.stl` and `Desk clip.gcode`. With `holder.stl` and without part names, none of them is renamed, by a new title either. |
+| AC-NAM-29 | GCO-09, TDY-04, TDY-05 | Given "Desk clip" with `clip.stl` ("body"), `holder.stl` and `clip.gcode`, then only the row of `clip.stl` has "Tidy name"; its question says that `clip.gcode` is renamed with it, and then the files are `Desk clip - body.stl` and `Desk clip - body.gcode`. |
+| AC-NAM-30 | LIB-14 (7) | Given "Box" with `box.3mf`, `Lid/lid.stl` and `manual.pdf` ("assembly guide"), when it is renamed to "Case", then the PDF is `Case - assembly guide.pdf` and keeps its part name. |
+| AC-NAM-31 | PRT-05 | Given "Clip" with `a.stl` and the part name of a missing `Case.stl`, when it is renamed to "Case", then `Case.stl` has no part name. |
 
 ## Decisions
 
@@ -118,6 +131,8 @@ G-code files have an exception, GCO-09 (area "File types").
 - **Rule 4 notes no part name:** the file name keeps what distinguishes the file.
 - **All part names or none** (2, PNF-01): a mixture of part names and file names would be hard to read.
 - **Files in sub-folders keep their names:** the folder already says what they are.
+- **No list of part names whose files are missing:** after renaming with another program, assigning them would be as much
+  work as typing them again, and after deleting a file on purpose the list would only be in the way.
 - **The search finds neither file names nor part names.**
 
 ## Out of scope
@@ -128,11 +143,4 @@ G-code files have an exception, GCO-09 (area "File types").
 
 ## Open questions
 
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-401 | The old title is also replaced within a word: in the model "Pen", renamed to "Desk", `Pencil.stl` becomes `Deskcil.stl`, and `Pencil case.pdf` becomes `Desk - cil case.pdf`. Tidying does the latter even without a new title. | A name only starts with the title if the title is followed by the end of the name or by something other than a letter or digit. |
-| Q-402 | A second model "Cable Clip" in the same category has the folder `Cable Clip (2)`. For it, "Tidy file names" is always offered but always refused, because it wants to rename the folder to `Cable Clip`, which exists. | A numbered folder keeps its name while the name without number is taken. A new title whose folder exists is still refused. |
-| Q-403 | Tidying separates a G-code file from its model file: `clip.stl` becomes `Desk clip.stl`, `clip.gcode` stays, and only a second tidying renames it. A new title separates them in models with several parts. With a part name, the row offers "Tidy name" although GCO-09 rules it out. | A G-code file named like a model file is always renamed together with it, and never alone. |
-| Q-404 | Exception 7 deletes a part name the user can see: a model with `box.3mf`, `Lid/lid.stl` and `manual.pdf` ("assembly guide") shows part names, but renaming it makes `manual.pdf` `Case.pdf` and removes "assembly guide". | The exception only applies to models that are single-part on their page, too. |
-| Q-405 | If a file is renamed to the name of an orphaned part name, it silently gets that part name, or the orphaned one is lost. | The orphaned part name is dropped in both cases: its file name now belongs to another file. |
-| Q-406 | If a sub-folder is renamed with the file manager, its files get the new part name, but every old one is shown as orphaned, e.g. "Supported" 30 times. | Orphaned part names that are just the name of the sub-folder are dropped at the rescan. |
+None. Q-401 to Q-406 were answered by the user (2026-12-26); see `specs/open-questions.md`.

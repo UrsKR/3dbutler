@@ -1,41 +1,30 @@
 """Tidying file names: the renaming of a title change, applied with the current title (SPEC-034 TDY-01 to
 TDY-06; decisions D-1 to D-3). The rules themselves stay in renaming.py, so both always agree."""
 
-from pathlib import Path, PurePath
+from pathlib import Path
 
-from .filetypes import FileCategory
 from .groups import GroupRecord, noun
 from .library import FileEntry, list_files
 from .naming import sanitize_name
 from .parts import direct_files, missing_part_names, part_names
-from .renaming import FileRename, RenamePlan, conflicts, plan_rename, single_part, split_name
+from .renaming import (
+    FileRename,
+    RenamePlan,
+    conflicts,
+    follow_leaders,
+    gcode_leaders,
+    plan_rename,
+    single_part,
+    split_name,
+)
 from .sidecar import ModelRecord
 
 Record = ModelRecord | GroupRecord
 
 
-GCODE_SUFFIXES = (".gcode", ".bgcode")
-
-
-def _named_like_another_model_file(name: str, files: list[FileEntry]) -> bool:
-    """SPEC-025 GCO-09 (Q-278): a G-code file named like another CAD or printable file (stem, case ignored)."""
-    path = PurePath(name)
-    if path.suffix.lower() not in GCODE_SUFFIXES:
-        return False
-    stem = path.stem.casefold()
-    return any(f.name != name and PurePath(f.name).stem.casefold() == stem
-               and f.category in (FileCategory.CAD, FileCategory.PRINTABLE) for f in files)
-
-
 def plan_tidy(directory: Path, record: Record) -> RenamePlan:
-    """TDY-02: as if the title had been changed away and back; GCO-09: a G-code file named like another model
-    file keeps its name."""
-    plan = plan_rename(directory, record, record.title)
-    files = list_files(directory)
-    plan.files = [FileRename(f.old, f.old, f.category, f.part_after)
-                  if f.changed and _named_like_another_model_file(f.old, files) else f for f in plan.files]
-    plan.conflicts = conflicts(plan, directory)
-    return plan
+    """TDY-02: as if the title had been changed away and back."""
+    return plan_rename(directory, record, record.title)
 
 
 def tidy_offered(files: list[FileEntry], record: Record, plan: RenamePlan) -> bool:
@@ -52,7 +41,8 @@ def tidy_offered(files: list[FileEntry], record: Record, plan: RenamePlan) -> bo
 def _file_renames(directory: Path, record: Record) -> list[FileRename]:
     """TDY-04: per file, its tidy name. A file with a part name (in a multi-part model) is named
     `<title> - <part name>`; any other file gets the name of TDY-02."""
-    multi_part = not single_part(list_files(directory), record)
+    files = list_files(directory)
+    multi_part = not single_part(files, record)
     names = part_names(record.file_info)
     title = sanitize_name(record.title)
     renames = []
@@ -62,19 +52,34 @@ def _file_renames(directory: Path, record: Record) -> list[FileRename]:
             entry = FileRename(entry.old, sanitize_name(f"{title} - {part}{split_name(entry.old)[1]}"),
                                entry.category, part)
         renames.append(entry)
-    return renames
+    return follow_leaders(renames, gcode_leaders(files), names)
 
 
 def tidy_names(directory: Path, record: Record) -> dict[str, str]:
-    """TDY-04: the new name of every file whose tidy name differs from its name."""
-    return {f.old: f.new for f in _file_renames(directory, record) if f.changed}
+    """TDY-04: the new name of every file whose tidy name differs from its name. G-code files named like a model
+    file are renamed with it, never alone (Q-403)."""
+    followers = gcode_leaders(list_files(directory))
+    return {f.old: f.new for f in _file_renames(directory, record) if f.changed and f.old not in followers}
+
+
+def tidied_along(directory: Path) -> dict[str, list[str]]:
+    """TDY-05: per model file, the G-code files that are renamed with it (Q-403)."""
+    along: dict[str, list[str]] = {}
+    for follower, leader in gcode_leaders(list_files(directory)).items():
+        along.setdefault(leader, []).append(follower)
+    return along
 
 
 def plan_tidy_file(directory: Path, record: Record, name: str) -> RenamePlan | None:
-    """TDY-05: renames only this file; None if it is not a file of the model."""
-    entry = next((f for f in _file_renames(directory, record) if f.old == name), None)
-    if entry is None:
+    """TDY-05: renames only this file and the G-code files that follow it; None if it is not a file of the model or
+    follows another one."""
+    if name in gcode_leaders(list_files(directory)):
         return None
-    plan = RenamePlan(directory, directory, record.title.strip(), [entry], noun=noun(record))
+    along = tidied_along(directory).get(name, [])
+    entries = [f for f in _file_renames(directory, record) if f.old == name or f.old in along]
+    if not any(f.old == name for f in entries):
+        return None
+    entries.sort(key=lambda f: f.old != name)  # the file itself first
+    plan = RenamePlan(directory, directory, record.title.strip(), entries, noun=noun(record))
     plan.conflicts = conflicts(plan, directory)
     return plan

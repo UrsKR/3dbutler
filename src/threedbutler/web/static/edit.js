@@ -23,9 +23,7 @@
 
   function changed(form) {
     if ("dirty" in form.dataset) return true;  // shown again after a refusal
-    return [...form.elements].some((e) => (e.matches("select")
-      ? [...e.options].some((o) => o.selected !== o.defaultSelected)
-      : e.matches("input:not([type=hidden])") && e.value !== e.defaultValue));
+    return [...form.elements].some((e) => e.matches("input:not([type=hidden])") && e.value !== e.defaultValue);
   }
 
   function say(form, text) {
