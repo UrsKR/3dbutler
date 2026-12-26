@@ -177,3 +177,51 @@ IDs that are not listed are unchanged.
 | SPEC-059 AC-4 | AC-NAM-17 |
 | SPEC-059 AC-7 | AC-NAM-06 |
 | SPEC-059 AC-9 | AC-NAM-03 |
+
+## File types (SPEC-003, SPEC-012, SPEC-018, SPEC-020 to SPEC-023, SPEC-025)
+
+| Old | New |
+|-----|-----|
+| FIL-01, FIL-03 | SUB-01, LIB-10, LIB-18 |
+| FIL-06 | TRS-01 |
+| FIL-07 | dropped; area "File and part names", section "Out of scope" |
+| FIL-08 | dropped: describes the code |
+| OTH-01 | FIL-04; area "Details pages and editing" (DET-04, DET-16) |
+| OTH-02, STE-02, OPE-02, FUS-02 | FIL-10 |
+| OTH-03 | FIL-05, TRS-01 |
+| OTH-06, OBJ-04, STE-04, OPE-04, FUS-03, GCO-04 | FIL-02; area "Overview" (OVR-08) |
+| OBJ-01, STE-01, OPE-01, FUS-01, FUS-05, GCO-01, GCO-05 | FIL-02, OTH-05 |
+| OBJ-02 | FIL-02; area "Previews and thumbnails" (PRV-01, PRV-06, PRV-07, PRV-11) |
+| OBJ-03 | withdrawn |
+| OBJ-05, FCP-01, FCP-02, GCO-08, GCO-10, GCO-11 | area "Previews and thumbnails" |
+| OBJ-06 | ADR-0001 |
+| STE-03, OPE-03 | FIL-02; area "Previews and thumbnails" (PRV-03) |
+| STE-05, OPE-05, FCP-04, GCO-06 | section "Out of scope" |
+| FUS-04, GCO-03 | FCP-03; the order: area "Previews and thumbnails" |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-003 AC-1 | AC-TYP-01 |
+| SPEC-003 AC-2, AC-4 | AC-LIB-08; LIB-10, LIB-18 |
+| SPEC-003 AC-3, AC-5 | AC-TYP-08 |
+| SPEC-003 AC-6 | AC-TYP-06 |
+| SPEC-003 AC-7 | AC-TYP-07 |
+| SPEC-012 AC-1, AC-4 | AC-TYP-10 |
+| SPEC-012 AC-2, AC-3 | area "Previews and thumbnails" |
+| SPEC-018 AC-1 | AC-TYP-01; area "Details pages and editing" |
+| SPEC-018 AC-2 | AC-TYP-05 |
+| SPEC-018 AC-3 | AC-TYP-04 |
+| SPEC-018 AC-4 | AC-TYP-03 |
+| SPEC-020 AC-1, SPEC-021 AC-1, SPEC-022 AC-1, SPEC-023 AC-1, SPEC-025 AC-1 | AC-TYP-03 |
+| SPEC-020 AC-2, AC-3, AC-5 | area "Previews and thumbnails" |
+| SPEC-020 AC-4, SPEC-021 AC-4, SPEC-022 AC-4, SPEC-023 AC-3, SPEC-025 AC-5 | AC-TYP-02 |
+| SPEC-020 AC-6 | area "Sorting out folders" |
+| SPEC-021 AC-2, SPEC-022 AC-2, SPEC-023 AC-2 | AC-TYP-05 |
+| SPEC-021 AC-3, SPEC-022 AC-3 | area "Previews and thumbnails" |
+| SPEC-022 AC-5 | AC-NAM-19 |
+| SPEC-023 AC-4 | AC-TYP-10; the order: area "Previews and thumbnails" |
+| SPEC-023 AC-5 | AC-TYP-01, AC-TYP-03 |
+| SPEC-025 AC-2, AC-6 | AC-TYP-12 |
+| SPEC-025 AC-3 | AC-TYP-11 |
+| SPEC-025 AC-4 | AC-TYP-10 |
+| SPEC-025 AC-7, AC-9, AC-10 | area "Previews and thumbnails" |
