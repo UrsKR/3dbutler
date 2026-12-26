@@ -4,6 +4,7 @@ inside the source as category path, at any depth (SPEC-048 DEP-11). Unclear fold
 worked through piece by piece (SPEC-050 CLN-10, CLN-14); what a row is and becomes is in import_rows.py. The source is
 only read."""
 
+import contextlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -171,6 +172,7 @@ class BulkJob:
     errors: list[tuple[str, str]] = field(default_factory=list)  # (relative, message)
     imported_groups: list[tuple[str, Path, int]] = field(default_factory=list)  # (relative, folder, members)
     finished: bool = False
+    stopped: bool = False  # the library cannot be reached any more (Q-426)
     progress: Progress | None = None  # CLN-14
     spelling: dict[str, str] = field(default_factory=dict)  # keywords as the library spells them (KEY-04a)
     with_details: int = 0  # models that brought their details along (CLN-17)
@@ -180,29 +182,41 @@ class BulkJob:
     def __post_init__(self):
         self.total = len(self.candidates)
 
+    @property
+    def not_tried(self) -> int:
+        """How many folders were left when the import stopped."""
+        return self.total - self.done
+
     def run(self) -> None:
-        for candidate in self.candidates:
-            self.current = candidate.relative
-            whole = isinstance(candidate, BulkGroup)
-            plan = Plan(members=candidate.members) if whole else candidate.plan
-            plan.spell(self.spelling)
-            try:
-                if whole:  # GRP-30
-                    directories = [import_group(self.root, candidate.source, candidate.title,
-                                                "/".join(candidate.path), None, label=self.label,
-                                                members=candidate.members)]
-                else:
-                    directories = carry_out(self.root, candidate, self.label)
-            except (OSError, ValueError) as error:  # ADD-24: report and go on
-                reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
-                self.errors.append((candidate.relative, reason))
-                if self.progress and not whole:
-                    self.progress.errors[candidate.relative] = reason
-            else:
-                self._imported(candidate, plan, directories, whole)
-            self.done += 1
-        self.current = None
-        self.finished = True
+        """ADD-28: it always ends, whatever happens (Q-426)."""
+        try:
+            for candidate in self.candidates:
+                self.current = candidate.relative
+                try:
+                    self._import(candidate)
+                except Exception as error:  # noqa: BLE001 - ADD-24: report and go on
+                    if not self.root.is_dir():  # e.g. its disk was disconnected; the rows stay in the list
+                        self.stopped = True
+                        return
+                    reason = getattr(error, "strerror", None) or str(error) or type(error).__name__
+                    self.errors.append((candidate.relative, reason))
+                    if self.progress and not isinstance(candidate, BulkGroup):
+                        self.progress.errors[candidate.relative] = reason
+                self.done += 1
+        finally:
+            self.current = None
+            self.finished = True
+
+    def _import(self, candidate) -> None:
+        whole = isinstance(candidate, BulkGroup)
+        plan = Plan(members=candidate.members) if whole else candidate.plan
+        plan.spell(self.spelling)
+        if whole:  # GRP-30
+            directories = [import_group(self.root, candidate.source, candidate.title, "/".join(candidate.path), None,
+                                        label=self.label, members=candidate.members)]
+        else:
+            directories = carry_out(self.root, candidate, self.label)
+        self._imported(candidate, plan, directories, whole)
 
     def _imported(self, candidate, plan: Plan, directories: list[Path], whole: bool) -> None:
         if plan.members:
@@ -216,7 +230,8 @@ class BulkJob:
             else:
                 self.imported.append((candidate.relative, directory))
             if self.on_imported:
-                self.on_imported(directory)
+                with contextlib.suppress(Exception):  # it is in the library; the next rescan shows it
+                    self.on_imported(directory)
         if not whole:
             reason = NOT_A_MEMBER if candidate.answer == GROUP else NOT_IN_A_MODEL
             prefix = "" if candidate.relative == "." else f"{candidate.relative}/"

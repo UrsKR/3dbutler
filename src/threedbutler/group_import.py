@@ -1,6 +1,5 @@
 """Importing a folder as a group (SPEC-014 GRP-28, GRP-30; SPEC-050 CLN-10). The source folder is only read."""
 
-import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -13,6 +12,7 @@ from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, plan_target, write_model
 from .library import all_model_files, check_root, list_files
 from .naming import sanitize_name, unique_dir_name, unique_name
+from .placing import add_complete
 from .sidecar import SIDECAR_NAME, ModelRecord
 
 
@@ -44,11 +44,6 @@ def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
     return members, sorted(skipped, key=str.casefold)
 
 
-def _copy(source: Path, target: Path) -> None:
-    with source.open("rb") as stream, target.open("xb") as out:
-        shutil.copyfileobj(stream, out, length=1024 * 1024)
-
-
 def import_group(root: Path, source: Path, title: str, category: str | None, subcategory: str | None, *,
                  label: str, members: list[GroupMember] | None = None, details: Details | None = None) -> Path:
     """GRP-30: copy the group's own files and each member's files; write the group record and a sidecar per
@@ -62,15 +57,15 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
     found = find_members(source)[0] if members is None else sorted(members, key=lambda m: m.source)
     if not found:
         raise ImportRejected(f"The folder {source} has no folder with model files to import as member.")
-    group_dir, created = plan_target(root, record.title, path)
-    try:
-        group_dir.mkdir(parents=True)
+
+    def build(group_dir: Path) -> None:
+        group_dir.mkdir()
         names: set[str] = set()
         copied: dict[str, str] = {}  # file in the source folder -> file in the group folder
         for entry in list_files(source):  # the group's own files (ADD-43)
             name = unique_name(names, sanitize_name(entry.name))
             names.add(name)
-            _copy(source / entry.name, group_dir / name)
+            UploadedFile.from_model(source, entry.name).copy_to(group_dir / name)
             copied[entry.name] = name
         for member in found:
             member_record = ModelRecord.new(member.name)
@@ -82,8 +77,5 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
         if details:
             details.fill(record, copied)
         write_group_record(group_dir, record)
-    except BaseException:
-        for directory in reversed(created):
-            shutil.rmtree(directory, ignore_errors=True)
-        raise
-    return group_dir
+
+    return add_complete(root, lambda: plan_target(root, record.title, path), build)

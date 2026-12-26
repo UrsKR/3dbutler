@@ -56,7 +56,7 @@ licenses. 3D Butler knows which is which, shows what it can and hands every file
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FIL-05 | Files of any type can be added to a model or group. They are copied into its folder; the originals stay as they are. | Must |
-| FIL-05a | Nothing is overwritten: if there is something of that name already, ignoring case, the new file gets a number, e.g. `clip (2).stl`. Characters are replaced as in LIB-05. Hidden files and system files are left out, and a message names them. If copying one file fails, none is added, and the reason is shown. | Must |
+| FIL-05a | Nothing is overwritten: if there is something of that name already, ignoring case, the new file gets a number, e.g. `clip (2).stl`. Characters are replaced as in LIB-05. Hidden files, system files and files of 3D Butler itself (`3dbutler.json`, `3dbutler-group.json`, `3dbutler-ignore.json`) are left out, and a message names them. If copying one file fails, none is added, and the reason is shown. | Must |
 
 ### Pictures and print details
 
@@ -86,7 +86,7 @@ When these pictures are shown, and which one becomes the thumbnail, is part of t
 | AC-TYP-12 | GCO-02, GCO-07 | Given `clip.gcode` with the comments of the slicer, then the page shows "Print details: clip.gcode" with "9m 12s", "5.00 g PLA", "Example Printer MK1", "0.2 mm" and "0.4 mm", and the row of the file links there. Given a file without such comments, there is no block and no link. |
 | AC-TYP-13 | GCO-02, GCO-07 | Given a group with its own `frame.gcode` and the member "Clip" with `clip.gcode`, both with such comments, then its page shows "Print details: frame.gcode" and "Print details: Clip/clip.gcode" below the members, and both rows link there. |
 | AC-TYP-14 | FIL-10 | Given no program is set up for F3Z files, when the user opens `box.f3z`, then the page says that it could not be opened, and why. |
-| AC-TYP-15 | FIL-05a | When `new.stl` and `.notes` are added, then `new.stl` is in the model, and the message names `.notes` as not added. |
+| AC-TYP-15 | FIL-05a | When `new.stl` and `.notes` are added, then `new.stl` is in the model, and the message names `.notes` as not added. The same goes for `3dbutler-group.json`. |
 
 ## What is known about the formats
 

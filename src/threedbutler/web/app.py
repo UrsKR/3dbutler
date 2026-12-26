@@ -76,7 +76,7 @@ from ..folder_fixes import (
     plan_model_folders,
     staying_files,
 )
-from ..folder_import import import_folder, preview_folder, values_of
+from ..folder_import import import_folder, preview_folder, typed_folder, values_of
 from ..gcode import print_details
 from ..groups import (
     GROUP_RECORD_NAME,
@@ -89,7 +89,7 @@ from ..groups import (
 from ..ignoring import ask_again
 from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
-from ..importer import ImportRejected, UploadedFile, import_model, plan_target
+from ..importer import ImportRejected, UploadedFile, import_model, plan_target, refuse_records
 from ..keywords import (
     KeywordChangeIncomplete,
     apply_spellings,
@@ -107,6 +107,7 @@ from ..library import (
     LibraryNotFound,
     Question,
     Reason,
+    is_record_name,
     list_files,
 )
 from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
@@ -865,6 +866,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return templates.TemplateResponse(request, "stopped.html", {"appearance": current_appearance()},
                                           background=BackgroundTask(stop) if stop else None)
 
+    @app.get("/quit/question")
+    def quit_question():
+        """ADD-28 (Q-425): asked when the user quits, since an open page does not know about the import."""
+        return JSONResponse({"question": "An import is running. Quit anyway?" if bulk_running() else "Quit 3D Butler?"})
+
     # --- import dialog -------------------------------------------------------------------
 
     def path_choices(library: Library) -> list[str]:
@@ -931,6 +937,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         values["category"] = typed_path(form)  # SPEC-048 DEP-06
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
         try:
+            refuse_records([f.filename for f in uploads])  # DLG-26, Q-427
             model_dir = await run_in_threadpool(
                 import_model, library.root, values["title"],
                 [UploadedFile(f.filename, f.file) for f in uploads],
@@ -940,6 +947,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 group_dir=chosen_group(library, values["group"]))
         except ValueError as error:  # includes ImportRejected
             return new_model_page(request, library, 400, str(error), values)
+        except OSError as error:  # e.g. a full disk; nothing remains (ADD-45)
+            return new_model_page(request, library, 400, f"The model could not be added: {error.strerror or error}",
+                                  values)
         finally:
             for upload in uploads:
                 await upload.close()
@@ -1029,7 +1039,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def folder_values(data) -> dict | None:
         """The user's values for the previewed folder; None asks for the proposal (ADD-42)."""
-        if "title" not in data or data.get("previewed") != data.get("path"):
+        if "title" not in data or typed_folder(str(data.get("previewed", ""))) != typed_folder(str(data.get("path", ""))):
             return None
         # A disabled category field (a group was chosen, SPEC-035 MEM-04) is not sent: the proposal stays.
         # One field holds the whole path (SPEC-048 DEP-06); "subcategory" is still read from older forms.
@@ -1060,7 +1070,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         params = request.query_params
-        path = params.get("path", "").strip()
+        path = typed_folder(params.get("path", ""))
         group = params.get("group", "")
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
@@ -1082,7 +1092,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         form = await request.form()
-        path = str(form.get("path", "")).strip()
+        path = typed_folder(str(form.get("path", "")))
         group = str(form.get("group", ""))
         answer = str(form["answer"]) if "answer" in form else None
         if not path:
@@ -1188,7 +1198,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if bulk_running():
             return RedirectResponse("/models/bulk-import/progress", status_code=303)
         form = await request.form()
-        path = str(form.get("path", "")).strip()
+        path = typed_folder(str(form.get("path", "")))
         values = list_values(form, path)
         selected = {str(v) for v in form.getlist("selected")}
         source = Path(path).expanduser()
@@ -1242,7 +1252,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if progress and progress is job.progress:
             try:
                 listing = preview_bulk(state.library().root, progress.source, **progress.values, progress=progress)
-            except (ValueError, OSError):  # e.g. a disk that was taken out; "Add folder" explains it
+            except (ValueError, OSError, LibraryNotFound):  # e.g. a disk that was taken out; "Add folder" explains it
                 listing = None
             if listing and not listing.rows:
                 listing, state.import_progress = None, None
@@ -1743,6 +1753,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- the page "Edit files" (SPEC-063 INE-09; SPEC-027 D-1, D-5, D-6; SPEC-002 MOD-09) ----------
 
+    def left_out_names(request: Request) -> dict:
+        """FIL-05a: the names of the files that were not added, those of 3D Butler itself apart."""
+        names = request.query_params.getlist("left_out")
+        return {"left_out": [n for n in names if not is_record_name(n)],
+                "left_out_records": [n for n in names if is_record_name(n)]}
+
     def files_page(request: Request, entry, noun: str, files, status_code: int, error: str | None, *, rule_zero,
                    changes: PartChanges | None = None, stamp: str | None = None, part_problems: dict | None = None,
                    conflict: bool = False, single: bool = False, **extra):
@@ -1751,7 +1767,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         parts = part_names(record.file_info)
         if changes:
             parts |= changes.names
-        return render(request, "edit_files.html", left_out=request.query_params.getlist("left_out"), status_code=status_code, entry=entry, noun=noun, files=files,
+        return render(request, "edit_files.html", **left_out_names(request),
+                      status_code=status_code, entry=entry, noun=noun, files=files,
                       values={"parts": parts},
                       typed=changes is not None, fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
                       part_files=[] if single else files, single=single,

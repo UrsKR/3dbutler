@@ -1,6 +1,6 @@
 # Adding and importing
 
-- Status: Draft
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
   SPEC-059 and SPEC-063 (see `id-map.md`)
 - Related: library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05); keywords (KEY-04a); file types;
@@ -35,12 +35,13 @@ models, and a rescan takes in folders that the user has put into the library wit
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ADD-11 | The files are copied; the originals are never changed. The user gives a title and a category, and the new folder is named by LIB-05. Levels of the category that do not exist yet are created. | Must |
-| ADD-45 | A model or group is added completely or not at all. If something fails, nothing of it stays in the library, no new level of a category either. | Must |
+| ADD-45 | A model or group is added completely or not at all. If something fails, nothing of it stays in the library, no new level of a category either. While it is copied, it is in a hidden folder in the library folder, so that a rescan does not see it. If 3D Butler is quit meanwhile, this folder is removed at the next rescan or when the next model or group is added. | Must |
 | DLG-33 | If the folder will get another name than the title, a hint below the title says so and why, while the title and category are typed: "The folder will be called “Lid rack (2)”, because “Lid rack” already exists." | Must |
+| ADD-49 | Files copied by "Add folder" keep their date, so that "Modified" says when a file was made. With "Add model", it is the date of adding, since the browser does not send the other one. | Should |
 | ADD-13 | A new model needs at least one model file. Other files are copied, too; hidden files and system files are left out. | Must |
-| ADD-06 | The web addresses in link files (`.webloc`, `.url` and `.desktop`) directly in the folder or among the chosen files become source links. The link files stay. This also applies to folders found by a rescan. | Must |
+| ADD-06 | The web addresses in link files (`.webloc`, `.url` and `.desktop`) directly in the folder or among the chosen files become source links. The link files stay. If the files of a folder become several models, each of them gets the source links. This also applies to folders found by a rescan. | Must |
 | DLG-23 | Opened from the page of a group, both add a member of this group. The group is shown in place of the category and cannot be changed. What would not become a single model is refused. | Must |
-| DLG-24 | If something is refused, the reason is shown and everything that was entered stays, the chosen files included. | Must |
+| DLG-24 | If something is refused or fails, the reason is shown and everything that was entered stays, the chosen files included. | Must |
 | ADD-47 | Afterwards, the page of the new model is shown. | Must |
 
 ### Add model
@@ -50,7 +51,7 @@ models, and a rescan takes in folders that the user has put into the library wit
 | DLG-20 | "Add" > "Add model" opens a dialog. First come the files, then title and category. Keywords, source links and description are in the closed section "More details". | Must |
 | DLG-21 | The title is proposed from the name of the first model file, without its extension, until the user types one. | Must |
 | DLG-25 | Files can be chosen or dropped anywhere on the dialog. They replace those chosen before. If there are several, the first ten are named. | Must |
-| DLG-26 | A dropped folder without sub-folders counts as its files, and its name is proposed as the title. Refused with a hint to "Add folder" are a folder with sub-folders or with details, several folders, and a folder together with files. | Must |
+| DLG-26 | A dropped folder without sub-folders counts as its files, and its name is proposed as the title. Refused with a hint to "Add folder" are a folder with sub-folders or with details, several folders, and a folder together with files. Files of 3D Butler itself (`3dbutler.json`, `3dbutler-group.json`, `3dbutler-ignore.json`) are refused with this hint, too, when they are chosen. | Must |
 | ADD-12 | A source link that is no `http` or `https` address is refused and named. | Should |
 | DLG-37 | A link leads to "Add folder"; a group is kept. | Should |
 
@@ -58,7 +59,7 @@ models, and a rescan takes in folders that the user has put into the library wit
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-40 | "Add" > "Add folder" opens a dialog that first asks only for the folder. It is chosen in the folder browser, or its path is typed or pasted. Nothing is copied before the user confirms the next step. | Must |
+| ADD-40 | "Add" > "Add folder" opens a dialog that first asks only for the folder. It is chosen in the folder browser, or its path is typed or pasted; quotes around it are left out. Nothing is copied before the user confirms the next step. | Must |
 | ADD-48 | What follows depends on the folder: a single model (DLG-31), an unclear folder (CLN-18), or a folder that holds several folders with models (ADD-21). | Must |
 | ADD-46 | Refused with the reason are: a folder that does not exist or cannot be read, one without model files at any depth, the library folder, a folder in it, and a folder that contains it. | Must |
 | DLG-31 | For a single model, the dialog shows title and category, the files in a closed section, and what will not be taken over. | Must |
@@ -80,12 +81,12 @@ models, and a rescan takes in folders that the user has put into the library wit
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-21 | If the chosen folder holds several folders with models, at any depth, a page lists them with their category and number of files. Each can be deselected. The list also names what is not imported, with the reason. | Must |
+| ADD-21 | If the chosen folder holds several folders with models, at any depth, a page lists them with their category and number of files. Each can be deselected. The list also names what is not imported, with the reason, including folders that cannot be read. | Must |
 | DEP-11 | The category of each is its path inside the chosen folder. Under "Options", one category can be given for all. | Must |
 | CLN-14 | Unclear folders have a selection field with their answers. So do folders with several differently named model files, which can be one model or several. "Import selected folders" takes the folders that are ticked and answered. Then the list appears again with the others, and with those that failed and why, until nothing is left. "Do not import" takes a folder off the list. This is remembered until 3D Butler is closed or another folder is chosen. | Must |
 | GRP-28 | If all listed folders lie directly in the chosen one, they can be imported as one group instead. Its title and category are proposed as in DEP-12, and files directly in the chosen folder belong to the group. | Must |
-| ADD-28 | The folders are copied one after another. A page shows how many are done and which one is being copied. It can be left and opened again. The import cannot be cancelled, and there is only one at a time. | Must |
-| ADD-24 | If a folder fails, the others are imported nevertheless. At the end, the page lists what was imported and where, what failed and why, and what was not imported or not taken over. | Must |
+| ADD-28 | The folders are copied one after another. A page shows how many are done and which one is being copied. It can be left and opened again. The import cannot be cancelled, and there is only one at a time. "Quit 3D Butler" in the top bar asks "An import is running. Quit anyway?" | Must |
+| ADD-24 | If a folder fails, the others are imported nevertheless. If the library cannot be reached any more, the import stops and says how many folders were not imported; they stay in the list. At the end, the page lists what was imported and where, what failed and why, and what was not imported or not taken over. | Must |
 | ADD-27 | Models added from the list, as several models or as members of a group get the keyword "auto-adopted", unless they bring details along. A folder added as a single model does not get it. | Must |
 
 ### Details in the source
@@ -127,6 +128,16 @@ models, and a rescan takes in folders that the user has put into the library wit
 | AC-ADD-25 | CLN-16 | Given an ignored folder and an ignored file in the source, then neither is copied, and both are named. |
 | AC-ADD-26 | CLN-17, ADD-27 | Given a folder whose record has a title, creator, keywords, a part name and a chosen thumbnail, when it is imported from the list, then the new model has them all, an ID of its own, today's date as "Added" and no "auto-adopted". The source is unchanged. |
 | AC-ADD-27 | CLN-23, CLN-24 | Given `Dragon/` with the models "STL" and "Supported" by different creators, when it is imported as one model, then the creator is empty, and the page says before and after that the creator differs. Given a record that cannot be read, then the model has no details, and the page says so. |
+| AC-ADD-28 | ADD-45 | Given a list is being imported, when the library is rescanned while a file is copied, then the model being copied is not shown yet, and afterwards every model is shown once. |
+| AC-ADD-29 | ADD-45 | Given an interrupted import has left its hidden folder, then it is removed by a rescan and when a model is added; other hidden folders stay. |
+| AC-ADD-30 | ADD-28 | Given an import is running, when the user presses "Quit 3D Butler" on a page opened before, then the question is "An import is running. Quit anyway?"; afterwards it is "Quit 3D Butler?" again. |
+| AC-ADD-31 | ADD-24, ADD-28 | Given the library folder disappears while the first of three folders is copied, then the import stops, and the page says that 3 folders were not imported. When the library is there again, they can be imported. |
+| AC-ADD-32 | DLG-26, DLG-24 | Given `clip.stl` and `3dbutler-ignore.json` are chosen in "Add model", then this is refused with the name of the file and the hint to "Add folder". |
+| AC-ADD-33 | DLG-24, ADD-45 | Given a full disk or a title of 300 characters, when a model is added, then the reason is shown, what was entered stays, and nothing is in the library. |
+| AC-ADD-34 | ADD-21 | Given a folder in the source cannot be read, then it is named under "Not imported", before and after the import. |
+| AC-ADD-35 | ADD-06, CLN-15 | Given `Set/` with `a.stl`, `b.stl`, `page.url` and `Base/base.stl`, when it is imported as several models, then "a" and "b" have the source link and "Base" does not. |
+| AC-ADD-36 | ADD-49 | Given files from 2001, when they are added with "Add folder", then their copies are from 2001, too. |
+| AC-ADD-37 | ADD-40 | Given the path of a folder in double or single quotes, then the folder is found. |
 
 ## Decisions
 
@@ -137,6 +148,8 @@ models, and a rescan takes in folders that the user has put into the library wit
 - **A single folder is not labelled,** since the user has just entered its title and category.
 - **"Add folder" does not offer to split a clear folder with several model files.** In the list it does, where opening
   every model afterwards would take long.
+- **Quitting from the Dock and closing the window do not ask** during an import, as they never do; no half-copied model
+  stays in the library.
 - **No folder can be dropped on "Add folder":** the browser hands over the files, but not the path.
 
 ## Out of scope
@@ -148,14 +161,4 @@ models, and a rescan takes in folders that the user has put into the library wit
 
 ## Open questions
 
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-424 | If the library is rescanned while a list is being imported, a folder that is just being copied is adopted as a new model. Afterwards the overview shows it twice, until the next rescan. | Copy into a hidden folder first and move it to its place when it is complete, with its record. A rescan then sees complete models only. |
-| Q-425 | If 3D Butler is quit during an import of a list, a half-copied folder without record stays in the library. The next rescan adopts it like a complete model. This contradicts ADD-45. | With Q-424, only the hidden folder can stay; it is removed at the next rescan or import. "Quit" asks while an import is running: "An import is running. Quit anyway?" |
-| Q-426 | If the library cannot be reached any more during an import, e.g. because a drive was disconnected, the import stays "running" forever. No other folder can be added until 3D Butler is started again. | Every error ends the folder that is being copied, and a missing library ends the import. The result says why, and what is left can be imported again. |
-| Q-427 | If a file named `3dbutler-group.json` or `3dbutler-ignore.json` is among the files chosen in "Add model" or in "Add files" (FIL-05a), it is copied and acts in the library as if 3D Butler had written it, e.g. hides files. A `3dbutler.json` is overwritten without a word. | "Add model" refuses all three, as for a dropped folder, with the hint to "Add folder". "Add files" leaves them out and names them, as it does with hidden files. |
-| Q-428 | If "Add model" fails while copying, e.g. because the disk is full or the title is too long for a folder name, the page is only "Internal Server Error". "Add folder" gives the reason. | Give the reason in "Add model", too, and keep what was entered (DLG-24). |
-| Q-429 | A folder in the source that may not be read is missing from the list without a word. | Name it under "Not imported" with the reason. |
-| Q-430 | With "Several unrelated models", the source links from link files get lost: the link file belongs to none of the models. If the same folder is in the library, each model gets them. | Give the source links to every model made from the files of this folder, as in the library. |
-| Q-431 | Copies get the date of the import, so that "Modified" in the list of files says when the file was added, not when it was made. | "Add folder" keeps the date of each file. "Add model" and "Add files" cannot, since the browser does not send it with the files. |
-| Q-432 | A pasted path in quotes is refused as not existing. "Copy as path" in Windows puts it in quotes. | Leave out quotes around the path. |
+None. Q-424 to Q-432 were answered by the user (2026-12-26); see `specs/open-questions.md`.

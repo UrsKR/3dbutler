@@ -4,11 +4,11 @@
 CC0 1.0 (https://www.3dbenchy.com/license/).
 """
 
-import shutil
 from pathlib import Path
 
 from ..filetypes import is_ignored
 from ..importer import UploadedFile, plan_target, write_model
+from ..placing import add_complete
 from ..sidecar import ModelRecord
 
 FILE = Path(__file__).parent / "3DBenchy.3mf"
@@ -31,11 +31,6 @@ def add_sample(root: Path) -> None:
     record = ModelRecord.new("3DBenchy")
     record.id = ID
     record.creator_name, record.license = "Daniel Norée, Paulo Kiefe", "CC0 1.0"
-    folder, created = plan_target(root, record.title, CATEGORY)
-    try:
-        write_model(folder, record, [UploadedFile(FILE.name, source=FILE)], ["https://www.3dbenchy.com/"],
-                    ["benchmark", "calibration", "sample"], DESCRIPTION)
-    except BaseException:
-        for directory in reversed(created):
-            shutil.rmtree(directory, ignore_errors=True)
-        raise
+    add_complete(root, lambda: plan_target(root, record.title, CATEGORY), lambda folder: write_model(
+        folder, record, [UploadedFile(FILE.name, source=FILE)], ["https://www.3dbenchy.com/"],
+        ["benchmark", "calibration", "sample"], DESCRIPTION))

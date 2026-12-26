@@ -256,7 +256,7 @@ def test_settings_launcher_unknown_action(config_dir, library, mac):
 # --- quitting from the web interface (LCH-08, AC-8) -----------------------------------------------
 
 QUIT_FORM = '<form method="post" action="/quit" class="inline" data-confirm="Quit 3D Butler?" ' \
-            'data-confirm-action="Quit">'
+            'data-confirm-from="/quit/question" data-confirm-action="Quit">'
 
 
 @pytest.mark.parametrize("path", ["/", "/settings"])

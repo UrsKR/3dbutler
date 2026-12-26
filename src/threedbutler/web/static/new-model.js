@@ -7,7 +7,7 @@
   "use strict";
 
   const SHOWN = 10;  // names of chosen files
-  const DETAILS = ["3dbutler.json", "3dbutler-group.json"];
+  const DETAILS = ["3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json"];
   let proposal = null;  // the title proposed last
 
   const form = () => document.querySelector("form[data-new-model]");

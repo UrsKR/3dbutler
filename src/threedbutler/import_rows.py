@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .category_paths import WithPath
+from .discovery import source_links
 from .filetypes import is_ignored, is_model_file
 from .folder_import import import_folder
 from .group_import import GroupMember, find_members, import_group
@@ -25,6 +26,7 @@ from .library import (
     model_folders,
     scan_library,
 )
+from .placing import remove_empty
 from .sidecar import SIDECAR_NAME
 from .sorting import GROUP, IGNORE, ONE, SEVERAL, look
 from .splitting import can_split, propose
@@ -52,6 +54,7 @@ class Part:
     folder: Path
     names: list[str]  # its files, as paths in folder
     details: Details
+    links: list[str] = field(default_factory=list)  # from the link files of the folder it is made from (Q-430)
 
 
 @dataclass
@@ -138,6 +141,7 @@ def find(top: Path, opened: frozenset[Path] = frozenset()) -> tuple[list[Found],
     found = {m.directory: Found(m.directory) for m in scan.models} | {p: Found(p) for p in scan.candidates}
     found |= {g.directory: Found(g.directory, group=True) for g in scan.groups}
     skipped = [(folder / name if name else folder, IGNORED) for folder, name in scan.ignored]
+    skipped += [(path, f"it could not be read: {reason}") for path, reason in scan.unreadable]  # Q-429
     nested = []
     for problem in scan.problems:
         path = problem.path
@@ -171,7 +175,8 @@ def _several(found: Found, source: Path, at) -> Plan:
         own.file_info, own.left_out = {}, [text for text in own.left_out if text == UNREADABLE]
     else:
         own = Details()
-    plan.parts = [Part(m.title, at(folder), folder, m.files, own) for m in models]
+    links = source_links(folder)
+    plan.parts = [Part(m.title, at(folder), folder, m.files, own, links) for m in models]
     if len(plan.parts) == 1 and own.record:
         plan.parts[0].title = own.record.title
     if own.left_out:  # once, not for each of them
@@ -241,15 +246,16 @@ def carry_out(root: Path, row: BulkCandidate, label: str) -> list[Path]:
     created: list[Path] = []
     try:
         for part in row.plan.parts:
-            new = plan_target(root, part.title, part.path)[1]
+            levels = plan_target(root, part.title, part.path)[1][:-1]
             made.append(import_model(root, part.title, [UploadedFile.from_model(part.folder, n) for n in part.names],
-                                     category="/".join(part.path), keywords=[label], details=part.details))
-            created += new
+                                     category="/".join(part.path), keywords=[label], source_urls=part.links, details=part.details))
+            created += levels
         for level in {folder.parent for folder in made} - {root}:  # the user has said that they are separate (CLN-12)
             if any(q.path == level and q.reason is Reason.MODELS for q in scan_library(level.parent, level).questions):
                 keep_separate(level)
     except BaseException:
-        for folder in reversed(created):
+        for folder in made:
             shutil.rmtree(folder, ignore_errors=True)
+        remove_empty(created)
         raise
     return made

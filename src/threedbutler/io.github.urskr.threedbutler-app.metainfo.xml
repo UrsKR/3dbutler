@@ -28,6 +28,20 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.3" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Rescanning the library during an import no longer shows a model twice</li>
+          <li>Quitting during an import leaves no half-copied folder in the library, and 3D Butler asks before quitting</li>
+          <li>An import ends with a message if the library cannot be reached any more</li>
+          <li>Files of 3D Butler itself, such as 3dbutler.json, can no longer be added to a model by accident</li>
+          <li>"Add model" says why a model could not be added and keeps what was entered</li>
+          <li>"Add folder" names folders that cannot be read, and accepts a pasted path in quotes</li>
+          <li>Files copied with "Add folder" keep their date</li>
+          <li>A folder imported as several models gives its source links to each of them</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.2" date="2026-12-26">
       <description>
         <ul>

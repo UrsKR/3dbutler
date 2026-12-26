@@ -3,6 +3,8 @@
 SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
 """
 
+import contextlib
+import os
 import re
 import shutil
 from contextlib import nullcontext
@@ -14,9 +16,10 @@ from .category_paths import levels_of, resolve_levels
 from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
-from .library import check_root
+from .library import check_root, is_record_name
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import sanitize_name, unique_dir_name, unique_name
+from .placing import add_complete
 from .sidecar import ModelRecord, normalize_keywords, write_sidecar
 from .subfolders import set_part_names
 
@@ -40,6 +43,15 @@ class UploadedFile:
 
     def open(self):
         return self.source.open("rb") if self.source else nullcontext(self.stream)
+
+    def copy_to(self, target: Path) -> None:
+        """Never overwrites. The copy of a file on the disk keeps its date (Q-431); an upload has none."""
+        with self.open() as stream, target.open("xb") as out:
+            shutil.copyfileobj(stream, out, length=1024 * 1024)
+        if self.source:
+            stat = self.source.stat()
+            with contextlib.suppress(OSError):  # not every file system can
+                os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns))
 
 
 @dataclass
@@ -77,6 +89,15 @@ def _base_name(filename: str) -> str:
     return re.split(r"[\\/]", filename)[-1]
 
 
+def refuse_records(names: list[str]) -> None:
+    """DLG-26 (Q-427): "Add model" takes no files of 3D Butler itself."""
+    found = [base for name in names if is_record_name(base := _base_name(name))]
+    if found:
+        own = "is a file" if len(found) == 1 else "are files"
+        raise ImportRejected(f"{', '.join(found)} {own} of 3D Butler itself. To take over whole folders with their "
+                             "3D Butler details, use “Add folder”.")
+
+
 def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -> tuple[Path, list[Path]]:
     """The new model directory and the directories that do not exist yet, outermost first.
 
@@ -112,22 +133,15 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
         urls = parse_source_links("\n".join(source_urls or []))  # ADD-12, DET-05b
     except ValueError as error:
         raise ImportRejected(str(error)) from error
-    model_dir, created = plan_target(root, record.title, levels, group_dir)
-    try:
-        write_model(model_dir, record, selected, urls, keywords, description, details)
-    except BaseException:
-        for directory in reversed(created):
-            shutil.rmtree(directory, ignore_errors=True)
-        raise
-    return model_dir
+    return add_complete(root, lambda: plan_target(root, record.title, levels, group_dir),
+                        lambda folder: write_model(folder, record, selected, urls, keywords, description, details))
 
 
 def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile], urls: list[str],
                 keywords: list[str] | None = None, description: str = "",
                 details: Details | None = None) -> dict[str, str]:
-    """Create model_dir (and missing folders above it) with copies of the files and the sidecar. The caller
-    removes what was created if this fails (ADD-45). Returns the names of the copies by those in the source."""
-    model_dir.mkdir(parents=True)
+    """Create model_dir with copies of the files and the sidecar; for add_complete (ADD-45). Returns the names of the copies by those in the source."""
+    model_dir.mkdir()
     taken: dict[str, set[str]] = {}
     copied: dict[str, str] = {}
     urls = list(urls)
@@ -138,8 +152,7 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
         names.add(name)
         (model_dir / folder).mkdir(parents=True, exist_ok=True)
         target = model_dir / folder / name
-        with upload.open() as stream, target.open("xb") as out:
-            shutil.copyfileobj(stream, out, length=1024 * 1024)
+        upload.copy_to(target)
         old = _base_name(upload.filename)
         copied[f"{upload.folder}/{old}" if upload.folder else old] = f"{folder}/{name}" if folder else name
         if is_link_file(name) and not folder:

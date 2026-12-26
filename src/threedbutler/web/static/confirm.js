@@ -3,6 +3,7 @@
  * carries data-confirm with the question and data-confirm-action with the label of the
  * confirming button (SPEC-029 D-1, SPEC-034 D-3). The dialog is part of the page, titled
  * with the application name, not the browser's own dialog, which shows the server address.
+ * With data-confirm-from, the server is asked for the question first ({"question": ...}).
  * Without JavaScript the action runs without the question; the server repeats every check.
  */
 (function () {
@@ -46,6 +47,16 @@
     tell: (message) => show(message, null),
   });
 
+  async function questionOf(source) {
+    if (!source.dataset.confirmFrom) return source.dataset.confirm;
+    try {
+      const answer = await fetch(source.dataset.confirmFrom, { cache: "no-store" });
+      return (await answer.json()).question || source.dataset.confirm;
+    } catch (error) {
+      return source.dataset.confirm;
+    }
+  }
+
   const confirmed = new WeakSet();
   document.addEventListener("submit", (event) => {
     const source = (event.submitter && event.submitter.dataset.confirm) ? event.submitter : event.target;
@@ -54,7 +65,7 @@
     if (confirmed.has(event.target)) { confirmed.delete(event.target); return; }
     event.preventDefault();
     const form = event.target, submitter = event.submitter;
-    show(question, source.dataset.confirmAction || "OK").then((yes) => {
+    questionOf(source).then((text) => show(text, source.dataset.confirmAction || "OK")).then((yes) => {
       if (!yes) return;
       confirmed.add(form);
       form.requestSubmit(submitter || undefined);

@@ -92,11 +92,11 @@ def test_add_files(library, tmp_path):
 
 
 def test_add_never_overwrites(library, tmp_path):
-    """FIL-05a AC-5; the sidecar is protected too."""
+    """FIL-05a AC-5; the sidecar is protected too, and a file of 3D Butler is not added (Q-427)."""
     model = make_model(library, "A", files=("clip.stl",))
     sidecar = (model / "3dbutler.json").read_bytes()
     added = add_files(model, uploads(tmp_path, "CLIP.stl", "3dbutler.json"))
-    assert added == ["CLIP (2).stl", "3dbutler (2).json"]
+    assert added == ["CLIP (2).stl"]
     assert (model / "clip.stl").read_bytes() == STL_BYTES
     assert (model / "3dbutler.json").read_bytes() == sidecar
 

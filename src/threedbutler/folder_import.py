@@ -29,6 +29,14 @@ class FolderPreview(WithPath):
     details: Details  # what it brings along (SPEC-050 CLN-17)
 
 
+def typed_folder(text: str) -> str:
+    """ADD-40: a typed or pasted path without spaces and quotes around it (Q-432)."""
+    text = text.strip()
+    if len(text) > 1 and text[0] == text[-1] and text[0] in "\"'":
+        text = text[1:-1].strip()
+    return text
+
+
 def _is_inside(path: Path, root: Path) -> bool:
     path, root = path.resolve(), root.resolve()
     return path == root or path.is_relative_to(root)

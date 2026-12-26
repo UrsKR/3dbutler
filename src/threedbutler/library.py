@@ -28,6 +28,7 @@ from .filetypes import (
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .ignoring import IGNORE_NAME, folder_ignored, ignored_files, kept_separate
 from .naming import names_equal, sanitize_name
+from .placing import remove_leftovers
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import PART_NAME, set_part_names
 from .text import plural
@@ -279,6 +280,7 @@ class ScanResult:
     # without a name, the folder itself (SPEC-050 CLN-06)
     questions: list[Question] = field(default_factory=list)  # in path order (SPEC-050 CLN-01)
     separate: list[Path] = field(default_factory=list)  # folders whose models are kept separate (CLN-12)
+    unreadable: list[tuple[Path, str]] = field(default_factory=list)  # folders that may not be read, with the reason
 
 
 def check_root(root: Path) -> None:
@@ -345,6 +347,12 @@ def all_model_files(directory: Path) -> list[FileEntry]:
 RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
 
 
+def is_record_name(name: str) -> bool:
+    """A file added under this name would act as a file of 3D Butler itself (Q-427); LIB-05 cleans names, and most
+    systems ignore case."""
+    return name.strip(" .").casefold() in RECORD_NAMES
+
+
 @dataclass
 class _Folder:
     path: Path
@@ -383,7 +391,12 @@ def scan_library(root: Path, top: Path | None = None) -> ScanResult:
     folders: list[_Folder] = []
     left_out: list[tuple[Path, str]] = []
     separate: set[Path] = set()
-    for current, dirs, files in os.walk(top or root):
+    unreadable: list[tuple[Path, str]] = []
+
+    def not_read(error: OSError) -> None:
+        unreadable.append((Path(error.filename), error.strerror or str(error)))
+
+    for current, dirs, files in os.walk(top or root, onerror=not_read):
         dirs[:] = sorted(d for d in dirs if not is_ignored(d))
         if IGNORE_NAME in files and Path(current) != root and folder_ignored(Path(current)):  # SPEC-050 CLN-06
             left_out.append((Path(current), ""))
@@ -439,7 +452,7 @@ def scan_library(root: Path, top: Path | None = None) -> ScanResult:
 
     asked: set[Path] = set()
     undecided: set[Path] = set()  # U4
-    result = ScanResult(separate=sorted(separate, key=_path_order), ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
+    result = ScanResult(unreadable=unreadable, separate=sorted(separate, key=_path_order), ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
                                        key=lambda entry: (_path_order(entry[0]), entry[1].casefold())))
 
     def ask(path: Path, reason: Reason) -> None:
@@ -620,7 +633,9 @@ class Library:
 
     def refresh(self, adopt: bool = False) -> AdoptionReport:
         """Read the library again. With adopt (only the rescan button, SPEC-004 ADD-01), new model folders
-        that can be adopted get a sidecar first (ADD-03)."""
+        that can be adopted get a sidecar first (ADD-03), and what an interrupted import left is removed (ADD-45)."""
+        if adopt:
+            remove_leftovers(self.root)
         result = scan_library(self.root)
         report = AdoptionReport(not_adoptable=result.not_adoptable)
         spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}

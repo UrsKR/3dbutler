@@ -76,6 +76,10 @@ def resolve_levels(root: Path, levels) -> list[Level]:
         except ValueError:
             raise PathRefused(f"“{name}” does not give a usable folder name.", "Unusable name") from None
         here = label([*(level.name for level in resolved), folder.name])
+        try:
+            folder.exists()
+        except OSError as error:  # e.g. a name that is too long
+            raise PathRefused(f"{here} cannot be used: {error.strerror or error}.", "Unusable name") from None
         if folder.exists() and not folder.is_dir():
             raise PathRefused(f"{here} is a file, not a folder.", "File in path")
         if (folder / SIDECAR_NAME).exists():
