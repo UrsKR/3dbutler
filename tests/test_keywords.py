@@ -7,7 +7,7 @@ import pytest
 from conftest import make_model, snapshot
 from fastapi.testclient import TestClient
 
-from threedbutler.editing import fingerprint, update_model
+from threedbutler.editing import change_keywords, fingerprint
 from threedbutler.keywords import apply_spellings, keyword_list, rename_keyword
 from threedbutler.library import Library
 from threedbutler.settings import Settings, save_settings
@@ -15,7 +15,6 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-FIELDS = {"description": "", "source_urls": "", "creator_name": "", "license": ""}
 
 
 def keywords_of(directory):
@@ -30,17 +29,11 @@ def test_apply_spellings_normalizes_and_uses_known_spelling():
     assert apply_spellings(["gift"], ["Gift"]) == ["Gift"]
 
 
-def test_update_model_saves_keywords(library):
-    """KEY-01: any number of keywords."""
+def test_any_number_of_keywords(library):
+    """KEY-01."""
     model = make_model(library, "A", keywords=["old"])
-    update_model(model, fingerprint(model), **FIELDS, keywords=[f"k{i}" for i in range(30)])
-    assert len(keywords_of(model)) == 30
-
-
-def test_update_model_without_keywords_keeps_them(library):
-    model = make_model(library, "A", keywords=["old"])
-    update_model(model, fingerprint(model), **FIELDS)
-    assert keywords_of(model) == ["old"]
+    change_keywords(model, fingerprint(model), add=[f"k{i}" for i in range(30)])
+    assert len(keywords_of(model)) == 31
 
 
 @pytest.fixture
@@ -52,39 +45,29 @@ def client(config_dir, library):
     return TestClient(create_app(config_dir), base_url=BASE)
 
 
-def edit_form(client, **changes):
-    page = client.get(f"/models/{ID}/edit").text
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    return {**FIELDS, "fingerprint": page[start:page.index('"', start)], **changes}
+def change(client, **data):
+    """What the keyword panel sends (SPEC-051 KWO-02)."""
+    stamp = client.get(f"/models/{ID}/keywords").json()["fingerprint"]
+    return client.post(f"/models/{ID}/keywords", data={"fingerprint": stamp, **data})
 
 
-def test_edit_page_shows_keyword_chips(client):
-    """KEY-04 AC-4; SPEC-062 TRL-12, AC-10: keywords only."""
-    page = client.get(f"/models/{ID}/edit").text
-    assert 'name="keywords" value="gift"' in page
-    assert re.findall(r'<li class="chip ([^"]*)">', page) == ["keyword"] * page.count('name="keywords"')
-    assert 'name="keywords" value="Home"' not in page  # categories are not keywords
-
-
-def test_edit_page_offers_suggestions(client):
+def test_details_page_offers_suggestions(client):
     """KEY-04 AC-2: all keywords in use are offered for autocomplete."""
-    page = client.get(f"/models/{ID}/edit").text
-    datalist = page[page.index('<datalist id="keyword-list">'):page.index("</datalist>")]
+    page = client.get(f"/models/{ID}").text
+    datalist = page[page.index('<datalist id="keyword-suggestions">'):]
+    datalist = datalist[:datalist.index("</datalist>")]
     for keyword in ("desk", "gift", "gridfinity", "gridfnity"):
         assert f'<option value="{keyword}">' in datalist
 
 
-def test_save_keywords_from_chips_and_input(client, library):
-    """KEY-04: chips plus text left in the input (comma-separated); KEY-04a spelling."""
-    data = edit_form(client, new_keywords="DESK, lamp")
-    response = client.post(f"/models/{ID}/edit", data={**data, "keywords": ["gift", "Gift"]}, follow_redirects=False)
-    assert response.status_code == 303
+def test_save_keywords(client, library):
+    """KEY-04: comma-separated; KEY-04a spelling."""
+    assert change(client, add="DESK, lamp, Gift").status_code == 200
     assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["gift", "desk", "lamp"]
 
 
 def test_remove_all_keywords(client, library):
-    client.post(f"/models/{ID}/edit", data=edit_form(client))
+    change(client, remove="gift")
     assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == []
 
 

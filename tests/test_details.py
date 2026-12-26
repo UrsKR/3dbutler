@@ -209,20 +209,20 @@ def test_file_tools_in_header_line(client, full):
     assert ">Add files<" not in header and ">Add<" not in header
     assert 'aria-label="Show folder in file manager" title="Show folder in file manager"' in header
     assert ">Show folder in file manager<" not in header
-    assert header.count("<svg") == 3  # add files, automatic thumbnail (SPEC-009 D-7), show folder
+    assert header.count("<svg") == 4  # add files, edit files (SPEC-063 INE-10), automatic thumbnail (SPEC-009 D-7), show folder
     # the add icon directly after the heading, the folder icon at the end
     assert header.index("</h2>") < header.index('class="add-files"') < header.index("reveal")
 
 
-def test_edit_and_move_are_icons(client, full):
-    """DET-05, SPEC-017 D-1 (look and feel, 2026-12-15): icons with accessible names, no visible text."""
+def test_actions_at_the_title_are_icons(client, full):
+    """SPEC-017 D-1 (look and feel, 2026-12-15), SPEC-063 INE-10, INE-11: icons with accessible names, no visible text."""
     page = client.get(f"/models/{ID}").text
     row = page[page.index('class="title-row"'):page.index("</div>", page.index('class="title-row"'))]
-    assert f'href="/models/{ID}/edit" aria-label="Edit" title="Edit"' in row and "<svg" in row
-    assert "<h1>Lid rack</h1>" in row  # the pen is next to the heading, not part of its name
+    assert "<h1>Lid rack</h1>" in row and "/edit" not in row and "<svg" in row
     assert 'aria-label="Add to a group" title="Add to a group"' in row  # SPEC-062 TRL-07
+    assert 'aria-label="Delete model" title="Delete model"' in row
     assert "category-pen" not in page
-    assert ">Edit</a>" not in page and ">Move</a>" not in page
+    assert ">Edit files</a>" not in page and ">Move</a>" not in page and ">Delete model</a>" not in page
 
 
 def test_part_names_shown_when_present(client, full, library):

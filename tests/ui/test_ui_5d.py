@@ -56,12 +56,16 @@ def live(tmp_path):
 def test_edit_rename_thumbnail_and_delete(page, live):
     url, library = live
     page.goto(f"{url}/groups/{GROUP}")
-    page.get_by_role("link", name="Edit").click()
-    page.get_by_label("Title").fill("Slatwall Shelf")
-    page.get_by_label("Description").fill("Hooks and a cloud.")
-    page.get_by_role("button", name="Save").click()
+    page.get_by_role("button", name="Edit description of Shelf").focus()
+    page.keyboard.press("Enter")
+    page.locator(".field-panel textarea").fill("Hooks and a cloud.")
+    page.locator(".field-panel").get_by_role("button", name="Save").click()
+    expect(page.locator(".field-panel")).to_have_count(0)
+    page.get_by_role("button", name="Rename Shelf").click()
+    page.locator(".field-panel input").fill("Slatwall Shelf")
+    page.keyboard.press("Enter")
     expect(page.locator(".rename-table")).to_contain_text("Folder Slatwall Shelf")  # AC-13: preview first
-    page.get_by_role("button", name="Rename and save").last.click()  # the one at the end of the form
+    page.get_by_role("button", name="Rename and save").click()
     expect(page.get_by_role("heading", name="Slatwall Shelf", level=1)).to_be_visible()
     expect(page.locator(".description")).to_have_text("Hooks and a cloud.")
     assert (library / "Home/Slatwall/Slatwall Shelf/Cloud/cloud.stl").is_file()
@@ -74,7 +78,7 @@ def test_edit_rename_thumbnail_and_delete(page, live):
     expect(page.locator(f'[data-model-id="{GROUP}"] img')).to_have_attribute(
         "src", re.compile(rf"/thumbnails/{GROUP}/[0-9a-f]{{32}}\.png$"), timeout=15000)
 
-    page.goto(f"{url}/groups/{GROUP}/edit")
+    page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="Delete group").click()
     expect(page.get_by_text("2 members and 2 files")).to_be_visible()
     page.get_by_role("button", name="Delete group, members and files").click()

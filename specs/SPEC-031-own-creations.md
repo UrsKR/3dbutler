@@ -23,13 +23,13 @@ downloaded ones and list only my own designs.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | OWN-01 | A model is an own creation when its creator (`creator_name`, SPEC-002) is the reserved value "Own creation". The value matches ignoring case, spaces and hyphens, as license values do (SPEC-036 LCS-05); "own creation" and "OwnCreation" match, "Own creations" does not. No other field is added to the sidecar; the mark stays readable without 3D Butler (NFR-05). (Q-084) | Must |
-| OWN-02 | The creator field on the edit page suggests "Own creation" while typing, as the license field suggests licenses (SPEC-036 LCS-06); any other text can still be entered. Marking a model means entering the value, which replaces a previous creator name; removing the mark means replacing or clearing the value (Q-085, Q-086). | Must |
+| OWN-02 | The creator field on the edit page suggests "Own creation" while typing, as the license field suggests licenses (SPEC-036 LCS-06); any other text can still be entered. Marking a model means entering the value, which replaces a previous creator name; removing the mark means replacing or clearing the value (Q-085, Q-086). Since step 25a the creator field is on the details page (SPEC-063). | Must |
 | OWN-03 | The details page shows the creator of an own creation as "Own creation", in this spelling whatever the stored spelling, preceded by the own-creation icon (OWN-05). (Q-088) | Must |
 | OWN-04 | The overview offers a filter "Own creations" in the side bar, below the file type filter, with the number of matching cards. It shows only own creations and combines with search, category, file type and keyword filters. A group matches when at least one member is an own creation (GRP-04). (Q-150) | Must |
 | OWN-05 | Cards in the grid view and rows in the list view of an own creation show a small own-creation icon (a hammer, drawn in the style of the existing line icons) with "Own creation" as accessible name and tooltip. A group card shows it when at least one member is an own creation. (Q-089, Q-150) | Should |
 | OWN-06 | There is no filter by other creators' names. | Must |
 | OWN-07 | The text search (OVR-04) treats the reserved value like any creator name: searching "own creation" finds own creations. No exception is made. (Q-152) | Must |
-| OWN-08 | The mark is set on the edit page only; imports do not offer it (Q-153). | Must |
+| OWN-08 | The mark is set in the creator field of the model only; imports do not offer it (Q-153). | Must |
 | OWN-09 | Groups have no creator; the mark is set on their member models (Q-150). | Must |
 
 Withdrawn 2026-12-17 (user, Q-151): published / unpublished as states of an own creation (former

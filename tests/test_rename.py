@@ -4,7 +4,7 @@ DET-05a; SPEC-027 PRT-02, PRT-07, PRT-10; decisions D-1 to D-6 of SPEC-001)."""
 import json
 
 import pytest
-from conftest import make_model, snapshot
+from conftest import make_model, rename_entry, save_field, snapshot
 from fastapi.testclient import TestClient
 
 from threedbutler import renaming
@@ -15,7 +15,6 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-FIELDS = {"description": "", "source_urls": "", "creator_name": "", "license": ""}
 
 
 def sidecar(directory):
@@ -272,38 +271,14 @@ def client(config_dir, library, lid):
     return TestClient(create_app(config_dir), base_url=BASE)
 
 
-def edit_form(client, **changes):
-    page = client.get(f"/models/{ID}/edit").text
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    data = dict(FIELDS, title="Lid rack", fingerprint=page[start:page.index('"', start)])
-    data.update(changes)
-    return data
-
-
-def signature_of(page):
-    marker = 'name="rename_signature" value="'
-    start = page.index(marker) + len(marker)
-    return page[start:page.index('"', start)]
-
-
-def test_edit_page_has_title(client):
-    """DET-05."""
-    assert 'id="title" name="title" value="Lid rack"' in client.get(f"/models/{ID}/edit").text
-
-
 def test_preview_then_rename(client, library, lid):
-    """AC-20, AC-6, AC-15."""
+    """AC-20, AC-6, AC-15; since step 25b in a dialog (SPEC-063 INE-08)."""
     before = snapshot(library)
-    data = edit_form(client, title="Pot Lid Rack")
-    preview = client.post(f"/models/{ID}/edit", data=data)
-    assert preview.status_code == 200 and snapshot(library) == before
-    text = preview.text
+    text = client.get(save_field(client, f"/models/{ID}", "title", "Pot Lid Rack").json()["preview"]).text
+    assert snapshot(library) == before
     assert "lid.FCStd" in text and "Pot Lid Rack.FCStd" in text and "Pot Lid Rack.stl" in text
     assert "CAD documents" in text and "Rename and save" in text
-    assert 'value="Pot Lid Rack"' in text and 'data-dirty="true"' in text
-    response = client.post(f"/models/{ID}/edit", data=dict(data, rename_signature=signature_of(text)),
-                           follow_redirects=False)
+    response = rename_entry(client, f"/models/{ID}", "Pot Lid Rack")
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}"
     target = library / "Home" / "Pot Lid Rack"
     assert sorted(p.name for p in target.iterdir()) == ["3dbutler.json", "Pot Lid Rack.FCStd", "Pot Lid Rack.stl"]
@@ -312,77 +287,9 @@ def test_preview_then_rename(client, library, lid):
     assert "Pot Lid Rack" in client.get("/").text
 
 
-def test_changed_input_shows_a_new_preview(client, library):
-    """AC-20: a different title after the preview gives a new preview, nothing is renamed."""
-    data = edit_form(client, title="Pot Lid Rack")
-    signature = signature_of(client.post(f"/models/{ID}/edit", data=data).text)
-    before = snapshot(library)
-    again = client.post(f"/models/{ID}/edit", data=dict(data, title="Pan Lid Rack", rename_signature=signature))
-    assert again.status_code == 200 and "Pan Lid Rack.stl" in again.text
-    assert snapshot(library) == before
-
-
-def test_conflict_is_refused(client, library):
-    """AC-17, D-4."""
-    (library / "Home" / "Pot Lid Rack").mkdir()
-    data = edit_form(client, title="Pot Lid Rack")
-    response = client.post(f"/models/{ID}/edit", data=data)
-    assert response.status_code == 400 and 'role="alert"' in response.text and "already exists" in response.text
-    assert "Rename and save" not in response.text
-    assert (library / "Home" / "Lid rack").is_dir()
-
-
-def test_empty_title(client):
-    """MOD-02."""
-    response = client.post(f"/models/{ID}/edit", data=edit_form(client, title="  "))
-    assert response.status_code == 400 and "needs a title" in response.text
-
-
 def test_title_change_without_name_changes_saves_directly(config_dir, library):
     make_model(library, "Empty", id=ID, files=())
     save_settings(config_dir, Settings(library))
     client = TestClient(create_app(config_dir), base_url=BASE)
-    data = edit_form(client, title="Empty.")
-    assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
+    assert save_field(client, f"/models/{ID}", "title", "Empty.").json() == {"saved": True}
     assert sidecar(library / "Empty")["title"] == "Empty."
-
-
-def test_form_without_title_keeps_it(client, lid):
-    data = edit_form(client, description="new")
-    del data["title"]
-    assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
-    assert sidecar(lid)["title"] == "Lid rack"
-
-
-def test_unchanged_title_saves_without_preview(client, lid):
-    data = edit_form(client, description="new")
-    assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
-    assert sidecar(lid)["description"] == "new"
-
-
-def test_other_changes_are_saved_with_the_rename(client, library):
-    """D-1: one save carries out the rename and the other edits."""
-    data = edit_form(client, title="Pot Lid Rack", description="PETG", part_file=["lid.FCStd", "lid.stl"],
-                     part_name=["", ""])
-    signature = signature_of(client.post(f"/models/{ID}/edit", data=data).text)
-    client.post(f"/models/{ID}/edit", data=dict(data, rename_signature=signature))
-    assert sidecar(library / "Home" / "Pot Lid Rack")["description"] == "PETG"
-
-
-def preview_section(page):
-    start = page.index('<section class="rename-preview"')
-    return page[start:page.index("</section>", start)]
-
-
-def test_rename_button_below_the_table(client, lid):
-    """D-1 (user, 2026-12-21): a "Rename and save" button right below the table, as well as at the end of the form."""
-    page = client.post(f"/models/{ID}/edit", data=edit_form(client, title="Pot Lid Rack")).text
-    section = preview_section(page)
-    assert section.index("</table>") < section.index('<button type="submit" class="primary">Rename and save</button>')
-    assert page.count(">Rename and save</button>") == 2
-
-
-def test_no_rename_button_below_the_table_with_conflicts(client, library):
-    (library / "Home" / "Pot Lid Rack").mkdir()
-    page = client.post(f"/models/{ID}/edit", data=edit_form(client, title="Pot Lid Rack")).text
-    assert "<button" not in preview_section(page)

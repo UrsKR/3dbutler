@@ -65,9 +65,9 @@ def test_the_category_in_front_of_the_keywords(web, address, title):
 
 
 def test_the_icons_at_the_title(web):
-    """TRL-07: editing first and largest."""
+    """TRL-07; SPEC-063 INE-10, INE-11: no edit icon, deleting last."""
     row = re.search(r'<div class="title-row">(.*?)</div>', web.get(f"/models/{HOOK}").text, re.DOTALL).group(1)
-    assert re.findall(r'aria-label="([^"]*)"', row) == ["Edit", "Add to a group", "Split into models"]
-    assert [int(w) for w in re.findall(r'<svg[^>]* width="(\d+)"', row)] == [20, 16, 16]
+    assert re.findall(r'aria-label="([^"]*)"', row) == ["Add to a group", "Split into models", "Delete model"]
+    assert [int(w) for w in re.findall(r'<svg[^>]* width="(\d+)"', row)] == [16, 16, 16]
     member = web.get(f"/models/{CLOUD}").text
     assert 'aria-label="Change group"' in re.search(r'<div class="title-row">(.*?)</div>', member, re.DOTALL).group(1)

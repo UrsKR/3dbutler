@@ -1,73 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Edit {{ model.record.title }} - 3D Butler{% endblock %}
+{% block title %}Edit files of {{ entry.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('edit.js') }}" defer></script>{% endblock %}
 {% block content %}
+{# SPEC-063 INE-09: part names and files of a model, or a group's own files (SPEC-014 GRP-16); members are edited on
+   their own pages. Everything else is edited in place on the details page. #}
 <section class="narrow" data-keys>
-  <h1>Edit {{ model.record.title }}</h1>
+  <h1>Edit files of {{ entry.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if conflict %}
   <p>Your input is still shown below, so you can copy it before reloading.</p>
-  <p><a class="button primary" href="/models/{{ model.record.id }}/edit">Reload the model</a></p>
+  <p><a class="button primary" href="{{ entry.url }}/edit">Reload the {{ noun }}</a></p>
   {% endif %}
 
-  <form method="post" action="/models/{{ model.record.id }}/edit" class="form" data-unsaved-warning{% if plan %} data-dirty="true"{% endif %}>
+  <form method="post" action="{{ entry.url }}/edit" class="form" data-unsaved-warning>
     <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
 
-    {% if plan %}
-    <section class="rename-preview" id="rename" aria-label="Renaming">
-      <h2>Renaming</h2>
-      {% if plan.conflicts %}
-      <div class="error" role="alert">
-        <p>The model cannot be renamed:</p>
-        <ul>{% for c in plan.conflicts %}<li>{{ c }}</li>{% endfor %}</ul>
-      </div>
-      {% else %}
-      <p class="notice" role="status">Saving renames the model folder and files as shown here. Check the names, then click &ldquo;Rename and save&rdquo;.</p>
-      <input type="hidden" name="rename_signature" value="{{ plan.signature }}">
-      {% endif %}
-      {% include "_rename_table.html" %}
-      {# SPEC-001 D-1: the same button right below the table, so no scrolling to the end of the form #}
-      {% if not conflict and not plan.conflicts %}<div class="buttons decide"><button type="submit" class="primary">Rename and save</button></div>{% endif %}
-    </section>
-    {% endif %}
-
-    <label for="title">Title</label>
-    <input id="title" name="title" value="{{ values.title }}" required>
-    <p class="hint">Changing the title renames the model folder and its files. You see the new names before anything is renamed.</p>
-
-    <label for="new_keywords">Keywords</label>
-    <div class="keyword-editor">
-      <ul class="chips">
-        {% for k in values.keywords %}<li class="chip keyword"><input type="hidden" name="keywords" value="{{ k }}">{{ k }}
-          <button type="button" class="chip-remove" aria-label="Remove {{ k }}">&times;</button></li>{% endfor %}
-      </ul>
-      <input id="new_keywords" name="new_keywords" value="{{ values.new_keywords }}" list="keyword-list"
-             autocomplete="off" aria-label="Add keywords" placeholder="Add keywords, separated by commas">
-      <datalist id="keyword-list">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>
-    </div>
-
-
-    <label for="creator_name">Creator</label>
-    <input id="creator_name" name="creator_name" value="{{ values.creator_name }}" list="creator-list" autocomplete="off">
-    <datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# SPEC-031 OWN-02 #}
-
-    <label for="license">License</label>
-    <input id="license" name="license" value="{{ values.license }}" placeholder="e.g. CC BY 4.0" list="license-list" autocomplete="off">
-    <datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# SPEC-036 LCS-06 #}
-
-    <label for="source_urls">Source links</label>
-    <textarea id="source_urls" name="source_urls" rows="3" placeholder="One link per line, starting with https://">{{ values.source_urls }}</textarea>
-
-    <label for="description">Description</label>
-    <textarea id="description" name="description" rows="8">{{ values.description }}</textarea>
-
-
-    {% if single %}
-    {% if files %}
+    {% if single and files %}
     <fieldset class="file-names" id="files">{# SPEC-029 D-1: single-part models have no part names list #}
       <legend>Files</legend>
-      {% if single_part %}<p class="hint single-part">{{ single_part }}</p>{% endif %}
-      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
+      {% if tidy %}<a class="button tidy" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
       <table class="part-table">
         <tbody>
           {% for f in files %}
@@ -76,13 +27,13 @@
         </tbody>
       </table>
     </fieldset>
-    {% endif %}
     {% elif part_files or orphans %}
-    <fieldset class="part-names" id="part-names" data-title="{{ model.record.title }}">
+    <fieldset class="part-names" id="part-names" data-title="{{ entry.title }}" data-noun="{{ noun }}">
       <legend>Part names</legend>
       {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
       {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
-      {% if tidy %}<a class="button tidy" href="/models/{{ model.record.id }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
+      {% if tidy %}<a class="button tidy" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
+      {% if member_folders %}<button type="submit" form="member-folders" class="button tidy" data-confirm="{{ member_folders }}" data-confirm-action="Create">Move own model files into member folders</button>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
       {% if part_files %}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -101,7 +52,7 @@
       {% endif %}
       {% if orphans %}
       <h3>Orphaned part names</h3>
-      <p class="hint">Their files are no longer in the model folder.</p>
+      <p class="hint">Their files are no longer in the {{ noun }} folder.</p>
       <table class="part-table orphans">
         <tbody>
           {% for old_name, part in orphans %}{% set chosen = values.orphan_actions.get(old_name, 'keep') %}{% set problem = part_problems.get(old_name) %}
@@ -119,18 +70,22 @@
       </table>
       {% endif %}
     </fieldset>
+    {% elif noun == "group" %}
+    <p class="hint">The group has no files of its own. Files are added on the <a href="{{ entry.url }}">group page</a>; the members' files are edited on the members' pages.</p>
+    {% else %}
+    <p class="hint">The model has no files. Files are added on the <a href="{{ entry.url }}">details page</a>.</p>
     {% endif %}
 
     <div class="buttons decide">
-      <a class="button" href="/models/{{ model.record.id }}" data-cancel>Cancel</a>
-      {% if not conflict %}<button type="submit" class="primary">{% if plan and not plan.conflicts %}Rename and save{% else %}Save{% endif %}</button>{% endif %}
+      {% if part_files or orphans %}
+      <a class="button" href="{{ entry.url }}" data-cancel>Cancel</a>
+      {% if not conflict %}<button type="submit" class="primary">Save</button>{% endif %}
+      {% else %}
+      <a class="button" href="{{ entry.url }}" data-cancel>Close</a>
+      {% endif %}
     </div>
   </form>
-  <form id="delete-file" method="post" action="/models/{{ model.record.id }}/delete-file" data-needs-saved></form>
-  {% if not conflict %}
-  <div class="danger-zone">{# SPEC-029 D-2: set apart from saving #}
-    <a class="button danger" href="/models/{{ model.record.id }}/delete" data-needs-saved data-dialog>Delete model</a>
-  </div>
-  {% endif %}
+  <form id="delete-file" method="post" action="{{ entry.url }}/delete-file" data-needs-saved></form>
+  {% if member_folders %}<form id="member-folders" method="post" action="{{ entry.url }}/member-folders" data-needs-saved></form>{% endif %}
 </section>
 {% endblock %}

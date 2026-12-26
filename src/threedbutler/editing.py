@@ -1,10 +1,11 @@
-"""Editing a model's record, except the title (SPEC-006 DET-05, DET-05b; SPEC-002 MOD-04, MOD-09)."""
+"""Editing the record of a model or group, except the title (SPEC-006 DET-05, DET-05b; SPEC-002 MOD-04, MOD-09;
+SPEC-063)."""
 
 import hashlib
 import re
 from pathlib import Path
 
-from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record, read_record, write_record
+from .groups import GROUP_RECORD_NAME, read_record, write_record
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
@@ -57,29 +58,15 @@ def _optional(value: str) -> str | None:
     return value.strip() or None
 
 
-def update_model(directory: Path, expected_fingerprint: str, **changes) -> None:
-    """Save the editable fields; nothing is written if a check fails. None keeps keywords or part names."""
-    write_sidecar(directory, prepare_update(directory, expected_fingerprint, **changes))
-
-
-def prepare_update(directory: Path, expected_fingerprint: str, *, description: str, source_urls: str,
-                   creator_name: str, license: str,
-                   keywords: list[str] | None = None, parts: PartChanges | None = None) -> ModelRecord:
-    """The record with the changes applied, not written; raises like update_model (title unchanged)."""
-    links = parse_source_links(source_urls)
-    if fingerprint(directory) != expected_fingerprint:
+def change_part_names(directory: Path, expected_fingerprint: str, changes: PartChanges) -> None:
+    """SPEC-063 INE-09, SPEC-027 D-1, D-5: save the part names of a model or of a group's own files; nothing else
+    changes. Raises InvalidPartNames and ConcurrentChange (MOD-09) before anything is written."""
+    if fingerprint(directory, _record_name(directory)) != expected_fingerprint:
         raise ConcurrentChange(directory)
-    record = read_sidecar(directory)
-    record.description = description.strip()
-    record.source_urls = links
-    record.creator_name = _optional(creator_name)
-    record.license = _optional(license)
-    if keywords is not None:
-        record.keywords = normalize_keywords(keywords)  # KEY-02, KEY-03
-    if parts is not None:
-        apply_part_changes(record, parts)  # SPEC-027 D-1, D-5; raises before anything is written
+    record = read_record(directory)
+    apply_part_changes(record, changes)
     record.updated_at = now_iso()
-    return record
+    write_record(directory, record)
 
 
 def change_keywords(directory: Path, expected_fingerprint: str, *, add: list[str] = (), remove: str = "",
@@ -126,17 +113,3 @@ def change_field(directory: Path, expected_fingerprint: str, field: str, text: s
         setattr(record, field, value)
         record.updated_at = now_iso()
         write_record(directory, record)
-
-
-def prepare_group_update(directory: Path, expected_fingerprint: str, *, description: str,
-                         parts: PartChanges | None = None) -> GroupRecord:
-    """SPEC-014 GRP-16: the group record with description and part names of its own files changed, not written;
-    the title is changed by renaming. Raises ConcurrentChange, InvalidPartNames."""
-    if fingerprint(directory, GROUP_RECORD_NAME) != expected_fingerprint:
-        raise ConcurrentChange(directory)
-    record = read_group_record(directory)
-    record.description = description.strip()
-    if parts is not None:
-        apply_part_changes(record, parts)
-    record.updated_at = now_iso()
-    return record

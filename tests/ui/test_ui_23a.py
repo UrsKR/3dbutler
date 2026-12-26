@@ -18,6 +18,7 @@ from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e41"
+LAMP = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e42"
 CONFIRM = "ControlOrMeta+Enter"
 
 
@@ -31,7 +32,7 @@ def shot(page, name):
 def live(tmp_path):
     library = tmp_path / "library"
     make_model(library, "Home/Vase", id=ID, keywords=["round"])
-    make_model(library, "Home/Lamp")
+    make_model(library, "Home/Lamp", id=LAMP, files=("foot.stl", "shade.stl"))
     make_model(library, "Old")
     ignore_folder(library / "Old")
     config = tmp_path / "config"
@@ -92,14 +93,14 @@ def test_save_with_the_keyboard(page, live):
 def test_unsaved_input_below_stays(page, live):
     """DLG-01: also the edit page below keeps what was typed."""
     base, _, _ = live
-    page.goto(f"{base}/models/{ID}/edit")
-    page.get_by_label("Description").fill("Half a sentence")
+    page.goto(f"{base}/models/{LAMP}/edit")
+    page.get_by_label("Part name for foot.stl").fill("Half")
     dialog = open_settings(page)
     dialog.get_by_label("Dark").check()
     page.keyboard.press(CONFIRM)
     expect(dialog).to_have_count(0)
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-    expect(page.get_by_label("Description")).to_have_value("Half a sentence")
+    expect(page.get_by_label("Part name for foot.stl")).to_have_value("Half")
 
 
 def test_another_library(page, live, tmp_path):
@@ -220,14 +221,14 @@ def test_the_page_itself(page, live):
 def test_delete_and_forget(page, live):
     """AC-6, AC-10, DLG-10, DLG-13."""
     base, library, _ = live
-    page.goto(f"{base}/models/{ID}/edit")
+    page.goto(f"{base}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()
     dialog = page.get_by_role("dialog", name="Delete Vase")
     expect(dialog.get_by_role("link", name="Cancel", exact=True)).to_be_focused()
     shot(page, "delete")
     page.keyboard.press("Enter")
     expect(dialog).to_have_count(0)
-    expect(page).to_have_url(f"{base}/models/{ID}/edit")
+    expect(page).to_have_url(f"{base}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()
     dialog.get_by_role("button", name="Forget this model").click()
     expect(page.get_by_text("is ignored now")).to_be_visible()
@@ -237,7 +238,7 @@ def test_delete_and_forget(page, live):
     dialog.get_by_role("button", name="Ask again about Home/Vase").click()
     expect(dialog.get_by_role("button", name="Ask again about Old")).to_be_visible()
     expect(dialog.get_by_role("button", name="Ask again about Home/Vase")).to_have_count(0)
-    page.goto(f"{base}/models/{ID}/edit")
+    page.goto(f"{base}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()
     expect(page.get_by_role("dialog", name="Delete Vase")).to_be_visible()
     page.keyboard.press(CONFIRM)
@@ -323,26 +324,24 @@ def test_history_in_a_dialog(page, live):
 
 
 def test_keys_on_the_edit_page(page, live):
-    """AC-7, DLG-05, DLG-06, DLG-11."""
+    """AC-7, DLG-05, DLG-11."""
     base, _, _ = live
     asked = []
     page.on("dialog", lambda d: (asked.append(d.type), d.dismiss()))
-    page.goto(f"{base}/models/{ID}/edit")
+    page.goto(f"{base}/models/{LAMP}/edit")
     shot(page, "edit")
-    page.get_by_label("Creator").fill("Ann")
-    page.keyboard.press("Escape")  # leaves the field with its suggestions first
-    page.wait_for_timeout(200)
-    assert asked == []
+    field = page.get_by_label("Part name for foot.stl")
+    field.fill("Foot")
     page.keyboard.press("Escape")
     page.wait_for_timeout(300)
     assert asked == ["beforeunload"]
-    expect(page).to_have_url(f"{base}/models/{ID}/edit")
-    page.get_by_label("Description").press(CONFIRM)
-    expect(page).to_have_url(f"{base}/models/{ID}")
-    expect(page.get_by_text("Ann")).to_be_visible()
-    page.goto(f"{base}/models/{ID}/edit")
+    expect(page).to_have_url(f"{base}/models/{LAMP}/edit")
+    field.press(CONFIRM)
+    expect(page).to_have_url(f"{base}/models/{LAMP}")
+    expect(page.get_by_role("cell", name="Foot", exact=True)).to_be_visible()
+    page.goto(f"{base}/models/{LAMP}/edit")
     page.keyboard.press("Escape")
-    expect(page).to_have_url(f"{base}/models/{ID}")
+    expect(page).to_have_url(f"{base}/models/{LAMP}")
 
 
 def test_enter_in_the_import_form_still_imports(page, live, tmp_path):

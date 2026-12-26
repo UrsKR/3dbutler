@@ -50,9 +50,8 @@ from ..editing import (
     InvalidSourceLinks,
     change_field,
     change_keywords,
+    change_part_names,
     fingerprint,
-    prepare_group_update,
-    prepare_update,
     read_field,
 )
 from ..files import add_files
@@ -90,7 +89,7 @@ from ..ignoring import ask_again
 from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
 from ..importer import ImportRejected, UploadedFile, import_model, plan_target
-from ..keywords import apply_spellings, keyword_list, remove_keyword, rename_keyword
+from ..keywords import keyword_list, remove_keyword, rename_keyword
 from ..launchers import LauncherError, Launchers
 from ..library import (
     CREATE_MODELS,
@@ -129,7 +128,6 @@ from ..parts import (
     rule_zero_note,
     short_names,
     shown_part_names,
-    single_part_note,
     sorted_files,
 )
 from ..picker import BrowserPicker, PathPicker, PickerKind
@@ -1226,6 +1224,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
         return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
+                      orphans=orphaned_parts(group.record.file_info, [f.name for f in group.files]),  # SPEC-063 INE-10
                       category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
@@ -1340,10 +1339,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(group.directory)
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
 
-    def group_values(record) -> dict:
-        return {"title": record.title, "description": record.description,
-                "parts": part_names(record.file_info), "orphan_actions": {}}
-
     def member_folders_confirmation(group) -> str | None:
         """SPEC-043 OWN-01, OWN-06: None when the group has no own model files."""
         plan = plan_member_folders(group.directory)
@@ -1358,74 +1353,26 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         staying = staying_files(group.directory, plan)
         return text + (f" Staying with the group: {', '.join(staying)}." if staying else "")
 
-    def group_edit_page(request: Request, group, values: dict, stamp: str, status_code: int = 200,
-                        error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
-                        plan=None):
-        """GRP-16: title, description and the group's own files with part names (never single-part)."""
+    def group_edit_page(request: Request, group, status_code: int = 200, error: str | None = None, **typed):
+        """GRP-16: the group's own files with part names (never single-part)."""
         files = sorted_files(group.files)
-        record = group.record
-        return render(request, "edit_group.html", status_code=status_code, group=group, values=values,
-                      fingerprint=stamp, error=error, conflict=conflict, plan=plan, files=files,
-                      orphans=orphaned_parts(record.file_info, [f.name for f in files]),
-                      rule_zero=rule_zero_note(*missing_part_names(files, values["parts"]), record.title, "group"),
-                      part_problems=part_problems or {},
-                      tidy=tidy_offered(files, record, plan_tidy(group.directory, record)),
-                      member_folders=member_folders_confirmation(group))
+        return files_page(request, group, "group", files, status_code, error, **typed,
+                          rule_zero=lambda parts: rule_zero_note(*missing_part_names(files, parts), group.title, "group"),
+                          member_folders=member_folders_confirmation(group))
 
     @app.get("/groups/{group_id}/edit")
     def group_edit(request: Request, group_id: str):
         group, response = group_or_404(request, group_id)
         if response:
             return response
-        return group_edit_page(request, group, group_values(group.record),
-                               fingerprint(group.directory, GROUP_RECORD_NAME))
+        return group_edit_page(request, group)
 
     @app.post("/groups/{group_id}/edit")
     async def group_save(request: Request, group_id: str):
         group, response = group_or_404(request, group_id)
         if response:
             return response
-        form = await request.form()
-        description = str(form.get("description", ""))
-        stamp = str(form.get("fingerprint", ""))
-        title = str(form["title"]).strip() if "title" in form else group.record.title
-        changes = PartChanges(  # SPEC-027 D-1, D-5
-            [f.name for f in group.files],
-            dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
-                     strict=False)),
-            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
-                     strict=False)))
-
-        def again(status_code: int, error: str | None = None, **extra):
-            values = dict(group_values(group.record), title=title, description=description,
-                          orphan_actions=changes.orphan_actions)
-            values["parts"] = {**values["parts"], **changes.names}
-            return group_edit_page(request, group, values, stamp, status_code, error, **extra)
-
-        if not title:
-            return again(400, "A group needs a title.")
-        try:
-            record = prepare_group_update(group.directory, stamp, description=description, parts=changes)
-        except InvalidPartNames as exc:
-            return again(400, str(exc), part_problems=exc.problems)
-        except ConcurrentChange:  # MOD-09
-            return again(409, "This group was changed elsewhere since you opened this page "
-                              "(another tab or an edit by hand). Nothing was saved.", conflict=True)
-        directory = group.directory
-        if title == record.title:
-            write_group_record(directory, record)
-        else:  # GRP-16, LIB-14, LIB-14a: the group folder and its own files; members keep their names
-            plan = plan_rename(directory, record, title)
-            if plan.conflicts:
-                return again(400, plan=plan)
-            if plan.changes and str(form.get("rename_signature", "")) != plan.signature:
-                return again(200, plan=plan)
-            try:
-                directory = await run_in_threadpool(apply_rename, plan, record)
-            except RenameFailed as exc:
-                return again(500, str(exc))
-        state.add(directory)
-        return RedirectResponse(f"/groups/{group_id}", status_code=303)
+        return await save_part_names(request, group, group_edit_page)
 
     @app.post("/groups/{group_id}/delete-file")
     async def group_delete_file(request: Request, group_id: str):
@@ -1439,8 +1386,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except DeleteFailed as exc:
             state.add(group.directory)
             group = state.library().get_group(group_id)
-            return group_edit_page(request, group, group_values(group.record),
-                                   fingerprint(group.directory, GROUP_RECORD_NAME), 400, str(exc))
+            return group_edit_page(request, group, 400, str(exc))
         if not group.members and remove_if_empty(state.library().root, group.directory):
             state.remove_group(group_id)
             return RedirectResponse("/?" + urlencode({"group_removed": group.record.title}), status_code=303)
@@ -1454,16 +1400,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if response:
             return response
         if not plan_member_folders(group.directory):
-            return group_edit_page(request, group, group_values(group.record),
-                                   fingerprint(group.directory, GROUP_RECORD_NAME), 400,
+            return group_edit_page(request, group, 400,
                                    "The group has no model files of its own.")
         try:
             await run_in_threadpool(create_member_folders, group.directory)
         except FixError as exc:  # OWN-07: the page shows the state on disk
             state.add(group.directory)
             group = state.library().get_group(group_id)
-            return group_edit_page(request, group, group_values(group.record),
-                                   fingerprint(group.directory, GROUP_RECORD_NAME), 500, str(exc))
+            return group_edit_page(request, group, 500, str(exc))
         state.add(group.directory)
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
 
@@ -1727,37 +1671,51 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}", status_code=303)
 
-    # --- editing (SPEC-006 DET-05, DET-05b, DET-13; SPEC-002 MOD-04, MOD-09) ------------------
+    # --- the page "Edit files" (SPEC-063 INE-09; SPEC-027 D-1, D-5, D-6; SPEC-002 MOD-09) ----------
 
-    EDIT_FIELDS = ("description", "source_urls", "creator_name", "license")
+    def files_page(request: Request, entry, noun: str, files, status_code: int, error: str | None, *, rule_zero,
+                   changes: PartChanges | None = None, stamp: str | None = None, part_problems: dict | None = None,
+                   conflict: bool = False, single: bool = False, **extra):
+        """Part names and files of a model or group; changes and stamp: what the user sent, shown again."""
+        record = entry.record
+        parts = part_names(record.file_info)
+        if changes:
+            parts |= changes.names
+        return render(request, "edit_files.html", status_code=status_code, entry=entry, noun=noun, files=files,
+                      values={"parts": parts, "orphan_actions": changes.orphan_actions if changes else {}},
+                      fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
+                      part_files=[] if single else files, single=single,
+                      orphans=[] if single else orphaned_parts(record.file_info, [f.name for f in files]),
+                      rule_zero=rule_zero(parts), part_problems=part_problems or {},
+                      tidy=tidy_offered(files, record, plan_tidy(entry.directory, record)), **extra)  # TDY-01
 
-    def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
-                  error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
-                  plan=None):
+    async def save_part_names(request: Request, entry, page):
+        """page shows the entry's page again with what was typed (DET-05)."""
+        form = await request.form()
+        stamp = str(form.get("fingerprint", ""))
+        changes = PartChanges(  # SPEC-027 D-1, D-5
+            [f.name for f in entry.files],
+            dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
+                     strict=False)),
+            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
+                     strict=False)))
+        try:
+            change_part_names(entry.directory, stamp, changes)
+        except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3, D-5
+            return page(request, entry, 400, str(exc), changes=changes, stamp=stamp, part_problems=exc.problems)
+        except ConcurrentChange:  # MOD-09
+            return page(request, entry, 409, f"This {noun(entry.record)} was changed elsewhere since you opened this "
+                                             "page (another tab or an edit by hand). Nothing was saved.",
+                        changes=changes, stamp=stamp, conflict=True)
+        state.add(entry.directory)
+        return RedirectResponse(entry.url, status_code=303)
+
+    def edit_page(request: Request, model, status_code: int = 200, error: str | None = None, **typed):
         files = sorted_files(model.files)
-        parts = values["parts"]
         single = is_single_part(files)  # PRT-11, SPEC-027 D-6
-        return render(request, "edit_model.html", status_code=status_code, model=model, values=values,
-                      fingerprint=stamp, error=error, conflict=conflict,
-                      suggestions=[name for name, _ in library.keyword_counts()],
-                      part_files=[] if single else files,
-                      orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
-                      single=single, single_part=single_part_note(files, model.record.title) if single else None,
-                      rule_zero=rename_note(files, parts, model.record.title),
-                      sub_folders=any(in_sub_folder(f.name) for f in files),  # SPEC-059 SUB-06
-                      part_problems=part_problems or {}, plan=plan,
-                      files=files,  # SPEC-029 D-1: delete icons
-                      tidy=tidy_offered(files, model.record, plan_tidy(model.directory, model.record)))  # TDY-01
-
-    def part_values(model) -> dict:
-        return {"parts": part_names(model.record.file_info), "orphan_actions": {}}
-
-    def stored_values(model) -> dict:
-        """The edit form as stored in the sidecar."""
-        r = model.record
-        return {"title": r.title, "description": r.description, "source_urls": "\n".join(r.source_urls),
-                "creator_name": r.creator_name or "", "license": r.license or "", "keywords": list(r.keywords),
-                "new_keywords": "", **part_values(model)}
+        return files_page(request, model, "model", files, status_code, error, **typed, single=single,
+                          rule_zero=lambda parts: rename_note(files, parts, model.title),
+                          sub_folders=any(in_sub_folder(f.name) for f in files))  # SPEC-059 SUB-06
 
     @app.get("/models/{model_id}/edit")
     def edit_model(request: Request, model_id: str):
@@ -1767,7 +1725,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        return edit_page(request, library, model, stored_values(model), fingerprint(model.directory))
+        return edit_page(request, model)
 
     @app.post("/models/{model_id}/edit")
     async def save_model(request: Request, model_id: str):
@@ -1777,56 +1735,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        form = await request.form()
-        values = {name: str(form.get(name, "")) for name in EDIT_FIELDS}
-        stamp = str(form.get("fingerprint", ""))
-        typed = [str(k) for k in form.getlist("keywords")] + str(form.get("new_keywords", "")).split(",")
-        keywords = apply_spellings(typed, [name for name, _ in library.keyword_counts()])  # KEY-04, KEY-04a
-        changes = PartChanges(  # SPEC-027 D-1, D-5
-            [f.name for f in model.files],
-            dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
-                     strict=False)),
-            dict(zip((str(v) for v in form.getlist("orphan")), (str(v) for v in form.getlist("orphan_action")),
-                     strict=False)))
         if is_single_part(model.files):  # PRT-11, SPEC-027 D-6: part names stay as stored
-            changes = None
-        # A form without the field keeps the title; an empty field is refused (MOD-02).
-        title = str(form["title"]).strip() if "title" in form else model.record.title
-
-        def again(status_code: int, error: str | None = None, **extra):
-            """The edit page with everything the user typed (DET-05)."""
-            typed_values = dict(values, title=title, keywords=keywords, new_keywords="", **part_values(model))
-            if changes:
-                typed_values.update(parts={**typed_values["parts"], **changes.names},
-                                    orphan_actions=changes.orphan_actions)
-            return edit_page(request, library, model, typed_values, stamp, status_code, error, **extra)
-
-        if not title:  # MOD-02
-            return again(400, "A model needs a title.")
-        try:
-            record = prepare_update(model.directory, stamp, **values, keywords=keywords, parts=changes)
-        except InvalidSourceLinks as exc:  # DET-05b
-            return again(400, str(exc))
-        except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3, D-5
-            return again(400, str(exc), part_problems=exc.problems)
-        except ConcurrentChange:  # MOD-09
-            return again(409, "This model was changed elsewhere since you opened this page "
-                              "(another tab or an edit by hand). Nothing was saved.", conflict=True)
-        directory = model.directory
-        if title == record.title:
-            write_sidecar(directory, record)
-        else:  # DET-05a, LIB-14, LIB-14a; SPEC-001 D-1
-            plan = plan_rename(directory, record, title)
-            if plan.conflicts:
-                return again(400, plan=plan)  # the conflicts are shown in the preview (D-4)
-            if plan.changes and str(form.get("rename_signature", "")) != plan.signature:
-                return again(200, plan=plan)
-            try:
-                directory = await run_in_threadpool(apply_rename, plan, record)
-            except RenameFailed as exc:  # LIB-16, SPEC-001 D-5
-                return again(500, str(exc))
-        state.add(directory)
-        return RedirectResponse(f"/models/{model_id}", status_code=303)
+            return RedirectResponse(model.url, status_code=303)
+        return await save_part_names(request, model, edit_page)
 
     # --- keywords from the overview (SPEC-051 KWO-01, KWO-02, KWO-04) ----------------------------
 
@@ -2067,8 +1978,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except DeleteFailed as exc:
             state.add(model.directory)  # the sidecar may be unchanged, the file list not
             model = library.get(model_id)
-            return edit_page(request, library, model, stored_values(model), fingerprint(model.directory), 400,
-                             str(exc))
+            return edit_page(request, model, 400, str(exc))
         state.add(model.directory)
         return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
 

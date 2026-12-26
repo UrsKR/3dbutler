@@ -31,7 +31,7 @@ No new dependency is added.
 | TRS-01 | The system shall allow deleting a file of a model on the edit page, after a confirmation that names the file (formerly FIL-06; NFR-06). The sidecar cannot be deleted this way. | Must |
 | TRS-01a | After a file is deleted, its entry is dropped from `file_info`; if it was the chosen thumbnail file, the thumbnail choice returns to automatic (SPEC-009); `updated_at` is set. | Must |
 | TRS-01b | If a file cannot be deleted (e.g. locked by another program), nothing is changed and the reason is shown. | Must |
-| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Forget this model": the folder is ignored, its files and its sidecar stay (since step 23a: SPEC-061 DLG-13; before, "Remove from 3D Butler only" deleted only the sidecar). The confirmation names the model and the number of files that would be deleted. | Must |
+| TRS-02 | The system shall allow deleting a model, from its edit page (formerly MOD-08). The user chooses between (a) "Delete model and files": the model directory with everything in it is deleted, and (b) "Forget this model": the folder is ignored, its files and its sidecar stay (since step 23a: SPEC-061 DLG-13; before, "Remove from 3D Butler only" deleted only the sidecar). The confirmation names the model and the number of files that would be deleted. Since step 25c, models and groups are deleted with the trash icon at the title of the details page (SPEC-063 INE-11). | Must |
 | TRS-02a | ~~Option (b) leaves a folder with model files and no sidecar, which the next rescan would adopt again (SPEC-004 ADD-01). The confirmation says so.~~ | Withdrawn: a forgotten folder is not adopted again (SPEC-061 DLG-13, user, 2026-12-25) |
 | TRS-02b | After a model is deleted, the overview is shown with a message naming the model; its cached thumbnail is removed (PRV-13). | Must |
 | TRS-03 | Category and subcategory directories that become empty through TRS-02 are deleted (LIB-19). | Must |
@@ -57,7 +57,7 @@ Tests run only on temporary directories (CLAUDE.md).
   Confirmation by a dialog naming the file, drawn by the page and titled "3D Butler"
   (not the browser's own dialog, which shows the server address; user, 2026-12-16). Deleting is its own action;
   unsaved changes on the edit page must be saved first (as SPEC-034 D-2).
-- **D-2 Deleting a model:** a "Delete model" button at the bottom of the edit page,
+- **D-2 Deleting a model:** since step 25c a trash icon at the title (SPEC-063 INE-11); before, a "Delete model" button at the bottom of the edit page,
   set apart from "Save", leading to a confirmation page with the two choices of TRS-02.
 - **D-3 How:** option A (delete for good), see above.
 

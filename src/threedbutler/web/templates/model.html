@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% from "_category.html" import category_path, grouping_icon, split_icon, trail %}
+{% from "_category.html" import category_path, delete_link, grouping_icon, split_icon, trail %}
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
@@ -17,10 +17,11 @@
 <article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-063 #}
   <div class="details-head">
   <div class="details-main">
-  <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>
+  <div class="title-row"><h1>{{ r.title }}</h1>
     {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303; SPEC-062 TRL-07 #}
     <a class="icon-link" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
     {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
+    {{ delete_link(model, "model") }}
   </div>
 
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
@@ -126,6 +127,7 @@
           <input id="add-files" name="files" type="file" multiple required hidden>
           <button type="button" class="icon-link" aria-label="Add files" title="Add files" aria-controls="add-files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9.5 1.5h-6v13h9v-10z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 7.3v5M5.5 9.8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
         </form>
+        {% if sections or orphans %}<a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit files" title="Edit files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>{% endif %}{# SPEC-063 INE-10 #}
         {% if thumbnail_file or chosen_picture %}{# SPEC-009 D-7; SPEC-025 GCO-10 #}
         {% if thumbnail_chosen %}
         <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
@@ -182,7 +184,7 @@
     {% if orphans %}
     <section class="orphans" aria-label="Orphaned part names">
       <h3>Orphaned part names</h3>
-      <p class="hint">These files are no longer in the model folder. Assign their part names to other files or drop them on the <a href="/models/{{ r.id }}/edit#part-names">edit page</a>.</p>
+      <p class="hint">These files are no longer in the model folder. Assign their part names to other files or drop them on the <a href="/models/{{ r.id }}/edit#part-names">page &ldquo;Edit files&rdquo;</a>.</p>
       <ul>{% for old_name, part in orphans %}<li>{{ part }} (was {{ old_name }})</li>{% endfor %}</ul>
     </section>
     {% endif %}
@@ -199,7 +201,7 @@
       </dl>
     </section>
     {% endfor %}
-    <p class="hint">Added files are copied; existing files are never overwritten. Files are deleted on the <a href="/models/{{ r.id }}/edit">edit page</a>.</p>
+    <p class="hint">Added files are copied; existing files are never overwritten. {% if sections %}Files are deleted on the <a href="/models/{{ r.id }}/edit">page &ldquo;Edit files&rdquo;</a>.{% endif %}</p>
   </section>
 
   <p class="hint">Directory: <code>{{ model.directory }}</code></p>

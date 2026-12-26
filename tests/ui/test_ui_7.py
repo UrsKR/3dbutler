@@ -58,8 +58,9 @@ def test_filter_and_icon(page, live):
 
 def test_creator_suggestion(page, live):
     """AC-3: typing "Own" in the creator field offers "Own creation" (datalist)."""
-    page.goto(f"{live}/models/{TRAY}/edit")
-    creator = page.locator("#creator_name")
+    page.goto(f"{live}/models/{TRAY}")
+    page.get_by_role("button", name="Edit creator of Desk Tray").click()
+    creator = page.locator(".field-panel input")
     expect(creator).to_have_attribute("list", "creator-list")
     expect(page.locator("#creator-list option")).to_have_attribute("value", "Own creation")
 

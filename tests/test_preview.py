@@ -411,12 +411,11 @@ def test_unknown_model(client):
 
 def test_edit_page_has_no_thumbnail_choice(client, library):
     """Q-110: the choice moved to the 3D view; saving the edit page keeps it."""
-    directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="b.stl")
+    directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.stl"), preview_file="b.stl")
     page = client.get(f"/models/{ID}/edit").text
     assert "preview_file" not in page and "Thumbnail file" not in page
     stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
-    client.post(f"/models/{ID}/edit", data={"fingerprint": stamp, "title": "Clip", "description": "x",
-                                            "source_urls": "", "creator_name": "", "license": "",
-                                            "preview_file": "a.3mf"})
+    client.post(f"/models/{ID}/edit", data={"fingerprint": stamp, "part_file": "a.stl", "part_name": "arm",
+                                            "preview_file": "a.stl"})
     record = read_sidecar(directory)
-    assert record.description == "x" and record.preview_file == "b.stl"
+    assert record.file_info["a.stl"] == {"part_name": "arm"} and record.preview_file == "b.stl"

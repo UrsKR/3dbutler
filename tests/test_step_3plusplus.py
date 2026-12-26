@@ -250,7 +250,7 @@ def test_delete_file_on_edit_page(config_dir, library):
     client = client_for(config_dir, library)
     edit = client.get(f"/models/{ID}/edit").text
     assert 'aria-label="Delete clip.stl"' in edit and 'aria-label="Delete notes.txt"' in edit
-    assert 'aria-label="Delete' not in client.get(f"/models/{ID}").text
+    assert re.findall(r'aria-label="(Delete[^"]*)"', client.get(f"/models/{ID}").text) == ["Delete model"]
     response = client.post(f"/models/{ID}/delete-file", data={"name": "notes.txt"}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}/edit"
     assert names(model) == ["3dbutler.json", "clip.stl"]
@@ -305,7 +305,7 @@ def test_delete_model_page_and_choices(config_dir, library):
     """AC-4, AC-6, TRS-02, TRS-02b, D-2."""
     model = make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.stl", "lid.FCStd"))
     client = client_for(config_dir, library)
-    assert f'href="/models/{ID}/delete"' in client.get(f"/models/{ID}/edit").text
+    assert f'href="/models/{ID}/delete"' in client.get(f"/models/{ID}").text  # SPEC-063 INE-11
     page = client.get(f"/models/{ID}/delete").text
     assert "Lid rack" in page and "2 files" in page
     assert model.exists()  # the page itself changes nothing (AC-6)

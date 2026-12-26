@@ -6,7 +6,7 @@ import pytest
 from conftest import make_model
 from fastapi.testclient import TestClient
 
-from threedbutler.editing import ConcurrentChange, fingerprint, update_model
+from threedbutler.editing import ConcurrentChange, change_field, change_part_names, fingerprint
 from threedbutler.library import FileCategory, list_files
 from threedbutler.parts import (
     InvalidPartNames,
@@ -26,7 +26,6 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-FIELDS = {"description": "", "source_urls": "", "creator_name": "", "license": ""}
 
 
 def sidecar(directory):
@@ -187,28 +186,27 @@ def test_kept_orphan_does_not_count_as_duplicate(tray):
     assert record.file_info["left.stl"] == {"part_name": "bracket"}
 
 
-def test_update_model_with_parts(tray):
+def test_change_part_names(tray):
     """D-1: saved together with the other fields; invalid input writes nothing."""
     before = (tray / "3dbutler.json").read_bytes()
     with pytest.raises(InvalidPartNames):
-        update_model(tray, fingerprint(tray), **FIELDS,
-                     parts=PartChanges(present(tray), {"left.stl": "x", "old.stl": "X"}))
+        change_part_names(tray, fingerprint(tray), PartChanges(present(tray), {"left.stl": "x", "old.stl": "X"}))
     assert (tray / "3dbutler.json").read_bytes() == before
-    update_model(tray, fingerprint(tray), **FIELDS, parts=PartChanges(present(tray), {"left.stl": "x"}))
+    change_part_names(tray, fingerprint(tray), PartChanges(present(tray), {"left.stl": "x"}))
     assert sidecar(tray)["file_info"]["left.stl"] == {"part_name": "x"}
 
 
-def test_update_model_without_parts_keeps_them(tray):
-    update_model(tray, fingerprint(tray), **FIELDS)
+def test_other_changes_keep_part_names(tray):
+    change_field(tray, fingerprint(tray), "license", "CC0")
     assert sidecar(tray)["file_info"]["old.stl"] == {"part_name": "old", "note": "kept"}
 
 
 def test_concurrent_change_still_detected(tray):
     """MOD-09."""
     stamp = fingerprint(tray)
-    update_model(tray, stamp, **FIELDS)
+    change_field(tray, stamp, "license", "CC0")
     with pytest.raises(ConcurrentChange):
-        update_model(tray, stamp, **FIELDS, parts=PartChanges(present(tray), {"left.stl": "x"}))
+        change_part_names(tray, stamp, PartChanges(present(tray), {"left.stl": "x"}))
 
 
 # --- pages -----------------------------------------------------------------------------------------
@@ -224,7 +222,7 @@ def form_for(client, **overrides):
     page = client.get(f"/models/{ID}/edit").text
     marker = 'name="fingerprint" value="'
     start = page.index(marker) + len(marker)
-    data = dict(FIELDS, fingerprint=page[start:page.index('"', start)])
+    data = {"fingerprint": page[start:page.index('"', start)]}
     files = ["bracket_v2.stl", "left.FCStd", "left.stl", "old.stl"]
     data["part_file"] = files
     data["part_name"] = [overrides.get("parts", {}).get(name, "old" if name == "old.stl" else "") for name in files]
@@ -346,19 +344,10 @@ def clip(library, config_dir):
 
 
 def test_single_part_edit_page(clip, config_dir):
-    """AC-10, D-6: no part-name fields; a note about renaming instead."""
+    """AC-10, D-6: no part-name fields, and no note about renaming (SPEC-063 INE-09)."""
     page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
     assert 'name="part_name"' not in page and 'name="orphan_action"' not in page
-    assert ("This model has a single part, so renaming the model names its CAD and printable files "
-            "“Clip.&lt;extension&gt;”." in page)
-
-
-def test_no_note_without_cad_or_printable_files(library, config_dir):
-    """D-6."""
-    make_model(library, "Notes", id=ID, files=("info.pdf",))
-    save_settings(config_dir, Settings(library))
-    page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
-    assert "single part" not in page and 'name="part_name"' not in page
+    assert "single part" not in page and "renaming the model" not in page.lower()
 
 
 def test_single_part_details_page(clip, config_dir):
@@ -376,6 +365,6 @@ def test_single_part_save_keeps_file_info(clip, config_dir):
     page = client.get(f"/models/{ID}/edit").text
     marker = 'name="fingerprint" value="'
     start = page.index(marker) + len(marker)
-    data = dict(FIELDS, fingerprint=page[start:page.index('"', start)], part_file=["clip.stl"], part_name=[""])
+    data = {"fingerprint": page[start:page.index('"', start)], "part_file": ["clip.stl"], "part_name": [""]}
     assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
     assert sidecar(clip)["file_info"] == {"clip.stl": {"part_name": "body"}, "gone.stl": {"part_name": "gone"}}

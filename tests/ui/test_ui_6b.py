@@ -45,7 +45,7 @@ def live(tmp_path):
 
 
 def test_license_link_without_requests(page, live):
-    """AC-3: the details and edit pages with a recognised license make no request outside the machine."""
+    """AC-3: the details page and the license field with a recognised license make no request outside the machine."""
     hosts = set()
     page.on("request", lambda request: hosts.add(urlparse(request.url).hostname))
     page.goto(f"{live}/models/{ID}")
@@ -67,8 +67,8 @@ def test_license_link_without_requests(page, live):
                                        " return r.getBoundingClientRect().right; }") for i in range(2))
     assert box["x"] - right < 30  # directly after the longer value (column gap 1.5rem)
     assert box["y"] < license_label["y"] and box["y"] + box["height"] > license_label["y"]  # spans both rows
-    page.goto(f"{live}/models/{ID}/edit")
-    page.locator("#license").fill("CC BY")
+    page.get_by_role("button", name="Edit license of").click()
+    page.locator(".field-panel input").fill("CC BY")
     assert hosts == {"127.0.0.1"}
 
 

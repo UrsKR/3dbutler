@@ -8,6 +8,7 @@ import builtins
 import io
 import json
 import os
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -66,6 +67,21 @@ def snapshot(root: Path) -> dict:
         str(p.relative_to(root)): (p.stat().st_size, p.stat().st_mtime_ns)
         for p in sorted(root.rglob("*"))
     }
+
+
+def save_field(client, address: str, field: str, value: str):
+    """SPEC-063: change one field in place, as the panel on the details page does (address: /models/<id>)."""
+    stamp = client.get(f"{address}/fields/{field}").json()["fingerprint"]
+    return client.post(f"{address}/fields/{field}", data={"value": value, "fingerprint": stamp})
+
+
+def rename_entry(client, address: str, title: str):
+    """SPEC-063 INE-08: rename a model or group, confirming the preview if there is one. Returns the last answer."""
+    answer = save_field(client, address, "title", title)
+    if "preview" not in answer.json():
+        return answer
+    hidden = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', client.get(answer.json()["preview"]).text))
+    return client.post(f"{address}/rename", data=hidden, follow_redirects=False)
 
 
 @pytest.fixture

@@ -123,14 +123,6 @@ def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> st
     return rule_zero_note(*missing_part_names(direct, names), title)
 
 
-def single_part_note(files: Iterable[FileEntry], title: str) -> str | None:
-    """D-6; no note when the model has no CAD or printable file."""
-    if not any(f.category in (FileCategory.CAD, FileCategory.PRINTABLE) for f in files):
-        return None
-    return ("This model has a single part, so renaming the model names its CAD and printable files "
-            f"“{title}.<extension>”.")
-
-
 def rule_zero_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
     """D-4; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
     if total == 0:

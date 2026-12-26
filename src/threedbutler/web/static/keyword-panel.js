@@ -106,7 +106,7 @@
   function close(returnFocus) {
     if (!open) return;
     const state = open;
-    if (state.input.value.trim()) addTyped();  // as on the edit page: typed text is kept (KEY-04)
+    if (state.input.value.trim()) addTyped();  // typed text is kept (KEY-04)
     open = null;
     state.panel.remove();
     state.button.setAttribute("aria-expanded", "false");
@@ -182,7 +182,7 @@
     }
   });
 
-  document.addEventListener("input", (event) => {  // a comma ends a keyword, as on the edit page
+  document.addEventListener("input", (event) => {  // a comma ends a keyword
     if (open && event.target === open.input && open.input.value.includes(",")) addTyped();
   });
 

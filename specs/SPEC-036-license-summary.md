@@ -25,9 +25,9 @@ licenses in a consistent spelling, so that I can check what I may do with a mode
 | LCS-01 | The system shall show the license of a model as entered and, for a license of the built-in list that has a license text, a link to that text. (Former SRC-12, Q-048; without summaries, user 2026-12-17.) | Must |
 | LCS-02 | The built-in list is bundled with the application; recognising a license needs no internet access (NFR-01). The link opens only when the user clicks it. | Must |
 | LCS-03 | A license value that matches no entry of the list is shown as text only, as today. | Must |
-| LCS-04 | The license stays a free text field on the edit page (DET-05); the link is derived from it and never stored. | Must |
+| LCS-04 | The license stays a free text field (DET-05); the link is derived from it and never stored. | Must |
 | LCS-05 | A license value matches a list entry when it equals one of the entry's accepted spellings, ignoring case, spaces and hyphens. A version number in the value (2.0, 2.5, 3.0, 4.0) is recognised; the link goes to that version (Q-139). | Must |
-| LCS-06 | The license field on the edit page shall suggest the licenses of the list while typing, as the category field does; any other text can still be entered (Q-140). | Should |
+| LCS-06 | The license field on the edit page shall suggest the licenses of the list while typing, as the category field does; any other text can still be entered (Q-140). Since step 25a the license field is on the details page (SPEC-063). | Should |
 | LCS-07 | For a Creative Commons value without a version, the link goes to the version-less address, which leads to the current version, with the note "Version not stated; the link shows the current version." (Q-143) | Must |
 | LCS-08 | For the Standard Digital File License, whose terms differ by foundry, no link is shown, but the note "Terms set by the foundry; see the model's source page." (Q-144) | Must |
 | LCS-09 | Public Domain has no license text: it is recognised (suggested while typing) but shown without link and without note (Q-145). | Must |

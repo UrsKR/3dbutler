@@ -9,7 +9,7 @@
   <p>Deletes the group folder with {{ group.member_models|length|plural("member") }} and {{ group.all_files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
   <form method="post" action="/groups/{{ group.record.id }}/delete" class="form">
     <div class="buttons decide">
-      <a class="button" href="/groups/{{ group.record.id }}/edit" data-cancel autofocus>Cancel</a>
+      <a class="button" href="/groups/{{ group.record.id }}" data-cancel autofocus>Cancel</a>
       <button type="submit" name="confirm" value="yes" class="primary danger">Delete group, members and files</button>
     </div>
   </form>

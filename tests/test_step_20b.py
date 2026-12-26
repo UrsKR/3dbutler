@@ -142,7 +142,7 @@ def test_changing_and_clearing_a_part_name(library, config_dir):
     web.post("/rescan", data={"next": "/"})
     page = web.get(f"/models/{ID}/edit").text
     stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
-    data = {"fingerprint": stamp, "title": "Knight", "part_file": ["knight.stl", "Base/a.stl", "Base/b.stl"],
+    data = {"fingerprint": stamp, "part_file": ["knight.stl", "Base/a.stl", "Base/b.stl"],
             "part_name": ["", "", "Print this"]}
     assert web.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
     web.post("/rescan", data={"next": "/"})
@@ -159,7 +159,7 @@ def test_sub_folder_files_may_share_a_part_name(library, config_dir):
     def save(*typed):
         stamp = re.search(r'name="fingerprint" value="([^"]+)"', web.get(f"/models/{ID}/edit").text).group(1)
         return web.post(f"/models/{ID}/edit", follow_redirects=False, data={
-            "fingerprint": stamp, "title": "Knight", "part_file": files, "part_name": list(typed)}).status_code
+            "fingerprint": stamp, "part_file": files, "part_name": list(typed)}).status_code
 
     assert save("Base", "arm", "Base", "Base") == 303
     assert save("arm", "arm", "Base", "Base") == 400

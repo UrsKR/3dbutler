@@ -25,7 +25,7 @@ def free_port():
 @pytest.fixture
 def live(tmp_path):
     library = tmp_path / "library"
-    make_model(library, "Home/Lid rack", id=ID)
+    make_model(library, "Home/Lid rack", id=ID, files=("a.stl", "b.stl"))
     config = tmp_path / "config"
     save_settings(config, Settings(library, 8765))
     port = free_port()
@@ -44,10 +44,11 @@ def test_edit_and_save(page, live):
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
     page.goto(f"{live}/models/{ID}")
-    page.get_by_role("link", name="Edit", exact=True).click()
-    page.get_by_label("Creator").fill("Maker Max")
-    page.get_by_label("Source links").fill("https://example.org/x")
-    page.get_by_role("button", name="Save").click()
+    for label, value in (("creator", "Maker Max"), ("source links", "https://example.org/x")):  # SPEC-063
+        page.get_by_role("button", name=f"Edit {label} of").click()
+        page.locator(".field-panel :is(input, textarea)").fill(value)
+        page.locator(".field-panel").get_by_role("button", name="Save").click()
+        expect(page.locator(".field-panel")).to_have_count(0)
     expect(page).to_have_url(f"{live}/models/{ID}")
     expect(page.get_by_text("Maker Max")).to_be_visible()
     expect(page.get_by_role("link", name="https://example.org/x")).to_be_visible()
@@ -59,9 +60,9 @@ def test_unsaved_changes_warning(page, live):
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
     page.goto(f"{live}/models/{ID}/edit")
-    page.get_by_label("Creator").fill("Maker Max")
+    page.get_by_label("Part name for a.stl").fill("arm")
     page.get_by_role("link", name="Cancel").click()
-    expect(page.get_by_label("Creator")).to_have_value("Maker Max")
+    expect(page.get_by_label("Part name for a.stl")).to_have_value("arm")
     assert dialogs == ["beforeunload"]
 
 

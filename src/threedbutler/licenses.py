@@ -28,7 +28,7 @@ _CC0 = ("cc0",)
 _PUBLIC_DOMAIN = ("publicdomain",)  # LCS-09
 _STANDARD_DIGITAL_FILE = ("standarddigitalfilelicense", "sdfl")  # LCS-08
 
-# Shown while typing on the edit page (LCS-06).
+# Shown while typing in the license field (LCS-06).
 SUGGESTIONS = ["CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0",
                "CC BY-NC-ND 4.0", "CC0 1.0", "Public Domain", "Standard Digital File License"]
 

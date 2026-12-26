@@ -150,11 +150,10 @@ def test_sidecar_keeps_the_value(client, library):
     assert json.loads(before)["license"] == "cc-by-nc 4.0"
 
 
-def test_edit_page_suggests_licenses(client, library):
+def test_details_page_suggests_licenses(client, library):
     """AC-6 (LCS-06): a suggestion list as for the category; free text stays possible."""
     make_model(library, "Home/Hook", id=ID)
-    page = client.get(f"/models/{ID}/edit").text
-    assert '<input id="license" name="license" value="" placeholder="e.g. CC BY 4.0" list="license-list"' in page
+    page = client.get(f"/models/{ID}").text
     start = page.index('<datalist id="license-list">')
     options = page[start:page.index("</datalist>", start)]
     for suggestion in SUGGESTIONS:

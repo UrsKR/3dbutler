@@ -4,7 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import make_model
+from conftest import make_model, save_field
 from fastapi.testclient import TestClient
 
 from threedbutler.creators import OWN_CREATION, is_own_creation
@@ -199,31 +199,18 @@ def test_details_page_other_creator(client):
     assert ICON not in creator and "Maker Max" in creator
 
 
-def test_edit_page_suggests_own_creation(client):
+def test_details_page_suggests_own_creation(client):
     """AC-3, OWN-02: a suggestion list; any other text stays possible."""
-    page = client.get(f"/models/{HOOK}/edit").text
-    assert '<input id="creator_name" name="creator_name" value="Maker Max" list="creator-list" autocomplete="off">' \
-        in page
-    assert '<datalist id="creator-list"><option value="Own creation"></datalist>' in page
-
-
-def edit_form(client, model_id, **changes):
-    page = client.get(f"/models/{model_id}/edit").text
-    values = dict(re.findall(r'<input id="(title|creator_name|license)" name="\1" value="([^"]*)"', page))
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    return {**values, "fingerprint": page[start:page.index('"', start)], **changes}
+    assert '<datalist id="creator-list"><option value="Own creation"></datalist>' in client.get(f"/models/{HOOK}").text
 
 
 def test_marking_and_unmarking(client, collection):
     """AC-1, AC-9: entering the value marks the model, replacing it removes the mark."""
-    response = client.post(f"/models/{HOOK}/edit", data=edit_form(client, HOOK, creator_name="own creation"),
-                           follow_redirects=False)
-    assert response.status_code == 303
+    assert save_field(client, f"/models/{HOOK}", "creator_name", "own creation").status_code == 200
     sidecar = json.loads((collection / "Home" / "Hook" / "3dbutler.json").read_text(encoding="utf-8"))
     assert sidecar["creator_name"] == "own creation"
     assert ICON in details_creator(client.get(f"/models/{HOOK}").text)
-    client.post(f"/models/{HOOK}/edit", data=edit_form(client, HOOK, creator_name="Maker Max"))
+    save_field(client, f"/models/{HOOK}", "creator_name", "Maker Max")
     assert ICON not in details_creator(client.get(f"/models/{HOOK}").text)
     assert ICON not in card(client.get("/?view=grid").text, HOOK)
 

@@ -39,7 +39,7 @@
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-expanded", "false");
     button.append(content);
-    if (field !== "title" && typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
+    if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
     return button;
   }
 

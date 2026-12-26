@@ -104,7 +104,7 @@ def test_unsaved_changes_block_delete(page, live):
     """SPEC-029 D-1, SPEC-034 D-2: save first."""
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
-    page.get_by_label("Creator").fill("Someone")
+    page.get_by_label("Part name for bracket_final2.stl").fill("arm")
     page.get_by_role("button", name="Delete readme.pdf").click()
     box = dialog(page)
     expect(box).to_contain_text("Save")
@@ -116,7 +116,7 @@ def test_unsaved_changes_block_delete(page, live):
 def test_delete_model(page, live):
     """SPEC-029 AC-4, D-2."""
     url, model = live
-    page.goto(f"{url}/models/{ID}/edit")
+    page.goto(f"{url}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()
     page.get_by_role("button", name="Delete model and files").click()
     expect(page).to_have_url(f"{url}/?deleted=Shelf")

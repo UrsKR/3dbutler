@@ -5,7 +5,7 @@ import json
 import re
 
 import pytest
-from conftest import make_model
+from conftest import make_model, rename_entry
 from fastapi.testclient import TestClient
 
 from threedbutler.library import Library
@@ -229,16 +229,7 @@ def test_member_can_be_moved_out(client, collection):
 
 def test_member_title_change_stays_in_the_group(client, collection):
     """AC-10."""
-    page = client.get(f"/models/{CORE}/edit").text
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    data = {"description": "", "source_urls": "", "creator_name": "", "license": "", "title": "Core parts",
-            "fingerprint": page[start:page.index('"', start)]}
-    preview = client.post(f"/models/{CORE}/edit", data=data).text
-    marker = 'name="rename_signature" value="'
-    start = preview.index(marker) + len(marker)
-    data["rename_signature"] = preview[start:preview.index('"', start)]
-    assert client.post(f"/models/{CORE}/edit", data=data, follow_redirects=False).status_code == 303
+    assert rename_entry(client, f"/models/{CORE}", "Core parts").status_code == 303
     group = collection / "Toys & Gaming" / "Miniatures" / "Droid7"
     assert (group / "Core parts" / "3dbutler.json").exists() and not (group / "Core").exists()
     assert f'href="/groups/{G_DUMMY}"' in client.get(f"/models/{CORE}").text

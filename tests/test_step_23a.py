@@ -135,12 +135,12 @@ def test_pages_with_keys(web, path):
     """DLG-05, DLG-07, DLG-11: something to cancel, before the main button."""
     section = web.get(path).text.split("<main>")[1]
     assert "data-keys" in section and "data-cancel" in section
-    if path != "/whats-new":
+    if path not in ("/whats-new", f"/models/{ID}/edit"):  # nothing to save for a single part (SPEC-063 INE-09)
         assert section.rindex("data-cancel") < section.rindex("primary")
 
 
 def test_links_that_open_dialogs(web):
-    model, edit = web.get(f"/models/{ID}").text, web.get(f"/models/{ID}/edit").text
+    model = web.get(f"/models/{ID}").text
     assert re.search(rf'href="/models/{ID}/group"[^>]* data-dialog', model)
-    assert re.search(rf'href="/models/{ID}/delete"[^>]* data-dialog', edit)
+    assert re.search(rf'href="/models/{ID}/delete"[^>]* data-dialog', model)  # SPEC-063 INE-11
     assert re.search(r'href="/whats-new"[^>]* data-dialog', model)

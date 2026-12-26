@@ -46,22 +46,21 @@ def keywords_of(directory):
 
 
 def test_keyword_chips(page, live):
-    """KEY-04: remove a chip, add with Enter and with a comma, text left over is saved too."""
+    """KEY-04: remove a chip, add with Enter, several separated by commas."""
     url, library = live
-    page.goto(f"{url}/models/{ID}/edit")
-    chips = page.locator(".keyword-editor")
-    expect(chips.get_by_text("Home")).to_have_count(0)  # SPEC-062 TRL-12
-    chips.get_by_role("button", name="Remove old").click()
-    field = page.get_by_label("Add keywords")
+    page.goto(f"{url}/models/{ID}")
+    page.get_by_role("button", name="Edit keywords of Lid rack").click()  # SPEC-063 INE-09: no longer on the edit page
+    panel = page.locator(".keyword-panel")
+    expect(panel.get_by_text("Home")).to_have_count(0)  # SPEC-062 TRL-12
+    panel.get_by_role("button", name="Remove old").click()
+    expect(panel.locator(".chip-remove")).to_have_count(1)
+    field = panel.get_by_role("combobox")
     field.fill("DESK")
     field.press("Enter")
-    expect(chips.locator(".chip.keyword")).to_have_count(2)
-    expect(page).to_have_url(f"{url}/models/{ID}/edit")  # Enter does not submit the form
-    field.press_sequentially("lamp,")
-    expect(chips.locator(".chip.keyword")).to_have_count(3)
-    field.fill("shelf")
-    page.get_by_role("button", name="Save").click()
-    expect(page).to_have_url(f"{url}/models/{ID}")
+    expect(panel.locator(".chip-remove")).to_have_count(2)
+    field.fill("lamp, shelf")
+    field.press("Enter")
+    expect(panel.locator(".chip-remove")).to_have_count(4)
     assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["gift", "desk", "lamp", "shelf"]
 
 

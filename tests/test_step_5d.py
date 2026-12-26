@@ -6,7 +6,7 @@ import json
 import re
 
 import pytest
-from conftest import make_model
+from conftest import make_model, rename_entry, save_field
 from fastapi.testclient import TestClient
 
 from threedbutler.groups import read_group_record
@@ -60,17 +60,12 @@ def hidden(page, name):
     return page[start:page.index('"', start)]
 
 
-def edit_group(client, group_id, **changes):
-    """Save the group's edit page with changes; confirms a rename preview. Returns the last response."""
+def save_parts(client, group_id, **names):
+    """Save part names on the page "Edit files" of a group."""
     page = client.get(f"/groups/{group_id}/edit").text
-    data = {"title": re.search(r'id="title" name="title" value="([^"]*)"', page).group(1),
-            "description": re.search(r'<textarea id="description"[^>]*>([^<]*)</textarea>', page).group(1),
-            "fingerprint": hidden(page, "fingerprint"), **changes}
-    response = client.post(f"/groups/{group_id}/edit", data=data, follow_redirects=False)
-    if response.status_code == 200 and 'name="rename_signature"' in response.text:
-        data["rename_signature"] = hidden(response.text, "rename_signature")
-        response = client.post(f"/groups/{group_id}/edit", data=data, follow_redirects=False)
-    return response
+    return client.post(f"/groups/{group_id}/edit", follow_redirects=False, data={
+        "fingerprint": hidden(page, "fingerprint"), "part_file": list(names["parts"]),
+        "part_name": list(names["parts"].values())})
 
 
 def cards(page):
@@ -85,20 +80,17 @@ def test_group_page_links_to_edit_and_move(client):
     assert f'data-edit-category="/groups/{G_DUMMY}/category"' in page  # SPEC-048 DEP-16, DEP-18
 
 
-def test_edit_page_shows_title_description_and_own_files(client):
+def test_edit_page_shows_own_files(client):
     """GRP-16: own files with part names, even with a single 3MF (no single-part setting for groups)."""
     page = client.get(f"/groups/{G_DUMMY}/edit").text
-    assert 'value="Droid7"' in page and "Print the 3MF." in page
     assert 'aria-label="Part name for droid7_v2.3mf"' in page
     assert "frame.stl" not in page  # member files are edited on the members' pages
     assert "Renaming the group names files by part name only when all have one." in page
     assert 'data-noun="group"' in page
-    assert 'id="creator_name"' not in page and 'id="new_keywords"' not in page
 
 
 def test_edit_description(client, collection):
-    response = edit_group(client, G_DUMMY, description="Print the 3MF first.")
-    assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_DUMMY}"
+    assert save_field(client, f"/groups/{G_DUMMY}", "description", "Print the 3MF first.").status_code == 200
     record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
     assert record.description == "Print the 3MF first."
     assert "Print the 3MF first." in client.get(f"/groups/{G_DUMMY}").text
@@ -106,36 +98,29 @@ def test_edit_description(client, collection):
 
 def test_edit_part_names_of_own_files(client, collection):
     """GRP-09, GRP-16: part names of the group's own files are stored in the group record."""
-    response = edit_group(client, G_DUMMY, part_file="droid7_v2.3mf", part_name="body")
+    response = save_parts(client, G_DUMMY, parts={"droid7_v2.3mf": "body"})
     assert response.status_code == 303
     record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
     assert record.file_info == {"droid7_v2.3mf": {"part_name": "body"}}
 
 
-def test_empty_title_is_refused(client):
-    response = edit_group(client, G_DUMMY, title="  ")
-    assert response.status_code == 400 and "A group needs a title." in response.text
-
-
 def test_concurrent_change_is_refused(client, collection):
     """MOD-09 for groups."""
-    page = client.get(f"/groups/{G_DUMMY}/edit").text
-    stamp = hidden(page, "fingerprint")
-    edit_group(client, G_DUMMY, description="elsewhere")
-    response = client.post(f"/groups/{G_DUMMY}/edit", data={"title": "Droid7", "description": "mine",
+    stamp = hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")
+    save_field(client, f"/groups/{G_DUMMY}", "description", "elsewhere")
+    response = client.post(f"/groups/{G_DUMMY}/edit", data={"part_file": "droid7_v2.3mf", "part_name": "mine",
                                                             "fingerprint": stamp})
-    assert response.status_code == 409 and "changed elsewhere" in response.text
-    assert read_group_record(collection / "Toys & Gaming/Miniatures/Droid7").description == "elsewhere"
+    assert response.status_code == 409 and "changed elsewhere" in response.text and 'value="mine"' in response.text
+    record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
+    assert record.description == "elsewhere" and "droid7_v2.3mf" not in record.file_info
 
 
 def test_title_change_renames_group_folder_and_own_files_only(client, collection):
     """AC-13, GRP-16: the group folder and its own files follow the title; members keep their names."""
-    page = client.post(f"/groups/{G_DUMMY}/edit", data={
-        "title": "Lucky Droid", "description": "Print the 3MF.",
-        "fingerprint": hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")}).text
+    page = client.get(save_field(client, f"/groups/{G_DUMMY}", "title", "Lucky Droid").json()["preview"]).text
     assert "Folder Droid7" in page and "Folder Lucky Droid" in page and "Lucky Droid.3mf" in page
     assert "frame.stl" not in page
-    response = edit_group(client, G_DUMMY, title="Lucky Droid")
+    response = rename_entry(client, f"/groups/{G_DUMMY}", "Lucky Droid")
     assert response.status_code == 303
     group = collection / "Toys & Gaming/Miniatures/Lucky Droid"
     assert not (collection / "Toys & Gaming/Miniatures/Droid7").exists()
@@ -151,7 +136,7 @@ def test_title_change_renames_group_folder_and_own_files_only(client, collection
 
 def test_title_change_of_group_without_own_files(client, collection):
     """AC-13: "Shelf" -> "Slatwall Shelf"; no member folder or file is renamed."""
-    assert edit_group(client, G_SHELF, title="Slatwall Shelf").status_code == 303
+    assert rename_entry(client, f"/groups/{G_SHELF}", "Slatwall Shelf").status_code == 303
     group = collection / "Home/Slatwall/Slatwall Shelf"
     assert (group / "Cloud" / "Cloud 80 x 80.stl").is_file() and (group / "Hooks" / "hooks.stl").is_file()
     assert not (collection / "Home/Slatwall/Shelf").exists()
@@ -169,15 +154,15 @@ def test_rename_plan_of_a_group_is_never_single_part(collection):
 def test_title_change_conflict_with_member_folder(client, collection):
     """D-4: an own file would get the name of an existing entry in the group folder."""
     (collection / "Toys & Gaming/Miniatures/Droid7/Core.3mf").mkdir()  # a folder in the way, not a member
-    response = edit_group(client, G_DUMMY, title="Core")
-    assert response.status_code == 400 and "cannot be renamed" in response.text
+    page = client.get(save_field(client, f"/groups/{G_DUMMY}", "title", "Core").json()["preview"]).text
+    assert "The group cannot be renamed" in page and "Rename and save" not in page
 
 
 def test_tidy_own_files(client, collection):
     """GRP-16, TDY-01: offered once every own CAD and printable file has a part name (a group is never
     single-part); tidied with the group's title."""
     assert f'href="/groups/{G_DUMMY}/tidy"' not in client.get(f"/groups/{G_DUMMY}/edit").text
-    edit_group(client, G_DUMMY, part_file="droid7_v2.3mf", part_name="body")
+    save_parts(client, G_DUMMY, parts={"droid7_v2.3mf": "body"})
     assert f'href="/groups/{G_DUMMY}/tidy"' in client.get(f"/groups/{G_DUMMY}/edit").text
     page = client.get(f"/groups/{G_DUMMY}/tidy").text
     assert "Droid7 - body.3mf" in page and "frame.stl" not in page
@@ -271,7 +256,7 @@ def test_delete_group_confirmation_names_members_and_files(client):
     page = client.get(f"/groups/{G_DUMMY}/delete").text
     assert "Delete Droid7" in page
     assert "2 members" in page and "3 files" in page
-    assert f'href="/groups/{G_DUMMY}/delete"' in client.get(f"/groups/{G_DUMMY}/edit").text
+    assert f'href="/groups/{G_DUMMY}/delete"' in client.get(f"/groups/{G_DUMMY}").text
 
 
 def test_delete_group(client, collection):
@@ -332,12 +317,7 @@ def test_deleting_last_own_file_of_memberless_group_removes_it(client, collectio
 def test_thumbnail_follows_member_rename(client, collection):
     """AC-15: the chosen file in Cloud/ is still the thumbnail after "Cloud" becomes "Cloud shelf"."""
     client.post(f"/groups/{G_SHELF}/thumbnail-file", data={"name": "Cloud/Cloud 80 x 80.stl"})
-    page = client.get(f"/models/{CLOUD}/edit").text
-    data = {"description": "", "source_urls": "", "creator_name": "", "license": "", "title": "Cloud shelf",
-            "fingerprint": hidden(page, "fingerprint")}
-    preview = client.post(f"/models/{CLOUD}/edit", data=data).text
-    data["rename_signature"] = hidden(preview, "rename_signature")
-    assert client.post(f"/models/{CLOUD}/edit", data=data, follow_redirects=False).status_code == 303
+    assert rename_entry(client, f"/models/{CLOUD}", "Cloud shelf").status_code == 303
     group = collection / "Home/Slatwall/Shelf"
     assert (group / "Cloud shelf" / "Cloud shelf.stl").is_file()  # rule 1 of LIB-14
     assert read_group_record(group).preview_file == "Cloud shelf/Cloud shelf.stl"
@@ -361,15 +341,3 @@ def test_other_member_rename_keeps_thumbnail(client, collection):
     group = collection / "Toys & Gaming/Miniatures/Droid7"
     assert read_group_record(group).preview_file == "Gear Set/gear setup.stl"
     assert read_sidecar(group / "Core").title == "Core"
-
-
-
-def test_rename_button_below_the_table(client):
-    """SPEC-001 D-1 (user, 2026-12-21): groups get the button below the table too."""
-    page = client.post(f"/groups/{G_DUMMY}/edit", data={
-        "title": "Lucky Droid", "description": "Print the 3MF.",
-        "fingerprint": hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")}).text
-    start = page.index('<section class="rename-preview"')
-    section = page[start:page.index("</section>", start)]
-    assert section.index("</table>") < section.index('<button type="submit" class="primary">Rename and save</button>')
-    assert page.count(">Rename and save</button>") == 2

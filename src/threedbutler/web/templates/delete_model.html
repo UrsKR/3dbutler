@@ -11,7 +11,7 @@
   <form method="post" action="/models/{{ model.record.id }}/delete" class="form">
     <div class="buttons decide">
       <button type="submit" name="choice" value="forget" class="aside">Forget this model</button>
-      <a class="button" href="/models/{{ model.record.id }}/edit" data-cancel autofocus>Cancel</a>
+      <a class="button" href="/models/{{ model.record.id }}" data-cancel autofocus>Cancel</a>
       <button type="submit" name="choice" value="all" class="primary danger">Delete model and files</button>
     </div>
   </form>
