@@ -66,12 +66,12 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups; Keywords; Adding and importing; Sorting out folders. Draft: Overview (Q-443 to Q-448). What several areas have in
+  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview. What several areas have in
   common gets a spec of its own (user, 2026-12-26): What a folder is; Editing in place. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
   released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
   are in version 1.4.1, those for keywords (Q-416 to Q-423) in version 1.4.2, those for adding and
-  importing (Q-424 to Q-432) in version 1.4.3, those for sorting out folders (Q-433 to Q-439) in version 1.4.4, those found while pulling out common parts (Q-440 to Q-442) in version 1.4.5, all built 2026-12-26.
+  importing (Q-424 to Q-432) in version 1.4.3, those for sorting out folders (Q-433 to Q-439) in version 1.4.4, those found while pulling out common parts (Q-440 to Q-442) in version 1.4.5, those for the overview (Q-443 to Q-448) in version 1.4.6, all built 2026-12-26.
 - **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
   behaviour does not change.
 - **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check
@@ -105,8 +105,10 @@ are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
 
-To consider later (user, 2026-12-26); not in the spec "Groups" until settled:
+To consider later (user, 2026-12-26); not in the specs until settled:
 
+- The search finds several words in any order: today they are searched for as typed, so "clip cable" does not find "Cable Clip"
+  (OVR-04).
 - Forgetting the last member of a group: today the group stays as a card with "0 members" and is reported as "Group without
   members", because its folder still holds the forgotten model, which can be brought back.
 - A sub-folder of a group with other files only, e.g. `images/`: today it is reported as a problem, and its files are not

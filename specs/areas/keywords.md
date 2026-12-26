@@ -35,7 +35,7 @@ A category says where a model is stored. Keywords say what else there is to know
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| KEY-05 | The Keywords page, linked from the overview as "All keywords", lists all keywords in alphabetical order with the number of their models. The members of a group count one by one. The number leads to the overview, filtered by the keyword. In the side bar of the overview, a group counts once (GRP-04). | Should |
+| KEY-05 | The Keywords page, linked from the overview as "All keywords", lists all keywords in alphabetical order with the number of their models. The members of a group count one by one. The number leads to the overview, filtered by the keyword. | Should |
 | KEY-06 | A keyword can be renamed for all models. This can also change only its spelling, e.g. from "desk" to "Desk". An empty name and a name with a comma are refused. | Should |
 | KEY-07 | If the new name is that of another keyword, the two are merged, in the spelling of that keyword; the panel for renaming says so beforehand. | Could |
 | INE-25 | A click on a keyword opens a panel for renaming (area "Editing in place"). After saving, the new list is shown with the message of KEY-11. | Must |
@@ -63,7 +63,6 @@ A category says where a model is stored. Keywords say what else there is to know
 | AC-KEY-16 | KEY-02, KEY-06 | When "gift" is renamed to "gift, wall", then nothing is changed, and the panel says that a keyword cannot contain a comma (AC-EDT-09). |
 | AC-KEY-17 | KEY-04a | Given "desk" is used in the library, when a new model is added with "DESK", then its record says "desk". |
 | AC-KEY-18 | KEY-03 | Given a record with "Desk", "desk" and " a  b " typed by hand, then the model has "Desk" and "a b", counts once for "Desk", and "a b" can be renamed. |
-| AC-KEY-19 | KEY-05 | Given the overview is filtered by "Straße", then it is marked in the side bar, and a click on it removes the filter. |
 
 ## Decisions
 

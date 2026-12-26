@@ -45,10 +45,11 @@
       </ul>
     </nav>
     {# SPEC-005 OVR-19 #}
+    {% if keyword_counts or keywords_gone %}
     <nav class="keyword-filter" aria-label="Keywords">
       <h2>Keywords</h2>
       <ul class="chips">
-        {% for name, count in keyword_counts %}
+        {% for name, count in keyword_counts + keywords_gone %}{# OVR-23 #}
           {% set selected = name.casefold() in selected_keywords %}
           <li><a class="chip{% if selected %} selected{% endif %}"
                  href="{{ link(kw=without_keyword(name) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
@@ -56,6 +57,7 @@
       </ul>
       <p class="more"><a href="/keywords">All keywords</a></p>
     </nav>
+    {% endif %}
     {% if own_count or own %}{# SPEC-031 OWN-04 #}
     <nav class="own-filter" aria-label="Creator">
       <h2>Creator</h2>
@@ -64,20 +66,22 @@
       </ul>
     </nav>
     {% endif %}
+    {% if library.cards or file_types %}
     <nav class="filetype-filter" aria-label="File types">
       <h2>File types</h2>
       <ul class="chips">
-        {% for key, label, count in file_type_counts if count %}
+        {% for key, label, count in file_type_counts if count or key in file_types %}
           {% set selected = key in file_types %}
           <li><a class="chip{% if selected %} selected{% endif %}"
                  href="{{ link(ft=(file_types|reject('equalto', key)|list) if selected else file_types + [key]) }}">{{ label }} <span class="count">{{ count }}</span></a></li>
         {% endfor %}
       </ul>
     </nav>
+    {% endif %}
   </aside>
 
   <section class="content">
-    <form id="filters" class="filters" method="get" action="/">
+    <form id="filters" class="filters" method="get" action="/" autocomplete="off">
       <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search"
              hx-get="/" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML"
              hx-include="#filters" hx-push-url="true" autofocus>
@@ -86,6 +90,7 @@
       {% for f in file_types %}<input type="hidden" name="ft" value="{{ f }}">{% endfor %}
       {% if direct %}<input type="hidden" name="direct" value="1">{% endif %}
       {% if own %}<input type="hidden" name="own" value="1">{% endif %}
+      {% if adopted_filter %}<input type="hidden" name="adopted" value="last">{% endif %}{# OVR-24 #}
       <label>Sort
         <select name="sort" hx-get="/" hx-trigger="change" hx-target="#results" hx-swap="outerHTML" hx-include="#filters" hx-push-url="true">
           {% for value, label in sort_options %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}

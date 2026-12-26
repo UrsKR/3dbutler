@@ -28,6 +28,18 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.6" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Going back in the browser after a search shows the whole overview again, with search and sorting</li>
+          <li>Filters keep the sorting, and "Rescan library" keeps search and sorting</li>
+          <li>A selected keyword or file type can always be taken back, also if no model has it any more</li>
+          <li>The selection of the models adopted by a rescan stays while searching and sorting</li>
+          <li>The list of models shows the day of the last change in local time</li>
+          <li>An empty library says that there are no models yet</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.5" date="2026-12-26">
       <description>
         <ul>

@@ -146,7 +146,7 @@ def test_the_side_bar_counts_a_group_once(web, library):
 
 @pytest.mark.parametrize("asked", ["Straße", "STRASSE"])
 def test_a_chosen_keyword_can_be_chosen_off(web, library, asked):
-    """AC-KEY-19, KEY-05: marked, and its link removes it, in any spelling; the other one stays."""
+    """AC-OVR-16, OVR-21: marked, and its link removes it, in any spelling; the other one stays."""
     make_model(library, "A", keywords=["Straße", "wall"])
     chips = side_bar(web.get("/", params={"kw": [asked, "wall"]}))
     assert [(bool(marked), name) for marked, _, name, _ in chips] == [(True, "Straße"), (True, "wall")]

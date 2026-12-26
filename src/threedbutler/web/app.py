@@ -222,6 +222,12 @@ def timestamp(value) -> str:
     return moment.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
+def day(value) -> str:
+    """The day of a timestamp in local time; unknown text unchanged (Q-447)."""
+    shown = timestamp(value)
+    return shown if shown == value else shown[:10]
+
+
 # DET-04, DET-16: sections of the file list, in display order
 FILE_SECTIONS = [(FileCategory.CAD, "cad", "CAD files"), (FileCategory.PRINTABLE, "printable", "Printable files"),
                  ("images", "images", "Images"), (FileCategory.OTHER, "other", "Other files")]  # SPEC-046 IMG-07
@@ -390,6 +396,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     templates.env.globals["own_creation"] = OWN_CREATION  # SPEC-031 OWN-02, OWN-03
     templates.env.globals["license_suggestions"] = LICENSE_SUGGESTIONS  # SPEC-036 LCS-06
     templates.env.filters["timestamp"] = timestamp
+    templates.env.filters["day"] = day
     app.state.templates = templates
     templates.env.globals["static"] = static_url
     templates.env.globals["version"] = __version__
@@ -584,13 +591,16 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
         def link(**changes) -> str:
             query = {"q": text, "cat": "/".join(path), "direct": "1" if direct else None, "kw": keywords,
-                     "ft": file_types, "sort": sort, "own": "1" if own else None}
+                     "ft": file_types, "sort": sort, "own": "1" if own else None, "adopted": "last" if adopted else None}
             query.update(changes)
             pairs = [(k, v) for k, value in query.items()
                      for v in (value if isinstance(value, list) else [value])
                      if v and not (k == "sort" and v == "title")]
             return "/?" + urlencode(pairs) if pairs else "/"
 
+        counts = library.keyword_counts(cards=True)  # KEY-05 (Q-420)
+        known = {name.casefold() for name, _ in counts}
+        gone = {k.casefold(): k for k in keywords if k.casefold() not in known}  # OVR-23: selected, but not in use any more
         combine_url = None  # SPEC-050 CLN-13: only for the whole level
         if path and not (text or keywords or file_types or own or adopted or direct) and (
                 level := level_to_combine(library, path)):
@@ -603,7 +613,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "file_types": file_types, "file_type_counts": library.file_type_counts(),
             "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
-            "keyword_counts": library.keyword_counts(cards=True),  # KEY-05 (Q-420)
+            "keyword_counts": counts, "keywords_gone": [(name, 0) for name in gone.values()],
             "without_keyword": lambda name: [k for k in keywords if k.casefold() != name.casefold()],
             "category_paths": path_choices(library),  # SPEC-048 DEP-14 with DEP-06
             "deleted": params.get("deleted"), "forgotten": params.get("forgotten"),  # SPEC-029 TRS-02b
@@ -616,8 +626,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "guide_due": guide_due("guide_seen"), **guide_context(library, params.get("from", "")),  # SPEC-052
         }
         state.fix_messages = []
-        template = "_results.html" if request.headers.get("hx-request") else "overview.html"
-        response = render(request, template, **context)
+        # OVR-22: only a search gets the results alone; the browser must not take them for the page (Q-443)
+        headers = request.headers
+        part = bool(headers.get("hx-request")) and not headers.get("hx-history-restore-request")
+        response = render(request, "_results.html" if part else "overview.html", **context)
+        response.headers["Vary"] = "HX-Request, HX-History-Restore-Request"
+        if part:
+            response.headers["Cache-Control"] = "no-store"
         if requested_view in VIEWS:
             response.set_cookie(VIEW_COOKIE, requested_view, max_age=10 * 365 * 24 * 3600, samesite="strict")
         return response

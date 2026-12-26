@@ -133,7 +133,6 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 - **Files in sub-folders keep their names:** the folder already says what they are.
 - **No list of part names whose files are missing:** after renaming with another program, assigning them would be as much
   work as typing them again, and after deleting a file on purpose the list would only be in the way.
-- **The search finds neither file names nor part names.**
 
 ## Out of scope
 

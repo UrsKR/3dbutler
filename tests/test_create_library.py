@@ -127,7 +127,7 @@ def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
     response = client.post("/library/create", follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
-    assert 'id="model-count">0 models<' in client.get("/").text
+    assert "There are no models yet." in client.get("/").text  # AC-OVR-20
 
 
 def test_create_action_refuses_foreign_origin(config_dir, tmp_path):
