@@ -84,7 +84,7 @@ IDs that are not listed are unchanged.
 | DLG-13 | TRS-05 |
 | SUB-02 | SUB-02 (area "Details pages and editing") |
 | SUB-03, SUB-04, SUB-05, SUB-06 | area "File and part names" |
-| SUB-07 | areas "Overview" and "Previews and thumbnails" |
+| SUB-07 | OVR-08, PRV-05 |
 | SUB-08, SUB-09 | area "Adding and importing" |
 | SPEC-001 D-1 to D-6 | area "File and part names"; the undoing of D-5 also LIB-16 |
 | SPEC-029 D-1, D-2 | INE-18, INE-11 |
@@ -193,13 +193,16 @@ IDs that are not listed are unchanged.
 | OTH-03 | FIL-05, TRS-01 |
 | OTH-06, OBJ-04, STE-04, OPE-04, FUS-03, GCO-04 | FIL-02; area "Overview" (OVR-08) |
 | OBJ-01, STE-01, OPE-01, FUS-01, FUS-05, GCO-01, GCO-05 | FIL-02, OTH-05 |
-| OBJ-02 | FIL-02; area "Previews and thumbnails" (PRV-01, PRV-06, PRV-07, PRV-11) |
+| OBJ-02 | FIL-02, PRV-01, PRV-06, PRV-07, PRV-11, PRV-12 |
 | OBJ-03 | withdrawn |
-| OBJ-05, FCP-01, FCP-02, GCO-08, GCO-10, GCO-11 | area "Previews and thumbnails" |
+| OBJ-05, FCP-01 | PRV-05 |
+| FCP-02 | FCP-02, PRV-15 |
+| GCO-08 | PRV-11, FCP-02 |
+| GCO-10, GCO-11 | PRV-11, DET-09, PRV-14 |
 | OBJ-06 | ADR-0001 |
-| STE-03, OPE-03 | FIL-02; area "Previews and thumbnails" (PRV-03) |
+| STE-03, OPE-03 | FIL-02, PRV-03 |
 | STE-05, OPE-05, FCP-04, GCO-06 | section "Out of scope" |
-| FUS-04, GCO-03 | FCP-03; the order: area "Previews and thumbnails" |
+| FUS-04, GCO-03 | FCP-03, PRV-05 |
 
 | Old acceptance criteria | New |
 |-----|-----|
@@ -209,24 +212,28 @@ IDs that are not listed are unchanged.
 | SPEC-003 AC-6 | AC-TYP-06 |
 | SPEC-003 AC-7 | AC-TYP-07 |
 | SPEC-012 AC-1, AC-4 | AC-TYP-10 |
-| SPEC-012 AC-2, AC-3 | area "Previews and thumbnails" |
+| SPEC-012 AC-2 | AC-PRV-13 |
+| SPEC-012 AC-3 | AC-PRV-07 |
 | SPEC-018 AC-1 | AC-TYP-01, AC-DET-08 |
 | SPEC-018 AC-2 | AC-TYP-05 |
 | SPEC-018 AC-3 | AC-TYP-04 |
 | SPEC-018 AC-4 | AC-TYP-03 |
 | SPEC-020 AC-1, SPEC-021 AC-1, SPEC-022 AC-1, SPEC-023 AC-1, SPEC-025 AC-1 | AC-TYP-03 |
-| SPEC-020 AC-2, AC-3, AC-5 | area "Previews and thumbnails" |
+| SPEC-020 AC-2 | AC-PRV-01 |
+| SPEC-020 AC-3 | AC-PRV-04 |
+| SPEC-020 AC-5 | AC-PRV-12 |
 | SPEC-020 AC-4, SPEC-021 AC-4, SPEC-022 AC-4, SPEC-023 AC-3, SPEC-025 AC-5 | AC-TYP-02 |
 | SPEC-020 AC-6 | area "Sorting out folders" |
 | SPEC-021 AC-2, SPEC-022 AC-2, SPEC-023 AC-2 | AC-TYP-05 |
-| SPEC-021 AC-3, SPEC-022 AC-3 | area "Previews and thumbnails" |
+| SPEC-021 AC-3, SPEC-022 AC-3 | AC-PRV-08 |
 | SPEC-022 AC-5 | AC-NAM-19 |
-| SPEC-023 AC-4 | AC-TYP-10; the order: area "Previews and thumbnails" |
+| SPEC-023 AC-4 | AC-TYP-10, AC-PRV-13 |
 | SPEC-023 AC-5 | AC-TYP-01, AC-TYP-03 |
 | SPEC-025 AC-2, AC-6 | AC-TYP-12 |
 | SPEC-025 AC-3 | AC-TYP-11 |
 | SPEC-025 AC-4 | AC-TYP-10 |
-| SPEC-025 AC-7, AC-9, AC-10 | area "Previews and thumbnails" |
+| SPEC-025 AC-7, AC-10 | AC-PRV-06 |
+| SPEC-025 AC-9 | AC-PRV-19 |
 
 ## Groups (SPEC-014, SPEC-035, SPEC-043, SPEC-048 in part)
 
@@ -236,7 +243,7 @@ IDs that are not listed are unchanged.
 | GRP-03, GRP-22 | MEM-05; area "Adding and importing" (MEM-04) |
 | GRP-05, GRP-06, GRP-07, GRP-11, GRP-19, GRP-21, GRP-23, GRP-29 | withdrawn |
 | GRP-08 | GRP-01 |
-| GRP-14 | area "Previews and thumbnails" |
+| GRP-14 | GRP-14 (area "Previews and thumbnails"), DET-03 |
 | GRP-18 | TRS-02 |
 | GRP-25 | GRP-26 |
 | GRP-27, GRP-28, GRP-30, GRP-31, MEM-04 | area "Adding and importing" |
@@ -255,7 +262,7 @@ IDs that are not listed are unchanged.
 | SPEC-014 AC-1 to AC-4, AC-20 | withdrawn |
 | SPEC-014 AC-5 | AC-GRP-01 |
 | SPEC-014 AC-6 | AC-GRP-02 |
-| SPEC-014 AC-7 | area "Previews and thumbnails" |
+| SPEC-014 AC-7 | AC-PRV-16 |
 | SPEC-014 AC-8, AC-9 | AC-GRP-04 |
 | SPEC-014 AC-10 | AC-GRP-10 |
 | SPEC-014 AC-11 | AC-GRP-06 |
@@ -493,10 +500,10 @@ New IDs for parts of old ones: OVR-21 (from OVR-04, OVR-05, OWN-04), OVR-22 (fro
 
 | Old | New |
 |-----|-----|
-| DET-03 | area "Previews and thumbnails" |
+| DET-03 | DET-03, PRV-11 (area "Previews and thumbnails") |
 | DET-05a | LIB-14a, INE-08 |
 | DET-07, DET-08 | withdrawn |
-| DET-09 | area "Previews and thumbnails" |
+| DET-09 | DET-09, PRV-15 (area "Previews and thumbnails") |
 | DET-11 | DET-11, INE-26, FIL-09, FIL-10 |
 | DET-12 | dropped: a member leads to its group (GRP-15) |
 | DET-14 | TRL-05 |
@@ -528,7 +535,7 @@ New IDs for parts of old ones: DET-17 (from INE-27), DET-18 (from DET-09 and PRT
 | SPEC-006 AC-1 | AC-DET-01 |
 | SPEC-006 AC-2 | AC-DET-18 |
 | SPEC-006 AC-3, AC-6 | AC-DET-05 |
-| SPEC-006 AC-4 | area "Previews and thumbnails" |
+| SPEC-006 AC-4 | AC-PRV-08 |
 | SPEC-006 AC-5 | AC-DET-04 |
 | SPEC-006 AC-7 | AC-EDT-05 |
 | SPEC-006 AC-8 | AC-DET-21 |
@@ -558,3 +565,39 @@ New IDs for parts of old ones: DET-17 (from INE-27), DET-18 (from DET-09 and PRT
 | SPEC-063 AC-19 | AC-DET-24 |
 | SPEC-063 AC-20 | AC-DET-27 |
 | SPEC-063 AC-21 | AC-DET-03, AC-DET-07 |
+
+## Previews and thumbnails (SPEC-009, SPEC-012, SPEC-046, and parts of others)
+
+| Old | New |
+|-----|-----|
+| PRV-02 | PRV-01 |
+| PRV-08 | PRV-01 |
+| PRV-09, PRV-10 | section "Out of scope" |
+| IMG-01 | FIL-02, PRV-05; files in sub-folders count since SUB-07 |
+| IMG-02 | DET-09 |
+| IMG-03 | PRV-05, GRP-14 |
+| SPEC-009 D-1, D-2, D-5 | PRV-04, PRV-13, section "Technical notes" |
+| SPEC-009 D-3 | PRV-07, PRV-03, PRV-05 |
+| SPEC-009 D-4 | PRV-12, PRV-06 |
+| SPEC-009 D-6 | PRV-11, DET-03 |
+| SPEC-009 D-7 | DET-09, PRV-14, PRV-15 |
+| SPEC-009 D-8 | PRV-04 |
+
+New IDs for parts of old ones: PRV-14 and PRV-15 (from SPEC-009 D-7 and GCO-10).
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-009 AC-1, AC-2 | AC-PRV-01 |
+| SPEC-009 AC-3 | AC-PRV-02 |
+| SPEC-009 AC-4 | AC-PRV-08 |
+| SPEC-009 AC-5 | AC-PRV-22 |
+| SPEC-009 AC-6 | AC-PRV-12 |
+| SPEC-009 AC-7 | AC-PRV-23 |
+| SPEC-009 AC-8 | AC-PRV-03 |
+| SPEC-046 AC-1 | AC-PRV-18 |
+| SPEC-046 AC-2 | AC-PRV-12 |
+| SPEC-046 AC-3 | dropped: images in sub-folders count since SUB-07 |
+| SPEC-046 AC-4 | AC-PRV-19 |
+| SPEC-046 AC-5 | AC-PRV-05 |
+| SPEC-046 AC-6 | AC-PRV-22 |
+| SPEC-046 AC-8 | AC-PRV-13 |
