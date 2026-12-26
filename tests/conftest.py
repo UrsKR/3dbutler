@@ -43,6 +43,37 @@ def unreadable(monkeypatch):
     return lambda *paths: locked.update(os.path.abspath(p) for p in paths)
 
 
+@pytest.fixture
+def locked_folder(monkeypatch):
+    """Make reading the given folders fail, on every platform: neither their content nor a file in them."""
+    locked: set[str] = set()
+    list_folder, status, open_file = os.scandir, os.stat, io.open
+
+    def refuse(path, inside_only=False):
+        if isinstance(path, (str, os.PathLike)):
+            name = os.path.abspath(os.fspath(path))
+            if any(name.startswith(each + os.sep) or name == each and not inside_only for each in locked):
+                raise PermissionError(13, "Permission denied", os.fspath(path))
+
+    def scandir(path="."):
+        refuse(path)
+        return list_folder(path)
+
+    def stat(path, *args, **kwargs):
+        refuse(path, inside_only=True)
+        return status(path, *args, **kwargs)
+
+    def guarded_open(file, *args, **kwargs):
+        refuse(file)
+        return open_file(file, *args, **kwargs)
+
+    monkeypatch.setattr(os, "scandir", scandir)
+    monkeypatch.setattr(os, "stat", stat)
+    monkeypatch.setattr(io, "open", guarded_open)
+    monkeypatch.setattr(builtins, "open", guarded_open)
+    return lambda path: locked.add(os.path.abspath(path))
+
+
 def make_model(root: Path, rel: str, title: str | None = None, files=("model.stl",), **fields) -> Path:
     """Create a model directory with a sidecar, as an existing library would have it."""
     directory = root / rel

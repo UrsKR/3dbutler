@@ -46,9 +46,8 @@
     <div class="split-models-head"><h2>Models · <span data-count>{{ split.models|length }}</span></h2>
       <button type="button" class="small" data-combine disabled>Combine selected</button></div>
     {% set details %}{% if has_details %} Every model takes over the description, keywords, creator, license and source links.{% endif %}{% endset %}{# SPL-15 #}
-    {% set later = " at the next rescan" if not folder_key else "" %}
-    <p class="hint" data-hint="separate group">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own{{ later }}.{% endif %}</p>
-    <p class="hint" data-hint="dissolve">Each model gets a folder of its name in {{ parent }}. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders are moved there too and become models of their own{{ later }}.{% endif %}</p>
+    <p class="hint" data-hint="separate group">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own.{% endif %}</p>
+    <p class="hint" data-hint="dissolve">Each model gets a folder of its name in {{ parent }}. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders are moved there too and become models of their own.{% endif %}</p>
     <div data-models>{% for m in split.models %}{{ model_box("m" ~ loop.index0, m.title, m.files) }}{% endfor %}</div>
     <template data-model-template>{{ model_box("", "", []) }}</template>
     <section data-rest{% if not split.rest %} hidden{% endif %}>

@@ -50,7 +50,7 @@ class Progress:
     def finish(self, row: BulkCandidate) -> None:
         """The row was imported."""
         self.errors.pop(row.relative, None)
-        if row.answer == SEVERAL and row.reason:
+        if row.answer == SEVERAL:
             self.opened.add(row.relative)
             self.done |= {part.folder.relative_to(self.source).as_posix() for part in row.plan.parts
                           if part.folder != row.source}

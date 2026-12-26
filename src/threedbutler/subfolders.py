@@ -32,6 +32,24 @@ def moved_info(record: ModelRecord, folder: str) -> dict[str, dict]:
     return found
 
 
+def info_inside(file_info: dict[str, dict], folder: str) -> dict[str, dict]:
+    """The other way round: what a record says about the files in a sub-folder, when that becomes a model of its own.
+    Part names taken from the sub-folder are left out, since the path is shorter now."""
+    found = {}
+    for name, info in file_info.items():
+        if name.startswith(f"{folder}/") and isinstance(info, dict):
+            if info.get(PART_NAME) == folder_part(name):
+                info = {key: value for key, value in info.items() if key != PART_NAME}
+            if info:
+                found[name.removeprefix(f"{folder}/")] = info
+    return found
+
+
+def file_inside(name: str | None, folder: str) -> str | None:
+    """The name of a file in a sub-folder that becomes a model of its own; None for any other file."""
+    return name.removeprefix(f"{folder}/") if name and name.startswith(f"{folder}/") else None
+
+
 def set_part_names(record: ModelRecord, names: Iterable[str]) -> list[str]:
     """SUB-03: give each file in a sub-folder its part name, unless it has an entry, which is empty when the user
     cleared it. Changes only record; returns the files that got one."""

@@ -116,7 +116,7 @@
         {% for p in problems %}{% set key = p.path|inner_path(library.root) %}
         <li><code>{{ key if p.path != library.root else "(library folder)" }}</code>{% if p.detail %}: {{ p.detail }}{% endif %}
           <span class="problem-actions">
-            {% if p.path.is_dir() %}<form method="post" action="/problems/fix" class="inline">{# FIX-06 #}
+            {% if p.folder_exists %}<form method="post" action="/problems/fix" class="inline">{# FIX-06 #}
               <input type="hidden" name="action" value="reveal"><input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="next" value="{{ request.url.path }}">
               <button type="submit" class="small">Show folder</button></form>{% endif %}
             {% if p.fix == "create-models" %}<form method="post" action="/problems/fix" class="inline" data-confirm="{{ create_confirmation(library, p) }}" data-confirm-action="Create">{# FIX-01, FIX-04 #}

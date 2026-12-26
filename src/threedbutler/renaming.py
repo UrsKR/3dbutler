@@ -160,7 +160,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
     files = list_files(directory)
     names = part_names(record.file_info)
     single = single_part(files, record)
-    parts_hidden = single_part(model_files(directory), record)  # PRT-11: as on the page
+    parts_hidden = single_part(model_files(directory, strict=False), record)  # PRT-11: as on the page
     relevant = [f for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
     rule_zero = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
     per_type = Counter(split_name(f.name)[1].casefold() for f in relevant)

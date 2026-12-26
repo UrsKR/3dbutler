@@ -118,10 +118,11 @@ def test_create_leaves_existing_model_untouched(library):
     assert (library / "Figures" / "Dragon" / "Dragon.stl").is_file()
 
 
-def test_create_stops_and_reports_part_way(library, monkeypatch):
-    """FIX-05: a failure names what was done and what not."""
-    put(library, "Castle.stl", "Dragon.stl")
+def test_create_is_undone_if_a_file_cannot_be_moved(library, monkeypatch):
+    """FIX-01, AC-SRT-24: completely or not at all (Q-434)."""
+    put(library, "Castle.stl", "Dragon.stl", "Dragon.3mf")
     from pathlib import Path
+    before = sorted(p.relative_to(library).as_posix() for p in library.rglob("*"))
     real_rename = Path.rename
 
     def rename(self, target):
@@ -132,9 +133,9 @@ def test_create_stops_and_reports_part_way(library, monkeypatch):
     monkeypatch.setattr(Path, "rename", rename)
     with pytest.raises(FixError) as error:
         create_model_folders(library)
-    assert "Castle" in str(error.value) and "Dragon.stl" in str(error.value)
-    assert "Permission denied" in str(error.value)
-    assert (library / "Castle" / "Castle.stl").is_file()
+    assert "Dragon.stl" in str(error.value) and "Permission denied" in str(error.value)
+    assert "Nothing was changed" in str(error.value)
+    assert sorted(p.relative_to(library).as_posix() for p in library.rglob("*")) == before
 
 
 # --- Delete folder (FIX-02, Q-188) --------------------------------------------------------------------

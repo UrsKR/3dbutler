@@ -382,3 +382,49 @@ IDs that are not listed are unchanged.
 | SPEC-061 AC-32 | AC-ADD-17 |
 | SPEC-061 AC-33 | AC-ADD-20 |
 | SPEC-061 AC-35 | AC-ADD-14 |
+
+## Sorting out folders (SPEC-041, SPEC-050, SPEC-060, and SPEC-004 in part)
+
+| Old | New |
+|-----|-----|
+| ADD-02 (reported folders) | ADD-50 |
+| CLN-05 | withdrawn |
+| CLN-09 | ADD-50 |
+| CLN-20 | CLN-07 |
+| CLN-22 | CLN-01 |
+| FIX-07 | ADD-07 |
+| SPL-06 | SPL-03, SPL-08 |
+| SPL-11 | CLN-06, CLN-29 |
+| SPL-12 | SPL-04, SPL-05 |
+| SPL-13 | SPL-10 |
+| SPL-15 | SPL-01; the look is dropped |
+
+New IDs for parts of old ones: ADD-50 (from ADD-07), CLN-25 (from the terms of SPEC-050), CLN-26 and CLN-27 (from CLN-03 and
+CLN-04), CLN-28 (from CLN-12), CLN-29 (from CLN-06). CLN-04, CLN-10, CLN-11 and CLN-14 to CLN-19: "Adding and importing" above.
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-004 AC-3 | AC-SRT-19 |
+| SPEC-020 AC-6 | AC-SRT-21 |
+| SPEC-041 AC-1, AC-3, AC-4 | AC-SRT-21 |
+| SPEC-041 AC-2 | AC-SRT-19, FIX-01 |
+| SPEC-041 AC-5, AC-6, AC-7 | AC-SRT-22 |
+| SPEC-041 AC-8 | AC-SRT-23 |
+| SPEC-041 AC-9 | AC-SRT-20 |
+| SPEC-050 AC-1 | AC-SRT-01 |
+| SPEC-050 AC-2 | AC-SRT-04 |
+| SPEC-050 AC-3 | AC-SRT-05 |
+| SPEC-050 AC-4 | AC-SRT-06 |
+| SPEC-050 AC-5 | withdrawn |
+| SPEC-050 AC-6 | AC-SRT-18 |
+| SPEC-050 AC-7 | AC-SRT-07 |
+| SPEC-050 AC-9 | AC-SRT-08 |
+| SPEC-060 AC-1, AC-7 | AC-SRT-11 |
+| SPEC-060 AC-2 | AC-SRT-12 |
+| SPEC-060 AC-3, AC-4 | AC-SRT-13 |
+| SPEC-060 AC-5 | SPL-03, AC-SRT-06 |
+| SPEC-060 AC-6 | AC-SRT-17 |
+| SPEC-060 AC-8 | AC-SRT-14 |
+| SPEC-060 AC-9 | AC-SRT-14, AC-SRT-18 |
+| SPEC-060 AC-10, AC-11 | AC-SRT-15 |
+| SPEC-060 AC-12 | AC-SRT-16 |

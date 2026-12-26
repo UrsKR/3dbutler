@@ -173,7 +173,7 @@ def test_damaged_record(web, library, field, value):
     assert titles(web.get("/").text) == ["Good"]
     page = web.get(web.post("/rescan").headers["location"])
     assert page.status_code == 200 and titles(page.text) == ["Good"]
-    assert "Invalid sidecar file" in page.text and field in plain(page.text)
+    assert "Details cannot be read" in page.text and field in plain(page.text)
     assert record.read_bytes() == before
 
 

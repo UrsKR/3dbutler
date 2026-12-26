@@ -31,21 +31,6 @@ def source(tmp_path):
     return tmp_path / "Downloads"
 
 
-@pytest.fixture
-def locked_folder(monkeypatch):
-    """Make listing the given folders fail, on every platform."""
-    locked = set()
-    original = os.scandir
-
-    def guarded(path="."):
-        if os.path.abspath(os.fspath(path)) in locked:
-            raise PermissionError(13, "Permission denied", os.fspath(path))
-        return original(path)
-
-    monkeypatch.setattr(os, "scandir", guarded)
-    return lambda path: locked.add(os.path.abspath(path))
-
-
 def put(root, *names, content=STL_BYTES):
     for name in names:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -298,6 +283,19 @@ def test_several_models_get_the_source_links(web, library, source):
     assert links == {"a": ["https://example.org/set"], "b": ["https://example.org/set"], "Base": []}
 
 
+def test_sub_folders_get_the_details_of_the_record_too(web, library, source):
+    """AC-SRT-28, CLN-15 (Q-436)."""
+    make_model(source, "All/Set", files=("a.stl", "b.stl"), creator_name="Jo Example", preview_file="Base/base.stl",
+               file_info={"Base/base.stl": {"part_name": "foot"}})
+    put(source, "All/Set/Base/base.stl", "All/Set/Box/box.stl", "All/Set/Box/Lid/lid.stl", "All/Pot/pot.stl")
+    import_list(web, source / "All", ["Set"], **{"answer:Set": "several"})
+    page = result(web)
+    assert "Set/Box" in page  # unclear: asked about afterwards, as in CLN-15
+    base = record(library / "Set" / "Base")
+    assert base["creator_name"] == "Jo Example" and base["title"] == "Base" and base["preview_file"] == "base.stl"
+    assert base["file_info"]["base.stl"]["part_name"] == "foot" and "auto-adopted" not in base["keywords"]
+
+
 def test_a_record_decides_about_the_source_links(web, library, source):
     """CLN-17: also when the folder becomes several models."""
     make_model(source, "All/Set", files=("a.stl", "b.stl"), source_urls=["https://example.org/record"])
@@ -341,3 +339,48 @@ def test_quotes_around_a_path_are_left_out(web, library, source, quote):
     assert web.post(PAGE, data={"path": typed, "previewed": typed, "title": "Hook", "category": ""}).status_code == 303
     assert (library / "Hook" / "hook.stl").is_file()
     assert web.get(PAGE, params={"path": f"{quote}{source}{quote}"}).status_code == 200
+
+
+# --- libraries that exist already are not affected by Q-427 -----------------------------------------------------
+
+def former_library(root):
+    """A library with everything 3D Butler writes: models, a group with a member, an ignored file and folder."""
+    make_model(root, "Home/Hook", title="Wall hook", files=("hook.stl", "old.stl"), keywords=["gift"])
+    (root / "Home/Hook/3dbutler-ignore.json").write_text(
+        json.dumps({"schema_version": 1, "files": ["old.stl"]}), encoding="utf-8")
+    make_model(root, "Home/Shelf/Board", title="Long board", creator_name="Jo Example")
+    (root / "Home/Shelf/3dbutler-group.json").write_text(json.dumps({
+        "schema_version": 1, "id": "9a1e0c6e-0000-4000-8000-000000000c01", "title": "Shelf system",
+        "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    put(root, "Junk/junk.stl")
+    (root / "Junk/3dbutler-ignore.json").write_text(json.dumps({"schema_version": 1, "folder": True}), encoding="utf-8")
+
+
+def contents(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_an_existing_library_is_taken_over_unchanged(web, library):
+    """Chosen as the library folder: all records count, and neither opening nor a rescan changes a file."""
+    former_library(library)
+    before = contents(library)
+    for _ in range(2):
+        page = html.unescape(web.get("/").text)
+        assert "Wall hook" in page and "Shelf system" in page and "junk" not in page.lower().split("<main")[1]
+        web.post("/rescan")
+    assert contents(library) == before
+
+
+def test_a_former_library_is_imported_with_its_details(web, library, source):
+    """CLN-17: with "Add folder", the records of the source are read and taken over."""
+    former_library(source)
+    before = contents(source)
+    page = web.get(PAGE, params={"path": str(source)}).text
+    import_list(web, source, re.findall(r'name="selected" value="([^"]+)"', page))
+    result(web)
+    hook = next(p.parent for p in library.rglob("3dbutler.json") if record(p.parent)["title"] == "Wall hook")
+    board = next(p.parent for p in library.rglob("3dbutler.json") if record(p.parent)["title"] == "Long board")
+    assert record(hook)["keywords"] == ["gift"] and record(board)["creator_name"] == "Jo Example"
+    assert json.loads((board.parent / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Shelf system"
+    assert "old.stl" not in everything(hook) and not list(library.rglob("junk.stl"))
+    assert contents(source) == before

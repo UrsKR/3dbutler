@@ -3,7 +3,7 @@ source gets the same test as the library. The source is only read; carry_out() c
 
 import shutil
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .category_paths import WithPath
@@ -30,6 +30,7 @@ from .placing import remove_empty
 from .sidecar import SIDECAR_NAME
 from .sorting import GROUP, IGNORE, ONE, SEVERAL, look
 from .splitting import can_split, propose
+from .subfolders import file_inside, info_inside
 
 IGNORED = "ignored"
 NOT_IN_A_MODEL = "belongs to none of the models"
@@ -166,6 +167,13 @@ def find(top: Path, opened: frozenset[Path] = frozenset()) -> tuple[list[Found],
     return result, skipped
 
 
+def _details_inside(own: Details, folder: str) -> Details:
+    """Q-436: the details of the folder around it, for a sub-folder without a record that becomes a model."""
+    old = own.record
+    return Details(replace(old, file_info=info_inside(old.file_info, folder),
+                           preview_file=file_inside(old.preview_file, folder)))
+
+
 def _several(found: Found, source: Path, at) -> Plan:
     """The proposal of SPL-02 for the folder's own files; its clear sub-folders are models as they are."""
     folder, plan = found.folder, Plan()
@@ -183,13 +191,15 @@ def _several(found: Found, source: Path, at) -> Plan:
         plan.details.left_out, own.left_out = own.left_out, []
     plan.left = list(others)
     for sub in sub_folders(folder):
-        inner = find(sub)[0] if found.reason else []
+        inner = find(sub)[0]
         for each in inner:
             if each.reason or each.group:
                 plan.later.append(each.folder.relative_to(source).as_posix())
             else:
                 plan.parts.append(Part(title_of(each.folder), at(each.folder.parent), each.folder,
-                                       [f.name for f in all_model_files(each.folder)], one_model(each.folder)))
+                                       [f.name for f in all_model_files(each.folder)],
+                                       _details_inside(own, each.folder.relative_to(folder).as_posix())
+                                       if own.record and not (each.folder / SIDECAR_NAME).is_file() else one_model(each.folder)))
         if not inner and all_model_files(sub):
             plan.left.append(f"{sub.name}/")
     return plan

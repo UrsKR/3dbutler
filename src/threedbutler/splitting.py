@@ -13,10 +13,11 @@ from .discovery import new_record
 from .filetypes import is_ignored, is_model_file
 from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
 from .ignoring import IGNORE_NAME, folder_ignored, ignore_files, ignored_files
-from .library import RECORD_NAMES, all_model_files, list_files
+from .library import RECORD_NAMES, all_model_files, list_files, model_files, scan_library
 from .moving import METADATA_FILES
 from .naming import sanitize_name, unique_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
+from .subfolders import file_inside, in_sub_folder, info_inside, set_part_names
 
 SEPARATE, GROUP, DISSOLVE = "separate", "group", "dissolve"  # SPL-04, SPL-12
 LEAVE, COPY, IGNORE, DELETE, OWN = "leave", "copy", "ignore", "delete", "own"  # SPL-03, SPL-10
@@ -55,6 +56,7 @@ class Split:
 class Outcome:
     directory: Path  # the former model folder, now a category level or a group; its parent if it was dissolved
     not_deleted: list[str]
+    moved: list[Path] = field(default_factory=list)  # the sub-folders that went to the parent folder
     left: Path | None = None  # the folder, if it was to be dissolved and could not be removed
 
 
@@ -148,7 +150,11 @@ def cannot_dissolve(directory: Path) -> str:
                 return f"“{name}” is a hidden folder"
             if folder_ignored(path):
                 return f"the folder “{name}” is ignored"
-            if not any(is_model_file(f.name) for f in all_model_files(path)):
+            try:
+                files = all_model_files(path)
+            except OSError:  # Q-433
+                return f"the sub-folder “{name}” cannot be read"
+            if not any(is_model_file(f.name) for f in files):
                 return f"the sub-folder “{name}” has no model files"
             if name.casefold() in beside:
                 return f"“{name}” already exists in “{directory.parent.name}”"
@@ -228,17 +234,32 @@ def _new_record(old: ModelRecord, title: str, files: Iterable[str]) -> ModelReco
     record = ModelRecord.new(title)
     record.description, record.creator_name, record.license = old.description, old.creator_name, old.license
     record.keywords, record.source_urls, record.extra = list(old.keywords), list(old.source_urls), dict(old.extra)
+    record.created_at = old.created_at  # Q-437
     files = set(files)
     record.file_info = {name: info for name, info in old.file_info.items() if name in files}
     record.preview_file = old.preview_file if old.preview_file in files else None
     return record
 
 
+def _sub_models(old: ModelRecord, home: Path, tops: list[Path]) -> list[tuple[Path, ModelRecord]]:
+    """SPL-05, SPL-07 (Q-436): the clear sub-folders in tops with their new records, which take over the details, too.
+    home is the folder that the names of the old files start from now. Unclear ones are asked about (CLN-25)."""
+    found = []
+    for folder in (path for top in tops for path in scan_library(top.parent, top).candidates):
+        inside = folder.relative_to(home).as_posix()
+        record = _new_record(old, folder.name, [])
+        record.file_info = info_inside(old.file_info, inside)
+        record.preview_file = file_inside(old.preview_file, inside)
+        set_part_names(record, (f.name for f in model_files(folder)))
+        found.append((folder, record))
+    return found
+
+
 def _new_group(old: ModelRecord, split: Split, folders: dict[str, SplitModel]) -> GroupRecord:
     group = GroupRecord.new(old.title)
-    group.description = old.description
+    group.description, group.created_at, group.extra = old.description, old.created_at, dict(old.extra)  # Q-437
     group.file_info = {name: info for name, info in old.file_info.items() if name in split.rest}
-    if old.preview_file in split.rest:
+    if old.preview_file in split.rest or in_sub_folder(old.preview_file or ""):
         group.preview_file = old.preview_file
     else:
         group.preview_file = next((f"{folder}/{old.preview_file}" for folder, model in folders.items()
@@ -315,7 +336,14 @@ def split_model(directory: Path, split: Split, seen: str, label: str = "", least
             ignore_files(directory, ignored)
         if recorded:
             what = source / SIDECAR_NAME
+            content = what.read_bytes()
             _remove_record(what)
+            undo.append(lambda: _restore(source / SIDECAR_NAME, content))
+            what = source  # now the sub-folders are no longer part of the model
+            for folder, record in _sub_models(old, home, [home / name for name in moving] if dissolving else [directory]):
+                what = folder / SIDECAR_NAME
+                write_sidecar(folder, record)
+                undo.append(what.unlink)
     except OSError as error:
         left = take_back(undo)
         done = "Nothing was changed." if not left else (
@@ -330,7 +358,7 @@ def split_model(directory: Path, split: Split, seen: str, label: str = "", least
             not_deleted.append(name)
     if not dissolving:
         return Outcome(directory, not_deleted)
-    return Outcome(home, not_deleted, source if not_deleted or not _remove_folder(source) else None)
+    return Outcome(home, not_deleted, [home / name for name in moving], source if not_deleted or not _remove_folder(source) else None)
 
 
 def _remove_folder(directory: Path) -> bool:

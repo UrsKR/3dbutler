@@ -56,8 +56,9 @@ class ProblemKind(Enum):
     INNER_MODEL = "Not shown: a model inside another model"
     NESTED_GROUP = "Group folder inside a group or model folder"  # SPEC-014 GRP-10, Q-115
     ADOPTION_FAILED = "Could not be adopted"
-    INVALID_SIDECAR = "Invalid sidecar file"
-    DUPLICATE_ID = "Same id as another model (copied directory?)"
+    UNREADABLE = "Cannot be read"  # Q-433
+    INVALID_SIDECAR = "Details cannot be read"  # Q-439
+    DUPLICATE_ID = "Not shown: a copy with the same ID as another model"
     GROUP_WITHOUT_MEMBERS = "Group without members"  # SPEC-014 GRP-26
     LOOSE_FILES = "Files outside any model folder"
     ONLY_OTHER_FILES = f"Folder with only other files, no {model_types_text()}"
@@ -75,6 +76,11 @@ class Problem:
     path: Path
     detail: str = ""
     fix: str = ""  # SPEC-041: the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
+
+    @property
+    def folder_exists(self) -> bool:
+        """FIX-06; os.path: also if the folder around it cannot be read."""
+        return os.path.isdir(self.path)
 
 
 class Reason(Enum):
@@ -316,7 +322,7 @@ def model_folders(directory: Path) -> tuple[list[str], list[str]]:
             path = (inside / name).as_posix()
             if folder_ignored(directory / path):  # SPEC-050 CLN-06
                 continue
-            if any((directory / path / record).is_file() for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
+            if any(os.path.isfile(directory / path / record) for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
                 left_out.append(path)
             else:
                 kept.append(name)
@@ -325,13 +331,19 @@ def model_folders(directory: Path) -> tuple[list[str], list[str]]:
     return sorted(own, key=lambda path: path.casefold().split("/")), left_out
 
 
-def model_files(directory: Path) -> list[FileEntry]:
+def model_files(directory: Path, strict: bool = True) -> list[FileEntry]:
     """SPEC-059 SUB-01, SUB-07: the files of a model: those directly in its folder, then those in its sub-folders,
-    named by their path in the model folder ("Base/base.stl")."""
+    named by their path in the model folder ("Base/base.stl"). Raises OSError if a sub-folder cannot be read; without
+    strict, it is left out: the library is shown nevertheless and reports it (Q-433)."""
     files = list_files(directory)
     for folder in model_folders(directory)[0]:
-        files.extend(FileEntry(f"{folder}/{f.name}", f.category, f.size, f.modified)
-                     for f in list_files(directory / folder))
+        try:
+            inside = list_files(directory / folder)
+        except OSError:
+            if strict:
+                raise
+            continue
+        files.extend(FileEntry(f"{folder}/{f.name}", f.category, f.size, f.modified) for f in inside)
     return files
 
 
@@ -459,6 +471,7 @@ def scan_library(root: Path, top: Path | None = None) -> ScanResult:
         asked.add(path)
         result.questions.append(Question(path, reason))
 
+    result.problems += [Problem(ProblemKind.UNREADABLE, path, reason) for path, reason in unreadable]
     group_dirs: dict[Path, GroupEntry] = {}
     seen_ids: dict[str, Path] = {}
     for folder in folders:
@@ -560,7 +573,7 @@ def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path
     """Index entry for a model directory; its category path from its location (CAT-01), for a member from its
     group's (SPEC-014 GRP-08)."""
     return ModelEntry(record=record, directory=directory, path=category_path(root, group_dir or directory),
-                      files=model_files(directory))
+                      files=model_files(directory, strict=False))
 
 
 # --- index -------------------------------------------------------------------------------
@@ -631,12 +644,15 @@ class Library:
         self.adoption_label = LABEL
         self.refresh()
 
-    def refresh(self, adopt: bool = False) -> AdoptionReport:
+    def refresh(self, adopt: bool = False, within: list[Path] | None = None) -> AdoptionReport:
         """Read the library again. With adopt (only the rescan button, SPEC-004 ADD-01), new model folders
-        that can be adopted get a sidecar first (ADD-03), and what an interrupted import left is removed (ADD-45)."""
+        that can be adopted get a sidecar first (ADD-03); after an answer or a fix, only those in the folders within
+        (Q-438). What an interrupted import left is removed (ADD-45)."""
         if adopt:
             remove_leftovers(self.root)
         result = scan_library(self.root)
+        if within is not None:
+            result.candidates = [p for p in result.candidates if any(p == f or f in p.parents for f in within)]
         report = AdoptionReport(not_adoptable=result.not_adoptable)
         spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
         self.adoption_label = label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a

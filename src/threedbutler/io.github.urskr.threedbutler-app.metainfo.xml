@@ -28,6 +28,18 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.4" date="2026-12-26">
+      <description>
+        <ul>
+          <li>A folder that cannot be read no longer keeps the whole library from being shown; it is listed as a problem</li>
+          <li>When a model is split, its sub-folders become models at once and take over the details, too</li>
+          <li>Models made by splitting, and groups made from a model, keep the date on which the model was added</li>
+          <li>"Create model folder(s)" keeps files like "goblin" and "goblin_supported" together, and happens completely or not at all</li>
+          <li>Fixing a problem or answering a question adopts new folders only in the folder concerned</li>
+          <li>Two headings in the list of problems are easier to understand</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.3" date="2026-12-26">
       <description>
         <ul>

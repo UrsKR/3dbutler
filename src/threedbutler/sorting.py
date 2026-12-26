@@ -189,6 +189,7 @@ def _group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None
     group = GroupRecord.new(view.record.title if view.record else folder.name)
     if view.record:
         group.description, group.preview_file = view.record.description, view.record.preview_file
+        group.created_at, group.extra = view.record.created_at, dict(view.record.extra)  # Q-437
         group.file_info = {name: info for name, info in view.record.file_info.items() if not in_sub_folder(name)}
     undo.append(lambda: (folder / GROUP_RECORD_NAME).unlink(missing_ok=True))
     _write_group(folder, group)

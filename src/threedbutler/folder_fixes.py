@@ -1,15 +1,13 @@
 """Fixing folder problems from the problems list (SPEC-041).
 
-FIX-01 "Create model folder(s)": loose model files of a folder are grouped by their name without
-extension (ignoring case, Q-185); each group moves into a new folder named by LIB-05, which the
-following rescan adopts as a model (FIX-05). FIX-02 "Delete folder": only a folder holding nothing but
+FIX-01 "Create model folder(s)": loose model files of a folder are grouped by their names (Q-435); each group moves
+into a new folder named by LIB-05, which the following rescan adopts as a model (FIX-05). FIX-02 "Delete folder": only a folder holding nothing but
 ignored files, never a subfolder, hidden ones included (Q-188).
 
-SPEC-043: the same grouping moves a group's own model files into new member folders (OWN-01 to OWN-08).
+SPEC-043: a group's own model files are moved into new member folders (OWN-01 to OWN-08).
 """
 
 import shutil
-from collections.abc import Callable
 from pathlib import Path
 
 from .discovery import source_links
@@ -20,10 +18,15 @@ from .linkfiles import is_link_file
 from .naming import sanitize_name
 from .renaming import without_group_title
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, write_sidecar
+from .splitting import propose
 
 
 class FixError(Exception):
     """A fix could not be done (completely); the message is shown to the user."""
+
+
+def _stem(name: str) -> str:
+    return Path(name).stem
 
 
 def _visible_files(folder: Path) -> list[str]:
@@ -41,9 +44,19 @@ def _unique(taken: set[str], name: str) -> str:
     return candidate
 
 
-def plan_model_folders(folder: Path, name_for: Callable[[str], str] = str) -> list[tuple[str, list[str]]]:
-    """The model folders FIX-01 would create in folder: (folder name, files), sorted by folder name. name_for makes
-    the name of a folder from that of its files (without extension)."""
+def plan_model_folders(folder: Path) -> list[tuple[str, list[str]]]:
+    """The model folders FIX-01 would create in folder: (folder name, files), sorted by folder name. The files belong
+    together as in "By name" of splitting (Q-435)."""
+    files = _visible_files(folder)
+    groups = []
+    for model in propose(files)[0]:
+        members = sorted(model.files, key=lambda name: (not is_model_file(name), name))
+        groups.append((next(s for s in map(_stem, members) if s.strip().casefold() == model.title.casefold()), members))
+    return _with_folder_names(folder, groups)
+
+
+def _by_exact_name(folder: Path) -> list[tuple[str, list[str]]]:
+    """GRP-32: the model files with the same name without extension, ignoring case, and the other files of this name."""
     files = _visible_files(folder)
     groups: dict[str, list[str]] = {}
     for name in files:  # sorted, so the first model file of a group gives its name
@@ -53,11 +66,16 @@ def plan_model_folders(folder: Path, name_for: Callable[[str], str] = str) -> li
         key = Path(name).stem.casefold()
         if not is_model_file(name) and key in groups:
             groups[key].append(name)
+    return [(Path(members[0]).stem, members) for members in groups.values()]
+
+
+def _with_folder_names(folder: Path, groups: list[tuple[str, list[str]]]) -> list[tuple[str, list[str]]]:
+    """Each group of files with the name of its new folder, made from the given one (LIB-05), sorted by it."""
     taken = {p.name for p in folder.iterdir()}
     plan = []
-    for members in sorted(groups.values(), key=lambda m: Path(m[0]).stem.casefold()):
+    for wanted, members in sorted(groups, key=lambda group: group[0].casefold()):
         try:
-            name = sanitize_name(name_for(Path(members[0]).stem))
+            name = sanitize_name(wanted)
         except ValueError:
             name = "Model"
         name = _unique(taken, name)
@@ -67,22 +85,23 @@ def plan_model_folders(folder: Path, name_for: Callable[[str], str] = str) -> li
 
 
 def create_model_folders(folder: Path) -> list[Path]:
-    """FIX-01; stops at the first failure and names what was done (FIX-05)."""
+    """FIX-01; completely or not at all (Q-434)."""
     created: list[Path] = []
-    for name, members in plan_model_folders(folder):
-        target = folder / name
-        moved: list[str] = []
-        try:
+    moved: list[tuple[Path, Path]] = []
+    failed = ""
+    try:
+        for name, files in plan_model_folders(folder):
+            target = folder / name
+            failed = f"The folder {name} could not be created"
             target.mkdir()
             created.append(target)
-            for member in members:
-                (folder / member).rename(target / member)
-                moved.append(member)
-        except OSError as error:
-            done = f"Created {', '.join(p.name for p in created)}. " if created else ""
-            failed = next((m for m in members if m not in moved), name)
-            raise FixError(f"{done}{failed} could not be moved into {name}: {error.strerror or error}. "
-                           "The list shows the current state.") from error
+            for file in files:
+                failed = f"{file} could not be moved into {name}"
+                (folder / file).rename(target / file)
+                moved.append((folder / file, target / file))
+    except OSError as error:
+        left = _undo_new_folders(created, moved)
+        raise FixError(f"{failed}: {error.strerror or error}. {left or 'Nothing was changed.'}") from error
     return created
 
 
@@ -90,7 +109,8 @@ def plan_member_folders(group_dir: Path) -> list[tuple[str, list[str]]]:
     """SPEC-043 OWN-02, OWN-03: the member folders to create from the group's own model files, as FIX-01;
     with exactly one, the group's link files go along too. Named without the title of the group (GRP-32)."""
     title = read_group_record(group_dir).title
-    plan = plan_model_folders(group_dir, lambda stem: without_group_title(stem, title))
+    plan = _with_folder_names(group_dir, [(without_group_title(stem, title), files)
+                                          for stem, files in _by_exact_name(group_dir)])
     if len(plan) == 1:
         name, files = plan[0]
         links = [f for f in _visible_files(group_dir) if is_link_file(f) and f not in files]
@@ -132,13 +152,13 @@ def create_member_folders(group_dir: Path) -> list[Path]:
         group.updated_at = now_iso()
         write_group_record(group_dir, group)
     except OSError as error:
-        left = _undo_member_folders(created, moved)
+        left = _undo_new_folders(created, moved)
         raise FixError(f"{failed}: {error.strerror or error}. {left or 'Nothing was changed.'}") from error
     return created
 
 
-def _undo_member_folders(created: list[Path], moved: list[tuple[Path, Path]]) -> str:
-    """GRP-36: files back, new folders gone; returns what could not be undone, "" if nothing is left. A folder that
+def _undo_new_folders(created: list[Path], moved: list[tuple[Path, Path]]) -> str:
+    """FIX-01, GRP-36: files back, new folders gone; returns what could not be undone, "" if nothing is left. A folder that
     still has files keeps its record."""
     left = []
     for before, after in reversed(moved):

@@ -24,7 +24,7 @@ models, and a rescan takes in folders that the user has put into the library wit
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-01 | When the user presses "Rescan library", every new clear folder with model files becomes a model. This happens at no other time: not at the start and not in the background. | Must |
+| ADD-01 | When the user presses "Rescan library", every new clear folder with model files becomes a model. This happens at no other time: not at the start and not in the background. Answers and fixes in area "Sorting out folders" adopt folders only in the folder they are about (FIX-05). | Must |
 | ADD-03 | The only thing written is a record in the folder. Its title is the name of the folder without spaces at the start and end. Nothing is moved or renamed. | Must |
 | ADD-08 | The new model gets the keyword "auto-adopted", so that models without details can be found and completed. | Must |
 | ADD-09 | Afterwards, 3D Butler says how many models were adopted, with a link that shows only these, how many folders could not be adopted, and how many are unclear. If there is nothing to say, no message appears. | Must |
@@ -94,7 +94,7 @@ models, and a rescan takes in folders that the user has put into the library wit
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | CLN-17 | If the folder of a model has a record, the new model takes over its title, description, creator, license, keywords, source links, part names, chosen thumbnail and unknown fields; its source links then come only from the record. It gets an ID of its own, and it counts as added now. A folder with a group record is imported as a group in the same way. | Must |
-| CLN-23 | If several records are combined or a model becomes a group, the details follow the rules for the library (area "Sorting out folders"). Where models that become one differ in description, creator or license, this detail is left empty. | Must |
+| CLN-23 | If several records are combined or a model becomes a group, the details follow the rules for the library (area "Sorting out folders"); if a folder with a record becomes several models, its sub-folders without one get its details, too. Where models that become one differ in description, creator or license, this detail is left empty. | Must |
 | CLN-24 | The user is told before the import which folders bring details along, and before and after it which details are not taken over. If a record cannot be read, the folder is imported without its details. | Must |
 
 ## Acceptance criteria

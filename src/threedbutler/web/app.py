@@ -320,14 +320,14 @@ class AppState:
                 raise LibraryNotFound(root)
             return self._library
 
-    def rescan(self, adopt: bool = False) -> None:
-        """adopt only for the rescan button (SPEC-004 ADD-01)."""
+    def rescan(self, adopt: bool = False, within: list[Path] | None = None) -> None:
+        """adopt for the rescan button (SPEC-004 ADD-01), and after an answer or a fix for the folders within (Q-438)."""
         if adopt:
             self.library()  # build the index first if no page has been shown yet
         with self._lock:
             if self._library is None:
                 return
-            report = self._library.refresh(adopt=adopt)
+            report = self._library.refresh(adopt=adopt, within=within)
             if adopt:
                 self.last_rescan = report
 
@@ -674,7 +674,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         reported = {inner_path(p.path, library.root): p for p in library.problems}
         problem = reported.get(key)
         messages: list[tuple[str, str]] = []
-        if action == "reveal" and problem and problem.path.is_dir():
+        concerned: list[Path] = []  # new folders are adopted only there (Q-438)
+        if action == "reveal" and problem and problem.folder_exists:
             try:
                 opener.reveal(problem.path)
             except OSError as exc:
@@ -685,6 +686,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if action == "create-models" and problem and problem.fix == CREATE_MODELS:
             try:
                 created = create_model_folders(problem.path)
+                concerned = created if problem.path == library.root else [problem.path]
                 names = ", ".join(c.name for c in created)
                 messages.append(("notice", f"Created {plural(len(created), 'model folder')}: {names}."))
             except FixError as exc:
@@ -715,12 +717,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return render(request, "not_found.html", status_code=404)
             try:
                 await run_in_threadpool(ask_again, library.root / key, name, separate)
+                concerned = [] if library.root / key == library.root else [library.root / key]
             except OSError as exc:
                 messages.append(("warning", f"The note for {name or key} could not be changed: {exc.strerror or exc}"))
         else:
             return render(request, "not_found.html", status_code=404)
         try:  # FIX-05: the list shows the new state; new model folders are adopted (ADD-01)
-            state.rescan(adopt=True)
+            state.rescan(adopt=True, within=concerned)
             thumbnails.prune(thumbnail_ids())
         except (LibraryNotFound, SettingsError, OSError):
             pass
@@ -2382,7 +2385,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if what in (IGNORE, SEVERAL):
             text += SEE_SETTINGS
         state.fix_messages = [("notice", text)]
-        state.rescan(adopt=what == SEVERAL)  # there, the sub-folders are adopted like new folders
+        state.rescan(adopt=what == SEVERAL, within=[view.question.path])  # its sub-folders are adopted like new folders
         thumbnails.prune(thumbnail_ids())  # PRV-13
         return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
 
@@ -2467,7 +2470,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                      f"{exc} Please check the new proposal.")
         except SplitRefused as exc:
             return folder_split_page(request, key, folder, split, by, seen, 400, str(exc))
-        state.rescan(adopt=True)
+        state.rescan(adopt=True, within=outcome.moved if split.result == DISSOLVE else [folder])
         thumbnails.prune(thumbnail_ids())  # PRV-13
         category = [("notice", f"{folder.name} is a category with separate models now.")]
         state.fix_messages = [*(category if split.result == SEPARATE else dissolved(folder, split, outcome)),
