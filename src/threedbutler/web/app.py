@@ -44,12 +44,16 @@ from ..deleting import (
 )
 from ..discovery import LABEL, AdoptionReport
 from ..editing import (
+    GROUP_FIELDS,
+    MODEL_FIELDS,
     ConcurrentChange,
     InvalidSourceLinks,
+    change_field,
     change_keywords,
     fingerprint,
     prepare_group_update,
     prepare_update,
+    read_field,
 )
 from ..files import add_files
 from ..filetypes import (
@@ -459,6 +463,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         picture."""
         return f"/models/{model.record.id}/picture/{quote(entry.name)}?v={thumbnails.key(model.record.id, entry)}"
 
+    def system_cursor() -> bool:
+        """SPEC-063 INE-15."""
+        try:
+            return state.settings().system_cursor
+        except SettingsError:
+            return False
+
     def current_appearance() -> str:
         try:
             return state.settings().appearance
@@ -474,6 +485,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     def render(request: Request, name: str, status_code: int = 200, **context):
         context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
+        context.setdefault("system_cursor", system_cursor())
         context.setdefault("whats_new", whats_new())
         if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
             context.setdefault("rescan", state.last_rescan)
@@ -700,7 +712,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 pass
         if library:
             extra["messages"], state.fix_messages = state.fix_messages, []
-        values = {"error": error, "library_root": settings.library_root or "", "chosen": settings.appearance} | extra
+        values = {"error": error, "library_root": settings.library_root or "", "chosen": settings.appearance,
+                  "cursor_choice": settings.system_cursor} | extra
         return render(request, "settings.html", status_code=status_code, first_start=first_start, library=library,
                       override=state.library_override, launcher=app.state.launchers, packaged=packaged, **values)
 
@@ -722,10 +735,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except SettingsError:
             current = Settings(None)
         chosen = str(form.get("appearance") or current.appearance)  # APP-07: absent on first start
+        forced = "on" in form.getlist("system_cursor") if "system_cursor" in form else current.system_cursor  # INE-15
 
         def refused(error: str):
             return settings_page(request, first_start=False, status_code=400, error=error, library_root=root_text,
-                                 chosen=chosen if chosen in APPEARANCES else current.appearance)
+                                 chosen=chosen if chosen in APPEARANCES else current.appearance,
+                                 cursor_choice=forced)
 
         if chosen not in APPEARANCES:
             return refused(f"Unknown appearance {chosen!r}.")
@@ -737,7 +752,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
                 return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
-        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen))  # NEW-02
+        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen,
+                                                system_cursor=forced))  # NEW-02
         if not state.library_override:
             app.state.library_root = root
         target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # SPEC-061 DLG-04
@@ -1844,6 +1860,44 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                    "Nothing was saved; these are the current keywords.")
         state.add(model.directory)
         return keywords_answer(model.directory, record)
+
+    # --- one field at a time (SPEC-063 INE-01, INE-06, INE-07) ------------------------------------
+
+    def field_entry(library: Library, kind: str, entry_id: str, field: str):
+        """The model or group whose field may be edited in place, or None."""
+        if kind == "models" and field in MODEL_FIELDS:
+            return library.get(entry_id)
+        return library.get_group(entry_id) if kind == "groups" and field in GROUP_FIELDS else None
+
+    @app.get("/{kind}/{entry_id}/fields/{field}")
+    def field_value(request: Request, kind: str, entry_id: str, field: str):
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"error": "The library is not available."}, status_code=503)
+        entry = field_entry(library, kind, entry_id, field)
+        if entry is None:
+            return JSONResponse({"error": "No longer exists."}, status_code=404)
+        value, stamp = read_field(entry.directory, field)
+        return JSONResponse({"value": value, "fingerprint": stamp})
+
+    @app.post("/{kind}/{entry_id}/fields/{field}")
+    async def field_change(request: Request, kind: str, entry_id: str, field: str):
+        library, response = library_or_page(request)
+        if response:
+            return JSONResponse({"error": "The library is not available."}, status_code=503)
+        entry = field_entry(library, kind, entry_id, field)
+        if entry is None:
+            return JSONResponse({"error": "No longer exists."}, status_code=404)
+        form = await request.form()
+        try:
+            change_field(entry.directory, str(form.get("fingerprint", "")), field, str(form.get("value", "")))
+        except InvalidSourceLinks as exc:  # DET-05b
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        except ConcurrentChange:  # MOD-09
+            return JSONResponse({"error": "Changed elsewhere meanwhile (another tab or an edit by hand). Nothing was "
+                                          "saved. Copy your text, then cancel and open the field again."}, status_code=409)
+        state.add(entry.directory)
+        return JSONResponse({"saved": True})
 
     # --- tidying file names (SPEC-034 TDY-01 to TDY-06, D-2, D-3) --------------------------------
 

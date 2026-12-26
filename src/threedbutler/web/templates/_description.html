@@ -1,0 +1,7 @@
+{# SPEC-063 INE-01, INE-02, INE-12: field-panel.js makes the heading open the field, or offers "Add description" #}
+{% macro description_block(record) %}
+<section class="description-block" data-field="description">
+    {% if record.description %}<h2>Description</h2>
+    <div class="description">{{ record.description }}</div>{% endif %}
+  </section>
+{%- endmacro %}

@@ -2,17 +2,19 @@
 {% from "_icons.html" import own_icon %}
 {% from "_category.html" import category_path, grouping_icon, split_icon, trail %}
 {% from "_path_field.html" import path_choices %}
+{% from "_description.html" import description_block %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
 <script src="{{ static('sections.js') }}" defer></script>
 <script src="{{ static('keyword-panel.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
+<script src="{{ static('field-panel.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block trail %}{{ trail(model, member_of) }}{% endblock %}
 {% block content %}
 {% set r = model.record %}
-<article class="details">
+<article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-063 #}
   <div class="details-head">
   <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>
@@ -35,14 +37,14 @@
     {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
     {% if license and license.button %}{% set button_src = "/static/vendor/" ~ license.button %}{% elif license and license.foundry_button %}{% set initial = r.source_urls|foundry_initial %}{% set button_src = "/license-buttons/standard-license/" ~ initial ~ ".svg" if initial else "/static/standard-license.svg" %}{% else %}{% set button_src = none %}{% endif %}
     <dl class="fields{% if button_src %} with-badge{% endif %}">
-      <dt>Creator</dt><dd class="beside-badge">{% if r.creator_name is own_creation %}{{ own_icon(decorative=True) }} {{ own_creation }}{% else %}{{ value(r.creator_name) }}{% endif %}</dd>{# SPEC-031 OWN-03 #}
+      <dt>Creator</dt><dd class="beside-badge" data-field="creator_name">{% if r.creator_name is own_creation %}{{ own_icon(decorative=True) }} {{ own_creation }}{% else %}{{ value(r.creator_name) }}{% endif %}</dd>{# SPEC-031 OWN-03 #}
       {% if button_src %}{% set img %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endset %}{# SPEC-036 LCS-10 to LCS-14: to the right of Creator and License; the name is the accessible link #}
       <dd class="license-badge" aria-hidden="true">{% if license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer" tabindex="-1">{{ img }}</a>{% else %}{{ img }}{% endif %}</dd>
       {% endif %}
-      <dt>License</dt><dd class="beside-badge">{% if license and license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ r.license }}</a>{% else %}{{ value(r.license) }}{% endif %}</dd>
+      <dt>License</dt><dd class="beside-badge" data-field="license">{% if license and license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ r.license }}</a>{% else %}{{ value(r.license) }}{% endif %}</dd>
       {% if license and license.note %}<dd class="license-note hint">{{ license.note }}</dd>{% endif %}{# LCS-14: below the button #}
       <dt>Source links</dt>
-      <dd>{% for url in r.source_urls %}
+      <dd data-field="source_urls">{% for url in r.source_urls %}
             <div>{% if is_web_url(url) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>{% else %}{{ url }}{% endif %}</div>
           {% else %}{{ value(none) }}{% endfor %}</dd>
     </dl>
@@ -114,10 +116,7 @@
   {% endif %}
   </div>
 
-  {% if r.description %}
-  <h2>Description</h2>
-  <section class="description">{{ r.description }}</section>
-  {% endif %}
+  {{ description_block(r) }}
 
   <section class="file-list" aria-label="Files">
     <div class="files-header">
@@ -205,6 +204,8 @@
 
   <p class="hint">Directory: <code>{{ model.directory }}</code></p>
 </article>
+<datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# SPEC-031 OWN-02 #}
+<datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# SPEC-036 LCS-06 #}
 <datalist id="keyword-suggestions">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>{# SPEC-051 KWO-08, KEY-04 #}
 {{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
 {% endblock %}

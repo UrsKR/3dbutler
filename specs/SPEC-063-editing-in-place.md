@@ -1,6 +1,6 @@
 # SPEC-063: Editing in place on the details page
 
-- Status: Approved (user, 2026-12-26); roadmap step 25; building starts when the user says so
+- Status: Approved (user, 2026-12-26); roadmap step 25; 25a (INE-01 to INE-07, INE-12 to INE-15) built 2026-12-26, check by the user open; 25b and 25c not started
 - Owner: (user)
 - Related: SPEC-006 (DET-02, DET-05, DET-05a, DET-05b, DET-13), SPEC-001 (LIB-14, LIB-14a, D-1), SPEC-002 (MOD-02, MOD-09),
   SPEC-014 (GRP-13, GRP-16), SPEC-027 (part names), SPEC-029 (D-2, deleting), SPEC-031 (own creations),
@@ -22,11 +22,11 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 |----|-------------|----------|
 | INE-01 | On the details page of a model, creator, license, source links and description are edited in place; on that of a group, the description. | Must |
 | INE-02 | The label in front of a field ("Creator", "License", "Source links", the heading "Description") is a button that opens the field for editing, with the accessible name "Edit <field> of <title>" (user, 2026-12-26). | Must |
-| INE-03 | A click on the value does the same, unless it is a link: license and source links still open their page (DET-06, DET-15). "not set" opens the field. | Must |
-| INE-04 | What a click will edit is highlighted under the pointer or with the focus, in blue with a gray hairline, as the keywords are (SPEC-062 TRL-09). Label and value of a field are highlighted together, unless the value is a link; then only the label is. | Must |
-| INE-05 | Editing happens in a panel at the field, with "Save" and "Cancel", closed with Esc and saved with Cmd+Enter or Ctrl+Enter; Enter saves in fields of one line. A click outside closes the panel if nothing was changed; otherwise it stays open. Leaving the page with a changed text asks first, as on the edit page (DET-13). Only one panel is open at a time (Q-376). | Must |
+| INE-03 | A field with a label is opened by its label only: a click on the value, on "not set" or on the text of the description does not edit, so that all fields behave alike whether their value is a link or not (user, 2026-12-26; before, values without a link opened the field as well). License and source links open their page (DET-06, DET-15). What has no label is clicked itself: category, keywords and the title (INE-08). | Must |
+| INE-04 | What a click will edit is highlighted under the pointer or with the focus, in blue with a gray hairline, as the keywords are (SPEC-062 TRL-09). For a field with a label, only the label is highlighted. A small pen icon appears next to the label while the pointer is anywhere on the row of the field, also over a link, or the label has the focus; nothing moves (user, 2026-12-26). | Must |
+| INE-05 | Editing happens in a panel at the field, with "Save" and "Cancel", closed with Esc and saved with Cmd+Enter or Ctrl+Enter; Enter saves in fields of one line. A click outside closes the panel if nothing was changed; otherwise it stays open and says "Save or cancel your changes first.". Leaving the page with a changed text asks first, as on the edit page (DET-13). Only one panel is open at a time (Q-376). | Must |
 | INE-06 | The fields offer what the edit page offers today: suggestions for creator (with "own creation") and license, one source link per line, line breaks in the description. The rules are unchanged; a wrong source link is named in the panel and nothing is saved (DET-05b). | Must |
-| INE-07 | Only the edited field is saved; then the page is shown again with the new value, with the same file in the 3D view, and the focus returns to the label. If the model was changed elsewhere meanwhile, nothing is saved, the panel says so and keeps the typed text (MOD-09). | Must |
+| INE-07 | Only the edited field is saved; then the page shows the new value without being loaded again, so that the 3D view and the scroll position stay, and the focus returns to the label. If the model was changed elsewhere meanwhile, nothing is saved, the panel says so and keeps the typed text (MOD-09). | Must |
 | INE-08 | The name of a model or group is edited by clicking the title. If a new name changes the name of the folder or of a file, the preview of old and new names is shown in a dialog before anything is renamed, with warnings and conflicts as today; "Rename and save" carries it out, "Cancel" leads back to the typed name (LIB-14a, SPEC-001 D-1). An empty name is refused (MOD-02). The accessible name is "Rename <title>". | Must |
 | INE-09 | The edit page loses the fields for title, keywords, creator, license, source links and description. It keeps part names, orphaned part names, tidying and deleting files, and for a group its member folders, and is called "Edit files" (Q-377). Its preview of renamed files, when part names change names, is unchanged. | Must |
 | INE-10 | "Edit files" is opened with a pen icon at the heading "Files", next to "Add files"; the links to the edit page in the text below the files lead there. The pen icon at the title is removed (Q-377, Q-379). | Must |
@@ -34,14 +34,14 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 | INE-12 | A model or group without a description shows "Add description" on hover or focus (Q-380). | Must |
 | INE-13 | Without JavaScript the values are plain text and links; editing them needs JavaScript (Q-381). | Must |
 | INE-14 | While the pointer is over a place where a click starts editing in place, it is shown as a pen: the fields and the title here, category and keywords on the details pages and on the overview's cards. Links, icons and buttons keep the hand. Where the pen cannot be shown, the hand appears (Q-382). | Should |
-| INE-15 | The settings offer "Force system cursor", off by default. When it is on, the hand of the system is shown in place of the pen everywhere (user, 2026-12-26). | Must |
+| INE-15 | The settings offer "Force system cursor" on a line of its own below light and dark, off by default. When it is on, the hand of the system is shown in place of the pen everywhere (user, 2026-12-26). | Must |
 
 ## Acceptance criteria
 
 - **AC-1** (INE-02, INE-05, INE-07): Given model "Hook" without a creator, when the user clicks "Creator", types "Maker Max"
   and presses Enter, then the page shows "Maker Max" and nothing else in the record but the time of the change differs.
 - **AC-2** (INE-03): Given "Hook" with the license "CC BY 4.0", a click on "CC BY 4.0" opens the license text, a click on
-  "License" opens the field.
+  "License" opens the field. Given a creator, a click on its name does nothing.
 - **AC-3** (INE-06): Given the source links panel, when `ftp://example.org/x` is saved, then nothing is saved and the panel
   names the entry.
 - **AC-4** (INE-07): Given an open panel and a record changed by hand meanwhile, saving changes nothing, says so and keeps
@@ -57,7 +57,8 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 
 - **AC-11** (INE-05): Given an open panel with unchanged text, a click outside closes it; a second label opens its own panel
   in its place.
-- **AC-12** (INE-14): Given a license that is a link, the pointer is a pen over "License" and a hand over the link.
+- **AC-12** (INE-14): Given a license that is a link, the pointer is a pen over "License" and a hand over the link; over both, a pen icon is shown
+  next to "License".
 - **AC-13** (INE-15): Given new settings, "Force system cursor" is off; when it is switched on and saved, the pointer over
   "License" is a hand, also after a restart.
 

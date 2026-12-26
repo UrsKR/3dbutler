@@ -28,6 +28,7 @@ class Settings:
     library_root: Path | None
     port: int = DEFAULT_PORT
     appearance: str = "system"
+    system_cursor: bool = False  # SPEC-063 INE-15: the hand of the system in place of the pen
     # SPEC-055 NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
     last_seen_version: str = __version__
 
@@ -69,6 +70,7 @@ def load_settings(config_dir: Path) -> Settings:
             library_root=_path(data.get("library_root")),  # a former "slicer_path" is ignored (Q-090)
             port=int(data.get("port", DEFAULT_PORT)),
             appearance=data.get("appearance") if data.get("appearance") in APPEARANCES else "system",
+            system_cursor=data.get("system_cursor") is True,
             last_seen_version=_version(data.get("last_seen_version")),
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
@@ -81,6 +83,7 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         "library_root": str(settings.library_root) if settings.library_root else None,
         "port": settings.port,
         "appearance": settings.appearance,
+        "system_cursor": settings.system_cursor,
         "last_seen_version": settings.last_seen_version,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)

@@ -129,7 +129,10 @@
         } else {
           const theme = body.get("appearance");
           if (url.pathname + url.search !== here()) state.next = url.href;
-          else if (theme) document.documentElement.dataset.theme = theme;  // the page stays, with what was typed in it
+          else if (theme) {  // the settings: the page stays, with what was typed in it
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.toggleAttribute("data-system-cursor", body.getAll("system_cursor").includes("on"));  // SPEC-063 INE-15
+          }
           else state.changed = true;
           close(state);
           return;

@@ -30,6 +30,8 @@
       {% for value, label in [("light", "Light"), ("dark", "Dark"), ("system", "Follow system")] %}
       <label class="radio"><input type="radio" name="appearance" value="{{ value }}"{% if chosen == value %} checked{% endif %}> {{ label }}</label>
       {% endfor %}
+      <input type="hidden" name="system_cursor" value="off">{# SPEC-063 INE-15: an empty checkbox sends nothing #}
+      <label class="radio cursor-choice" title="Shows the usual hand instead of a pen where a click starts editing"><input type="checkbox" name="system_cursor" value="on"{% if cursor_choice %} checked{% endif %}> Force system cursor</label>
     </fieldset>
     {% endif %}
   </form>

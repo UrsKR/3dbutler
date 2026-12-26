@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ appearance or 'system' }}">
+<html lang="en" data-theme="{{ appearance or 'system' }}"{% if system_cursor %} data-system-cursor{% endif %}>{# SPEC-063 INE-15 #}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

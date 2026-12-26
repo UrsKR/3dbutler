@@ -335,6 +335,8 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 /* Appearance choice (SPEC-032 APP-01) */
 fieldset.appearance { border: 1px solid var(--line); border-radius: var(--radius); margin: .8rem 0 0; padding: .4rem .9rem .7rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 fieldset.appearance legend { font-weight: 600; padding: 0 .3rem; }
+.form fieldset.appearance label.cursor-choice { flex-basis: 100%; }
+.form fieldset.appearance { row-gap: .6rem; }
 .form fieldset.appearance label.radio { font-weight: normal; margin: 0; display: inline-flex; align-items: center; gap: .4rem; }
 input[type=radio] { width: auto; margin: 0; }
 
@@ -409,16 +411,42 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
 /* SPEC-048 DEP-14: the panel below the result heading */
 .result-count, .category-path { position: relative; }
-.category-panel { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
+.category-panel, .field-panel { scroll-margin: 1rem; position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
   gap: .4rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; margin: 0; padding: .5rem;
   color: var(--text); font-size: 1rem; font-weight: normal; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / .18); }
-.category-panel label { font-size: .85rem; color: var(--muted); }
-.category-panel input { width: 100%; box-sizing: border-box; }
-.category-panel .panel-status { margin: 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
-.category-panel .panel-status.path-error { color: var(--error); }
-.category-panel .buttons { justify-content: flex-end; gap: .5rem; margin-top: .1rem; }
+.category-panel label, .field-panel label { font-size: .85rem; color: var(--muted); }
+.category-panel input, .field-panel input { width: 100%; box-sizing: border-box; }
+.category-panel .panel-status, .field-panel .panel-status { margin: 0; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
+.category-panel .panel-status.path-error, .field-panel .panel-status.path-error { color: var(--error); }
+.category-panel .buttons, .field-panel .buttons { justify-content: flex-end; gap: .5rem; margin-top: .1rem; }
 .card-category .category-panel { width: max(100%, 18rem); }  /* DEP-19: at the card */
+
+/* SPEC-063: fields edited in place; only the label is clicked (INE-03, INE-04) */
+.details .fields dt, .description-block { position: relative; }
+.field-label { all: unset; cursor: pointer; border-radius: 6px; }
+.fields .field-label { display: inline-block; padding: .1rem .25rem; margin: -.1rem -.25rem; }
+.description-block .field-label { padding: .1rem .4rem; margin: -.1rem -.4rem; }
+.field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
+.field-label svg { margin-left: .35rem; vertical-align: -1px; visibility: hidden; }  /* a hint that the field can be changed */
+.fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible svg,
+.field-label[aria-expanded="true"] svg { visibility: visible; }
+.fields dt:has(+ dd:hover) .field-label svg { visibility: visible; }
+.field-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field-label .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }  /* INE-12 */
+.details-head:hover ~ .description-block .add-hint, .description-block:hover .add-hint,
+.field-label:focus-visible .add-hint { visibility: visible; }
+.field-panel textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.description-block { margin: 1rem 0; }
+.description-block h2 { margin: 0 0 .5rem; }
+.details .description-block .description { margin-top: 0; margin-bottom: 0; }
+.description-block .field-panel { top: -.2rem; left: -.5rem; width: min(44rem, 100%); }  /* over the text it changes */
+/* INE-14, INE-15: a pen where a click starts editing in place, unless the system's cursor is wanted */
+:root:not([data-system-cursor]) :is(.field-label, .keywords-button, .category-button, .category-path-button) {
+  cursor: url("pen.png") 3 21, pointer;
+  cursor: -webkit-image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
+  cursor: image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
+}
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
 .icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }

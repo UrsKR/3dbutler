@@ -4,10 +4,14 @@ import hashlib
 import re
 from pathlib import Path
 
-from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
+from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record, read_record, write_record
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
+
+# SPEC-063 INE-01: the fields edited in place
+MODEL_FIELDS = ("creator_name", "license", "source_urls", "description")
+GROUP_FIELDS = ("description",)
 
 
 class ConcurrentChange(Exception):
@@ -95,6 +99,33 @@ def change_keywords(directory: Path, expected_fingerprint: str, *, add: list[str
         record.updated_at = now_iso()
         write_sidecar(directory, record)
     return record
+
+
+def _record_name(directory: Path) -> str:
+    return GROUP_RECORD_NAME if (directory / GROUP_RECORD_NAME).exists() else SIDECAR_NAME
+
+
+def read_field(directory: Path, field: str) -> tuple[str, str]:
+    """SPEC-063 INE-07: the stored value as text (one source link per line) and the version it belongs to."""
+    stamp = fingerprint(directory, _record_name(directory))
+    value = getattr(read_record(directory), field)
+    return "\n".join(value) if isinstance(value, list) else value or "", stamp
+
+
+def change_field(directory: Path, expected_fingerprint: str, field: str, text: str) -> None:
+    """SPEC-063 INE-06, INE-07: save one field of a model or group; nothing else changes. Raises
+    InvalidSourceLinks and, when the record changed since expected_fingerprint, ConcurrentChange (MOD-09)."""
+    if field == "source_urls":
+        value = parse_source_links(text)
+    else:
+        value = text.strip() if field == "description" else _optional(text)
+    if fingerprint(directory, _record_name(directory)) != expected_fingerprint:
+        raise ConcurrentChange(directory)
+    record = read_record(directory)
+    if value != getattr(record, field):
+        setattr(record, field, value)
+        record.updated_at = now_iso()
+        write_record(directory, record)
 
 
 def prepare_group_update(directory: Path, expected_fingerprint: str, *, description: str,
