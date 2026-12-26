@@ -181,13 +181,16 @@ def test_the_import_ends_if_the_library_disappears(web, library, source, monkeyp
     """AC-ADD-31."""
     put(source, "Hook/hook.stl", "Pot/pot.stl", "Rack/rack.stl")
     away = tmp_path / "away"
+    original = importer.UploadedFile.copy_to
 
-    def disconnect():
+    def disconnect(upload, target):  # after the file is closed: Windows deletes no open files
+        original(upload, target)
+        monkeypatch.setattr(importer.UploadedFile, "copy_to", original)
         shutil.copytree(library, away)  # a disk is taken out: nothing of the path is left
-        shutil.rmtree(library, ignore_errors=True)
+        shutil.rmtree(library)
         raise OSError(5, "Input/output error")
 
-    while_copying(monkeypatch, disconnect)
+    monkeypatch.setattr(importer.UploadedFile, "copy_to", disconnect)
     import_list(web, source, ["Hook", "Pot", "Rack"])
     page = result(web)
     assert "Import stopped" in page and "cannot be reached" in page and "3 folders were not imported" in page
