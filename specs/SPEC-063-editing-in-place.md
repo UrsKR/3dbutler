@@ -1,6 +1,6 @@
 # SPEC-063: Editing in place on the details page
 
-- Status: Approved (user, 2026-12-26); roadmap step 25; 25a (INE-01 to INE-07, INE-12 to INE-15) built 2026-12-26, check by the user open; 25b and 25c not started
+- Status: Approved (user, 2026-12-26); roadmap step 25; 25a (INE-01 to INE-07, INE-12 to INE-15) done 2026-12-26, checked by the user; 25b (INE-08, INE-16) done 2026-12-26, INE-08 checked by the user, check of INE-16 open; 25c and 25d not started
 - Owner: (user)
 - Related: SPEC-006 (DET-02, DET-05, DET-05a, DET-05b, DET-13), SPEC-001 (LIB-14, LIB-14a, D-1), SPEC-002 (MOD-02, MOD-09),
   SPEC-014 (GRP-13, GRP-16), SPEC-027 (part names), SPEC-029 (D-2, deleting), SPEC-031 (own creations),
@@ -27,7 +27,8 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 | INE-05 | Editing happens in a panel at the field, with "Save" and "Cancel", closed with Esc and saved with Cmd+Enter or Ctrl+Enter; Enter saves in fields of one line. A click outside closes the panel if nothing was changed; otherwise it stays open and says "Save or cancel your changes first.". Leaving the page with a changed text asks first, as on the edit page (DET-13). Only one panel is open at a time (Q-376). | Must |
 | INE-06 | The fields offer what the edit page offers today: suggestions for creator (with "own creation") and license, one source link per line, line breaks in the description. The rules are unchanged; a wrong source link is named in the panel and nothing is saved (DET-05b). | Must |
 | INE-07 | Only the edited field is saved; then the page shows the new value without being loaded again, so that the 3D view and the scroll position stay, and the focus returns to the label. If the model was changed elsewhere meanwhile, nothing is saved, the panel says so and keeps the typed text (MOD-09). | Must |
-| INE-08 | The name of a model or group is edited by clicking the title. If a new name changes the name of the folder or of a file, the preview of old and new names is shown in a dialog before anything is renamed, with warnings and conflicts as today; "Rename and save" carries it out, "Cancel" leads back to the typed name (LIB-14a, SPEC-001 D-1). An empty name is refused (MOD-02). The accessible name is "Rename <title>". | Must |
+| INE-08 | The name of a model or group is edited by clicking the title. If a new name changes the name of the folder or of a file, the preview of old and new names is shown in a dialog before anything is renamed, with warnings and conflicts as today; "Rename and save" carries it out, "Cancel" leads back to the panel with the typed name (LIB-14a, SPEC-001 D-1). An empty name is refused (MOD-02). The accessible name is "Rename <title>". The field is called "Title", as everywhere. A name that changes no folder or file name is saved without a preview. The pen icon of INE-04 follows with 25c, when the icon for the edit page is gone. | Must |
+| INE-16 | The list of files in the preview of a rename can be collapsed; its heading says how many files are renamed and how many stay as they are. It is open at first. A long list scrolls within itself, so that the folder name, warnings and buttons stay in view. This holds wherever the list is shown (renaming, tidying, edit page) (user, 2026-12-26). | Must |
 | INE-09 | The edit page loses the fields for title, keywords, creator, license, source links and description. It keeps part names, orphaned part names, tidying and deleting files, and for a group its member folders, and is called "Edit files" (Q-377). Its preview of renamed files, when part names change names, is unchanged. | Must |
 | INE-10 | "Edit files" is opened with a pen icon at the heading "Files", next to "Add files"; the links to the edit page in the text below the files lead there. The pen icon at the title is removed (Q-377, Q-379). | Must |
 | INE-11 | "Delete model" and "Delete group" are a trash icon, the last one at the title, red under the pointer, with these words as tooltip and accessible name. It opens the question of today as a dialog; "Cancel" leads back to the details page (Q-378). | Must |
@@ -49,6 +50,8 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 - **AC-5** (INE-08): Given "Hook" with `Hook.stl`, when the title is changed to "Wall hook", then a dialog shows the old and
   new names; "Cancel" changes nothing, "Rename and save" renames folder and file, and the page keeps its address.
 - **AC-6** (INE-08): Given a conflict of file names, the dialog names it and offers no "Rename and save".
+- **AC-14** (INE-16): Given a model with 300 files, the preview shows "300 files to rename" and its buttons without scrolling
+  the dialog; the list can be scrolled and collapsed, and the rename is carried out.
 - **AC-7** (INE-01, INE-08): Name and description of a group are edited in the same way; its members keep their names.
 - **AC-8** (INE-09, INE-10): The page "Edit files" has part names and files, but none of the other fields; the pen icon at
   "Files" opens it.
@@ -65,9 +68,10 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 ## Build steps
 
 - **25a:** creator, license, source links, description (INE-01 to INE-07, INE-12 to INE-15).
-- **25b:** the name with its preview dialog (INE-08).
+- **25b:** the name with its preview dialog (INE-08) and its collapsible list of files (INE-16).
 - **25c:** the rest of the edit page, the pen icon at "Files", deleting (INE-09 to INE-11). Until then the edit page stays
   complete.
+- **25d:** review and refinement of the user interface of the whole step, together with the user (user, 2026-12-26).
 
 ## Out of scope
 

@@ -19,7 +19,7 @@
   <form method="post" action="{{ base }}/tidy" class="form">
     <input type="hidden" name="signature" value="{{ plan.signature }}">
     <div class="buttons decide">
-      <a class="button" href="{{ base }}/edit" data-cancel>Cancel</a>
+      <a class="button" href="{{ base }}/edit" data-cancel autofocus>Cancel</a>
       {% if plan.changes and not plan.conflicts %}<button type="submit" class="primary">Tidy file names</button>{% endif %}
     </div>
   </form>

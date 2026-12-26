@@ -10,8 +10,8 @@ from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
 
 # SPEC-063 INE-01: the fields edited in place
-MODEL_FIELDS = ("creator_name", "license", "source_urls", "description")
-GROUP_FIELDS = ("description",)
+MODEL_FIELDS = ("title", "creator_name", "license", "source_urls", "description")
+GROUP_FIELDS = ("title", "description")  # the title is changed by renaming (INE-08)
 
 
 class ConcurrentChange(Exception):

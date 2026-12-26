@@ -78,7 +78,14 @@ from ..folder_fixes import (
 )
 from ..folder_import import import_folder, preview_folder, values_of
 from ..gcode import print_details
-from ..groups import GROUP_RECORD_NAME, forget_member, read_group_record, write_group_record
+from ..groups import (
+    GROUP_RECORD_NAME,
+    forget_member,
+    noun,
+    read_group_record,
+    read_record,
+    write_group_record,
+)
 from ..ignoring import ask_again
 from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
@@ -1863,11 +1870,88 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- one field at a time (SPEC-063 INE-01, INE-06, INE-07) ------------------------------------
 
+    CHANGED_ELSEWHERE = ("Changed elsewhere meanwhile (another tab or an edit by hand). Nothing was saved. Copy your "
+                         "text, then cancel and open the field again.")
+
     def field_entry(library: Library, kind: str, entry_id: str, field: str):
         """The model or group whose field may be edited in place, or None."""
         if kind == "models" and field in MODEL_FIELDS:
             return library.get(entry_id)
         return library.get_group(entry_id) if kind == "groups" and field in GROUP_FIELDS else None
+
+    def title_plan(entry, title: str, stamp: str):
+        """INE-08: the record and the plan of its new title. Raises ValueError when no name is left (MOD-02) and
+        ConcurrentChange (MOD-09)."""
+        if read_field(entry.directory, "title")[1] != stamp:
+            raise ConcurrentChange(entry.directory)
+        record = read_record(entry.directory)
+        if not title.strip():
+            raise ValueError(f"A {noun(record)} needs a title.")
+        return record, plan_rename(entry.directory, record, title)
+
+    async def title_change(entry, title: str, stamp: str):
+        """Saved at once if no folder or file changes its name; otherwise the address of the preview (LIB-14a)."""
+        try:
+            record, plan = title_plan(entry, title, stamp)
+        except ConcurrentChange:
+            return JSONResponse({"error": CHANGED_ELSEWHERE}, status_code=409)
+        except ValueError as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        if title.strip() == record.title:
+            return JSONResponse({"saved": True})
+        if plan.changes or plan.conflicts:
+            query = urlencode({"title": title.strip(), "fingerprint": stamp})
+            return JSONResponse({"preview": f"{entry.url}/rename?{query}"})
+        try:
+            state.add(await run_in_threadpool(apply_rename, plan, record))
+        except RenameFailed as exc:
+            return JSONResponse({"error": str(exc)}, status_code=500)
+        return JSONResponse({"saved": True})
+
+    def rename_page(request: Request, entry, title: str, stamp: str, status_code: int = 200, error: str | None = None):
+        try:
+            _, plan = title_plan(entry, title, stamp)
+        except (ConcurrentChange, ValueError) as exc:
+            changed = isinstance(exc, ConcurrentChange)
+            plan, error = None, CHANGED_ELSEWHERE if changed else str(exc)
+            status_code = 409 if changed else 400
+            if request.method == "GET":
+                status_code = 200  # shown in the dialog (page-dialog.js)
+        return render(request, "rename.html", status_code=status_code, entry=entry, plan=plan, title=title,
+                      fingerprint=stamp, error=error)
+
+    @app.get("/{kind}/{entry_id}/rename")
+    def rename_preview(request: Request, kind: str, entry_id: str, title: str = "", fingerprint: str = ""):
+        library, response = library_or_page(request)
+        if response:
+            return response
+        entry = field_entry(library, kind, entry_id, "title")
+        if entry is None:
+            return render(request, "not_found.html", status_code=404)
+        return rename_page(request, entry, title, fingerprint)
+
+    @app.post("/{kind}/{entry_id}/rename")
+    async def rename_entry(request: Request, kind: str, entry_id: str):
+        """INE-08: carries out exactly what the preview showed (SPEC-001 D-1)."""
+        library, response = library_or_page(request)
+        if response:
+            return response
+        entry = field_entry(library, kind, entry_id, "title")
+        if entry is None:
+            return render(request, "not_found.html", status_code=404)
+        form = await request.form()
+        title, stamp = str(form.get("title", "")), str(form.get("fingerprint", ""))
+        try:
+            record, plan = title_plan(entry, title, stamp)
+        except (ConcurrentChange, ValueError):
+            return rename_page(request, entry, title, stamp)
+        if plan.conflicts or str(form.get("signature", "")) != plan.signature:
+            return rename_page(request, entry, title, stamp)
+        try:
+            state.add(await run_in_threadpool(apply_rename, plan, record))
+        except RenameFailed as exc:  # LIB-16, SPEC-001 D-5
+            return rename_page(request, entry, title, stamp, 500, str(exc))
+        return RedirectResponse(entry.url, status_code=303)
 
     @app.get("/{kind}/{entry_id}/fields/{field}")
     def field_value(request: Request, kind: str, entry_id: str, field: str):
@@ -1889,13 +1973,14 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if entry is None:
             return JSONResponse({"error": "No longer exists."}, status_code=404)
         form = await request.form()
+        if field == "title":  # INE-08
+            return await title_change(entry, str(form.get("value", "")), str(form.get("fingerprint", "")))
         try:
             change_field(entry.directory, str(form.get("fingerprint", "")), field, str(form.get("value", "")))
         except InvalidSourceLinks as exc:  # DET-05b
             return JSONResponse({"error": str(exc)}, status_code=400)
         except ConcurrentChange:  # MOD-09
-            return JSONResponse({"error": "Changed elsewhere meanwhile (another tab or an edit by hand). Nothing was "
-                                          "saved. Copy your text, then cancel and open the field again."}, status_code=409)
+            return JSONResponse({"error": CHANGED_ELSEWHERE}, status_code=409)
         state.add(entry.directory)
         return JSONResponse({"saved": True})
 

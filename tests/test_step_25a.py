@@ -100,7 +100,7 @@ def test_the_description_of_a_group(web, library):
     assert web.get(f"/groups/{SHELF}/fields/license").status_code == 404
 
 
-@pytest.mark.parametrize("address", [f"/models/{HOOK}/fields/title", f"/models/{HOOK}/fields/id", "/models/none/fields/license",
+@pytest.mark.parametrize("address", [f"/models/{HOOK}/fields/created_at", f"/models/{HOOK}/fields/id", "/models/none/fields/license",
                                      "/groups/none/fields/description"])
 def test_other_fields_and_models_are_refused(web, address):
     assert web.get(address).status_code == 404

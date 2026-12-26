@@ -401,6 +401,9 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .rename-table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .rename-table th, .rename-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .rename-table th { color: var(--muted); font-size: .85rem; }
+.rename-files { margin: .6rem 0 0; }  /* SPEC-063 INE-16 */
+.rename-files > summary { cursor: pointer; width: max-content; padding: .2rem .5rem .2rem 0; color: var(--muted); }
+.rename-scroll { max-height: 40vh; overflow-y: auto; }
 .rename-table .folder td { font-weight: 600; }
 .rename-table .unchanged { color: var(--muted); font-style: italic; font-weight: normal; }
 
@@ -423,10 +426,10 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .card-category .category-panel { width: max(100%, 18rem); }  /* DEP-19: at the card */
 
 /* SPEC-063: fields edited in place; only the label is clicked (INE-03, INE-04) */
-.details .fields dt, .description-block { position: relative; }
+.details .fields dt, .description-block, .title-row { position: relative; }
 .field-label { all: unset; cursor: pointer; border-radius: 6px; }
 .fields .field-label { display: inline-block; padding: .1rem .25rem; margin: -.1rem -.25rem; }
-.description-block .field-label { padding: .1rem .4rem; margin: -.1rem -.4rem; }
+.title-row .field-label, .description-block .field-label { padding: .1rem .4rem; margin: -.1rem -.4rem; }
 .field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
 .field-label svg { margin-left: .35rem; vertical-align: -1px; visibility: hidden; }  /* a hint that the field can be changed */
 .fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible svg,

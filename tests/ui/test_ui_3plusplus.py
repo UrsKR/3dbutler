@@ -50,7 +50,7 @@ def test_tidy_file_names_from_edit_page(page, live):
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
     page.get_by_role("link", name="Tidy file names").click()
-    expect(page.locator(".rename-table")).to_contain_text("Shelf - readme.pdf")
+    expect(page.locator(".rename-files")).to_contain_text("Shelf - readme.pdf")
     page.get_by_role("button", name="Tidy file names").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
     assert files(model) == ["3dbutler.json", "Shelf - bracket.stl", "Shelf - readme.pdf", "Shelf - shelf.stl"]

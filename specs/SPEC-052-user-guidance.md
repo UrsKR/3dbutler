@@ -1,6 +1,6 @@
 # SPEC-052: New user experience
 
-- Status: Approved (user, 2026-12-26; roadmap step 22, built after step 25; first draft "User guidance", 2026-12-21; rewritten and extended by the
+- Status: Approved (user, 2026-12-26; GDE-12 added by the user the same day, its form to be refined before step 22 starts, Q-385; roadmap step 22, built after step 25; first draft "User guidance", 2026-12-21; rewritten and extended by the
   sample model at the user's request, 2026-12-26)
 - Owner: (user)
 - Related: SPEC-011 (SET-05, first start), SPEC-001 (library structure), SPEC-002 (model record), SPEC-014 (groups),
@@ -30,6 +30,12 @@ start without trial and error.
 | GDE-04 | ~~Help texts at the places where questions arise.~~ Dropped: since step 20, 3D Butler asks where it is unsure (Q-256). | Withdrawn (user, 2026-12-26) |
 | GDE-05 | The dialog is one page without steps and is closed with "Close" or Esc. | Must |
 | GDE-06 | Existing users do not get the dialog after the update; the list of changes in "What's new" mentions it (Q-257). | Must |
+
+### The details page explained
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| GDE-12 | New users also get an explanation of the details page: what can be edited in place and how (labels, category, keywords, name), files, 3D view. It uses the sample model 3DBenchy or, if that is not in the library, the first model of the user's library. Form and moment: Q-385. | Must |
 
 ### Sample model
 
@@ -86,4 +92,7 @@ Content of the sample model (Q-384):
 
 ## Open questions
 
-None. Q-255 to Q-257, Q-383 and Q-384 are answered (user, 2026-12-26); see `specs/open-questions.md`.
+- Q-385: form of the explanation of the details page (hints pointing at its parts, or a dialog), when it appears, and whether
+  existing users can call it up. To be refined after step 25, when the page has its final form.
+
+Q-255 to Q-257, Q-383 and Q-384 are answered (user, 2026-12-26); see `specs/open-questions.md`.

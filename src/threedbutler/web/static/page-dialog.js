@@ -44,6 +44,7 @@
     if (open === state) open = null;
     state.dialog.remove();
     if (document.querySelector(".liveness-notice")) return;  // 3D Butler has stopped (SPEC-016 LCH-14)
+    if (state.next || state.changed) document.dispatchEvent(new Event("threedbutler:saved"));  // the page is left
     if (state.next) location.assign(state.next);
     else if (state.changed) location.reload();  // DLG-03
     else state.opener.focus();
@@ -108,7 +109,7 @@
     if (!active()) location.assign(address);
     else if (!open.busy) load(open, address);
   }
-  window.threedbutler = Object.assign(window.threedbutler || {}, { goTo });
+  window.threedbutler = Object.assign(window.threedbutler || {}, { goTo, openDialog: show });
 
   async function send(state, form, submitter) {
     if (form.method === "get") {

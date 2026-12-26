@@ -6,8 +6,19 @@
         <thead><tr><th>Now</th><th>After renaming</th></tr></thead>
         <tbody>
           <tr class="folder"><td>Folder {{ plan.directory.name }}</td><td>{% if plan.folder_changed %}Folder {{ plan.new_directory.name }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
-          {% for f in plan.files %}
-          <tr><td>{{ f.old }}</td><td>{% if f.changed %}{{ f.new }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
-          {% endfor %}
         </tbody>
       </table>
+      {% if plan.files %}{% set renamed = plan.files|selectattr("changed")|list|length %}{% set kept = plan.files|length - renamed %}
+      <details class="rename-files" open>{# SPEC-063 INE-16 #}
+        <summary>{{ renamed|plural("file") if renamed else "No files" }} to rename{% if kept %}, {{ kept }} unchanged{% endif %}</summary>
+        <div class="rename-scroll" tabindex="0" role="region" aria-label="Files">
+          <table class="rename-table">
+            <tbody>
+              {% for f in plan.files %}
+              <tr><td>{{ f.old }}</td><td>{% if f.changed %}{{ f.new }}{% else %}<span class="unchanged">unchanged</span>{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {% endif %}

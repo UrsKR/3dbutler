@@ -1,9 +1,10 @@
 /*
- * SPEC-063 INE-01 to INE-07, INE-12: creator, license, source links and description are edited in place on the
+ * SPEC-063 INE-01 to INE-08, INE-12: creator, license, source links and description are edited in place on the
  * details pages. The label of a field becomes a button that opens it; the value never does (INE-03).
  * A panel at the field holds the stored value, "Save" and "Cancel"; Enter saves in a field of one line, Cmd+Enter or
  * Ctrl+Enter in every field, Escape closes. A click outside closes the panel only while nothing was changed. After
  * saving, the parts of the page that show the fields are replaced, so that the 3D view stays as it is.
+ * A new title that renames the folder or files is shown as a preview first, in a dialog (page-dialog.js) over the panel.
  * Without this script the values are plain text and links (INE-13).
  */
 (function () {
@@ -12,6 +13,7 @@
   const details = document.querySelector(".details[data-url]");
   if (!details) return;
   const FIELDS = {
+    title: { label: "Title" },  // INE-08
     creator_name: { label: "Creator", list: "creator-list" },
     license: { label: "License", list: "license-list", placeholder: "e.g. CC BY 4.0" },
     source_urls: { label: "Source links", rows: 4, placeholder: "One link per line, starting with https://" },
@@ -32,11 +34,12 @@
     const button = element("button", "field-label");
     button.type = "button";
     button.dataset.edits = field;
-    button.setAttribute("aria-label", `Edit ${FIELDS[field].label.toLowerCase()} of ${details.dataset.title}`);
+    const action = field === "title" ? "Rename" : `Edit ${FIELDS[field].label.toLowerCase()} of`;
+    button.setAttribute("aria-label", `${action} ${details.dataset.title}`);
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-expanded", "false");
     button.append(content);
-    if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
+    if (field !== "title" && typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
     return button;
   }
 
@@ -52,6 +55,13 @@
     } else {
       block.replaceChildren(labelButton("description", element("span", "add-hint", "Add description")));  // INE-12
     }
+  }
+
+  function setUpTitle() {  // INE-08; once, since the page is loaded again after renaming
+    const heading = details.querySelector(".title-row h1");
+    const title = heading.textContent;
+    heading.setAttribute("aria-label", title);  // the heading keeps its name
+    heading.replaceChildren(labelButton("title", title));
   }
 
   const changed = () => open && open.input.value !== open.stored;
@@ -101,7 +111,7 @@
     buttons.append(cancel, save);
     window.threedbutler.showKeys(buttons);
     panel.append(caption, input, status, buttons);
-    (button.closest("dt") || button.closest(".description-block")).append(panel);
+    button.closest("dt, .description-block, .title-row").append(panel);
     button.setAttribute("aria-expanded", "true");
     const state = { field, button, panel, input, status, save, stored: "", fingerprint: "", saving: false };
     open = state;
@@ -143,9 +153,13 @@
     try {
       const body = new URLSearchParams({ value: state.input.value, fingerprint: state.fingerprint });
       const response = await fetch(`${details.dataset.url}/fields/${state.field}`, { method: "POST", body });
-      saved = response.ok;
       const data = await response.json().catch(() => ({}));
-      if (!saved && open === state) say(data.error || "The change could not be saved.");
+      saved = response.ok && !data.preview;
+      if (data.preview && open === state) {  // INE-08: the panel stays below, for "Cancel"
+        window.threedbutler.openDialog(data.preview, state.input);
+      } else if (!saved && open === state) {
+        say(data.error || "The change could not be saved.");
+      }
     } catch {
       if (open === state) say("The change could not be saved: 3D Butler did not answer.");
     }
@@ -153,6 +167,7 @@
     state.save.disabled = false;
     if (!saved) return;
     if (open === state) close(false);
+    if (state.field === "title") { window.location.reload(); return; }
     try {
       await showSaved(state.field);
     } catch {
@@ -160,10 +175,12 @@
     }
   }
 
+  document.addEventListener("threedbutler:saved", () => close(false));  // renamed in the dialog
+
   // Before every other handler: with changed text, a click outside must not open or start anything else (INE-05).
   // Links may leave the page; the browser then asks (DET-13).
   document.addEventListener("click", (event) => {
-    if (!open || open.panel.contains(event.target)) return;
+    if (!open || open.panel.contains(event.target) || event.target.closest("dialog")) return;
     if (!changed()) {
       const again = event.target.closest(`[data-edits="${open.field}"]`);
       close(Boolean(again));
@@ -188,7 +205,7 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (!open || event.isComposing) return;
+    if (!open || event.isComposing || document.querySelector("dialog[open]")) return;
     if (event.key === "Escape") { event.preventDefault(); close(true); return; }
     const line = event.target === open.input && open.input.tagName === "INPUT";
     if (event.key === "Enter" && (line || event.metaKey || event.ctrlKey)) {
@@ -203,5 +220,6 @@
     event.returnValue = "";
   });
 
+  setUpTitle();
   setUp();
 })();

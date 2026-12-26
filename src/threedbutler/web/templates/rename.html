@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Rename {{ entry.title }} - 3D Butler{% endblock %}
+{% block content %}
+<section class="narrow" data-keys>{# SPEC-063 INE-08; SPEC-001 LIB-14a, D-1 #}
+  <h1>Rename {{ entry.title }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if plan %}
+  {% if plan.conflicts %}
+  <div class="error" role="alert">
+    <p>The {{ plan.noun }} cannot be renamed:</p>
+    <ul>{% for c in plan.conflicts %}<li>{{ c }}</li>{% endfor %}</ul>
+  </div>
+  {% else %}
+  <p>With the title &ldquo;{{ plan.new_title }}&rdquo;, the folder and files of the {{ plan.noun }} are renamed as shown here.</p>
+  {% endif %}
+  {% include "_rename_table.html" %}
+  {% endif %}
+  <form method="post" action="{{ entry.url }}/rename" class="form">
+    <input type="hidden" name="title" value="{{ title }}">
+    <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
+    {% if plan %}<input type="hidden" name="signature" value="{{ plan.signature }}">{% endif %}
+    <div class="buttons decide">
+      <a class="button" href="{{ entry.url }}" data-cancel autofocus>Cancel</a>
+      {% if plan and not plan.conflicts %}<button type="submit" class="primary">Rename and save</button>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}
