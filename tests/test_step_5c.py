@@ -215,7 +215,7 @@ def test_open_and_show_folder(client, collection, opener):
 
 def test_member_page_links_its_group(client):
     page = client.get(f"/models/{GYM}").text
-    assert "Member of" in page and f'href="/groups/{G_DUMMY}"' in page
+    assert "Member of" not in page and f'href="/groups/{G_DUMMY}"' in page  # SPEC-062 TRL-02: in the trail
     assert f'/models/{GYM}/category' in page  # SPEC-035 MEM-03; SPEC-048 DEP-16 (before step 5f: no move link)
     assert "Toys &amp; Gaming" in page
 

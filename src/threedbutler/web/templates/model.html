@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% from "_category.html" import category_line, grouping_icon, split_icon %}
+{% from "_category.html" import category_chips, grouping_icon, split_icon, trail %}
 {% from "_path_field.html" import path_choices %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
@@ -9,29 +9,23 @@
 <script src="{{ static('keyword-panel.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
+{% block trail %}{{ trail(model, member_of) }}{% endblock %}
 {% block content %}
 {% set r = model.record %}
 <article class="details">
   <div class="details-head">
   <div class="details-main">
-  <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a></div>
+  <div class="title-row"><h1>{{ r.title }}</h1><a class="icon-link" href="/models/{{ r.id }}/edit" aria-label="Edit" title="Edit"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>
+    {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303; SPEC-062 TRL-07 #}
+    <a class="icon-link" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
+    {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
+  </div>
 
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <section class="location" aria-label="Category">
-    {{ category_line(model, "model") }}
-    {% if member_of %}{# SPEC-014 GRP-15; SPEC-035 MEM-03: a member can be moved too #}
-    <span class="member-of">Member of <a href="/groups/{{ member_of.record.id }}">{{ member_of.record.title }}</a></span>
-    {% endif %}
-    {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303 #}
-    <a class="icon-link grouping" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
-    {% if splittable %}<a class="icon-link grouping" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
-  </section>
-
   <div class="model-keywords">{# CAT-11; SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
-    {% set marked = keywords|rejectattr(1, "equalto", "keyword")|list %}
-    {% if marked %}<ul class="chips">{% for name, kind in marked %}<li class="chip {{ kind }}" title="{{ kind }}">{{ name }}</li>{% endfor %}</ul>{% endif %}
+    {{ category_chips(model, "model") }}{# SPEC-062 #}
     <div class="card-keywords" data-edit-keywords="/models/{{ r.id }}/keywords" data-title="{{ r.title }}">
     {%- if r.keywords %}<ul class="chips">{% for k in r.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul>{% endif -%}
     </div>

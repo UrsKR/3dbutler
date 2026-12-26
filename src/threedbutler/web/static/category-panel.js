@@ -7,50 +7,70 @@
  * Three places open it:
  *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
  *    the level at its new place;
- *  - the pen icon on a model's or a group's details page moves it (DEP-16); the page is then shown again;
+ *  - the category chips on a model's or a group's details page move it (DEP-16, SPEC-062 TRL-05); the page is then
+ *    shown again;
  *  - the category on a card or list row of the overview moves the model or group (DEP-19); the card then shows
  *    its new path and stays until the overview is reloaded or filtered again (Q-306, as SPEC-051 KWO-05).
- * Without this script the cards' paths stay plain text (as KWO-06).
+ * Without this script the cards' paths and the chips stay plain text (as KWO-06).
  */
 (function () {
   "use strict";
 
-  const TRIGGERS = ".rename-category, .category-pen, .category-button";
+  const TRIGGERS = ".rename-category, .category-chips-button, .category-button";
   let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving}
+
+  function addHint() {
+    const hint = document.createElement("span");
+    hint.className = "add-hint";
+    hint.textContent = "Add category";  // Q-308: shown on hover or focus
+    return hint;
+  }
 
   function showOnButton(button, path) {
     button.dataset.path = path;
-    if (path) {
-      button.textContent = path;
-    } else {
-      const hint = document.createElement("span");
-      hint.className = "add-hint";
-      hint.textContent = "Add category";  // Q-308: shown on hover or focus
-      button.replaceChildren(hint);
-    }
+    button.replaceChildren(path || addHint());
   }
 
-  function setUp(root) {  // DEP-19: the category of each card and list row becomes a button
-    root.querySelectorAll(".card-category[data-edit-category]:not([data-ready])").forEach((cell) => {
-      cell.dataset.ready = "true";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "category-button";
-      button.dataset.editCategory = cell.dataset.editCategory;
-      button.dataset.describe = cell.dataset.describe;
-      button.setAttribute("aria-label", `Change category of ${cell.dataset.title}`);
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-expanded", "false");
+  function buttonFor(place, className) {
+    place.dataset.ready = "true";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.dataset.editCategory = place.dataset.editCategory;
+    button.dataset.describe = place.dataset.describe;
+    button.setAttribute("aria-label", `Change category of ${place.dataset.title}`);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-expanded", "false");
+    return button;
+  }
+
+  function setUp(root) {
+    root.querySelectorAll(".card-category[data-edit-category]:not([data-ready])").forEach((cell) => {  // DEP-19
+      const button = buttonFor(cell, "category-button");
       const path = cell.textContent.trim();
       cell.replaceChildren(button);
       showOnButton(button, path);
     });
+    root.querySelectorAll(".category-chips[data-edit-category]:not([data-ready])").forEach((place) => {  // TRL-05
+      const button = buttonFor(place, "category-chips-button");
+      button.dataset.path = place.dataset.path;
+      const chips = document.createElement("span");  // a button cannot hold a list
+      chips.className = "chips";
+      place.querySelectorAll(".chip").forEach((level) => {
+        const chip = document.createElement("span");
+        chip.className = level.className;
+        chip.textContent = level.textContent;
+        chips.append(chip);
+      });
+      button.append(chips.childElementCount ? chips : addHint());
+      place.replaceChildren(button);
+    });
   }
 
-  function show(state, text, problem) {
+  function show(state, text, problem, warning) {
     state.problem = Boolean(problem);
     state.status.textContent = problem || text || "";
-    state.status.classList.toggle("path-error", state.problem);
+    state.status.classList.toggle("path-error", state.problem || Boolean(warning));  // TRL-11: red, but can be saved
     state.save.disabled = state.problem;
   }
 
@@ -66,7 +86,7 @@
       const response = await fetch(`/categories/describe?${describeQuery(state)}`);
       const data = await response.json();
       if (number !== state.asked || open !== state) return;  // an answer to an older text
-      show(state, data.text, data.error);
+      show(state, data.text, data.error, data.warning);
     } catch {
       if (open === state) show(state, "", null);  // no answer: the server checks when saving
     }
@@ -123,7 +143,7 @@
     } else if (button.classList.contains("category-button")) {
       button.parentElement.append(panel);  // DEP-19: at the card
     } else {
-      button.closest(".location").append(panel);  // DEP-16: below the category line
+      button.closest(".category-chips").append(panel);  // DEP-16, TRL-05: below the chips
     }
   }
 

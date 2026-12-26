@@ -94,7 +94,7 @@ def test_status_of_a_group(shelf):
 def test_describe_endpoint_for_models_and_groups(http):
     get = lambda **params: http.get("/categories/describe", params=params).json()
     assert get(path="Workshop", model=HOOK) == {"text": "Move", "error": None}
-    assert get(path="Workshop", model=CLOUD) == {"text": "Leave group", "error": None}
+    assert get(path="Workshop", model=CLOUD) == {"text": "Leave group", "error": None, "warning": True}  # SPEC-062 TRL-11
     assert get(path="Home / Slatwall", model=CLOUD) == {"text": "No change", "error": None}
     assert get(path="Home", group=G_SHELF) == {"text": "Move", "error": None}
     assert get(path="Home", model="unknown") == {"text": "", "error": "No longer exists"}
@@ -134,7 +134,7 @@ def test_member_leaves_its_group(http, shelf):
     lib = http.app.state.butler.library()
     assert lib.get(CLOUD).group is None
     assert [m.record.title for m in lib.get_group(G_SHELF).member_models] == ["Peg"]
-    assert "Member of" not in page_text(http.get(f"/models/{CLOUD}"))
+    assert f"/groups/{G_SHELF}" not in page_text(http.get(f"/models/{CLOUD}"))
 
 
 def test_last_member_leaving_removes_the_group(http, shelf):
@@ -171,28 +171,28 @@ def test_unknown_model_or_group(http):
 
 # --- the details pages (DEP-16 to DEP-18, DEP-21) ----------------------------------------------------
 
-def pen(page):
-    return re.search(r'<button type="button" class="icon-link category-pen"[^>]*>', page).group(0)
+def chips(page):  # SPEC-062 TRL-05: in place of the pen icon
+    return re.search(r'<div class="category-chips"[^>]*>', page).group(0)
 
 
-def test_model_page_offers_the_pen_and_grouping(http):
+def test_model_page_offers_category_and_grouping(http):
     """DEP-16, DEP-17, AC-17."""
     page = page_text(http.get(f"/models/{HOOK}"))
-    button = pen(page)
+    button = chips(page)
     assert f'data-edit-category="/models/{HOOK}/category"' in button
     assert f'data-describe="model={HOOK}"' in button and 'data-path="Home / Slatwall"' in button
-    assert 'aria-label="Change category of Hook"' in button
+    assert 'data-title="Hook"' in button
     assert f'href="/models/{HOOK}/group" aria-label="Add to a group"' in page
     assert '/move"' not in page
     member = page_text(http.get(f"/models/{CLOUD}"))
     assert f'href="/models/{CLOUD}/group" aria-label="Change group"' in member
-    assert 'data-path="Home / Slatwall"' in pen(member)
+    assert 'data-path="Home / Slatwall"' in chips(member)
 
 
-def test_group_page_offers_the_pen_but_no_move(http):
+def test_group_page_offers_the_category_but_no_move(http):
     """DEP-16, DEP-18."""
     page = page_text(http.get(f"/groups/{G_SHELF}"))
-    button = pen(page)
+    button = chips(page)
     assert f'data-edit-category="/groups/{G_SHELF}/category"' in button
     assert f'data-describe="group={G_SHELF}"' in button
     assert '/move"' not in page and "/group\"" not in page

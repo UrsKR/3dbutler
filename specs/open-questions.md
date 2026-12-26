@@ -35,6 +35,10 @@ affected spec. Answered questions stay here for traceability.
 | Q-369 | SPEC-061 | 23c: do the main buttons follow the new wording? Today "Create model" in "Add model" and "Import" in "Add folder". | "Add model" and "Add folder". The list keeps "Import selected". | Yes; the menu entries as well (user, 2026-12-25). DLG-27, DLG-38 |
 | Q-370 | SPEC-061 | 23c: does choosing a folder in the folder browser continue at once, without another click? | Yes; "Continue" is only needed for a typed or pasted path. | OK, confirmed after trying it (user, 2026-12-25). DLG-30 |
 | Q-371 | SPEC-061 | 23c: from the overview, a single folder can be added directly into any group today. Drop that, as in "Add model"? | Yes; the way into a group is its page, or moving the model later. | OK (user, 2026-12-25). DLG-35 |
+| Q-372 | SPEC-062 | Member of a group: does the group become the last entry of the trail, in place of "Member of ..." below the title? | Yes; it is the level above the model, and a link to it is navigation. | OK (user, 2026-12-26). TRL-02 |
+| Q-373 | SPEC-062 | Where do the icons for grouping and splitting go, when the category line is removed? | Next to the edit icon at the title: all three change the model. | Yes, a little smaller than the edit icon, so that the most frequent action is the most prominent (user, 2026-12-26). TRL-07 |
+| Q-374 | SPEC-062 | Does the trail also appear on the pages for editing and splitting? | Not for now; they have "Cancel". | Not shown there (user, 2026-12-26) |
+| Q-375 | SPEC-062 | Long paths in a narrow window? | One line; levels are shortened with "...", the full name is the tooltip. | OK (user, 2026-12-26). TRL-03 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
@@ -132,11 +136,11 @@ affected spec. Answered questions stay here for traceability.
 | Q-302 | Category pen for a member of a group? | Holds the group's path; a different path leaves the group, line "Leave group" (user, 2026-12-23). | SPEC-048 DEP-16 |
 | Q-303 | Icon, label, title and address of the grouping page? | Two overlapping squares, changed to a dashed frame around two shapes (user, 2026-12-23); "Add to a group" / "Change group"; "Group <title>"; `/models/<id>/group` (user, 2026-12-23). | SPEC-048 DEP-17 |
 | Q-304 | Remove the old Move addresses? | Yes, removed (user, 2026-12-23). | SPEC-048 DEP-17, DEP-18 |
-| Q-305 | Remove the keyword-like display of category names (CAT-11: chips on the details and edit pages, entries on the Keywords page), now that categories have any depth? | Deferred by the user (2026-12-23) into a separate change; not part of step 18e. When it is taken up, ask Q-309 again. | SPEC-017 CAT-11 |
+| Q-305 | Remove the keyword-like display of category names (CAT-11: chips on the details and edit pages, entries on the Keywords page), now that categories have any depth? | Deferred by the user (2026-12-23) into a separate change; not part of step 18e. When it is taken up, ask Q-309 again. For the details pages settled by SPEC-062 (user, 2026-12-26): the chips stay and change the category. | SPEC-017 CAT-11 |
 | Q-306 | After changing the category from a card, what does the overview do? | As after a keyword change (Q-290): the card shows the new path and stays until reload or filter change (user, 2026-12-23). | SPEC-048 DEP-19 |
 | Q-307 | Group cards too? | Yes, the group moves with its members (user, 2026-12-23). | SPEC-048 DEP-19 |
 | Q-308 | A card without a category? | "Add category" on hover or focus, as Q-252 (user, 2026-12-23). | SPEC-048 DEP-19 |
-| Q-309 | Details page: category path one button like the keywords? | For now links plus pen (DEP-16); ask again with Q-305 (user, 2026-12-23). | SPEC-048 DEP-16 |
+| Q-309 | Details page: category path one button like the keywords? | For now links plus pen (DEP-16); ask again with Q-305 (user, 2026-12-23). Settled by SPEC-062 (user, 2026-12-26): links in the top bar, the chips are the button. | SPEC-048 DEP-16, SPEC-062 TRL-05 |
 | Q-311 | Group page: category and keywords like a model's? | Yes, just like a model's details page; members' keywords not editable there (user, 2026-12-23). | SPEC-048 DEP-21 |
 | Q-312 | Allow merging levels (the reverse of inserting one is refused as "already exists")? | Yes: into any existing level, refused on a name clash (user, 2026-12-23; revises Q-288). | SPEC-048 DEP-22 |
 | Q-313 | The line's word for a merge? | "Merge"; a clash in red (user, 2026-12-23). | SPEC-048 DEP-22 |

@@ -173,7 +173,7 @@ def client(config_dir, library, lid):
 
 
 def test_details_offer_move(client):
-    """DET-14; SPEC-048 DEP-16: the category is changed in place, with the pen icon next to it."""
+    """DET-14; SPEC-048 DEP-16: the category is changed in place, with its chips (SPEC-062 TRL-05)."""
     page = client.get(f"/models/{ID}").text
     assert f'data-edit-category="/models/{ID}/category"' in page
 
@@ -191,7 +191,7 @@ def test_move_via_panel(client, library):
     assert response.json() == {"path": "Garden", "url": f"/models/{ID}"}
     assert (library / "Garden" / "Lid rack").is_dir() and not (library / "Home").exists()
     page = client.get(f"/models/{ID}").text
-    assert '<a href="/?cat=Garden">Garden</a>' in page
+    assert '<a href="/?cat=Garden" title="Garden">Garden</a>' in page  # SPEC-062 TRL-01
     overview = client.get("/").text
     assert "Home" not in overview.split('class="categories"')[1].split("</nav>")[0]
 

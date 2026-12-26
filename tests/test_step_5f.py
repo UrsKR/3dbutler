@@ -211,7 +211,7 @@ def test_member_leaves_group(client, collection):
     assert response.json()["url"] == f"/models/{CLOUD}"
     assert (collection / "Workshop/Cloud/cloud.stl").is_file()
     page = client.get(f"/models/{CLOUD}").text
-    assert "Member of" not in page and "Workshop" in page
+    assert f"/groups/{G_SHELF}" not in page and "Workshop" in page
     assert "Group · 1 member" in client.get(f"/groups/{G_SHELF}").text
     assert "Cloud" in cards(client.get("/").text)
 

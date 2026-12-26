@@ -53,5 +53,5 @@ def test_details_page(page, live):
     link = page.get_by_role("link", name="https://www.printables.com/model/1")
     expect(link).to_have_attribute("target", "_blank")
 
-    page.locator(".location").get_by_role("link", name="Kitchen").click()
+    page.get_by_role("navigation", name="Location").get_by_role("link", name="Kitchen").click()
     expect(page.locator(".model-card")).to_have_count(1)

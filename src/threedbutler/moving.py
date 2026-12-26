@@ -35,6 +35,9 @@ def _target_parent(root: Path, category: str | None, subcategory: str | None) ->
     return resolved[-1].folder if resolved else root
 
 
+LEAVE_GROUP = "Leave group"
+
+
 def move_status(root: Path, directory: Path, text: str, group_dir: Path | None = None) -> tuple[str, str | None]:
     """SPEC-048 DEP-16: what moving the model or group to the typed path will do, "Move" or "No change" ("Leave
     group" for a member, whose path is its group's, Q-302), or ("", the reason in a few words)."""
@@ -48,7 +51,7 @@ def move_status(root: Path, directory: Path, text: str, group_dir: Path | None =
         return "No change", None
     if _clash(parent, directory.name):
         return "", "Already exists"
-    return ("Leave group" if group_dir else "Move"), None
+    return (LEAVE_GROUP if group_dir else "Move"), None
 
 
 def stays(root: Path, text: str, group_dir: Path) -> bool:

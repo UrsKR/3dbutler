@@ -233,8 +233,8 @@ def test_card_shows_the_whole_path(http):
 def test_details_page_links_every_level(http):
     """AC-4 (DEP-05): a link per level."""
     page = http.get(f"/models/{HANDLE}").text
-    section = page[page.index('<section class="location"'):page.index("</section>", page.index('<section class="location"'))]
-    assert re.findall(r'<a href="(/\?cat=[^"]+)">([^<]+)</a>', section) == [
+    section = page[page.index('<nav class="trail"'):page.index("</nav>", page.index('<nav class="trail"'))]  # TRL-01
+    assert re.findall(r'<a href="(/\?cat=[^"]+)" title="[^"]*">([^<]+)</a>', section) == [
         ("/?cat=Home", "Home"), ("/?cat=Home%2FKitchen", "Kitchen"),
         ("/?cat=Home%2FKitchen%2FDrawers", "Drawers")]
 
@@ -243,7 +243,7 @@ def test_details_page_without_category(http, deep):
     """DEP-03, Q-286: "Uncategorized" on the details page as well."""
     model = next(m for m in Library(deep).models if m.title == "Loose cube")
     page = http.get(f"/models/{model.id}").text
-    assert '<a href="/?direct=1">Uncategorized</a>' in page
+    assert '<a href="/?direct=1" title="Uncategorized">Uncategorized</a>' in page
 
 
 def test_group_page_links_every_level(config_dir, library):
@@ -252,7 +252,7 @@ def test_group_page_links_every_level(config_dir, library):
     make_model(library, "Home/Kitchen/Drawers/Knob set/Round knob")
     save_settings(config_dir, Settings(library))
     page = TestClient(create_app(config_dir), base_url=BASE).get(f"/groups/{GROUP}").text
-    assert '<a href="/?cat=Home%2FKitchen%2FDrawers">Drawers</a>' in page
+    assert '<a href="/?cat=Home%2FKitchen%2FDrawers" title="Drawers">Drawers</a>' in page
 
 
 def test_model_keywords_mark_every_level(deep):

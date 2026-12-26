@@ -45,6 +45,7 @@ Order approved by the user on 2026-12-13.
 | 21 | Keywords from the overview (built first of steps 18 to 22) | SPEC-051 (Q-252 to Q-254, Q-289, Q-290 answered; several models at once deferred to SPEC-057; approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user |
 | 22 | User guidance: introduction on first start (again from the settings), help texts, groups explained | SPEC-052 (to be refined first) | Spec in draft |
 | 23 | Dialogs in place of pages for short decisions, Esc and Cmd+Enter everywhere (user, 2026-12-25). 23a dialogs and shortcuts, starting with the settings; 23b review of "New model"; 23c review of "Add folder" | SPEC-061 (Q-360 to Q-371 answered) | 23a approved (2026-12-25), done (2026-12-25), checked by the user; 23b done (2026-12-25), checked by the user; 23c done (2026-12-25), checked by the user; in version 1.2.0 |
+| 24 | The category in the top bar as a trail, category chips open the category panel (user, 2026-12-26) | SPEC-062 (Q-372 to Q-375 answered) | Approved (2026-12-26), built 2026-12-26 for version 1.2.1; check by the user open |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 

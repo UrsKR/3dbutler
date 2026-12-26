@@ -27,6 +27,7 @@
       <a class="brand" href="/">3D Butler</a>
       <a class="nav-link" href="/"{% if request.url.path == "/" %} aria-current="page"{% endif %}>Overview</a>{# OVR-16 #}
     </nav>
+    {% block trail %}{% endblock %}{# SPEC-062 TRL-01 #}
     <nav class="actions">
       {% block actions %}{% endblock %}
       {# OVR-15: the icons from left to right by how much they interrupt #}

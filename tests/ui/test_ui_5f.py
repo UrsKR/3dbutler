@@ -76,7 +76,7 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     page.get_by_label("Group", exact=True).select_option(label="Shelf (Home / Slatwall)")
     expect(page.get_by_role("radio", name="Move into existing group")).to_be_checked()
     page.get_by_role("button", name="Move").click()
-    expect(page.get_by_text("Member of")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link", name="Shelf")).to_be_visible()
     assert (library / "Home/Slatwall/Shelf/Hook/hook.stl").is_file()
 
     page.goto(f"{url}/groups/{GROUP}")
@@ -89,5 +89,5 @@ def test_move_targets_and_new_model_in_group(page, live, tmp_path):
     binary_stl(stl)
     dialog.get_by_label("Files").set_input_files(str(stl))
     dialog.get_by_role("button", name="Add model").click()
-    expect(page.get_by_text("Member of")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link", name="Shelf")).to_be_visible()
     assert (library / "Home/Slatwall/Shelf/Bin/bin.stl").is_file()

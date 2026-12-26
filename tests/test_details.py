@@ -42,6 +42,12 @@ def section(page_text, css_class):
     return page_text[start:page_text.index("</section>", start)]
 
 
+def trail(page_text):
+    """SPEC-062 TRL-01: the category in the top bar."""
+    start = page_text.index('<nav class="trail"')
+    return page_text[start:page_text.index("</nav>", start)]
+
+
 def group(page_text, key):
     """One group of the file list (DET-04): its tbody."""
     start = page_text.index(f'class="files-group files-{key}"')
@@ -133,14 +139,14 @@ def test_description_is_plain_text(client, full):
 
 def test_location_links_to_filtered_overview(client, full):
     """DET-14, LIB-17."""
-    location = section(client.get(f"/models/{ID}").text, "location")
+    location = trail(client.get(f"/models/{ID}").text)
     assert 'href="/?cat=Home"' in location
     assert 'href="/?cat=Home%2FKitchen"' in location  # SPEC-048 DEP-05
 
 
 def test_without_category(client, library):
     make_model(library, "Hook", id=ID)
-    location = section(client.get(f"/models/{ID}").text, "location")
+    location = trail(client.get(f"/models/{ID}").text)
     assert "Uncategorized" in location  # SPEC-048 DEP-03, Q-286
 
 
@@ -214,9 +220,8 @@ def test_edit_and_move_are_icons(client, full):
     row = page[page.index('class="title-row"'):page.index("</div>", page.index('class="title-row"'))]
     assert f'href="/models/{ID}/edit" aria-label="Edit" title="Edit"' in row and "<svg" in row
     assert "<h1>Lid rack</h1>" in row  # the pen is next to the heading, not part of its name
-    location = section(page, "location")  # SPEC-048 DEP-16, DEP-17: the category in place, grouping on a page
-    assert 'aria-label="Change category of Lid rack" title="Change category of Lid rack"' in location
-    assert 'aria-label="Add to a group" title="Add to a group"' in location
+    assert 'aria-label="Add to a group" title="Add to a group"' in row  # SPEC-062 TRL-07
+    assert "category-pen" not in page
     assert ">Edit</a>" not in page and ">Move</a>" not in page
 
 

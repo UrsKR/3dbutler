@@ -272,7 +272,7 @@ def test_details_are_mentioned_for_a_folder_with_a_record(bundle, web):
 def test_split_is_an_icon(bundle, web):
     """SPL-15."""
     page = web.get(f"/models/{ID}").text
-    location = page.split('<section class="location"')[1].split("</section>")[0]
+    location = page.split('class="title-row"')[1].split("</div>")[0]  # SPEC-062 TRL-07
     assert f'href="/models/{ID}/split" aria-label="Split into models" title="Split into models"' in location
     assert page.count(f"/models/{ID}/split") == 1
 

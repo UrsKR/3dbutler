@@ -95,7 +95,15 @@ from ..licenses import SUGGESTIONS as LICENSE_SUGGESTIONS
 from ..licenses import foundry_initial
 from ..licenses import recognise as recognise_license
 from ..linkfiles import is_web_url
-from ..moving import MoveRefused, move_into_group, move_model, move_status, start_group, stays
+from ..moving import (
+    LEAVE_GROUP,
+    MoveRefused,
+    move_into_group,
+    move_model,
+    move_status,
+    start_group,
+    stays,
+)
 from ..naming import sanitize_name
 from ..parts import (
     InvalidPartNames,
@@ -2450,7 +2458,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             member_of = library.get_group(entry.group) if model and entry.group else None
             text, error = move_status(library.root, entry.directory, path,
                                       member_of.directory if member_of else None)
-            return JSONResponse({"text": text, "error": error})
+            warning = {"warning": True} if text == LEAVE_GROUP else {}  # SPEC-062 TRL-11: shown in red
+            return JSONResponse({"text": text, "error": error, **warning})
         if not level:
             text, error = describe_path(library.root, path)
             return JSONResponse({"text": text, "error": error})

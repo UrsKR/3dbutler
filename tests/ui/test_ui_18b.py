@@ -61,7 +61,7 @@ def test_details_page_describes_the_path_while_typing(page, live):
     field.fill("home / kitchen / Lids")
     expect(move).to_be_enabled()
     move.click()
-    expect(page.locator(".location")).to_contain_text("Home / Kitchen / Lids")
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link")).to_have_text(["Home", "Kitchen", "Lids"])
     assert (library / "Home" / "Kitchen" / "Lids" / "Lid rack").is_dir()  # AC-5
 
 

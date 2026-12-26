@@ -80,6 +80,7 @@
 | [SPEC-059](SPEC-059-files-in-sub-folders.md) | Files in a model's sub-folders | Implemented (step 20b) |
 | [SPEC-060](SPEC-060-split-into-models.md) | Splitting a model into several models | Implemented (steps 20a, 20g) |
 | [SPEC-061](SPEC-061-dialogs-and-shortcuts.md) | Dialogs and keyboard shortcuts | Implemented (steps 23a to 23c) |
+| [SPEC-062](SPEC-062-trail-and-category-chips.md) | Navigation trail and category chips | Approved; step 24 built, check by the user open |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)

@@ -48,7 +48,7 @@ def test_move_model(page, live):
     page.get_by_label("Path", exact=True).fill("garden / Tools")  # SPEC-048 DEP-06
     page.get_by_role("button", name="Save").click()
     expect(page).to_have_url(f"{url}/models/{ID}")
-    expect(page.locator(".location")).to_contain_text("Garden / Tools")
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link")).to_have_text(["Garden", "Tools"])
     assert (library / "Garden" / "Tools" / "Lid rack").is_dir()
     assert not (library / "Home").exists()
     page.goto(url)

@@ -70,7 +70,7 @@ def test_details_page_moves_the_model(page, live):
     field.fill("Workshop / Wall")
     expect(panel.get_by_role("status")).to_have_text("Move")
     field.press("Enter")
-    expect(page.locator("section.location")).to_contain_text("Workshop / Wall")
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link")).to_have_text(["Workshop", "Wall"])
     assert (library / "Workshop" / "Wall" / "Hook").is_dir()
 
 
@@ -78,7 +78,7 @@ def test_member_leaves_its_group(page, live):
     """AC-15 (DEP-16, Q-302)."""
     url, library = live
     page.goto(f"{url}/models/{CLOUD}")
-    expect(page.get_by_text("Member of")).to_be_visible()
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link", name="Shelf")).to_be_visible()
     expect(page.get_by_role("link", name="Change group")).to_have_count(1)  # DEP-17
     page.get_by_role("button", name="Change category of Cloud").click()
     field = page.get_by_role("combobox", name="Path")
@@ -86,8 +86,8 @@ def test_member_leaves_its_group(page, live):
     field.fill("Workshop")
     expect(page.locator("#category-panel-status")).to_have_text("Leave group")
     page.get_by_role("button", name="Save").click()
-    expect(page.locator("section.location")).to_contain_text("Workshop")
-    expect(page.get_by_text("Member of")).to_have_count(0)
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link").first).to_have_text("Workshop")
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link", name="Shelf")).to_have_count(0)
     assert (library / "Workshop" / "Cloud").is_dir()
 
 
@@ -109,7 +109,7 @@ def test_group_page(page, live):
     pen.click()
     page.get_by_role("combobox", name="Path").fill("Workshop")
     page.get_by_role("button", name="Save").click()
-    expect(page.locator("section.location")).to_contain_text("Workshop")
+    expect(page.get_by_role("navigation", name="Location").get_by_role("link").first).to_have_text("Workshop")
     assert (library / "Workshop" / "Shelf" / "Cloud").is_dir()
 
 
