@@ -87,7 +87,7 @@
       {% if row.reason %}<p>{% if row.reason.name == "OWN_FILES" %}It has model files of its own and also sub-folders with model files
         {%- elif row.reason.name == "INNER_MODEL" %}It is a model and contains other models
         {%- else %}Its sub-folders are named after kinds of files, so they may belong to one model{% endif %}: {{ names(row.folders, 12) }}.</p>{% endif %}
-      {% if row.brings_details %}<p>Its 3D Butler details are taken over.</p>{% endif %}
+      {% if row.brings_details and not row.unreadable %}<p>Its 3D Butler details are taken over.</p>{% endif %}
       {% if row.answers|length > 1 %}{% include "_import_hint.html" %}{% endif %}
       {% call choice("one", answer_names.one) %}All {{ row.files|plural("file") }}; the sub-folders become parts of the model.{% if row.plans.one.left_out %} Not taken over: {{ row.plans.one.left_out|join("; ") }}.{% endif %}{% endcall %}
       {% if several %}{% call choice("several", answer_names.several) %}The title becomes a level of the category, with the models {{ names(several.titles, 12) }}

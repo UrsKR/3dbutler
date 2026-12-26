@@ -28,6 +28,15 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.5" date="2026-12-26">
+      <description>
+        <ul>
+          <li>"Add folder" no longer leaves out a model whose details cannot be read if there is another model inside it; it asks what the folder is</li>
+          <li>A click outside no longer closes the panel for the category if the path was changed</li>
+          <li>If the new name of a keyword is refused, the panel stays open and keeps what was typed</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.4" date="2026-12-26">
       <description>
         <ul>

@@ -125,6 +125,11 @@ class BulkCandidate(WithPath):
         """Q-351."""
         return any(plan.brought or plan.details.record for plan in self.plans.values())
 
+    @property
+    def unreadable(self) -> bool:
+        """CLN-24: the folder's own record cannot be read."""
+        return any(UNREADABLE in plan.details.left_out for plan in self.plans.values())
+
 
 def _inside(path: Path, others) -> bool:
     return any(other in path.parents for other in others)
@@ -226,7 +231,7 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
         if each.group and members:
             row.answers = [GROUP]
         elif each.reason:
-            view = look(folder.parent, Question(folder, each.reason))
+            view = look(folder.parent, Question(folder, each.reason), strict=False)  # CLN-34
             row.answers = [*(a for a in view.answers if a != IGNORE), IGNORE]
             row.folders = [name for name, _ in view.folders]
         elif can_split(f.name for f in list_files(folder)):

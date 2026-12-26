@@ -2,6 +2,7 @@
 
 - Status: Approved (user, 2026-12-26)
 - Replaces: SPEC-017, SPEC-048, SPEC-062, except what `id-map.md` assigns to other areas
+- Based on: editing in place (`editing-in-place.md`)
 - Related: library (folders, safe moves), groups, keywords, adding and importing, overview, details pages
 
 ## Purpose
@@ -66,14 +67,12 @@ main navigation. Changing a category moves folders, so the library stays usable 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | CAT-04 | Changing the category of a model moves its folder to the new path; its name, files and record stay as they are, and so does the address of its page. A group is moved with all its members. Moving and renaming follow LIB-16; folders created for a move that fails are removed again. | Must |
-| DEP-14 | A click on a category that can be changed opens the category panel, an overlay that moves nothing on the page: a field "Path" with the whole path (DEP-06), the line of DEP-15, "Save" and "Cancel". Enter saves. Escape, "Cancel" and a click outside close it without saving. If saving is refused, the panel stays open with the reason. | Must |
-| TRL-05 | On a details page, the category stands in front of the keywords as one button in plain text, with the tooltip "Change category" and the accessible name "Change category of <title>". | Must |
-| DEP-19 | On the overview, the category on every card and list row is such a button too. After saving, the card shows the new path; filters, search and scroll position stay, and a card that no longer matches the filter stays until the overview is loaded or filtered again. | Must |
-| TRL-06 | Without a category, "Add category" is shown while the pointer is over the card, or the place of the category on a details page, or while the button has the focus. | Must |
-| TRL-09 | Under the pointer, or with its panel open, a category that can be changed is highlighted in yellow with a thin gray outline, without moving anything. | Must |
+| DEP-14 | A click on a category that can be changed opens the category panel (area "Editing in place"): a field "Path" with the whole path (DEP-06) and the line of DEP-15. | Must |
+| TRL-05 | On a details page, the category stands in front of the keywords, in plain text, with the tooltip "Change category". After saving, the page is loaded again and shows the new path, also in the trail. | Must |
+| DEP-19 | On the overview, the category on every card and list row can be changed, too. | Must |
 | DEP-16 | For a member, the panel holds the path of its group. Any other path takes the member out of the group into that category; the line then says "Leave group". | Must |
 | TRL-11 | "Leave group" is shown in red as a warning; saving stays possible. | Must |
-| TRL-08 | Without JavaScript the category is plain text; the trail works. | Should |
+| TRL-08 | The trail works without JavaScript. | Should |
 
 ### Changing a level
 
@@ -103,8 +102,7 @@ main navigation. Changing a category moves folders, so the library stays usable 
 | AC-CAT-12 | TRL-05, DEP-14, DEP-15 | Given "Hook" in Home / Slatwall, when the user clicks its category on its page, then the line says "No change"; after typing `Workshop / Wall` it says "Move"; Enter moves the model, and category and trail show the new path. |
 | AC-CAT-13 | DEP-16, TRL-11 | Given member "Cloud" of group "Shelf" in Home / Slatwall, when `Workshop` is typed, then "Leave group" is shown in red; saving puts the model in `Workshop/Cloud/`, no longer a member. |
 | AC-CAT-14 | CAT-04 | Given group "Shelf" with two members, when its category is changed to `Workshop`, then `Workshop/Shelf/` holds both. |
-| AC-CAT-15 | DEP-19 | Given the overview filtered to Home / Slatwall, when the category of "Hook" is changed on its card, then the card shows the new path and stays until the overview is filtered again; Escape returns the focus to the button. |
-| AC-CAT-16 | TRL-06, TRL-09 | Given a model without a category, then "Add category" appears only under the pointer or with the focus. A category under the pointer turns yellow with a gray outline, and nothing moves. |
+| AC-CAT-15 | DEP-19 | When the category of "Hook" is changed on its card on the overview, then its folder is moved, and the card shows the new path (AC-EDT-06). |
 | AC-CAT-17 | DEP-08, CAT-10 | Given models in `Home/Kitchen/` and `Replacements/Kitchen/`, when Home / Kitchen is renamed to `Home / Cooking`, then its models are in `Home/Cooking/` with unchanged records, and Replacements / Kitchen is as before. `home` can be renamed to `Home`. |
 | AC-CAT-18 | DEP-09 | Given the level Kitchen / Drawers and no Home / Kitchen / Drawers, when its path is changed to that, then everything in it is there and `Kitchen/` is gone. |
 | AC-CAT-19 | DEP-20 | Given Home / Drawers with "Handle" and the level Small, when its path is changed to `Home / Drawers / Inner`, then both are in `Home/Drawers/Inner/`, which is all `Home/Drawers/` holds. If the move fails, everything is as before. |

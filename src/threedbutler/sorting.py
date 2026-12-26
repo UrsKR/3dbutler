@@ -58,8 +58,8 @@ def _title(directory: Path, read: Callable) -> str:
         return directory.name
 
 
-def look(root: Path, question: Question) -> FolderView:
-    """Only reads. Raises OSError if the folder is gone."""
+def look(root: Path, question: Question, strict: bool = True) -> FolderView:
+    """Only reads. Raises OSError if the folder is gone, and also if its own record cannot be read, unless strict is off."""
     top = question.path
     own = list_files(top)
     folders, members, models, groups = [], [], [], []
@@ -85,7 +85,9 @@ def look(root: Path, question: Question) -> FolderView:
     try:
         record = read_sidecar(top) if (top / SIDECAR_NAME).is_file() else None
     except SidecarError as error:
-        raise OSError(str(error)) from error
+        if strict:
+            raise OSError(str(error)) from error
+        record = None
     in_group = any((p / GROUP_RECORD_NAME).is_file() for p in top.parents if p != root and p.is_relative_to(root))
     answers = [ONE]
     if not in_group:  # CLN-03: a group's member folder holds one model

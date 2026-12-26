@@ -12,7 +12,7 @@
   `open-questions.md` with the same ID (`Q-NNN`).
 - What holds for two or more areas is written once (user, 2026-12-26). If it belongs to one of them, the others name its ID,
   e.g. LIB-05 for names of folders. If it belongs to none and is more than a rule or two, it gets a spec of its own on
-  which the others are based, e.g. `areas/folder-kinds.md`. Rules that only look alike stay apart, and the specs say why.
+  which the others are based, e.g. `areas/folder-kinds.md` or `areas/editing-in-place.md`. Rules that only look alike stay apart, and the specs say why.
 - Requirements with priority `Deferred` are kept for later and not implemented.
 - Requirements marked *(derived)* were not stated by the user but are inferred
   as necessary. They need explicit confirmation.

@@ -17,7 +17,9 @@ IDs that are not listed are unchanged.
 | DEP-11, DEP-12 | area "Adding and importing" |
 | DEP-17, DEP-21 | area "Groups" |
 | DEP-18 | dropped: describes that something was removed |
+| TRL-06 | INE-12 |
 | TRL-07 | area "Details pages and editing" |
+| TRL-09 | INE-04; for groups KWO-09 |
 | SPEC-017 D-1 | withdrawn; TRL-05, DEP-06 |
 | SPEC-017 D-2 | CAT-09, CAT-04 |
 | SPEC-017 D-3 | CAT-13 |
@@ -51,16 +53,16 @@ IDs that are not listed are unchanged.
 | SPEC-048 AC-16 | AC-CAT-14 |
 | SPEC-048 AC-17, AC-21 | area "Groups" |
 | SPEC-048 AC-18 | AC-CAT-15 |
-| SPEC-048 AC-19 | AC-CAT-16 |
+| SPEC-048 AC-19 | AC-EDT-01 |
 | SPEC-048 AC-20 | AC-CAT-19 |
 | SPEC-048 AC-22 | AC-CAT-20 |
 | SPEC-048 AC-23 | AC-CAT-21 |
-| SPEC-062 AC-1, AC-2, AC-5 | AC-CAT-05, AC-CAT-16 |
+| SPEC-062 AC-1, AC-2, AC-5 | AC-CAT-05, AC-EDT-01 |
 | SPEC-062 AC-3 | AC-CAT-12 |
 | SPEC-062 AC-4 | AC-CAT-14 |
 | SPEC-062 AC-6 | AC-CAT-06 |
 | SPEC-062 AC-7 | area "Details pages and editing" |
-| SPEC-062 AC-8 | AC-CAT-16; trail: TRL-10 |
+| SPEC-062 AC-8 | AC-EDT-01; trail: TRL-10 |
 | SPEC-062 AC-9 | AC-CAT-13 |
 | SPEC-062 AC-10 | AC-CAT-07 |
 
@@ -281,8 +283,13 @@ IDs that are not listed are unchanged.
 |-----|-----|
 | KEY-08 | area "Groups", section "Decisions"; section "Out of scope" |
 | KEY-09 | section "Out of scope" |
+| KWO-03 | INE-31, INE-05 |
 | KWO-04 | KWO-09 |
+| KWO-05 | INE-07 |
+| KWO-06 | INE-13 |
 | KWO-07 | SPEC-057 (deferred) |
+| KWO-08 | INE-12 |
+| INE-04, INE-05, INE-07, INE-12 to INE-15 | area "Editing in place" |
 
 | Old acceptance criteria | New |
 |-----|-----|
@@ -295,10 +302,10 @@ IDs that are not listed are unchanged.
 | SPEC-007 AC-7 | withdrawn |
 | SPEC-007 AC-8 | AC-KEY-14 |
 | SPEC-051 AC-1, AC-2 | AC-KEY-05 |
-| SPEC-051 AC-3 | AC-KEY-09 |
+| SPEC-051 AC-3 | AC-EDT-02 |
 | SPEC-051 AC-4 | AC-KEY-07 |
-| SPEC-051 AC-5 | AC-KEY-08 |
-| SPEC-051 AC-6 | AC-KEY-06, AC-KEY-08 |
+| SPEC-051 AC-5 | AC-EDT-01 |
+| SPEC-051 AC-6 | AC-KEY-06, AC-EDT-01 |
 | SPEC-051 AC-7 | AC-KEY-10 |
 | SPEC-063 AC-18 | AC-KEY-12 |
 
@@ -403,7 +410,7 @@ IDs that are not listed are unchanged.
 | SPL-15 | SPL-01; the look is dropped |
 
 New IDs for parts of old ones: ADD-50 (from ADD-07), CLN-25 (from the terms of SPEC-050), CLN-26 (from CLN-03), CLN-28 and
-CLN-31 (from CLN-12), CLN-29 and CLN-33 (from CLN-06), CLN-30 (from CLN-12 and CLN-17), CLN-32 (from the details of step 20e).
+CLN-31 (from CLN-12), CLN-29 and CLN-33 (from CLN-06), CLN-30 (from CLN-12 and CLN-17), CLN-32 (from the details of step 20e), CLN-34 (Q-440).
 
 | Old acceptance criteria | New |
 |-----|-----|
@@ -431,3 +438,14 @@ CLN-31 (from CLN-12), CLN-29 and CLN-33 (from CLN-06), CLN-30 (from CLN-12 and C
 | SPEC-060 AC-9 | AC-SRT-14, AC-SRT-18 |
 | SPEC-060 AC-10, AC-11 | AC-SRT-15 |
 | SPEC-060 AC-12 | AC-SRT-16 |
+
+## Editing in place (SPEC-048, SPEC-051, SPEC-062, SPEC-063 in part)
+
+New IDs for parts of old ones: INE-31 (from KWO-03, TRL-05 and INE-02), INE-32 (from DEP-14, KWO-01 and INE-05), INE-33 (from
+INE-05), INE-34 (from DEP-14, INE-06 and INE-07). What SPEC-063 says about single fields goes to area "Details pages and editing".
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-063 AC-3 | AC-EDT-05 |
+| SPEC-063 AC-9, AC-11 | AC-EDT-03, AC-EDT-04 |
+| SPEC-063 AC-12, AC-13 | AC-EDT-07 |

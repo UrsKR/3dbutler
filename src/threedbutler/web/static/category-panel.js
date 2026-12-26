@@ -1,8 +1,9 @@
 /*
  * SPEC-048 DEP-14 to DEP-16, DEP-19: change a category path in a panel: a field with the whole path, the
  * existing paths as suggestions (DEP-06), a line that says in a word what saving will do or, in red, why it would
- * be refused, and "Save" and "Cancel". Enter saves; Escape, "Cancel" and a click outside close without saving and
- * return the focus to the button that opened the panel. The server checks again when saving.
+ * be refused, and "Save" and "Cancel". Enter saves; Escape and "Cancel" close without saving and return the focus to
+ * the button that opened the panel. A click outside closes it only while nothing was changed (INE-33, Q-441). The
+ * server checks again when saving.
  *
  * Three places open it:
  *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
@@ -17,7 +18,8 @@
   "use strict";
 
   const TRIGGERS = ".rename-category, .category-path-button, .category-button";
-  let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving}
+  const FIRST = "Save or cancel your changes first.";
+  let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving, stored, waiting}
 
   function addHint() {
     const hint = document.createElement("span");
@@ -78,7 +80,7 @@
       const response = await fetch(`/categories/describe?${describeQuery(state)}`);
       const data = await response.json();
       if (number !== state.asked || open !== state) return;  // an answer to an older text
-      show(state, data.text, data.error, data.warning);
+      show(state, state.waiting ? FIRST : data.text, data.error, state.waiting || data.warning);
     } catch {
       if (open === state) show(state, "", null);  // no answer: the server checks when saving
     }
@@ -169,12 +171,24 @@
     place(button, panel);
     button.setAttribute("aria-expanded", "true");
     const state = { button, panel, input, status, save: saveButton, timer: null, asked: 0, problem: false,
-                    saving: false };
+                    saving: false, stored: input.value, waiting: false };
     open = state;
     input.focus();
     input.select();
     ask(state);
   }
+
+  // Before every other handler: with a changed path, a click outside starts nothing else, except a link (INE-33).
+  document.addEventListener("click", (event) => {
+    if (!open || open.input.value === open.stored || open.panel.contains(event.target)) return;
+    if (event.target.closest("dialog, a[href]:not([data-dialog])")) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    open.waiting = true;
+    open.status.textContent = FIRST;
+    open.status.classList.add("path-error");
+    open.input.focus();
+  }, true);
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest(TRIGGERS);
@@ -202,6 +216,7 @@
     if (!open || event.target !== open.input) return;
     const state = open;
     clearTimeout(state.timer);
+    state.waiting = false;
     state.save.disabled = true;  // until the line says what saving will do
     state.timer = setTimeout(() => ask(state), 200);
   });

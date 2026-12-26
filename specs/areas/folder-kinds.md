@@ -1,6 +1,6 @@
 # What a folder is
 
-- Status: In Review
+- Status: Implemented (approved by the user 2026-12-26; the correction of Q-440 is in version 1.4.5)
 - Replaces: the parts of SPEC-004, SPEC-050 and SPEC-060 that hold for the library as well as for importing (see `id-map.md`)
 - Used by: adding and importing; sorting out folders; categories (DEP-04); library, records and deleting (LIB-04, LIB-13)
 
@@ -30,6 +30,7 @@ others mean, and what happens to the details. The two areas only say how the use
 | ADD-02 | A folder with a record is a model, and one with a group record is a group. A folder without a record is a model if there are model files directly in it, but no model files, models or groups in its sub-folders, at any depth, and if it does not lie in a model or in another folder with model files directly in it. All these are clear, unless CLN-25 applies. | Must |
 | CLN-25 | A folder is unclear if one of these is true. **Own files and sub-folders:** it has no record, and there are model files both directly in it and in sub-folders, at any depth. **Kinds of files:** it has no model files directly in it and no record below it, but at least two direct sub-folders with model files directly in them, all named after kinds of files. **Models named after kinds of files:** the same, but some or all of these sub-folders are models already; here files directly in the folder do not matter. **Model in a model:** it is a model, and a folder below it has a record of a model. If unclear folders lie in each other, only the highest counts. | Must |
 | CLN-32 | One case differs: a folder with model files directly in it that already has models or groups with a record below it. In the library, it is a level of a category, and its loose files are a problem (ADD-50). When it is imported, it is unclear, since the loose files would be left out otherwise. | Must |
+| CLN-34 | A model whose own record cannot be read, with a model inside it, is a problem in the library, so that the user can repair the record. When it is imported, it is unclear like any model in a model, and the user is told that its details are not taken over (CLN-24). | Must |
 | CLN-06 | What is ignored, a folder with everything in it or a single file, is treated as if it were not there: an ignored model file makes its folder neither a model nor unclear. This is kept in the note in the folder, so that it also counts after the folder is moved or on another computer. | Must |
 
 ### The answers
@@ -64,6 +65,7 @@ others mean, and what happens to the details. The two areas only say how the use
 | AC-FLD-08 | ADD-08 | Given `Box/` without a record, when it is a group, then "Lid" has the keyword "auto-adopted". The models of AC-FLD-07 do not get it. |
 | AC-FLD-09 | CLN-06 | Given `Box/` with `box.3mf` ignored, then it is not unclear any more, and `Lid/` is a model. |
 | AC-FLD-10 | CLN-30 | Given the model `Box/` from 2024 with an inner model becomes a group in the library, then the group was added in 2024. |
+| AC-FLD-11 | CLN-34 | Given the model `Box/` with a record that cannot be read, and the model "Lid" in it, then the library reports a problem and asks nothing. When it is imported, "What is this folder?" is asked, "One model" is preselected, and the user is told that the details of "Box" cannot be read. |
 
 ## Decisions
 
@@ -82,6 +84,4 @@ others mean, and what happens to the details. The two areas only say how the use
 
 ## Open questions
 
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-440 | If the record of a folder cannot be read and there is a model inside it, "Add folder" does not import the folder in the list, with a technical message as the reason. By CLN-24, a folder with an unreadable record is imported without its details. | Treat it as "Model in a model" when importing: ask, and say that the details cannot be read. In the library it stays a problem, so that the user can repair the record. |
+None. Q-440 was answered by the user (2026-12-26); see `specs/open-questions.md`.

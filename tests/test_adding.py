@@ -1,4 +1,5 @@
-"""Adding and importing (specs/areas/adding.md): the corrections of version 1.4.3 (Q-424 to Q-432)."""
+"""Adding and importing (specs/areas/adding.md): the corrections of version 1.4.3 (Q-424 to Q-432)
+and of 1.4.5 (Q-440)."""
 
 import html
 import json
@@ -384,3 +385,62 @@ def test_a_former_library_is_imported_with_its_details(web, library, source):
     assert json.loads((board.parent / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Shelf system"
     assert "old.stl" not in everything(hook) and not list(library.rglob("junk.stl"))
     assert contents(source) == before
+
+
+# --- a model in a model whose own record cannot be read (Q-440) ----------------------------------------------------
+
+@pytest.fixture
+def broken(source):
+    """Box/ with a record that cannot be read, and the model Lid in it."""
+    make_model(source, "Box", files=("box.stl",))
+    make_model(source, "Box/Lid", files=("lid.stl",), creator_name="Jo Example",
+               file_info={"lid.stl": {"part_name": "cap"}})
+    (source / "Box/3dbutler.json").write_text("{x", encoding="utf-8")
+    return source / "Box"
+
+
+NOT_READ = "all details, since the record cannot be read"
+
+
+def test_the_list_asks_about_it(web, source, broken):
+    """AC-FLD-11."""
+    put(source, "Pot/pot.stl")
+    page = html.unescape(web.get(PAGE, params={"path": str(source)}).text)
+    assert "What is this folder?" in page and "A model with other models in it" in page
+    assert f"Not taken over: {NOT_READ}" in page and "it could not be read" not in page
+
+
+@pytest.mark.parametrize(("answer", "models"), [("one", ["Box"]), ("several", ["Box/Lid", "Box/box"]),
+                                                ("group", ["Box/Lid"])])
+def test_it_is_imported_as_answered(web, library, source, broken, answer, models):
+    """AC-FLD-11: Lid keeps what the answer lets it keep."""
+    put(source, "Pot/pot.stl")
+    before = everything(source)
+    import_list(web, source, ["Box"], **{"answer:Box": answer})
+    assert NOT_READ in result(web)
+    assert sorted(p.parent.relative_to(library).as_posix() for p in library.rglob("3dbutler.json")) == models
+    if answer == "one":
+        assert record(library / "Box")["file_info"]["Lid/lid.stl"]["part_name"] == "cap"
+    else:
+        assert record(library / "Box/Lid")["creator_name"] == "Jo Example"
+    assert everything(source) == before
+
+
+def test_the_chosen_folder_is_asked_about(web, library, broken):
+    """AC-FLD-11: chosen by itself, too."""
+    page = html.unescape(web.get(PAGE, params={"path": str(broken)}).text)
+    assert "It is a model and contains other models: Lid." in page and NOT_READ in page
+    assert "Its 3D Butler details are taken over" not in page
+    web.post(PAGE, data={"path": str(broken), "previewed": str(broken), "title": "Box", "category": "", "answer": "one"})
+    assert record(library / "Box")["title"] == "Box"
+
+
+def test_in_the_library_it_stays_a_problem(web, library):
+    """AC-FLD-11: nothing is asked, and the record can be repaired."""
+    make_model(library, "Box")
+    make_model(library, "Box/Lid")
+    (library / "Box/3dbutler.json").write_text("{x", encoding="utf-8")
+    web.post("/rescan")
+    page = html.unescape(web.get("/").text)
+    assert "Details cannot be read" in page and "not sure about" not in page
+    assert (library / "Box/3dbutler.json").read_text(encoding="utf-8") == "{x"
