@@ -1,0 +1,56 @@
+{# SPEC-052: the explanations of the overview (GDE-01 to GDE-05) and of the page of a model or group (GDE-13, GDE-16,
+   GDE-17); page-guide.js shows them. data-due: by itself, and the address that notes it as seen #}
+{% macro page_guide(id, noun, due=False) %}
+<aside class="page-guide" aria-labelledby="page-guide-title"{% if due %} data-due="/page-guide/seen"{% endif %} hidden>
+  <h2 id="page-guide-title">How this page works</h2>
+  <ul>
+    {% if noun == "group" %}
+    <li>Click what is highlighted to change it: name, category and description. The keywords come from the members.</li>
+    <li>The pen at &ldquo;Files of the group&rdquo; adds, names and deletes the group's own files.</li>
+    <li>Every member is a model. Click its name to open its page.</li>
+    <li>The icon at &ldquo;Members&rdquo; adds a new model or imports a folder. To add a model from your library, open its page and choose &ldquo;Add to a group&rdquo;.</li>
+    <li>Turn the 3D view with the mouse, zoom with the wheel.</li>
+    {% else %}
+    <li>Click what is highlighted to change it: name, category, keywords, creator and the other details.</li>
+    <li>The pen at &ldquo;Files&rdquo; adds, names and deletes files.</li>
+    <li>Turn the 3D view with the mouse, zoom with the wheel.</li>
+    <li>The icons in a file's row show it in the 3D view or open it in its program.</li>
+    {% endif %}
+  </ul>
+  <div class="buttons"><a href="/?explain=library&amp;from={{ id }}">How your library is organized</a><button type="button" class="primary" data-cancel>Close</button></div>
+</aside>
+{% endmacro %}
+
+{% macro library_guide(sample_there, example, example_label, due=False) %}
+<aside class="page-guide library-guide" aria-labelledby="page-guide-title"{% if due %} data-due="/library-guide/seen"{% endif %} hidden>
+  <h2 id="page-guide-title">How your library is organized</h2>
+  <ul>
+    <li>A <strong>model</strong> is one thing you print, with all its files: CAD sources, printable files, pictures.</li>
+    <li>A <strong>category</strong> sorts your models, like &ldquo;Home&rdquo; or &ldquo;Home / Kitchen&rdquo;.</li>
+    <li>A <strong>keyword</strong> describes a model in any category, like &ldquo;gift&rdquo; or &ldquo;wall mount&rdquo;.</li>
+    <li>A <strong>group</strong> holds models that belong together, like the parts of a shelf system.</li>
+    <li>Click a highlighted category or keyword to see only its models.</li>
+  </ul>
+  <p>On your disk, models, categories and groups are folders:</p>
+  <ul class="folder-tree">
+    <li><span>Home</span> <em>category</em>
+      <ul>
+        <li><span>Kitchen</span> <em>category</em>
+          <ul><li><span>Lid rack</span> <em>model</em>
+            <ul><li class="file"><span>Lid rack.stl</span></li></ul>
+          </li></ul>
+        </li>
+        <li><span>Shelf system</span> <em>group</em>
+          <ul>
+            <li><span>Bracket</span> <em>model</em></li>
+            <li><span>Board</span> <em>model</em></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <p>If 3D Butler is unsure what a folder is, it asks you.</p>
+  {% if sample_there %}<p>We added a sample model, 3DBenchy, so that you can look around.</p>{% endif %}
+  <div class="buttons">{% if example %}<a href="{{ example }}">{{ example_label }}</a>{% endif %}<button type="button" class="primary" data-cancel>Close</button></div>
+</aside>
+{% endmacro %}

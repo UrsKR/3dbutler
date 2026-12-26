@@ -21,7 +21,9 @@ def client_for(config_dir, **more):
 
 
 def guide(page: str) -> str | None:
-    found = re.search(r'<dialog class="guide".*?</dialog>', page, re.DOTALL)
+    """The explanation, if it is shown by itself."""
+    found = re.search(r'<aside class="page-guide library-guide"[^>]* data-due="/library-guide/seen" hidden>.*?</aside>', page,
+                      re.DOTALL)
     return found.group(0) if found else None
 
 
@@ -33,39 +35,40 @@ def start(client, root):
 
 # --- the dialog ----------------------------------------------------------------------------------------
 
-def test_shown_until_closed(config_dir, library):
+def test_shown_once(config_dir, library):
     """AC-1, GDE-01, GDE-05."""
     make_model(library, "Home/Hook")
     client = client_for(config_dir)
-    assert guide(client.get("/setup").text) is None
+    assert "library-guide" not in client.get("/setup").text
     shown = guide(start(client, library))
     assert HEADING in shown and ">Close<" in shown
-    assert guide(client.get("/keywords").text) is None  # over the overview
-    assert guide(client_for(config_dir).get("/").text)  # not closed yet: again after a restart
-    answer = client.post("/library-guide/seen", follow_redirects=False)
-    assert answer.status_code == 303 and answer.headers["location"] == "/"
-    assert guide(client.get("/").text) is None
-    assert guide(client_for(config_dir).get("/").text) is None
+    assert "library-guide" not in client.get("/keywords").text
+    assert client.post("/library-guide/seen").status_code == 204  # sent by page-guide.js
+    for each in (client, client_for(config_dir)):
+        page = each.get("/").text
+        assert guide(page) is None and HEADING in page
     settings = load_settings(config_dir)
     assert settings.guide_seen and settings.library_root == library
 
 
 def test_terms_then_folders(config_dir, library):
     """GDE-03."""
-    page = client_for(config_dir).get("/library-guide").text
-    main = page[page.index("<main>"):page.index("</main>")]
-    places = [main.index(text) for text in (HEADING, "<strong>model</strong>", "<strong>category</strong>",
-                                            "<strong>group</strong>", "Lid rack.stl", "is unsure")]
+    make_model(library, "Home/Hook")
+    text = guide(start(client_for(config_dir), library))
+    places = [text.index(part) for part in (HEADING, "<strong>model</strong>", "<strong>category</strong>",
+                                            "<strong>keyword</strong>", "<strong>group</strong>", "highlighted",
+                                            "Lid rack.stl", "is unsure")]
     assert places == sorted(places)
 
 
-@pytest.mark.parametrize("path", ["/", "/settings", "/setup", "/keywords", "/whats-new", "/library-guide"])
+@pytest.mark.parametrize("path", ["/", "/settings", "/setup", "/keywords", "/whats-new", "/models/none"])
 def test_link_in_the_footer(config_dir, library, path):
-    """AC-2, GDE-02."""
+    """AC-2, GDE-02: only where it explains the page."""
     save_settings(config_dir, Settings(library))
     page = client_for(config_dir).get(path).text
     footer = page[page.index("<footer>"):]
-    assert f'<a href="/library-guide" data-dialog>{HEADING}</a>' in footer
+    assert ('<a href="/?explain=library" data-explain>How this page works</a>' in footer) == (path == "/")
+    assert "What's new" in footer and HEADING not in footer
 
 
 def test_not_for_existing_users(config_dir, library):

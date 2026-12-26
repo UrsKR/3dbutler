@@ -136,8 +136,8 @@ def test_overview_filter_entry(client):
     page = client.get("/").text
     nav = page[page.index('<nav class="own-filter"'):]
     nav = nav[:nav.index("</nav>")]
-    assert page.index('<nav class="filetype-filter"') < page.index('<nav class="own-filter"') \
-        < page.index('<nav class="keyword-filter"')
+    navs = [page.index(f'<nav class="{name}"') for name in ("categories", "keyword-filter", "own-filter", "filetype-filter")]
+    assert navs == sorted(navs)  # SPEC-005 OVR-19
     assert '<a class="chip" href="/?own=1">' in nav and "Own creations" in nav and '<span class="count">3</span>' in nav
 
 

@@ -630,14 +630,14 @@ a.group-mark { text-decoration: none; }
 .model-card .card-title .own-icon, .model-list .own-icon { margin-left: .3em; }
 
 /* SPEC-055: what's new */
-dialog:is(.whats-new, .guide) { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 40; }  /* above the top bar without JavaScript (OVR-18) */
-dialog:is(.whats-new, .guide):not(:modal) { position: fixed; inset: 2rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); }  /* without JavaScript */
-dialog:is(.whats-new, .guide)::backdrop { background: var(--backdrop); }
-dialog:is(.whats-new, .guide) h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
-dialog:is(.whats-new, .guide) h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
-dialog:is(.whats-new, .guide) ul, .whats-new-history ul { padding-left: 1.25rem; }
-dialog:is(.whats-new, .guide) li, .whats-new-history li { margin-bottom: .35rem; }
-dialog:is(.whats-new, .guide) .buttons { display: flex; justify-content: flex-end; margin-top: 1rem; }
+dialog.whats-new { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 40; }  /* above the top bar without JavaScript (OVR-18) */
+dialog.whats-new:not(:modal) { position: fixed; inset: 2rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); }  /* without JavaScript */
+dialog.whats-new::backdrop { background: var(--backdrop); }
+dialog.whats-new h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+dialog.whats-new h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
+dialog.whats-new ul, .whats-new-history ul { padding-left: 1.25rem; }
+dialog.whats-new li, .whats-new-history li { margin-bottom: .35rem; }
+dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top: 1rem; }
 .whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
 
 /* SPEC-025 GCO-02: print details of G-code files */
@@ -663,16 +663,29 @@ dialog:is(.whats-new, .guide) .buttons { display: flex; justify-content: flex-en
 .member-headings.files { margin-top: .8rem; }
 .member-headings + .member { border-top: 0; margin-top: 0; }
 
-/* SPEC-052 GDE-03: the terms and the example folders */
-.library-guide .terms, dialog.guide .terms { padding-left: 1.25rem; margin: .8rem 0; }
-.terms li { margin-bottom: .35rem; }
-.folder-tree, .folder-tree ul { list-style: none; margin: 0; padding: 0; }
-dialog.guide .folder-tree ul { padding: 0; }
-.folder-tree { --step: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .8rem; font-size: .9rem; }
-dialog.guide .folder-tree { padding: .5rem .8rem; }
-.folder-tree li, dialog.guide .folder-tree li { margin: 0; padding: .12rem 0 0; }
+/* SPEC-052 GDE-03: the example folders */
+.folder-tree { --step: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .8rem; font-size: .85rem; }
+.page-guide .folder-tree li { margin: 0; padding: .12rem 0 0; }
 .folder-tree span { display: inline-block; width: 13rem; box-sizing: border-box; padding-left: calc(var(--depth, 0) * var(--step)); }
 .folder-tree ul { --depth: 1; }
 .folder-tree ul ul { --depth: 2; }
 .folder-tree ul ul ul { --depth: 3; }
 .folder-tree em { font-style: normal; color: var(--muted); }
+/* GDE-13: "How this page works"; while it is shown, what a click edits looks as under the pointer */
+.page-guide { position: fixed; inset: auto 0 1rem; margin: 0 auto; z-index: 15; width: min(22rem, calc(100vw - 2rem)); box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; background: var(--panel); color: var(--text); box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); font-size: .9rem; }
+.page-guide[hidden] { display: none; }
+.page-guide h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.page-guide ul { margin: 0; padding-left: 1.1rem; }
+.page-guide li { margin-bottom: .3rem; }
+.page-guide p { margin: .5rem 0; }
+.library-guide { width: min(30rem, calc(100vw - 2rem)); }
+.page-guide { max-height: calc(100vh - 5.5rem); overflow: auto; padding-bottom: 0; }  /* below the top bar */
+.page-guide .folder-tree, .page-guide .folder-tree ul { list-style: none; margin: 0; padding: 0; }
+.page-guide > .folder-tree { padding: .4rem .7rem; }
+.page-guide .buttons { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; bottom: 0; padding: .6rem 0 .8rem; background: var(--panel); }
+.details.explained :is(.field-label, .keywords-button, .category-path-button, .files-tools a[href$="/edit"], .add-member a) { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
+.explained .category-path-button { background: var(--category-bg); }
+.explained .model-keywords { gap: .5rem; }
+.explained .field-label svg, .explained :is(.field-label, .keywords-button, .category-path-button) .add-hint { visibility: visible; }
+.overview.explained :is(.categories, .keyword-filter) { border-radius: 2px; background: var(--accent-soft); box-shadow: 0 0 0 .4rem var(--accent-soft), 0 0 0 calc(.4rem + 1px) var(--glow-line); }  /* GDE-05 */
+.explained .files-tools a[href$="/edit"], .explained .add-member a, .explained .title-row .field-label svg { color: var(--accent); }

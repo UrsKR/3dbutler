@@ -489,26 +489,26 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except SettingsError:
             return []
 
-    def guide_due(request: Request) -> bool:
-        """SPEC-052 GDE-01: over the overview, until it was closed once."""
-        try:
-            return request.url.path == "/" and not state.settings().guide_seen
-        except SettingsError:
-            return False
+    def guide_context(library, came_from: str) -> dict:
+        """SPEC-052 GDE-07: whether the library has the sample model; GDE-14: the page
+        its link opens."""
+        found = library.get(sample.ID)
+        came_from = (library.get(came_from) or library.get_group(came_from))  # GDE-16
+        shown = came_from or found or (library.models[0] if library.models else None)  # by title
+        return {"sample_there": found is not None, "example": f"{shown.url}?explain=page" if shown else None,
+                "example_label": f"Back to the {noun(shown.record)}" if came_from else "Show me a model"}
 
-    def sample_there() -> bool:
-        """SPEC-052 GDE-07: the dialog mentions the sample model while the library has it."""
+    def guide_due(name: str) -> bool:
+        """SPEC-052 GDE-01, GDE-15: guide_seen or page_guide_seen."""
         try:
-            return bool(state.library_root()) and state.library().get(sample.ID) is not None
-        except (LibraryNotFound, SettingsError, OSError):
+            return not getattr(state.settings(), name)
+        except SettingsError:
             return False
 
     def render(request: Request, name: str, status_code: int = 200, **context):
         context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
         context.setdefault("system_cursor", system_cursor())
         context.setdefault("whats_new", whats_new())
-        if guide_due(request):
-            context |= {"guide_due": True, "sample_there": sample_there()}
         if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
             context.setdefault("rescan", state.last_rescan)
         return templates.TemplateResponse(request, name, context, status_code=status_code)
@@ -602,6 +602,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "own": own, "own_count": library.own_creation_count(),  # SPEC-031 OWN-04
             "selected_keywords": {k.casefold() for k in keywords},
             "fix_messages": state.fix_messages, "problems_open": params.get("problems") == "1",  # SPEC-041
+            "guide_due": guide_due("guide_seen"), **guide_context(library, params.get("from", "")),  # SPEC-052
         }
         state.fix_messages = []
         template = "_results.html" if request.headers.get("hx-request") else "overview.html"
@@ -776,7 +777,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
         first = not (state.config_dir / SETTINGS_FILE).exists() and not state.library_override  # SPEC-052 GDE-01
         save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen, system_cursor=forced,
-                                                guide_seen=current.guide_seen and not first))  # NEW-02
+                                                guide_seen=current.guide_seen and not first,
+                                                page_guide_seen=current.page_guide_seen and not first))  # NEW-02
         if first and sample.is_empty(root):  # GDE-07
             try:
                 await run_in_threadpool(sample.add_sample, root)
@@ -789,19 +791,22 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- SPEC-052: how your library is organized ------------------------------------------------
 
-    @app.get("/library-guide")
-    def library_guide(request: Request):
-        """GDE-02."""
-        return render(request, "library_guide.html", sample_there=sample_there())
+    def note_seen(name: str) -> Response:
+        try:
+            save_settings(state.config_dir, replace(state.settings(), **{name: True}))
+        except (SettingsError, OSError):
+            pass
+        return Response(status_code=204)
 
     @app.post("/library-guide/seen")
     def library_guide_seen():
-        """GDE-01: closed once, it is not shown again by itself."""
-        try:
-            save_settings(state.config_dir, replace(state.settings(), guide_seen=True))
-        except (SettingsError, OSError):
-            pass
-        return RedirectResponse("/", status_code=303)
+        """GDE-01: sent by page-guide.js when the box was shown by itself."""
+        return note_seen("guide_seen")
+
+    @app.post("/page-guide/seen")
+    def page_guide_seen():
+        """GDE-15: the same on the page of a model."""
+        return note_seen("page_guide_seen")
 
     # --- SPEC-055: what's new ------------------------------------------------------------------
 
@@ -1539,7 +1544,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                           if f.name.lower().endswith(".gcode") and stored_picture(model.directory / f.name)}
         requested_picture = next((f for f in model.files if f.name == preview and f.name in gcode_pictures),
                                  None if preview else chosen)
-        return render(request, "model.html", status_code=status_code, model=model,
+        return render(request, "model.html", status_code=status_code, model=model, page_guide_due=guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       category_paths=path_choices(library),  # DEP-16

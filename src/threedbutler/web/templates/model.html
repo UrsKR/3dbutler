@@ -3,6 +3,7 @@
 {% from "_category.html" import category_path, delete_link, grouping_icon, split_icon, trail %}
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
+{% from "_page_guide.html" import page_guide %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('sections.js') }}" defer></script>
@@ -10,8 +11,10 @@
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script src="{{ static('field-panel.js') }}" defer></script>
 <script src="{{ static('edit.js') }}" defer></script>
+<script src="{{ static('page-guide.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block trail %}{{ trail(model, member_of) }}{% endblock %}
+{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
 {% block content %}
 {% set r = model.record %}
 <article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-063 #}
@@ -199,6 +202,7 @@
     </dl>
   </details>
 </article>
+{{ page_guide(r.id, "model", page_guide_due) }}
 <datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# SPEC-031 OWN-02 #}
 <datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# SPEC-036 LCS-06 #}
 <datalist id="keyword-suggestions">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>{# SPEC-051 KWO-08, KEY-04 #}

@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
 {% from "_path_field.html" import path_choices %}
+{% from "_page_guide.html" import library_guide %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
 <script src="{{ static('menu.js') }}" defer></script>
 <script type="module" src="{{ static('thumbnails.js') }}"></script>
 <script src="{{ static('keyword-panel.js') }}" defer></script>
-<script src="{{ static('category-panel.js') }}" defer></script>{% endblock %}
+<script src="{{ static('category-panel.js') }}" defer></script>
+<script src="{{ static('page-guide.js') }}" defer></script>{% endblock %}
 {% block actions %}
   <details class="menu">{# SPEC-005 OVR-17 #}
     <summary class="button primary">Add</summary>
@@ -15,6 +17,7 @@
     </ul>
   </details>
 {% endblock %}
+{% block page_help %} &middot; <a href="/?explain=library" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
 {% block content %}
 <div class="overview">
   <aside class="sidebar">
@@ -41,24 +44,7 @@
         {% endif %}
       </ul>
     </nav>
-    <nav class="filetype-filter" aria-label="File types">
-      <h2>File types</h2>
-      <ul class="chips">
-        {% for key, label, count in file_type_counts if count %}
-          {% set selected = key in file_types %}
-          <li><a class="chip{% if selected %} selected{% endif %}"
-                 href="{{ link(ft=(file_types|reject('equalto', key)|list) if selected else file_types + [key]) }}">{{ label }} <span class="count">{{ count }}</span></a></li>
-        {% endfor %}
-      </ul>
-    </nav>
-    {% if own_count or own %}{# SPEC-031 OWN-04 #}
-    <nav class="own-filter" aria-label="Creator">
-      <h2>Creator</h2>
-      <ul class="chips">
-        <li><a class="chip{% if own %} selected{% endif %}" href="{{ link(own=None if own else '1') }}">{{ own_icon(decorative=True) }}Own creations <span class="count">{{ own_count }}</span></a></li>
-      </ul>
-    </nav>
-    {% endif %}
+    {# SPEC-005 OVR-19 #}
     <nav class="keyword-filter" aria-label="Keywords">
       <h2>Keywords</h2>
       <ul class="chips">
@@ -69,6 +55,24 @@
         {% endfor %}
       </ul>
       <p class="more"><a href="/keywords">All keywords</a></p>
+    </nav>
+    {% if own_count or own %}{# SPEC-031 OWN-04 #}
+    <nav class="own-filter" aria-label="Creator">
+      <h2>Creator</h2>
+      <ul class="chips">
+        <li><a class="chip{% if own %} selected{% endif %}" href="{{ link(own=None if own else '1') }}">{{ own_icon(decorative=True) }}Own creations <span class="count">{{ own_count }}</span></a></li>
+      </ul>
+    </nav>
+    {% endif %}
+    <nav class="filetype-filter" aria-label="File types">
+      <h2>File types</h2>
+      <ul class="chips">
+        {% for key, label, count in file_type_counts if count %}
+          {% set selected = key in file_types %}
+          <li><a class="chip{% if selected %} selected{% endif %}"
+                 href="{{ link(ft=(file_types|reject('equalto', key)|list) if selected else file_types + [key]) }}">{{ label }} <span class="count">{{ count }}</span></a></li>
+        {% endfor %}
+      </ul>
     </nav>
   </aside>
 
@@ -133,4 +137,5 @@
 </div>
 <datalist id="keyword-suggestions">{% for name, _ in keyword_counts %}<option value="{{ name }}">{% endfor %}</datalist>{# SPEC-051 KWO-01, KEY-04 #}
 {{ path_choices(category_paths) }}{# SPEC-048 DEP-14 #}
+{{ library_guide(sample_there, example, example_label, guide_due) }}
 {% endblock %}

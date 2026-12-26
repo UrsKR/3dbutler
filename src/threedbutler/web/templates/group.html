@@ -2,11 +2,13 @@
 {% from "_category.html" import category_path, delete_link, trail %}
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
+{% from "_page_guide.html" import page_guide %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('sections.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script src="{{ static('field-panel.js') }}" defer></script>
 <script src="{{ static('edit.js') }}" defer></script>
+<script src="{{ static('page-guide.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[1] if "/" in f.name else f.name %}
@@ -22,6 +24,7 @@
   {% endfor %}
 {% endmacro %}
 {% block trail %}{{ trail(group) }}{% endblock %}
+{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
 {% block content %}
 {% set r = group.record %}
 <article class="details group-details" data-url="/groups/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-014 GRP-13 #}
@@ -169,5 +172,6 @@
     </dl>
   </details>
 </article>
+{{ page_guide(r.id, "group") }}
 {{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
 {% endblock %}

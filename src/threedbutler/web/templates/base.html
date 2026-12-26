@@ -67,17 +67,8 @@
     </form>
   </dialog>
   <script src="{{ static('whats-new.js') }}" defer></script>
-  {% elif guide_due %}{% from "_library_guide.html" import library_guide %}{# SPEC-052 GDE-01 #}
-  <dialog class="guide" open aria-labelledby="guide-title">
-    <h2 id="guide-title">How your library is organized</h2>
-    {{ library_guide(sample_there) }}
-    <form method="post" action="/library-guide/seen" class="buttons">
-      <button type="submit" class="primary" autofocus data-cancel>Close</button>
-    </form>
-  </dialog>
-  <script src="{{ static('whats-new.js') }}" defer></script>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <footer>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a> &middot; <a href="/library-guide" data-dialog>How your library is organized</a></footer>{# SPEC-055 NEW-06, SPEC-052 GDE-02 #}
+  <footer>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a>{% block page_help %}{% endblock %}</footer>{# SPEC-055 NEW-06, SPEC-052 GDE-02 #}
 </body>
 </html>

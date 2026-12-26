@@ -32,6 +32,7 @@ class Settings:
     # SPEC-055 NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
     last_seen_version: str = __version__
     guide_seen: bool = True  # SPEC-052 GDE-01, GDE-06: False only from the first start until the dialog is closed
+    page_guide_seen: bool = True  # GDE-15: the same for the box on a model's page
 
 
 def default_config_dir() -> Path:
@@ -74,6 +75,7 @@ def load_settings(config_dir: Path) -> Settings:
             system_cursor=data.get("system_cursor") is True,
             last_seen_version=_version(data.get("last_seen_version")),
             guide_seen=data.get("guide_seen") is not False,
+            page_guide_seen=data.get("page_guide_seen") is not False,
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
         raise SettingsError(f"{path}: {error}") from error
@@ -88,6 +90,7 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         "system_cursor": settings.system_cursor,
         "last_seen_version": settings.last_seen_version,
         "guide_seen": settings.guide_seen,
+        "page_guide_seen": settings.page_guide_seen,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
     try:

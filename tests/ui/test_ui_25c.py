@@ -62,7 +62,7 @@ def test_edit_files(page, live):
     shot(page, "edit-files")
     page.get_by_label("Part name for left.stl").fill("L")
     page.keyboard.press("ControlOrMeta+Enter")
-    expect(page).to_have_url(f"{url}/models/{HOOK}")
+    expect(page.locator("dialog")).to_have_count(0)  # saved
     info = json.loads((library / "Home/Hook/3dbutler.json").read_text(encoding="utf-8"))["file_info"]
     assert info == {"left.stl": {"part_name": "L"}}
 

@@ -70,7 +70,7 @@
 | [SPEC-049](SPEC-049-models-inside-models.md) | Model folders inside model folders | Withdrawn (replaced by SPEC-059 and SPEC-050) |
 | [SPEC-050](SPEC-050-guided-cleanup.md) | What is this folder? Sorting an unsorted library | Implemented (steps 20c to 20g) |
 | [SPEC-051](SPEC-051-keywords-from-overview.md) | Keywords from the overview | Implemented (step 21); KWO-09 checked by the user |
-| [SPEC-052](SPEC-052-user-guidance.md) | New user experience | Partly implemented (22a built, check by the user open; 22b open) |
+| [SPEC-052](SPEC-052-user-guidance.md) | New user experience | Implemented (step 22) |
 | [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
 | [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred |
 | [SPEC-055](SPEC-055-whats-new.md) | What's new after an update | Implemented (step 13) |
