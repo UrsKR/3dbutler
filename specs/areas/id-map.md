@@ -301,3 +301,84 @@ IDs that are not listed are unchanged.
 | SPEC-051 AC-6 | AC-KEY-06, AC-KEY-08 |
 | SPEC-051 AC-7 | AC-KEY-10 |
 | SPEC-063 AC-18 | AC-KEY-12 |
+
+## Adding and importing (SPEC-004, SPEC-050, SPEC-061, and SPEC-014, SPEC-035, SPEC-048, SPEC-059, SPEC-063 in part)
+
+| Old | New |
+|-----|-----|
+| ADD-02, ADD-07 | area "Sorting out folders"; ADD-01 |
+| ADD-04, ADD-05, ADD-32 | withdrawn |
+| ADD-10 | DLG-20 |
+| ADD-20 | ADD-40, ADD-48 |
+| ADD-22 | ADD-21 |
+| ADD-23 | DEP-11, ADD-11 |
+| ADD-25 | ADD-46 |
+| ADD-26 | roadmap step 26 |
+| ADD-30, ADD-31 | section "Out of scope" |
+| ADD-41 | DLG-31, ADD-40 |
+| ADD-42 | DEP-12 |
+| ADD-43 | SUB-08, ADD-13 |
+| ADD-44 | ADD-06 |
+| CLN-01 to CLN-03, CLN-05 to CLN-09, CLN-12, CLN-13, CLN-20, CLN-22 | area "Sorting out folders" |
+| CLN-11 | ADD-11, CLN-15 |
+| CLN-19 | CLN-14, DEP-11 |
+| CLN-21 | dropped: describes the look |
+| DEP-06 | area "Categories"; ADD-11 |
+| DLG-22 | DLG-20 |
+| DLG-27, DLG-38 | dropped: the names are used in the requirements |
+| DLG-30 | ADD-40 |
+| DLG-32 | CLN-18 |
+| DLG-34 | ADD-48, ADD-47, ADD-28 |
+| DLG-35 | DLG-23 |
+| DLG-36 | DLG-24 |
+| DLG-01 to DLG-12 | area "Dialogs, appearance, guidance" |
+| GRP-27 | CLN-10, CLN-18 |
+| GRP-30 | CLN-10, ADD-45, ADD-27 |
+| GRP-31 | ADD-28, ADD-24 |
+| INE-29 | MEM-05, DLG-37 |
+| LIB-07 | ADD-01 |
+| MEM-04 | DLG-23 |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-004 AC-1, AC-18 | AC-ADD-01 |
+| SPEC-004 AC-2 | AC-ADD-02 |
+| SPEC-004 AC-3 | area "Sorting out folders" |
+| SPEC-004 AC-4 | AC-ADD-05 |
+| SPEC-004 AC-5 | AC-ADD-06 |
+| SPEC-004 AC-6 | AC-ADD-20, AC-ADD-23 |
+| SPEC-004 AC-7, AC-19 | AC-ADD-23 |
+| SPEC-004 AC-8, AC-13, AC-22 | AC-ADD-14 |
+| SPEC-004 AC-9, AC-10 | AC-ADD-10 |
+| SPEC-004 AC-11 | AC-ADD-13 |
+| SPEC-004 AC-12, AC-17 | AC-ADD-03 |
+| SPEC-004 AC-14 | AC-ADD-11, AC-LIB-02 |
+| SPEC-004 AC-15, AC-16 | AC-ADD-15 |
+| SPEC-004 AC-20 | AC-ADD-24 |
+| SPEC-004 AC-21 | AC-ADD-10, AC-ADD-20 |
+| SPEC-014 AC-18 | AC-ADD-18 |
+| SPEC-014 AC-19 | AC-ADD-22 |
+| SPEC-014 AC-21 | AC-ADD-23 |
+| SPEC-048 AC-9 | AC-ADD-20 |
+| SPEC-048 AC-10 | AC-ADD-12 |
+| SPEC-050 AC-1 to AC-7, AC-9 | area "Sorting out folders" |
+| SPEC-050 AC-8 | AC-ADD-18, AC-ADD-21 |
+| SPEC-050 AC-10, AC-12 | AC-ADD-21 |
+| SPEC-050 AC-11 | AC-ADD-17 |
+| SPEC-050 AC-13 | AC-ADD-25 |
+| SPEC-050 AC-14 | AC-ADD-26 |
+| SPEC-050 AC-15 | AC-ADD-27 |
+| SPEC-059 AC-6 | AC-ADD-13 |
+| SPEC-059 AC-8 | AC-ADD-04 |
+| SPEC-061 AC-1 to AC-9 | area "Dialogs, appearance, guidance" |
+| SPEC-061 AC-20 | AC-ADD-05, AC-ADD-07 |
+| SPEC-061 AC-21 | AC-ADD-07 |
+| SPEC-061 AC-22 | DLG-20, DLG-23 |
+| SPEC-061 AC-23, AC-34, AC-36 | AC-ADD-16 |
+| SPEC-061 AC-24 | AC-ADD-06 |
+| SPEC-061 AC-25, AC-26 | AC-ADD-08 |
+| SPEC-061 AC-30 | AC-ADD-10 |
+| SPEC-061 AC-31 | AC-ADD-11 |
+| SPEC-061 AC-32 | AC-ADD-17 |
+| SPEC-061 AC-33 | AC-ADD-20 |
+| SPEC-061 AC-35 | AC-ADD-14 |
