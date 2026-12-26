@@ -100,7 +100,7 @@ def test_group_page(page, live):
     expect(keywords).to_have_attribute(
         "title", "Keywords of a group come from its members; edit them on the members' pages.")
     expect(keywords.locator(".chip")).to_have_text(["wall", "gift"])
-    expect(page.locator(".model-keywords .chip.category")).to_have_text("Home")
+    expect(page.locator(".model-keywords .category-path")).to_have_text("Home / Slatwall")
     pen = page.get_by_role("button", name="Change category of Shelf")
     pen.click()
     page.keyboard.press("Escape")

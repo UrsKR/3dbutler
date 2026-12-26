@@ -76,13 +76,15 @@ def test_the_way_back(page, live):
     expect(page.locator(".model-card")).to_have_count(2)
 
 
-def test_a_chip_opens_the_panel(page, live):
+def test_the_category_opens_the_panel(page, live):
     """AC-3, TRL-05: like the keywords next to it."""
     url, library = live
     page.goto(f"{url}/models/{HOOK}")
     shot(page, "model")
     button = page.get_by_role("button", name="Change category of Hook")
-    page.locator(".category-chips .chip", has_text="Slatwall").click()
+    expect(button).to_have_text("Home / Slatwall")
+    expect(button).to_have_attribute("title", "Change category")
+    button.click()
     panel = page.get_by_role("dialog", name="Change category of Hook")
     expect(panel.get_by_role("combobox", name="Path")).to_have_value("Home / Slatwall")
     expect(button).to_have_attribute("aria-expanded", "true")
@@ -94,11 +96,11 @@ def test_a_chip_opens_the_panel(page, live):
     page.get_by_role("combobox", name="Path").fill("Workshop")
     page.keyboard.press("Enter")
     expect(trail(page)).to_have_text(["Workshop"])
-    expect(page.locator(".category-chips .chip")).to_have_text(["Workshop"])
+    expect(button).to_have_text("Workshop")
     assert (library / "Workshop/Hook").is_dir()
 
 
-def test_the_chips_of_a_group(page, live):
+def test_the_category_of_a_group(page, live):
     """AC-4."""
     url, library = live
     page.goto(f"{url}/groups/{SHELF}")
@@ -159,20 +161,23 @@ def test_highlights(page, live):
     url, _ = live
     page.goto(f"{url}/models/{HOOK}")
     button = page.get_by_role("button", name="Change category of Hook")
-    yellow = style(button.locator(".chip").first, "backgroundColor")
-    assert style(button, "backgroundColor") != yellow
+    assert style(button, "backgroundColor") == "rgba(0, 0, 0, 0)" and style(button, "boxShadow") == "none"
+    before = button.bounding_box()
     button.hover()
-    assert style(button, "backgroundColor") == yellow
+    yellow, line = style(button, "backgroundColor"), style(button, "boxShadow")
+    assert yellow == "rgb(255, 243, 214)" and line.endswith("0px 0px 0px 1px")
+    assert button.bounding_box() == before  # nothing moves
+    assert button.bounding_box()["y"] < page.locator(".card-keywords .chip").first.bounding_box()["y"] + 10  # one line
     shot(page, "hover-chips")
-    home = trail(page).get_by_text("Home")
-    assert "underline" not in style(home, "textDecorationLine")
-    home.hover()
-    assert "underline" in style(home, "textDecorationLine")
+    for link in (trail(page).get_by_text("Home"), page.locator(".topbar").get_by_role("link", name="Overview")):
+        assert "underline" not in style(link, "textDecorationLine")
+        link.hover()
+        assert "underline" in style(link, "textDecorationLine")
     shot(page, "hover-trail")
     page.goto(url)
     on_card = page.get_by_role("button", name="Change category of Hook")
     on_card.hover()
-    assert style(on_card, "backgroundColor") == yellow
+    assert style(on_card, "backgroundColor") == yellow and style(on_card, "boxShadow") == line
 
 
 def test_leaving_a_group_is_a_warning(page, live):

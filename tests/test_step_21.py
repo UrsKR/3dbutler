@@ -135,7 +135,7 @@ def test_overview_offers_suggestions(client):
 
 
 def test_details_page_marks_editable_keywords(client):
-    """KWO-08: the keywords are marked for the panel; category chips stay outside (CAT-11); the page has the
+    """KWO-08: the keywords are marked for the panel; the category stays outside (SPEC-062 TRL-05); the page has the
     script and the suggestions."""
     http, _ = client
     page = http.get(f"/models/{RACK}").text
@@ -143,9 +143,8 @@ def test_details_page_marks_editable_keywords(client):
                       + r'/keywords" data-title="Lid rack">(.*?)</div>', page, re.DOTALL)
     assert block, "no editable keywords on the details page"
     assert re.findall(r'<li class="chip keyword" title="keyword">([^<]*)</li>', block.group(1)) == ["gift", "Kitchen"]
-    assert "chip category" not in block.group(1)
     before = page[:block.start()]
-    assert '<li class="chip category" title="category">Home</li>' in before
+    assert ">Home</div>" in before
     assert re.search(r'<script src="/static/keyword-panel\.js(\?[^"]*)?" defer></script>', page)
     assert '<datalist id="keyword-suggestions">' in page
 

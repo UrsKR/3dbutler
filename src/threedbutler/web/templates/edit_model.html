@@ -38,7 +38,6 @@
     <label for="new_keywords">Keywords</label>
     <div class="keyword-editor">
       <ul class="chips">
-        {% for name, kind in marked %}<li class="chip {{ kind }}" title="{{ kind }}, changed by moving the model">{{ name }}</li>{% endfor %}
         {% for k in values.keywords %}<li class="chip keyword"><input type="hidden" name="keywords" value="{{ k }}">{{ k }}
           <button type="button" class="chip-remove" aria-label="Remove {{ k }}">&times;</button></li>{% endfor %}
       </ul>

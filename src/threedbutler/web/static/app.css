@@ -17,6 +17,7 @@
   --success-bg: #e8f4ea;
   --ok: #1e8a3c;  /* checkmark of the current thumbnail (SPEC-009 D-7) */
   --category-bg: #fff3d6;
+  --category-line: #8a929c;
   --thumb-bg: #eef0f3;
   --backdrop: rgba(20, 24, 30, .35);
   color-scheme: light;
@@ -43,6 +44,7 @@
   --success-bg: #1e3a24;
   --ok: #4cc26a;
   --category-bg: #4a3b16;
+  --category-line: #8a929c;
   --thumb-bg: #2a2e35;
   --backdrop: rgba(0, 0, 0, .6);
   color-scheme: dark;
@@ -66,6 +68,7 @@
     --success-bg: #1e3a24;
     --ok: #4cc26a;
     --category-bg: #4a3b16;
+    --category-line: #8a929c;
     --thumb-bg: #2a2e35;
     --backdrop: rgba(0, 0, 0, .6);
     color-scheme: dark;
@@ -154,18 +157,18 @@ input, select, textarea {
 /* SPEC-048 DEP-19: a card's category as one button that opens the category panel */
 .card-category { position: relative; }
 .category-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.2rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; overflow-wrap: anywhere; }
-.category-button:hover { background: var(--category-bg); }  /* SPEC-062 TRL-09 */
+.category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--category-line); }  /* SPEC-062 TRL-09 */
 .category-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-308 */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
 .keywords-button:focus-visible .add-hint, .category-button:focus-visible .add-hint,
-.category-chips-button:focus-visible .add-hint { visibility: visible; }
-/* SPEC-062 TRL-05: the category chips of a details page, one button like the keywords next to them */
-.category-chips-button { all: unset; box-sizing: border-box; display: inline-block; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .15rem .25rem; margin: -.1rem; }
-.category-chips-button:hover, .category-chips-button[aria-expanded="true"] { background: var(--category-bg); }
-.category-chips-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.category-chips-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
-/* KWO-08: on the details page, category chips and the keywords button side by side */
+.category-path-button:focus-visible .add-hint { visibility: visible; }
+/* SPEC-062 TRL-05: the category of a details page, one button like the keywords next to it */
+.category-path-button { all: unset; box-sizing: border-box; display: inline-block; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .15rem .25rem; margin: -.1rem; font-size: .9rem; overflow-wrap: anywhere; }
+.category-path-button:hover, .category-path-button[aria-expanded="true"] { background: var(--category-bg); box-shadow: 0 0 0 1px var(--category-line); }
+.category-path-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.category-path-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
+/* KWO-08: on the details page, the category and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
 .model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; }
 .model-keywords .keywords-button { display: inline-block; width: auto; padding: .15rem .25rem; }
@@ -179,7 +182,6 @@ input, select, textarea {
 .keyword-panel .panel-status:empty { display: none; }
 .chip.selected { background: var(--accent); color: var(--on-accent); }
 .chip.selected .count { color: var(--on-accent-muted); }
-.chip.category, .chip.subcategory { background: var(--category-bg); }
 
 .problems { margin-bottom: .75rem; padding: .5rem .75rem; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--radius); }
 
@@ -279,7 +281,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .details .fields dt { color: var(--muted); }
 .details .fields dd { margin: 0; overflow-wrap: anywhere; }
 .details .more-info { margin: -.4rem 0 1rem; }
-.details .model-keywords + .record-info .more-info { margin-top: 0; }  /* a group without a description */
+.group-details .model-keywords + .record-info .more-info { margin-top: 0; }  /* a group without a description */
 .details .more-info summary { color: var(--muted); cursor: pointer; width: max-content; }
 .details .more-info summary:hover, .details .more-info summary:focus-visible { color: var(--text); }
 .details .more-info .fields { margin: .5rem 0 0; }
@@ -403,7 +405,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .result-count button.rename-category { border: 0; background: none; cursor: pointer; font: inherit; }
 .result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
 /* SPEC-048 DEP-14: the panel below the result heading */
-.result-count, .category-chips { position: relative; }
+.result-count, .category-path { position: relative; }
 .category-panel { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
   gap: .4rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; margin: 0; padding: .5rem;
   color: var(--text); font-size: 1rem; font-weight: normal; background: var(--panel); border: 1px solid var(--line);
@@ -426,7 +428,7 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 /* Main navigation next to the app name (OVR-16) */
 .topbar .site { display: flex; align-items: baseline; gap: 1.25rem; }
 .topbar .nav-link { color: var(--muted); text-decoration: none; }
-.topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); }
+.topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); text-decoration: underline; }  /* SPEC-062 TRL-10 */
 .topbar .nav-link[aria-current] { color: var(--text); font-weight: 600; }
 .topbar .site, .topbar .actions { flex: none; }
 /* SPEC-062 TRL-01 to TRL-04: the category continues "Overview"; one line, long levels are shortened */

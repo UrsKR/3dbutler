@@ -7,16 +7,16 @@
  * Three places open it:
  *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
  *    the level at its new place;
- *  - the category chips on a model's or a group's details page move it (DEP-16, SPEC-062 TRL-05); the page is then
+ *  - the category on a model's or a group's details page moves it (DEP-16, SPEC-062 TRL-05); the page is then
  *    shown again;
  *  - the category on a card or list row of the overview moves the model or group (DEP-19); the card then shows
  *    its new path and stays until the overview is reloaded or filtered again (Q-306, as SPEC-051 KWO-05).
- * Without this script the cards' paths and the chips stay plain text (as KWO-06).
+ * Without this script the categories stay plain text (as KWO-06).
  */
 (function () {
   "use strict";
 
-  const TRIGGERS = ".rename-category, .category-chips-button, .category-button";
+  const TRIGGERS = ".rename-category, .category-path-button, .category-button";
   let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving}
 
   function addHint() {
@@ -51,18 +51,10 @@
       cell.replaceChildren(button);
       showOnButton(button, path);
     });
-    root.querySelectorAll(".category-chips[data-edit-category]:not([data-ready])").forEach((place) => {  // TRL-05
-      const button = buttonFor(place, "category-chips-button");
-      button.dataset.path = place.dataset.path;
-      const chips = document.createElement("span");  // a button cannot hold a list
-      chips.className = "chips";
-      place.querySelectorAll(".chip").forEach((level) => {
-        const chip = document.createElement("span");
-        chip.className = level.className;
-        chip.textContent = level.textContent;
-        chips.append(chip);
-      });
-      button.append(chips.childElementCount ? chips : addHint());
+    root.querySelectorAll(".category-path[data-edit-category]:not([data-ready])").forEach((place) => {  // TRL-05
+      const button = buttonFor(place, "category-path-button");
+      button.title = "Change category";
+      showOnButton(button, place.dataset.path);
       place.replaceChildren(button);
     });
   }
@@ -143,7 +135,7 @@
     } else if (button.classList.contains("category-button")) {
       button.parentElement.append(panel);  // DEP-19: at the card
     } else {
-      button.closest(".category-chips").append(panel);  // DEP-16, TRL-05: below the chips
+      button.closest(".category-path").append(panel);  // DEP-16, TRL-05: below the category
     }
   }
 

@@ -50,8 +50,7 @@ def test_keyword_chips(page, live):
     url, library = live
     page.goto(f"{url}/models/{ID}/edit")
     chips = page.locator(".keyword-editor")
-    expect(chips.locator(".chip.category")).to_have_text("Home")
-    expect(chips.locator(".chip.category button")).to_have_count(0)
+    expect(chips.get_by_text("Home")).to_have_count(0)  # SPEC-062 TRL-12
     chips.get_by_role("button", name="Remove old").click()
     field = page.get_by_label("Add keywords")
     field.fill("DESK")

@@ -109,13 +109,6 @@ def test_keyword_counts_keep_first_spelling(lib):
     assert lib.keyword_counts() == [("cable", 1), ("desk", 2), ("Kitchen", 1)]
 
 
-def test_model_keywords_include_category_marked(lib):
-    """CAT-11."""
-    model = lib.search(text="cable clip")[0]
-    assert lib.model_keywords(model) == [
-        ("Home", "category"), ("Study", "subcategory"), ("desk", "keyword"), ("cable", "keyword")]
-
-
 def test_get_by_id(lib):
     model = lib.search(text="hinge")[0]
     assert lib.get(model.record.id) is model

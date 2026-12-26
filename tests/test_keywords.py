@@ -1,6 +1,7 @@
 """Steps 2d and 2e: keywords (SPEC-007 KEY-01 to KEY-07, KEY-04a; SPEC-017 CAT-11)."""
 
 import json
+import re
 
 import pytest
 from conftest import make_model, snapshot
@@ -59,10 +60,10 @@ def edit_form(client, **changes):
 
 
 def test_edit_page_shows_keyword_chips(client):
-    """KEY-04, CAT-11 AC-4."""
+    """KEY-04 AC-4; SPEC-062 TRL-12, AC-10: keywords only."""
     page = client.get(f"/models/{ID}/edit").text
     assert 'name="keywords" value="gift"' in page
-    assert 'class="chip category"' in page and 'class="chip subcategory"' in page
+    assert re.findall(r'<li class="chip ([^"]*)">', page) == ["keyword"] * page.count('name="keywords"')
     assert 'name="keywords" value="Home"' not in page  # categories are not keywords
 
 
@@ -87,29 +88,27 @@ def test_remove_all_keywords(client, library):
     assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == []
 
 
-def test_details_page_shows_marked_keywords(client):
-    """CAT-11 on the details page."""
+def test_details_page_shows_keywords_only_as_chips(client):
+    """SPEC-062 TRL-05."""
     page = client.get(f"/models/{ID}").text
-    assert 'class="chip category"' in page and 'class="chip subcategory"' in page
-    assert 'class="chip keyword"' in page
+    assert 'class="chip keyword"' in page and "category\"" not in "".join(re.findall(r'class="chip [^"]*"', page))
 
 
-# --- KEY-05, CAT-11: Keywords page (2e) --------------------------------------------------------
+# --- KEY-05: Keywords page (2e) --------------------------------------------------------
 
 def test_keyword_list(library):
-    """KEY-05, CAT-11 AC-7, CAT-10."""
+    """KEY-05; SPEC-062 TRL-12, AC-10: no categories."""
     make_model(library, "Home/Kitchen/A", keywords=["gift"])
     make_model(library, "Home/B", keywords=["Gift", "desk"])
     make_model(library, "Garden/Kitchen/C")
-    entries = [(e.name, e.kind, e.count) for e in keyword_list(Library(library))]
-    assert entries == [("desk", "keyword", 1), ("Garden", "category", 1), ("Garden / Kitchen", "subcategory", 1),
-                       ("gift", "keyword", 2), ("Home", "category", 2), ("Home / Kitchen", "subcategory", 1)]
+    entries = [(e.name, e.count) for e in keyword_list(Library(library))]
+    assert entries == [("desk", 1), ("gift", 2)]
 
 
 def test_keywords_page(client):
     page = client.get("/keywords")
     assert page.status_code == 200
-    assert "Home / Kitchen" in page.text and 'href="/?cat=Home%2FKitchen"' in page.text  # SPEC-048 DEP-05
+    assert "Home" not in page.text and "/?cat=" not in page.text  # SPEC-062 TRL-12
     assert 'href="/?kw=gift"' in page.text
     assert page.text.count('name="old"') == 4  # rename forms for desk, gift, gridfinity, gridfnity only
 

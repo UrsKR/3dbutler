@@ -824,10 +824,3 @@ class Library:
                 entry = counts.setdefault(keyword.casefold(), [keyword, 0])
                 entry[1] += 1
         return [(name, count) for name, count in sorted(counts.values(), key=lambda e: _sort_key(e[0]))]
-
-    def model_keywords(self, model: ModelEntry) -> list[tuple[str, str]]:
-        """Keywords of a model including every level of its category path, marked (CAT-11, SPEC-048 DEP-05): the
-        first level as category, the deeper ones as subcategory."""
-        marked = [(name, "category" if depth == 0 else "subcategory") for depth, name in enumerate(model.path)]
-        marked.extend((k, "keyword") for k in model.keywords)  # a group: its members' (SPEC-048 DEP-21)
-        return marked

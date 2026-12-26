@@ -8,11 +8,9 @@
       {% if group %}<li><a href="/groups/{{ group.record.id }}" title="{{ group.record.title }}">{{ group.record.title }}</a></li>{% endif %}
     </ol></nav>
 {%- endmacro %}
-{# TRL-05, TRL-06: the category as chips; category-panel.js turns them into one button (DEP-16) #}
-{% macro category_chips(entry, kind) %}
-<div class="category-chips" data-edit-category="/{{ kind }}s/{{ entry.id }}/category" data-describe="{{ kind }}={{ entry.id }}" data-path="{{ entry.location }}" data-title="{{ entry.title }}">
-      {%- if entry.path %}<ul class="chips">{% for level in entry.path %}{% set mark = "category" if loop.first else "subcategory" %}<li class="chip {{ mark }}" title="{{ mark }}">{{ level }}</li>{% endfor %}</ul>{% endif -%}
-    </div>
+{# TRL-05, TRL-06: the category in front of the keywords; category-panel.js makes it a button (DEP-16) #}
+{% macro category_path(entry, kind) %}
+<div class="category-path" data-edit-category="/{{ kind }}s/{{ entry.id }}/category" data-describe="{{ kind }}={{ entry.id }}" data-title="{{ entry.title }}" data-path="{{ entry.location }}">{{ entry.location }}</div>
 {%- endmacro %}
 {# DEP-17, Q-303: grouping, not moving: a dashed frame around two shapes, as the "Group" command of drawing programs
    (user, 2026-12-23) #}

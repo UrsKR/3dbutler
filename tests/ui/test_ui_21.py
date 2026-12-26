@@ -223,13 +223,12 @@ def test_typed_text_is_kept_on_close(page, live):
 
 
 def test_details_page(page, live):
-    """AC-6 (KWO-08): one-click editing on the details page; the category chip stays outside the button."""
+    """AC-6 (KWO-08): one-click editing on the details page; the category stays outside the button."""
     url, library = live
     page.goto(f"{url}/models/{RACK}")
-    expect(page.locator(".model-keywords .chip.category")).to_have_text("Home")
+    expect(page.locator(".model-keywords .category-path")).to_have_text("Home")
     button = keywords_button(page, "Lid rack")
     expect(button.locator(".chip")).to_have_text(["gift"])
-    expect(button.locator(".chip.category")).to_have_count(0)
     button.click()
     panel(page, "Lid rack").get_by_role("combobox", name="Add keywords").fill("kitchen")
     page.keyboard.press("Enter")

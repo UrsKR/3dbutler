@@ -1203,7 +1203,6 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
         return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
-                      keywords=state.library().model_keywords(group),  # SPEC-048 DEP-21
                       category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
@@ -1539,7 +1538,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "model.html", status_code=status_code, model=model,
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
-                      keywords=library.model_keywords(model), category_paths=path_choices(library),  # DEP-16
+                      category_paths=path_choices(library),  # DEP-16
                       suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
                       sections=[s for s in sections if s[2]], part_names=names, group=group,
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
@@ -1712,12 +1711,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def edit_page(request: Request, library: Library, model, values: dict, stamp: str, status_code: int = 200,
                   error: str | None = None, conflict: bool = False, part_problems: dict | None = None,
                   plan=None):
-        marked = [(name, kind) for name, kind in library.model_keywords(model) if kind != "keyword"]
         files = sorted_files(model.files)
         parts = values["parts"]
         single = is_single_part(files)  # PRT-11, SPEC-027 D-6
         return render(request, "edit_model.html", status_code=status_code, model=model, values=values,
-                      fingerprint=stamp, error=error, conflict=conflict, marked=marked,
+                      fingerprint=stamp, error=error, conflict=conflict,
                       suggestions=[name for name, _ in library.keyword_counts()],
                       part_files=[] if single else files,
                       orphans=[] if single else orphaned_parts(model.record.file_info, [f.name for f in files]),
@@ -2490,7 +2488,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                     state.add(target / card.directory.relative_to(old))
         return JSONResponse({"url": path_query(target.relative_to(library.root).parts)})  # DEP-02
 
-    # --- keywords page (SPEC-007 KEY-05 to KEY-07, CAT-11) ----------------------------------
+    # --- keywords page (SPEC-007 KEY-05 to KEY-07) ----------------------------------
 
     def keywords_page(request: Request, library: Library, status_code: int = 200,
                       message: str | None = None, error: str | None = None):

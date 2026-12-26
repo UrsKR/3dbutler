@@ -54,14 +54,13 @@ def test_no_trail_elsewhere(web, path):
 
 
 @pytest.mark.parametrize(("address", "title"), [(f"/models/{HOOK}", "Hook"), (f"/groups/{SHELF}", "Shelf")])
-def test_the_chips_carry_the_category(web, address, title):
+def test_the_category_in_front_of_the_keywords(web, address, title):
     """TRL-05, TRL-07, AC-7."""
     page = web.get(address).text
-    block = re.search(r'<div class="category-chips"([^>]*)>(.*?)</div>', page, re.DOTALL)
+    block = re.search(r'<div class="category-path"([^>]*)>(.*?)</div>', page, re.DOTALL)
     assert f'data-edit-category="{address}/category"' in block.group(1) and f'data-title="{title}"' in block.group(1)
     assert 'data-path="Home / Slatwall"' in block.group(1)
-    assert re.findall(r'<li class="chip (\w+)"[^>]*>([^<]*)', block.group(2)) == [
-        ("category", "Home"), ("subcategory", "Slatwall")]
+    assert block.group(2).strip() == "Home / Slatwall"
     assert "category-pen" not in page and '<section class="location"' not in page and "Member of" not in page
 
 

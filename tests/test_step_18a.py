@@ -9,7 +9,6 @@ import pytest
 from conftest import STL_BYTES, make_model
 from fastapi.testclient import TestClient
 
-from threedbutler.keywords import keyword_list
 from threedbutler.library import Library, ProblemKind
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
@@ -253,28 +252,3 @@ def test_group_page_links_every_level(config_dir, library):
     save_settings(config_dir, Settings(library))
     page = TestClient(create_app(config_dir), base_url=BASE).get(f"/groups/{GROUP}").text
     assert '<a href="/?cat=Home%2FKitchen%2FDrawers" title="Drawers">Drawers</a>' in page
-
-
-def test_model_keywords_mark_every_level(deep):
-    """DEP-05, CAT-11: the details page's keyword list has every level, marked."""
-    lib = Library(deep)
-    marked = lib.model_keywords(lib.get(HANDLE))
-    assert marked == [("Home", "category"), ("Kitchen", "subcategory"), ("Drawers", "subcategory"),
-                      ("grip", "keyword")]
-
-
-def test_keywords_page_lists_every_level(deep):
-    """DEP-05, KEY-05: every level is a filter, with its whole path."""
-    entries = {e.name: e for e in keyword_list(Library(deep)) if e.kind != "keyword"}
-    assert set(entries) == {"Home", "Home / Kitchen", "Home / Kitchen / Drawers"}
-    assert entries["Home / Kitchen / Drawers"].query == {"cat": "Home/Kitchen/Drawers"}
-    assert entries["Home / Kitchen / Drawers"].count == 1
-    assert entries["Home"].kind == "category" and entries["Home / Kitchen"].kind == "subcategory"
-
-
-def test_keywords_page_links_open_the_level(config_dir, deep):
-    """DEP-05: the link of a level on the Keywords page shows that level."""
-    save_settings(config_dir, Settings(deep))
-    http = TestClient(create_app(config_dir), base_url=BASE)
-    page = http.get("/keywords").text
-    assert 'href="/?cat=Home%2FKitchen%2FDrawers"' in page

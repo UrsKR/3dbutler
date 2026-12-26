@@ -21,20 +21,16 @@ def apply_spellings(keywords: list[str], known: list[str]) -> list[str]:
 
 @dataclass
 class KeywordEntry:
-    """One line of the Keywords page (KEY-05): an ordinary keyword, a category or a subcategory."""
+    """One line of the Keywords page (KEY-05): a keyword and its number of models."""
 
     name: str
-    kind: str  # "keyword", "category" or "subcategory"
     count: int
     query: dict[str, str]  # overview filter for this entry
 
 
 def keyword_list(library: Library) -> list[KeywordEntry]:
-    """KEY-05, CAT-11: all keywords in use, with categories and subcategories (every deeper level) marked (CAT-10)."""
-    entries = [KeywordEntry(name, "keyword", count, {"kw": name}) for name, count in library.keyword_counts()]
-    for level in library.category_tree().levels():  # SPEC-048 DEP-05: every level, with its whole path
-        kind = "category" if len(level.path) == 1 else "subcategory"
-        entries.append(KeywordEntry(level.label, kind, level.count, {"cat": level.key}))
+    """KEY-05: all keywords in use; categories are not listed (SPEC-062 TRL-12)."""
+    entries = [KeywordEntry(name, count, {"kw": name}) for name, count in library.keyword_counts()]
     return sorted(entries, key=lambda e: e.name.casefold())
 
 

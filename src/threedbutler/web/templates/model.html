@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% from "_category.html" import category_chips, grouping_icon, split_icon, trail %}
+{% from "_category.html" import category_path, grouping_icon, split_icon, trail %}
 {% from "_path_field.html" import path_choices %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
@@ -24,8 +24,8 @@
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <div class="model-keywords">{# CAT-11; SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
-    {{ category_chips(model, "model") }}{# SPEC-062 #}
+  <div class="model-keywords">{# SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
+    {{ category_path(model, "model") }}{# SPEC-062 #}
     <div class="card-keywords" data-edit-keywords="/models/{{ r.id }}/keywords" data-title="{{ r.title }}">
     {%- if r.keywords %}<ul class="chips">{% for k in r.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul>{% endif -%}
     </div>

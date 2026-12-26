@@ -3,8 +3,7 @@
 {% block content %}
 <section class="narrow keywords-page">
   <h1>Keywords</h1>
-  <p class="hint">Categories and subcategories are listed as well; they are changed by moving models.
-     Renaming a keyword to the name of another keyword merges the two.</p>
+  <p class="hint">Renaming a keyword to the name of another keyword merges the two.</p>
   {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
@@ -13,24 +12,21 @@
     <tbody>
     {% for e in entries %}
       <tr>
-        <td><a class="chip {{ e.kind }}" title="{{ e.kind }}" href="/?{{ e.query|urlencode }}">{{ e.name }}</a></td>
+        <td><a class="chip keyword" href="/?{{ e.query|urlencode }}">{{ e.name }}</a></td>
         <td>{{ e.count }}</td>
         <td>
-          {% if e.kind == "keyword" %}
           <form method="post" action="/keywords/rename" class="inline rename">
             <input type="hidden" name="old" value="{{ e.name }}">
             <input name="new" value="{{ e.name }}" aria-label="New name for {{ e.name }}" required>
             <button type="submit">Rename</button>
           </form>
-          {% else %}<span class="hint">{{ e.kind }}</span>{% endif %}
         </td>
         <td>
-          {% if e.kind == "keyword" %}{# SPEC-007 KEY-10 #}
+          {# SPEC-007 KEY-10 #}
           <form method="post" action="/keywords/remove" class="inline" data-confirm-action="Remove" data-confirm="Remove “{{ e.name }}” from {{ e.count|plural('model') }}? The models themselves stay.">
             <input type="hidden" name="name" value="{{ e.name }}">
             <button type="submit">Remove from all models</button>
           </form>
-          {% endif %}
         </td>
       </tr>
     {% else %}

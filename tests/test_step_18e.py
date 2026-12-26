@@ -172,7 +172,7 @@ def test_unknown_model_or_group(http):
 # --- the details pages (DEP-16 to DEP-18, DEP-21) ----------------------------------------------------
 
 def chips(page):  # SPEC-062 TRL-05: in place of the pen icon
-    return re.search(r'<div class="category-chips"[^>]*>', page).group(0)
+    return re.search(r'<div class="category-path"[^>]*>', page).group(0)
 
 
 def test_model_page_offers_category_and_grouping(http):
@@ -199,11 +199,10 @@ def test_group_page_offers_the_category_but_no_move(http):
 
 
 def test_group_page_shows_category_and_keywords_as_a_model_page(http):
-    """AC-21 (DEP-21): the levels as marked chips and the members' keywords, not editable."""
+    """AC-21 (DEP-21): the category and the members' keywords, not editable."""
     page = page_text(http.get(f"/groups/{G_SHELF}"))
     keywords = page.split('class="model-keywords"')[1].split("</div>\n  </div>")[0]
-    assert '<li class="chip category" title="category">Home</li>' in keywords
-    assert '<li class="chip subcategory" title="subcategory">Slatwall</li>' in keywords
+    assert ">Home / Slatwall</div>" in keywords  # SPEC-062 TRL-05
     block = re.search(r'<div class="card-keywords group-keywords"[^>]*>', keywords).group(0)
     assert f'title="{PANEL_TIP}"' in block
     assert re.findall(r'<li class="chip keyword"[^>]*>([^<]*)</li>', keywords) == ["wall", "gift"]

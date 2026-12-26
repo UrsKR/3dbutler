@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_category.html" import category_chips, trail %}
+{% from "_category.html" import category_path, trail %}
 {% from "_path_field.html" import path_choices %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('details.js') }}" defer></script>
@@ -31,7 +31,7 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <div class="model-keywords">{# SPEC-048 DEP-21: as on a model's page; the members' keywords, not editable (KWO-09) #}
-    {{ category_chips(group, "group") }}{# SPEC-062; SPEC-014 GRP-17: with all members #}
+    {{ category_path(group, "group") }}{# SPEC-062; SPEC-014 GRP-17: with all members #}
     {% if group.keywords %}<div class="card-keywords group-keywords" title="Keywords of a group come from its members; edit them on the members' pages."><ul class="chips">{% for k in group.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul></div>{% endif %}
   </div>
 

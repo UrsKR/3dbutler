@@ -81,6 +81,7 @@
 | [SPEC-060](SPEC-060-split-into-models.md) | Splitting a model into several models | Implemented (steps 20a, 20g) |
 | [SPEC-061](SPEC-061-dialogs-and-shortcuts.md) | Dialogs and keyboard shortcuts | Implemented (steps 23a to 23c) |
 | [SPEC-062](SPEC-062-trail-and-category-chips.md) | Navigation trail and category chips | Approved; step 24 built, check by the user open |
+| [SPEC-063](SPEC-063-editing-in-place.md) | Editing in place on the details page | Draft |
 
 Open questions: [open-questions.md](open-questions.md)
 Architecture decisions: [../docs/adr/](../docs/adr/)
