@@ -33,7 +33,7 @@ the same wherever this is possible. The areas say what can be changed, which rul
 |----|-------------|----------|
 | INE-32 | A click on a place opens its panel over the page; nothing on the page moves. The panel shows the present value, and its field has the focus. A second click on the place closes it. Only one panel is open at a time. | Must |
 | INE-05 | A panel has "Save" and "Cancel". Enter saves in a field of one line, Cmd+Enter or Ctrl+Enter in every field. Esc and "Cancel" close the panel without saving, and the place has the focus again. | Must |
-| INE-33 | A click outside closes the panel if nothing was changed. Otherwise it stays open, says "Save or cancel your changes first.", and the click does nothing else, except on a link. | Must |
+| INE-33 | A click outside closes the panel if nothing was changed. Otherwise it stays open, says "Save or cancel your changes first.", and the click does nothing else, except on a link to another page. | Must |
 | INE-34 | If saving is refused or fails, nothing is changed. The panel stays open with the reason and with what was typed. | Must |
 | INE-07 | Only what was edited is saved. On the overview, and for the fields and keywords on a details page, the page is not loaded again: filters, search, scroll position and the 3D view stay. A card that no longer matches the filter stays until the overview is loaded or filtered again. | Must |
 

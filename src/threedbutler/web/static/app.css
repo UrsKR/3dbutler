@@ -226,6 +226,8 @@ input, select, textarea {
 .page-dialog > .narrow { max-width: none; }
 .page-dialog h1 { font-size: 1.3rem; }
 .page-dialog > section > .buttons:last-child, .page-dialog > section > form:last-child > .buttons:last-child { position: sticky; bottom: -1px; background: var(--panel); border-top: 1px solid var(--line); padding: .75rem 0; }
+/* DLG-16: a form with nothing but the buttons; they stick within the section, not within the form */
+.page-dialog > section > form:last-child:not(:has(> :not(input[type=hidden], .buttons))) { display: contents; }
 /* The deciding buttons, everywhere in the order of the folder browser: Cancel, then the main button, on the right */
 .decide { justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
 .decide .aside { order: -1; margin-right: auto; }
@@ -268,6 +270,9 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .path-status.path-error { color: var(--error); }
 button[disabled] { opacity: .55; cursor: not-allowed; }
 .picker-new-folder { margin-right: auto; }
+.picker-new label { display: block; margin-top: .5rem; }
+.picker-new input { width: 100%; box-sizing: border-box; }
+.picker-buttons[hidden] { display: none; }
 
 /* Add folder (ADD-41) */
 .import-files { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -641,7 +646,7 @@ dialog.whats-new h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 dialog.whats-new h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
 dialog.whats-new ul, .whats-new-history ul { padding-left: 1.25rem; }
 dialog.whats-new li, .whats-new-history li { margin-bottom: .35rem; }
-dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top: 1rem; }
+dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; justify-content: flex-end; margin: 1rem 0 -1rem; padding: .75rem 0; background: var(--panel); border-top: 1px solid var(--line); }  /* DLG-16 */
 .whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
 
 /* SPEC-025 GCO-02: print details of G-code files */

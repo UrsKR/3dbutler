@@ -2,7 +2,7 @@
 {% from "_ignored.html" import ignored_section %}
 {% block title %}Settings - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow"{% if not first_start %} data-keys{% endif %}>{# SPEC-061 DLG-04, DLG-11 #}
+<section class="narrow" data-keys>{# DLG-11 #}
   {% if first_start %}
   <h1>Welcome to 3D Butler</h1>
   <p>Choose the directory that holds your models. 3D Butler reads it and only writes there when you

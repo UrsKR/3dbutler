@@ -28,6 +28,17 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.9" date="2026-12-26">
+      <description>
+        <ul>
+          <li>"What's new" opens with the newest version, also after several updates at once</li>
+          <li>The folder browser asks for the name of a new folder itself, with the same look and keys as everywhere</li>
+          <li>If 3D Butler does not answer when a dialog is opened, a message says so and the page stays</li>
+          <li>Cmd+Enter and Ctrl+Enter also work on the first start</li>
+          <li>An address that leads nowhere, e.g. that of a deleted group, shows a page that says so</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.8" date="2026-12-26">
       <description>
         <ul>

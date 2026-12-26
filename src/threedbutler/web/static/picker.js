@@ -9,6 +9,8 @@
 (function () {
   "use strict";
 
+  const NO_ANSWER = "3D Butler did not answer.";
+
   async function fetchListing(kind, path, hidden) {
     const params = new URLSearchParams({ kind: kind, path: path || "", hidden: hidden ? "1" : "0" });
     const response = await fetch("/api/picker?" + params.toString());
@@ -54,7 +56,13 @@
       }
 
       async function show(path) {
-        const listing = await fetchListing(kind, path, hiddenBox.checked);
+        let listing;
+        try {
+          listing = await fetchListing(kind, path, hiddenBox.checked);
+        } catch {
+          error.textContent = NO_ANSWER;
+          return;
+        }
         state = { path: listing.path, parent: listing.parent };
         current.textContent = listing.path;
         up.disabled = !listing.parent;
@@ -74,19 +82,52 @@
       }
 
       up.addEventListener("click", () => state.parent && show(state.parent));
-      newFolder.addEventListener("click", async () => {  // SET-18
-        const name = window.prompt("Name of the new folder in " + state.path + ":");
-        if (!name) return;
-        const body = new URLSearchParams({ path: state.path, name: name });
-        const response = await fetch("/api/picker/folder", { method: "POST", body: body });
-        const result = await response.json();
-        if (response.ok) show(result.path);
-        else error.textContent = result.error;
+      let question = null;  // SET-18, DLG-14: the form for the name of a new folder, in place of the buttons
+      function closeQuestion() {
+        question.remove();
+        question = null;
+        footer.hidden = false;
+        error.textContent = "";
+        newFolder.focus();
+      }
+      newFolder.addEventListener("click", () => {
+        question = element("form", { class: "picker-new" });
+        const label = element("label", { for: "picker-new-name" }, "Name of the new folder");
+        const name = element("input", { id: "picker-new-name", autocomplete: "off" });
+        const buttons = element("div", { class: "picker-buttons" });
+        const back = element("button", { type: "button", "data-cancel": "" }, "Cancel");
+        buttons.append(back, element("button", { class: "primary" }, "Create"));
+        question.append(label, name, buttons);
+        window.threedbutler.showKeys(question);
+        back.addEventListener("click", closeQuestion);
+        question.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const asked = question;
+          try {
+            const body = new URLSearchParams({ path: state.path, name: name.value });
+            const response = await fetch("/api/picker/folder", { method: "POST", body: body });
+            const result = await response.json();
+            if (question !== asked) { if (response.ok) show(state.path); return; }  // canceled meanwhile
+            if (response.ok) { closeQuestion(); show(result.path); return; }
+            error.textContent = result.error;
+          } catch {
+            error.textContent = NO_ANSWER;
+          }
+          name.focus();
+        });
+        error.textContent = "";
+        footer.hidden = true;
+        footer.before(question);  // its "Create" is then the first main button
+        name.focus();
       });
       hiddenBox.addEventListener("change", () => show(state.path));
       cancel.addEventListener("click", () => finish(null));
       choose.addEventListener("click", () => finish(state.path));
-      dialog.addEventListener("cancel", (event) => { event.preventDefault(); finish(null); });
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        if (question) closeQuestion();  // DLG-06: only what is on top
+        else finish(null);
+      });
 
       dialog.showModal();
       show(start);

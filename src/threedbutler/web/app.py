@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode, urlparse
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import (
     FileResponse,
     JSONResponse,
@@ -523,6 +524,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
             context.setdefault("rescan", state.last_rescan)
         return templates.TemplateResponse(request, name, context, status_code=status_code)
+
+    @app.exception_handler(404)
+    async def unknown_address(request: Request, exc):
+        """GDE-18: the same page as for a model or group that is gone."""
+        if request.url.path.startswith(("/api/", "/static/")):
+            return await http_exception_handler(request, exc)
+        return render(request, "not_found.html", status_code=404)
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):

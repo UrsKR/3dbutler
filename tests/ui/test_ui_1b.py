@@ -154,8 +154,9 @@ def test_picker_new_folder(page, live, folders):
     page.locator('[data-pick="directory"]').click()
     dialog = page.locator("dialog.picker")
     dialog.wait_for()
-    page.once("dialog", lambda prompt: prompt.accept("Fresh"))
     dialog.get_by_role("button", name="New folder").click()
+    dialog.get_by_label("Name of the new folder").fill("Fresh")
+    dialog.get_by_role("button", name="Create").click()
     expect(dialog.locator(".picker-path")).to_have_text(str(base / "Fresh"))
     assert (base / "Fresh").is_dir()
 

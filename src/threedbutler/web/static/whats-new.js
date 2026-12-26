@@ -8,6 +8,7 @@ if (dialog && typeof dialog.showModal === "function") {
   dialog.close();
   window.threedbutler.showKeys(dialog);  // SPEC-061 DLG-08
   dialog.showModal();
+  dialog.scrollTop = 0;  // the focus is on the button at the end (DLG-10)
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();
     form.requestSubmit();

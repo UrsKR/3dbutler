@@ -9,6 +9,7 @@
   "use strict";
 
   const HEADERS = { "X-Dialog": "1" };
+  const NO_PAGE = "The page could not be shown: 3D Butler did not answer.";
   const here = () => location.pathname + location.search;
   let open = null;  // {dialog, opener, path, changed, busy}
   let opening = false;
@@ -56,8 +57,14 @@
     const url = new URL(address, location.href);
     opening = true;
     try {
-      const response = await fetch(url, { headers: HEADERS });
-      const content = response.ok && !response.redirected && await contentOf(response);
+      let content;
+      try {
+        const response = await fetch(url, { headers: HEADERS });
+        content = response.ok && !response.redirected && await contentOf(response);
+      } catch {
+        window.threedbutler.tell(NO_PAGE);  // DLG-15
+        return;
+      }
       if (!content) { location.assign(url); return; }
       const dialog = document.createElement("dialog");
       dialog.className = "page-dialog";
@@ -71,6 +78,7 @@
       open = state;
       dialog.showModal();
       focusFirst(state);
+      dialog.scrollTop = 0;  // DLG-10: the focus may be on a button at the end
     } catch {
       location.assign(url);
     } finally {
@@ -103,8 +111,9 @@
       state.inside = true;
       fill(state, content);
       focusFirst(state);
+      state.dialog.scrollTop = 0;
     } catch {
-      window.threedbutler.tell("The page could not be shown: 3D Butler did not answer.");
+      window.threedbutler.tell(NO_PAGE);
     } finally {
       setBusy(state, false);
     }

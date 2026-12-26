@@ -1,6 +1,6 @@
 # Dialogs, appearance, guidance
 
-- Status: Draft (2026-12-26); for review by the user
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-463 to Q-468 are in version 1.4.9)
 - Replaces: SPEC-032, SPEC-052, SPEC-055, stage 23a of SPEC-061, and INE-24 of SPEC-063 (see `id-map.md`)
 - Related: editing in place (INE-05, INE-33); details pages and editing (DET-13, INE-17); adding and importing (DLG-20 to
   DLG-39); library, records and deleting (TRS-01, TRS-02); sorting out folders (CLN-07)
@@ -211,14 +211,4 @@ what has changed.
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-463 | After several skipped versions, "What's new" opens scrolled to its end: the user sees the oldest changes first and "Close", but not the title or the newest version. | It opens at the beginning, and "Close" stays visible (DLG-10, DLG-16). |
-| Q-464 | "New folder" in the folder browser asks for the name with a dialog of the browser, which has another look and other keys than all others. | The folder browser asks itself, in a field with "Create" and "Cancel" (DLG-14). |
-| Q-465 | If 3D Butler does not answer when a dialog is opened, e.g. right after it was stopped, the error page of the browser takes the place of the page. When saving, there is a message instead. | The same message when opening; the page stays (DLG-15). |
-| Q-466 | On the first start page, Cmd+Enter and Ctrl+Enter do nothing, and "Save" shows no key. | They work there, too (DLG-11). |
-| Q-467 | The page for a deleted group or an unknown folder says "This model does not exist (any more).". A wrong address such as `/abc` shows only `{"detail":"Not Found"}`. | One page for all: "This page does not exist (any more)." with the link to the overview (GDE-18). |
-| Q-468 | The box for groups says that the icon at "Members" "imports a folder". Everywhere else this is now called "Add folder". | "adds a new model or a folder" (section "Texts of the boxes"). |
-| Q-469 | INE-33 says that a click on a link leaves an open panel with changes. For links that open a dialog, e.g. "Settings", this is not so: the panel stays and says "Save or cancel your changes first.". | Leave it as it is, since the text would otherwise be lost under the dialog. INE-33 then says "except on a link to another page". Only the spec changes. |
+None. Q-463 to Q-469 were answered by the user (2026-12-26); see `specs/open-questions.md`.
