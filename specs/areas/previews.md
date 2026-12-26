@@ -1,6 +1,6 @@
 # Previews and thumbnails
 
-- Status: Draft (2026-12-26); for review by the user
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-457 to Q-462 are in version 1.4.8)
 - Replaces: SPEC-009, SPEC-012, SPEC-046, and parts of SPEC-006, SPEC-014, SPEC-020 to SPEC-023, SPEC-025 and SPEC-059 (see
   `id-map.md`)
 - Related: file types (FIL-02, FCP-03); library, records and deleting (LIB-09, TRS-01); file and part names (LIB-14, PNF-05);
@@ -112,13 +112,4 @@ model, and the details page shows its files in 3D.
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-457 | A group whose files are only CAD or G-code files with stored pictures has the neutral picture, on its card and its page. For its own files, SPEC-046 already demands the picture. Members were not decided. | As for a model: the group's own stored pictures, then those of the members (GRP-14). |
-| Q-458 | If a file cannot be shown, the reason is often technical, e.g. "Offset is outside the bounds of the DataView." or "Error creating WebGL context.". | Plain words: "it is not a readable STL file", "this browser cannot show 3D views" (IMG-06). |
-| Q-459 | An STL file without triangles gives an empty view with "0 × 0 × 0 mm" and an empty thumbnail. For OBJ files, the view says that the file contains no objects. | The same for STL, and the neutral picture on the card (IMG-06, PRV-03). |
-| Q-460 | If the first file in the order has more than 300 MB, the card has the neutral picture and the view waits for "Show preview", although a smaller file could be shown. | The automatic choice passes over such files. If there is no other, it stays as it is (PRV-05). |
-| Q-461 | If the chosen file is gone, the thumbnail is automatic, but "More information" still names the old file. | "automatic" (PRV-14). The record keeps the name in case the file comes back. |
-| Q-462 | The tooltip with the automatic order ends with "otherwise first image"; stored pictures are missing. If only a stored picture is there, neither tooltip nor icon is shown. | It ends with "otherwise a picture stored in a G-code or CAD file", and is shown then, too (PRV-15). |
+None. Q-457 to Q-462 were answered by the user (2026-12-26); see `specs/open-questions.md`.

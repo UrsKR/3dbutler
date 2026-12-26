@@ -15,7 +15,7 @@ from threedbutler.preview import (
     PREVIEW_LIMIT,
     InvalidThumbnail,
     ThumbnailCache,
-    initial_preview,
+    file_in_view,
     is_previewable,
     thumbnail_source,
 )
@@ -25,8 +25,10 @@ from threedbutler.web.app import create_app
 
 BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-AUTOMATIC = "Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image)"
-AUTOMATIC_ACTIVE = "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image"
+AUTOMATIC = ("Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image, "
+             "otherwise a picture stored in a G-code or CAD file)")
+AUTOMATIC_ACTIVE = ("The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image, "
+                    "otherwise a picture stored in a G-code or CAD file")
 
 
 def source(library, files, **fields):
@@ -65,14 +67,14 @@ def test_no_previewable_file(library):
     assert source(library, ("lid.FCStd", "info.pdf")) is None
 
 
-def test_initial_preview_follows_request(library):
+def test_file_in_view_follows_request(library):
     """D-6."""
     directory = make_model(library, "Clip", id=ID, files=("a.3mf", "b.stl", "info.pdf"))
     record, files = read_sidecar(directory), list_files(directory)
-    assert initial_preview(record, files, None).name == "a.3mf"
-    assert initial_preview(record, files, "b.stl").name == "b.stl"
-    assert initial_preview(record, files, "info.pdf").name == "a.3mf"
-    assert initial_preview(record, files, "../x.stl").name == "a.3mf"
+    assert file_in_view(files, None, thumbnail_source(record, files)).name == "a.3mf"
+    assert file_in_view(files, "b.stl", thumbnail_source(record, files)).name == "b.stl"
+    assert file_in_view(files, "info.pdf", thumbnail_source(record, files)).name == "a.3mf"
+    assert file_in_view(files, "../x.stl", thumbnail_source(record, files)).name == "a.3mf"
 
 
 # --- cache (PRV-04, LIB-09, D-1, D-2) -----------------------------------------------------------

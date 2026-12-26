@@ -139,7 +139,7 @@ def test_details_page_shows_picture(client, library):
     lid_row = text[text.index("<tr><td>lid.FCStd</td>"):text.index("</tr>", text.index("<tr><td>lid.FCStd</td>"))]
     assert "Current thumbnail" in lid_row
     header = text[text.index('class="files-header"'):text.index("<table")]
-    assert "auto-thumbnail" not in header  # no choice among FreeCAD files
+    assert "auto-thumbnail active" in header  # PRV-15 (Q-462)
 
 
 def test_no_picture_means_placeholder(client, library):

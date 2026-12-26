@@ -48,19 +48,35 @@ function material() {
                                           side: THREE.DoubleSide });
 }
 
+/** IMG-06: a reason in plain words instead of the technical one, which goes to the console. */
+function inPlainWords(reason, action) {
+  try {
+    return action();
+  } catch (error) {
+    console.warn(`3D Butler: ${error.message}`);
+    throw new Error(reason);
+  }
+}
+
+function newRenderer(options) {
+  return inPlainWords("this browser cannot show 3D views", () => new THREE.WebGLRenderer(options));
+}
+
 /** Fetch and parse an STL, 3MF or OBJ file; resolves to a group of meshes in millimetres, Z up (D-4, D-5). */
 export async function loadModel(url, format) {
-  const response = await fetch(url);
+  const noAnswer = () => { throw new Error("3D Butler did not answer"); };
+  const response = await fetch(url).catch(noAnswer);
   if (!response.ok) throw new Error(`the file could not be read (${response.status})`);
-  const data = await response.arrayBuffer();
+  const data = await response.arrayBuffer().catch(noAnswer);
   const group = new THREE.Group();
   if (format === "stl") {
-    const geometry = new STLLoader().parse(data);
+    const geometry = inPlainWords("it is not a readable STL file", () => new STLLoader().parse(data));
     geometry.computeVertexNormals();  // normals stored in STL files are often missing or wrong
     group.add(new THREE.Mesh(geometry, material()));
   } else if (format === "obj") {
     // OBJ-02, Q-194: millimetres and Z up like STL; materials (.mtl) are ignored, lines and points left out
-    const parsed = new OBJLoader().parse(new TextDecoder().decode(data));
+    const parsed = inPlainWords("it is not a readable OBJ file",
+                                () => new OBJLoader().parse(new TextDecoder().decode(data)));
     parsed.traverse((node) => {
       if (!node.isMesh) return;
       const geometry = node.geometry;
@@ -69,13 +85,9 @@ export async function loadModel(url, format) {
       group.add(new THREE.Mesh(geometry, material()));
     });
   } else {
-    let parsed = null;
-    try {
-      parsed = new ThreeMFLoader().parse(data);
-    } catch (error) {
-      console.warn(`3D Butler: ${url}: ${error.message}`);
-    }
-    if (!parsed) throw new Error("it is not a readable 3MF file");
+    const unreadable = "it is not a readable 3MF file";
+    const parsed = inPlainWords(unreadable, () => new ThreeMFLoader().parse(data));
+    if (!parsed) throw new Error(unreadable);
     parsed.traverse((node) => {
       if (!node.isMesh) return;
       if (!node.geometry.attributes.normal) node.geometry.computeVertexNormals();
@@ -87,7 +99,7 @@ export async function loadModel(url, format) {
     group.updateMatrixWorld(true);
   }
   let meshes = 0;
-  group.traverse((node) => { if (node.isMesh) meshes += 1; });
+  group.traverse((node) => { if (node.isMesh && node.geometry.attributes.position?.count) meshes += 1; });
   if (meshes === 0) throw new Error("the file contains no objects");
   group.userData.meshes = meshes;
   return group;
@@ -134,7 +146,7 @@ function stage(object, aspect) {
 
 /** Interactive view in canvas: rotate, zoom, pan (PRV-01) and reset (PRV-08). */
 export function showModel(canvas, object) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = newRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   const { scene, camera, center } = stage(object, canvas.clientWidth / Math.max(canvas.clientHeight, 1));
   const controls = new OrbitControls(camera, canvas);
@@ -163,7 +175,7 @@ let thumbnailRenderer = null;
 /** A PNG of the model in the initial view direction (PRV-04, D-2); disposes the object. */
 export async function thumbnailBlob(object) {
   if (!thumbnailRenderer) {
-    thumbnailRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    thumbnailRenderer = newRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     thumbnailRenderer.setPixelRatio(1);
     thumbnailRenderer.setSize(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, false);
   }

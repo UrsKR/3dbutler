@@ -22,9 +22,10 @@ def test_version_after_1_0_0():
     changes includes theirs (user, 2026-12-26). The corrections for groups (specs/areas/groups.md) make it 1.4.1,
     those for keywords (specs/areas/keywords.md) 1.4.2, those for adding and importing (specs/areas/adding.md) 1.4.3,
     those for sorting out folders (specs/areas/sorting.md) 1.4.4, those of Q-440 to Q-442 1.4.5,
-    those for the overview (specs/areas/overview.md) 1.4.6, those for details pages (specs/areas/details.md) 1.4.7."""
+    those for the overview (specs/areas/overview.md) 1.4.6, those for details pages (specs/areas/details.md) 1.4.7,
+    those for previews and thumbnails (specs/areas/previews.md) 1.4.8."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "1.4.7" == threedbutler.__version__
+    assert project["project"]["version"] == "1.4.8" == threedbutler.__version__
     metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
-    assert releases[:3] == ["1.4.7", "1.4.6", "1.4.5"]
+    assert releases[:3] == ["1.4.8", "1.4.7", "1.4.6"]

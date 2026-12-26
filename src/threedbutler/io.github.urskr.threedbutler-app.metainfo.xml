@@ -28,6 +28,18 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.8" date="2026-12-26">
+      <description>
+        <ul>
+          <li>A group that only has CAD or G-code files shows the picture stored in one of them</li>
+          <li>If a file cannot be shown, the reason is given in plain words</li>
+          <li>An STL file without any shape is reported instead of giving an empty view and an empty thumbnail</li>
+          <li>The automatic thumbnail passes over files of more than 300 MB if there is anything else to show</li>
+          <li>If the chosen thumbnail file is gone, "More information" says that the thumbnail is automatic</li>
+          <li>The tooltip for the automatic thumbnail also names pictures stored in G-code and CAD files</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.7" date="2026-12-26">
       <description>
         <ul>

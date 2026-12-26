@@ -58,58 +58,66 @@ def preview_types_text() -> str:
 
 
 def automatic_order_text() -> str:
-    """'first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image' (PRV-05, OBJ-05, IMG-03)."""
-    return ", otherwise ".join([*(f"first {type_label(key)}" for key in THUMBNAIL_ORDER), "first image"])
+    """'first 3MF, otherwise first STL, ..., otherwise a picture stored in a G-code or CAD file' (PRV-05, PRV-15)."""
+    return ", otherwise ".join([*(f"first {type_label(key)}" for key in THUMBNAIL_ORDER), "first image",
+                                "a picture stored in a G-code or CAD file"])
 
 
 def thumbnail_source(record: ModelRecord, files: list[FileEntry]) -> FileEntry | None:
-    """PRV-05, OBJ-05, IMG-03: the selected preview file, otherwise the first 3MF, STL, then OBJ (D-7), otherwise
-    the first image (Q-229, Q-258)."""
-    if record.preview_file:
-        chosen = next((f for f in files if f.name == record.preview_file and can_be_thumbnail(f.name)), None)
-        if chosen:
-            return chosen
-    direct = [f for f in files if not in_sub_folder(f.name)]  # SPEC-059 SUB-07: these come first
-    return (_first_printable(direct) or _first_printable(files) or _first_image(direct) or _first_image(files))
+    """PRV-05: the chosen file, otherwise the automatic one."""
+    return _chosen_file(record, files) or _automatic_file(_model_tiers(files))
+
+
+def group_thumbnail_source(group) -> FileEntry | None:
+    """GRP-14: the same for a group; the chosen file may be a member's. Names are paths in the group folder."""
+    return _chosen_file(group.record, group.all_files) or _automatic_file(_group_tiers(group))
+
+
+def _chosen_file(record, files: list[FileEntry]) -> FileEntry | None:
+    """PRV-14: only if it is still there."""
+    return next((f for f in files if f.name == record.preview_file and can_be_thumbnail(f.name)), None)
+
+
+def _model_tiers(files: list[FileEntry]) -> list[list[FileEntry]]:
+    """PRV-05: files directly in the folder come before all others."""
+    return [[f for f in files if not in_sub_folder(f.name)], files]
+
+
+def _group_tiers(group) -> list[list[FileEntry]]:
+    """GRP-14: the group's own files, then those directly in the members' folders, then all of the members."""
+    return [group.files, [f for f in group.member_files if f.name.count("/") == 1], group.member_files]
+
+
+def _automatic_file(tiers: list[list[FileEntry]]) -> FileEntry | None:
+    """PRV-05: the first 3D file, passing over the large ones, then the first image; a large 3D file only if there is
+    nothing else."""
+    small = [[f for f in files if not too_large(f)] for files in tiers]
+    found = (*map(_first_printable, small), *map(_first_image, tiers), *map(_first_printable, tiers))
+    return next((f for f in found if f), None)
+
+
+def _by_name(entry: FileEntry) -> tuple[str, str]:
+    return entry.name.casefold(), entry.name
 
 
 def _first_image(files: list[FileEntry]) -> FileEntry | None:
-    """IMG-03, Q-258: the first image in alphabetical order (case ignored)."""
-    return min((f for f in files if is_image(f.name)), key=lambda f: (f.name.casefold(), f.name), default=None)
+    """The first image in alphabetical order (case ignored)."""
+    return min((f for f in files if is_image(f.name)), key=_by_name, default=None)
 
 
 def _first_printable(files: list[FileEntry]) -> FileEntry | None:
     for wanted in THUMBNAIL_ORDER:
-        candidates = sorted((f for f in files if preview_format(f.name) == wanted),
-                            key=lambda f: (f.name.casefold(), f.name))
-        if candidates:
-            return candidates[0]
+        found = min((f for f in files if preview_format(f.name) == wanted), key=_by_name, default=None)
+        if found:
+            return found
     return None
 
 
-def group_thumbnail_source(group) -> FileEntry | None:
-    """SPEC-014 GRP-14: the chosen file (it may be a member's); otherwise the group's own first 3MF, then STL;
-    otherwise the same over the members' files, by member folder and file; then images in the same way
-    (SPEC-046 IMG-03). Names are paths in the group folder."""
-    files = group.all_files
-    chosen = group.record.preview_file
-    if chosen:
-        match = next((f for f in files if f.name == chosen and can_be_thumbnail(f.name)), None)
-        if match:
-            return match
-    direct = [f for f in group.member_files if f.name.count("/") == 1]  # SPEC-059 SUB-07
-    return (_first_printable(group.files) or _first_printable(direct) or _first_printable(group.member_files)
-            or _first_image(group.files) or _first_image(direct) or _first_image(group.member_files))
-
-
-def initial_preview(record: ModelRecord, files: list[FileEntry], requested: str | None) -> FileEntry | None:
-    """DET-03, D-6: the requested file if it is a previewable file or an image of the model (IMG-05), otherwise
-    PRV-05."""
-    if requested:
-        chosen = next((f for f in files if f.name == requested and can_be_thumbnail(f.name)), None)
-        if chosen:
-            return chosen
-    return thumbnail_source(record, files)
+def file_in_view(files: list[FileEntry], requested: str | None, default: FileEntry | None,
+                 pictures=()) -> FileEntry | None:
+    """DET-03, IMG-05, GCO-08: the requested file if it can be shown (3D file, image, or one of the names in
+    `pictures`), otherwise the default."""
+    return next((f for f in files if f.name == requested and (can_be_thumbnail(f.name) or f.name in pictures)), default)
 
 
 def _zip_picture(path: Path, choose) -> bytes | None:
@@ -158,17 +166,25 @@ def picture_program(name: str) -> str:
 
 
 def picture_source(directory: Path, files: list[FileEntry]) -> FileEntry | None:
-    """FCP-01, FUS-04, GCO-03: for models without previewable files (STL, 3MF, OBJ) and without images (SPEC-046
-    Q-259), the first G-code file with a picture (Q-275), otherwise the first FCStd file with one, otherwise the
-    first F3D file with one (alphabetical within each type, case ignored)."""
-    if any(can_be_thumbnail(f.name) for f in files):
+    """PRV-05: the stored picture that is the thumbnail of a model without images and 3D files (large ones do not
+    count): from a G-code file, otherwise FCStd, otherwise F3D."""
+    return _picture_file(directory, _model_tiers(files))
+
+
+def group_picture_source(group) -> FileEntry | None:
+    """GRP-14: the same for a group."""
+    return _picture_file(group.directory, _group_tiers(group))
+
+
+def _picture_file(directory: Path, tiers: list[list[FileEntry]]) -> FileEntry | None:
+    if any(is_image(f.name) or is_previewable(f.name) and not too_large(f) for files in tiers for f in files):
         return None
-    for suffix in PICTURE_TYPES:
-        candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == suffix),
-                            key=lambda f: (in_sub_folder(f.name), f.name.casefold(), f.name))
-        found = next((f for f in candidates if stored_picture(directory / f.name) is not None), None)
-        if found:
-            return found
+    for files in tiers:
+        for suffix in PICTURE_TYPES:
+            candidates = sorted((f for f in files if PurePath(f.name).suffix.lower() == suffix), key=_by_name)
+            found = next((f for f in candidates if stored_picture(directory / f.name) is not None), None)
+            if found:
+                return found
     return None
 
 

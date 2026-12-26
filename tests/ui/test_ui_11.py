@@ -83,4 +83,5 @@ def test_damaged_image_shows_a_message(page, live):
     url, directory, _ = live
     (directory / "photo.png").write_bytes(b"not an image")
     page.goto(f"{url}/models/{ID}?preview=photo.png")
-    expect(page.locator(".image-view").get_by_role("status")).to_have_text("photo.png could not be shown.")
+    expect(page.locator(".image-view").get_by_role("status")).to_have_text(
+        "photo.png could not be shown: it is not a readable image.")
