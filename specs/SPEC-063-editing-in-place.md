@@ -1,6 +1,6 @@
 # SPEC-063: Editing in place on the details page
 
-- Status: Approved (user, 2026-12-26); roadmap step 25; 25a (INE-01 to INE-07, INE-12 to INE-15) done 2026-12-26, checked by the user; 25b (INE-08, INE-16) done 2026-12-26, checked by the user; 25c (INE-09 to INE-11) done 2026-12-26, checked by the user; INE-16 checked with it; 25d (INE-17 to INE-30) built 2026-12-26, check by the user open
+- Status: Implemented (roadmap step 25, version 1.3.0): 25a (INE-01 to INE-07, INE-12 to INE-15), 25b (INE-08, INE-16), 25c (INE-09 to INE-11) and 25d (INE-17 to INE-30), all done and checked by the user 2026-12-26. Approved by the user 2026-12-26
 - Owner: (user)
 - Related: SPEC-006 (DET-02, DET-05, DET-05a, DET-05b, DET-13), SPEC-001 (LIB-14, LIB-14a, D-1), SPEC-002 (MOD-02, MOD-09),
   SPEC-014 (GRP-13, GRP-16), SPEC-027 (part names), SPEC-029 (D-2, deleting), SPEC-031 (own creations),

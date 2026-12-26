@@ -1,6 +1,6 @@
 # SPEC-052: New user experience
 
-- Status: Approved (user, 2026-12-26; GDE-12 added by the user the same day, its form to be refined before step 22 starts, Q-385; roadmap step 22, built after step 25; first draft "User guidance", 2026-12-21; rewritten and extended by the
+- Status: Approved (user, 2026-12-26; GDE-12 added by the user the same day; GDE-13 to GDE-15, the texts and the build steps approved by the user 2026-12-26, Q-385; roadmap step 22, not started, waiting for the go by the user; first draft "User guidance", 2026-12-21; rewritten and extended by the
   sample model at the user's request, 2026-12-26)
 - Owner: (user)
 - Related: SPEC-011 (SET-05, first start), SPEC-001 (library structure), SPEC-002 (model record), SPEC-014 (groups),
@@ -35,7 +35,41 @@ start without trial and error.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GDE-12 | New users also get an explanation of the details page: what can be edited in place and how (labels, category, keywords, name), files, 3D view. It uses the sample model 3DBenchy or, if that is not in the library, the first model of the user's library. Form and moment: Q-385. | Must |
+| GDE-12 | New users also get an explanation of the details page: what can be edited in place and how (labels, category, keywords, name), files, 3D view (GDE-13 to GDE-15). It uses the sample model 3DBenchy or, if that is not in the library, the first model of the user's library. | Must |
+| GDE-13 | The explanation is a small box "How this page works" in the lower right corner of a model's details page, closed with "Close" or Esc. It does not block the page. While it is open, every place where a click edits is highlighted and shows its pen icon, so that the box needs no arrows. | Must |
+| GDE-14 | The dialog "How your library is organized" has a button "Show me a model", which opens the page of 3DBenchy or, without it, of the first model by title, with the box. In a library without models there is no button. | Must |
+| GDE-15 | A new user who has not seen the box gets it once, on the first details page of a model they open. Existing users do not; they reach it through the footer and the button of GDE-14. | Must |
+
+### Texts (approved by the user 2026-12-26)
+
+Dialog "How your library is organized":
+
+> - A **model** is one thing you print, with all its files: CAD sources, printable files, pictures.
+> - A **category** sorts your models, like "Home" or "Home / Kitchen".
+> - A **group** holds models that belong together, like the parts of a shelf system.
+>
+> On your disk, each of them is a folder:
+>
+> ```
+> Home                    category
+>   Kitchen               category
+>     Lid rack            model
+>       Lid rack.stl
+>   Shelf system          group
+>     Bracket             model
+>     Board               model
+> ```
+>
+> If 3D Butler is unsure what a folder is, it asks you.
+>
+> *(only with the sample model)* We added a sample model, 3DBenchy, so that you can look around.
+
+Box "How this page works":
+
+> - Click what is highlighted to change it: name, category, keywords, creator and the other details.
+> - The pen at "Files" adds, names and deletes files.
+> - Turn the 3D view with the mouse, zoom with the wheel.
+> - The icons in a file's row show it in the 3D view or open it in its program.
 
 ### Sample model
 
@@ -65,10 +99,15 @@ Content of the sample model (Q-384):
   license"; attribution is not required (https://www.3dbenchy.com/license/). The site also calls it "in the Public Domain".
   The license field therefore says "CC0 1.0". The site names Daniel Norée and Paulo Kiefe as the creators.
 - The site says nothing about a trademark in the name. To verify before release.
+  Checked again when preparing step 22: neither the license page nor the reports found on the web about the change to CC0
+  mention a trademark. CC0 itself does not cover trademarks. The trademark registers were not searched.
+  The name is kept (user, 2026-12-26); a search in the registers, e.g. TMview, is to be done before the release.
 - The publisher's repository (https://github.com/CreativeTools/3DBenchy, linked from the site) holds the model as
-  `3DBenchy.3mf` (3.1 MB) and `3DBenchy.stl` (11.3 MB). The 3MF file is used, since it adds less to every download. The
+  `Single-part/3DBenchy.3mf` (3.1 MB) and `Single-part/3DBenchy.stl` (11.3 MB). The 3MF file is used, since it adds less to every download. The
   repository itself has no license file; the statement of the site applies.
-- To verify when building: that the 3MF file is shown well in the 3D view and gets a thumbnail.
+- Verified (2026-12-26): the 3MF file holds one body in millimeters (60 x 31 x 48 mm, 225,154 triangles), is shown well in the
+  3D view within two seconds and gets a thumbnail; "CC0 1.0" is recognized and shown with its button. SHA-256 of the file:
+  `74ec6ee3dba54a4973bad319c13e4d7df20a860ef82209912adceedeb8e8e643`.
 
 ## Acceptance criteria
 
@@ -84,6 +123,17 @@ Content of the sample model (Q-384):
 - **AC-7** (GDE-09): Given the sample model is deleted, when 3D Butler is restarted, rescans or is updated, then it stays gone.
 - **AC-8** (GDE-07): Given existing settings, when the library folder is changed to an empty one, then no sample is added.
 
+- **AC-9** (GDE-13, GDE-14): Given a new library with 3DBenchy, when the user clicks "Show me a model", then its page
+  opens with the box and the highlighted places; a click on "Creator" edits it while the box stays; after "Close" nothing is
+  highlighted.
+- **AC-10** (GDE-15): Given a new user who closed the first dialog, the first details page shows the box, the next one
+  does not, also after a restart. Given settings of an earlier version, no details page shows it by itself.
+
+## Build steps
+
+- **22a:** the dialog "How your library is organized" and the sample model (GDE-01 to GDE-11).
+- **22b:** the explanation of the details page (GDE-12 to GDE-15).
+
 ## Out of scope
 
 - A full manual, video tutorials or a tour over several steps.
@@ -92,7 +142,4 @@ Content of the sample model (Q-384):
 
 ## Open questions
 
-- Q-385: form of the explanation of the details page (hints pointing at its parts, or a dialog), when it appears, and whether
-  existing users can call it up. To be refined after step 25, when the page has its final form.
-
-Q-255 to Q-257, Q-383 and Q-384 are answered (user, 2026-12-26); see `specs/open-questions.md`.
+None. Q-255 to Q-257 and Q-383 to Q-385 are answered (user, 2026-12-26); see `specs/open-questions.md`.
