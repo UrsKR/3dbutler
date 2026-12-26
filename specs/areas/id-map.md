@@ -601,3 +601,55 @@ New IDs for parts of old ones: PRV-14 and PRV-15 (from SPEC-009 D-7 and GCO-10).
 | SPEC-046 AC-5 | AC-PRV-05 |
 | SPEC-046 AC-6 | AC-PRV-22 |
 | SPEC-046 AC-8 | AC-PRV-13 |
+
+## Dialogs, appearance, guidance (SPEC-032, SPEC-052, SPEC-055, SPEC-061 and SPEC-063 in part)
+
+| Old | New |
+|-----|-----|
+| APP-01, APP-02 (SPEC-032) | APR-01 |
+| APP-03 (SPEC-032) | APR-02 |
+| APP-04 (SPEC-032) | APR-03 |
+| APP-05 (SPEC-032) | APR-04 |
+| APP-06 (SPEC-032) | APR-03, APR-05 |
+| APP-07 (SPEC-032) | APR-01 |
+| GDE-04 | withdrawn |
+| GDE-06, GDE-15 | GDE-01 |
+| GDE-10 | GDE-08 |
+| GDE-12 | GDE-01, GDE-13 |
+| GDE-16 | GDE-14 |
+| GDE-17 | GDE-02, GDE-13, GDE-01 |
+| NEW-03 | NEW-07; section "Decisions" |
+| NEW-04 | NEW-01; section "Technical notes" |
+| DLG-04 | DLG-03, DLG-04 |
+| DLG-09 | DLG-14, INE-05 |
+| DLG-13 | TRS-05 |
+| INE-24 | APR-06 |
+
+New IDs for parts of old ones: DLG-14 (from DLG-09), DLG-15 (from DLG-02), DLG-16 and DLG-17 (from the notes of SPEC-061). GDE-18 is new.
+APR replaces APP, which SPEC-038 also uses.
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-032 AC-1 | AC-DLG-16 |
+| SPEC-032 AC-2, AC-3 | AC-DLG-15 |
+| SPEC-032 AC-4 | AC-DLG-17 |
+| SPEC-052 AC-1, AC-4, AC-5 | AC-DLG-19 |
+| SPEC-052 AC-2 | AC-DLG-21 |
+| SPEC-052 AC-3, AC-10 | AC-DLG-20 |
+| SPEC-052 AC-6, AC-8 | AC-DLG-25 |
+| SPEC-052 AC-7 | AC-DLG-26 |
+| SPEC-052 AC-9 | AC-DLG-22, AC-DLG-24 |
+| SPEC-052 AC-11 | AC-DLG-23 |
+| SPEC-055 AC-1, AC-2 | AC-DLG-28 |
+| SPEC-055 AC-3 | AC-DLG-29 |
+| SPEC-055 AC-4 | NEW-07 |
+| SPEC-055 AC-5 | AC-DLG-30 |
+| SPEC-061 AC-1 | AC-DLG-01 |
+| SPEC-061 AC-2 | AC-DLG-03 |
+| SPEC-061 AC-3 | AC-DLG-04 |
+| SPEC-061 AC-4 | AC-DLG-02 |
+| SPEC-061 AC-5 | AC-DLG-12 |
+| SPEC-061 AC-6 | AC-DLG-08 |
+| SPEC-061 AC-7 | AC-DET-21, AC-DET-26 |
+| SPEC-061 AC-8 | AC-DLG-14 |
+| SPEC-061 AC-9 | AC-DLG-11 |
