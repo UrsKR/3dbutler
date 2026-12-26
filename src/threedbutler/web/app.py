@@ -27,7 +27,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
-from .. import __version__
+from .. import __version__, sample
 from ..bulk_import import BulkJob, Progress, check_bulk_source, preview_bulk
 from ..categories import RenameRefused, level_folder, relocate_level, relocation_status
 from ..category_paths import PathRefused, describe_path, parse_levels, resolve_levels
@@ -151,6 +151,7 @@ from ..releases import load_releases, releases_since
 from ..renaming import RenameFailed, apply_rename, plan_rename
 from ..settings import (
     APPEARANCES,
+    SETTINGS_FILE,
     Settings,
     SettingsError,
     create_library_root,
@@ -488,10 +489,26 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except SettingsError:
             return []
 
+    def guide_due(request: Request) -> bool:
+        """SPEC-052 GDE-01: over the overview, until it was closed once."""
+        try:
+            return request.url.path == "/" and not state.settings().guide_seen
+        except SettingsError:
+            return False
+
+    def sample_there() -> bool:
+        """SPEC-052 GDE-07: the dialog mentions the sample model while the library has it."""
+        try:
+            return bool(state.library_root()) and state.library().get(sample.ID) is not None
+        except (LibraryNotFound, SettingsError, OSError):
+            return False
+
     def render(request: Request, name: str, status_code: int = 200, **context):
         context.setdefault("appearance", current_appearance())  # APP-06: rendered on the server
         context.setdefault("system_cursor", system_cursor())
         context.setdefault("whats_new", whats_new())
+        if guide_due(request):
+            context |= {"guide_due": True, "sample_there": sample_there()}
         if request.query_params.get("rescanned") and state.last_rescan:  # SPEC-004 ADD-07, ADD-09
             context.setdefault("rescan", state.last_rescan)
         return templates.TemplateResponse(request, name, context, status_code=status_code)
@@ -757,12 +774,34 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                 create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
                 return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
-        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen,
-                                                system_cursor=forced))  # NEW-02
+        first = not (state.config_dir / SETTINGS_FILE).exists() and not state.library_override  # SPEC-052 GDE-01
+        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen, system_cursor=forced,
+                                                guide_seen=current.guide_seen and not first))  # NEW-02
+        if first and sample.is_empty(root):  # GDE-07
+            try:
+                await run_in_threadpool(sample.add_sample, root)
+            except OSError as exc:  # GDE-11
+                state.fix_messages = [("warning", f"The sample model could not be added: {exc.strerror or exc}")]
         if not state.library_override:
             app.state.library_root = root
         target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # SPEC-061 DLG-04
         return RedirectResponse(target, status_code=303)
+
+    # --- SPEC-052: how your library is organized ------------------------------------------------
+
+    @app.get("/library-guide")
+    def library_guide(request: Request):
+        """GDE-02."""
+        return render(request, "library_guide.html", sample_there=sample_there())
+
+    @app.post("/library-guide/seen")
+    def library_guide_seen():
+        """GDE-01: closed once, it is not shown again by itself."""
+        try:
+            save_settings(state.config_dir, replace(state.settings(), guide_seen=True))
+        except (SettingsError, OSError):
+            pass
+        return RedirectResponse("/", status_code=303)
 
     # --- SPEC-055: what's new ------------------------------------------------------------------
 

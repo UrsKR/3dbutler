@@ -31,6 +31,7 @@ class Settings:
     system_cursor: bool = False  # SPEC-063 INE-15: the hand of the system in place of the pen
     # SPEC-055 NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
     last_seen_version: str = __version__
+    guide_seen: bool = True  # SPEC-052 GDE-01, GDE-06: False only from the first start until the dialog is closed
 
 
 def default_config_dir() -> Path:
@@ -72,6 +73,7 @@ def load_settings(config_dir: Path) -> Settings:
             appearance=data.get("appearance") if data.get("appearance") in APPEARANCES else "system",
             system_cursor=data.get("system_cursor") is True,
             last_seen_version=_version(data.get("last_seen_version")),
+            guide_seen=data.get("guide_seen") is not False,
         )
     except (OSError, ValueError, TypeError, AttributeError) as error:
         raise SettingsError(f"{path}: {error}") from error
@@ -85,6 +87,7 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         "appearance": settings.appearance,
         "system_cursor": settings.system_cursor,
         "last_seen_version": settings.last_seen_version,
+        "guide_seen": settings.guide_seen,
     }
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
     try:

@@ -94,7 +94,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
     assert response.status_code == 303
     assert target.is_dir()
     assert load_settings(config_dir).library_root == target
-    assert 'id="model-count">0 models<' in client.get("/").text
+    assert 'id="model-count">1 model<' in client.get("/").text  # the sample (SPEC-052 GDE-07)
 
 
 def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):

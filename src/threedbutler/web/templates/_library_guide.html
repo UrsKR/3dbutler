@@ -1,0 +1,28 @@
+{# SPEC-052 GDE-01, GDE-03, GDE-07: the text of "How your library is organized" #}
+{% macro library_guide(with_sample) %}
+<ul class="terms">
+  <li>A <strong>model</strong> is one thing you print, with all its files: CAD sources, printable files, pictures.</li>
+  <li>A <strong>category</strong> sorts your models, like &ldquo;Home&rdquo; or &ldquo;Home / Kitchen&rdquo;.</li>
+  <li>A <strong>group</strong> holds models that belong together, like the parts of a shelf system.</li>
+</ul>
+<p>On your disk, each of them is a folder:</p>
+<ul class="folder-tree">
+  <li><span>Home</span> <em>category</em>
+    <ul>
+      <li><span>Kitchen</span> <em>category</em>
+        <ul><li><span>Lid rack</span> <em>model</em>
+          <ul><li class="file"><span>Lid rack.stl</span></li></ul>
+        </li></ul>
+      </li>
+      <li><span>Shelf system</span> <em>group</em>
+        <ul>
+          <li><span>Bracket</span> <em>model</em></li>
+          <li><span>Board</span> <em>model</em></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+<p>If 3D Butler is unsure what a folder is, it asks you.</p>
+{% if with_sample %}<p>We added a sample model, 3DBenchy, so that you can look around.</p>{% endif %}
+{% endmacro %}

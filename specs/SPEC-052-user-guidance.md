@@ -1,6 +1,6 @@
 # SPEC-052: New user experience
 
-- Status: Approved (user, 2026-12-26; GDE-12 added by the user the same day; GDE-13 to GDE-15, the texts and the build steps approved by the user 2026-12-26, Q-385; roadmap step 22, not started, waiting for the go by the user; first draft "User guidance", 2026-12-21; rewritten and extended by the
+- Status: Partly implemented: 22a (GDE-01 to GDE-11) built 2026-12-26, check by the user open; 22b (GDE-12 to GDE-15) open. Approved (user, 2026-12-26; GDE-12 added by the user the same day; GDE-13 to GDE-15, the texts and the build steps approved by the user 2026-12-26, Q-385; roadmap step 22; first draft "User guidance", 2026-12-21; rewritten and extended by the
   sample model at the user's request, 2026-12-26)
 - Owner: (user)
 - Related: SPEC-011 (SET-05, first start), SPEC-001 (library structure), SPEC-002 (model record), SPEC-014 (groups),
@@ -75,9 +75,9 @@ Box "How this page works":
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GDE-07 | On first start, if the chosen library folder is new or empty, a sample model is added without asking (Q-383). The dialog of GDE-01 then says so in one sentence. A folder that already holds anything visible gets no sample model. | Must |
+| GDE-07 | On first start, if the chosen library folder is new or empty, a sample model is added without asking (Q-383). The dialog of GDE-01 then says so in one sentence. A folder that already holds anything visible gets no sample model; hidden files and those of the system (`.DS_Store`, `Thumbs.db`, `desktop.ini`) do not count. The first-start page says that a new or empty directory gets a sample model. Not in a run with `--library`. | Must |
 | GDE-08 | The sample model is 3DBenchy as one 3MF file, unchanged from its publisher, with every field filled: title, category, description, keywords, creator, license and source link (Q-384). | Must |
-| GDE-09 | The sample model is an ordinary model: it can be edited, moved and deleted, and 3D Butler never adds it again. | Must |
+| GDE-09 | The sample model is an ordinary model: it can be edited, moved and deleted, and 3D Butler never adds it again. It has the same ID in every library, so that it is found under any name (GDE-14). | Must |
 | GDE-10 | The file is part of the application; adding it needs no internet access. | Must |
 | GDE-11 | If the sample model cannot be written, the library is opened all the same and a message says why. | Must |
 
