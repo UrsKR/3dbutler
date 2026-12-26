@@ -33,7 +33,7 @@ main navigation. Changing a category moves folders, so the library stays usable 
 | CAT-03 | The category path is never stored in a record; it always follows from the location. | Must |
 | CAT-09 | New levels are named by the naming rule for folders (LIB-05). Levels are compared ignoring case and spaces at the start and end; where a level exists, its folder is used in its own spelling. | Must |
 | CAT-10 | A level is identified by its whole path: `Home / Kitchen` and `Replacements / Kitchen` are different levels. | Must |
-| DEP-04 | A folder with a model record or model files of its own is a model, a folder with a group record is a group, at any depth. Any other folder with models or groups below it is a level. What is unclear is asked (area "Sorting out folders"). | Must |
+| DEP-04 | A folder with a model record or model files of its own is a model, a folder with a group record is a group, at any depth. Any other folder with models or groups below it is a level. What is unclear is asked (area "What a folder is"). | Must |
 | CAT-05 | A level exists only as long as something is in it; levels that become empty are deleted as in LIB-19. | Must |
 | CAT-12 | Categories and keywords are independent, even with the same name: they are different filters, and renaming one does not change the other. | Must |
 | TRL-12 | Categories are not listed on the Keywords page. | Must |

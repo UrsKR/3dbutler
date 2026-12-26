@@ -12,7 +12,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 ## Terms
 
 - **Part name:** optional text per file, kept in the record. Files without one stand for the whole model.
-- **Model file:** a CAD file or printable file. All others are **other files** (area "File types").
+- **Model file, other file:** see area "File types".
 - **Type of a file:** its extension, ignoring case.
 - **Single-part model:** a model in which no type of model file occurs twice, e.g. one STL and one 3MF file (PRT-11).
 - **Tidying:** giving the files the names they would get if the model were given its title now.

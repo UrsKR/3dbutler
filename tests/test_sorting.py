@@ -119,7 +119,7 @@ def bundle(library):
 
 @pytest.mark.parametrize(("result", "home"), [(SEPARATE, "Minis/Bundle"), (GROUP, "Minis/Bundle"), (DISSOLVE, "Minis")])
 def test_sub_folders_become_models_with_the_details(web, library, bundle, result, home):
-    """AC-SRT-27."""
+    """AC-FLD-07."""
     web.get("/")
     split_model(bundle, propose_split(bundle, "name", result), stamp(bundle))
     sub = record(library / home / "Sub")
@@ -164,7 +164,7 @@ def test_splitting_is_undone_if_a_sub_folder_gets_no_record(library, bundle, mon
 
 
 def test_a_group_made_from_a_model_keeps_its_date(web, library):
-    """AC-SRT-29."""
+    """AC-FLD-10."""
     box = make_model(library, "Box", created_at=OLD, note="kept")
     make_model(library, "Box/Lid")
     seen = re.search(r'name="stamp" value="([^"]*)"', web.get("/sort?at=Box").text)[1]

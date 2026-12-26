@@ -284,7 +284,7 @@ def test_several_models_get_the_source_links(web, library, source):
 
 
 def test_sub_folders_get_the_details_of_the_record_too(web, library, source):
-    """AC-SRT-28, CLN-15 (Q-436)."""
+    """AC-FLD-07, CLN-15 (Q-436)."""
     make_model(source, "All/Set", files=("a.stl", "b.stl"), creator_name="Jo Example", preview_file="Base/base.stl",
                file_info={"Base/base.stl": {"part_name": "foot"}})
     put(source, "All/Set/Base/base.stl", "All/Set/Box/box.stl", "All/Set/Box/Lid/lid.stl", "All/Pot/pot.stl")

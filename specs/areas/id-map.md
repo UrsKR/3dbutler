@@ -306,7 +306,9 @@ IDs that are not listed are unchanged.
 
 | Old | New |
 |-----|-----|
-| ADD-02, ADD-07 | area "Sorting out folders"; ADD-01 |
+| ADD-02 | area "What a folder is" |
+| ADD-07 | area "Sorting out folders" |
+| ADD-27 | ADD-08 |
 | ADD-04, ADD-05, ADD-32 | withdrawn |
 | ADD-10 | DLG-20 |
 | ADD-20 | ADD-40, ADD-48 |
@@ -319,7 +321,8 @@ IDs that are not listed are unchanged.
 | ADD-42 | DEP-12 |
 | ADD-43 | SUB-08, ADD-13 |
 | ADD-44 | ADD-06 |
-| CLN-01 to CLN-03, CLN-05 to CLN-09, CLN-12, CLN-13, CLN-20, CLN-22 | area "Sorting out folders" |
+| CLN-01 to CLN-03, CLN-05, CLN-08, CLN-09, CLN-12, CLN-13, CLN-20, CLN-22 | area "Sorting out folders" |
+| ADD-08, CLN-04, CLN-06, CLN-07, CLN-10 | area "What a folder is" |
 | CLN-11 | ADD-11, CLN-15 |
 | CLN-19 | CLN-14, DEP-11 |
 | CLN-21 | dropped: describes the look |
@@ -333,7 +336,7 @@ IDs that are not listed are unchanged.
 | DLG-36 | DLG-24 |
 | DLG-01 to DLG-12 | area "Dialogs, appearance, guidance" |
 | GRP-27 | CLN-10, CLN-18 |
-| GRP-30 | CLN-10, ADD-45, ADD-27 |
+| GRP-30 | CLN-10, ADD-45, ADD-08 |
 | GRP-31 | ADD-28, ADD-24 |
 | INE-29 | MEM-05, DLG-37 |
 | LIB-07 | ADD-01 |
@@ -356,13 +359,13 @@ IDs that are not listed are unchanged.
 | SPEC-004 AC-15, AC-16 | AC-ADD-15 |
 | SPEC-004 AC-20 | AC-ADD-24 |
 | SPEC-004 AC-21 | AC-ADD-10, AC-ADD-20 |
-| SPEC-014 AC-18 | AC-ADD-18 |
+| SPEC-014 AC-18 | AC-FLD-04 |
 | SPEC-014 AC-19 | AC-ADD-22 |
 | SPEC-014 AC-21 | AC-ADD-23 |
 | SPEC-048 AC-9 | AC-ADD-20 |
 | SPEC-048 AC-10 | AC-ADD-12 |
 | SPEC-050 AC-1 to AC-7, AC-9 | area "Sorting out folders" |
-| SPEC-050 AC-8 | AC-ADD-18, AC-ADD-21 |
+| SPEC-050 AC-8 | AC-FLD-04, AC-ADD-21 |
 | SPEC-050 AC-10, AC-12 | AC-ADD-21 |
 | SPEC-050 AC-11 | AC-ADD-17 |
 | SPEC-050 AC-13 | AC-ADD-25 |
@@ -390,17 +393,17 @@ IDs that are not listed are unchanged.
 | ADD-02 (reported folders) | ADD-50 |
 | CLN-05 | withdrawn |
 | CLN-09 | ADD-50 |
-| CLN-20 | CLN-07 |
 | CLN-22 | CLN-01 |
 | FIX-07 | ADD-07 |
 | SPL-06 | SPL-03, SPL-08 |
-| SPL-11 | CLN-06, CLN-29 |
+| SPL-11 | CLN-06, CLN-33, CLN-29 |
+| SPL-07 | area "What a folder is" |
 | SPL-12 | SPL-04, SPL-05 |
 | SPL-13 | SPL-10 |
 | SPL-15 | SPL-01; the look is dropped |
 
-New IDs for parts of old ones: ADD-50 (from ADD-07), CLN-25 (from the terms of SPEC-050), CLN-26 and CLN-27 (from CLN-03 and
-CLN-04), CLN-28 (from CLN-12), CLN-29 (from CLN-06). CLN-04, CLN-10, CLN-11 and CLN-14 to CLN-19: "Adding and importing" above.
+New IDs for parts of old ones: ADD-50 (from ADD-07), CLN-25 (from the terms of SPEC-050), CLN-26 (from CLN-03), CLN-28 and
+CLN-31 (from CLN-12), CLN-29 and CLN-33 (from CLN-06), CLN-30 (from CLN-12 and CLN-17), CLN-32 (from the details of step 20e).
 
 | Old acceptance criteria | New |
 |-----|-----|
@@ -411,14 +414,14 @@ CLN-04), CLN-28 (from CLN-12), CLN-29 (from CLN-06). CLN-04, CLN-10, CLN-11 and 
 | SPEC-041 AC-5, AC-6, AC-7 | AC-SRT-22 |
 | SPEC-041 AC-8 | AC-SRT-23 |
 | SPEC-041 AC-9 | AC-SRT-20 |
-| SPEC-050 AC-1 | AC-SRT-01 |
-| SPEC-050 AC-2 | AC-SRT-04 |
-| SPEC-050 AC-3 | AC-SRT-05 |
+| SPEC-050 AC-1 | AC-FLD-01, AC-SRT-01 |
+| SPEC-050 AC-2 | AC-FLD-04, AC-SRT-04 |
+| SPEC-050 AC-3 | AC-FLD-04, AC-SRT-04 |
 | SPEC-050 AC-4 | AC-SRT-06 |
 | SPEC-050 AC-5 | withdrawn |
 | SPEC-050 AC-6 | AC-SRT-18 |
-| SPEC-050 AC-7 | AC-SRT-07 |
-| SPEC-050 AC-9 | AC-SRT-08 |
+| SPEC-050 AC-7 | AC-FLD-05, AC-SRT-07 |
+| SPEC-050 AC-9 | AC-FLD-06, AC-SRT-08 |
 | SPEC-060 AC-1, AC-7 | AC-SRT-11 |
 | SPEC-060 AC-2 | AC-SRT-12 |
 | SPEC-060 AC-3, AC-4 | AC-SRT-13 |
