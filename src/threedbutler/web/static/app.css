@@ -170,9 +170,9 @@ input, select, textarea {
 .category-path-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
 /* KWO-08: on the details page, the category and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
-.model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; }
+.model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; max-width: 100%; }
 .model-keywords .group-keywords { flex: 0 1 auto; min-width: 0; }
-.model-keywords .keywords-button { display: inline-block; width: auto; padding: .15rem .25rem; }
+.model-keywords .keywords-button { display: inline-block; width: auto; max-width: 100%; padding: .15rem .25rem; }
 .model-keywords .keywords-button .add-hint { font-size: .85rem; }
 .model-keywords .keyword-panel { width: min(20rem, 100%); min-width: 16rem; }
 .keyword-panel { position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; width: max(100%, 16rem); box-sizing: border-box;
@@ -293,7 +293,10 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 8.5rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
 .details .title-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
-.details .title-row h1 { margin: 0; }
+.details { overflow-wrap: break-word; }  /* DET-17: long texts wrap, the page never scrolls sideways */
+.details .chip { max-width: 100%; box-sizing: border-box; }
+.details .title-row .group-mark { flex: none; }
+.details .title-row h1 { margin: 0; min-width: 0; }
 .details .title-row .icon-link { flex: none; }
 
 /* Keywords (SPEC-007, steps 2d and 2e) */
@@ -328,7 +331,7 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .details .files tr.group-row th { background: var(--accent-soft); color: var(--text); font-size: .85rem; padding-top: .35rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
 /* SPEC-044 COL-07: a file section's heading row as its toggle; collapsed sections show only that row */
-.files .section-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
+.files .section-toggle { all: unset; max-width: 100%; overflow-wrap: anywhere; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
 .files .section-toggle::before { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .15rem .15rem 0; transition: transform .15s; }
 .files .section-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin: 0 .15rem 0 0; }
 .files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
@@ -429,7 +432,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .field-label { all: unset; cursor: pointer; border-radius: 6px; }
 .fields .field-label { display: inline-block; padding: .1rem .25rem; margin: -.1rem -.25rem; }
 .title-row .field-label, .description-block .field-label { padding: .1rem .4rem; margin: -.1rem -.4rem; }
-.title-row .field-label { margin-right: 0; }  /* its highlight keeps clear of the icons */
+.title-row .field-label { margin-right: 0; max-width: calc(100% + .4rem); box-sizing: border-box; }  /* its highlight keeps clear of the icons */
 .field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
 .field-label svg { margin-left: .35rem; vertical-align: -1px; visibility: hidden; }  /* a hint that the field can be changed */
 .fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible svg,
@@ -590,6 +593,8 @@ a.group-mark { text-decoration: none; }
 .title-row .group-mark { align-self: center; }
 .member-of { color: var(--muted); margin-left: .6rem; }
 .members { margin-top: 1.5rem; }
+.members h3 { min-width: 0; }  /* DET-17 */
+.members .member-count { flex: none; }
 .members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
 /* SPEC-044 COL-01, COL-02: each member a disclosure; the title stays a link */
 .members .member > summary { display: flex; align-items: baseline; gap: .6rem; cursor: pointer; margin-bottom: .3rem; }

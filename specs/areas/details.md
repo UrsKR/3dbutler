@@ -1,6 +1,6 @@
 # Details pages and editing
 
-- Status: Draft (2026-12-26); for review by the user
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-449 to Q-456 are in version 1.4.7)
 - Replaces: SPEC-006, SPEC-036, SPEC-044, SPEC-063, and parts of SPEC-002, SPEC-018, SPEC-029, SPEC-031, SPEC-046, SPEC-059
   and SPEC-062 (see `id-map.md`)
 - Based on: editing in place (`editing-in-place.md`)
@@ -54,7 +54,7 @@ Clicking, keys, saving and refusing are the same as everywhere: area "Editing in
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DET-05 | On the page of a model, title, creator, license, source links and description are edited in place; on that of a group, title and description. Spaces at the start and end are left out; in title and creator, several in a row become one. | Must |
+| DET-05 | On the page of a model, title, creator, license, source links and description are edited in place; on that of a group, title and description. Spaces at the start and end are left out; for title and creator, MOD-02 says more. | Must |
 | INE-02 | A field is opened by its label only. A click on the value does nothing, or opens the link. A pen icon appears next to the label while the pointer is on the row or the label has the focus. What has no label is clicked itself: title, category and keywords. | Must |
 | INE-20 | At the title, the pen icon is always shown. | Must |
 | INE-06 | While typing, "Own creation" is suggested for the creator, and the licenses below for the license. Any other text is possible. | Should |
@@ -123,7 +123,7 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 | AC-DET-03 | DET-02a, INE-07 | Given "More information" is open, when creator or keywords are edited, then "Changed" shows the new time without loading the page again. |
 | AC-DET-04 | DET-10 | Given the description `Line 1`, `Line 2 <b>x</b>` on two lines, then it is shown on two lines, with `<b>` as text. |
 | AC-DET-05 | DET-06, DET-05b | Given the source links `javascript:alert(1)` and `http://[x` in a record, then the page shows both as text. When `http://[x` is entered in the panel, it is refused by name. |
-| AC-DET-06 | DET-17 | Given a title, a description and a keyword of 200 characters without spaces, then the page does not scroll sideways, and all icons at the title are visible. |
+| AC-DET-06 | DET-17 | Given a short title, then it is on one line with its pen icon. Given a title, a description and a keyword of 200 characters without spaces, then the page does not scroll sideways, and all icons at the title are visible. |
 | AC-DET-07 | INE-21, INE-23 | Given a group with two members and print details, then the headings of the table are shown once, above the first member, and "More information" is the last thing on the page. |
 | AC-DET-08 | DET-04 | Given `lid.FCStd`, `lid.stl`, `lid.3mf`, `photo.jpg` and `info.pdf`, then one table has the sections "CAD files · 1", "Printable files · 2", "Images · 1" and "Other files · 1" in this order. |
 | AC-DET-09 | SUB-02 | Given `Base/base.stl` with the part name "Base", then the list shows `base.stl` with the tooltip `Base/base.stl`. When the part name is changed to "foot", while other files have none, it shows `Base/base.stl`. |
@@ -133,7 +133,7 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 | AC-DET-13 | COL-06 | Given JavaScript is off, then all sections of a model are expanded, and the members of a group can be collapsed. |
 | AC-DET-14 | DET-18 | Given the files are grouped by part and `b.stl` is in the 3D view, when it is chosen as thumbnail, then the files are still grouped by part. When the grouping is changed to type, then `b.stl` is still in the view. |
 | AC-DET-15 | DET-05, INE-02, INE-07 | Given "Hook" without creator, when the user clicks "Creator", types "Maker Max" and presses Enter, then the page shows it, and in the record only creator and time of the change are different. A click on "Maker Max" does nothing. |
-| AC-DET-16 | DET-05 | When ` Maker   Max ` is entered as creator, then it is saved as "Maker Max"; the same goes for the title. |
+| AC-DET-16 | DET-05, MOD-02 | When ` Maker   Max ` is entered as creator, then it is saved as "Maker Max"; the same goes for the title, also that of a new group and of the models when splitting. |
 | AC-DET-17 | INE-06 | When "Own" is typed as creator or "CC BY" as license, then "Own creation" or the licenses with these letters are suggested. |
 | AC-DET-18 | INE-08 | Given "Hook" with `Hook.stl`, when its title is changed to "Wall hook", then a dialog shows the old and new names. "Cancel" leads back to the panel with "Wall hook"; "Rename and save" renames folder and file. |
 | AC-DET-19 | INE-08 | Given the new names are in conflict, then the dialog names the reason and has no "Rename and save". |
@@ -176,15 +176,4 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-449 | A source link such as `http://[x`, in a record edited by hand, makes the page of the model fail; it cannot be opened any more. Entered in the panel, it is refused with "The change could not be saved.", without the reason. | It is shown as text, and refused by name in the panel (DET-06, DET-05b). |
-| Q-450 | If the host of the first source link starts with a letter like "ä", the button of the Standard Digital File License is a broken picture. | An empty circle (LCS-12). |
-| Q-451 | After editing keywords, "Changed" in "More information" shows the old time until the page is loaded again. After editing a field, it shows the new one. | The new time in both cases (DET-02a, INE-07). |
-| Q-452 | If a field, the title or keywords cannot be saved or read, e.g. because the folder is read-only, was moved with the file manager, or its record is damaged, the panel says "The change could not be saved." or "3D Butler did not answer.". INE-34 demands the reason. | The panel names the reason (INE-34). |
-| Q-453 | Choosing a thumbnail switches from grouping by part back to type. Changing the grouping puts another file into the 3D view. | Both stay (DET-18). |
-| Q-454 | With an automatic thumbnail, "Thumbnail file" says "not set" for a model and "automatic" for a group. | "automatic" for both (DET-02a). |
-| Q-455 | A long text without spaces makes the page scroll sideways: a title from about 100 characters, and a description, e.g. with a long web address, or a keyword from about 150. | They wrap (DET-17). |
-| Q-456 | Several spaces in a row are kept in title and creator, also in folder and file names, but cannot be seen. A dialog for renaming then shows the same name twice. In part names and keywords, they become one. | They become one here, too (DET-05). Existing titles stay until they are edited. |
+None. Q-449 to Q-456 were answered by the user (2026-12-26); see `specs/open-questions.md`.

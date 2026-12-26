@@ -66,12 +66,12 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview. Draft: Details pages and editing. What several areas have in
+  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing. What several areas have in
   common gets a spec of its own (user, 2026-12-26): What a folder is; Editing in place. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
   released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
   are in version 1.4.1, those for keywords (Q-416 to Q-423) in version 1.4.2, those for adding and
-  importing (Q-424 to Q-432) in version 1.4.3, those for sorting out folders (Q-433 to Q-439) in version 1.4.4, those found while pulling out common parts (Q-440 to Q-442) in version 1.4.5, those for the overview (Q-443 to Q-448) in version 1.4.6, all built 2026-12-26.
+  importing (Q-424 to Q-432) in version 1.4.3, those for sorting out folders (Q-433 to Q-439) in version 1.4.4, those found while pulling out common parts (Q-440 to Q-442) in version 1.4.5, those for the overview (Q-443 to Q-448) in version 1.4.6, those for details pages (Q-449 to Q-456) in version 1.4.7, all built 2026-12-26.
 - **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
   behaviour does not change.
 - **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check

@@ -22,6 +22,7 @@ from .naming import sanitize_name, unique_dir_name, unique_name
 from .placing import add_complete
 from .sidecar import ModelRecord, normalize_keywords, write_sidecar
 from .subfolders import set_part_names
+from .text import one_line
 
 
 class ImportRejected(ValueError):
@@ -76,7 +77,7 @@ class Details:
             record.description, record.extra = self.record.description, dict(self.record.extra)
             record.preview_file = names.get(self.record.preview_file)
         if isinstance(self.record, ModelRecord) and isinstance(record, ModelRecord):
-            record.creator_name, record.license = self.record.creator_name, self.record.license
+            record.creator_name, record.license = one_line(self.record.creator_name or "") or None, self.record.license
             record.keywords = list(self.record.keywords)
             record.source_urls = [url for url in self.record.source_urls if is_web_url(url)]
 
@@ -122,6 +123,7 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
     whole path (SPEC-048 DEP-06). With group_dir, in that group folder (SPEC-035 MEM-04). With
     details that have a record, those count instead of the link files, keywords and description (SPEC-050 CLN-17)."""
     check_root(root)
+    title = one_line(title)  # MOD-02
     record = ModelRecord.new(title)  # raises ValueError for an empty title (MOD-02)
     levels = levels_of(category, subcategory)  # DEP-07
 

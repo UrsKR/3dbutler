@@ -16,6 +16,7 @@ from .importer import ImportRejected, plan_target
 from .library import check_root, list_files
 from .sidecar import SidecarError
 from .sorting import GROUP, ONE, SEVERAL
+from .text import one_line
 
 
 @dataclass
@@ -146,7 +147,7 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
 def _as_group(root: Path, source: Path, candidates: list[BulkCandidate], title: str | None,
               category: str | None, subcategory: str | None) -> BulkGroup:
     """GRP-28: the listed folders as members of one group named after the source; None means proposed (DEP-12)."""
-    title = source.name.strip() if title is None else title.strip()
+    title = one_line(source.name if title is None else title)
     path = propose_path(source) if category is None and subcategory is None else levels_of(category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")

@@ -18,6 +18,7 @@ from .moving import METADATA_FILES
 from .naming import sanitize_name, unique_name
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import file_inside, in_sub_folder, info_inside, set_part_names
+from .text import one_line
 
 SEPARATE, GROUP, DISSOLVE = "separate", "group", "dissolve"  # SPL-04, SPL-12
 LEAVE, COPY, IGNORE, DELETE, OWN = "leave", "copy", "ignore", "delete", "own"  # SPL-03, SPL-10
@@ -103,7 +104,7 @@ def propose(names: Iterable[str], by: str = "name") -> tuple[list[SplitModel], l
             others.append(name)
         else:
             files[head].append(name)
-    models = [SplitModel(heads[head].strip(), found) for head, found in files.items()]
+    models = [SplitModel(one_line(heads[head]), found) for head, found in files.items()]
     return sorted(models, key=lambda m: m.title.casefold()), others
 
 
@@ -185,7 +186,7 @@ def _folders(directory: Path, split: Split) -> dict[str, SplitModel]:
     moving = {name.casefold() for name in _sub_folders(directory)} if split.result == DISSOLVE else set()
     folders: dict[str, SplitModel] = {}
     for model in split.models:
-        title = model.title.strip()
+        title = one_line(model.title)
         if not title:
             raise SplitRefused(f"The model with {', '.join(model.files)} needs a name.")
         try:
@@ -231,7 +232,7 @@ def _check(directory: Path, split: Split, least: int) -> dict[str, SplitModel]:
 
 def _new_record(old: ModelRecord, title: str, files: Iterable[str]) -> ModelRecord:
     """SPL-07: the old model's details; part names and the chosen thumbnail follow their files."""
-    record = ModelRecord.new(title)
+    record = ModelRecord.new(one_line(title))
     record.description, record.creator_name, record.license = old.description, old.creator_name, old.license
     record.keywords, record.source_urls, record.extra = list(old.keywords), list(old.source_urls), dict(old.extra)
     record.created_at = old.created_at  # Q-437

@@ -12,7 +12,7 @@ import pytest
 from conftest import STL_BYTES, make_model
 from fastapi.testclient import TestClient
 
-from threedbutler import importer, placing
+from threedbutler import group_import, importer, placing
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
@@ -444,3 +444,47 @@ def test_in_the_library_it_stays_a_problem(web, library):
     page = html.unescape(web.get("/").text)
     assert "Details cannot be read" in page and "not sure about" not in page
     assert (library / "Box/3dbutler.json").read_text(encoding="utf-8") == "{x"
+
+
+# --- several spaces in a row (Q-456) ----------------------------------------------------------------------------
+
+def test_a_new_model_has_no_double_spaces(web, library):
+    """AC-ADD-38: neither in its title nor in its folder; the hint agrees with it."""
+    assert add_model(web, "clip.stl", title=" Lid   rack ").status_code == 303
+    assert record(library / "Home/Lid rack")["title"] == "Lid rack"
+    assert web.get("/models/folder-name", params={"title": "Pot   rack", "category": "Home"}).json()["hint"] == ""
+    assert "“Lid rack (2)”" in web.get("/models/folder-name", params={"title": "Lid  rack", "category": "Home"}).json()["hint"]
+
+
+def test_an_imported_folder_has_no_double_spaces(web, library, source):
+    """AC-ADD-38: proposed from the folder or from its record, and typed by the user; the source stays."""
+    put(source, "Lid  rack/a.stl")
+    make_model(source, "Set", title="Pot   rack", creator_name="Maker   Max")
+    before = everything(source)
+    for name, title in (("Lid  rack", "Lid rack"), ("Set", "Pot rack")):
+        folder = str(source / name)
+        assert f'value="{title}"' in web.get(PAGE, params={"path": folder}).text
+        web.post(PAGE, data={"path": folder, "previewed": folder, "title": title.replace(" ", "   "), "category": ""})
+        assert record(library / title)["title"] == title
+    assert record(library / "Pot rack")["creator_name"] == "Maker Max"
+    assert everything(source) == before
+
+
+def test_imported_lists_and_groups_have_no_double_spaces(web, library, source):
+    """AC-ADD-38: folders of a list, and members and title of a group."""
+    put(source, "Big  set/Lid  rack/a.stl", "Big  set/Pot  rack/b.stl")
+    folder = source / "Big  set"
+    import_list(web, folder, ["Lid  rack"], category="")
+    result(web)
+    assert [p.parent.name for p in library.rglob("3dbutler.json")] == ["Lid rack"]
+    members = group_import.find_members(folder)[0]
+    group = group_import.import_group(library, folder, "Big   set", "", None, label="x", members=members)
+    assert group.name == "Big set" and json.loads((group / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Big set"
+    assert {p.name: record(p)["title"] for p in group.iterdir() if p.is_dir()} == {"Lid rack": "Lid rack", "Pot rack": "Pot rack"}
+
+
+def test_an_adopted_folder_is_called_as_it_is(web, library):
+    """ADD-03: nothing is renamed, and files named after the folder are still recognized."""
+    put(library, "Lid  rack/Lid  rack - left.stl")
+    web.post("/rescan")
+    assert record(library / "Lid  rack")["title"] == "Lid  rack"

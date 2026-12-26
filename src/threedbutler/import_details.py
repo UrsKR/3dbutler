@@ -10,7 +10,7 @@ from .importer import Details
 from .library import Reason, model_folders
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
 from .subfolders import in_sub_folder, moved_info
-from .text import listed
+from .text import listed, one_line
 
 UNREADABLE = "all details, since the record cannot be read"
 
@@ -48,7 +48,7 @@ def _own(folder: Path) -> tuple[ModelRecord | GroupRecord | None, bool]:
 def title_of(folder: Path) -> str:
     """The title a folder brings along, otherwise its name."""
     record = _own(folder)[0]
-    return record.title.strip() if record else folder.name.strip()
+    return one_line(record.title if record else folder.name)  # MOD-02
 
 
 def _inner(folder: Path) -> list[Path]:

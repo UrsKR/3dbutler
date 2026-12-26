@@ -190,7 +190,7 @@ from ..splitting import GROUP as AS_GROUP
 from ..splitting import stamp as split_stamp
 from ..subfolders import in_sub_folder
 from ..system import Opener, SystemOpener, is_program_file
-from ..text import inner_path, plural
+from ..text import inner_path, one_line, plural
 from ..tidying import plan_tidy, plan_tidy_file, tidied_along, tidy_names, tidy_offered
 
 WEB_DIR = Path(__file__).parent
@@ -898,7 +898,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def name_hint(library: Library, title: str, category: str | None, answer: str | None, group: str) -> str:
         """SPEC-061 DLG-33: says so if the folder of a new model or group gets another name than the title. Empty for
         what would be refused, and for "Several unrelated models", where the title becomes a category."""
-        title = title.strip()
+        title = one_line(title)
         if not title or answer == SEVERAL:
             return ""
         try:
@@ -993,7 +993,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return None
         title, category = values_of(source, **(values or {"title": None, "category": None, "subcategory": None}))
         if values is None and found[0].reason is Reason.MODELS:
-            title = source.name.strip()  # Q-341
+            title = one_line(source.name)  # Q-341
         row = next(rows(library.root, source, found, (), (*category, title)), None)
         if row is None:
             return None
@@ -1603,6 +1603,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                                  None if preview else chosen)
         return render(request, "model.html", status_code=status_code, model=model, page_guide_due=guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
+                      asked_for=preview if any(f.name == preview for f in model.files) else None,  # DET-18
                       member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
                       category_paths=path_choices(library),  # DEP-16
                       suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
@@ -1658,10 +1659,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         name = str(form.get("name", ""))
         shown = str(form.get("shown", "")) or name
+        group = str(form.get("group", "type"))  # DET-18
         gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(model.directory / name)  # GCO-10
         if name and not ((can_be_thumbnail(name) or gcode_picture_file) and name in {f.name for f in model.files}):
             return details_page(request, library, model, 400,
-                                f"{name} is not an {preview_types_text()} file or an image of this model.")
+                                f"{name} is not an {preview_types_text()} file or an image of this model.", group)
         try:
             record = read_sidecar(model.directory)
             record.preview_file = name or None
@@ -1669,9 +1671,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             write_sidecar(model.directory, record)
         except OSError as exc:
             return details_page(request, library, model, 500,
-                                f"The thumbnail file could not be saved: {exc.strerror or exc}", preview=shown)
+                                f"The thumbnail file could not be saved: {exc.strerror or exc}", group, shown)
         state.add(model.directory)
-        return RedirectResponse(f"/models/{model_id}?{urlencode({'preview': shown})}", status_code=303)
+        query = {"preview": shown} | ({"group": group} if group == "part" else {})
+        return RedirectResponse(f"/models/{model_id}?{urlencode(query)}", status_code=303)
 
     @app.get("/models/{model_id}/picture/{name:path}")
     def stored_picture_image(request: Request, model_id: str, name: str):
@@ -1843,8 +1846,20 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     # --- keywords from the overview (SPEC-051 KWO-01, KWO-02, KWO-04) ----------------------------
 
+    def reason(directory: Path, exc: Exception) -> str:
+        """INE-34: why the record of a model or group could not be read or written."""
+        if not directory.is_dir():
+            return f"The folder “{directory.name}” is no longer there. Rescan the library."
+        if isinstance(exc, SidecarError):
+            return f"The record cannot be read ({exc})."
+        return exc.strerror or str(exc)
+
+    def not_saved(directory: Path, exc: Exception) -> JSONResponse:
+        return JSONResponse({"error": f"The change could not be saved: {reason(directory, exc)}"}, status_code=500)
+
     def keywords_answer(directory: Path, record, status_code: int = 200, message: str | None = None):
-        body = {"keywords": record.keywords, "fingerprint": fingerprint(directory)}
+        body = {"keywords": record.keywords, "fingerprint": fingerprint(directory),
+                "changed": timestamp(record.updated_at)}  # DET-02a: shown on the details page
         if message:
             body["message"] = message
         return JSONResponse(body, status_code=status_code)
@@ -1858,7 +1873,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return JSONResponse({"error": "No such model."}, status_code=404)
-        return keywords_answer(model.directory, read_sidecar(model.directory))
+        try:
+            return keywords_answer(model.directory, read_sidecar(model.directory))
+        except (OSError, SidecarError) as exc:
+            return JSONResponse({"error": f"The keywords could not be read: {reason(model.directory, exc)}"}, status_code=500)
 
     @app.post("/models/{model_id}/keywords")
     async def change_model_keywords(request: Request, model_id: str):
@@ -1878,6 +1896,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return keywords_answer(model.directory, read_sidecar(model.directory), 409,
                                    "The keywords were changed elsewhere (another tab or an edit by hand). "
                                    "Nothing was saved; these are the current keywords.")
+        except (OSError, SidecarError) as exc:
+            return not_saved(model.directory, exc)
         state.add(model.directory)
         return keywords_answer(model.directory, record)
 
@@ -1895,10 +1915,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def title_plan(entry, title: str, stamp: str):
         """INE-08: the record and the plan of its new title. Raises ValueError when no name is left (MOD-02) and
         ConcurrentChange (MOD-09)."""
+        title = one_line(title)  # DET-05
         if read_field(entry.directory, "title")[1] != stamp:
             raise ConcurrentChange(entry.directory)
         record = read_record(entry.directory)
-        if not title.strip():
+        if not title:
             raise ValueError(f"A {noun(record)} needs a title.")
         return record, plan_rename(entry.directory, record, title)
 
@@ -1910,10 +1931,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return JSONResponse({"error": CHANGED_ELSEWHERE}, status_code=409)
         except ValueError as exc:
             return JSONResponse({"error": str(exc)}, status_code=400)
-        if title.strip() == record.title:
+        except (OSError, SidecarError) as exc:
+            return not_saved(entry.directory, exc)
+        if one_line(title) == record.title:
             return JSONResponse({"saved": True})
         if plan.changes or plan.conflicts:
-            query = urlencode({"title": title.strip(), "fingerprint": stamp})
+            query = urlencode({"title": one_line(title), "fingerprint": stamp})
             return JSONResponse({"preview": f"{entry.url}/rename?{query}"})
         try:
             state.add(await run_in_threadpool(apply_rename, plan, record))
@@ -1924,10 +1947,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def rename_page(request: Request, entry, title: str, stamp: str, status_code: int = 200, error: str | None = None):
         try:
             _, plan = title_plan(entry, title, stamp)
-        except (ConcurrentChange, ValueError) as exc:
-            changed = isinstance(exc, ConcurrentChange)
-            plan, error = None, CHANGED_ELSEWHERE if changed else str(exc)
-            status_code = 409 if changed else 400
+        except (ConcurrentChange, ValueError, OSError, SidecarError) as exc:
+            plan, error, status_code = None, str(exc), 400
+            if isinstance(exc, ConcurrentChange):
+                error, status_code = CHANGED_ELSEWHERE, 409
+            elif isinstance(exc, (OSError, SidecarError)):
+                error, status_code = reason(entry.directory, exc), 500
             if request.method == "GET":
                 status_code = 200  # shown in the dialog (page-dialog.js)
         return render(request, "rename.html", status_code=status_code, entry=entry, plan=plan, title=title,
@@ -1956,7 +1981,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         title, stamp = str(form.get("title", "")), str(form.get("fingerprint", ""))
         try:
             record, plan = title_plan(entry, title, stamp)
-        except (ConcurrentChange, ValueError):
+        except (ConcurrentChange, ValueError, OSError, SidecarError):
             return rename_page(request, entry, title, stamp)
         if plan.conflicts or str(form.get("signature", "")) != plan.signature:
             return rename_page(request, entry, title, stamp)
@@ -1974,7 +1999,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         entry = field_entry(library, kind, entry_id, field)
         if entry is None:
             return JSONResponse({"error": "No longer exists."}, status_code=404)
-        value, stamp = read_field(entry.directory, field)
+        try:
+            value, stamp = read_field(entry.directory, field)
+        except (OSError, SidecarError) as exc:
+            return JSONResponse({"error": f"The details could not be read: {reason(entry.directory, exc)}"}, status_code=500)
         return JSONResponse({"value": value, "fingerprint": stamp})
 
     @app.post("/{kind}/{entry_id}/fields/{field}")
@@ -1994,6 +2022,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return JSONResponse({"error": str(exc)}, status_code=400)
         except ConcurrentChange:  # MOD-09
             return JSONResponse({"error": CHANGED_ELSEWHERE}, status_code=409)
+        except (OSError, SidecarError) as exc:
+            return not_saved(entry.directory, exc)
         state.add(entry.directory)
         return JSONResponse({"saved": True})
 

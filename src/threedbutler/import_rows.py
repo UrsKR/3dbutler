@@ -31,6 +31,7 @@ from .sidecar import SIDECAR_NAME
 from .sorting import GROUP, IGNORE, ONE, SEVERAL, look
 from .splitting import can_split, propose
 from .subfolders import file_inside, info_inside
+from .text import one_line
 
 IGNORED = "ignored"
 NOT_IN_A_MODEL = "belongs to none of the models"
@@ -225,7 +226,7 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
             continue
         path = for_all or (base if folder == source else at(folder.parent))
         row = BulkCandidate(folder, folder.relative_to(source).as_posix(),
-                            folder.name.strip() if each.reason is Reason.MODELS else title_of(folder), path, len(files), root,
+                            one_line(folder.name) if each.reason is Reason.MODELS else title_of(folder), path, len(files), root,
                             each.reason)
         members, left = find_members(folder)
         if each.group and members:

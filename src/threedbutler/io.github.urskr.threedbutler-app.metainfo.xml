@@ -28,6 +28,18 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.7" date="2026-12-26">
+      <description>
+        <ul>
+          <li>A malformed source link no longer keeps the page of a model from opening</li>
+          <li>If a change cannot be saved, the reason is shown</li>
+          <li>Choosing a thumbnail keeps the files grouped by part, and changing the grouping keeps the file in the 3D view</li>
+          <li>Long titles, descriptions and keywords wrap instead of widening the page</li>
+          <li>Several spaces in a row in a title or creator become one</li>
+          <li>"More information" shows the time of the last change right after editing keywords</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.6" date="2026-12-26">
       <description>
         <ul>

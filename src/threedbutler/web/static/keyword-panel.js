@@ -90,6 +90,8 @@
       state.keywords = data.keywords;
       state.fingerprint = data.fingerprint;
       render(state);  // also when the panel was closed meanwhile: the card shows what is stored
+      const time = document.querySelector(".details [data-changed]");  // DET-02a
+      if (time) time.textContent = data.changed;
     }
     if (open !== state) return;
     if (response.ok) say("");

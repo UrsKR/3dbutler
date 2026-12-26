@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
+from .linkfiles import is_web_url
 from .text import loose_key
 
 CC_BASE = "https://creativecommons.org/licenses/"
@@ -69,9 +70,11 @@ def recognise(value: str | None) -> License | None:
 
 
 def foundry_initial(source_urls: list[str] | None) -> str | None:
-    """The initial of the foundry of the first source link, upper case, or None (LCS-12)."""
-    if not source_urls:
+    """The initial of the foundry of the first source link, upper case, or None if there is none of A to Z and
+    0 to 9 (LCS-12)."""
+    if not source_urls or not is_web_url(source_urls[0]):
         return None
     host = urlsplit(source_urls[0].strip()).hostname or ""
     host = host.removeprefix("www.")
-    return next((c.upper() for c in host if c.isalnum()), None)
+    initial = next((c.upper() for c in host if c.isalnum()), "")
+    return initial if initial.isascii() and initial else None

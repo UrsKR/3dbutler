@@ -14,6 +14,7 @@ from .library import all_model_files, check_root, list_files
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .placing import add_complete
 from .sidecar import SIDECAR_NAME, ModelRecord
+from .text import one_line
 
 
 @dataclass
@@ -52,7 +53,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
     check_root(root)
     if _is_inside(source, root) or _is_inside(root, source):  # ADD-25, ADD-46 b
         raise ImportRejected(f"The folder {source} cannot be imported into the library it belongs to.")
-    record = GroupRecord.new(title)  # raises ValueError for an empty title
+    record = GroupRecord.new(one_line(title))  # raises ValueError for an empty title
     path = levels_of(category, subcategory)  # SPEC-048 DEP-06, DEP-07
     found = find_members(source)[0] if members is None else sorted(members, key=lambda m: m.source)
     if not found:
@@ -68,7 +69,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
             UploadedFile.from_model(source, entry.name).copy_to(group_dir / name)
             copied[entry.name] = name
         for member in found:
-            member_record = ModelRecord.new(member.name)
+            member_record = ModelRecord.new(one_line(member.name))
             member_dir = group_dir / unique_dir_name(group_dir, sanitize_name(member_record.title))
             uploads = [UploadedFile.from_model(member.source, f.name) for f in all_model_files(member.source)]
             new = write_model(member_dir, member_record, uploads, [], keywords=[label],  # ADD-06, ADD-27

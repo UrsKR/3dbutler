@@ -19,6 +19,8 @@
 {% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
 {% block content %}
 {% set r = model.record %}
+{% set keep_grouping %}{% if group == "part" %}<input type="hidden" name="group" value="part">{% endif %}{% endset %}{# DET-18 #}
+{% set keep_view = "&preview=" ~ asked_for|urlencode if asked_for else "" %}
 <article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-063 #}
   <div class="details-head">
   <div class="details-main">
@@ -69,6 +71,7 @@
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown.name }}">
+        {{ keep_grouping }}
         <button type="submit" class="icon-link" aria-label="Use {{ shown_label }} as thumbnail" title="Use {{ shown_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
@@ -86,6 +89,7 @@
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown.name }}">
+        {{ keep_grouping }}
         <button type="submit" class="icon-link" aria-label="Use {{ shown_label }} as thumbnail" title="Use {{ shown_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
@@ -101,6 +105,7 @@
       {% if shown_picture.name in gcode_pictures and not (chosen_picture and chosen_picture.name == shown_picture.name) %}{# SPEC-025 GCO-10 #}
       <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ shown_picture.name }}">
+        {{ keep_grouping }}
         <button type="submit" class="icon-link" aria-label="Use {{ picture_label }} as thumbnail" title="Use {{ picture_label }} as thumbnail"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.8 11.5 6 7.5l3 3 2-2 3.2 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="11" cy="5.6" r="1.1" fill="currentColor"/></svg></button>
       </form>
       {% endif %}
@@ -122,7 +127,8 @@
         {% if thumbnail_file or chosen_picture %}{# SPEC-009 D-7; SPEC-025 GCO-10 #}
         {% if thumbnail_chosen %}
         <form method="post" action="/models/{{ r.id }}/thumbnail-file" class="inline">
-          <input type="hidden" name="name" value="">{% if shown %}<input type="hidden" name="shown" value="{{ shown.name }}">{% endif %}
+          <input type="hidden" name="name" value="">{% if shown or shown_picture %}<input type="hidden" name="shown" value="{{ (shown or shown_picture).name }}">{% endif %}
+          {{ keep_grouping }}
           <button type="submit" class="icon-link auto-thumbnail" aria-label="Choose the thumbnail automatically ({{ automatic_order }})" title="Choose the thumbnail automatically ({{ automatic_order }})"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="14" height="11.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.9 12.4 6.4 8l3.3 3.3 2-2 3.4 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11.6" cy="6.6" r="1.25" fill="currentColor"/><circle class="knockout" cx="15" cy="15" r="5.2"/><g class="bot"><rect x="11.4" y="12.6" width="7.2" height="5.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M15 12.6v-1.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="15" cy="10.6" r=".8" fill="currentColor"/><circle cx="13.6" cy="15.3" r=".8" fill="currentColor"/><circle cx="16.4" cy="15.3" r=".8" fill="currentColor"/></g></svg></button>
         </form>
         {% else %}
@@ -132,8 +138,8 @@
       </div>
       {% if has_parts %}
       <nav class="group-choice" aria-label="Group files">Group by:
-        <a href="?group=type"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>
-        <a href="?group=part"{% if group == "part" %} aria-current="true"{% endif %}>Part</a>
+        <a href="?group=type{{ keep_view }}"{% if group == "type" %} aria-current="true"{% endif %}>Type</a>
+        <a href="?group=part{{ keep_view }}"{% if group == "part" %} aria-current="true"{% endif %}>Part</a>
       </nav>
       {% endif %}
       <form method="post" action="/models/{{ r.id }}/file-action" class="inline reveal">
@@ -172,9 +178,9 @@
   <details class="more-info">{# INE-28 #}
     <summary>More information</summary>
     <dl class="fields">
-      <dt>Thumbnail file</dt><dd>{{ value(r.preview_file) }}</dd>
+      <dt>Thumbnail file</dt><dd>{% if r.preview_file %}{{ r.preview_file }}{% else %}<span class="unset">automatic</span>{% endif %}</dd>
       <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
-      <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>
+      <dt>Changed</dt><dd data-changed>{{ r.updated_at|timestamp }}</dd>
       <dt>ID</dt><dd><code>{{ r.id }}</code></dd>
       <dt>Directory</dt><dd><code>{{ model.directory }}</code></dd>{# INE-22 #}
     </dl>

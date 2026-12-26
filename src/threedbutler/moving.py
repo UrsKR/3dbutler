@@ -8,6 +8,7 @@ from .category_paths import PathRefused, levels_of, resolve_levels
 from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
 from .naming import names_equal, sanitize_name, unique_dir_name
 from .sidecar import SIDECAR_NAME
+from .text import one_line
 
 # D-5: files that do not keep a directory from counting as empty.
 METADATA_FILES = {".ds_store", "thumbs.db", "desktop.ini"}
@@ -161,7 +162,7 @@ def start_group(root: Path, directory: Path, title: str) -> Path:
     if it is not possible."""
     _check_model(directory)
     member = (directory.parent / GROUP_RECORD_NAME).is_file()
-    record = GroupRecord.new(title)  # ValueError: "A group needs a title."
+    record = GroupRecord.new(one_line(title))  # ValueError: "A group needs a title."
     try:
         name = sanitize_name(record.title)
     except ValueError:

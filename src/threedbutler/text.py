@@ -15,6 +15,11 @@ def listed(items: list[str]) -> str:
     return " and ".join(filter(None, [", ".join(items[:-1]), *items[-1:]]))
 
 
+def one_line(text: str) -> str:
+    """Titles and creators (MOD-02): no spaces at the start and end, and several in a row become one."""
+    return " ".join(text.split())
+
+
 def inner_path(path: PurePath, root: PurePath) -> str:
     """A path inside the library or a folder, with "/" on all platforms (NFR-13)."""
     return path.relative_to(root).as_posix()

@@ -9,6 +9,7 @@ from .groups import GROUP_RECORD_NAME, read_record, write_record
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
+from .text import one_line
 
 # SPEC-063 INE-01: the fields edited in place
 MODEL_FIELDS = ("title", "creator_name", "license", "source_urls", "description")
@@ -94,6 +95,8 @@ def change_field(directory: Path, expected_fingerprint: str, field: str, text: s
         value = parse_source_links(text)
     else:
         value = text.strip() if field == "description" else _optional(text)
+    if field == "creator_name" and value:
+        value = one_line(value)
     if fingerprint(directory, _record_name(directory)) != expected_fingerprint:
         raise ConcurrentChange(directory)
     record = read_record(directory)

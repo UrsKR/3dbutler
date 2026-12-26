@@ -76,7 +76,7 @@ not in the record (CAT-03).
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | MOD-01 | The record holds the fields above. | Must |
-| MOD-02 | A model always has a title; an empty one is refused. | Must |
+| MOD-02 | A model always has a title; an empty one is refused. Wherever a title or a creator is entered, or a title is proposed or taken over when adding and importing, spaces at the start and end are left out and several in a row become one. Titles in existing records stay until they are edited. | Must |
 | MOD-03 | The ID is set when the record is made and never changes. | Must |
 | MOD-05 | A record is replaced as a whole, so that a crash or a full disk never leaves a damaged one. | Must |
 | MOD-06 | A record written by a newer version with another format is not read or changed; the user is told. | Must |

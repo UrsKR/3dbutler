@@ -130,6 +130,7 @@ folder is"; its terms are used here.
 | AC-ADD-35 | ADD-06, CLN-15 | Given `Set/` with `a.stl`, `b.stl`, `page.url` and `Base/base.stl`, when it is imported as several models, then "a" and "b" have the source link and "Base" does not. |
 | AC-ADD-36 | ADD-49 | Given files from 2001, when they are added with "Add folder", then their copies are from 2001, too. |
 | AC-ADD-37 | ADD-40 | Given the path of a folder in double or single quotes, then the folder is found. |
+| AC-ADD-38 | MOD-02, ADD-03 | Given the folder "Lid  rack" with two spaces, when it is imported, then title and folder of the new model are "Lid rack"; the same goes for a title typed in "Add model", for a list and for a group with its members. If it is in the library already and is adopted, it is called "Lid  rack", and nothing is renamed. |
 
 ## Decisions
 

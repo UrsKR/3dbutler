@@ -13,6 +13,7 @@ from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, import_model, plan_target
 from .library import FileEntry, all_model_files, check_root, model_files, model_folders
 from .sidecar import SIDECAR_NAME
+from .text import one_line
 
 
 @dataclass
@@ -64,7 +65,7 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
 def values_of(source: Path, title, category, subcategory) -> tuple[str, tuple[str, ...]]:
     """The title and the category path. None for both category and subcategory means "use the proposal"
     (ADD-42, SPEC-048 DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
-    title = title_of(source) if title is None else title.strip()  # SPEC-050 CLN-17
+    title = title_of(source) if title is None else one_line(title)  # SPEC-050 CLN-17
     if category is None and subcategory is None:
         return title, propose_path(source)
     return title, levels_of(category, subcategory)

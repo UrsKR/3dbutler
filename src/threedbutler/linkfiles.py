@@ -17,7 +17,10 @@ def is_link_file(name: str) -> bool:
 
 
 def is_web_url(url: str) -> bool:
-    parsed = urlparse(url.strip())
+    try:
+        parsed = urlparse(url.strip())
+    except ValueError:  # malformed, e.g. "http://[x" (DET-06)
+        return False
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
 
