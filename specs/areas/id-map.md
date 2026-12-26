@@ -18,7 +18,7 @@ IDs that are not listed are unchanged.
 | DEP-17, DEP-21 | area "Groups" |
 | DEP-18 | dropped: describes that something was removed |
 | TRL-06 | INE-12 |
-| TRL-07 | area "Details pages and editing" |
+| TRL-07 | TRL-07, MEM-08, SPL-01 |
 | TRL-09 | INE-04; for groups KWO-09 |
 | SPEC-017 D-1 | withdrawn; TRL-05, DEP-06 |
 | SPEC-017 D-2 | CAT-09, CAT-04 |
@@ -61,7 +61,7 @@ IDs that are not listed are unchanged.
 | SPEC-062 AC-3 | AC-CAT-12 |
 | SPEC-062 AC-4 | AC-CAT-14 |
 | SPEC-062 AC-6 | AC-CAT-06 |
-| SPEC-062 AC-7 | area "Details pages and editing" |
+| SPEC-062 AC-7 | AC-DET-28 |
 | SPEC-062 AC-8 | AC-EDT-01; trail: TRL-10 |
 | SPEC-062 AC-9 | AC-CAT-13 |
 | SPEC-062 AC-10 | AC-CAT-07 |
@@ -75,19 +75,19 @@ IDs that are not listed are unchanged.
 | LIB-14, LIB-14a | area "File and part names" |
 | LIB-15 | CAT-04 |
 | LIB-17 | DEP-19, TRL-05 |
-| MOD-04 | area "Details pages and editing" |
+| MOD-04 | DET-05 |
 | MOD-08 | TRS-02, TRS-05 |
 | MOD-10 | dropped; MOD-07 |
 | TRS-01a | TRS-01 |
 | TRS-02a | withdrawn; TRS-05 |
 | TRS-03 | LIB-19 |
 | DLG-13 | TRS-05 |
-| SUB-02 | area "Details pages and editing" |
+| SUB-02 | SUB-02 (area "Details pages and editing") |
 | SUB-03, SUB-04, SUB-05, SUB-06 | area "File and part names" |
 | SUB-07 | areas "Overview" and "Previews and thumbnails" |
 | SUB-08, SUB-09 | area "Adding and importing" |
 | SPEC-001 D-1 to D-6 | area "File and part names"; the undoing of D-5 also LIB-16 |
-| SPEC-029 D-1, D-2 | area "Details pages and editing" |
+| SPEC-029 D-1, D-2 | INE-18, INE-11 |
 | SPEC-029 D-3 | section "Decisions" |
 
 | Old acceptance criteria | New |
@@ -104,7 +104,7 @@ IDs that are not listed are unchanged.
 | SPEC-001 AC-12 | withdrawn: such a folder is asked about; area "Sorting out folders" |
 | SPEC-001 AC-6, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23 | area "File and part names" |
 | SPEC-002 AC-1 | AC-LIB-10 |
-| SPEC-002 AC-2 | area "Details pages and editing" |
+| SPEC-002 AC-2 | AC-DET-15 |
 | SPEC-002 AC-3 | AC-LIB-11 |
 | SPEC-002 AC-4, AC-6 | AC-LIB-12 |
 | SPEC-002 AC-5 | AC-LIB-13 |
@@ -113,11 +113,11 @@ IDs that are not listed are unchanged.
 | SPEC-029 AC-3 | AC-LIB-16 |
 | SPEC-029 AC-4, AC-6 | AC-LIB-17 |
 | SPEC-029 AC-5 | AC-LIB-18 |
-| SPEC-029 AC-7 | area "Details pages and editing" |
+| SPEC-029 AC-7 | AC-DET-22 |
 | SPEC-059 AC-1, AC-2, AC-3, AC-4, AC-7, AC-9 | area "File and part names" |
 | SPEC-059 AC-5 | area "Overview" |
 | SPEC-059 AC-6, AC-8 | area "Adding and importing" |
-| SPEC-059 AC-10 | area "Details pages and editing" |
+| SPEC-059 AC-10 | AC-DET-09 |
 | SPEC-061 AC-10 | AC-LIB-18 |
 
 ## File and part names (SPEC-027, SPEC-034, SPEC-045, SPEC-001 and SPEC-059 in part)
@@ -135,7 +135,7 @@ IDs that are not listed are unchanged.
 | LIB-14 rule 0 | LIB-14, rule 2 |
 | LIB-14 rule 1 | LIB-14, rules 1 and 3 |
 | LIB-14 rule 2 | LIB-14, rules 4 and 5 |
-| SPEC-001 D-1 | LIB-14a; the dialog: area "Details pages and editing" |
+| SPEC-001 D-1 | LIB-14a; the dialog: INE-08, INE-16 |
 | SPEC-001 D-2, D-4, D-6 | LIB-14 |
 | SPEC-001 D-3 | section "Decisions" |
 | SPEC-001 D-5 | LIB-16 |
@@ -188,7 +188,7 @@ IDs that are not listed are unchanged.
 | FIL-06 | TRS-01 |
 | FIL-07 | dropped; area "File and part names", section "Out of scope" |
 | FIL-08 | dropped: describes the code |
-| OTH-01 | FIL-04; area "Details pages and editing" (DET-04, DET-16) |
+| OTH-01 | FIL-04, DET-04 |
 | OTH-02, STE-02, OPE-02, FUS-02 | FIL-10 |
 | OTH-03 | FIL-05, TRS-01 |
 | OTH-06, OBJ-04, STE-04, OPE-04, FUS-03, GCO-04 | FIL-02; area "Overview" (OVR-08) |
@@ -210,7 +210,7 @@ IDs that are not listed are unchanged.
 | SPEC-003 AC-7 | AC-TYP-07 |
 | SPEC-012 AC-1, AC-4 | AC-TYP-10 |
 | SPEC-012 AC-2, AC-3 | area "Previews and thumbnails" |
-| SPEC-018 AC-1 | AC-TYP-01; area "Details pages and editing" |
+| SPEC-018 AC-1 | AC-TYP-01, AC-DET-08 |
 | SPEC-018 AC-2 | AC-TYP-05 |
 | SPEC-018 AC-3 | AC-TYP-04 |
 | SPEC-018 AC-4 | AC-TYP-03 |
@@ -242,7 +242,7 @@ IDs that are not listed are unchanged.
 | GRP-27, GRP-28, GRP-30, GRP-31, MEM-04 | area "Adding and importing" |
 | LIB-03, LIB-08 | GRP-01; MEM-02, MEM-03 |
 | DEP-17 | MEM-08 |
-| DEP-21 | GRP-13; area "Details pages and editing" |
+| DEP-21 | GRP-13, INE-21 |
 | OWN-01, OWN-02 (SPEC-043) | GRP-32 |
 | OWN-03 (SPEC-043) | GRP-33 |
 | OWN-04, OWN-05 (SPEC-043) | GRP-34 |
@@ -442,7 +442,7 @@ CLN-31 (from CLN-12), CLN-29 and CLN-33 (from CLN-06), CLN-30 (from CLN-12 and C
 ## Editing in place (SPEC-048, SPEC-051, SPEC-062, SPEC-063 in part)
 
 New IDs for parts of old ones: INE-31 (from KWO-03, TRL-05 and INE-02), INE-32 (from DEP-14, KWO-01 and INE-05), INE-33 (from
-INE-05), INE-34 (from DEP-14, INE-06 and INE-07). What SPEC-063 says about single fields goes to area "Details pages and editing".
+INE-05), INE-34 (from DEP-14, INE-06 and INE-07). What SPEC-063 says about single fields is in area "Details pages and editing".
 
 | Old acceptance criteria | New |
 |-----|-----|
@@ -460,7 +460,9 @@ INE-05), INE-34 (from DEP-14, INE-06 and INE-07). What SPEC-063 says about singl
 | OVR-13 | DEP-02 |
 | OVR-14 | DEP-03 |
 | OVR-20 | section "Out of scope" |
-| OWN-01 to OWN-03, OWN-08 (SPEC-031) | area "Details pages and editing" |
+| OWN-01, OWN-03 (SPEC-031) | unchanged |
+| OWN-02 (SPEC-031) | OWN-01, INE-06 |
+| OWN-08 (SPEC-031) | OWN-01 |
 | OWN-06 (SPEC-031) | section "Decisions" |
 | OWN-07 (SPEC-031) | OVR-04 |
 | OWN-09 (SPEC-031) | OWN-05; area "Groups", section "Decisions" |
@@ -480,8 +482,79 @@ New IDs for parts of old ones: OVR-21 (from OVR-04, OVR-05, OWN-04), OVR-22 (fro
 | SPEC-005 AC-8 | AC-CAT-03 |
 | SPEC-005 AC-9 | AC-OVR-13 |
 | SPEC-005 AC-10 | AC-OVR-12 |
-| SPEC-031 AC-1 to AC-3, AC-9 | area "Details pages and editing" |
+| SPEC-031 AC-1, AC-2, AC-9 | AC-DET-33 |
+| SPEC-031 AC-3 | AC-DET-17 |
 | SPEC-031 AC-4, AC-5, AC-7 | AC-OVR-03 |
 | SPEC-031 AC-6 | AC-OVR-08 |
 | SPEC-031 AC-8 | AC-OVR-05 |
 | SPEC-059 AC-5 | AC-OVR-07 |
+
+## Details pages and editing (SPEC-006, SPEC-036, SPEC-044, SPEC-063, and parts of others)
+
+| Old | New |
+|-----|-----|
+| DET-03 | area "Previews and thumbnails" |
+| DET-05a | LIB-14a, INE-08 |
+| DET-07, DET-08 | withdrawn |
+| DET-09 | area "Previews and thumbnails" |
+| DET-11 | DET-11, INE-26, FIL-09, FIL-10 |
+| DET-12 | dropped: a member leads to its group (GRP-15) |
+| DET-14 | TRL-05 |
+| DET-15 | LCS-01 |
+| DET-16, IMG-07 | DET-04 |
+| INE-01 | DET-05 |
+| INE-03 | INE-02 |
+| INE-04 (pen icon) | INE-02 |
+| INE-10 | DET-11, INE-09 |
+| INE-22 | DET-02a |
+| INE-24 | area "Dialogs, appearance, guidance" |
+| INE-28 | INE-21 |
+| COL-02 | COL-01 |
+| COL-03 | COL-05 |
+| COL-04 | withdrawn; SPEC-056 |
+| COL-07 | COL-01 |
+| COL-08 | COL-05 |
+| COL-09 | COL-06 |
+| LCS-02 to LCS-04 | LCS-01 |
+| LCS-06 | INE-06 |
+| LCS-09 | LCS-08 and the table of licenses |
+| LCS-11 | LCS-10 |
+| LCS-13 | LCS-10; section "Decisions" |
+
+New IDs for parts of old ones: DET-17 (from INE-27), DET-18 (from DET-09 and PRT-03).
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-006 AC-1 | AC-DET-01 |
+| SPEC-006 AC-2 | AC-DET-18 |
+| SPEC-006 AC-3, AC-6 | AC-DET-05 |
+| SPEC-006 AC-4 | area "Previews and thumbnails" |
+| SPEC-006 AC-5 | AC-DET-04 |
+| SPEC-006 AC-7 | AC-EDT-05 |
+| SPEC-006 AC-8 | AC-DET-21 |
+| SPEC-006 AC-9 | AC-DET-08, AC-DET-10 |
+| SPEC-006 AC-10 | AC-DET-02 |
+| SPEC-036 AC-1 to AC-5 | AC-DET-29 |
+| SPEC-036 AC-6 | AC-DET-17 |
+| SPEC-036 AC-7 to AC-9 | AC-DET-30 |
+| SPEC-036 AC-10 to AC-13 | AC-DET-31, AC-DET-29 |
+| SPEC-036 AC-14 | AC-DET-32 |
+| SPEC-044 AC-1, AC-2, AC-7 | AC-DET-11 |
+| SPEC-044 AC-3, AC-5, AC-6, AC-8, AC-9 | AC-DET-12 |
+| SPEC-044 AC-4 | withdrawn; SPEC-056 |
+| SPEC-044 AC-10 | AC-DET-13 |
+| SPEC-046 AC-7 | AC-DET-08 |
+| SPEC-063 AC-1, AC-2 | AC-DET-15 |
+| SPEC-063 AC-4 | AC-LIB-13 |
+| SPEC-063 AC-5 | AC-DET-18 |
+| SPEC-063 AC-6 | AC-DET-19 |
+| SPEC-063 AC-7 | AC-GRP-11, AC-DET-15 |
+| SPEC-063 AC-8 | AC-DET-22, AC-DET-10 |
+| SPEC-063 AC-10 | AC-DET-28 |
+| SPEC-063 AC-14 | AC-DET-20 |
+| SPEC-063 AC-15 | AC-DET-23 |
+| SPEC-063 AC-16 | AC-DET-25 |
+| SPEC-063 AC-17 | AC-DET-26 |
+| SPEC-063 AC-19 | AC-DET-24 |
+| SPEC-063 AC-20 | AC-DET-27 |
+| SPEC-063 AC-21 | AC-DET-03, AC-DET-07 |
