@@ -45,7 +45,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-379 | SPEC-063 | The pen icon at the title? | It goes; the title itself is clicked, like every other field. "Add to a group", "Split into models" and the trash icon stay there. | OK (user, 2026-12-26). |
 | Q-380 | SPEC-063 | The description of a model without one? | "Add description" on hover, as for category and keywords, at the place where the description will be. The heading "Description" is clickable, like the labels. | OK (user, 2026-12-26). |
 | Q-381 | SPEC-063 | Without JavaScript, these fields could no longer be edited, since the edit page loses them. Accept that? | Yes: the 3D view, the dialogs and adding files need it as well. Values and links stay readable. | OK (user, 2026-12-26). |
-| Q-382 | SPEC-063 | The pointer as a pen wherever a click starts editing in place (user's idea, 2026-12-26)? | Yes, only there; links, icons and buttons keep the hand, which is also the fallback. | open |
+| Q-382 | SPEC-063 | The pointer as a pen wherever a click starts editing in place (user's idea, 2026-12-26)? | Yes, only there; links, icons and buttons keep the hand, which is also the fallback. | OK, with a setting "Force system cursor", off by default (user, 2026-12-26). INE-14, INE-15 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

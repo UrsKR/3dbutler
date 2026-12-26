@@ -1,6 +1,6 @@
 # SPEC-063: Editing in place on the details page
 
-- Status: In Review (Q-376 to Q-381 answered 2026-12-26; Q-382 open)
+- Status: Approved (user, 2026-12-26); roadmap step 25; building starts when the user says so
 - Owner: (user)
 - Related: SPEC-006 (DET-02, DET-05, DET-05a, DET-05b, DET-13), SPEC-001 (LIB-14, LIB-14a, D-1), SPEC-002 (MOD-02, MOD-09),
   SPEC-014 (GRP-13, GRP-16), SPEC-027 (part names), SPEC-029 (D-2, deleting), SPEC-031 (own creations),
@@ -33,7 +33,8 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 | INE-11 | "Delete model" and "Delete group" are a trash icon, the last one at the title, red under the pointer, with these words as tooltip and accessible name. It opens the question of today as a dialog; "Cancel" leads back to the details page (Q-378). | Must |
 | INE-12 | A model or group without a description shows "Add description" on hover or focus (Q-380). | Must |
 | INE-13 | Without JavaScript the values are plain text and links; editing them needs JavaScript (Q-381). | Must |
-| INE-14 | While the pointer is over a place where a click starts editing in place, it is shown as a pen: the fields and the title here, category and keywords on the details pages and on the overview's cards. Links, icons and buttons keep the hand. Where the pen cannot be shown, the hand appears (Q-382, proposed). | Should |
+| INE-14 | While the pointer is over a place where a click starts editing in place, it is shown as a pen: the fields and the title here, category and keywords on the details pages and on the overview's cards. Links, icons and buttons keep the hand. Where the pen cannot be shown, the hand appears (Q-382). | Should |
+| INE-15 | The settings offer "Force system cursor", off by default. When it is on, the hand of the system is shown in place of the pen everywhere (user, 2026-12-26). | Must |
 
 ## Acceptance criteria
 
@@ -57,10 +58,12 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 - **AC-11** (INE-05): Given an open panel with unchanged text, a click outside closes it; a second label opens its own panel
   in its place.
 - **AC-12** (INE-14): Given a license that is a link, the pointer is a pen over "License" and a hand over the link.
+- **AC-13** (INE-15): Given new settings, "Force system cursor" is off; when it is switched on and saved, the pointer over
+  "License" is a hand, also after a restart.
 
-## Build steps (proposed)
+## Build steps
 
-- **25a:** creator, license, source links, description (INE-01 to INE-07, INE-12 to INE-14).
+- **25a:** creator, license, source links, description (INE-01 to INE-07, INE-12 to INE-15).
 - **25b:** the name with its preview dialog (INE-08).
 - **25c:** the rest of the edit page, the pen icon at "Files", deleting (INE-09 to INE-11). Until then the edit page stays
   complete.
@@ -72,7 +75,7 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 
 ## Decisions
 
-- Q-376 to Q-381: as proposed (user, 2026-12-26); see `specs/open-questions.md`.
+- Q-376 to Q-382: as proposed, Q-382 with the setting of INE-15 (user, 2026-12-26); see `specs/open-questions.md`.
 - The pointer as a pen (Q-382): browsers have no ready-made one, so it is a small picture of our own, bundled locally, with
   the hand as fallback; dark with a light outline, so that it is visible in both appearances. To verify when building: that
   it is sharp and correctly placed in the own window on macOS, Windows and Linux, and what happens if the user has set a
@@ -80,5 +83,4 @@ As a user, I want to correct a single detail where I see it, so that I do not ha
 
 ## Open questions
 
-- Q-382: The pointer as a pen wherever a click starts editing in place (user's idea, 2026-12-26)? Proposal: yes, as in
-  INE-14; it tells editing and following a link apart before the click.
+None. Q-376 to Q-382 are answered (user, 2026-12-26); see `specs/open-questions.md`.

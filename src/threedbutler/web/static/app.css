@@ -151,7 +151,7 @@ input, select, textarea {
 .keywords-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; }
 .keywords-button:hover { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }  /* SPEC-062 TRL-09 */
 .group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* SPEC-051 KWO-09 */
-.group-keywords:hover { background: var(--error-bg); box-shadow: 0 0 0 1px var(--glow-line); }
+.group-keywords:hover { background: var(--error-bg); outline: 1px dashed var(--glow-line); }  /* TRL-09: dashed, not to be clicked */
 .keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
 /* SPEC-048 DEP-19: a card's category as one button that opens the category panel */
@@ -171,6 +171,7 @@ input, select, textarea {
 /* KWO-08: on the details page, the category and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
 .model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; }
+.model-keywords .group-keywords { flex: 0 1 auto; min-width: 0; }
 .model-keywords .keywords-button { display: inline-block; width: auto; padding: .15rem .25rem; }
 .model-keywords .keywords-button .add-hint { font-size: .85rem; }
 .model-keywords .keyword-panel { width: min(20rem, 100%); min-width: 16rem; }
@@ -552,7 +553,8 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 /* SPEC-014 GRP-04, GRP-13, GRP-15: groups */
 .group-mark { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 999px;
   padding: .05rem .55rem; font-size: .8rem; font-weight: 600; }
-.model-card .group-mark { margin: .1rem 0 .2rem; }
+a.group-mark { text-decoration: none; }
+.model-card > a.group-mark { display: block; margin: .1rem 0 .2rem; color: var(--accent); }
 .title-row .group-mark { align-self: center; }
 .member-of { color: var(--muted); margin-left: .6rem; }
 .members { margin-top: 1.5rem; }

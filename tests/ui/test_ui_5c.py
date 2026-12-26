@@ -61,7 +61,7 @@ def test_group_card_thumbnail_and_pages(page, live):
     expect(page.locator(".model-card")).to_have_count(1)
     expect(card.locator("img")).to_have_attribute("src", re.compile(rf"/thumbnails/{GROUP}/[0-9a-f]{{32}}\.png$"),
                                                   timeout=15000)
-    card.get_by_role("link").click()
+    card.get_by_role("link", name="Shelf").click()
     expect(page.get_by_role("heading", name="Shelf", level=1)).to_be_visible()
     expect(page.locator(".viewer")).to_have_attribute("data-state", "ready", timeout=15000)
     expect(page.locator(".viewer .dimensions")).to_contain_text("30")  # Big/big.stl, the first member file

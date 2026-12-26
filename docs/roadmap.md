@@ -46,7 +46,7 @@ Order approved by the user on 2026-12-13.
 | 22 | User guidance: introduction on first start (again from the settings), help texts, groups explained | SPEC-052 (to be refined first) | Spec in draft |
 | 23 | Dialogs in place of pages for short decisions, Esc and Cmd+Enter everywhere (user, 2026-12-25). 23a dialogs and shortcuts, starting with the settings; 23b review of "New model"; 23c review of "Add folder" | SPEC-061 (Q-360 to Q-371 answered) | 23a approved (2026-12-25), done (2026-12-25), checked by the user; 23b done (2026-12-25), checked by the user; 23c done (2026-12-25), checked by the user; in version 1.2.0 |
 | 24 | The category in the top bar as a trail, a click on the category next to the keywords opens the category panel, no categories among the keywords (user, 2026-12-26) | SPEC-062 (Q-372 to Q-375 answered) | Approved (2026-12-26), built 2026-12-26 for version 1.2.1; check by the user open |
-| 25 | Edit name, creator, license, links and description in place on the details page; the edit page is left with the files (user, 2026-12-26). Proposed: 25a the fields, 25b the name, 25c the rest of the edit page | SPEC-063 (Q-376 to Q-381 answered, Q-382 open) | In Review |
+| 25 | Edit name, creator, license, links and description in place on the details page; the edit page is left with the files (user, 2026-12-26). 25a the fields, the pen cursor and its setting; 25b the name; 25c the rest of the edit page | SPEC-063 (Q-376 to Q-382 answered) | Approved (2026-12-26); 25a not started, waits for the user |
 
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 

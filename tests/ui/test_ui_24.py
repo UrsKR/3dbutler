@@ -190,8 +190,12 @@ def test_highlights(page, live):
     shot(page, "hover-card-keywords")
     page.goto(f"{url}/groups/{SHELF}")
     members = page.locator(".group-keywords")
-    members.hover()
-    assert style(members, "boxShadow") == line
+    before = members.bounding_box()
+    assert before["width"] < 100  # as wide as its keywords
+    members.hover()  # dashed: not to be clicked
+    assert style(members, "boxShadow") == "none" and style(members, "outlineStyle") == "dashed"
+    assert members.bounding_box() == before
+    shot(page, "hover-group-keywords")
 
 
 def test_the_keywords_page_has_icons(page, live):
@@ -236,3 +240,13 @@ def test_leaving_a_group_is_a_warning(page, live):
     page.get_by_role("combobox", name="Path").fill("Workshop")
     expect(status).to_have_text("Move")
     assert style(status, "color") == muted
+
+
+@pytest.mark.parametrize("view", ["grid", "list"])
+def test_the_group_mark_leads_to_the_group(page, live, view):
+    """SPEC-014 GRP-04."""
+    url, _ = live
+    page.goto(f"{url}/?view={view}")
+    shot(page, f"group-mark-{view}")
+    page.get_by_text("Group · 1 member").click()
+    expect(page).to_have_url(f"{url}/groups/{SHELF}")
