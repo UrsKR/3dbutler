@@ -66,10 +66,10 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
+  File types; Groups; Keywords. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
   released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
-  are in version 1.4.1, built 2026-12-26.
+  are in version 1.4.1, those for keywords (Q-416 to Q-423) in version 1.4.2, both built 2026-12-26.
 - **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
   behaviour does not change.
 - **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check

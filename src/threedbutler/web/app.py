@@ -90,7 +90,14 @@ from ..ignoring import ask_again
 from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
 from ..importer import ImportRejected, UploadedFile, import_model, plan_target
-from ..keywords import keyword_list, remove_keyword, rename_keyword
+from ..keywords import (
+    KeywordChangeIncomplete,
+    apply_spellings,
+    keyword_list,
+    new_name,
+    remove_keyword,
+    rename_keyword,
+)
 from ..launchers import LauncherError, Launchers
 from ..library import (
     CREATE_MODELS,
@@ -595,7 +602,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             "file_types": file_types, "file_type_counts": library.file_type_counts(),
             "type_label": type_label, "view": view,
             "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
-            "keyword_counts": library.keyword_counts(),
+            "keyword_counts": library.keyword_counts(cards=True),  # KEY-05 (Q-420)
+            "without_keyword": lambda name: [k for k in keywords if k.casefold() != name.casefold()],
             "category_paths": path_choices(library),  # SPEC-048 DEP-14 with DEP-06
             "deleted": params.get("deleted"), "forgotten": params.get("forgotten"),  # SPEC-029 TRS-02b
             "group_removed": params.get("group_removed"),  # SPEC-014 GRP-26
@@ -926,7 +934,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             model_dir = await run_in_threadpool(
                 import_model, library.root, values["title"],
                 [UploadedFile(f.filename, f.file) for f in uploads],
-                category=values["category"], keywords=values["keywords"].split(","), description=values["description"],
+                category=values["category"], description=values["description"],
+                keywords=apply_spellings([values["keywords"]], [k for k, _ in library.keyword_counts()]),  # KEY-04a
                 source_urls=values["source_urls"].splitlines(),
                 group_dir=chosen_group(library, values["group"]))
         except ValueError as error:  # includes ImportRejected
@@ -2624,6 +2633,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         return keywords_page(request, library)
 
+    async def change_keyword_everywhere(request: Request, library: Library, change, done):
+        """KEY-11: what was done, in how many models, and the models that could not be changed (Q-416)."""
+        error = None
+        try:
+            report = done()  # before the change, while the library still has the other keyword
+            changed = await run_in_threadpool(change)
+        except ValueError as exc:
+            return keywords_page(request, library, 400, error=str(exc))
+        except KeywordChangeIncomplete as exc:
+            changed, error = exc.changed, str(exc)
+        for directory in changed:
+            state.add(directory)
+        message = f"{report} {plural(len(changed), 'model')}." if changed or not error else None
+        return keywords_page(request, library, 500 if error else 200, message=message, error=error)
+
     @app.post("/keywords/rename")
     async def keywords_rename(request: Request):
         library, response = library_or_page(request)
@@ -2631,15 +2655,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         form = await request.form()
         old, new = str(form.get("old", "")), str(form.get("new", ""))
-        try:
-            changed = await run_in_threadpool(rename_keyword, library, old, new)
-        except ValueError as exc:
-            return keywords_page(request, library, 400, error=str(exc))
-        for directory in changed:
-            state.add(directory)
-        new = " ".join(new.split())
-        return keywords_page(request, library,
-                             message=f"Renamed \u201c{old}\u201d to \u201c{new}\u201d in {plural(len(changed), 'model')}.")
+        return await change_keyword_everywhere(
+            request, library, lambda: rename_keyword(library, old, new),
+            lambda: f"Renamed “{old}” to “{new_name(library, old, new)}” in")
 
     @app.post("/keywords/remove")
     async def keywords_remove(request: Request):
@@ -2649,14 +2667,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return response
         form = await request.form()
         name = " ".join(str(form.get("name", "")).split())
-        try:
-            changed = await run_in_threadpool(remove_keyword, library, name)
-        except ValueError as exc:
-            return keywords_page(request, library, 400, error=str(exc))
-        for directory in changed:
-            state.add(directory)
-        return keywords_page(request, library,
-                             message=f"Removed \u201c{name}\u201d from {plural(len(changed), 'model')}.")
+        return await change_keyword_everywhere(request, library, lambda: remove_keyword(library, name),
+                                               lambda: f"Removed “{name}” from")
 
     # --- path picker and validation (SET-07, SET-09 to SET-14, ADR-0002) ------------------
 

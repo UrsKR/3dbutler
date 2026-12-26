@@ -817,11 +817,12 @@ class Library:
         """Cards of own creations for the filter (SPEC-031 OWN-04; a group counts once, Q-130)."""
         return sum(1 for card in self.cards if card.is_own_creation)
 
-    def keyword_counts(self) -> list[tuple[str, int]]:
-        """Ordinary keywords in use; the spelling first met is kept (KEY-02)."""
+    def keyword_counts(self, cards: bool = False) -> list[tuple[str, int]]:
+        """The keywords in use with the number of their models, or of their cards in the overview, where a group counts
+        once (KEY-05, GRP-04); the spelling first met is kept (KEY-04a)."""
         counts: dict[str, list] = {}
-        for model in self.models:
-            for keyword in model.record.keywords:
+        for item in self.cards if cards else self.models:
+            for keyword in item.keywords:
                 entry = counts.setdefault(keyword.casefold(), [keyword, 0])
                 entry[1] += 1
         return [(name, count) for name, count in sorted(counts.values(), key=lambda e: _sort_key(e[0]))]

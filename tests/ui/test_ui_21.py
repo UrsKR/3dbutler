@@ -210,15 +210,32 @@ def test_without_javascript(browser, live):
         context.close()
 
 
-def test_typed_text_is_kept_on_close(page, live):
-    """KWO-02 with KEY-04: text left in the input when the panel closes is added, as on the edit page."""
+def test_typed_text_is_kept_by_a_click_elsewhere(page, live):
+    """AC-KEY-04, KEY-04: text left in the field when the panel closes is added."""
     url, library = live
     page.goto(url)
     keywords_button(page, "Battery stand").click()
     panel(page, "Battery stand").get_by_role("combobox", name="Add keywords").fill("pantry")
-    page.keyboard.press("Escape")
+    page.get_by_role("heading", name="Categories").click()
     expect(card(page, "Battery stand").locator(".keywords-button .chip")).to_have_text(["pantry"])
     assert read_sidecar(library / "Home" / "Battery stand").keywords == ["pantry"]
+
+
+def test_esc_discards_typed_text(page, live):
+    """AC-KEY-04, KEY-04 (Q-423): only the text that was not added yet."""
+    url, library = live
+    page.goto(url)
+    keywords_button(page, "Battery stand").click()
+    field = panel(page, "Battery stand").get_by_role("combobox", name="Add keywords")
+    field.fill("shelf")
+    field.press("Enter")
+    expect(panel(page, "Battery stand").locator(".chip")).to_have_count(1)
+    field.fill("pantry")
+    field.press("Escape")
+    expect(panel(page, "Battery stand")).to_have_count(0)
+    page.reload()
+    expect(card(page, "Battery stand").locator(".keywords-button .chip")).to_have_text(["shelf"])
+    assert read_sidecar(library / "Home" / "Battery stand").keywords == ["shelf"]
 
 
 

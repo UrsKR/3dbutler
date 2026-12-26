@@ -274,3 +274,30 @@ IDs that are not listed are unchanged.
 | SPEC-043 AC-6, AC-7 | AC-GRP-24 |
 | SPEC-048 AC-17 | AC-GRP-19 |
 | SPEC-048 AC-21 | AC-GRP-05 |
+
+## Keywords (SPEC-007, SPEC-051, SPEC-063 in part)
+
+| Old | New |
+|-----|-----|
+| KEY-08 | area "Groups", section "Decisions"; section "Out of scope" |
+| KEY-09 | section "Out of scope" |
+| KWO-04 | KWO-09 |
+| KWO-07 | SPEC-057 (deferred) |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-007 AC-1 | AC-KEY-01 |
+| SPEC-007 AC-2 | AC-KEY-03 |
+| SPEC-007 AC-3 | AC-KEY-12 |
+| SPEC-007 AC-4 | AC-KEY-06 |
+| SPEC-007 AC-5 | AC-KEY-02 |
+| SPEC-007 AC-6 | AC-KEY-13 |
+| SPEC-007 AC-7 | withdrawn |
+| SPEC-007 AC-8 | AC-KEY-14 |
+| SPEC-051 AC-1, AC-2 | AC-KEY-05 |
+| SPEC-051 AC-3 | AC-KEY-09 |
+| SPEC-051 AC-4 | AC-KEY-07 |
+| SPEC-051 AC-5 | AC-KEY-08 |
+| SPEC-051 AC-6 | AC-KEY-06, AC-KEY-08 |
+| SPEC-051 AC-7 | AC-KEY-10 |
+| SPEC-063 AC-18 | AC-KEY-12 |

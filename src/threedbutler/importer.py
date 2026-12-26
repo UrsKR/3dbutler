@@ -11,13 +11,13 @@ from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
 from .category_paths import levels_of, resolve_levels
-from .editing import normalize_keywords, parse_source_links
+from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
 from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import sanitize_name, unique_dir_name, unique_name
-from .sidecar import ModelRecord, write_sidecar
+from .sidecar import ModelRecord, normalize_keywords, write_sidecar
 from .subfolders import set_part_names
 
 

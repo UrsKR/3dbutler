@@ -97,7 +97,7 @@ def test_counts_count_cards(client):
     assert re.search(r'Slatwall <span class="count">2</span>', page)  # Hook, Shelf
     assert re.search(r'STL <span class="count">3</span>', page)  # Droid7, Hook, Shelf
     assert re.search(r'3MF <span class="count">2</span>', page)  # Droid7 (own file), Lid rack
-    assert re.search(r'auto-adopted <span class="count">3</span>', page)  # keywords still count models
+    assert re.search(r'auto-adopted <span class="count">1</span>', page)  # Droid7; since Q-420 like the others
     assert '<span id="model-count">1 group</span>' in client.get("/", params={"q": "Shelf"}).text
 
 

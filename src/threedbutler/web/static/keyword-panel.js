@@ -103,10 +103,10 @@
     return send({ add: text });
   }
 
-  function close(returnFocus) {
+  function close(returnFocus, discard) {
     if (!open) return;
     const state = open;
-    if (state.input.value.trim()) addTyped();  // typed text is kept (KEY-04)
+    if (!discard && state.input.value.trim()) addTyped();  // typed text is kept, except with Esc (KEY-04, Q-423)
     open = null;
     state.panel.remove();
     state.button.setAttribute("aria-expanded", "false");
@@ -175,7 +175,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (!open) return;
-    if (event.key === "Escape") { event.preventDefault(); close(true); return; }
+    if (event.key === "Escape") { event.preventDefault(); close(true, true); return; }
     if (event.target === open.input && event.key === "Enter") {
       event.preventDefault();
       addTyped();

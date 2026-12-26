@@ -28,18 +28,6 @@ class InvalidSourceLinks(ValueError):
         super().__init__(f"Source links must start with http:// or https://. Not accepted: {names}")
 
 
-def normalize_keywords(keywords: list[str]) -> list[str]:
-    """KEY-02, KEY-03: trim, collapse whitespace, no case-insensitive duplicates."""
-    result: list[str] = []
-    seen: set[str] = set()
-    for keyword in keywords:
-        cleaned = re.sub(r"\s+", " ", keyword).strip()
-        if cleaned and cleaned.casefold() not in seen:
-            seen.add(cleaned.casefold())
-            result.append(cleaned)
-    return result
-
-
 def fingerprint(directory: Path, name: str = SIDECAR_NAME) -> str:
     """MOD-09: identifies the exact content of the sidecar file (or of a group record, name)."""
     return hashlib.sha256((directory / name).read_bytes()).hexdigest()

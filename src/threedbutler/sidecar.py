@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import tempfile
 import uuid
 from dataclasses import dataclass, field
@@ -25,6 +26,16 @@ class SidecarError(Exception):
 
 
 _TEXT_LISTS = ("keywords", "source_urls")
+
+
+def normalize_keywords(keywords: list[str]) -> list[str]:
+    """KEY-02, KEY-03: a comma separates keywords; trimmed, whitespace collapsed, none twice (case ignored)."""
+    result: dict[str, str] = {}
+    for keyword in ",".join(keywords).split(","):
+        cleaned = re.sub(r"\s+", " ", keyword).strip()
+        if cleaned:
+            result.setdefault(cleaned.casefold(), cleaned)
+    return list(result.values())
 
 
 def known_fields(data: dict, names: tuple[str, ...], strict: bool = True) -> dict:
@@ -86,6 +97,8 @@ class ModelRecord:
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             raise SidecarError("missing title")
         known = known_fields(data, _KNOWN, strict)
+        if strict and "keywords" in known:
+            known["keywords"] = normalize_keywords(known["keywords"])  # KEY-03: also those typed by hand (Q-422)
         extra = {k: v for k, v in data.items() if k not in _KNOWN and k != "schema_version"}
         try:
             return cls(**known, extra=extra)

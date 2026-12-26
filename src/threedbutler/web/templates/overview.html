@@ -49,9 +49,9 @@
       <h2>Keywords</h2>
       <ul class="chips">
         {% for name, count in keyword_counts %}
-          {% set selected = name|lower in selected_keywords %}
+          {% set selected = name.casefold() in selected_keywords %}
           <li><a class="chip{% if selected %} selected{% endif %}"
-                 href="{{ link(kw=(keywords|reject('equalto', name)|list) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
+                 href="{{ link(kw=without_keyword(name) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
         {% endfor %}
       </ul>
       <p class="more"><a href="/keywords">All keywords</a></p>

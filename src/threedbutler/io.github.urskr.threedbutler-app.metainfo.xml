@@ -28,6 +28,19 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.2" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Renaming or removing a keyword changes all models it can and names those it could not change</li>
+          <li>Merging keywords and adding a model no longer leave the same keyword in two spellings</li>
+          <li>A keyword cannot be renamed to a name with a comma</li>
+          <li>The overview counts a group only once in the numbers of the keywords</li>
+          <li>A chosen keyword with "ß" can be chosen off again</li>
+          <li>Keywords typed by hand into a 3dbutler.json are tidied when they are read</li>
+          <li>Esc discards the text typed in the keyword panel, as in all other panels</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.1" date="2026-12-26">
       <description>
         <ul>
