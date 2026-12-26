@@ -84,4 +84,4 @@ The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the us
 Not for the moment (user, 2026-12-26): everything about organizing many models at once (SPEC-057, SPEC-058, KEY-08, Q-314),
 dropping files anywhere on the window (ADD-30), further file types (SPEC-024 and variants without samples; ZIP is step 27).
 
-Other deferred specs: SPEC-033, SPEC-042, SPEC-053, SPEC-054, SPEC-056. Withdrawn: SPEC-008, SPEC-010, SPEC-013, SPEC-026, SPEC-049, and GRP-19 of SPEC-014 (user, 2026-12-26).
+Other deferred specs: SPEC-033, SPEC-042, SPEC-053, SPEC-054, SPEC-056. Withdrawn: SPEC-008, SPEC-010, SPEC-013, SPEC-026, SPEC-049, and the single requirements GRP-19, ADD-32 and LCH-05 (user, 2026-12-26).

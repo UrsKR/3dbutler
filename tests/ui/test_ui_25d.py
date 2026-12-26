@@ -209,7 +209,13 @@ def test_details_pages(page, live):
     page.goto(url)
     shot(page, "overview")
     mark = page.locator(".model-card .group-mark")
-    assert mark.bounding_box()["width"] < page.locator(".model-card").first.bounding_box()["width"] * 0.8
+    # as wide as its text, whatever the width of the system's font
+    text, padding = mark.evaluate("""node => {
+        const range = document.createRange(), style = getComputedStyle(node);
+        range.selectNodeContents(node);
+        return [range.getBoundingClientRect().width, parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)];
+    }""")
+    assert abs(mark.bounding_box()["width"] - text - padding) < 1
 
 
 def test_renaming_a_keyword(page, live):

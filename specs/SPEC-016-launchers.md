@@ -29,7 +29,7 @@ stop it from the Dock or the web interface, so that I do not need a terminal for
 | LCH-02 | Windows: the launcher is a Start menu entry "3D Butler" in the user's Start menu, with the application icon. It starts 3D Butler without a console window. (Sub-step 8b) | Must |
 | LCH-03 | Linux: the launcher is a desktop entry (`3dbutler.desktop`) in the user's applications directory (`$XDG_DATA_HOME/applications`, default `~/.local/share/applications`), with the application icon installed in the user's `hicolor` icon theme. (Sub-step 8c) | Must |
 | LCH-04 | macOS: while 3D Butler started from the launcher runs, the Dock shows it; "Quit" in the Dock menu stops it as "Quit 3D Butler" in the web interface does (LCH-08), and a click on its Dock icon opens the start page (LCH-10); with the own window, the click shows the window (SPEC-039 WIN-02, WIN-04; changed 2026-12-20). There is no menu bar or tray icon on any system (withdrawn 2026-12-18, Q-179); on Windows and Linux 3D Butler runs without a visible sign of its own and is stopped from the web interface. An own window that shows in the taskbar is SPEC-039. | Must |
-| LCH-05 | Optional start at login. (Deferred by the user 2026-12-17, Q-158) | Deferred |
+| LCH-05 | ~~Optional start at login.~~ | Withdrawn (user, 2026-12-26); earlier deferred (Q-158) |
 | LCH-06 | A launcher is created and removed (a) on the settings page, in a section "Launcher" that says whether a launcher exists and where, with the buttons "Create launcher" / "Remove launcher", and (b) with the command options `--create-launcher` and `--remove-launcher`, which print what was done and exit. Creating again replaces an existing launcher (e.g. after 3D Butler was reinstalled). Removing deletes only what 3D Butler created. (Q-155) A launcher created under the earlier name (`3DButler.app` on macOS, `3DButler.lnk` on Windows; Q-184) counts as an existing launcher; creating or removing a launcher also removes it, if 3D Butler created it. | Must |
 | LCH-07 | A launcher starts 3D Butler with the Python environment in which 3D Butler runs when the launcher is created (on Windows its `pythonw.exe`, so that no console window opens). Installing 3D Butler once as a command (`uv tool install <project folder>`, to verify in 8a) is the documented way (README); a launcher created from a development checkout points to that checkout. If the environment no longer exists, starting the launcher fails with the message of LCH-09. (Q-154) | Must |
 | LCH-08 | 3D Butler can be stopped from the web interface: an icon with "Quit 3D Butler" as accessible name and tooltip in the top bar of every page, next to the settings icon (Q-165). After a confirmation, 3D Butler stops as with Ctrl+C (RUN-06) and the page stays, covered by the same notice and with the same behaviour as any page that finds 3D Butler stopped (LCH-14). (Without JavaScript, a plain page with the notice text is shown instead.) The tray menu's "Quit 3D Butler" (LCH-04) does the same without confirmation. (Q-156, Q-174) | Must |
@@ -172,7 +172,7 @@ Decisions for 8c (Linux; implementation details, recorded for the review):
 
 ## Out of scope
 
-- Start at login (LCH-05, deferred).
+- Start at login (LCH-05, withdrawn).
 - Standalone application bundles with their own Python, installers, code signing: SPEC-038, built in
   step 8 after this spec (Q-154).
 - Publishing to app stores or package managers.
@@ -202,7 +202,7 @@ Decisions for 8c (Linux; implementation details, recorded for the review):
 - Q-155: answered: both, settings page and command options (user, 2026-12-17).
 - Q-156: answered: "Quit" in the web interface (user, 2026-12-17); also in the tray menu (LCH-04).
 - Q-157: answered: log file, system dialog for a failed start (user, 2026-12-17).
-- Q-158: answered: LCH-04 in step 8, LCH-05 deferred (user, 2026-12-17).
+- Q-158: answered: LCH-04 in step 8, LCH-05 deferred (user, 2026-12-17), withdrawn (user, 2026-12-26).
 - Q-159: answered: own simple icon; the requirements for a final icon are listed above (user,
   2026-12-17).
 - Q-160: answered: sub-steps 8a to 8c; manual checks: Linux by the user, Windows by hand (user, 2026-12-17); the Windows check awaits

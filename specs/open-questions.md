@@ -376,7 +376,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-155 | How is a launcher created and removed? | Both: settings page and command options (user, 2026-12-17). | SPEC-016 LCH-06 |
 | Q-156 | How is 3D Butler stopped without a terminal? | "Quit" in the web interface (user, 2026-12-17); also in the tray menu. | SPEC-016 LCH-08 |
 | Q-157 | Where do terminal messages go from a launcher? | Log file; system dialog for a failed start (user, 2026-12-17). | SPEC-016 LCH-09 |
-| Q-158 | Tray icon and start at login in step 8? | Tray icon (LCH-04) in step 8; start at login (LCH-05) deferred (user, 2026-12-17). | SPEC-016 LCH-04, LCH-05 |
+| Q-158 | Tray icon and start at login in step 8? | Tray icon (LCH-04) in step 8; start at login (LCH-05) deferred (user, 2026-12-17), withdrawn (user, 2026-12-26). | SPEC-016 LCH-04, LCH-05 |
 | Q-159 | Application icon? | Own simple icon; requirements for a final icon listed in the spec (user, 2026-12-17). | SPEC-016 LCH-11 |
 | Q-160 | Sub-steps and manual checks? | 8a common + macOS, 8b Windows, 8c Linux; Linux checked by the user, Windows checked by hand (user, 2026-12-17; awaiting feedback from users, 2026-12-19). | SPEC-016 |
 | Q-161 | Launcher while 3D Butler runs? | Opens the browser on the running instance (user, 2026-12-17). | SPEC-016 LCH-10 |

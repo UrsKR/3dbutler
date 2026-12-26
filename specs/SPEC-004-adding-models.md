@@ -118,7 +118,7 @@ The source folder is only read, never changed.
 |----|-------------|----------|
 | ADD-30 | Drag and drop of files onto the application window. | Deferred |
 | ADD-31 | Import of ZIP archives (extract into the new model directory). | Draft; roadmap step 27b (user, 2026-12-26); ZIP contents without extraction: SPEC-047 (27a) |
-| ADD-32 | Move instead of copy on import. | Deferred (Q-025: copy only) |
+| ADD-32 | ~~Move instead of copy on import.~~ | Withdrawn (user, 2026-12-26): import always copies (Q-025) |
 
 ## Acceptance criteria
 
