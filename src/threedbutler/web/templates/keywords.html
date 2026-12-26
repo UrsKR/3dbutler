@@ -18,14 +18,14 @@
           <form method="post" action="/keywords/rename" class="inline rename">
             <input type="hidden" name="old" value="{{ e.name }}">
             <input name="new" value="{{ e.name }}" aria-label="New name for {{ e.name }}" required>
-            <button type="submit">Rename</button>
+            <button type="submit" class="icon-link rename-keyword" aria-label="Rename {{ e.name }}" title="Rename"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.8 8.6 6.4 12.2 13.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </form>
         </td>
         <td>
           {# SPEC-007 KEY-10 #}
           <form method="post" action="/keywords/remove" class="inline" data-confirm-action="Remove" data-confirm="Remove “{{ e.name }}” from {{ e.count|plural('model') }}? The models themselves stay.">
             <input type="hidden" name="name" value="{{ e.name }}">
-            <button type="submit">Remove from all models</button>
+            <button type="submit" class="icon-link delete-file" aria-label="Remove {{ e.name }} from all models" title="Remove {{ e.name }} from all models"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </form>
         </td>
       </tr>

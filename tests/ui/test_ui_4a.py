@@ -2,6 +2,7 @@
 removing a keyword from all models with a confirmation (SPEC-007 KEY-10, AC-8)."""
 
 import json
+import re
 import socket
 import threading
 import time
@@ -86,12 +87,12 @@ def test_remove_label_from_all_models(page, live):
     page.get_by_role("button", name="Rescan library").click()
     page.goto(f"{url}/keywords")
     row = page.get_by_role("row", name="auto-adopted")
-    row.get_by_role("button", name="Remove from all models").click()
+    row.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
     box = page.get_by_role("dialog")
     expect(box).to_contain_text("from 3 models")
     box.get_by_role("button", name="Cancel").click()
     assert all("auto-adopted" in (m / "3dbutler.json").read_text(encoding="utf-8") for m in models)
-    row.get_by_role("button", name="Remove from all models").click()
+    row.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
     page.get_by_role("dialog").get_by_role("button", name="Remove").click()
     expect(page.get_by_role("status")).to_contain_text("from 3 models")
     assert not any("auto-adopted" in (m / "3dbutler.json").read_text(encoding="utf-8") for m in models)

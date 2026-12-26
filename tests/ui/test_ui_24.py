@@ -169,6 +169,11 @@ def test_highlights(page, live):
     assert button.bounding_box() == before  # nothing moves
     assert button.bounding_box()["y"] < page.locator(".card-keywords .chip").first.bounding_box()["y"] + 10  # one line
     shot(page, "hover-chips")
+    keywords = page.get_by_role("button", name="Edit keywords of Hook")
+    before = keywords.bounding_box()
+    keywords.hover()
+    assert style(keywords, "boxShadow") == line and keywords.bounding_box() == before
+    shot(page, "hover-keywords")
     for link in (trail(page).get_by_text("Home"), page.locator(".topbar").get_by_role("link", name="Overview")):
         assert "underline" not in style(link, "textDecorationLine")
         link.hover()
@@ -178,6 +183,35 @@ def test_highlights(page, live):
     on_card = page.get_by_role("button", name="Change category of Hook")
     on_card.hover()
     assert style(on_card, "backgroundColor") == yellow and style(on_card, "boxShadow") == line
+    shot(page, "hover-card")
+    on_card = page.get_by_role("button", name="Edit keywords of Hook")
+    on_card.hover()
+    assert style(on_card, "boxShadow") == line
+    shot(page, "hover-card-keywords")
+    page.goto(f"{url}/groups/{SHELF}")
+    members = page.locator(".group-keywords")
+    members.hover()
+    assert style(members, "boxShadow") == line
+
+
+def test_the_keywords_page_has_icons(page, live):
+    """SPEC-007 KEY-06, KEY-10: a checkmark for renaming, shown in the row in use, and a trash icon."""
+    url, _ = live
+    page.goto(f"{url}/keywords")
+    row = page.get_by_role("row").filter(has=page.get_by_label("New name for metal"))
+    rename, remove = row.get_by_role("button", name="Rename metal"), row.get_by_role("button")
+    expect(rename).to_have_count(0)  # not visible
+    row.hover()
+    expect(rename).to_be_visible()
+    shot(page, "keywords-page")
+    page.mouse.move(5, 5)
+    row.get_by_label("New name for metal").fill("steel")
+    expect(rename).to_be_visible()
+    assert remove.last.get_attribute("title") == "Remove metal from all models"
+    page.keyboard.press("Tab")
+    expect(rename).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.get_by_label("New name for steel")).to_be_visible()
 
 
 def test_leaving_a_group_is_a_warning(page, live):

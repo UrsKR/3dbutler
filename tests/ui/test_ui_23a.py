@@ -181,14 +181,14 @@ def test_confirmations_and_panels(page, live):
     """DLG-07, DLG-09, DLG-10."""
     base, library, _ = live
     page.goto(f"{base}/keywords")
-    page.get_by_role("button", name="Remove from all models").click()
+    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
     box = page.locator("dialog.app-dialog")
     expect(box.get_by_role("button", name="Cancel", exact=True)).to_be_focused()
     shot(page, "confirm")
     page.keyboard.press("Enter")  # Cancel
     expect(box).to_have_count(0)
     expect(page.get_by_role("link", name="round")).to_be_visible()
-    page.get_by_role("button", name="Remove from all models").click()
+    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
     page.keyboard.press(CONFIRM)
     expect(page.get_by_role("link", name="round")).to_have_count(0)
 

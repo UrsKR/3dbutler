@@ -17,7 +17,7 @@
   --success-bg: #e8f4ea;
   --ok: #1e8a3c;  /* checkmark of the current thumbnail (SPEC-009 D-7) */
   --category-bg: #fff3d6;
-  --category-line: #8a929c;
+  --glow-line: #8a929c;
   --thumb-bg: #eef0f3;
   --backdrop: rgba(20, 24, 30, .35);
   color-scheme: light;
@@ -44,7 +44,7 @@
   --success-bg: #1e3a24;
   --ok: #4cc26a;
   --category-bg: #4a3b16;
-  --category-line: #8a929c;
+  --glow-line: #8a929c;
   --thumb-bg: #2a2e35;
   --backdrop: rgba(0, 0, 0, .6);
   color-scheme: dark;
@@ -68,7 +68,7 @@
     --success-bg: #1e3a24;
     --ok: #4cc26a;
     --category-bg: #4a3b16;
-    --category-line: #8a929c;
+    --glow-line: #8a929c;
     --thumb-bg: #2a2e35;
     --backdrop: rgba(0, 0, 0, .6);
     color-scheme: dark;
@@ -149,15 +149,15 @@ input, select, textarea {
 /* SPEC-051 KWO-01: a model's keywords as one button that opens the keyword panel */
 .card-keywords { position: relative; }
 .keywords-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; }
-.keywords-button:hover { background: var(--accent-soft); }
+.keywords-button:hover { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }  /* SPEC-062 TRL-09 */
 .group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* SPEC-051 KWO-09 */
-.group-keywords:hover { background: var(--error-bg); }
+.group-keywords:hover { background: var(--error-bg); box-shadow: 0 0 0 1px var(--glow-line); }
 .keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
 /* SPEC-048 DEP-19: a card's category as one button that opens the category panel */
 .card-category { position: relative; }
 .category-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.2rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; overflow-wrap: anywhere; }
-.category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--category-line); }  /* SPEC-062 TRL-09 */
+.category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }  /* SPEC-062 TRL-09 */
 .category-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-308 */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
@@ -165,7 +165,7 @@ input, select, textarea {
 .category-path-button:focus-visible .add-hint { visibility: visible; }
 /* SPEC-062 TRL-05: the category of a details page, one button like the keywords next to it */
 .category-path-button { all: unset; box-sizing: border-box; display: inline-block; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .15rem .25rem; margin: -.1rem; font-size: .9rem; overflow-wrap: anywhere; }
-.category-path-button:hover, .category-path-button[aria-expanded="true"] { background: var(--category-bg); box-shadow: 0 0 0 1px var(--category-line); }
+.category-path-button:hover, .category-path-button[aria-expanded="true"] { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }
 .category-path-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-path-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
 /* KWO-08: on the details page, the category and the keywords button side by side */
@@ -302,7 +302,9 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .chip-remove:hover { color: var(--error); }
 .keyword-table { width: 100%; border-collapse: collapse; }
 .keyword-table th, .keyword-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
-.keyword-table form.rename { display: flex; gap: .5rem; }
+.keyword-table form.rename { display: flex; align-items: center; gap: .5rem; }
+.keyword-table .rename-keyword { visibility: hidden; }  /* SPEC-007 KEY-06: only in the row in use */
+.keyword-table tr:hover .rename-keyword, .keyword-table form:focus-within .rename-keyword { visibility: visible; }
 .keyword-table a.chip { text-decoration: none; }
 .notice { background: var(--success-bg); padding: .5rem .75rem; border-radius: var(--radius); }
 .sidebar .more { margin: .4rem 0 0; font-size: .85rem; }

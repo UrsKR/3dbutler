@@ -72,6 +72,6 @@ def test_rename_on_keywords_page(page, live):
     page.get_by_role("link", name="All keywords").click()
     row = page.locator("tr", has_text="gift")
     row.get_by_label("New name for gift").fill("present")
-    row.get_by_role("button", name="Rename").click()
+    row.get_by_role("button", name="Rename gift").click()
     expect(page.get_by_role("status")).to_contain_text("1 model")
     assert keywords_of(library / "Home" / "Kitchen" / "Lid rack") == ["present", "old"]

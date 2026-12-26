@@ -30,7 +30,7 @@ do not have to learn two of each.
 | TRL-06 | Without a category, "Add category" is shown while the pointer is over the place or the button has the focus, as "Add keywords" is. | Must |
 | TRL-07 | The line with the category links and its pen icon is removed. The icons "Add to a group" / "Change group" and "Split into models" move next to the edit icon at the title, a little smaller than it, since editing is the most frequent of the three (Q-373). | Must |
 | TRL-08 | Without JavaScript the category is plain text; the trail works. | Should |
-| TRL-09 | While the pointer is over the category, or its panel is open, its place is highlighted in yellow, as the keywords' place is in blue, with a gray hairline around it, since the yellow alone hardly stands out from the background; nothing moves when it appears. The category on the overview's cards and rows (DEP-19) is highlighted in the same way (user, 2026-12-26). | Must |
+| TRL-09 | While the pointer is over the category, or its panel is open, its place is highlighted in yellow, as the keywords' place is in blue, with a gray hairline around it, since the yellow alone hardly stands out from the background; nothing moves when it appears. The highlights of the keywords (blue; on a group, red) get the same hairline. The category on the overview's cards and rows (DEP-19) is highlighted in the same way (user, 2026-12-26). | Must |
 | TRL-10 | "Overview" and each entry of the trail are blue and underlined while the pointer is over them or they have the focus (user, 2026-12-26). | Must |
 | TRL-11 | "Leave group" in the category panel is shown in red, as a warning; saving stays possible (user, 2026-12-26). | Must |
 | TRL-12 | The Keywords page lists keywords only, and the edit page of a model shows only its keywords in the keyword field. Categories can neither be renamed nor removed there; the overview filters by them. Replaces CAT-11 (user, 2026-12-26; settles Q-305). | Must |
@@ -50,7 +50,7 @@ do not have to learn two of each.
 - **AC-6** (TRL-03): Given a path of six long levels in a narrow window, the top bar keeps its height and all its icons.
 - **AC-7** (TRL-07): Neither page has a pen icon for the category; the edit icon is unchanged.
 - **AC-8** (TRL-09, TRL-10): Given "Hook", the place of its category turns yellow with a gray line under the pointer; "Home"
-  and "Overview" in the top bar turn blue and underlined.
+  and "Overview" in the top bar turn blue and underlined; the place of its keywords gets the same gray line.
 - **AC-9** (TRL-11): Given member "Cloud", when the path "Workshop" is typed, "Leave group" is red and "Save" is
   available; for the model "Hook", "Move" is not red.
 - **AC-10** (TRL-12): Given "Hook" in `Home/Slatwall/` with the keyword "wall", the Keywords page lists "wall" and neither
