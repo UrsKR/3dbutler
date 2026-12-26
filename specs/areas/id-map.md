@@ -653,3 +653,56 @@ APR replaces APP, which SPEC-038 also uses.
 | SPEC-061 AC-7 | AC-DET-21, AC-DET-26 |
 | SPEC-061 AC-8 | AC-DLG-14 |
 | SPEC-061 AC-9 | AC-DLG-11 |
+
+## Settings, start, window (SPEC-011, SPEC-015, SPEC-016, SPEC-039)
+
+| Old | New |
+|-----|-----|
+| SET-02 | SET-01, LIB-01 |
+| SET-03, SET-10 | withdrawn |
+| SET-08 | RUN-02; section "Decisions" |
+| SET-12 | SET-07, SET-09 |
+| SET-13 | SET-14 |
+| SET-16 | SET-15 |
+| RUN-03, RUN-04, RUN-09 | RUN-01 |
+| RUN-05 (port of another program) | RUN-10 |
+| LCH-02, LCH-03, LCH-11 | LCH-01 |
+| LCH-04 | WIN-02, WIN-04, LCH-08; section "Decisions" |
+| LCH-05 | withdrawn |
+| LCH-10 | RUN-05, WIN-02 |
+| LCH-12, WIN-10 | not a requirement for the user; the platform layer is NFR-04 |
+| LCH-13 | area "Distribution and test systems" |
+| WIN-05 | LCH-08 |
+| WIN-07 | RUN-01 |
+| WIN-08 | WIN-01 |
+| WIN-11 | area "Distribution and test systems" |
+
+New IDs for parts of old ones: RUN-10 (from RUN-05), LCH-15 (from LCH-06). SET-20 and SET-21 are new.
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-011 AC-1 | AC-SET-04 |
+| SPEC-011 AC-2 | AC-SET-09 |
+| SPEC-011 AC-3 | AC-SET-01 |
+| SPEC-011 AC-4, AC-6 | AC-SET-11 |
+| SPEC-011 AC-5 | withdrawn |
+| SPEC-011 AC-7 | AC-SET-12 |
+| SPEC-011 AC-8 | AC-SET-06 |
+| SPEC-011 AC-9 | AC-SET-07 |
+| SPEC-011 AC-10 | AC-SET-10 |
+| SPEC-011 AC-11 | AC-DLG-06 |
+| SPEC-015 AC-1, AC-2 | AC-SET-13 |
+| SPEC-015 AC-3 | AC-SET-14 |
+| SPEC-015 AC-4, AC-5 | AC-SET-17 |
+| SPEC-016 AC-1, AC-2, AC-4 to AC-6 | AC-SET-25 |
+| SPEC-016 AC-3 | AC-SET-27; section "Technical notes" |
+| SPEC-016 AC-7, AC-8, AC-11 | AC-SET-23, AC-SET-24 |
+| SPEC-016 AC-9 | AC-SET-15 |
+| SPEC-016 AC-10 | AC-SET-28 |
+| SPEC-016 AC-12 | AC-SET-26 |
+| SPEC-039 AC-1, AC-7, AC-9 | AC-SET-13 |
+| SPEC-039 AC-2 | AC-SET-14 |
+| SPEC-039 AC-3, AC-6 | AC-SET-21 |
+| SPEC-039 AC-4 | AC-SET-22 |
+| SPEC-039 AC-5 | AC-SET-23 |
+| SPEC-039 AC-8 | AC-SET-20 |

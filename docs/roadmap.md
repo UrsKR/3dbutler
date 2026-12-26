@@ -66,7 +66,7 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing; Previews and thumbnails; Dialogs, appearance, guidance. What several areas have in
+  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing; Previews and thumbnails; Dialogs, appearance, guidance. Draft: Settings, start, window. What several areas have in
   common gets a spec of its own (user, 2026-12-26): What a folder is; Editing in place. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
   released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
