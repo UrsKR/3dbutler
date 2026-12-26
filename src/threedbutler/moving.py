@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .category_paths import PathRefused, levels_of, resolve_levels
 from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
-from .naming import names_equal, sanitize_name
+from .naming import names_equal, sanitize_name, unique_dir_name
 from .sidecar import SIDECAR_NAME
 
 # D-5: files that do not keep a directory from counting as empty.
@@ -167,11 +167,9 @@ def start_group(root: Path, directory: Path, title: str) -> Path:
     except ValueError:
         raise MoveRefused(f"“{record.title}” does not give a usable folder name.") from None
     parent = directory.parent.parent if member else directory.parent
+    name = unique_dir_name(parent, name, leaving=None if member else directory.name)  # LIB-05, Q-414
     group_dir = parent / name
     same_name = not member and names_equal(name, directory.name)  # AC-2: group and member folder, same name
-    existing = None if same_name else _clash(parent, name)
-    if existing:
-        raise MoveRefused(f"{existing} already exists. Nothing was changed.")
     done: list[tuple[Path, Path]] = []
     created = False
     try:

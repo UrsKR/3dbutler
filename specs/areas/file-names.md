@@ -78,7 +78,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | TDY-01 | "Edit files" offers "Tidy file names" if a model is single-part or all its model files have a part name, and at least one name would change. The same applies to a group and its own files. | Must |
 | TDY-02 | It renames the files, and the folder if its name differs from the title, by the rules of LIB-14 with the present title. | Must |
 | TDY-03 | Before that, the names are shown as in LIB-14a. | Must |
-| TDY-04 | In the file list of a model, every file directly in the folder whose tidy name differs from its name has the action "Tidy name". For a file with a part name in a model that is not single-part, this is always `<title> - <part name>.<extension>`, even if other files have no part name. | Must |
+| TDY-04 | In the file list of a model, and in that of a group for its own files, every file directly in the folder whose tidy name differs from its name has the action "Tidy name". For a file with a part name in a group or in a model that is not single-part, this is always `<title> - <part name>.<extension>`, even if other files have no part name. | Must |
 | TDY-05 | It asks first, naming the old and new name, with the warning for CAD files. Only this file is renamed, and G-code files that follow it (GCO-09), which the question names; if there is one of that name already, nothing is changed. | Must |
 
 ### G-code files

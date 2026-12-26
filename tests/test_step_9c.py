@@ -128,8 +128,8 @@ def test_nothing_to_do_without_own_model_files(library):
     assert plan_member_folders(group) == []
 
 
-def test_stops_and_reports_part_way(dummy, monkeypatch):
-    """OWN-07."""
+def test_a_failure_is_undone_and_reported(dummy, monkeypatch):
+    """GRP-36 (Q-410; before: OWN-07)."""
     original = Path.rename
 
     def rename(self, target):
@@ -141,8 +141,8 @@ def test_stops_and_reports_part_way(dummy, monkeypatch):
     with pytest.raises(FixError) as error:
         create_member_folders(dummy)
     message = str(error.value)
-    assert "Created base" in message and "droid7.stl could not be moved into droid7" in message
-    assert (dummy / "base" / "base.stl").is_file()
+    assert "droid7.stl could not be moved into droid7" in message and "Nothing was changed." in message
+    assert (dummy / "base.stl").is_file() and not (dummy / "base").exists()
     assert (dummy / "droid7.stl").is_file()
 
 

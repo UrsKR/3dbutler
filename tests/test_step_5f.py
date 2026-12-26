@@ -142,11 +142,12 @@ def test_start_group_needs_a_title(client, collection):
     assert (collection / "Home/Kitchen/Lid rack/3dbutler.json").is_file()
 
 
-def test_start_group_refused_on_name_clash(client, collection):
+def test_start_group_gets_a_number_on_name_clash(client, collection):
+    """Q-414, LIB-05."""
     (collection / "Home/Kitchen/kitchen helpers").mkdir()
     response = move(client, LID, target="new-group", group_title="Kitchen helpers")
-    assert response.status_code == 400 and "already exists" in text(response)
-    assert (collection / "Home/Kitchen/Lid rack/3dbutler.json").is_file()
+    assert response.status_code == 303
+    assert (collection / "Home/Kitchen/Kitchen helpers (2)/Lid rack/3dbutler.json").is_file()
     assert not (collection / "Home/Kitchen/kitchen helpers" / GROUP_FILE).exists()
 
 
@@ -169,10 +170,12 @@ def test_last_member_starting_a_group_removes_the_old_one(client, collection):
     assert "The empty group “Shelf” was removed." in text(client.get(response.headers["location"]))
 
 
-def test_member_new_group_name_clash_with_own_group(client, collection):
+def test_member_new_group_named_like_its_own_group(client, collection):
+    """Q-414, LIB-05."""
     response = move(client, CLOUD, target="new-group", group_title="Shelf")
-    assert response.status_code == 400 and "already exists" in text(response)
-    assert (collection / "Home/Slatwall/Shelf/Cloud/3dbutler.json").is_file()
+    assert response.status_code == 303
+    assert (collection / "Home/Slatwall/Shelf (2)/Cloud/3dbutler.json").is_file()
+    assert not (collection / "Home/Slatwall/Shelf/Cloud").exists()
 
 
 # --- moving into, out of and between groups (MEM-02, MEM-03, MEM-06) ----------------------------------

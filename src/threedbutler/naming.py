@@ -50,9 +50,9 @@ def unique_name(existing: set[str], name: str) -> str:
         number += 1
 
 
-def unique_dir_name(parent: Path, name: str) -> str:
-    """LIB-05: resolve collisions with existing entries in parent."""
-    existing = {p.name for p in parent.iterdir()} if parent.is_dir() else set()
+def unique_dir_name(parent: Path, name: str, leaving: str | None = None) -> str:
+    """LIB-05: resolve collisions with existing entries in parent, except the one that leaves its place."""
+    existing = {p.name for p in parent.iterdir() if p.name != leaving} if parent.is_dir() else set()
     if name.casefold() not in {n.casefold() for n in existing}:
         return name
     number = 2

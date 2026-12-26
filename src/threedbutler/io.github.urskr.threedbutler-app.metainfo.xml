@@ -28,6 +28,17 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.1" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Moving a group's own model files into member folders happens completely or not at all</li>
+          <li>Members created this way are named without the title of the group at the start</li>
+          <li>The name of a single file of a group can be tidied</li>
+          <li>The thumbnail of a group is chosen automatically again when its file or model is deleted, or the model is forgotten</li>
+          <li>A new group can have the title of an existing folder; its folder then gets a number</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.0" date="2026-12-26">
       <description>
         <ul>

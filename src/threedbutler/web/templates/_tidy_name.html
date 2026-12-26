@@ -1,0 +1,7 @@
+{# TDY-04, TDY-05: the action "Tidy name" in the row of a file, of a model or of a group itself (GRP-16) #}
+{% macro tidy_name(url, f, new_name, along) %}
+<form method="post" action="{{ url }}/tidy-file" class="inline" data-confirm-action="Rename" data-confirm="Rename {{ f.name }} to {{ new_name }}?{% if along %} {{ along|join(" and ") }} {{ "is" if along|length == 1 else "are" }} renamed with it.{% endif %}{% if f.category.name == 'CAD' %} CAD documents can refer to other files by name; such references may have to be fixed in the CAD program.{% endif %}">
+  <input type="hidden" name="name" value="{{ f.name }}"><input type="hidden" name="new_name" value="{{ new_name }}">
+  <button type="submit" class="icon-link tidy-name" aria-label="Tidy name of {{ f.name }}: {{ new_name }}" title="Tidy name: {{ new_name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 1.8 8.6 7.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8.9 6.9l1.2 1.2c.5.5.5 1.3 0 1.8l-.4.4-3-3 .4-.4c.5-.5 1.3-.5 1.8 0z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.7 7.3 9.7 10.3 6.5 14.2 2 12.3c-.4-.2-.5-.6-.2-.9z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.2 13.1 5.8 11M6 13.8 7.6 11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
+</form>
+{% endmacro %}

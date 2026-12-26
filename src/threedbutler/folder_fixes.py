@@ -9,6 +9,7 @@ SPEC-043: the same grouping moves a group's own model files into new member fold
 """
 
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 from .discovery import source_links
@@ -17,6 +18,7 @@ from .groups import GROUP_RECORD_NAME, read_group_record, write_group_record
 from .ignoring import IGNORE_NAME, ignored_files
 from .linkfiles import is_link_file
 from .naming import sanitize_name
+from .renaming import without_group_title
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, write_sidecar
 
 
@@ -39,8 +41,9 @@ def _unique(taken: set[str], name: str) -> str:
     return candidate
 
 
-def plan_model_folders(folder: Path) -> list[tuple[str, list[str]]]:
-    """The model folders FIX-01 would create in folder: (folder name, files), sorted by folder name."""
+def plan_model_folders(folder: Path, name_for: Callable[[str], str] = str) -> list[tuple[str, list[str]]]:
+    """The model folders FIX-01 would create in folder: (folder name, files), sorted by folder name. name_for makes
+    the name of a folder from that of its files (without extension)."""
     files = _visible_files(folder)
     groups: dict[str, list[str]] = {}
     for name in files:  # sorted, so the first model file of a group gives its name
@@ -54,7 +57,7 @@ def plan_model_folders(folder: Path) -> list[tuple[str, list[str]]]:
     plan = []
     for members in sorted(groups.values(), key=lambda m: Path(m[0]).stem.casefold()):
         try:
-            name = sanitize_name(Path(members[0]).stem)
+            name = sanitize_name(name_for(Path(members[0]).stem))
         except ValueError:
             name = "Model"
         name = _unique(taken, name)
@@ -85,8 +88,9 @@ def create_model_folders(folder: Path) -> list[Path]:
 
 def plan_member_folders(group_dir: Path) -> list[tuple[str, list[str]]]:
     """SPEC-043 OWN-02, OWN-03: the member folders to create from the group's own model files, as FIX-01;
-    with exactly one, the group's link files go along too."""
-    plan = plan_model_folders(group_dir)
+    with exactly one, the group's link files go along too. Named without the title of the group (GRP-32)."""
+    title = read_group_record(group_dir).title
+    plan = plan_model_folders(group_dir, lambda stem: without_group_title(stem, title))
     if len(plan) == 1:
         name, files = plan[0]
         links = [f for f in _visible_files(group_dir) if is_link_file(f) and f not in files]
@@ -101,33 +105,56 @@ def staying_files(group_dir: Path, plan: list[tuple[str, list[str]]]) -> list[st
 
 
 def create_member_folders(group_dir: Path) -> list[Path]:
-    """SPEC-043: new members with a sidecar each (OWN-04, no keyword, Q-202); part names and the chosen
-    thumbnail follow the files (OWN-04, OWN-05). Stops at the first failure and names what was done (OWN-07)."""
+    """GRP-32 to GRP-34, GRP-36: new members with a sidecar each (no keyword, Q-202); part names and the chosen
+    thumbnail follow the files. Completely or not at all (Q-410): the group record is written last."""
+    group = read_group_record(group_dir)
     created: list[Path] = []
-    for name, files in plan_member_folders(group_dir):
-        target = group_dir / name
-        moved: list[str] = []
-        try:
+    moved: list[tuple[Path, Path]] = []
+    failed = ""
+    try:
+        for name, files in plan_member_folders(group_dir):
+            target = group_dir / name
+            failed = f"The folder {name} could not be created"
             target.mkdir()
             created.append(target)
             for file in files:
+                failed = f"{file} could not be moved into {name}"
                 (group_dir / file).rename(target / file)
-                moved.append(file)
-            group = read_group_record(group_dir)
+                moved.append((group_dir / file, target / file))
+            failed = f"The information of {name} could not be saved"
             member = ModelRecord.new(name)
-            member.source_urls = source_links(target)  # ADD-06, OWN-03
+            member.source_urls = source_links(target)  # ADD-06, GRP-33
             member.file_info = {f: group.file_info.pop(f) for f in files if f in group.file_info}
             if group.preview_file in files:
                 group.preview_file = f"{name}/{group.preview_file}"
             write_sidecar(target, member)
-            group.updated_at = now_iso()
-            write_group_record(group_dir, group)
-        except OSError as error:
-            done = f"Created {', '.join(p.name for p in created)}. " if created else ""
-            failed = next((f for f in files if f not in moved), name)
-            raise FixError(f"{done}{failed} could not be moved into {name}: {error.strerror or error}. "
-                           "The page shows the current state.") from error
+        failed = "The information of the group could not be saved"
+        group.updated_at = now_iso()
+        write_group_record(group_dir, group)
+    except OSError as error:
+        left = _undo_member_folders(created, moved)
+        raise FixError(f"{failed}: {error.strerror or error}. {left or 'Nothing was changed.'}") from error
     return created
+
+
+def _undo_member_folders(created: list[Path], moved: list[tuple[Path, Path]]) -> str:
+    """GRP-36: files back, new folders gone; returns what could not be undone, "" if nothing is left. A folder that
+    still has files keeps its record."""
+    left = []
+    for before, after in reversed(moved):
+        try:
+            after.rename(before)
+        except OSError:
+            left.append(f"{after.name} could not be moved back and is still in {after.parent.name}.")
+    for folder in reversed(created):
+        if any(p.name != SIDECAR_NAME for p in folder.iterdir()):
+            continue
+        try:
+            (folder / SIDECAR_NAME).unlink(missing_ok=True)
+            folder.rmdir()
+        except OSError:
+            left.append(f"The empty folder {folder.name} could not be removed.")
+    return " ".join(left)
 
 
 def delete_empty_folder(root: Path, folder: Path) -> None:

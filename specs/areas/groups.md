@@ -1,6 +1,6 @@
 # Groups
 
-- Status: Draft
+- Status: Approved (user, 2026-12-26)
 - Replaces: SPEC-014, SPEC-035, SPEC-043, except what `id-map.md` assigns to other areas
 - Related: library, records and deleting; categories; file and part names; adding and importing; previews and thumbnails;
   overview; details pages and editing
@@ -35,8 +35,8 @@ Home/Shelf system/               group folder
 | GRP-20 | A member is an ordinary model: it has its own record with title, creator, license, source links and keywords, and its own page. | Must |
 | GRP-09 | The group record holds `schema_version`, `id`, `title`, `description`, `preview_file` (the file chosen for the thumbnail, also one of a member), `file_info` (part names of the own files), `created_at` and `updated_at`, as in the record of a model. It says nothing about the members. MOD-02 to MOD-11 apply to it, too. While it cannot be read, the members are shown as models on their own. | Must |
 | GRP-10 | Which models are members is decided by their place, at every rescan. A model folder moved into the group folder with the file manager becomes a member, and one moved out becomes a model on its own. A new folder with model files in a group folder becomes a member like any new model. | Must |
-| GRP-12 | A group in a group or in a model is reported as a problem and not shown as a group; the models in it are shown as models on their own. A sub-folder of a group folder with other files only is reported, too; its files are not shown. The rest of the group is shown. | Must |
-| GRP-26 | A group with neither members nor other content is removed, with the levels of the category that become empty (LIB-19): right after its last member or own file is moved or deleted in 3D Butler, otherwise at the next rescan, and the user is told. A group that has no members but other content stays and is reported as "Group without members". Such content can be own files, but also a member that was forgotten (TRS-05). | Must |
+| GRP-12 | A group in a group or in a model is reported as a problem and not shown as a group; the models in it are shown as models on their own. The rest of the group is shown. | Must |
+| GRP-26 | A group with neither members nor other content is removed, with the levels of the category that become empty (LIB-19): right after its last member or own file is moved or deleted in 3D Butler, otherwise at the next rescan, and the user is told. A group that has own files but no members stays and is reported as "Group without members". | Must |
 
 ### Showing groups
 
@@ -55,10 +55,10 @@ Home/Shelf system/               group folder
 | MEM-02 | A model can be moved into an existing group. Its folder is moved unchanged. | Must |
 | MEM-03 | A member can be moved into another group or out of its group. It leaves the group when a category is chosen for it on its page (area "Categories"). | Must |
 | MEM-05 | The page of a group has "Add model to this group". New models and imported folders are then created as members (area "Adding and importing"). | Must |
-| MEM-06 | If the target has something of the same name (ignoring case), the move is refused and nothing is changed. The same applies to the folder of a new group. | Must |
+| MEM-06 | If the target has something of the same name (ignoring case), the move is refused and nothing is changed. The folder of a new group gets a number instead (LIB-05). | Must |
 | GRP-17 | When the category of a group is changed, its folder is moved with all members. The addresses of all pages stay the same. | Must |
 | GRP-24 | If the chosen thumbnail of a group is a file of a member, it follows when the member or the file is renamed. | Must |
-| MEM-07 | If the member leaves the group, the thumbnail is automatic again. | Should |
+| MEM-07 | If this file is deleted, or if the member leaves the group, is deleted or is forgotten (TRS-05), the thumbnail is automatic again. | Should |
 
 Renaming a group: LIB-14. Deleting a group: TRS-02.
 
@@ -66,12 +66,12 @@ Renaming a group: LIB-14. Deleting a group: TRS-02.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GRP-16 | "Edit files" on the page of a group is for its own files: adding, deleting, part names and "Tidy file names". The files of members are edited on their pages. | Must |
-| GRP-32 | If the group has own model files, "Edit files" offers "Move own model files into member folders". Files with the same name, except for the extension and ignoring case, become one new member that is named after them; if there is a folder of this name already, the new one gets a number (LIB-05). Other files of the same name go along. Present members are never changed. | Must |
+| GRP-16 | "Edit files" on the page of a group is for its own files: adding, deleting, part names and "Tidy file names". "Tidy name" is offered for each of them, as for the files of a model (TDY-04, TDY-05). The files of members are edited on their pages. | Must |
+| GRP-32 | If the group has own model files, "Edit files" offers "Move own model files into member folders". Files with the same name, except for the extension and ignoring case, become one new member that is named after them, without the title of the group at the start, unless no letter would be left. If there is a folder of this name already, the new one gets a number (LIB-05). Other files of the same name go along. Present members are never changed. | Must |
 | GRP-33 | If only one member is created this way, the link files of the group go along and become its source links. All other files stay with the group. | Must |
 | GRP-34 | Part names go along to the record of the new member. If one of the files is the chosen thumbnail of the group, it stays chosen. | Must |
 | GRP-35 | Before that, the new members with their files and the files that stay are shown, and the user confirms or cancels. | Must |
-| GRP-36 | If a file cannot be moved, the action stops there, and a message says what was done and what was not. | Must |
+| GRP-36 | The action happens completely or not at all, as in LIB-16. If a step fails, the steps before it are undone, and the user is told the reason. | Must |
 
 ## Acceptance criteria
 
@@ -90,17 +90,20 @@ Renaming a group: LIB-14. Deleting a group: TRS-02.
 | AC-GRP-11 | LIB-14 | Given "Shelf" with `Shelf.stl` and two members, when it is renamed to "Slatwall Shelf", then its folder and own file are renamed, and folders and files of the members are not. |
 | AC-GRP-12 | GRP-17 | When "Shelf" is moved to Workshop, then all its members are there too, and the addresses of their pages are the same. |
 | AC-GRP-13 | GRP-17, MEM-06 | Given the target has a folder "shelf", then moving "Shelf" there is refused with the reason, and nothing is changed. |
-| AC-GRP-14 | MEM-01 | Given "Lid rack" in Home / Kitchen, when it starts the group "Kitchen helpers", then `Home/Kitchen/Kitchen helpers/Lid rack/` holds its unchanged files and record. With the title "Lid rack", the group folder is `Home/Kitchen/Lid rack/` and the model folder `Home/Kitchen/Lid rack/Lid rack/`. |
+| AC-GRP-14 | MEM-01 | Given "Lid rack" in Home / Kitchen, when it starts the group "Kitchen helpers", then `Home/Kitchen/Kitchen helpers/Lid rack/` holds its unchanged files and record. With the title "Lid rack", the group folder is `Home/Kitchen/Lid rack/` and the model folder `Home/Kitchen/Lid rack/Lid rack/`. If `Home/Kitchen/kitchen helpers/` exists already, the group folder is `Kitchen helpers (2)`, and the title of the group is "Kitchen helpers". |
 | AC-GRP-15 | MEM-01, MEM-03 | Given the member "Cloud" of "Shelf" in Home, when it starts the group "Sky", then `Home/Sky/Cloud/` exists, and "Shelf" has one member less. |
 | AC-GRP-16 | MEM-02, MEM-06 | Given "Hook" and the group "Shelf", when "Hook" is moved into "Shelf", then it is a member, and its page leads to "Shelf". Given `Shelf/hook/` exists, then nothing is moved and the message names it. |
 | AC-GRP-17 | MEM-03 | Given the member "Cloud", when the category Workshop is chosen on its page, then its folder is `Workshop/Cloud/` and it is no longer a member. |
 | AC-GRP-18 | MEM-05 | Given the page of "Shelf", when the user adds the model "Bin" there, then `Shelf/Bin/` holds its files and it is a member. |
 | AC-GRP-19 | MEM-08 | Given a library without groups, then "Add to a group" shows "Move into existing group" disabled, with "There is no other group yet." |
-| AC-GRP-20 | GRP-24, MEM-07 | Given `Cloud/cloud.stl` is the chosen thumbnail of "Shelf", when "Cloud" is renamed to "Cloud shelf", then the same file is still chosen. When it leaves the group, the thumbnail is automatic. |
+| AC-GRP-20 | GRP-24, MEM-07 | Given `Cloud/cloud.stl` is the chosen thumbnail of "Shelf", when "Cloud" is renamed to "Cloud shelf", then the same file is still chosen. When this file is deleted, or "Cloud" leaves the group, is deleted or is forgotten, the thumbnail is automatic, and the record of the group names no file. |
 | AC-GRP-21 | GRP-16 | Given a group with `frame.stl`, then "Edit files" lists only this file; a file added there is in the group folder. |
 | AC-GRP-22 | GRP-32 to GRP-34 | Given a group with `droid7.3mf` (chosen thumbnail), `droid7.stl` ("body"), `droid7.txt`, `base.stl`, `notes.txt` and the member `base/`, when its model files are moved, then `droid7/` holds the first three files, with the part name and still as thumbnail, `base (2)/` holds `base.stl`, `base/` is unchanged, and `notes.txt` stays. |
 | AC-GRP-23 | GRP-33 | Given a group with `tester.scad` and `site.webloc`, when its model files are moved, then both are in `tester/`, and the link is a source link of the new member. |
 | AC-GRP-24 | GRP-32, GRP-35 | When the user cancels, then nothing is changed. Given a group without own model files, then the action is not offered. |
+| AC-GRP-25 | GRP-32 | Given the group "Kit" with `Kit - frame.stl`, `Kit.stl` and `Kit 2.stl`, when its model files are moved, then the new members are "frame", "Kit" and "Kit 2", and the files keep their names. |
+| AC-GRP-26 | GRP-36 | Given a group with `a.stl` and `b.stl`, when `b.stl` cannot be moved, then both are still in the group folder, there are no new folders, the record of the group is unchanged, and the reason is shown. |
+| AC-GRP-27 | GRP-16 | Given the group "Kit" with `x1.stl` ("frame"), then its row offers "Tidy name", which renames it to `Kit - frame.stl`; the part name is kept. The rows of the members' files on this page do not offer it. |
 
 ## Decisions
 
@@ -120,10 +123,4 @@ Renaming a group: LIB-14. Deleting a group: TRS-02.
 
 ## Open questions
 
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-410 | If "Move own model files into member folders" fails midway, it stays half done: some files are moved, and one new folder has files but no record (GRP-36). This contradicts LIB-16, by which moving happens completely or not at all. | Undo everything, as with renaming. The message names the reason. |
-| Q-411 | After "Tidy file names", the own files are named `Kit - frame.stl`. Moving them into member folders then gives members called "Kit - frame". | Leave out the title of the group at the start: the new member is "frame". The file names stay; "Tidy file names" adapts them if wanted. |
-| Q-412 | The rows of a group's own files have no "Tidy name", although a model's have it (TDY-04). It is only possible for all files at once in "Edit files". | Offer it for the group's own files, too. |
-| Q-413 | If the chosen thumbnail of a group belongs to a member that is deleted or forgotten, "More information" still names the missing file, and a new file of that name would silently be chosen. If the member leaves the group, the choice is removed (MEM-07). | Remove the choice in these cases, too. |
-| Q-414 | If "Create new group and move into it" is used with a title for which there is a folder already, it is refused (MEM-06). LIB-05 says that the folder of a new group gets a number, as for a new model. | Follow LIB-05: the folder becomes "Shelf (2)", the title stays "Shelf". Moving models and groups to a taken name stays refused. |
+None. Q-410 to Q-415 were answered by the user (2026-12-26); see `specs/open-questions.md`.

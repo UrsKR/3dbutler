@@ -101,6 +101,13 @@ def _without_title(stem: str, forms: list[str]) -> str | None:
     return None
 
 
+def without_group_title(stem: str, title: str) -> str:
+    """specs/areas/groups.md GRP-32 (Q-411): "frame" for "Kit - frame" in the group "Kit"; stem itself if it does not
+    start with the title or if no letter would be left, as in "Kit 2"."""
+    rest = (_without_title(stem, _title_forms(title)) or "").lstrip(_SEPARATORS)
+    return rest if any(c.isalpha() for c in rest) else stem
+
+
 GCODE_SUFFIXES = (".gcode", ".bgcode")
 
 

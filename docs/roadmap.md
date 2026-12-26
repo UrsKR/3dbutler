@@ -66,9 +66,10 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types. In review: Groups (Q-410 to Q-414). The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
+  File types; Groups. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
-  released; the release notes of 1.4.0 include their changes (user, 2026-12-26).
+  released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
+  are in version 1.4.1, built 2026-12-26.
 - **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
   behaviour does not change.
 - **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check
@@ -101,6 +102,13 @@ Shared code: LIB-16 (safe rename/move) and LIB-19 (delete empty directories)
 are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
+
+To consider later (user, 2026-12-26); not in the spec "Groups" until settled:
+
+- Forgetting the last member of a group: today the group stays as a card with "0 members" and is reported as "Group without
+  members", because its folder still holds the forgotten model, which can be brought back.
+- A sub-folder of a group with other files only, e.g. `images/`: today it is reported as a problem, and its files are not
+  shown on the page of the group.
 
 Not for the moment (user, 2026-12-26): everything about organizing many models at once (SPEC-057, SPEC-058, KEY-08, Q-314),
 dropping files anywhere on the window (ADD-30), further file types (SPEC-024 and variants without samples; ZIP is step 27).

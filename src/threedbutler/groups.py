@@ -143,11 +143,13 @@ def follow_member_rename(group_dir: Path, old_name: str, new_name: str, files: d
         write_group_record(group_dir, record)
 
 
-def forget_member(group_dir: Path, member_name: str) -> None:
-    """SPEC-035 MEM-07: a member left the group; a chosen thumbnail among its files is cleared. Never raises."""
+def forget_member(group_dir: Path, member_name: str, file: str | None = None) -> None:
+    """MEM-07: a member left the group, or only this file of it was deleted (Q-415); a chosen thumbnail among them is
+    cleared. Never raises."""
     try:
         record = read_group_record(group_dir)
-        if record.preview_file and record.preview_file.split("/", 1)[0] == member_name and "/" in record.preview_file:
+        folder, _, name = (record.preview_file or "").partition("/")
+        if name and folder == member_name and file in (None, name):
             record.preview_file = None
             record.updated_at = now_iso()
             write_group_record(group_dir, record)

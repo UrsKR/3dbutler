@@ -1270,7 +1270,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
         blocks = print_blocks(group.directory, [*group.files, *(f for _, found in members for f in found)])
-        return render(request, "group.html", labels=labels, print_blocks=blocks, status_code=status_code, group=group, members=members, error=error,
+        return render(request, "group.html", labels=labels, print_blocks=blocks,
+                      tidy=tidy_names(group.directory, group.record), tidied_along=tidied_along(group.directory),  # GRP-16
+                      status_code=status_code, group=group, members=members, error=error,
                       category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
@@ -1487,6 +1489,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return tidy_page(request, group, plan, 500, str(exc))
         state.add(directory)
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
+
+    @app.post("/groups/{group_id}/tidy-file")
+    async def group_tidy_file(request: Request, group_id: str):
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        return await tidy_one_file(request, group, lambda *args: group_page(request, group, *args))
 
     def group_delete_page(request: Request, group, status_code: int = 200, error: str | None = None):
         members = [m.directory for m in group.member_models]
@@ -1951,6 +1960,26 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "tidy.html", status_code=status_code, model=entry, plan=plan, error=error,
                       base=entry.url)
 
+    async def tidy_one_file(request: Request, entry, page):
+        """TDY-04, TDY-05: "Tidy name" in the row of a file of a model or of a group itself (GRP-16); page shows the
+        entry's page with a status and an error."""
+        form = await request.form()
+        name, new_name = str(form.get("name", "")), str(form.get("new_name", ""))
+        record = read_record(entry.directory)
+        plan = plan_tidy_file(entry.directory, record, name)
+        if plan is None:
+            return render(request, "not_found.html", status_code=404)
+        if plan.files[0].new != new_name:  # TDY-05: only the name the user confirmed
+            return page(409, f"The tidy name of {name} has changed to “{plan.files[0].new}”. Please try again.")
+        if plan.conflicts:
+            return page(400, " ".join(plan.conflicts))
+        try:
+            await run_in_threadpool(apply_rename, plan, record)
+        except RenameFailed as exc:
+            return page(500, str(exc).replace(f"The {plan.noun} could not be renamed", f"{name} could not be renamed"))
+        state.add(entry.directory)
+        return RedirectResponse(entry.url, status_code=303)
+
     @app.get("/models/{model_id}/tidy")
     def tidy_get(request: Request, model_id: str):
         library, response = library_or_page(request)
@@ -1992,24 +2021,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         model = library.get(model_id)
         if model is None:
             return render(request, "not_found.html", status_code=404)
-        form = await request.form()
-        name, new_name = str(form.get("name", "")), str(form.get("new_name", ""))
-        record = read_sidecar(model.directory)
-        plan = plan_tidy_file(model.directory, record, name)
-        if plan is None:
-            return render(request, "not_found.html", status_code=404)
-        if plan.files[0].new != new_name:  # TDY-05: only the name the user confirmed
-            return details_page(request, library, model, 409,
-                                f"The tidy name of {name} has changed to “{plan.files[0].new}”. Please try again.")
-        if plan.conflicts:
-            return details_page(request, library, model, 400, " ".join(plan.conflicts))
-        try:
-            await run_in_threadpool(apply_rename, plan, record)
-        except RenameFailed as exc:
-            return details_page(request, library, model, 500, str(exc).replace("The model could not be renamed",
-                                                                              f"{name} could not be renamed"))
-        state.add(model.directory)
-        return RedirectResponse(f"/models/{model_id}", status_code=303)
+        return await tidy_one_file(request, model, lambda *args: details_page(request, library, model, *args))
 
     # --- deleting files and models (SPEC-029 TRS-01 to TRS-04, D-1, D-2) -------------------------
 
@@ -2022,13 +2034,18 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if model is None:
             return render(request, "not_found.html", status_code=404)
         form = await request.form()
+        name = str(form.get("name", ""))
         try:
-            await run_in_threadpool(delete_file, model.directory, str(form.get("name", "")))
+            await run_in_threadpool(delete_file, model.directory, name)
         except DeleteFailed as exc:
             state.add(model.directory)  # the sidecar may be unchanged, the file list not
             model = library.get(model_id)
             return edit_page(request, model, 400, str(exc))
         state.add(model.directory)
+        group = library.get_group(model.group) if model.group else None
+        if group:
+            forget_member(group.directory, model.directory.name, name)  # MEM-07 (Q-415)
+            state.add(group.directory)
         return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
 
     def delete_page(request: Request, model, status_code: int = 200, error: str | None = None):
@@ -2066,8 +2083,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except DeleteFailed as exc:  # TRS-04
             state.rescan()
             return delete_page(request, model, 500, str(exc))
+        group = library.get_group(model.group) if model.group else None
+        if group:
+            forget_member(group.directory, model.directory.name)  # MEM-07 (Q-413)
         if choice == "all":
             state.remove(model_id)
+            if group:
+                state.add(group.directory)
         else:
             state.rescan()  # the settings list it now
             library = state.library()
