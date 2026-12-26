@@ -46,14 +46,16 @@ affected spec. Answered questions stay here for traceability.
 | Q-380 | SPEC-063 | The description of a model without one? | "Add description" on hover, as for category and keywords, at the place where the description will be. The heading "Description" is clickable, like the labels. | OK (user, 2026-12-26). |
 | Q-381 | SPEC-063 | Without JavaScript, these fields could no longer be edited, since the edit page loses them. Accept that? | Yes: the 3D view, the dialogs and adding files need it as well. Values and links stay readable. | OK (user, 2026-12-26). |
 | Q-382 | SPEC-063 | The pointer as a pen wherever a click starts editing in place (user's idea, 2026-12-26)? | Yes, only there; links, icons and buttons keep the hand, which is also the fallback. | OK, with a setting "Force system cursor", off by default (user, 2026-12-26). INE-14, INE-15 |
+| Q-383 | SPEC-052 | Add the sample model without asking, or with a checkbox? | A checkbox on the first-start page, on at first, only for a new or empty folder. | No checkbox: only into an empty folder, but then without asking (user, 2026-12-26). GDE-07 |
+| Q-384 | SPEC-052 | Fields of the sample model? | As in the table of SPEC-052, category "Samples". | Category "3D Printing / Benchmarks" and a shorter description; the rest OK (user, 2026-12-26). GDE-08 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
 | Q-237 | SPEC-047 | 7z and RAR as well? Python reads neither without extra libraries (to verify). | | |
 | Q-238 | SPEC-047 | one archive with many models (crowdfunding rewards): show it as one model with a long list, or offer later to split it into models (would need extraction, so not in this spec)? | | |
-| Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | |
-| Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | |
-| Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | |
+| Q-255 | SPEC-052 | form of the introduction: a few steps in a dialog (next / back / close), one page with the explanation and an example tree, or highlights on the real overview (pointing at its parts)? | | One dialog with an example folder tree and one sentence each (user, 2026-12-26). GDE-01, GDE-03, GDE-05 |
+| Q-256 | SPEC-052 | where are help texts needed most: problems list, category navigation, group page, import dialogs, the edit page (renaming)? | | None: since step 20, 3D Butler asks where it is unsure (user, 2026-12-26). GDE-04 |
+| Q-257 | SPEC-052 | should existing users (with settings) see the introduction once after the update that brings it? | | No; "What's new" mentions it, and the footer has a link (user, 2026-12-26). GDE-02, GDE-06 |
 | Q-321 | SPEC-058 | "find part names" by regular expression: derive them from the file names, or search existing part names? | Derive them from the file names. | |
 | Q-322 | SPEC-058 | which part of the match is the part name: first capture group, a named group, or the whole match; with or without extension? | | |
 | Q-323 | SPEC-058 | overwrite part names already set, or fill only empty ones? | | |
