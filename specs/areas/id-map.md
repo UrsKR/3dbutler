@@ -449,3 +449,39 @@ INE-05), INE-34 (from DEP-14, INE-06 and INE-07). What SPEC-063 says about singl
 | SPEC-063 AC-3 | AC-EDT-05 |
 | SPEC-063 AC-9, AC-11 | AC-EDT-03, AC-EDT-04 |
 | SPEC-063 AC-12, AC-13 | AC-EDT-07 |
+
+## Overview (SPEC-005, and SPEC-018, SPEC-031, SPEC-059 in part)
+
+| Old | New |
+|-----|-----|
+| OVR-03 | OVR-02 |
+| OVR-08a | withdrawn |
+| OVR-10 | OVR-17, OVR-11 |
+| OVR-13 | DEP-02 |
+| OVR-14 | DEP-03 |
+| OVR-20 | section "Out of scope" |
+| OWN-01 to OWN-03, OWN-08 (SPEC-031) | area "Details pages and editing" |
+| OWN-06 (SPEC-031) | section "Decisions" |
+| OWN-07 (SPEC-031) | OVR-04 |
+| OWN-09 (SPEC-031) | OWN-05; area "Groups", section "Decisions" |
+| SUB-07 (filter) | OVR-08 |
+
+New IDs for parts of old ones: OVR-21 (from OVR-04, OVR-05, OWN-04), OVR-22 (from OVR-04, OVR-07).
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-005 AC-1 | AC-OVR-01 |
+| SPEC-005 AC-2 | AC-OVR-05 |
+| SPEC-005 AC-2a | AC-OVR-08 |
+| SPEC-005 AC-3 | AC-OVR-06 |
+| SPEC-005 AC-4 | AC-OVR-04 |
+| SPEC-005 AC-5 | AC-OVR-02 |
+| SPEC-005 AC-6 | AC-OVR-07 |
+| SPEC-005 AC-8 | AC-CAT-03 |
+| SPEC-005 AC-9 | AC-OVR-13 |
+| SPEC-005 AC-10 | AC-OVR-12 |
+| SPEC-031 AC-1 to AC-3, AC-9 | area "Details pages and editing" |
+| SPEC-031 AC-4, AC-5, AC-7 | AC-OVR-03 |
+| SPEC-031 AC-6 | AC-OVR-08 |
+| SPEC-031 AC-8 | AC-OVR-05 |
+| SPEC-059 AC-5 | AC-OVR-07 |
