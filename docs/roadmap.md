@@ -56,6 +56,26 @@ Order approved by the user on 2026-12-13.
 
 Steps 26 to 31 come after version 1.3.0, in the order the user named them; the order can still change.
 
+## Maintenance before step 26 (user, 2026-12-26)
+
+No new features meanwhile; each part is finished before the next one starts.
+
+- **M1, specs:** one spec per functional area that describes only how 3D Butler works today, in `specs/areas/`, in place
+  of the specs per step. Requirement IDs stay, except the double prefixes `APP` and `OWN`; acceptance criteria get unique
+  IDs; `specs/areas/id-map.md` says where old IDs went. The state before is kept in the tag `v1.3.0`. Contradictions are
+  checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
+  built and is then merged into its area. The user approved the form with the first area (2026-12-26);
+  the others follow one by one. Done: Categories; Library, records and deleting. In review: File and part names
+  (Q-401 to Q-406). The errors found on the way (Q-395, Q-396, Q-398 to Q-400) are corrected in version 1.3.1
+  (built 2026-12-26).
+- **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
+  behaviour does not change.
+- **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check
+  different things get different names. Each refactoring of tests follows this order (user, 2026-12-26):
+  a) make a small change to the production code so that the test to be refactored must fail; b) see it fail;
+  c) refactor the test, without touching the production code; d) see it fail again; e) revert the change of a);
+  f) see it pass. If it does not fail in d) or does not pass in f), the refactoring is reverted, since it broke the test.
+
 ## Step 2 sub-steps (approved 2026-12-14, Q-078)
 
 Each sub-step is specified, tested and reviewed on its own. Sub-steps without a

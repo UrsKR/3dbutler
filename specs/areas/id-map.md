@@ -1,0 +1,178 @@
+# Where the old IDs went
+
+Working list for the maintenance M1 to M3: code and tests still name the old IDs. It is deleted when they are adapted.
+IDs that are not listed are unchanged.
+
+## Categories (SPEC-017, SPEC-048, SPEC-062)
+
+| Old | New |
+|-----|-----|
+| CAT-06 | DEP-08, DEP-09 |
+| CAT-07 | DEP-02, DEP-05 |
+| CAT-08 | withdrawn |
+| CAT-11 | withdrawn; TRL-12 |
+| DEP-01 | CAT-01 |
+| DEP-07 | CAT-09, CAT-13 |
+| DEP-10 | CAT-05, LIB-19 |
+| DEP-11, DEP-12 | area "Adding and importing" |
+| DEP-17, DEP-21 | area "Groups" |
+| DEP-18 | dropped: describes that something was removed |
+| TRL-07 | area "Details pages and editing" |
+| SPEC-017 D-1 | withdrawn; TRL-05, DEP-06 |
+| SPEC-017 D-2 | CAT-09, CAT-04 |
+| SPEC-017 D-3 | CAT-13 |
+| SPEC-017 D-4, D-8 | LIB-16 |
+| SPEC-017 D-5 | LIB-19 |
+| SPEC-017 D-6 | DEP-08 |
+| SPEC-017 D-7 | withdrawn; CAT-13, DEP-22 |
+| SPEC-017 D-9 | DEP-08, CAT-12 |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-017 AC-1, AC-2 | AC-CAT-01 |
+| SPEC-017 AC-3, AC-9 | AC-CAT-09 |
+| SPEC-017 AC-4 | AC-CAT-03 |
+| SPEC-017 AC-5 | withdrawn |
+| SPEC-017 AC-6 | AC-CAT-08, AC-CAT-09 |
+| SPEC-017 AC-7 | AC-CAT-10 |
+| SPEC-017 AC-8 | AC-CAT-11 |
+| SPEC-017 AC-10, AC-12 | AC-CAT-17 |
+| SPEC-017 AC-11 | withdrawn; AC-CAT-20, AC-CAT-21 |
+| SPEC-048 AC-1 | AC-CAT-01, AC-CAT-02 |
+| SPEC-048 AC-2, AC-3 | AC-CAT-03 |
+| SPEC-048 AC-4 | AC-CAT-04, AC-CAT-05 |
+| SPEC-048 AC-5, AC-6 | AC-CAT-08 |
+| SPEC-048 AC-7 | AC-CAT-17 |
+| SPEC-048 AC-8 | AC-CAT-18; its second half withdrawn (AC-CAT-20, AC-CAT-21) |
+| SPEC-048 AC-9, AC-10 | area "Adding and importing" |
+| SPEC-048 AC-11 | withdrawn |
+| SPEC-048 AC-12, AC-13, AC-14 | AC-CAT-12, AC-CAT-17 |
+| SPEC-048 AC-15 | AC-CAT-13 |
+| SPEC-048 AC-16 | AC-CAT-14 |
+| SPEC-048 AC-17, AC-21 | area "Groups" |
+| SPEC-048 AC-18 | AC-CAT-15 |
+| SPEC-048 AC-19 | AC-CAT-16 |
+| SPEC-048 AC-20 | AC-CAT-19 |
+| SPEC-048 AC-22 | AC-CAT-20 |
+| SPEC-048 AC-23 | AC-CAT-21 |
+| SPEC-062 AC-1, AC-2, AC-5 | AC-CAT-05, AC-CAT-16 |
+| SPEC-062 AC-3 | AC-CAT-12 |
+| SPEC-062 AC-4 | AC-CAT-14 |
+| SPEC-062 AC-6 | AC-CAT-06 |
+| SPEC-062 AC-7 | area "Details pages and editing" |
+| SPEC-062 AC-8 | AC-CAT-16; trail: TRL-10 |
+| SPEC-062 AC-9 | AC-CAT-13 |
+| SPEC-062 AC-10 | AC-CAT-07 |
+
+## Library, records and deleting (SPEC-001, SPEC-002, SPEC-029, SPEC-059 in part)
+
+| Old | New |
+|-----|-----|
+| LIB-03, LIB-08 | area "Groups" |
+| LIB-07 | area "Adding and importing" (ADD-01) |
+| LIB-14, LIB-14a | area "File and part names" |
+| LIB-15 | CAT-04 |
+| LIB-17 | DEP-19, TRL-05 |
+| MOD-04 | area "Details pages and editing" |
+| MOD-08 | TRS-02, TRS-05 |
+| MOD-10 | dropped; MOD-07 |
+| TRS-01a | TRS-01 |
+| TRS-02a | withdrawn; TRS-05 |
+| TRS-03 | LIB-19 |
+| DLG-13 | TRS-05 |
+| SUB-02 | area "Details pages and editing" |
+| SUB-03, SUB-04, SUB-05, SUB-06 | area "File and part names" |
+| SUB-07 | areas "Overview" and "Previews and thumbnails" |
+| SUB-08, SUB-09 | area "Adding and importing" |
+| SPEC-001 D-1 to D-6 | area "File and part names"; the undoing of D-5 also LIB-16 |
+| SPEC-029 D-1, D-2 | area "Details pages and editing" |
+| SPEC-029 D-3 | section "Decisions" |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-001 AC-1 | AC-LIB-01 |
+| SPEC-001 AC-2, AC-3 | AC-LIB-02 |
+| SPEC-001 AC-4 | AC-LIB-03 |
+| SPEC-001 AC-5 | AC-CAT-01 |
+| SPEC-001 AC-7 | AC-CAT-09 |
+| SPEC-001 AC-8 | AC-LIB-07 |
+| SPEC-001 AC-9 | AC-LIB-04 |
+| SPEC-001 AC-10 | AC-LIB-05 |
+| SPEC-001 AC-11 | AC-LIB-06 |
+| SPEC-001 AC-12 | withdrawn: such a folder is asked about; area "Sorting out folders" |
+| SPEC-001 AC-6, AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-21, AC-22, AC-23 | area "File and part names" |
+| SPEC-002 AC-1 | AC-LIB-10 |
+| SPEC-002 AC-2 | area "Details pages and editing" |
+| SPEC-002 AC-3 | AC-LIB-11 |
+| SPEC-002 AC-4, AC-6 | AC-LIB-12 |
+| SPEC-002 AC-5 | AC-LIB-13 |
+| SPEC-002 AC-7 | dropped with MOD-10 |
+| SPEC-029 AC-1, AC-2 | AC-LIB-15 |
+| SPEC-029 AC-3 | AC-LIB-16 |
+| SPEC-029 AC-4, AC-6 | AC-LIB-17 |
+| SPEC-029 AC-5 | AC-LIB-18 |
+| SPEC-029 AC-7 | area "Details pages and editing" |
+| SPEC-059 AC-1, AC-2, AC-3, AC-4, AC-7, AC-9 | area "File and part names" |
+| SPEC-059 AC-5 | area "Overview" |
+| SPEC-059 AC-6, AC-8 | area "Adding and importing" |
+| SPEC-059 AC-10 | area "Details pages and editing" |
+| SPEC-061 AC-10 | AC-LIB-18 |
+
+## File and part names (SPEC-027, SPEC-034, SPEC-045, SPEC-001 and SPEC-059 in part)
+
+| Old | New |
+|-----|-----|
+| PRT-06 | SPEC-058 (deferred) |
+| PRT-07 | LIB-14, rule 2 (before: rule 0) |
+| PRT-10 | LIB-14, rules 3 and 6 |
+| TDY-06 | LIB-16, PRT-02, LIB-14, TDY-02 |
+| SUB-04 | PRT-09 |
+| SUB-05 | PNF-01 |
+| SUB-06 | LIB-14, PRT-11 |
+| LIB-14 rule 0 | LIB-14, rule 2 |
+| LIB-14 rule 1 | LIB-14, rules 1 and 3 |
+| LIB-14 rule 2 | LIB-14, rules 4 and 5 |
+| SPEC-001 D-1 | LIB-14a; the dialog: area "Details pages and editing" |
+| SPEC-001 D-2, D-4, D-6 | LIB-14 |
+| SPEC-001 D-3 | section "Decisions" |
+| SPEC-001 D-5 | LIB-16 |
+| SPEC-027 D-1 | PRT-01 |
+| SPEC-027 D-2 | PRT-03 |
+| SPEC-027 D-3 | PRT-09 |
+| SPEC-027 D-4 | PRT-08 |
+| SPEC-027 D-5 | PRT-05 |
+| SPEC-027 D-6 | PRT-11 |
+| SPEC-034 D-1 | TDY-02 |
+| SPEC-034 D-2 | TDY-01, TDY-04 |
+| SPEC-034 D-3 | TDY-03, TDY-05 |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-001 AC-6 | AC-NAM-12 |
+| SPEC-001 AC-13, AC-19 | AC-NAM-15 |
+| SPEC-001 AC-14, AC-23 | AC-NAM-13 |
+| SPEC-001 AC-15, AC-20 | AC-NAM-19 |
+| SPEC-001 AC-16 | AC-NAM-14 |
+| SPEC-001 AC-17, AC-21 | AC-NAM-20 |
+| SPEC-001 AC-18 | AC-NAM-16 |
+| SPEC-001 AC-22 | AC-NAM-18 |
+| SPEC-027 AC-1 | AC-NAM-22 |
+| SPEC-027 AC-2, AC-4, AC-8 | AC-NAM-01 |
+| SPEC-027 AC-3, AC-7 | AC-NAM-07 |
+| SPEC-027 AC-5 | AC-NAM-02 |
+| SPEC-027 AC-6 | AC-NAM-21 |
+| SPEC-027 AC-9 | AC-NAM-03 |
+| SPEC-027 AC-10 | AC-NAM-04 |
+| SPEC-034 AC-1, AC-3 | AC-NAM-22 |
+| SPEC-034 AC-2 | AC-NAM-23 |
+| SPEC-034 AC-4, AC-5, AC-7 | AC-NAM-24 |
+| SPEC-034 AC-6 | AC-NAM-25 |
+| SPEC-034 AC-8 | AC-NAM-13, TDY-02 |
+| SPEC-045 AC-1, AC-2, AC-4, AC-7 | AC-NAM-08 |
+| SPEC-045 AC-3, AC-6 | AC-NAM-10 |
+| SPEC-045 AC-5 | AC-NAM-11 |
+| SPEC-059 AC-1, AC-2 | AC-NAM-05 |
+| SPEC-059 AC-3 | AC-NAM-02, AC-NAM-09 |
+| SPEC-059 AC-4 | AC-NAM-17 |
+| SPEC-059 AC-7 | AC-NAM-06 |
+| SPEC-059 AC-9 | AC-NAM-03 |

@@ -1,0 +1,5 @@
+{# TRS-02: what is deleted beyond the files shown #}
+{% macro and_other_files(count) %}{% if count %} and <strong>{{ count|plural("other file") }} that 3D Butler does not show</strong>{% endif %}{% endmacro %}
+{% macro other_models(names) %}{% if names %}
+  <p class="warning">The folder also holds {% if names|length == 1 %}another model, which is deleted too{% else %}{{ names|length }} other models, which are deleted too{% endif %}: {{ names|join(", ") }}.</p>
+{% endif %}{% endmacro %}

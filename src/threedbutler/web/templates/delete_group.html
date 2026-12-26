@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_not_shown.html" import and_other_files, other_models %}
 {% block title %}Delete {{ group.record.title }} - 3D Butler{% endblock %}
 {% block content %}
 <section class="narrow" data-keys>
@@ -6,7 +7,8 @@
   {# SPEC-014 GRP-18; SPEC-061 DLG-10 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="folder-line">Folder: <code>{{ group.directory }}</code></p>
-  <p>Deletes the group folder with {{ group.member_models|length|plural("member") }} and {{ group.all_files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <p>Deletes the group folder for good, with {{ group.member_models|length|plural("member") }}, {{ group.all_files|length|plural("file") }} of the group and its members{{ and_other_files(not_shown) }}. Deleted files cannot be restored.</p>
+  {{- other_models(others) }}
   <form method="post" action="/groups/{{ group.record.id }}/delete" class="form">
     <div class="buttons decide">
       <a class="button" href="/groups/{{ group.record.id }}" data-cancel autofocus>Cancel</a>

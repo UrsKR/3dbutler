@@ -102,6 +102,9 @@ def plan_relocation(root: Path, old_levels, new_levels) -> Relocation:
         for entry in parent_folder.iterdir():
             if entry != folder and names_equal(entry.name, name):
                 here = label([*(level.name for level in parent), entry.name])
+                if entry.is_dir() and folder_ignored(entry):  # CAT-15
+                    raise RenameRefused(f"{here} is ignored; 3D Butler does not show what is in it.",
+                                        "Ignored folder in path")
                 if not _is_level(entry):
                     raise RenameRefused(f"{here} already exists and is not a category level.", "Already exists")
                 _check_clashes(root, folder, entry)  # DEP-22: merged with

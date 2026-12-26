@@ -39,7 +39,7 @@ def _own(folder: Path) -> tuple[ModelRecord | GroupRecord | None, bool]:
     for name, read in ((SIDECAR_NAME, read_sidecar), (GROUP_RECORD_NAME, read_group_record)):
         if (folder / name).is_file():
             try:
-                return _checked(read(folder)), False
+                return _checked(read(folder, strict=False)), False
             except SidecarError:
                 return None, True
     return None, False

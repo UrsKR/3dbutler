@@ -4,7 +4,9 @@ DEP-13). Only reads; the folders are created by the import and the move."""
 from dataclasses import dataclass
 from pathlib import Path
 
+from .filetypes import is_ignored
 from .groups import GROUP_RECORD_NAME
+from .ignoring import folder_ignored
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
 
@@ -80,6 +82,11 @@ def resolve_levels(root: Path, levels) -> list[Level]:
             raise PathRefused(f"{here} is a model folder, not a category.", "Model folder in path")
         if (folder / GROUP_RECORD_NAME).exists():
             raise PathRefused(f"{here} is a group folder, not a category.", "Group folder in path")
+        if is_ignored(folder.name):  # CAT-15: its models would no longer be in the library
+            raise PathRefused(f"{here} is a hidden folder; 3D Butler does not show what is in it.",
+                              "Hidden folder in path")
+        if folder_ignored(folder):
+            raise PathRefused(f"{here} is ignored; 3D Butler does not show what is in it.", "Ignored folder in path")
         resolved.append(Level(folder.name, folder, folder.exists()))
         parent = folder
     return resolved

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_not_shown.html" import and_other_files, other_models %}
 {% block title %}Delete {{ model.record.title }} - 3D Butler{% endblock %}
 {% block content %}
 <section class="narrow" data-keys>
@@ -6,7 +7,8 @@
   {# SPEC-029 TRS-02, D-2; SPEC-061 DLG-10, DLG-13 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="folder-line">Folder: <code>{{ model.directory }}</code></p>
-  <p><strong>Delete model and files</strong> deletes the folder with {{ model.files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
+  <p><strong>Delete model and files</strong> deletes the folder for good, with {{ model.files|length|plural("file") }} of this model{{ and_other_files(not_shown) }}. Deleted files cannot be restored.</p>
+  {{- other_models(others) }}
   <p><strong>Forget this model</strong> deletes nothing: the folder is ignored from now on, so that 3D Butler no longer shows the model. You can bring it back in the settings.</p>
   <form method="post" action="/models/{{ model.record.id }}/delete" class="form">
     <div class="buttons decide">

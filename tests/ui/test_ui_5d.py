@@ -80,7 +80,7 @@ def test_edit_rename_thumbnail_and_delete(page, live):
 
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="Delete group").click()
-    expect(page.get_by_text("2 members and 2 files")).to_be_visible()
+    expect(page.get_by_text("2 members, 2 files of the group and its members")).to_be_visible()
     page.get_by_role("button", name="Delete group, members and files").click()
     expect(page.get_by_role("status")).to_contain_text("was deleted with its files")
     assert not (library / "Home").exists()  # AC-14, LIB-19

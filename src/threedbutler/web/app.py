@@ -40,6 +40,7 @@ from ..deleting import (
     delete_group,
     delete_model,
     forget_model,
+    not_shown,
     remove_if_empty,
 )
 from ..discovery import LABEL, AdoptionReport
@@ -308,6 +309,8 @@ class AppState:
         with self._lock:
             if self._library is None or self._library.root != root:
                 self._library = Library(root)
+            elif not root.is_dir():  # LIB-11: e.g. the drive was disconnected; the index is kept for its return
+                raise LibraryNotFound(root)
             return self._library
 
     def rescan(self, adopt: bool = False) -> None:
@@ -1481,7 +1484,10 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return RedirectResponse(f"/groups/{group_id}", status_code=303)
 
     def group_delete_page(request: Request, group, status_code: int = 200, error: str | None = None):
-        return render(request, "delete_group.html", status_code=status_code, group=group, error=error)
+        members = [m.directory for m in group.member_models]
+        hidden, others = not_shown(group.directory, len(group.all_files), members)  # TRS-02
+        return render(request, "delete_group.html", status_code=status_code, group=group, error=error,
+                      not_shown=hidden, others=others)
 
     @app.get("/groups/{group_id}/delete")
     def group_delete_get(request: Request, group_id: str):
@@ -2025,7 +2031,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
 
     def delete_page(request: Request, model, status_code: int = 200, error: str | None = None):
-        return render(request, "delete_model.html", status_code=status_code, model=model, error=error)
+        hidden, others = not_shown(model.directory, len(model.files))  # TRS-02
+        return render(request, "delete_model.html", status_code=status_code, model=model, error=error,
+                      not_shown=hidden, others=others)
 
     @app.get("/models/{model_id}/delete")
     def delete_get(request: Request, model_id: str):

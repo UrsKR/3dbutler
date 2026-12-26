@@ -11,6 +11,7 @@ from .sidecar import (
     SIDECAR_NAME,
     ModelRecord,
     SidecarError,
+    known_fields,
     now_iso,
     read_sidecar,
     write_json,
@@ -49,7 +50,7 @@ class GroupRecord:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict) -> "GroupRecord":
+    def from_dict(cls, data: dict, strict: bool = True) -> "GroupRecord":
         version = data.get("schema_version", 1)
         if not isinstance(version, int) or version > SCHEMA_VERSION:
             raise SidecarError(f"written by a newer 3D Butler (schema version {version})")
@@ -57,7 +58,7 @@ class GroupRecord:
             raise SidecarError("missing id")
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             raise SidecarError("missing title")
-        known = {name: data[name] for name in _KNOWN if name in data and data[name] is not None}
+        known = known_fields(data, _KNOWN, strict)
         extra = {k: v for k, v in data.items() if k not in _KNOWN and k != "schema_version"}
         try:
             return cls(**known, extra=extra)
@@ -65,7 +66,7 @@ class GroupRecord:
             raise SidecarError(str(error)) from error
 
 
-def read_group_record(directory: Path) -> GroupRecord:
+def read_group_record(directory: Path, strict: bool = True) -> GroupRecord:
     path = directory / GROUP_RECORD_NAME
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -73,7 +74,7 @@ def read_group_record(directory: Path) -> GroupRecord:
         raise SidecarError(f"{path}: {error}") from error
     if not isinstance(data, dict):
         raise SidecarError(f"{path}: not a JSON object")
-    return GroupRecord.from_dict(data)
+    return GroupRecord.from_dict(data, strict)
 
 
 def write_group_record(directory: Path, record: GroupRecord) -> None:

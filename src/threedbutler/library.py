@@ -155,7 +155,7 @@ class ModelEntry:
     @property
     def search_texts(self) -> list[str]:
         record = self.record
-        return [t for t in (record.title, record.creator_name, record.description, *self.path,  # DEP-05
+        return [t for t in (record.title, record.creator_name, record.description, self.location,  # DEP-05
                             *record.keywords) if t]
 
     @property
@@ -262,7 +262,7 @@ class GroupEntry:
 
     @property
     def search_texts(self) -> list[str]:
-        own = [t for t in (self.record.title, self.record.description, *self.path) if t]
+        own = [t for t in (self.record.title, self.record.description, self.location) if t]
         return own + [t for m in self.member_models for t in m.search_texts]
 
 

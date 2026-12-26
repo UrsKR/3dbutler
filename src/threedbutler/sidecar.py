@@ -24,6 +24,25 @@ class SidecarError(Exception):
     """A sidecar file cannot be read."""
 
 
+_TEXT_LISTS = ("keywords", "source_urls")
+
+
+def known_fields(data: dict, names: tuple[str, ...], strict: bool = True) -> dict:
+    """The fields of a model's or group's record that this version knows, without the empty ones (null). A field that
+    holds something else than it should, e.g. after a change by hand, makes the record unreadable (MOD-11), unless strict is off."""
+    known = {name: data[name] for name in names if data.get(name) is not None}
+    for name, value in known.items() if strict else ():
+        if name in _TEXT_LISTS:
+            fits, wanted = isinstance(value, list) and all(isinstance(v, str) for v in value), "a list of texts"
+        elif name == "file_info":
+            fits, wanted = isinstance(value, dict), "an object with an entry per file"
+        else:
+            fits, wanted = isinstance(value, str), "a text"
+        if not fits:
+            raise SidecarError(f"the field {name} is not {wanted}")
+    return known
+
+
 def now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -58,7 +77,7 @@ class ModelRecord:
         return data
 
     @classmethod
-    def from_dict(cls, data: dict) -> "ModelRecord":
+    def from_dict(cls, data: dict, strict: bool = True) -> "ModelRecord":
         version = data.get("schema_version", 1)
         if not isinstance(version, int) or version > SCHEMA_VERSION:
             raise SidecarError(f"written by a newer 3D Butler (schema version {version})")
@@ -66,7 +85,7 @@ class ModelRecord:
             raise SidecarError("missing id")
         if not isinstance(data.get("title"), str) or not data["title"].strip():
             raise SidecarError("missing title")
-        known = {name: data[name] for name in _KNOWN if name in data and data[name] is not None}
+        known = known_fields(data, _KNOWN, strict)
         extra = {k: v for k, v in data.items() if k not in _KNOWN and k != "schema_version"}
         try:
             return cls(**known, extra=extra)
@@ -74,7 +93,8 @@ class ModelRecord:
             raise SidecarError(str(error)) from error
 
 
-def read_sidecar(directory: Path) -> ModelRecord:
+def read_sidecar(directory: Path, strict: bool = True) -> ModelRecord:
+    """strict=False only for records from outside, whose wrong values the caller leaves out (SPEC-050 CLN-17)."""
     path = directory / SIDECAR_NAME
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -82,7 +102,7 @@ def read_sidecar(directory: Path) -> ModelRecord:
         raise SidecarError(f"{path}: {error}") from error
     if not isinstance(data, dict):
         raise SidecarError(f"{path}: not a JSON object")
-    return ModelRecord.from_dict(data)
+    return ModelRecord.from_dict(data, strict)
 
 
 def write_sidecar(directory: Path, record: ModelRecord) -> None:
