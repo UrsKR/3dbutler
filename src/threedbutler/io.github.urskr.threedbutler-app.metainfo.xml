@@ -28,25 +28,22 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.3.2" date="2026-12-26">
+    <release version="1.4.0" date="2026-12-26">
       <description>
         <ul>
-          <li>Renaming replaces the old title in file names only as a whole word, no longer within a longer one</li>
-          <li>File names can be tidied when another model of the same name is in the category</li>
-          <li>A G-code file with the name of a model file is always renamed together with it</li>
-          <li>Renaming a model with sub-folders no longer removes part names</li>
-          <li>The list of orphaned part names is gone; a file that comes back still has its part name</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.3.1" date="2026-12-26">
-      <description>
-        <ul>
+          <li>Print details of G-code files are shown on the page of a group, too</li>
+          <li>The overview can be filtered by image files</li>
+          <li>A message appears when a file cannot be opened, or when hidden files are left out while adding files</li>
+          <li>More types of programs and scripts are never opened from 3D Butler</li>
           <li>Before deleting, 3D Butler says when a folder holds files or models it does not show</li>
-          <li>Models can no longer be moved into ignored or hidden folders, where they disappeared from the library</li>
           <li>A message appears when the library folder cannot be reached any more, e.g. after a drive was disconnected</li>
-          <li>One damaged 3dbutler.json no longer stops the whole library from being shown</li>
+          <li>Renaming replaces the old title in file names only as a whole word and keeps part names in models with sub-folders</li>
+          <li>A G-code file with the name of a model file is always renamed together with it</li>
+          <li>File names can be tidied when another model of the same name is in the category</li>
+          <li>The list of orphaned part names is gone; a file that comes back still has its part name</li>
+          <li>Models can no longer be moved into ignored or hidden folders</li>
           <li>The search finds a whole category path, like "Home / Kitchen"</li>
+          <li>One damaged 3dbutler.json no longer stops the whole library from being shown</li>
         </ul>
       </description>
     </release>

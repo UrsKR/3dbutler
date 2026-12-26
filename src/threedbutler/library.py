@@ -20,6 +20,7 @@ from .filetypes import (
     classify,
     filter_types,
     is_ignored,
+    is_image,
     is_model_file,
     model_types_text,
     type_key,
@@ -100,8 +101,15 @@ class FileEntry:
     modified: datetime
 
 
-OTHER_FILES = "other"  # file type filter key for other files (OTH-06)
-OTHER_FILES_LABEL = "Other files"
+IMAGE_FILES = "image"  # file type filter keys for all types of images and for other files (FIL-02)
+OTHER_FILES = "other"
+
+
+def filter_keys(files: list[FileEntry]) -> set[str]:
+    """FIL-02: the entries of the file type filter that these files match."""
+    keys = {type_key(f.name) for f in files} - {None}
+    keys |= {IMAGE_FILES if is_image(f.name) else OTHER_FILES for f in files if f.category is FileCategory.OTHER}
+    return keys
 
 
 @dataclass
@@ -171,11 +179,7 @@ class ModelEntry:
 
     @property
     def filter_keys(self) -> set[str]:
-        """Keys this model matches in the file type filter, including OTHER_FILES (OTH-06)."""
-        keys = set(self.type_keys)
-        if any(f.category is FileCategory.OTHER for f in self.files):
-            keys.add(OTHER_FILES)
-        return keys
+        return filter_keys(self.files)
 
 
 @dataclass
@@ -241,10 +245,7 @@ class GroupEntry:
 
     @property
     def filter_keys(self) -> set[str]:
-        keys = set(self.type_keys)
-        if any(f.category is FileCategory.OTHER for f in self.all_files):
-            keys.add(OTHER_FILES)
-        return keys
+        return filter_keys(self.all_files)
 
     @property
     def created_at(self) -> str:
@@ -809,7 +810,7 @@ class Library:
 
     def file_type_counts(self) -> list[tuple[str, str, int]]:
         """(key, label, number of models) for the file type filter (OVR-08)."""
-        offered = [*filter_types(), (OTHER_FILES, OTHER_FILES_LABEL)]  # OTH-06: other files last
+        offered = [*filter_types(), (IMAGE_FILES, "Image files"), (OTHER_FILES, "Other files")]  # FIL-02
         return [(key, label, sum(1 for m in self.cards if key in m.filter_keys)) for key, label in offered]
 
     def own_creation_count(self) -> int:

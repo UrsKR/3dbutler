@@ -4,6 +4,7 @@
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
 {% from "_page_guide.html" import page_guide %}
+{% from "_print_details.html" import print_details %}
 {% block title %}{{ model.record.title }} - 3D Butler{% endblock %}
 {% macro value(text) %}{% if text %}{{ text }}{% else %}<span class="unset">not set</span>{% endif %}{% endmacro %}
 {% block scripts %}<script src="{{ static('sections.js') }}" defer></script>
@@ -170,19 +171,7 @@
     {% else %}
     <p>No files.</p>
     {% endif %}
-    {% for name, (anchor, d) in print_blocks.items() %}{# SPEC-025 GCO-02, GCO-07 #}
-    <section class="print-details" id="{{ anchor }}" aria-label="Print details: {{ name }}">
-      <h3>Print details: {{ name }}</h3>
-      <dl>
-        {% if d.print_time %}<dt>Print time</dt><dd>{{ d.print_time }}</dd>{% endif %}
-        {% if d.filament or d.material %}<dt>Filament</dt><dd>{{ [d.filament, d.material]|select|join(" ") }}</dd>{% endif %}
-        {% if d.printer %}<dt>Printer</dt><dd>{{ d.printer }}</dd>{% endif %}
-        {% if d.layer_height %}<dt>Layer height</dt><dd>{{ d.layer_height }}</dd>{% endif %}
-        {% if d.nozzle %}<dt>Nozzle</dt><dd>{{ d.nozzle }}</dd>{% endif %}
-        {% if d.slicer %}<dt>Sliced with</dt><dd>{{ d.slicer }}</dd>{% endif %}
-      </dl>
-    </section>
-    {% endfor %}
+    {{ print_details(print_blocks) }}
   </section>
   <details class="more-info">{# INE-28 #}
     <summary>More information</summary>

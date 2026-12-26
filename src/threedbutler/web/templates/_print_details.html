@@ -1,0 +1,16 @@
+{# What the slicer wrote into G-code files (GCO-02, GCO-07), on the page of a model and of a group. #}
+{% macro print_details(blocks) %}
+{% for name, (anchor, d) in blocks.items() %}
+<section class="print-details" id="{{ anchor }}" aria-label="Print details: {{ name }}">
+  <h3>Print details: {{ name }}</h3>
+  <dl>
+    {% if d.print_time %}<dt>Print time</dt><dd>{{ d.print_time }}</dd>{% endif %}
+    {% if d.filament or d.material %}<dt>Filament</dt><dd>{{ [d.filament, d.material]|select|join(" ") }}</dd>{% endif %}
+    {% if d.printer %}<dt>Printer</dt><dd>{{ d.printer }}</dd>{% endif %}
+    {% if d.layer_height %}<dt>Layer height</dt><dd>{{ d.layer_height }}</dd>{% endif %}
+    {% if d.nozzle %}<dt>Nozzle</dt><dd>{{ d.nozzle }}</dd>{% endif %}
+    {% if d.slicer %}<dt>Sliced with</dt><dd>{{ d.slicer }}</dd>{% endif %}
+  </dl>
+</section>
+{% endfor %}
+{% endmacro %}

@@ -13,9 +13,19 @@ import sys
 from pathlib import Path, PurePath
 from typing import Protocol
 
-# FIL-11: never started through 3D Butler
-PROGRAM_EXTENSIONS = {".app", ".exe", ".bat", ".cmd", ".com", ".command", ".sh", ".ps1", ".msi", ".jar",
-                      ".scr", ".vbs", ".appimage", ".run", ".pkg", ".dmg", ".lnk"}
+# FIL-11: never started through 3D Butler. Only the extension counts (user, 2026-12-26).
+PROGRAM_EXTENSIONS = {
+    # Windows
+    ".bat", ".cmd", ".com", ".cpl", ".exe", ".hta", ".js", ".jse", ".lnk", ".msc", ".msi", ".msix", ".msp", ".pif",
+    ".ps1", ".reg", ".scr", ".vbe", ".vbs", ".wsf", ".wsh",
+    # macOS
+    ".action", ".app", ".applescript", ".command", ".dmg", ".mpkg", ".pkg", ".scpt", ".terminal", ".tool", ".workflow",
+    # Linux
+    ".appimage", ".deb", ".desktop", ".flatpakref", ".rpm", ".run", ".snap",
+    # scripts and programs for several systems
+    ".bash", ".csh", ".fish", ".jar", ".jnlp", ".ksh", ".pl", ".py", ".pyc", ".pyw", ".rb", ".sh", ".zsh",
+}
+OPEN_TIMEOUT = 1  # seconds to wait for the answer of the system (Q-408)
 
 
 def is_program_file(name: str) -> bool:
@@ -46,21 +56,26 @@ class Opener(Protocol):
 
 
 class SystemOpener:
-    """Starts the commands without waiting for them; raises OSError if a command is missing."""
+    """Starts the commands; raises OSError if a command is missing or a file cannot be opened."""
 
     def __init__(self, platform: str = sys.platform):
         self.platform = platform
 
-    def _start(self, argv: list[str]) -> None:
-        subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         start_new_session=True)
+    def _start(self, argv: list[str]) -> subprocess.Popen:
+        return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
 
     def open(self, path: Path) -> None:
         argv = open_command(path, self.platform)
         if argv is None:
             os.startfile(str(path))  # Windows only
-        else:
-            self._start(argv)
+            return
+        try:
+            failed = self._start(argv).wait(timeout=OPEN_TIMEOUT) != 0
+        except subprocess.TimeoutExpired:
+            return  # xdg-open can run as long as the program does
+        if failed:
+            raise OSError("no program is set up for this type of file, or the program could not be started.")
 
     def reveal(self, directory: Path) -> None:
         self._start(reveal_command(directory, self.platform))

@@ -35,9 +35,17 @@ def test_reveal_commands(tmp_path):
     assert reveal_command(tmp_path, "linux") == ["xdg-open", str(tmp_path)]
 
 
-def test_system_opener_starts_without_waiting(monkeypatch, tmp_path):
+def test_system_opener_starts_the_command(monkeypatch, tmp_path):
     started = []
-    monkeypatch.setattr(system.subprocess, "Popen", lambda argv, **kw: started.append((argv, kw)))
+
+    class Done:
+        def __init__(self, argv, **kwargs):
+            started.append((argv, kwargs))
+
+        def wait(self, timeout=None):
+            return 0
+
+    monkeypatch.setattr(system.subprocess, "Popen", Done)
     SystemOpener(platform="darwin").open(tmp_path / "a.stl")
     argv, kwargs = started[0]
     assert argv == ["open", str(tmp_path / "a.stl")]

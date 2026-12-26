@@ -1,11 +1,17 @@
 """Adding files to an existing model (SPEC-003 FIL-05, FIL-05a; SPEC-018 OTH-03)."""
 
 import shutil
+from collections.abc import Iterable
 from pathlib import Path
 
 from .filetypes import is_ignored
 from .importer import UploadedFile, _base_name
 from .naming import sanitize_name, unique_name
+
+
+def left_out(names: Iterable[str]) -> list[str]:
+    """FIL-05a (Q-409): the hidden and system files among them, which are not added."""
+    return [base for name in names if is_ignored(base := _base_name(name))]
 
 
 def add_files(directory: Path, uploads: list[UploadedFile]) -> list[str]:

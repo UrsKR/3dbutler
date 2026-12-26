@@ -55,7 +55,7 @@ from ..editing import (
     fingerprint,
     read_field,
 )
-from ..files import add_files
+from ..files import add_files, left_out
 from ..filetypes import (
     FILE_TYPES,
     FileCategory,
@@ -1269,7 +1269,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         for m in group.member_models:
             labels |= {f"{m.directory.name}/{name}": part
                        for name, part in shown_part_names(m.files, m.record.file_info).items()}
-        return render(request, "group.html", labels=labels, status_code=status_code, group=group, members=members, error=error,
+        blocks = print_blocks(group.directory, [*group.files, *(f for _, found in members for f in found)])
+        return render(request, "group.html", labels=labels, print_blocks=blocks, status_code=status_code, group=group, members=members, error=error,
                       category_paths=path_choices(state.library()),  # DEP-16
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
                       shown=None if shown_picture else shown or group_thumbnail_source(group),
@@ -1330,7 +1331,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         else:
             return render(request, "not_found.html", status_code=404)
         try:
-            (opener.open if action == "open" else opener.reveal)(target)
+            await run_in_threadpool(opener.open if action == "open" else opener.reveal, target)
         except OSError as exc:
             what = "could not be opened" if action == "open" else "could not be opened in the file manager"
             return group_page(request, group, 500, f"{target.name} {what}: {exc.strerror or exc}")
@@ -1364,6 +1365,12 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         target = f"/groups/{group_id}" + (f"?{urlencode({'preview': shown})}" if shown else "")
         return RedirectResponse(target, status_code=303)
 
+    def after_adding(entry, uploads):
+        """Back to "Edit files", which names the files that were left out (Q-409)."""
+        names = left_out(f.filename for f in uploads)
+        return RedirectResponse(f"{entry.url}/edit" + (f"?{urlencode({'left_out': names}, doseq=True)}" if names else ""),
+                                status_code=303)
+
     @app.post("/groups/{group_id}/files")
     async def group_add_files(request: Request, group_id: str):
         """GRP-16: files of the group itself; never into a member."""
@@ -1382,7 +1389,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             for upload in selected:
                 await upload.close()
         state.add(group.directory)
-        return RedirectResponse(f"/groups/{group_id}/edit", status_code=303)
+        return after_adding(group, selected)
 
     def group_edit_page(request: Request, group, status_code: int = 200, error: str | None = None, **typed):
         """GRP-16: the group's own files with part names (never single-part)."""
@@ -1570,13 +1577,13 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record), tidied_along=tidied_along(model.directory),  # TDY-04, TDY-05
                       splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPEC-060
-                      print_blocks=print_blocks(model))  # SPEC-025 GCO-02, GCO-07
+                      print_blocks=print_blocks(model.directory, sorted_files(model.files)))  # SPEC-025 GCO-02, GCO-07
 
     # --- preview and thumbnails (SPEC-009 PRV-01 to PRV-05, PRV-11; D-1, D-2, D-8) -------------
 
-    def print_blocks(model) -> dict:
-        """GCO-02, GCO-07: file name -> (anchor, details) for each G-code file with details, in list order."""
-        found = ((f.name, print_details(model.directory / f.name)) for f in sorted_files(model.files))
+    def print_blocks(directory: Path, files) -> dict:
+        """GCO-02, GCO-07: file name -> (anchor, details) for each G-code file with details, in the given order."""
+        found = ((f.name, print_details(directory / f.name)) for f in files)
         return {name: (f"print-details-{i}", details)
                 for i, (name, details) in enumerate(((n, d) for n, d in found if d), start=1)}
 
@@ -1688,7 +1695,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         if action == "open" and is_program_file(name):
             return details_page(request, library, model, 400, f"{name} is a program file and is not opened by 3D Butler.")
         try:
-            (opener.open if action == "open" else opener.reveal)(target)
+            await run_in_threadpool(opener.open if action == "open" else opener.reveal, target)
         except OSError as exc:
             what = "could not be opened" if action == "open" else "could not be opened in the file manager"
             return details_page(request, library, model, 500, f"{target.name} {what}: {exc.strerror or exc}")
@@ -1714,7 +1721,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             for upload in selected:
                 await upload.close()
         state.add(model.directory)
-        return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
+        return after_adding(model, selected)
 
     # --- the page "Edit files" (SPEC-063 INE-09; SPEC-027 D-1, D-5, D-6; SPEC-002 MOD-09) ----------
 
@@ -1726,7 +1733,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         parts = part_names(record.file_info)
         if changes:
             parts |= changes.names
-        return render(request, "edit_files.html", status_code=status_code, entry=entry, noun=noun, files=files,
+        return render(request, "edit_files.html", left_out=request.query_params.getlist("left_out"), status_code=status_code, entry=entry, noun=noun, files=files,
                       values={"parts": parts},
                       typed=changes is not None, fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
                       part_files=[] if single else files, single=single,

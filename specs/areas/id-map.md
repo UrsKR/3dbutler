@@ -225,3 +225,52 @@ IDs that are not listed are unchanged.
 | SPEC-025 AC-3 | AC-TYP-11 |
 | SPEC-025 AC-4 | AC-TYP-10 |
 | SPEC-025 AC-7, AC-9, AC-10 | area "Previews and thumbnails" |
+
+## Groups (SPEC-014, SPEC-035, SPEC-043, SPEC-048 in part)
+
+| Old | New |
+|-----|-----|
+| GRP-02 | MEM-02, MEM-03 |
+| GRP-03, GRP-22 | MEM-05; area "Adding and importing" (MEM-04) |
+| GRP-05, GRP-06, GRP-07, GRP-11, GRP-19, GRP-21, GRP-23, GRP-29 | withdrawn |
+| GRP-08 | GRP-01 |
+| GRP-14 | area "Previews and thumbnails" |
+| GRP-18 | TRS-02 |
+| GRP-25 | GRP-26 |
+| GRP-27, GRP-28, GRP-30, GRP-31, MEM-04 | area "Adding and importing" |
+| LIB-03, LIB-08 | GRP-01; MEM-02, MEM-03 |
+| DEP-17 | MEM-08 |
+| DEP-21 | GRP-13; area "Details pages and editing" |
+| OWN-01, OWN-02 (SPEC-043) | GRP-32 |
+| OWN-03 (SPEC-043) | GRP-33 |
+| OWN-04, OWN-05 (SPEC-043) | GRP-34 |
+| OWN-06 (SPEC-043) | GRP-35 |
+| OWN-07 (SPEC-043) | GRP-36 |
+| OWN-08 (SPEC-043) | GRP-01, GRP-26 |
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-014 AC-1 to AC-4, AC-20 | withdrawn |
+| SPEC-014 AC-5 | AC-GRP-01 |
+| SPEC-014 AC-6 | AC-GRP-02 |
+| SPEC-014 AC-7 | area "Previews and thumbnails" |
+| SPEC-014 AC-8, AC-9 | AC-GRP-04 |
+| SPEC-014 AC-10 | AC-GRP-10 |
+| SPEC-014 AC-11 | AC-GRP-06 |
+| SPEC-014 AC-12 | AC-GRP-07; area "Library, records and deleting" |
+| SPEC-014 AC-13 | AC-GRP-11, AC-GRP-12 |
+| SPEC-014 AC-14 | TRS-02 |
+| SPEC-014 AC-15 | AC-GRP-20 |
+| SPEC-014 AC-16 | AC-GRP-08 |
+| SPEC-014 AC-17 | AC-GRP-09 |
+| SPEC-014 AC-18, AC-19, AC-21 | area "Adding and importing" |
+| SPEC-035 AC-1, AC-2 | AC-GRP-14 |
+| SPEC-035 AC-3, AC-6 | AC-GRP-16 |
+| SPEC-035 AC-4 | AC-GRP-08, AC-GRP-17 |
+| SPEC-035 AC-5 | AC-GRP-18 |
+| SPEC-035 AC-7 | AC-GRP-20 |
+| SPEC-043 AC-1, AC-3, AC-4, AC-5 | AC-GRP-22 |
+| SPEC-043 AC-2 | AC-GRP-23 |
+| SPEC-043 AC-6, AC-7 | AC-GRP-24 |
+| SPEC-048 AC-17 | AC-GRP-19 |
+| SPEC-048 AC-21 | AC-GRP-05 |

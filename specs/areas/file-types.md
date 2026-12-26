@@ -1,6 +1,6 @@
 # File types
 
-- Status: Draft
+- Status: Approved (user, 2026-12-26)
 - Replaces: SPEC-003, SPEC-012, SPEC-018, SPEC-020, SPEC-021, SPEC-022, SPEC-023, SPEC-025, except what `id-map.md`
   assigns to other areas
 - Related: library, records and deleting (SUB-01); file and part names; previews and thumbnails; overview; details pages
@@ -47,8 +47,8 @@ licenses. 3D Butler knows which is which, shows what it can and hands every file
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FIL-10 | Every file can be opened in the program that the system has set for its type. | Must |
-| FIL-11 | Programs and scripts are not opened, so that a downloaded model cannot start a program through 3D Butler. They have no action "Open", and are refused if it is asked for in another way. These are: `.app`, `.appimage`, `.bat`, `.cmd`, `.com`, `.command`, `.dmg`, `.exe`, `.jar`, `.lnk`, `.msi`, `.pkg`, `.ps1`, `.run`, `.scr`, `.sh`, `.vbs`. | Must |
+| FIL-10 | Every file can be opened in the program that the system has set for its type. If there is none, or it cannot be started, a message says so. | Must |
+| FIL-11 | Programs and scripts are not opened, so that a downloaded model cannot start a program through 3D Butler. They have no action "Open", and are refused if it is asked for in another way. Only the extension counts:<br>Windows: `.bat`, `.cmd`, `.com`, `.cpl`, `.exe`, `.hta`, `.js`, `.jse`, `.lnk`, `.msc`, `.msi`, `.msix`, `.msp`, `.pif`, `.ps1`, `.reg`, `.scr`, `.vbe`, `.vbs`, `.wsf`, `.wsh`;<br>macOS: `.action`, `.app`, `.applescript`, `.command`, `.dmg`, `.mpkg`, `.pkg`, `.scpt`, `.terminal`, `.tool`, `.workflow`;<br>Linux: `.appimage`, `.deb`, `.desktop`, `.flatpakref`, `.rpm`, `.run`, `.snap`;<br>several systems: `.bash`, `.csh`, `.fish`, `.jar`, `.jnlp`, `.ksh`, `.pl`, `.py`, `.pyc`, `.pyw`, `.rb`, `.sh`, `.zsh`. | Must |
 | FIL-09 | The folder of a model or group can be shown in the file manager of the system. | Must |
 
 ### Adding files
@@ -56,7 +56,7 @@ licenses. 3D Butler knows which is which, shows what it can and hands every file
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FIL-05 | Files of any type can be added to a model or group. They are copied into its folder; the originals stay as they are. | Must |
-| FIL-05a | Nothing is overwritten: if there is something of that name already, ignoring case, the new file gets a number, e.g. `clip (2).stl`. Characters are replaced as in LIB-05. Hidden files and system files are left out. If copying one file fails, none is added, and the reason is shown. | Must |
+| FIL-05a | Nothing is overwritten: if there is something of that name already, ignoring case, the new file gets a number, e.g. `clip (2).stl`. Characters are replaced as in LIB-05. Hidden files and system files are left out, and a message names them. If copying one file fails, none is added, and the reason is shown. | Must |
 
 ### Pictures and print details
 
@@ -85,6 +85,8 @@ When these pictures are shown, and which one becomes the thumbnail, is part of t
 | AC-TYP-11 | FCP-03 | Given a G-code file with a picture of 96 x 96 and one of 300 x 300, then the larger one is shown. |
 | AC-TYP-12 | GCO-02, GCO-07 | Given `clip.gcode` with the comments of the slicer, then the page shows "Print details: clip.gcode" with "9m 12s", "5.00 g PLA", "Example Printer MK1", "0.2 mm" and "0.4 mm", and the row of the file links there. Given a file without such comments, there is no block and no link. |
 | AC-TYP-13 | GCO-02, GCO-07 | Given a group with its own `frame.gcode` and the member "Clip" with `clip.gcode`, both with such comments, then its page shows "Print details: frame.gcode" and "Print details: Clip/clip.gcode" below the members, and both rows link there. |
+| AC-TYP-14 | FIL-10 | Given no program is set up for F3Z files, when the user opens `box.f3z`, then the page says that it could not be opened, and why. |
+| AC-TYP-15 | FIL-05a | When `new.stl` and `.notes` are added, then `new.stl` is in the model, and the message names `.notes` as not added. |
 
 ## What is known about the formats
 
@@ -102,6 +104,7 @@ When these pictures are shown, and which one becomes the thumbnail, is part of t
 - **G-code is a printable file,** although it is made for one printer: it is what gets printed.
 - **STEP and OpenSCAD files are not shown,** since that would need a CAD program or a large additional library.
 - **Images are other files** that can be shown: they do not make a folder a model.
+- **Only the extension decides whether a file is a program,** not its content (user, 2026-12-26).
 - **"Show folder" exists once per model,** not per file, so that the file list stays easy to read.
 - **Link files** (`.webloc`, `.url`, `.desktop`) are read as source links when a model is added (area "Adding and
   importing"), but not when they are added to an existing model.
@@ -116,8 +119,4 @@ When these pictures are shown, and which one becomes the thumbnail, is part of t
 
 ## Open questions
 
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-407 | The list in FIL-11 has gaps. "Open" is offered, for example, for `.js`, `.hta` and `.py`, which Windows can run, for `.tool` and `.terminal`, which macOS opens in the Terminal, and for programs without extension. | Add the missing script and program types of the three systems to the list. Also check the first bytes of every file whose type is not in the table of this spec: if it begins with `#!` (script) or with the signature of a macOS, Linux or Windows program, it is not opened either, even without extension. A normal `LICENSE` or PDF still opens. |
-| Q-408 | If no program is set for a type, e.g. F3Z without Fusion, "Open" does nothing, without a message (seen on macOS; the same is to be expected on Linux). | Wait up to one second for the answer of the system. If it reports an error, say "No program is set up for <file>, or it could not be started." |
-| Q-409 | If only hidden or system files are chosen in "Add files", nothing happens, without a message. | Say which files were left out, and why. |
+None. Q-407 to Q-409 were answered by the user (2026-12-26); see `specs/open-questions.md`.

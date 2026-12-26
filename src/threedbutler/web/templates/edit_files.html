@@ -7,6 +7,7 @@
 <section class="narrow" data-keys data-path="{{ entry.url }}/edit">{# INE-17: a dialog, page-dialog.js #}
   <h1>Edit files of {{ entry.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if left_out %}<p class="warning" role="status">Not added, because {{ "it is a hidden or system file" if left_out|length == 1 else "they are hidden or system files" }}: {{ left_out|join(", ") }}</p>{% endif %}
   {% if conflict %}
   <p>Your input is still shown below, so you can copy it before reloading.</p>
   <p><a class="button primary" href="{{ entry.url }}/edit" data-dialog>Reload the {{ noun }}</a></p>
