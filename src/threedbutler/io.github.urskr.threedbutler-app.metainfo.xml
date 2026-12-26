@@ -32,9 +32,9 @@
       <description>
         <ul>
           <li>The category of a model or group is part of the navigation in the top bar</li>
-          <li>Click the category next to the keywords to change it</li>
-          <li>Edit name, creator, license, source links and description directly on the details page</li>
-          <li>"How this page works" at the bottom of the overview and the details pages explains what you see</li>
+          <li>In-line editing of categories</li>
+          <li>In-line editing of name, creator, license, source links and description</li>
+          <li>New user experience and in-app explanation at the bottom of every page</li>
         </ul>
       </description>
     </release>

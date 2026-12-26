@@ -56,7 +56,7 @@ no remote access. (See Q-001.)
 | Category | First directory level below the library root (e.g. `Home`); classifies a model (SPEC-017). |
 | Subcategory | Second directory level, belongs to a category (e.g. `Home / Kitchen`). |
 | Other file | File in a model directory that is neither CAD nor printable (SPEC-018). |
-| Group | A set of related models stored together (e.g. parts of one project). Deferred, see SPEC-014. |
+| Group | A set of related models stored together (e.g. parts of one project). See SPEC-014. |
 | Model file | A file belonging to a model, either a CAD file or a printable file. |
 | CAD file | Editable design source. Currently FreeCAD `.FCStd`. |
 | Printable file | Mesh/print file that a slicer can open. Currently `.3mf` and `.stl`. Called "compiled file" in the original request. |

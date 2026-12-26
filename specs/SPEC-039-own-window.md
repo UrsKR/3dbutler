@@ -1,6 +1,6 @@
 # SPEC-039: Own application window
 
-- Status: Partly implemented: 10a built 2026-12-20 (version 0.10.0; window on macOS and in the macOS
+- Status: Implemented (step 10; the KDE check of the branch `stable` is open): 10a built 2026-12-20 (version 0.10.0; window on macOS and in the macOS
   application; WIN-01 to WIN-07, WIN-09, WIN-10 for all systems, `tests/test_step_10a.py`,
   `tests/ui/test_ui_10a.py`); checked by hand on macOS by the user 2026-12-20 (file dialog, confirmation, copy and paste, closing and Dock click, "Quit" in the Dock, "Open in browser" from
   icon and menu: all pass; dropping files not checked, Q-225); Window check on Windows and Linux passed and ADR-0004 accepted (2026-12-20):

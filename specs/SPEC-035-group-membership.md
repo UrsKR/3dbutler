@@ -50,7 +50,7 @@ leaving 3D Butler, so that my library stays organised as it grows.
 
 - Moving several models at once (selection in the overview).
 - Bulk import into a group.
-- Groups at other levels marked by the user (GRP-19, still deferred).
+- Groups at other levels marked by the user (GRP-19, withdrawn).
 - Turning a group back into a single model.
 
 ## Open questions

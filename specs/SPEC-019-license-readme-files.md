@@ -1,6 +1,6 @@
 # SPEC-019: Showing README and LICENSE file contents
 
-- Status: Deferred (decision 2026-12-13, Q-041: no use case yet)
+- Status: Draft; roadmap step 29 (user, 2026-12-26); to be refined. Earlier: Deferred (decision 2026-12-13, Q-041: no use case yet)
 - Related: SPEC-018, SPEC-036 (license links)
 
 ## Purpose
@@ -12,9 +12,9 @@ be shown on the details page.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| RDM-01 | Show the text of `README*` files on the details page. | Deferred |
-| RDM-02 | Show the text of `LICENSE*` files on the details page. | Deferred |
-| RDM-03 | Recognise a known license (e.g. Creative Commons) in a `LICENSE*` file and offer it as the model's license value. | Deferred |
+| RDM-01 | Show the text of `README*` files on the details page. | Draft |
+| RDM-02 | Show the text of `LICENSE*` files on the details page. | Draft |
+| RDM-03 | Recognise a known license (e.g. Creative Commons) in a `LICENSE*` file and offer it as the model's license value. | Draft |
 
 ## Note
 

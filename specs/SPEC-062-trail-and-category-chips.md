@@ -1,6 +1,6 @@
 # SPEC-062: Navigation trail and category chips
 
-- Status: Approved (2026-12-26; TRL-05, TRL-09, TRL-10 changed and TRL-12 added by the user the same day); step 24 built 2026-12-26, check by the user open
+- Status: Implemented (roadmap step 24, version 1.3.0; done and checked by the user 2026-12-26). Approved (2026-12-26; TRL-05, TRL-09, TRL-10 changed and TRL-12 added by the user the same day)
 - Owner: (user)
 - Related: SPEC-005 (OVR-16, OVR-18, top bar), SPEC-048 (DEP-05, DEP-16, DEP-21, category on the details page),
   SPEC-051 (KWO-08, keywords button), SPEC-017 (CAT-11, category chips), SPEC-035 (MEM-03, member of a group),

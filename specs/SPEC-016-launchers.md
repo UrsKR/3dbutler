@@ -1,6 +1,6 @@
 # SPEC-016: Launchers (Dock, Start menu, applications menu)
 
-- Status: Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
+- Status: Implemented (step 8; the check by hand of 8b on Windows is open). Approved (user, 2026-12-18; LCH-08, LCH-10, LCH-14 revised and approved 2026-12-18, Q-172 to
   Q-174; tray icon withdrawn, Q-179); sub-step 8a done, reviewed and approved by the user (2026-12-18,
   including the withdrawal of the menu bar icon); 8b built, Windows tests green on GitHub Actions
   (run 50310720774, commit 69476ed; real shortcut read back, pythonw.exe present); awaiting the check

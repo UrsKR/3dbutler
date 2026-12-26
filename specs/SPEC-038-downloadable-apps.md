@@ -1,6 +1,6 @@
 # SPEC-038: Downloadable applications
 
-- Status: Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
+- Status: Implemented (step 8, 8d to 8f). Approved (user, 2026-12-18; Q-168 to Q-171 answered; Briefcase, ADR-0003). 8d done (checked
   by the user, release workflow run by hand, 2026-12-18); 8e done (release workflow green on Windows;
   checked by the user, 2026-12-20); 8f done (Flatpak, Q-180, Q-181; release workflow green; checked by the
   user on KDE with v0.8.2, 2026-12-18: installs, name and version shown, opens the browser, "Show

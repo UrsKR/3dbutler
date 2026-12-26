@@ -58,12 +58,12 @@ Groups are deferred to SPEC-014.
 |----|-------------|----------|
 | LIB-01 | The system shall store all models below one library root directory configured in the settings (SPEC-011). | Must |
 | LIB-02 | The system shall store each model in its own model directory, located at `<root>/<category>/<subcategory>/`, `<root>/<category>/` or (subject to Q-043) directly in `<root>/` (SPEC-017). | Must |
-| LIB-03 | Groups of models. | Deferred (SPEC-014) |
+| LIB-03 | Groups of models. | Moved to SPEC-014 (implemented) |
 | LIB-04 | The system shall store a model's metadata in a visible, human-readable sidecar file `3dbutler.json` inside the model directory (Q-028). The sidecar is the source of truth. A directory is a model directory if and only if it contains a sidecar file. | Must |
 | LIB-05 | The system shall name a model directory after the model's title. Naming rule (Q-032, confirmed): the title as typed; only characters invalid on macOS, Windows or Linux (`/ \ : * ? " < > |` and control characters) are replaced by `-`; leading/trailing spaces and dots are removed; names reserved on Windows (e.g. `CON`, `NUL`) get a trailing `_`. Collisions in the same folder are resolved by appending ` (2)`, ` (3)`, ... | Must |
 | LIB-06 | The system shall be able to (re)build its index by scanning the library root for sidecar files, so that the library can be moved or restored from backup. | Must |
 | LIB-07 | Directories with model files but without a sidecar are found by the on-demand discovery (ADD-01). | Must |
-| LIB-08 | Moving models between groups. | Deferred (SPEC-014) |
+| LIB-08 | Moving models between groups. | Moved to SPEC-035 (implemented) |
 | LIB-09 | The system shall keep caches (thumbnails, index database, ignore list) outside the library root, in the application's data directory, so that the library contains only user data. | Must |
 | LIB-10 | The system shall tolerate changes made to the library outside 3D Butler (files added, renamed, deleted, directories moved) and reflect them after a rescan, without data loss. The model's UUID in the sidecar keeps its identity across such moves. | Must |
 | LIB-11 | When the library root is not reachable (e.g. external drive unplugged), the system shall show a clear message and not modify any data. Creating a missing library directory happens only when the user saves it in the settings (SET-15), never automatically at start (Q-068). | Must |

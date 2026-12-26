@@ -1,6 +1,6 @@
 # SPEC-047: ZIP archives in model folders
 
-- Status: Deferred (user, 2026-12-21: specified, not on the roadmap yet)
+- Status: Draft; roadmap step 27a (user, 2026-12-26); to be refined, Q-234 to Q-238 open. Earlier: Deferred (user, 2026-12-21)
 - Owner: (user)
 - Related: SPEC-018 (OTH-04), SPEC-004 (ADD-31), SPEC-009, SPEC-003, SPEC-001 (LIB-09)
 
@@ -45,7 +45,7 @@ without unpacking it, so that my library stays as it is and I still find my mode
 
 ## Out of scope
 
-- Extracting archives into the library (ADD-31 stays deferred; OTH-04 stays).
+- Extracting archives into the library (ADD-31, roadmap step 27b; OTH-04 stays).
 - Other archive formats (7z, RAR): Q-237.
 - Writing into archives.
 

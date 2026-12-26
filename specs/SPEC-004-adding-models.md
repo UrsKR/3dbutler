@@ -3,7 +3,7 @@
 - Status: Implemented (steps 1, 1d, 4a, 4b, 4c; 2026-12-16; deferred and withdrawn requirements excluded). Revised 2026-12-16 at the user's request: folder import and bulk import merged into one "Import folder" action (ADD-48, Q-120), approved by the user 2026-12-16. Step-4 part approved by the user 2026-12-15, with D-10 to D-13 confirmed. Earlier: Approved (2026-12-13, scope of build step 1 per docs/roadmap.md).
   Revised 2026-12-15 for step 4 (review with the user): discovery adopts automatically on rescan (Q-112); ADD-04, ADD-05 withdrawn; ADD-08, ADD-09 added; bulk import categories as in step 1d. The revised step-4 part was approved by the user on 2026-12-15.
   Revised 2026-12-14: ADD-40 to ADD-47 (importing a single folder from anywhere on the disk) added at the user's request and approved 2026-12-14 (build step 1d).
-- Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, deferred), SPEC-014 (groups, deferred)
+- Related: SPEC-001, SPEC-003, SPEC-013 (foundry import, withdrawn), SPEC-014 (groups)
 
 ## Purpose
 
@@ -89,7 +89,7 @@ warnings. Starting the application only reads the library and adopts nothing.
 | ADD-23 | (Since step 18b: the whole path inside the source directory, at any depth: SPEC-048 DEP-11.) The system shall copy each selected candidate into its own new model directory and create its sidecar, using the source directory name as the initial title. Category and subcategory are taken as in the folder import (ADD-42), from the path relative to the source directory: `<source>/<category>/<subcategory>/<model>`; existing categories are reused ignoring case (user, 2026-12-15). The list shows them per candidate, not editable; one optional setting above the list puts all candidates into a given category and subcategory instead. Single models are corrected after the import with "Move" (CAT-04) (Q-119, option B, user 2026-12-16). Nested and too deep candidates are handled as in ADD-02 and ADD-07. | Must |
 | ADD-24 | The system shall report the result: imported models, skipped candidates and errors (e.g. unreadable files), and continue with the remaining candidates after an error. | Must |
 | ADD-25 | The system shall refuse a source directory that lies inside the library root, with the hint to put new folders into the library and rescan instead (ADD-01; reworded 2026-12-16). It also refuses a source directory that contains the library root, which would copy the library into itself (added during step 4b, 2026-12-16). | Must |
-| ADD-26 | The system shall warn when a candidate appears to be already in the library (same file names and sizes). | Deferred (user, 2026-12-15) |
+| ADD-26 | The system shall warn when a candidate appears to be already in the library (same file names and sizes). | Draft; roadmap step 26 (user, 2026-12-26); earlier deferred |
 | ADD-27 | Models created by a bulk import get the keyword "auto-adopted", as on a rescan (ADD-08, D-10), so they can be found for cleanup (user, 2026-12-16). | Must |
 | ADD-28 | While a bulk import copies files, the system shall show its progress: folders done of folders selected, and the folder being copied. The page may be reloaded or left and opened again without affecting the import. A running import cannot be cancelled (user, 2026-12-16). | Must |
 
@@ -117,7 +117,7 @@ The source folder is only read, never changed.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ADD-30 | Drag and drop of files onto the application window. | Deferred |
-| ADD-31 | Import of ZIP archives (extract into the new model directory). | Deferred; ZIP contents without extraction: SPEC-047 (deferred) |
+| ADD-31 | Import of ZIP archives (extract into the new model directory). | Draft; roadmap step 27b (user, 2026-12-26); ZIP contents without extraction: SPEC-047 (27a) |
 | ADD-32 | Move instead of copy on import. | Deferred (Q-025: copy only) |
 
 ## Acceptance criteria

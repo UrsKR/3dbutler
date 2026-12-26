@@ -25,11 +25,11 @@ model with its own record; the overview shows the group as one entry.
   folder and its files as for any model.
 - **Q-113, recognition (revised 2026-12-23 by SPEC-048 Q-291: the rescan adopts no groups):** automatic at the third level only (category / subcategory /
   group). A folder like `Home/Shelf` with model folders below could equally be a
-  subcategory, so groups at other levels are not recognised automatically (GRP-19, deferred).
+  subcategory, so groups at other levels are not recognised automatically (marking them, GRP-19, was withdrawn).
 - **Q-114 (still valid in part):** members do not appear as cards of their own in the
   overview; the group's thumbnail comes from the group's own files first.
 - **Q-115:** no nesting. A group contains members and its own files, never another group.
-- **Q-123:** groups at other levels are deferred (GRP-19).
+- **Q-123:** groups at other levels were deferred; GRP-19 withdrawn (user, 2026-12-26).
 - **Q-126:** moot; the metadata fetch was withdrawn with SPEC-008 (user, 2026-12-17; GRP-23).
 - **Confirmed additions:** GRP-04, GRP-12, GRP-17 and GRP-18 (user, 2026-12-16), adjusted to Q-127.
 - **Q-130, counts and split (user, 2026-12-16):** overview counts count cards, a group once (GRP-04). The pages are built in two steps: 5c overview and viewing, 5d editing.
@@ -84,7 +84,7 @@ acceptance criteria and tests. Step 4a reports such folders as "not adopted"; no
 | GRP-16 | The edit page of a group has title and description, and the group's own files with the actions of a model's edit page (delete, rename, add, part names, "Tidy file names"), named after the group's title. Changing the group's title renames the group folder and the group's own files (LIB-14); members keep their folders and file names. The single-part setting (SPEC-027 PRT-11) is not offered for groups. Since step 25 (SPEC-063) title and description are edited in place on the group's page; the edit page, "Edit files", has the group's own files. | Must | Q-121, Q-127 |
 | GRP-17 | Changing a group's category or subcategory moves the group folder with all members (LIB-15); changing its title renames the group folder (LIB-05). A group folder is no category: moving a model into it is refused (confirmed by the user 2026-12-16). | Must | LIB-05, LIB-15 |
 | GRP-18 | Deleting a group (SPEC-029 TRS-02) deletes the group folder with all members; the confirmation names the number of members and files. | Must | SPEC-029 |
-| GRP-19 | Marking a folder at another level as group (for groups outside the third level). Until then, such folders stay in the problem list. | Deferred (user, 2026-12-16; Q-123) | Q-113 |
+| GRP-19 | ~~Marking a folder at another level as group (for groups outside the third level).~~ | Withdrawn (user, 2026-12-26); earlier deferred (Q-123) | Q-113 |
 | GRP-20 | Each member has its own source links, creator and licence, in its own sidecar (SPEC-002). | Must | Q-124, Q-127 |
 | GRP-21 | Orphaned member entries in the group record. | Withdrawn (Q-127): the group record holds no member data. | Q-125 |
 | GRP-22 | Creating a new member folder in the app. (Renaming members: GRP-15.) | Moved to SPEC-035 MEM-04, MEM-05 (user, 2026-12-16) | Q-122 |
