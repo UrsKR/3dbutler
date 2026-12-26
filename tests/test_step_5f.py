@@ -263,8 +263,7 @@ def test_group_page_links_to_new_model_and_import(client):
     page = client.get(f"/groups/{G_SHELF}").text
     assert (f'href="/models/new?group={G_SHELF}" data-dialog aria-label="Add model to this group" '
             'title="Add model to this group"><svg') in page  # icons like "Add files" (2026-12-17)
-    assert (f'href="/models/import-folder?group={G_SHELF}" data-dialog aria-label="Add folder to this group" '
-            'title="Add folder to this group"><svg') in page
+    assert "/models/import-folder" not in page  # by way of "Add model" (SPEC-063 INE-29)
 
 
 def test_new_model_page_with_group_chosen(client):

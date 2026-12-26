@@ -85,7 +85,7 @@ h2 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
 .launcher { margin-top: 2rem; border-top: 1px solid var(--line); }  /* SPEC-016 LCH-06 */
 code { font-size: .85em; }
 /* SPEC-050 CLN-21: names of files and folders read like the text around them */
-.ignored code, #bulk-status code, .bulk-skipped code, .split-page code {
+.ignored code, #bulk-status code, .bulk-skipped code, .split-page code, .folder-line code, .details .more-info code {  /* SPEC-063 INE-22 */
   font-family: ui-monospace, monospace;  /* browsers shrink text whose only font is "monospace" */
   font-size: 1em;
 }
@@ -281,8 +281,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .details .fields { display: grid; grid-template-columns: 9.5rem 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
 .details .fields dt { color: var(--muted); }
 .details .fields dd { margin: 0; overflow-wrap: anywhere; }
-.details .more-info { margin: -.4rem 0 1rem; }
-.group-details .model-keywords + .record-info .more-info { margin-top: 0; }  /* a group without a description */
+.details .more-info { margin: 1.5rem 0 1rem; font-size: .85rem; }  /* SPEC-063 INE-28 */
 .details .more-info summary { color: var(--muted); cursor: pointer; width: max-content; }
 .details .more-info summary:hover, .details .more-info summary:focus-visible { color: var(--text); }
 .details .more-info .fields { margin: .5rem 0 0; }
@@ -300,12 +299,19 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 /* Keywords (SPEC-007, steps 2d and 2e) */
 .chip-remove { border: none; background: none; padding: 0 0 0 .2rem; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--muted); }
 .chip-remove:hover { color: var(--error); }
-.keyword-table { width: 100%; border-collapse: collapse; }
-.keyword-table th, .keyword-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
-.keyword-table form.rename { display: flex; align-items: center; gap: .5rem; }
-.keyword-table .rename-keyword { visibility: hidden; }  /* SPEC-007 KEY-06: only in the row in use */
-.keyword-table tr:hover .rename-keyword, .keyword-table form:focus-within .rename-keyword { visibility: visible; }
-.keyword-table a.chip { text-decoration: none; }
+.keyword-table { border-collapse: collapse; }
+.keyword-table th, .keyword-table td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--line); }
+.keyword-table :is(th, td):not(:first-child) { padding-left: 1.2rem; }
+.keyword-name { position: relative; }
+.keyword-name > button { all: unset; cursor: pointer; }
+.keyword-name > button:is(:hover, :focus-visible, [aria-expanded="true"]) .chip { box-shadow: 0 0 0 1px var(--glow-line), 0 0 0 4px var(--accent-soft); }
+.keyword-name > button:focus-visible .chip { outline: 2px solid var(--accent); outline-offset: 1px; }
+.keyword-name > button svg { margin-left: .5rem; vertical-align: -2px; color: var(--accent); visibility: hidden; }  /* SPEC-063 INE-30 */
+.keyword-table tr:hover .keyword-name > button svg, .keyword-name > button:is(:focus-visible, [aria-expanded="true"]) svg { visibility: visible; }
+.keyword-table a { color: inherit; }
+.keywords-page .hint { margin: 0 0 .8rem; }
+.keywords-page .field-panel .hint { margin: 0; }
+.field-panel[hidden] { display: none; }
 .notice { background: var(--success-bg); padding: .5rem .75rem; border-radius: var(--radius); }
 .sidebar .more { margin: .4rem 0 0; font-size: .85rem; }
 
@@ -318,7 +324,6 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .files-header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0 .5rem; }
 .files-header h2 { margin: 0; }
 .files-header .files-tools { display: flex; align-items: center; gap: .15rem; margin: 0 auto 0 -.6rem; }
-.files-header .add-files { display: flex; align-items: center; }
 .icon-link.prominent { color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .3rem; }
 .details .files tr.group-row th { background: var(--accent-soft); color: var(--text); font-size: .85rem; padding-top: .35rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
@@ -430,19 +435,21 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
 .field-label svg { margin-left: .35rem; vertical-align: -1px; visibility: hidden; }  /* a hint that the field can be changed */
 .fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible svg,
-.title-row h1:hover .field-label svg, .field-label[aria-expanded="true"] svg { visibility: visible; }
+.field-label[aria-expanded="true"] svg { visibility: visible; }
+.title-row .field-label svg { visibility: visible; width: 16px; height: 16px; margin-left: .5rem; vertical-align: 2px; color: var(--muted); }  /* INE-20 */
+.title-row .field-label:is(:hover, :focus-visible, [aria-expanded="true"]) svg { color: var(--accent); }
 .fields dt:has(+ dd:hover) .field-label svg { visibility: visible; }
 .field-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field-label .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }  /* INE-12 */
-.details-head:hover ~ .description-block .add-hint, .description-block:hover .add-hint,
+.details-head:hover .description-block .add-hint,
 .field-label:focus-visible .add-hint { visibility: visible; }
 .field-panel textarea { width: 100%; box-sizing: border-box; resize: vertical; }
-.description-block { margin: 1rem 0; }
-.description-block h2 { margin: 0 0 .5rem; }
+.description-block { margin: .8rem 0; }
+.description-block h2 { margin: 0 0 .3rem; }
 .details .description-block .description { margin-top: 0; margin-bottom: 0; }
 .description-block .field-panel { top: -.2rem; left: -.5rem; width: min(44rem, 100%); }  /* over the text it changes */
 /* INE-14, INE-15: a pen where a click starts editing in place, unless the system's cursor is wanted */
-:root:not([data-system-cursor]) :is(.field-label, .keywords-button, .category-button, .category-path-button) {
+:root:not([data-system-cursor]) :is(.field-label, .keyword-name > button, .keywords-button, .category-button, .category-path-button) {
   cursor: url("pen.png") 3 21, pointer;
   cursor: -webkit-image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
   cursor: image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
@@ -513,7 +520,6 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .part-table td.file-actions { width: 2.5rem; text-align: right; padding-top: .55rem; }
 .file-names .part-table td:first-child { width: auto; padding-top: .55rem; }
 .icon-link:is(.delete, .delete-file):is(:hover, :focus-visible) { color: var(--error); background: var(--error-bg); }
-.button.tidy { display: inline-block; margin: .25rem 0 .75rem; }
 .app-dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); padding: 1rem 1.25rem; max-width: 30rem; }
 .app-dialog::backdrop { background: rgb(0 0 0 / .35); }
 .app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
@@ -581,7 +587,7 @@ details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { bac
 .group-mark { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 999px;
   padding: .05rem .55rem; font-size: .8rem; font-weight: 600; }
 a.group-mark { text-decoration: none; }
-.model-card > a.group-mark { display: block; margin: .1rem 0 .2rem; color: var(--accent); }
+.model-card > a.group-mark { display: block; width: max-content; max-width: 100%; box-sizing: border-box; margin: .1rem 0 .2rem; color: var(--accent); }
 .title-row .group-mark { align-self: center; }
 .member-of { color: var(--muted); margin-left: .6rem; }
 .members { margin-top: 1.5rem; }
@@ -598,7 +604,9 @@ a.group-mark { text-decoration: none; }
 
 /* SPEC-035 Q-133: the targets of the move page */
 .move-target { margin-bottom: 1.25rem; }
-.move-target .choice-label { display: flex; align-items: center; gap: 0.4rem; margin-top: 0; }
+.move-target .choice-label { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 .4rem; }
+.folder-line { margin: .2rem 0 1rem; color: var(--muted); overflow-wrap: anywhere; }
+.folder-line code { color: var(--text); }
 .move-target .choice-label input { margin: 0; }
 .move-target.unavailable .choice-label { color: var(--muted, #6b7280); }
 
@@ -639,3 +647,18 @@ dialog.whats-new .buttons { display: flex; justify-content: flex-end; margin-top
 .print-details dt { color: var(--muted); }
 .print-details dd { margin: 0; }
 .print-details:target h3 { color: var(--accent); }
+
+/* SPEC-063 INE-17 to INE-19, INE-23: "Edit files" as a dialog; the headings of the members' files */
+.page-dialog:focus { outline: none; }
+.form-status { margin: 0 auto 0 0; align-self: center; flex: 1 1 12rem; color: var(--error); font-size: .9rem; }
+.file-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.part-table td { overflow-wrap: anywhere; }  /* INE-27: long names wrap, the controls stay inside */
+.part-table :is(select, input) { width: 100%; max-width: 100%; box-sizing: border-box; }
+.page-dialog :is(h1, p) { overflow-wrap: anywhere; }
+.part-table .question td { width: auto; padding: .5rem; background: var(--error-bg); }
+.part-table .question div { display: inline-block; white-space: nowrap; }
+.part-table .question span { margin-right: .8rem; }
+.part-table .question button { margin-right: .4rem; }
+.part-table.move-plan td { padding-top: .3rem; }
+.member-headings.files { margin-top: .8rem; }
+.member-headings + .member { border-top: 0; margin-top: 0; }

@@ -19,7 +19,7 @@
     source_urls: { label: "Source links", rows: 4, placeholder: "One link per line, starting with https://" },
     description: { label: "Description", rows: 8 },
   };
-  const PARTS = [".record-info", ".description-block"];  // what shows the fields
+  const PARTS = [".record-info", ".more-info"];  // what shows the fields and the time of the change
   const PEN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg>';
   let open = null;  // {field, button, panel, input, status, save, stored, fingerprint, saving}
 

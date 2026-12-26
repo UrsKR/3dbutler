@@ -84,19 +84,19 @@ def test_tidy_single_file_asks_first(page, live):
 
 
 def test_delete_file_asks_first(page, live):
-    """SPEC-029 AC-1, D-1."""
+    """SPEC-029 AC-1, D-1; since step 25d in the row of the file (SPEC-063 INE-18)."""
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
     page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))
     page.get_by_role("button", name="Delete readme.pdf").click()
-    box = dialog(page)
-    expect(box).to_contain_text("readme.pdf")
+    expect(page.get_by_text("Delete readme.pdf for good? It cannot be restored.")).to_be_visible()
     page.keyboard.press("Escape")
-    expect(box).to_be_hidden()
+    expect(page.get_by_role("button", name="Delete readme.pdf")).to_be_visible()
     assert "readme.pdf" in files(model)
     page.get_by_role("button", name="Delete readme.pdf").click()
-    dialog(page).get_by_role("button", name="Delete").click()
-    expect(page.get_by_role("button", name="Delete readme.pdf")).to_have_count(0)
+    page.get_by_role("button", name="Delete", exact=True).click()
+    expect(page.get_by_text("readme.pdf")).to_have_count(0)
+    expect(page).to_have_url(f"{url}/models/{ID}/edit")
     assert "readme.pdf" not in files(model)
 
 
@@ -106,9 +106,7 @@ def test_unsaved_changes_block_delete(page, live):
     page.goto(f"{url}/models/{ID}/edit")
     page.get_by_label("Part name for bracket_final2.stl").fill("arm")
     page.get_by_role("button", name="Delete readme.pdf").click()
-    box = dialog(page)
-    expect(box).to_contain_text("Save")
-    box.get_by_role("button", name="OK").click()
+    expect(page.locator(".form-status")).to_have_text("Save or cancel your changes first.")
     assert "readme.pdf" in files(model)
     expect(page).to_have_url(f"{url}/models/{ID}/edit")
 

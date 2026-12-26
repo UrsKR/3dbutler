@@ -52,18 +52,18 @@ def live(tmp_path):
 def test_cancel_then_confirm(page, live):
     url, library, group = live
     page.goto(f"{url}/groups/{GROUP}/edit")
-    button = page.get_by_role("button", name="Move own model files into member folders")
+    link = page.get_by_role("link", name="Move own model files into member folders")
     before = snapshot(library)
 
-    button.click()  # AC-6: cancelling changes nothing
-    dialog = page.locator("dialog.app-dialog")
-    expect(dialog).to_contain_text("Create the member folder FilamentTester with FilamentTester.scad in Samples?")
-    dialog.get_by_role("button", name="Cancel").click()
+    link.click()  # AC-6: cancelling changes nothing
+    dialog = page.get_by_role("dialog", name="Move own model files into member folders")
+    expect(dialog.get_by_role("row", name="FilamentTester FilamentTester.scad")).to_be_visible()
+    dialog.get_by_role("link", name="Cancel").click()
     expect(dialog).to_have_count(0)
     assert snapshot(library) == before
 
-    button.click()  # AC-1
-    page.locator("dialog.app-dialog").get_by_role("button", name="Create").click()
+    link.click()  # AC-1
+    dialog.get_by_role("button", name="Move files").click()
     expect(page).to_have_url(f"{url}/groups/{GROUP}")
-    expect(page.get_by_role("link", name="FilamentTester")).to_be_visible()
+    expect(page.get_by_role("link", name="FilamentTester", exact=True)).to_be_visible()
     assert (group / "FilamentTester" / "FilamentTester.scad").is_file()

@@ -199,23 +199,11 @@ def test_highlights(page, live):
 
 
 def test_the_keywords_page_has_icons(page, live):
-    """SPEC-007 KEY-06, KEY-10: a checkmark for renaming, shown in the row in use, and a trash icon."""
+    """SPEC-007 KEY-10: a trash icon; renaming is tested in test_ui_25d."""
     url, _ = live
     page.goto(f"{url}/keywords")
-    row = page.get_by_role("row").filter(has=page.get_by_label("New name for metal"))
-    rename, remove = row.get_by_role("button", name="Rename metal"), row.get_by_role("button")
-    expect(rename).to_have_count(0)  # not visible
-    row.hover()
-    expect(rename).to_be_visible()
-    shot(page, "keywords-page")
-    page.mouse.move(5, 5)
-    row.get_by_label("New name for metal").fill("steel")
-    expect(rename).to_be_visible()
-    assert remove.last.get_attribute("title") == "Remove metal from all models"
-    page.keyboard.press("Tab")
-    expect(rename).to_be_focused()
-    page.keyboard.press("Enter")
-    expect(page.get_by_label("New name for steel")).to_be_visible()
+    remove = page.get_by_role("button", name="Remove metal from all models")
+    expect(remove).to_have_attribute("title", "Remove metal from all models")
 
 
 def test_leaving_a_group_is_a_warning(page, live):

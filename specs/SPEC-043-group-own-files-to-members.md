@@ -31,7 +31,7 @@ model in the group has its own page, links, creator and licence.
 | OWN-03 | Link files (`.webloc`, `.url`, `.desktop`, ADD-06) among the group's own files: when exactly one member folder is created, they move into it and are read as its source links; otherwise they stay with the group. Other own files stay with the group. | Must |
 | OWN-04 | Each new member gets a sidecar (SPEC-002) with the folder name as title, no keywords, and the part names of its files taken over from the group record (`file_info`, SPEC-027); those entries are removed from the group record. | Must |
 | OWN-05 | When the group's chosen thumbnail (GRP-14) is one of the moved files, the group record follows the new path (as GRP-24). | Must |
-| OWN-06 | Before anything changes, a confirmation names the members to be created with their files and the files that stay with the group (as FIX-04). Cancelling changes nothing. | Must |
+| OWN-06 | Before anything changes, a confirmation names the members to be created with their files and the files that stay with the group (as FIX-04). Cancelling changes nothing. Since step 25d the confirmation is a preview in the dialog "Edit files" (SPEC-063 INE-17). | Must |
 | OWN-07 | If a file cannot be moved, the action stops; the message names what was done and what not, and the group page shows the state on disk (as FIX-05). | Must |
 | OWN-08 | A group left with members only and no own files stays a group (GRP-26 removes only groups without members and own files). | Must |
 

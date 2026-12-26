@@ -83,13 +83,13 @@ def test_empty_fields_say_not_set(client, library):
     """DET-02: fields without a value are visible as such."""
     make_model(library, "Hook", id=ID)
     info = section(client.get(f"/models/{ID}").text, "record-info")
-    assert info.count("not set") == 4  # creator, license, source links, thumbnail file
+    assert info.count("not set") == 3  # creator, license, source links; the thumbnail file is in "More information"
     assert "never" not in info  # Q-137: no metadata fetch row
 
 
 def test_rarely_needed_fields_are_collapsed(client, full):
     """DET-02a, AC-10: closed by default, everything still in the page."""
-    info = section(client.get(f"/models/{ID}").text, "record-info")
+    info = client.get(f"/models/{ID}").text
     start = info.index('<details class="more-info">')
     end = info.index("</details>", start)
     more, rest = info[start:end], info[:start] + info[end:]
@@ -199,19 +199,16 @@ def test_open_is_an_icon(client, full):
 
 
 def test_file_tools_in_header_line(client, full):
-    """DET-11 AC-9: "Add files" and "Show folder" in the header line, above the table."""
+    """DET-11 AC-9: "Edit files" and "Show folder" in the header line, above the table."""
     text = section(client.get(f"/models/{ID}").text, "file-list")
     header = text[:text.index("<table")]
     assert 'aria-label="Show folder in file manager"' in header
-    assert 'type="file"' in header and 'action="/models/' in header
-    # DET-11: one icon button, no visible label or submit button (2026-12-15)
-    assert 'aria-label="Add files" title="Add files"' in header and "<svg" in header
-    assert ">Add files<" not in header and ">Add<" not in header
+    assert 'aria-label="Edit files" title="Edit files"' in header and "Add files" not in header  # SPEC-063 INE-26
     assert 'aria-label="Show folder in file manager" title="Show folder in file manager"' in header
     assert ">Show folder in file manager<" not in header
-    assert header.count("<svg") == 4  # add files, edit files (SPEC-063 INE-10), automatic thumbnail (SPEC-009 D-7), show folder
-    # the add icon directly after the heading, the folder icon at the end
-    assert header.index("</h2>") < header.index('class="add-files"') < header.index("reveal")
+    assert header.count("<svg") == 3  # edit files (SPEC-063 INE-10), automatic thumbnail (SPEC-009 D-7), show folder
+    # the edit icon directly after the heading, the folder icon at the end
+    assert header.index("</h2>") < header.index("Edit files") < header.index("reveal")
 
 
 def test_actions_at_the_title_are_icons(client, full):

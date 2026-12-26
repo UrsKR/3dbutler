@@ -26,7 +26,7 @@
 {% block content %}
 <section class="narrow split-page" data-keys>
   <h1>Split {{ title }}</h1>
-  <p class="hint">Now in: <code>{{ directory }}</code></p>
+  <p class="folder-line">Now in: <code>{{ directory }}</code></p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <nav class="group-choice" aria-label="Proposal">Propose models:
     <a href="{{ base }}by=name&amp;result={{ split.result }}" data-by title="Files with the same name, or whose name continues another file's name"{% if by == "name" %} aria-current="true"{% endif %}>By name</a>

@@ -188,10 +188,10 @@ def test_confirmations_and_panels(page, live):
     shot(page, "confirm")
     page.keyboard.press("Enter")  # Cancel
     expect(box).to_have_count(0)
-    expect(page.get_by_role("link", name="round")).to_be_visible()
+    expect(page.get_by_role("button", name="Rename round")).to_be_visible()
     page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
     page.keyboard.press(CONFIRM)
-    expect(page.get_by_role("link", name="round")).to_have_count(0)
+    expect(page.get_by_role("button", name="Rename round")).to_have_count(0)
 
     page.goto(f"{base}/models/{ID}")
     page.get_by_role("button", name="Change category of Vase").click()

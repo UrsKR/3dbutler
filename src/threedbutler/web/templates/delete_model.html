@@ -5,7 +5,7 @@
   <h1>Delete {{ model.record.title }}</h1>
   {# SPEC-029 TRS-02, D-2; SPEC-061 DLG-10, DLG-13 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <p class="hint">Folder: <code>{{ model.directory }}</code></p>
+  <p class="folder-line">Folder: <code>{{ model.directory }}</code></p>
   <p><strong>Delete model and files</strong> deletes the folder with {{ model.files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
   <p><strong>Forget this model</strong> deletes nothing: the folder is ignored from now on, so that 3D Butler no longer shows the model. You can bring it back in the settings.</p>
   <form method="post" action="/models/{{ model.record.id }}/delete" class="form">

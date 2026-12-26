@@ -40,7 +40,7 @@ and printable files derived from them. 3D Butler must know which is which.
 - **AC-1** (FIL-02): Given files `a.FCStd`, `b.3MF`, `c.stl`, `d.pdf`, when the model is loaded, then they are classified as CAD, Printable, Printable, Other.
 - **AC-2** (FIL-03): Given a model, when a file `extra.stl` is copied into its directory via Finder and the model is reloaded, then `extra.stl` is listed.
 - **AC-4** (FIL-03): Given a model directory containing `.DS_Store` and `3dbutler.json`, when its files are listed, then neither appears.
-- **AC-3** (FIL-05): Given the details page, when the user adds a file, then it is copied into the model directory and listed.
+- **AC-3** (FIL-05): Given "Edit files" (SPEC-063 INE-26), when the user adds a file, then it is copied into the model directory and listed.
 - **AC-5** (FIL-05a): Given the model has `clip.stl`, when the user adds another `clip.stl`, then the model has `clip.stl` (unchanged) and `clip (2).stl`.
 - **AC-6** (FIL-11): Given the model folder contains `setup.command`, when the details page opens, then `setup.command` has no "Open" button.
 - **AC-7** (FIL-09): Given the details page, when the user chooses "Show folder in file manager", then the model directory opens in the file manager; the file list has no per-file "show" buttons.

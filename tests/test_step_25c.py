@@ -55,7 +55,7 @@ def test_edit_files(web, address, title, file):
     assert f"<h1>Edit files of {title}</h1>" in main
     assert f'aria-label="Part name for {file}"' in main and f'aria-label="Delete {file}"' in main
     names = set(re.findall(r'<(?:input|textarea|select)[^>]* name="(\w+)"', main))
-    assert names == {"fingerprint", "part_file", "part_name"}
+    assert names == {"files", "fingerprint", "part_file", "part_name"}
     assert "/delete\"" not in main and "All of them" not in main and "Two hooks" not in main
 
 
@@ -81,24 +81,22 @@ def test_changed_elsewhere(web, library):
     before = path.read_bytes()
     answer = web.post(f"/models/{HOOK}/edit", data={"fingerprint": stamp, "part_file": "left.stl", "part_name": "L"})
     assert answer.status_code == 409 and 'value="L"' in answer.text and path.read_bytes() == before
-    assert f'href="/models/{HOOK}/edit">Reload' in answer.text and ">Save<" not in answer.text
+    assert f'href="/models/{HOOK}/edit" data-dialog>Reload' in answer.text and ">Save<" not in answer.text
 
 
 @pytest.mark.parametrize("address", [f"/models/{CLIP}", f"/groups/{RACK}", f"/models/{EMPTY}"])
 def test_nothing_to_save(web, address):
     """INE-09: "Close" where there are no part names."""
     main = main_of(web.get(f"{address}/edit").text)
-    assert re.search(rf'href="{address}" data-cancel>Close</a>', main) and ">Save<" not in main
+    assert re.search(rf'href="{address}" data-cancel autofocus>Close</a>', main) and ">Save<" not in main
 
 
-@pytest.mark.parametrize(("address", "offered"), [(f"/models/{HOOK}", True), (f"/models/{CLIP}", True),
-                                                  (f"/groups/{SHELF}", True), (f"/groups/{RACK}", False),
-                                                  (f"/models/{EMPTY}", False)])
-def test_the_pen_at_files(web, address, offered):
-    """AC-8, INE-10: next to "Add files", only when there is something to edit."""
+@pytest.mark.parametrize("address", [f"/models/{HOOK}", f"/models/{CLIP}", f"/groups/{SHELF}", f"/groups/{RACK}", f"/models/{EMPTY}"])
+def test_the_pen_at_files(web, address):
+    """AC-8, INE-10: always there, since files are added there too (INE-26)."""
     page = web.get(address).text
     tools = re.search(r'<div class="files-tools">(.*?)</div>', page, re.DOTALL).group(1)
-    assert (f'href="{address}/edit" aria-label="Edit files" title="Edit files"' in tools) == offered
+    assert f'href="{address}/edit" aria-label="Edit files" title="Edit files"' in tools
     assert "/edit" not in title_row(page)
 
 

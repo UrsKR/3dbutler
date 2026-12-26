@@ -81,15 +81,16 @@ def test_single_part(page, live):
 
 
 def test_the_pen_at_the_title(page, live):
-    """INE-04: shown on hover; nothing moves."""
+    """INE-04, INE-20: always there, blue under the pointer; nothing moves."""
     url, _ = live
     page.goto(f"{url}/models/{HOOK}")
     title = page.get_by_role("button", name="Rename Hook")
     icons = page.locator(".title-row a.icon-link")
     before = icons.first.bounding_box()
-    expect(title.locator("svg")).to_be_hidden()
+    color = "e => getComputedStyle(e).color"
+    muted = title.locator("svg").evaluate(color)
     title.hover()
-    expect(title.locator("svg")).to_be_visible()
+    assert title.locator("svg").evaluate(color) != muted
     assert icons.first.bounding_box() == before
     shot(page, "title")
 

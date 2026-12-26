@@ -3,10 +3,10 @@
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
-{% block scripts %}<script src="{{ static('details.js') }}" defer></script>
-<script src="{{ static('sections.js') }}" defer></script>
+{% block scripts %}<script src="{{ static('sections.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script src="{{ static('field-panel.js') }}" defer></script>
+<script src="{{ static('edit.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[1] if "/" in f.name else f.name %}
@@ -39,18 +39,8 @@
     {% if group.keywords %}<div class="card-keywords group-keywords" title="Keywords of a group come from its members; edit them on the members' pages."><ul class="chips">{% for k in group.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul></div>{% endif %}
   </div>
 
-  {{ description_block(r) }}
-
   <section class="record-info" aria-label="Information">
-    <details class="more-info">
-      <summary>More information</summary>
-      <dl class="fields">
-        <dt>Thumbnail file</dt><dd>{% if r.preview_file %}{{ r.preview_file }}{% else %}<span class="unset">automatic</span>{% endif %}</dd>
-        <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
-        <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>
-        <dt>ID</dt><dd><code>{{ r.id }}</code></dd>
-      </dl>
-    </details>
+    {{ description_block(r) }}{# SPEC-063 INE-21 #}
   </section>
   </div>
 
@@ -113,11 +103,7 @@
     <div class="files-header">
       <h2>Files of the group</h2>
       <div class="files-tools">
-        <form method="post" action="/groups/{{ r.id }}/files" enctype="multipart/form-data" class="add-files">
-          <input id="add-files" name="files" type="file" multiple required hidden>
-          <button type="button" class="icon-link" aria-label="Add files to the group" title="Add files to the group" aria-controls="add-files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9.5 1.5h-6v13h9v-10z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 7.3v5M5.5 9.8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
-        </form>
-        {% if group.files or orphans %}<a class="icon-link" href="/groups/{{ r.id }}/edit" aria-label="Edit files" title="Edit files"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>{% endif %}{# SPEC-063 INE-10 #}
+        <a class="icon-link" href="/groups/{{ r.id }}/edit" aria-label="Edit files" title="Edit files" data-dialog><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></a>{# SPEC-063 INE-10, INE-26 #}
         {% if thumbnail_file or chosen_picture %}{# SPEC-009 D-7; SPEC-025 GCO-11 #}
         {% if thumbnail_chosen %}
         <form method="post" action="/groups/{{ r.id }}/thumbnail-file" class="inline">
@@ -148,27 +134,40 @@
   <section class="members" aria-label="Members" data-collapse-key="group:{{ r.id }}">
     <div class="files-header">
       <h2>Members · {{ members|length }}</h2>
-      <div class="files-tools add-member">{# SPEC-035 MEM-05: icons like "Add files" #}
+      <div class="files-tools add-member">{# SPEC-035 MEM-05, SPEC-063 INE-29 #}
         <a class="icon-link" href="/models/new?group={{ r.id }}" data-dialog aria-label="Add model to this group" title="Add model to this group"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 1.8 14 5v6.6l-6 3.2-6-3.2V5z M2 5l6 3.2L14 5M8 8.2v6.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M15.5 12.5v6M12.5 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
-        <a class="icon-link" href="/models/import-folder?group={{ r.id }}" data-dialog aria-label="Add folder to this group" title="Add folder to this group"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M1.5 5.5V3.5h5l1.5 1.6h10.5v11.4h-17z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 7.5v6M7.4 11 10 13.6 12.6 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
     </div>
     <p class="hint">To add an existing model, open its page and move it into this group.</p>
+    {% if members %}
+    <table class="files member-headings" aria-hidden="true">{# SPEC-063 INE-23: the tables of the members have their own, not shown #}
+      <colgroup><col class="col-name"><col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
+      <thead><tr><th>Name</th><th>Format</th><th>Size</th><th>Modified</th><th></th></tr></thead>
+    </table>
+    {% endif %}
     {% for m, files in members %}{% set mr = m.record %}
     <details class="member" open data-member="{{ mr.id }}">{# SPEC-044 COL-01 to COL-03, COL-06 #}
       <summary><h3><a href="/models/{{ mr.id }}">{{ mr.title }}</a></h3> <span class="member-count">{{ files|length|plural("file") }}</span></summary>
       {% if files %}
       <table class="files">
         <colgroup><col class="col-name"><col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
-        <thead><tr><th>Name</th><th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <thead class="visually-hidden"><tr><th>Name</th><th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>{{ file_rows(files) }}</tbody>
       </table>
       {% else %}<p class="hint">No files.</p>{% endif %}
     </details>
     {% endfor %}
   </section>
-
-  <p class="hint">Directory: <code>{{ group.directory }}</code></p>
+  <details class="more-info">{# INE-28 #}
+    <summary>More information</summary>
+    <dl class="fields">
+      <dt>Thumbnail file</dt><dd>{% if r.preview_file %}{{ r.preview_file }}{% else %}<span class="unset">automatic</span>{% endif %}</dd>
+      <dt>Added</dt><dd>{{ r.created_at|timestamp }}</dd>
+      <dt>Changed</dt><dd>{{ r.updated_at|timestamp }}</dd>
+      <dt>ID</dt><dd><code>{{ r.id }}</code></dd>
+      <dt>Directory</dt><dd><code>{{ group.directory }}</code></dd>{# INE-22 #}
+    </dl>
+  </details>
 </article>
 {{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
 {% endblock %}

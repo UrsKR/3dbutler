@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Move own model files of {{ group.title }} - 3D Butler{% endblock %}
+{% block content %}
+<section class="narrow" data-keys>{# SPEC-043 OWN-06, SPEC-063 INE-17 #}
+  <h1>Move own model files into member folders</h1>
+  <p>{{ plan|length|plural("new member") }} of the group &ldquo;{{ group.title }}&rdquo;, {{ "each in a folder of its own" if plan|length > 1 else "in a folder of its own" }}:</p>
+  <table class="part-table move-plan">
+    <thead><tr><th>New member</th><th>Files</th></tr></thead>
+    <tbody>
+      {% for name, files in plan %}<tr><td>{{ name }}</td><td>{{ files|join(", ") }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if staying %}<p>Staying with the group: {{ staying|join(", ") }}.</p>{% endif %}
+  <form method="post" action="{{ group.url }}/member-folders" class="form">
+    <div class="buttons decide">
+      <a class="button" href="{{ group.url }}/edit" data-cancel data-back autofocus>Cancel</a>
+      <button type="submit" class="primary">Move files</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

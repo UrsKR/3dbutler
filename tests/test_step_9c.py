@@ -157,19 +157,19 @@ def client(config_dir, library, samples, dummy):
 
 
 def test_edit_page_offers_the_action(client):
-    """OWN-01, OWN-06: the button asks for confirmation naming the members, their files and what stays."""
-    page = html.unescape(client.get(f"/groups/{G_DUMMY}/edit").text)
-    assert f'action="/groups/{G_DUMMY}/member-folders"' in page
-    assert "Move own model files into member folders" in page
-    assert ('data-confirm="Create 2 member folders in Droid7: base with base.stl; '
-            'droid7 with droid7.3mf, droid7.stl, droid7.txt? '
-            'Staying with the group: Droid.webloc, notes.txt."') in page
+    """OWN-01, OWN-06: the preview names the members, their files and what stays (SPEC-063 INE-17)."""
+    assert f'href="/groups/{G_DUMMY}/member-folders"' in client.get(f"/groups/{G_DUMMY}/edit").text
+    page = html.unescape(client.get(f"/groups/{G_DUMMY}/member-folders").text)
+    assert "2 new members of the group “Droid7”, each in a folder of its own:" in page
+    assert "<td>base</td><td>base.stl</td>" in page
+    assert "<td>droid7</td><td>droid7.3mf, droid7.stl, droid7.txt</td>" in page
+    assert "Staying with the group: Droid.webloc, notes.txt." in page
 
 
-def test_confirmation_for_one_member(client):
-    page = html.unescape(client.get(f"/groups/{G_SAMPLES}/edit").text)
-    assert ('data-confirm="Create the member folder FilamentTester with Filament Samples.webloc, '
-            'FilamentTester.scad in Samples?"') in page
+def test_preview_for_one_member(client):
+    page = html.unescape(client.get(f"/groups/{G_SAMPLES}/member-folders").text)
+    assert "1 new member of the group “Samples”, in a folder of its own:" in page
+    assert "<td>FilamentTester</td><td>Filament Samples.webloc, FilamentTester.scad</td>" in page
 
 
 def test_not_offered_without_own_model_files(client):

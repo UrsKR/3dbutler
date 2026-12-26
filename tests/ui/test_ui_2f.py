@@ -58,9 +58,13 @@ def test_add_open_and_show(page, live, tmp_path):
     new.parent.mkdir()
     new.write_bytes(STL_BYTES)
     page.goto(f"{url}/models/{ID}")
-    with page.expect_file_chooser() as chooser:  # DET-11: the icon opens the dialog, confirming adds
+    page.get_by_role("link", name="Edit files").click()  # SPEC-063 INE-26
+    with page.expect_file_chooser() as chooser:  # DET-11: the button opens the dialog, confirming adds
         page.get_by_role("button", name="Add files").click()
     chooser.value.set_files([str(new)])
+    expect(page.get_by_role("dialog").get_by_label("Part name for lid (2).stl")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("dialog")).to_have_count(0)
     expect(page.locator(".files-printable")).to_contain_text("lid (2).stl")
 
     page.get_by_role("button", name="Open info.pdf").click()
@@ -76,6 +80,7 @@ def test_cancelled_file_dialog_adds_nothing(page, live):
     url, _library, _ = live
     page.goto(f"{url}/models/{ID}")
     before = page.locator("table.files").inner_text()
+    page.get_by_role("link", name="Edit files").click()  # SPEC-063 INE-26
     with page.expect_file_chooser() as chooser:
         page.get_by_role("button", name="Add files").click()
     chooser.value.set_files([])

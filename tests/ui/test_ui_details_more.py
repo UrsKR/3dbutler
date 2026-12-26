@@ -42,7 +42,7 @@ def live(tmp_path):
 def test_more_information_on_demand(page, live):
     """AC-10."""
     page.goto(f"{live}/models/{ID}")
-    info = page.locator(".record-info")
+    info = page.locator(".details")
     expect(info.get_by_text("Maker Max")).to_be_visible()
     for name in ("Thumbnail file", "Added", "Changed", "ID"):
         expect(info.get_by_text(name, exact=True)).to_be_hidden()

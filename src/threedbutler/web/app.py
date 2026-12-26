@@ -1328,37 +1328,23 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         selected = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
         if not selected:
-            return group_page(request, group, 400, "Please choose at least one file to add.")
+            return group_edit_page(request, group, 400, "Please choose at least one file to add.")
         try:
             await run_in_threadpool(add_files, group.directory, [UploadedFile(f.filename, f.file) for f in selected])
         except OSError as exc:
-            return group_page(request, group, 500, f"The files could not be added: {exc.strerror or exc}")
+            return group_edit_page(request, group, 500, f"The files could not be added: {exc.strerror or exc}")
         finally:
             for upload in selected:
                 await upload.close()
         state.add(group.directory)
-        return RedirectResponse(f"/groups/{group_id}", status_code=303)
-
-    def member_folders_confirmation(group) -> str | None:
-        """SPEC-043 OWN-01, OWN-06: None when the group has no own model files."""
-        plan = plan_member_folders(group.directory)
-        if not plan:
-            return None
-        parts = [f"{name} with {', '.join(files)}" for name, files in plan]
-        where = group.record.title
-        if len(plan) == 1:
-            text = f"Create the member folder {parts[0]} in {where}?"
-        else:
-            text = f"Create {plural(len(plan), 'member folder')} in {where}: {'; '.join(parts)}?"
-        staying = staying_files(group.directory, plan)
-        return text + (f" Staying with the group: {', '.join(staying)}." if staying else "")
+        return RedirectResponse(f"/groups/{group_id}/edit", status_code=303)
 
     def group_edit_page(request: Request, group, status_code: int = 200, error: str | None = None, **typed):
         """GRP-16: the group's own files with part names (never single-part)."""
         files = sorted_files(group.files)
         return files_page(request, group, "group", files, status_code, error, **typed,
                           rule_zero=lambda parts: rule_zero_note(*missing_part_names(files, parts), group.title, "group"),
-                          member_folders=member_folders_confirmation(group))
+                          member_folders=bool(plan_member_folders(group.directory)))  # SPEC-043 OWN-01
 
     @app.get("/groups/{group_id}/edit")
     def group_edit(request: Request, group_id: str):
@@ -1393,9 +1379,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         state.add(group.directory)
         return RedirectResponse(f"/groups/{group_id}/edit", status_code=303)
 
+    @app.get("/groups/{group_id}/member-folders")
+    def group_member_folders_preview(request: Request, group_id: str):
+        """SPEC-043 OWN-06, SPEC-063 INE-17: the members to be created, and what stays with the group."""
+        group, response = group_or_404(request, group_id)
+        if response:
+            return response
+        plan = plan_member_folders(group.directory)
+        if not plan:
+            return group_edit_page(request, group, 400, "The group has no model files of its own.")
+        return render(request, "member_folders.html", group=group, plan=plan,
+                      staying=staying_files(group.directory, plan))
+
     @app.post("/groups/{group_id}/member-folders")
     async def group_member_folders(request: Request, group_id: str):
-        """SPEC-043: the group's own model files into new member folders; confirmed on the page (OWN-06)."""
+        """SPEC-043: the group's own model files into new member folders; after the preview (OWN-06)."""
         group, response = group_or_404(request, group_id)
         if response:
             return response
@@ -1660,16 +1658,16 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         form = await request.form()
         selected = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
         if not selected:
-            return details_page(request, library, model, 400, "Please choose at least one file to add.")
+            return edit_page(request, model, 400, "Please choose at least one file to add.")
         try:
             await run_in_threadpool(add_files, model.directory, [UploadedFile(f.filename, f.file) for f in selected])
         except OSError as exc:
-            return details_page(request, library, model, 500, f"The files could not be added: {exc.strerror or exc}")
+            return edit_page(request, model, 500, f"The files could not be added: {exc.strerror or exc}")
         finally:
             for upload in selected:
                 await upload.close()
         state.add(model.directory)
-        return RedirectResponse(f"/models/{model_id}", status_code=303)
+        return RedirectResponse(f"/models/{model_id}/edit", status_code=303)
 
     # --- the page "Edit files" (SPEC-063 INE-09; SPEC-027 D-1, D-5, D-6; SPEC-002 MOD-09) ----------
 
@@ -1683,7 +1681,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             parts |= changes.names
         return render(request, "edit_files.html", status_code=status_code, entry=entry, noun=noun, files=files,
                       values={"parts": parts, "orphan_actions": changes.orphan_actions if changes else {}},
-                      fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
+                      typed=changes is not None, fingerprint=stamp or read_field(entry.directory, "title")[1], error=error, conflict=conflict,
                       part_files=[] if single else files, single=single,
                       orphans=[] if single else orphaned_parts(record.file_info, [f.name for f in files]),
                       rule_zero=rule_zero(parts), part_problems=part_problems or {},

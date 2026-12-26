@@ -4,25 +4,31 @@
 {% block content %}
 {# SPEC-063 INE-09: part names and files of a model, or a group's own files (SPEC-014 GRP-16); members are edited on
    their own pages. Everything else is edited in place on the details page. #}
-<section class="narrow" data-keys>
+<section class="narrow" data-keys data-path="{{ entry.url }}/edit">{# INE-17: a dialog, page-dialog.js #}
   <h1>Edit files of {{ entry.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if conflict %}
   <p>Your input is still shown below, so you can copy it before reloading.</p>
-  <p><a class="button primary" href="{{ entry.url }}/edit">Reload the {{ noun }}</a></p>
+  <p><a class="button primary" href="{{ entry.url }}/edit" data-dialog>Reload the {{ noun }}</a></p>
   {% endif %}
 
-  <form method="post" action="{{ entry.url }}/edit" class="form" data-unsaved-warning>
+  <form id="delete-file" method="post" action="{{ entry.url }}/delete-file"></form>
+  <form class="file-tools" method="post" action="{{ entry.url }}/files" enctype="multipart/form-data">{# INE-26, edit.js #}
+    <input name="files" type="file" multiple required hidden>
+    <button type="button" data-add-files>Add files</button>
+    {% if tidy %}<a class="button" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
+    {% if member_folders %}<a class="button" href="{{ entry.url }}/member-folders" data-needs-saved data-dialog>Move own model files into member folders</a>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
+  </form>
+  <form method="post" action="{{ entry.url }}/edit" class="form" data-unsaved-warning{% if error and typed %} data-dirty{% endif %}>{# INE-19 #}
     <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
 
     {% if single and files %}
     <fieldset class="file-names" id="files">{# SPEC-029 D-1: single-part models have no part names list #}
       <legend>Files</legend>
-      {% if tidy %}<a class="button tidy" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
       <table class="part-table">
         <tbody>
           {% for f in files %}
-          <tr><td>{{ f.name }}</td><td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-confirm="Delete {{ f.name }} for good? It cannot be restored." data-confirm-action="Delete" aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
+          <tr><td>{{ f.name }}</td><td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -32,8 +38,6 @@
       <legend>Part names</legend>
       {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
       {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
-      {% if tidy %}<a class="button tidy" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
-      {% if member_folders %}<button type="submit" form="member-folders" class="button tidy" data-confirm="{{ member_folders }}" data-confirm-action="Create">Move own model files into member folders</button>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
       {% if part_files %}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -42,9 +46,9 @@
           <tr data-category="{{ f.category.name|lower }}" data-file="{{ f.name }}">
             <td>{{ f.name }}<input type="hidden" name="part_file" value="{{ f.name }}"></td>
             <td><input name="part_name" value="{{ values.parts.get(f.name) or '' }}" aria-label="Part name for {{ f.name }}"
-                       autocomplete="off"{% if problem %} aria-invalid="true"{% endif %} aria-describedby="part-error-{{ loop.index }}">
+                       autocomplete="off"{% if loop.first %} autofocus{% endif %}{% if problem %} aria-invalid="true"{% endif %} aria-describedby="part-error-{{ loop.index }}">
               <p class="part-error" id="part-error-{{ loop.index }}">{{ problem or '' }}</p></td>
-            <td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-confirm="Delete {{ f.name }} for good? It cannot be restored." data-confirm-action="Delete" aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
+            <td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
           </tr>
           {% endfor %}
         </tbody>
@@ -71,21 +75,20 @@
       {% endif %}
     </fieldset>
     {% elif noun == "group" %}
-    <p class="hint">The group has no files of its own. Files are added on the <a href="{{ entry.url }}">group page</a>; the members' files are edited on the members' pages.</p>
+    <p class="hint">The group has no files of its own. The members' files are edited on the members' pages.</p>
     {% else %}
-    <p class="hint">The model has no files. Files are added on the <a href="{{ entry.url }}">details page</a>.</p>
+    <p class="hint">The model has no files.</p>
     {% endif %}
 
     <div class="buttons decide">
+      <p class="aside form-status" role="status"></p>
       {% if part_files or orphans %}
       <a class="button" href="{{ entry.url }}" data-cancel>Cancel</a>
       {% if not conflict %}<button type="submit" class="primary">Save</button>{% endif %}
       {% else %}
-      <a class="button" href="{{ entry.url }}" data-cancel>Close</a>
+      <a class="button" href="{{ entry.url }}" data-cancel autofocus>Close</a>
       {% endif %}
     </div>
   </form>
-  <form id="delete-file" method="post" action="{{ entry.url }}/delete-file" data-needs-saved></form>
-  {% if member_folders %}<form id="member-folders" method="post" action="{{ entry.url }}/member-folders" data-needs-saved></form>{% endif %}
 </section>
 {% endblock %}

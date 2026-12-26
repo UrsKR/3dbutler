@@ -3,7 +3,7 @@
 {% block content %}{# SPEC-048 DEP-17: the group targets; the category is changed on the details page (DEP-16) #}
 <section class="narrow" data-keys>
   <h1>Group {{ model.record.title }}</h1>
-  <p class="hint">Now in: <code>{{ model.directory }}</code></p>
+  <p class="folder-line">Now in: <code>{{ model.directory }}</code></p>
   {% if member_of %}<p class="hint">Member of the group &ldquo;{{ member_of.record.title }}&rdquo;. To take it out of the group, change its category on its page.</p>{% endif %}{# SPEC-035 MEM-03; Q-302 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="{{ base }}/group" class="form">

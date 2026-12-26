@@ -5,7 +5,7 @@
   <h1>Delete {{ group.record.title }}</h1>
   {# SPEC-014 GRP-18; SPEC-061 DLG-10 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-  <p class="hint">Folder: <code>{{ group.directory }}</code></p>
+  <p class="folder-line">Folder: <code>{{ group.directory }}</code></p>
   <p>Deletes the group folder with {{ group.member_models|length|plural("member") }} and {{ group.all_files|length|plural("file") }} for good. Deleted files cannot be restored.</p>
   <form method="post" action="/groups/{{ group.record.id }}/delete" class="form">
     <div class="buttons decide">

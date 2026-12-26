@@ -167,7 +167,8 @@ def test_details_offers_file_actions(client):
     page = client.get(f"/models/{ID}").text
     assert page.count('name="action" value="open"') == 2  # lid.stl, info.pdf; not setup.command
     assert page.count('name="action" value="reveal"') == 1  # FIL-09 AC-7: the folder only
-    assert f'action="/models/{ID}/files"' in page and 'type="file"' in page
+    edit = client.get(f"/models/{ID}/edit").text  # SPEC-063 INE-26
+    assert f'action="/models/{ID}/files"' in edit and 'type="file"' in edit
 
 
 def test_open_file(client, opener, model):

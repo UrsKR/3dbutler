@@ -136,7 +136,7 @@ def test_the_hint_is_there_from_the_start(web, library, source):
 def test_opened_as_a_dialog(web):
     """DLG-27, DLG-30, DLG-37."""
     assert '<a href="/models/import-folder" data-dialog>Add folder</a>' in web.get("/").text
-    assert f'href="/models/import-folder?group={SHELF}" data-dialog' in web.get(f"/groups/{SHELF}").text
+    assert f'href="/models/import-folder?group={SHELF}" data-dialog' in web.get(f"/models/new?group={SHELF}").text
     assert '<a href="/models/import-folder" data-dialog>Add folder</a>' in web.get("/models/new").text
 
 

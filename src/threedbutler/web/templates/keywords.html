@@ -1,26 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Keywords - 3D Butler{% endblock %}
+{% block scripts %}<script src="{{ static('keyword-names.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="narrow keywords-page">
   <h1>Keywords</h1>
-  <p class="hint">Renaming a keyword to the name of another keyword merges the two.</p>
+  <p class="hint">Click a keyword to rename it. The number leads to its models.</p>
   {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <table class="keyword-table">
-    <thead><tr><th>Keyword</th><th>Models</th><th>Rename</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
+    <thead><tr><th>Keyword</th><th>Models</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
     <tbody>
     {% for e in entries %}
       <tr>
-        <td><a class="chip keyword" href="/?{{ e.query|urlencode }}">{{ e.name }}</a></td>
-        <td>{{ e.count }}</td>
-        <td>
-          <form method="post" action="/keywords/rename" class="inline rename">
+        <td class="keyword-name">{# SPEC-063 INE-25: keyword-names.js opens the panel #}
+          <button type="button" aria-label="Rename {{ e.name }}" aria-haspopup="dialog" aria-expanded="false"><span class="chip keyword">{{ e.name }}</span><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <form method="post" action="/keywords/rename" class="field-panel" role="dialog" aria-label="Rename {{ e.name }}" hidden>
             <input type="hidden" name="old" value="{{ e.name }}">
-            <input name="new" value="{{ e.name }}" aria-label="New name for {{ e.name }}" required>
-            <button type="submit" class="icon-link rename-keyword" aria-label="Rename {{ e.name }}" title="Rename"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.8 8.6 6.4 12.2 13.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <label for="new-{{ loop.index }}">New name</label>
+            <input id="new-{{ loop.index }}" name="new" value="{{ e.name }}" autocomplete="off" required>
+            <p class="hint">The name of another keyword merges the two.</p>
+            <p class="panel-status" role="status"></p>
+            <div class="buttons"><button type="button" data-cancel>Cancel</button><button type="submit" class="primary">Save</button></div>
           </form>
         </td>
+        <td><a href="/?{{ e.query|urlencode }}">{{ e.count|plural("model") }}</a></td>
         <td>
           {# SPEC-007 KEY-10 #}
           <form method="post" action="/keywords/remove" class="inline" data-confirm-action="Remove" data-confirm="Remove “{{ e.name }}” from {{ e.count|plural('model') }}? The models themselves stay.">
@@ -30,7 +34,7 @@
         </td>
       </tr>
     {% else %}
-      <tr><td colspan="4">No keywords yet.</td></tr>
+      <tr><td colspan="3">No keywords yet.</td></tr>
     {% endfor %}
     </tbody>
   </table>
