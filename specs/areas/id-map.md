@@ -728,3 +728,16 @@ New IDs for parts of old ones: RUN-10 (from RUN-05), LCH-15 (from LCH-06). SET-2
 | SPEC-038 AC-2 | AC-DIS-04 |
 | SPEC-038 AC-3 | AC-DIS-05 |
 | SPEC-040 AC-1, AC-2 | AC-DIS-07 |
+
+## Vision and constraints (SPEC-000)
+
+| Old | New |
+|-----|-----|
+| NFR-02 | NFR-01 |
+| NFR-07 | RUN-02 |
+| Glossary: Model directory | model folder |
+| Glossary: Sidecar file | record |
+| Glossary: Subcategory | level of a category (CAT-01) |
+| Scope of the first version | dropped: all areas together say what 3D Butler does |
+
+SPEC-000 had no acceptance criteria; AC-VIS-01 to AC-VIS-08 are new.
