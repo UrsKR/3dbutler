@@ -86,6 +86,16 @@ class Web:
                                      can_create=not self.state.library_override and not validate_library_root(error.root),
                                      to_create=missing_directories(error.root))
 
+    def group_or_page(self, request: Request, group_id: str):
+        """Returns (group, None) or (None, response) for a missing library or group."""
+        library, response = self.library_or_page(request)
+        if response:
+            return None, response
+        group = library.get_group(group_id)
+        if group is None:
+            return None, self.render(request, "not_found.html", status_code=404)
+        return group, None
+
 
 async def _web_of(request: Request) -> Web:
     return request.app.state.web

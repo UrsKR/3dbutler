@@ -15,6 +15,7 @@ from .context import WebDep
 from .guidance import guide_context
 
 router = APIRouter()
+
 VIEWS = {"grid", "list"}
 VIEW_COOKIE = "3dbutler_view"
 SORT_OPTIONS = [("title", "Title"), ("added", "Date added"), ("modified", "Date modified")]

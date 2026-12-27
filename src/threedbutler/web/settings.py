@@ -160,7 +160,7 @@ def picker_listing(web: WebDep, kind: str = "directory", path: str = "", hidden:
 
 
 @router.post("/api/picker/folder")
-async def picker_new_folder(request: Request, web: WebDep):
+async def picker_new_folder(request: Request):
     """SET-18: create a new folder inside the shown directory."""
     form = await request.form()
     parent = Path(str(form.get("path", "")))
@@ -197,7 +197,7 @@ def library_create(request: Request, web: WebDep):
 
 
 @router.get("/api/validate")
-def validate(web: WebDep, field: str, path: str = ""):
+def validate(field: str, path: str = ""):
     value = folder_path(path)
     if field == "library_root":
         error = validate_library_root(value) if value else None
