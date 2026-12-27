@@ -109,7 +109,7 @@ def test_moved_directory_keeps_identity(library):
     shutil.move(library / "Home" / "Kitchen" / "Lid rack", library / "Home" / "Storage" / "Lid rack")
     model = scan_library(library).models[0]
     assert model.record.id == model_id
-    assert (model.category, model.subcategory) == ("Home", "Storage")
+    assert model.path == ("Home", "Storage")
     assert model.record.keywords == ["pots"]
 
 

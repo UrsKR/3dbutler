@@ -1,7 +1,7 @@
 # Settings, start, window
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10)
-- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039 (see `id-map.md`)
+- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039
 - Based on: `docs/adr/ADR-0002-path-picker.md` (folder browser), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-29); adding and importing
   (ADD-28, ADD-45); editing in place (INE-15); dialogs, appearance, guidance (DLG-01 to DLG-17, APR-01, GDE-01, GDE-07,

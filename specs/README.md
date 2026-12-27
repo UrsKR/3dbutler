@@ -71,8 +71,8 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 
 ## Earlier specs
 
-Until 2026-12-27, there was one spec per build step or feature. Code, tests, decision records and the roadmap still name their
-numbers. The files are in the tag `v1.3.0`; `areas/id-map.md` says where each requirement went.
+Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
+their numbers. The files are in the tag `v1.3.0`.
 
 | Earlier spec | Now in |
 |------|-------|

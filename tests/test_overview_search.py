@@ -131,7 +131,7 @@ def test_keyword_filter_requires_all(lib):
 
 
 def test_text_and_category_combine(lib):
-    assert titles(lib.search(text="holder", category="Home", subcategory="Study")) == ["Pen Holder"]
+    assert titles(lib.search(text="holder", path=["Home", "Study"])) == ["Pen Holder"]
 
 
 def test_keyword_filter(configured):
@@ -166,8 +166,8 @@ def test_file_type_counts(typed_lib):
 
 
 def test_category_and_file_type_combine(typed_lib):
-    assert titles(typed_lib.search(without_category=True, file_types=["stl"])) == []
-    assert titles(typed_lib.search(category="Home", file_types=["stl"])) == ["A", "D"]
+    assert titles(typed_lib.search(direct=True, file_types=["stl"])) == []
+    assert titles(typed_lib.search(path=["Home"], file_types=["stl"])) == ["A", "D"]
 
 
 def test_file_type_filter_in_the_address(study_client):
@@ -222,7 +222,7 @@ def test_sort_by_title_is_default_and_case_insensitive(lib):
 
 def test_sort_by_date_added_and_modified(lib):
     """AC-OVR-09, OVR-06: newest first."""
-    added = [m.record.title for m in lib.search(category="Home", sort="added")]
+    added = [m.record.title for m in lib.search(path=["Home"], sort="added")]
     assert added == ["Cable Clip", "Lid rack", "Pen Holder"]
-    modified = [m.record.title for m in lib.search(category="Home", sort="modified")]
+    modified = [m.record.title for m in lib.search(path=["Home"], sort="modified")]
     assert modified == ["Pen Holder", "Cable Clip", "Lid rack"]

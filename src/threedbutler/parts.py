@@ -113,10 +113,10 @@ def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> st
         if missing_part_names(direct, {})[1] == 0:
             return None
         return f"Renaming the model names the CAD and printable files directly in its folder “{title}.<extension>”."
-    return rule_zero_note(*missing_part_names(direct, names), title)
+    return naming_note(*missing_part_names(direct, names), title)
 
 
-def rule_zero_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
+def naming_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
     """PRT-08; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
     if total == 0:
         return None

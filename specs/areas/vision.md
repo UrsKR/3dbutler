@@ -1,7 +1,7 @@
 # Vision and constraints
 
 - Status: Implemented (approved by the user 2026-12-27; Q-484 and Q-486 are in version 1.4.11)
-- Replaces: SPEC-000 (see `id-map.md`)
+- Replaces: SPEC-000
 - Based on: `docs/adr/ADR-0001-technology-stack.md`
 - Related: all other areas. They are not repeated here; this spec says what holds for all of them.
 

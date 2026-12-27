@@ -534,7 +534,7 @@ def test_exchanged_names_keep_their_part_names(library):
 # --- on the page (LIB-14a) ----------------------------------------------------------------------------------
 
 def test_preview_then_rename(client, library, lid):
-    """AC-NAM-19, AC-NAM-12; since step 25b in a dialog (INE-08)."""
+    """AC-NAM-19, AC-NAM-12, in a dialog (INE-08)."""
     before = snapshot(library)
     text = client.get(save_field(client, f"/models/{ID}", "title", "Pot Lid Rack").json()["preview"]).text
     assert snapshot(library) == before

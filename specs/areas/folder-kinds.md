@@ -1,7 +1,7 @@
 # What a folder is
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-440 and Q-502 are in versions 1.4.5 and 1.4.13)
-- Replaces: the parts of SPEC-004, SPEC-050 and SPEC-060 that hold for the library as well as for importing (see `id-map.md`)
+- Replaces: the parts of SPEC-004, SPEC-050 and SPEC-060 that hold for the library as well as for importing
 - Used by: adding and importing; sorting out folders; categories (DEP-04); library, records and deleting (LIB-04, LIB-13)
 
 ## Purpose

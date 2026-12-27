@@ -38,7 +38,7 @@
     {% elif part_files %}
     <fieldset class="part-names" id="part-names" data-title="{{ entry.title }}" data-noun="{{ noun }}">
       <legend>Part names</legend>
-      {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
+      {% if naming_note %}<p class="{{ "single-part" if "<extension>" in naming_note else "naming-note" }} hint" role="status">{{ naming_note }}</p>{% endif %}
       {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SUB-03 #}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>

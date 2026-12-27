@@ -38,7 +38,7 @@ def downloads(tmp_path):
 
 
 def rows(preview):
-    return [(c.relative, c.title, c.category, c.subcategory) for c in preview.candidates]
+    return [(c.relative, c.title, c.path) for c in preview.candidates]
 
 
 @pytest.fixture
@@ -143,23 +143,23 @@ def test_categories_from_relative_path(library, downloads):
     put(downloads / "Home/clip", "model.stl")
     put(downloads / "Home/Kitchen/Lid rack", "model.stl")
     assert rows(preview_bulk(library, downloads)) == [
-        ("Home/clip", "clip", "Home", None),
-        ("Home/Kitchen/Lid rack", "Lid rack", "Home", "Kitchen"),
-        ("hook", "hook", None, None)]
+        ("Home/clip", "clip", ("Home",)),
+        ("Home/Kitchen/Lid rack", "Lid rack", ("Home", "Kitchen")),
+        ("hook", "hook", ())]
 
 
 def test_one_setting_for_all(library, downloads):
-    """DEP-11 (Q-119 B): one optional setting puts all into the given category and subcategory."""
+    """DEP-11 (Q-119 B): one optional setting puts all into the given category."""
     put(downloads / "Home/Kitchen/Lid rack", "model.stl")
     put(downloads / "hook", "model.stl")
-    preview = preview_bulk(library, downloads, category="Imports", subcategory="Dec")
-    assert {(c.category, c.subcategory) for c in preview.candidates} == {("Imports", "Dec")}
+    preview = preview_bulk(library, downloads, category="Imports / Dec")
+    assert {c.path for c in preview.candidates} == {("Imports", "Dec")}
 
 
 def test_source_itself_with_model_files(library, downloads):
     """The source folder itself can be a model; it has no category."""
     (downloads / "a.stl").write_bytes(STL_BYTES)
-    assert rows(preview_bulk(library, downloads)) == [(".", "downloads", None, None)]
+    assert rows(preview_bulk(library, downloads)) == [(".", "downloads", ())]
 
 
 def test_nested_are_asked_about(library, downloads):
@@ -169,8 +169,8 @@ def test_nested_are_asked_about(library, downloads):
     put(downloads / "A/B/C/D/Deep", "model.stl")
     put(downloads / "ok", "model.stl")
     preview = preview_bulk(library, downloads)
-    assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("Home/Shelf", "Shelf", "Home", None),
-                             ("ok", "ok", None, None)]
+    assert rows(preview) == [("A/B/C/D/Deep", "Deep", ("A", "B", "C", "D")), ("Home/Shelf", "Shelf", ("Home",)),
+                             ("ok", "ok", ())]
     assert [c.answer for c in preview.candidates] == ["one", "", "one"] and preview.skipped == []
 
 
@@ -547,11 +547,11 @@ def test_one_group_offered_when_all_folders_are_directly_in_it(library, outside)
     assert preview.group_offered and preview.as_group is None
     preview = preview_bulk(library, source, as_group=True)
     group = preview.as_group
-    assert (group.title, group.category, group.subcategory) == ("Shelf", "Home", "Slatwall")
+    assert (group.title, group.path) == ("Shelf", ("Home", "Slatwall"))
     assert [m.name for m in group.members] == ["4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"]
     assert group.target == library / "Home" / "Slatwall" / "Shelf"
-    preview = preview_bulk(library, source, as_group=True, title="Slatwall shelf", category="Home", subcategory="")
-    assert (preview.as_group.title, preview.as_group.subcategory) == ("Slatwall shelf", None)
+    preview = preview_bulk(library, source, as_group=True, title="Slatwall shelf", category="Home")
+    assert (preview.as_group.title, preview.as_group.path) == ("Slatwall shelf", ("Home",))
 
 
 def test_one_group_not_offered_for_deeper_folders(library, outside):

@@ -167,7 +167,7 @@ def test_preview_proposes_title_and_categories_from_path(library, rack):
     """DEP-12, AC-ADD-10."""
     preview = preview_folder(library, rack)
     assert preview.title == "Lid rack"
-    assert (preview.category, preview.subcategory) == ("Home", "Kitchen")
+    assert preview.path == ("Home", "Kitchen")
     assert [f.name for f in preview.files] == ["lid.FCStd", "lid.stl", "photo.jpg"]
     assert preview.target == library / "Home" / "Kitchen" / "Lid rack"
 
@@ -183,16 +183,16 @@ def test_preview_title_is_trimmed(library, tmp_path):
 def test_preview_marks_new_categories(library, rack):
     """DEP-13: hint for categories that do not exist yet."""
     preview = preview_folder(library, rack)
-    assert preview.category_is_new and preview.subcategory_is_new
+    assert [level.exists for level in preview.levels] == [False, False]
     make_model(library, "home/Kitchen/Other")
     preview = preview_folder(library, rack)
-    assert not preview.category_is_new and not preview.subcategory_is_new
+    assert [level.exists for level in preview.levels] == [True, True]
 
 
 def test_preview_with_user_values(library, rack):
-    """DEP-12: title, category and subcategory can be changed."""
-    preview = preview_folder(library, rack, title="Pot lid", category="Kitchenware", subcategory="")
-    assert (preview.title, preview.category, preview.subcategory) == ("Pot lid", "Kitchenware", None)
+    """DEP-12: title and category can be changed."""
+    preview = preview_folder(library, rack, title="Pot lid", category="Kitchenware")
+    assert (preview.title, preview.path) == ("Pot lid", ("Kitchenware",))
     assert preview.target == library / "Kitchenware" / "Pot lid"
 
 
@@ -331,7 +331,7 @@ def test_add_folder_copies_files_and_creates_sidecar(library, rack):
 
 def test_import_with_changed_values(library, rack):
     """ADD-11, DEP-12."""
-    model_dir = import_folder(library, rack, category="Kitchenware", subcategory="")
+    model_dir = import_folder(library, rack, category="Kitchenware")
     assert model_dir == library / "Kitchenware" / "Lid rack"
 
 

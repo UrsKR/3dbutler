@@ -90,7 +90,7 @@ def test_adopted_models_get_categories_from_location(library):
     lib = Library(library)
     lib.refresh(adopt=True)
     [model] = lib.models
-    assert (model.category, model.subcategory) == ("Home", "Kitchen")
+    assert model.path == ("Home", "Kitchen")
 
 
 def test_link_files_give_an_adopted_model_its_source_links(library):

@@ -40,10 +40,10 @@ def http(config_dir, kitchen):
     return client_for(config_dir, kitchen)
 
 
-def refused(library, directory, category, subcategory, text):
+def refused(library, directory, category, text):
     before = snapshot(library)
     with pytest.raises(MoveRefused) as caught:
-        move_model(library, directory, category, subcategory)
+        move_model(library, directory, category)
     assert text in str(caught.value)
     assert snapshot(library) == before
 
@@ -90,7 +90,7 @@ def category_blocks(page):
 
 def test_move_to_new_subcategory(library, lid):
     """AC-CAT-09: the files move along, the emptied directory is deleted."""
-    target = move_model(library, lid, "Home", "Storage")
+    target = move_model(library, lid, "Home / Storage")
     assert target == library / "Home" / "Storage" / "Lid rack"
     assert sorted(p.name for p in target.iterdir()) == ["3dbutler.json", "lid.FCStd", "lid.stl"]
     assert not (library / "Home" / "Kitchen").exists()
@@ -100,32 +100,32 @@ def test_move_to_new_subcategory(library, lid):
 def test_existing_spelling_is_reused(library, lid):
     """AC-CAT-08, AC-CAT-09, CAT-09, CAT-04."""
     (library / "Garden").mkdir()
-    target = move_model(library, lid, " garden ", None)
+    target = move_model(library, lid, " garden ")
     assert target == library / "Garden" / "Lid rack"
     assert not (library / "Home").exists()
 
 
 def test_new_names_follow_naming_rule(library, lid):
     """CAT-09, CAT-04, LIB-05; "/" separates levels (DEP-06)."""
-    assert move_model(library, lid, "Tools: Hand", "a/b") == library / "Tools- Hand" / "a" / "b" / "Lid rack"
+    assert move_model(library, lid, "Tools: Hand/a/b") == library / "Tools- Hand" / "a" / "b" / "Lid rack"
 
 
 def test_out_of_every_category(library, lid):
     """TRL-05, DEP-06: an empty path means "Uncategorized"."""
-    assert move_model(library, lid, "", "") == library / "Lid rack"
+    assert move_model(library, lid, "") == library / "Lid rack"
 
 
 def test_unchanged_location_does_nothing(library, lid):
     """TRL-05, DEP-06."""
     before = snapshot(library)
-    assert move_model(library, lid, "home", "KITCHEN") == lid
+    assert move_model(library, lid, "home / KITCHEN") == lid
     assert snapshot(library) == before
 
 
 def test_sidecar_is_unchanged(library, lid):
     """CAT-03: the location is not stored in the sidecar."""
     before = (lid / "3dbutler.json").read_bytes()
-    target = move_model(library, lid, "Garden", None)
+    target = move_model(library, lid, "Garden")
     assert (target / "3dbutler.json").read_bytes() == before
 
 
@@ -160,35 +160,30 @@ def test_move_a_group_into_a_deeper_level(http, kitchen):
 def test_target_exists(library, lid):
     """AC-LIB-07."""
     make_model(library, "Home/Storage/lid RACK")
-    refused(library, lid, "Home", "Storage", "already exists")
+    refused(library, lid, "Home / Storage", "already exists")
 
 
 def test_target_exists_as_file(library, lid):
     (library / "Garden").mkdir()
     (library / "Garden" / "Lid rack").write_text("x")
-    refused(library, lid, "Garden", None, "already exists")
+    refused(library, lid, "Garden", "already exists")
 
 
 def test_into_a_model_directory(library, lid):
     """AC-CAT-10, LIB-13."""
     make_model(library, "Garden Clip")
-    refused(library, lid, "Garden Clip", None, "is a model folder, not a category")
+    refused(library, lid, "Garden Clip", "is a model folder, not a category")
     make_model(library, "Home/Hook")
-    refused(library, lid, "Home", "hook", "Home / Hook is a model folder, not a category")
-
-
-def test_subcategory_needs_category(library, lid):
-    """CAT-02."""
-    refused(library, lid, "", "Kitchen", "needs a category")
+    refused(library, lid, "Home / hook", "Home / Hook is a model folder, not a category")
 
 
 def test_unusable_name_of_a_level(library, lid):
-    refused(library, lid, "...", None, "usable")
+    refused(library, lid, "...", "usable")
 
 
 def test_model_directory_gone(library, lid):
     gone = library / "Home" / "Gone"
-    refused(library, gone, "Garden", None, "no longer exists")
+    refused(library, gone, "Garden", "no longer exists")
 
 
 def test_failed_rename_restores(library, lid, monkeypatch):
@@ -198,7 +193,7 @@ def test_failed_rename_restores(library, lid, monkeypatch):
     monkeypatch.setattr(moving, "_rename", fail)
     before = snapshot(library)
     with pytest.raises(MoveRefused) as caught:
-        move_model(library, lid, "Garden", "Tools")
+        move_model(library, lid, "Garden / Tools")
     assert "Permission denied" in str(caught.value)
     assert snapshot(library) == before
 
@@ -222,20 +217,20 @@ def test_metadata_files_count_as_empty(library, lid):
     """AC-CAT-09."""
     (library / "Home" / "Kitchen" / ".DS_Store").write_bytes(b"x")
     (library / "Home" / "Thumbs.db").write_bytes(b"x")
-    move_model(library, lid, "Garden", None)
+    move_model(library, lid, "Garden")
     assert not (library / "Home").exists()
 
 
 def test_other_files_keep_the_directory(library, lid):
     """AC-CAT-09: a hidden file other than metadata keeps the directory."""
     (library / "Home" / "Kitchen" / ".notes").write_text("x")
-    move_model(library, lid, "Garden", None)
+    move_model(library, lid, "Garden")
     assert (library / "Home" / "Kitchen" / ".notes").exists()
 
 
 def test_sibling_model_keeps_the_directory(library, lid):
     make_model(library, "Home/Hook")
-    move_model(library, lid, "Garden", None)
+    move_model(library, lid, "Garden")
     assert not (library / "Home" / "Kitchen").exists()
     assert (library / "Home" / "Hook").is_dir()
 
@@ -255,7 +250,7 @@ def test_failed_cleanup_keeps_the_move(library, lid, monkeypatch):
     def fail(path):
         raise PermissionError(13, "Permission denied")
     monkeypatch.setattr(moving, "_rmdir", fail)
-    target = move_model(library, lid, "Garden", None)
+    target = move_model(library, lid, "Garden")
     assert target.is_dir() and (library / "Home" / "Kitchen").is_dir()
 
 

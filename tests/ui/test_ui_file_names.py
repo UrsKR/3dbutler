@@ -73,7 +73,7 @@ def test_note_and_duplicates_while_typing(page, live):
     """AC-NAM-02, AC-NAM-21: the note and the duplicate marks follow the input without reloading."""
     url, library = live
     page.goto(f"{url}/models/{ID}/edit")
-    note = page.locator(".rule-zero")
+    note = page.locator(".naming-note")
     expect(note).to_have_text("1 CAD or printable file has no part name yet. Renaming the model names files "
                               "by part name only when all have one.")
     field = page.get_by_label("Part name for a.stl")

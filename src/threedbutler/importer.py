@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
-from .category_paths import levels_of, resolve_levels
+from .category_paths import parse_levels, resolve_levels
 from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
@@ -116,16 +116,16 @@ def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -
 
 
 def import_model(root: Path, title: str, files: list[UploadedFile], *, category: str | None = None,
-                 subcategory: str | None = None, keywords: list[str] | None = None,
-                 description: str = "", source_urls: list[str] | None = None,
+                 keywords: list[str] | None = None, description: str = "",
+                 source_urls: list[str] | None = None,
                  group_dir: Path | None = None, details: Details | None = None) -> Path:
-    """Create a new model directory with copies of the given files. Returns the directory. category may hold the
+    """Create a new model directory with copies of the given files. Returns the directory. category is the
     whole path (DEP-06). With group_dir, in that group folder (DLG-23). With
     details that have a record, those count instead of the link files, keywords and description (CLN-17)."""
     check_root(root)
     title = one_line(title)  # MOD-02
     record = ModelRecord.new(title)  # raises ValueError for an empty title (MOD-02)
-    levels = levels_of(category, subcategory)  # CAT-09
+    levels = parse_levels(category)  # CAT-09
 
     selected = [f for f in files if _base_name(f.filename) and not is_ignored(_base_name(f.filename))]
     if not any(is_model_file(_base_name(f.filename)) for f in selected):

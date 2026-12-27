@@ -1,7 +1,7 @@
 # Sorting out folders
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-433 to Q-439 are in version 1.4.4)
-- Replaces: SPEC-041, SPEC-060, ADD-07 of SPEC-004, and the questions of SPEC-050 about the library (see `id-map.md`)
+- Replaces: SPEC-041, SPEC-060, ADD-07 of SPEC-004, and the questions of SPEC-050 about the library
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: library, records and deleting (LIB-05, LIB-13, LIB-16, LIB-18); adding and importing (ADD-01);
   groups (GRP-10, GRP-32); file and part names; keywords

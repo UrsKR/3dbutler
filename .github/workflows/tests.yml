@@ -30,7 +30,7 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
-      # LCH-01: validates the Linux desktop entry (test_step_8c)
+      # LCH-01: validates the Linux desktop entry (tests/test_launcher_linux.py)
       - name: Install desktop-file-validate (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y desktop-file-utils

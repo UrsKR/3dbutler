@@ -202,7 +202,7 @@ def test_interrupted_import_dialog_leaves_nothing(library, monkeypatch, tmp_path
     interrupt_on_second_copy(monkeypatch)
     with first.open("rb") as a, second.open("rb") as b, pytest.raises(KeyboardInterrupt):
         import_model(library, "Clip", [UploadedFile("a.stl", a), UploadedFile("b.stl", b)],
-                     category="Home", subcategory="Desk")
+                     category="Home / Desk")
     assert snapshot(library) == before
 
 
@@ -230,7 +230,7 @@ def test_library_add_without_rescan(library, rack, monkeypatch):
     monkeypatch.setattr(library_module, "scan_library", lambda root: pytest.fail("full rescan"))
     entry = index.add(model_dir)
     assert index.get(entry.record.id) is entry
-    assert (entry.category, entry.subcategory) == ("Home", "Kitchen")
+    assert entry.path == ("Home", "Kitchen")
     assert [m.record.title for m in index.models] == ["Lid rack", "Other"]
     assert [f.name for f in entry.files] == ["lid.FCStd", "lid.stl", "photo.jpg"]
 
@@ -301,7 +301,7 @@ def test_imported_lists_and_groups_have_no_double_spaces(web, library, source):
     result(web)
     assert [p.parent.name for p in library.rglob("3dbutler.json")] == ["Lid rack"]
     members = group_import.find_members(folder)[0]
-    group = group_import.import_group(library, folder, "Big   set", "", None, label="x", members=members)
+    group = group_import.import_group(library, folder, "Big   set", "", label="x", members=members)
     assert group.name == "Big set" and json.loads((group / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Big set"
     assert {p.name: sidecar(p)["title"] for p in group.iterdir() if p.is_dir()} == {"Lid rack": "Lid rack", "Pot rack": "Pot rack"}
 

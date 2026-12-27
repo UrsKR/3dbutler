@@ -2,7 +2,7 @@
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063 (see `id-map.md`)
+  SPEC-059 and SPEC-063
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05); keywords (KEY-04a); file types;
   sorting out folders (SPL-02, the list of problems)

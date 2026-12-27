@@ -36,11 +36,6 @@ def _find(parent: Path, name: str, label: str) -> Path:
     raise RenameRefused(f"The {label} “{name.strip()}” no longer exists. Please rescan the library.")
 
 
-def category_folder(root: Path, category: str, subcategory: str | None = None) -> Path:
-    folder = _find(root, category, "category")
-    return _find(folder, subcategory, "subcategory") if subcategory else folder
-
-
 def level_folder(root: Path, levels) -> Path:
     """DEP-08: the folder of an existing level at any depth."""
     if not levels:
@@ -53,15 +48,6 @@ def level_folder(root: Path, levels) -> Path:
             raise RenameRefused(f"The level “{label(levels[:depth + 1])}” no longer exists. "
                                 "Please rescan the library.", "No longer exists") from None
     return folder
-
-
-def rename_category(root: Path, category: str, subcategory: str | None, new_name: str) -> Path:
-    """Rename the folder of the category, or of the subcategory if given; returns the new folder (DEP-08)."""
-    old = (category, subcategory) if subcategory else (category,)
-    category_folder(root, category, subcategory)  # the old messages for a missing (sub)category
-    if not new_name.strip():
-        raise RenameRefused("“” does not give a usable folder name.")
-    return relocate_level(root, old, (*old[:-1], new_name))
 
 
 @dataclass

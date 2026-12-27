@@ -1,7 +1,7 @@
 # Distribution and test systems
 
 - Status: Implemented (approved by the user 2026-12-27; the corrections of Q-478 to Q-483 take effect with the next release)
-- Replaces: SPEC-028, SPEC-038, SPEC-040; of SPEC-016 and SPEC-039 the requirements LCH-13 and WIN-11 (see `id-map.md`)
+- Replaces: SPEC-028, SPEC-038, SPEC-040; of SPEC-016 and SPEC-039 the requirements LCH-13 and WIN-11
 - Based on: `docs/adr/ADR-0003-packaging-tool.md` (Briefcase, Flatpak), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: settings, start, window (LCH-01, LCH-06, LCH-08, LCH-09, WIN-01, WIN-09); dialogs, appearance, guidance
   (NEW-01 to NEW-07)

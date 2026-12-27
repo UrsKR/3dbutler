@@ -12,7 +12,6 @@ from threedbutler.categories import (
     RenameRefused,
     relocate_level,
     relocation_status,
-    rename_category,
 )
 from threedbutler.ignoring import ignore_files, ignored_files
 from threedbutler.library import Library, scan_library
@@ -35,14 +34,6 @@ def shelf(library):
     make_model(library, "Garden/Hose clip")
     make_model(library, "Loose")
     return library
-
-
-def rename_refused(root, category, subcategory, new_name, text):
-    before = snapshot(root)
-    with pytest.raises(RenameRefused) as caught:
-        rename_category(root, category, subcategory, new_name)
-    assert text in str(caught.value)
-    assert snapshot(root) == before
 
 
 @pytest.fixture
@@ -132,62 +123,62 @@ def insert_http(config_dir, one_kitchen):
 def test_rename_subcategory(shelf):
     """AC-CAT-17, CAT-10."""
     before = (shelf / "Home" / "Kitchen" / "Lid rack" / "3dbutler.json").read_bytes()
-    assert rename_category(shelf, "Home", "Kitchen", "Cooking") == shelf / "Home" / "Cooking"
+    assert relocate_level(shelf, ("Home", "Kitchen"), ("Home", "Cooking")) == shelf / "Home" / "Cooking"
     assert (shelf / "Home" / "Cooking" / "Lid rack" / "3dbutler.json").read_bytes() == before
     assert not (shelf / "Home" / "Kitchen").exists()
     assert (shelf / "Replacements" / "Kitchen" / "Knob").is_dir()
 
 
 def test_rename_category(shelf):
-    assert rename_category(shelf, "home", None, "House") == shelf / "House"
+    assert relocate_level(shelf, ("home",), ("House",)) == shelf / "House"
     assert (shelf / "House" / "Kitchen" / "Lid rack").is_dir() and not (shelf / "Home").exists()
 
 
 def test_naming_rule(shelf):
     """LIB-05."""
-    assert rename_category(shelf, "Garden", None, " Garden: Tools ") == shelf / "Garden- Tools"
+    assert relocate_level(shelf, ("Garden",), (" Garden: Tools ",)) == shelf / "Garden- Tools"
 
 
 def test_change_of_case(shelf):
     """AC-CAT-17."""
-    assert rename_category(shelf, "Garden", None, "GARDEN") == shelf / "GARDEN"
+    assert relocate_level(shelf, ("Garden",), ("GARDEN",)) == shelf / "GARDEN"
     assert sorted(p.name for p in shelf.iterdir()) == ["GARDEN", "Home", "Loose", "Replacements"]
 
 
 def test_unchanged_name(shelf):
     before = snapshot(shelf)
-    assert rename_category(shelf, "Garden", None, "Garden") == shelf / "Garden"
+    assert relocate_level(shelf, ("Garden",), ("Garden",)) == shelf / "Garden"
     assert snapshot(shelf) == before
 
 
 def test_merging_unless_names_clash(shelf):
     """AC-CAT-20, AC-CAT-21, DEP-22: an existing level is merged with, unless names clash."""
     (shelf / "Garden" / "Kitchen").mkdir()
-    rename_refused(shelf, "Home", None, "garden", "Kitchen exist in both")
+    move_refused(shelf, ("Home",), ("garden",), "Kitchen exist in both")
     (shelf / "Home" / "Storage").mkdir()
-    assert rename_category(shelf, "Home", "Kitchen", "storage") == shelf / "Home" / "Storage"
+    assert relocate_level(shelf, ("Home", "Kitchen"), ("Home", "storage")) == shelf / "Home" / "Storage"
     assert (shelf / "Home" / "Storage" / "Lid rack").is_dir() and not (shelf / "Home" / "Kitchen").exists()
 
 
 def test_name_of_model_folder_or_file(shelf):
     """CAT-13, DEP-22: anything else at that level."""
-    rename_refused(shelf, "Home", None, "loose", "already exists")
+    move_refused(shelf, ("Home",), ("loose",), "already exists")
     (shelf / "notes.txt").write_text("x")
-    rename_refused(shelf, "Home", None, "Notes.txt", "already exists")
-    rename_refused(shelf, "Home", "Kitchen", "desk organizer", "already exists")
+    move_refused(shelf, ("Home",), ("Notes.txt",), "already exists")
+    move_refused(shelf, ("Home", "Kitchen"), ("Home", "desk organizer"), "already exists")
 
 
 def test_unusable_new_name_of_a_level(shelf):
-    rename_refused(shelf, "Home", None, "...", "usable")
-    rename_refused(shelf, "Home", None, "  ", "usable")
+    move_refused(shelf, ("Home",), ("...",), "usable")
+    move_refused(shelf, ("Home",), ("  ",), "usable")
 
 
 def test_missing_or_not_a_category(shelf):
     """CAT-13, DEP-22: gone, or a model folder rather than a category."""
-    rename_refused(shelf, "Attic", None, "Loft", "no longer exists")
-    rename_refused(shelf, "Home", "Pantry", "Larder", "no longer exists")
-    rename_refused(shelf, "Loose", None, "Tight", "no longer exists")
-    rename_refused(shelf, "Home", "Desk organizer", "Desk", "no longer exists")
+    move_refused(shelf, ("Attic",), ("Loft",), "no longer exists")
+    move_refused(shelf, ("Home", "Pantry"), ("Home", "Larder"), "no longer exists")
+    move_refused(shelf, ("Loose",), ("Tight",), "no longer exists")
+    move_refused(shelf, ("Home", "Desk organizer"), ("Home", "Desk"), "no longer exists")
 
 
 def test_failed_rename_changes_nothing(shelf, monkeypatch):
@@ -195,7 +186,7 @@ def test_failed_rename_changes_nothing(shelf, monkeypatch):
     def fail(source, target):
         raise PermissionError(13, "Permission denied")
     monkeypatch.setattr(categories, "_rename", fail)
-    rename_refused(shelf, "Home", None, "House", "Permission denied")
+    move_refused(shelf, ("Home",), ("House",), "Permission denied")
 
 
 # --- moving (DEP-08, DEP-09, CAT-05) ------------------------------------------------------------------------

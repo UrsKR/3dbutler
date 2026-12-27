@@ -1,8 +1,7 @@
 # Previews and thumbnails
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-457 to Q-462 are in version 1.4.8)
-- Replaces: SPEC-009, SPEC-012, SPEC-046, and parts of SPEC-006, SPEC-014, SPEC-020 to SPEC-023, SPEC-025 and SPEC-059 (see
-  `id-map.md`)
+- Replaces: SPEC-009, SPEC-012, SPEC-046, and parts of SPEC-006, SPEC-014, SPEC-020 to SPEC-023, SPEC-025 and SPEC-059
 - Related: file types (FIL-02, FCP-03); library, records and deleting (LIB-09, TRS-01); file and part names (LIB-14, PNF-05);
   groups (GRP-24, MEM-07); overview (OVR-12); details pages and editing (INE-21, DET-02a, DET-18)
 

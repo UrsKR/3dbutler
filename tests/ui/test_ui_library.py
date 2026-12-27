@@ -22,7 +22,7 @@ def files(model):
 
 
 def test_delete_file_asks_first(page, live):
-    """AC-LIB-15, INE-18, INE-11; since step 25d in the row of the file."""
+    """AC-LIB-15, INE-18, INE-11, in the row of the file."""
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
     page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))

@@ -1,7 +1,7 @@
 # Dialogs, appearance, guidance
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-463 to Q-468 are in version 1.4.9)
-- Replaces: SPEC-032, SPEC-052, SPEC-055, stage 23a of SPEC-061, and INE-24 of SPEC-063 (see `id-map.md`)
+- Replaces: SPEC-032, SPEC-052, SPEC-055, stage 23a of SPEC-061, and INE-24 of SPEC-063
 - Related: editing in place (INE-05, INE-33); details pages and editing (DET-13, INE-17); adding and importing (DLG-20 to
   DLG-39); library, records and deleting (TRS-01, TRS-02); sorting out folders (CLN-07)
 

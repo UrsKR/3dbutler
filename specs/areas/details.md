@@ -2,7 +2,7 @@
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-449 to Q-456 are in version 1.4.7)
 - Replaces: SPEC-006, SPEC-036, SPEC-044, SPEC-063, and parts of SPEC-002, SPEC-018, SPEC-029, SPEC-031, SPEC-046, SPEC-059
-  and SPEC-062 (see `id-map.md`)
+  and SPEC-062
 - Based on: editing in place (`editing-in-place.md`)
 - Related: library, records and deleting (MOD-02, MOD-09, TRS-01, TRS-02); file and part names (LIB-14a, PRT-03, PNF-01,
   TDY-01); file types (FIL-04, FIL-05, FIL-09, FIL-10, GCO-02); categories (TRL-01, TRL-05); keywords (KWO-01); groups

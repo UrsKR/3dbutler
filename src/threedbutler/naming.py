@@ -28,7 +28,7 @@ def sanitize_name(title: str) -> str:
 
 
 def names_equal(a: str, b: str) -> bool:
-    """Compare category / subcategory names ignoring case and outer spaces (CAT-09)."""
+    """Compare names of folders ignoring case and outer spaces (CAT-09)."""
     return a.strip().casefold() == b.strip().casefold()
 
 

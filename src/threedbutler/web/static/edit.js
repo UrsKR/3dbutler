@@ -130,7 +130,7 @@
 
   function checkPartNames(fieldset) {
     const rows = Array.from(fieldset.querySelectorAll("tr[data-file]"));
-    const note = fieldset.querySelector(".rule-zero");
+    const note = fieldset.querySelector(".naming-note");
     const title = fieldset.dataset.title;
     const noun = fieldset.dataset.noun || "model"; // GRP-16: "group" on a group's page "Edit files"
     const normalize = (text) => text.replace(/\s+/g, " ").trim();

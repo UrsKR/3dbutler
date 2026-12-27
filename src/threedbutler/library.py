@@ -131,16 +131,6 @@ class Entry:
     is_group: ClassVar[bool]
 
     @property
-    def category(self) -> str | None:
-        """The first level of the path (CAT-01)."""
-        return self.path[0] if self.path else None
-
-    @property
-    def subcategory(self) -> str | None:
-        """The second level of the path (CAT-01)."""
-        return self.path[1] if len(self.path) > 1 else None
-
-    @property
     def location(self) -> str:
         return " / ".join(self.path)
 
@@ -827,18 +817,12 @@ class Library:
         """The group that a model is a member of; None for others, and for a group (MEM-06)."""
         return None if entry.is_group or not entry.group else self.get_group(entry.group)
 
-    def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
-               subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,
-               without_category: bool = False, without_subcategory: bool = False,
-               ids: set[str] | None = None, own: bool = False, path: list[str] | None = None,
-               direct: bool = False) -> list:
+    def search(self, text: str = "", keywords: list[str] | None = None, sort: str = "title",
+               file_types: list[str] | None = None, ids: set[str] | None = None, own: bool = False,
+               path: list[str] | None = None, direct: bool = False) -> list:
         """The overview's cards (GRP-04): models that are no member, and groups, which match with what they and
-        their members have. path is a category path (DEP-02), direct its "Uncategorized" (DEP-03);
-        category, subcategory and the "without" flags are the first two levels of it, as before."""
-        if path is None:
-            path = [name for name in (category, subcategory) if name and name.strip()] if not without_category else []
-            direct = direct or without_category or (without_subcategory and bool(path))
-        wanted = [name.strip() for name in path if name.strip()]
+        their members have. path is a category path (DEP-02), direct its "Uncategorized" (DEP-03)."""
+        wanted = [name.strip() for name in path or [] if name.strip()]
         needle = (text or "").strip().casefold()
         wanted_keywords = [k.strip().casefold() for k in keywords or [] if k.strip()]
         types = {t.strip().casefold() for t in file_types or [] if t.strip()}

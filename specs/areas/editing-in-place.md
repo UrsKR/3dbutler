@@ -1,7 +1,7 @@
 # Editing in place
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-441 and Q-442 are in version 1.4.5)
-- Replaces: the common parts of SPEC-048, SPEC-051, SPEC-062 and SPEC-063 (see `id-map.md`)
+- Replaces: the common parts of SPEC-048, SPEC-051, SPEC-062 and SPEC-063
 - Used by: categories; keywords; details pages and editing
 
 ## Purpose

@@ -85,11 +85,11 @@ def test_add_model_copies_files_and_creates_sidecar(library, tmp_path):
 
 def test_import_into_category_and_subcategory(library):
     """ADD-11, CAT-03: location defines the category, sidecar does not store it."""
-    model_dir = import_model(library, "Cable Clip", [upload("clip.stl")], category="Home", subcategory="Study")
+    model_dir = import_model(library, "Cable Clip", [upload("clip.stl")], category="Home / Study")
     assert model_dir == library / "Home" / "Study" / "Cable Clip"
     assert "category" not in sidecar(model_dir)
     model = scan_library(library).models[0]
-    assert (model.category, model.subcategory) == ("Home", "Study")
+    assert model.path == ("Home", "Study")
 
 
 def test_existing_category_is_reused_case_insensitively(library):
@@ -97,12 +97,6 @@ def test_existing_category_is_reused_case_insensitively(library):
     (library / "Home").mkdir()
     model_dir = import_model(library, "Clip", [upload("clip.stl")], category="home ")
     assert model_dir == library / "Home" / "Clip"
-
-
-def test_subcategory_requires_category(library):
-    """CAT-02."""
-    with pytest.raises(ValueError):
-        import_model(library, "Clip", [upload("clip.stl")], subcategory="Study")
 
 
 def test_name_collision(library):

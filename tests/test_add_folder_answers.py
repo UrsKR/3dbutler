@@ -338,7 +338,7 @@ def test_import_group(library, outside):
     """CLN-10, CLN-26: the group with its members and its own files."""
     source = droid7(outside)
     before = snapshot(outside)
-    group = import_group(library, source, "Droid7", "Toys & Gaming", "Miniatures", label=LABEL)
+    group = import_group(library, source, "Droid7", "Toys & Gaming / Miniatures", label=LABEL)
     assert group == library / "Toys & Gaming" / "Miniatures" / "Droid7"
     assert read_json(group / GROUP_FILE)["title"] == "Droid7"
     assert (group / "droid7.3mf").read_bytes() == STL_BYTES
@@ -357,7 +357,7 @@ def test_import_group(library, outside):
 def test_import_group_with_chosen_members(library, outside):
     """GRP-28: only the selected folders become members."""
     source = shelf(outside)
-    group = import_group(library, source, "Shelf", "Home", "Slatwall", label=LABEL,
+    group = import_group(library, source, "Shelf", "Home / Slatwall", label=LABEL,
                          members=[m for m in find_members(source)[0] if m.name in ("Cloud", "4mm Hooks Spacer")])
     assert sorted(p.name for p in group.iterdir() if p.is_dir()) == ["4mm Hooks Spacer", "Cloud"]
 
@@ -368,14 +368,14 @@ def test_import_group_all_or_nothing(library, outside, unreadable):
     locked = source / "Gear Set" / "gear setup.stl"
     unreadable(locked)
     with pytest.raises(OSError):
-        import_group(library, source, "Droid7", "Toys & Gaming", "Miniatures", label=LABEL)
+        import_group(library, source, "Droid7", "Toys & Gaming / Miniatures", label=LABEL)
     assert list(library.iterdir()) == []
 
 
 def test_group_name_collision(library, outside):
     """LIB-05: a collision suffix, as for models."""
     put(library / "Toys & Gaming/Miniatures/Droid7", "other.stl")
-    group = import_group(library, droid7(outside), "Droid7", "Toys & Gaming", "Miniatures", label=LABEL)
+    group = import_group(library, droid7(outside), "Droid7", "Toys & Gaming / Miniatures", label=LABEL)
     assert group.name != "Droid7" and group.name.startswith("Droid7")
 
 
@@ -384,7 +384,7 @@ def test_import_of_a_group(library, tmp_path):
     put(lamp, "all.3mf", "Core/core.stl", "Core/Large/core.stl", "Docs/a.txt")
     members, skipped = find_members(lamp)
     assert [m.files for m in members] == [2] and skipped == ["Docs"]
-    target = import_group(library, lamp, "Set", None, None, label="x")
+    target = import_group(library, lamp, "Set", None, label="x")
     assert names_of(model_files(target / "Core")) == ["core.stl", "Large/core.stl"]
     assert parts_of(target / "Core") == {"Large/core.stl": "Large"}
 

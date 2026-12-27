@@ -18,9 +18,9 @@ from ..parts import (
     PartChanges,
     is_single_part,
     missing_part_names,
+    naming_note,
     part_names,
     rename_note,
-    rule_zero_note,
     sorted_files,
 )
 from ..subfolders import in_sub_folder
@@ -41,11 +41,11 @@ def edit_page(web: Web, request: Request, entry, status_code: int = 200, error: 
         parts |= changes.names
     if entry.is_group:
         single = False
-        kind = {"rule_zero": rule_zero_note(*missing_part_names(files, parts), entry.title, "group"),
+        kind = {"naming_note": naming_note(*missing_part_names(files, parts), entry.title, "group"),
                 "member_folders": bool(plan_member_folders(entry.directory))}  # GRP-32
     else:
         single = is_single_part(files)  # PRT-11
-        kind = {"rule_zero": rename_note(files, parts, entry.title),
+        kind = {"naming_note": rename_note(files, parts, entry.title),
                 "sub_folders": any(in_sub_folder(f.name) for f in files)}  # LIB-14
     left_out_files = request.query_params.getlist("left_out")  # FIL-05a: those of 3D Butler itself apart
     return web.render(request, "edit_files.html", status_code=status_code, entry=entry, noun=record.NOUN, files=files,

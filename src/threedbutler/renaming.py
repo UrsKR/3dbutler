@@ -162,7 +162,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
     single = single_part(files, record)
     parts_hidden = single_part(model_files(directory, strict=False), record)  # PRT-11: as on the page
     relevant = [f for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
-    rule_zero = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
+    all_named = bool(relevant) and not single and all(names.get(f.name) for f in relevant)
     per_type = Counter(split_name(f.name)[1].casefold() for f in relevant)
     per_other = Counter(split_name(f.name)[1].casefold() for f in files if f not in relevant)
 
@@ -171,7 +171,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
         stem, extension = split_name(entry.name)
         part = names.get(entry.name)
         if entry.category in (FileCategory.CAD, FileCategory.PRINTABLE):
-            if rule_zero:  # rule 2
+            if all_named:  # rule 2
                 new, after = f"{title} - {part}{extension}", part
             elif per_type[extension.casefold()] == 1:  # rule 3 (rule 1 for single-part models, Q-096)
                 keeps_old = not single and _without_title(stem, forms) != ""

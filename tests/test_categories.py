@@ -125,21 +125,21 @@ def test_category_and_subcategory_from_location(library):
     """CAT-01 AC-CAT-01, LIB-02."""
     make_model(library, "Home/Kitchen/Lid rack")
     model = by_title(scan_library(library))["Lid rack"]
-    assert (model.category, model.subcategory) == ("Home", "Kitchen")
+    assert model.path == ("Home", "Kitchen")
 
 
 def test_category_without_subcategory(library):
     """CAT-02 AC-CAT-01."""
     make_model(library, "Home/Battery stand")
     model = by_title(scan_library(library))["Battery stand"]
-    assert (model.category, model.subcategory) == ("Home", None)
+    assert model.path == ("Home",)
 
 
 def test_model_without_category(library):
     """CAT-02 / Q-043."""
     make_model(library, "Node Panel")
     model = by_title(scan_library(library))["Node Panel"]
-    assert (model.category, model.subcategory) == (None, None)
+    assert model.path == ()
 
 
 @NEEDS_SPACED_NAMES
@@ -147,7 +147,7 @@ def test_category_names_are_trimmed(library):
     """CAT-09: 'Deck Boxes ' (trailing space) is shown as 'Deck Boxes'."""
     make_model(library, "Toys & Gaming/Deck Boxes /Card Box v2")
     model = by_title(scan_library(library))["Card Box v2"]
-    assert model.subcategory == "Deck Boxes"
+    assert model.path == ("Toys & Gaming", "Deck Boxes")
 
 
 def test_models_deeper_than_two_levels_are_listed(library):
@@ -202,14 +202,14 @@ def test_third_level_folder_with_model_folders_is_a_level(library):
 
 def test_category_filter_includes_subcategories(lib):
     """DEP-02, DEP-05 AC-CAT-03."""
-    assert titles(lib.search(category="Home")) == ["Cable Clip", "Lid rack", "Pen Holder"]
-    assert titles(lib.search(category=" home ")) == ["Cable Clip", "Lid rack", "Pen Holder"]
+    assert titles(lib.search(path=["Home"])) == ["Cable Clip", "Lid rack", "Pen Holder"]
+    assert titles(lib.search(path=[" home "])) == ["Cable Clip", "Lid rack", "Pen Holder"]
 
 
 def test_subcategory_belongs_to_category(lib):
     """CAT-10 / Q-045."""
-    assert titles(lib.search(category="Home", subcategory="Kitchen")) == ["Lid rack"]
-    assert titles(lib.search(category="Replacements", subcategory="Kitchen")) == ["Hinge"]
+    assert titles(lib.search(path=["Home", "Kitchen"])) == ["Lid rack"]
+    assert titles(lib.search(path=["Replacements", "Kitchen"])) == ["Hinge"]
 
 
 def test_category_tree_with_counts(lib):
@@ -229,12 +229,12 @@ def test_keyword_filter_does_not_match_categories(lib):
 
 def test_filter_uncategorized(shelves):
     """DEP-03 AC-CAT-03."""
-    assert titles(shelves.search(without_category=True)) == ["C"]
+    assert titles(shelves.search(direct=True)) == ["C"]
 
 
 def test_filter_uncategorized_within_a_level(shelves):
     """DEP-03 AC-CAT-03."""
-    assert titles(shelves.search(category="Home", without_subcategory=True)) == ["B"]
+    assert titles(shelves.search(path=["Home"], direct=True)) == ["B"]
 
 
 def test_category_tree_counts_models_without_subcategory(shelves):

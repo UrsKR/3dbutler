@@ -253,10 +253,10 @@ def carry_out(root: Path, row: BulkCandidate, label: str) -> list[Path]:
     """Import a row as answered; returns the new model folders, or the one group folder. All or nothing (ADD-45)."""
     category = "/".join(row.path)
     if row.answer == GROUP:
-        return [import_group(root, row.source, row.title, category, None, label=label, members=row.plan.members,
+        return [import_group(root, row.source, row.title, category, label=label, members=row.plan.members,
                              details=row.plan.details)]
     if row.answer != SEVERAL:
-        return [import_folder(root, row.source, row.title, category, "", keywords=[label], whole=True,
+        return [import_folder(root, row.source, row.title, category, keywords=[label], whole=True,
                               details=row.plan.details)]
     made: list[Path] = []
     created: list[Path] = []

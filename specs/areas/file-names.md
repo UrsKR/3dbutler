@@ -1,7 +1,7 @@
 # File and part names
 
 - Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0)
-- Replaces: SPEC-027, SPEC-034, SPEC-045; the parts of SPEC-001 and SPEC-059 that `id-map.md` assigns to this area
+- Replaces: SPEC-027, SPEC-034, SPEC-045; the parts of SPEC-001 and SPEC-059 about names of files
 - Related: library, records and deleting (LIB-05, LIB-16); groups; file types; details pages and editing
 
 ## Purpose

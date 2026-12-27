@@ -5,13 +5,13 @@ starting a step.
 
 ## Now: maintenance
 
-No new features until this is finished.
+Finished 2026-12-28. The next step is 26.
 
 | Part | Content | Status |
 |------|---------|--------|
 | M1 Specs | One spec per area that says how 3D Butler works today, in place of one per step; the errors found on the way corrected | Done, versions 1.4.0 to 1.4.11 |
 | M2 Code | Split `web/app.py` by area, remove duplication, drop the old addresses (Q-397). Tests and behaviour stay as they are, except for the old addresses | Done, version 1.4.12 |
-| M3 Tests | Sort the tests by area instead of by step, with shared helpers | Next |
+| M3 Tests | Sort the tests by area instead of by step, with shared helpers | Done, without a version of its own |
 
 For M3, every refactoring of a test follows this order (user, 2026-12-26):
 
@@ -38,7 +38,7 @@ This applies to every test, including those that are only moved or renamed, exce
 | 6 | Overview, details, editing in place, previews | Done |
 | 7 | Settings, guidance, distribution, vision | Done |
 | 8 | Acceptance criteria without a test: the list first, then the missing tests | Done |
-| 9 | Clean-up: code that only tests use, the name `rule_zero`, the table of old IDs | Next |
+| 9 | Clean-up: code that only tests use, the name `rule_zero`, the table of old IDs | Done |
 
 File names and deleted duplicates: Q-498, Q-499.
 
@@ -87,4 +87,4 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 24 | The category as a trail in the top bar | 1.3.0 |
 | 25 | Editing the details where they are shown | 1.3.0 |
 
-Code and tests still name sub-steps such as 8c or 20a. Their details are in this file as of the tag `v1.3.0`.
+The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.

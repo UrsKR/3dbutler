@@ -1,7 +1,7 @@
 # Groups
 
 - Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.1)
-- Replaces: SPEC-014, SPEC-035, SPEC-043, except what `id-map.md` assigns to other areas
+- Replaces: SPEC-014, SPEC-035, SPEC-043, except what other areas took over
 - Related: library, records and deleting; categories; file and part names; adding and importing; previews and thumbnails;
   overview; details pages and editing
 

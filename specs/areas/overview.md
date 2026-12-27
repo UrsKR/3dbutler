@@ -1,7 +1,7 @@
 # Overview
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-443 to Q-448 are in version 1.4.6)
-- Replaces: SPEC-005 and the overview's part of SPEC-018, SPEC-031 and SPEC-059 (see `id-map.md`)
+- Replaces: SPEC-005 and the overview's part of SPEC-018, SPEC-031 and SPEC-059
 - Based on: editing in place (`editing-in-place.md`)
 - Related: categories (DEP-02, DEP-03, DEP-05); keywords; groups (GRP-04); file types (FIL-02); adding and importing (ADD-09);
   sorting out folders (ADD-07, CLN-01, CLN-13); previews and thumbnails

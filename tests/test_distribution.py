@@ -139,7 +139,7 @@ def test_adr_names_the_obj_loader():
 
 def test_adr_records_the_decision():
     adr = (ROOT / "docs" / "adr" / "ADR-0004-own-window.md").read_text(encoding="utf-8")
-    assert "pywebview" in adr and "SPEC-039" in adr
+    assert "pywebview" in adr
 
 
 def test_spec_records_the_kerberos_source():

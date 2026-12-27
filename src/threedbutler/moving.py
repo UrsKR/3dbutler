@@ -1,10 +1,9 @@
-"""Moving a model to another category or subcategory (CAT-04, CAT-05, LIB-16,
-LIB-19)."""
+"""Moving a model or group to another category (CAT-04, CAT-05, LIB-16, LIB-19)."""
 
 import os
 from pathlib import Path
 
-from .category_paths import PathRefused, levels_of, resolve_levels
+from .category_paths import PathRefused, parse_levels, resolve_levels
 from .groups import GROUP_RECORD_NAME, GroupRecord, is_group_folder, write_group_record
 from .naming import names_equal, sanitize_name, unique_dir_name
 from .sidecar import SIDECAR_NAME
@@ -27,10 +26,10 @@ class MoveRefused(ValueError):
         self.short = short
 
 
-def _target_parent(root: Path, category: str | None, subcategory: str | None) -> Path:
+def _target_parent(root: Path, category: str | None) -> Path:
     """The directory to move into; refuses targets that are models, groups or files (CAT-13)."""
     try:
-        resolved = resolve_levels(root, levels_of(category, subcategory))
+        resolved = resolve_levels(root, parse_levels(category))
     except PathRefused as refused:
         raise MoveRefused(str(refused), refused.short) from None
     return resolved[-1].folder if resolved else root
@@ -45,7 +44,7 @@ def move_status(root: Path, directory: Path, text: str, group_dir: Path | None =
     if not directory.is_dir():
         return "", "No longer exists"
     try:
-        parent = _target_parent(root, text, None)
+        parent = _target_parent(root, text)
     except MoveRefused as refused:
         return "", refused.short or str(refused)
     if parent == (group_dir.parent if group_dir else directory.parent):
@@ -58,14 +57,14 @@ def move_status(root: Path, directory: Path, text: str, group_dir: Path | None =
 def stays(root: Path, text: str, group_dir: Path) -> bool:
     """Q-302: a member's path that is its group's own keeps it in the group."""
     try:
-        return _target_parent(root, text, None) == group_dir.parent
+        return _target_parent(root, text) == group_dir.parent
     except MoveRefused:
         return False
 
 
-def move_model(root: Path, directory: Path, category: str | None, subcategory: str | None = None) -> Path:
+def move_model(root: Path, directory: Path, category: str | None) -> Path:
     """Move the model (or group) directory to the category path, given as one text with "/" between the levels
-    (DEP-06) or as category and subcategory; returns its new location.
+    (DEP-06); returns its new location.
 
     Raises MoveRefused and leaves everything unchanged if the move is not possible (LIB-16).
     """
@@ -73,7 +72,7 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
     if what == "model" and not (directory / SIDECAR_NAME).is_file():
         raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.",
                           "No longer exists")
-    parent = _target_parent(root, category, subcategory)
+    parent = _target_parent(root, category)
     if parent == directory.parent:
         return directory  # location unchanged
     if parent.is_dir():

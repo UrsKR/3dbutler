@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .category_paths import PathRefused, WithPath, levels_of, propose_path
+from .category_paths import PathRefused, WithPath, parse_levels, propose_path
 from .group_import import GroupMember, import_group
 from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, Plan, carry_out, find, rows
 from .importer import ImportRejected, plan_target
@@ -105,17 +105,17 @@ def _files(directory: Path) -> int:
     return len(list_files(directory))
 
 
-def preview_bulk(root: Path, source: Path, category: str | None = None, subcategory: str | None = None,
-                 as_group: bool = False, title: str | None = None, answers: dict[str, str] | None = None,
-                 selected: set[str] | None = None, progress: Progress | None = None) -> BulkPreview:
+def preview_bulk(root: Path, source: Path, category: str | None = None, as_group: bool = False,
+                 title: str | None = None, answers: dict[str, str] | None = None, selected: set[str] | None = None,
+                 progress: Progress | None = None) -> BulkPreview:
     """ADD-21, DEP-11, CLN-10: the folders to import, with the folders between the source and each as category path
-    (DEP-11), or the one path for all (Q-119 B; category may hold the whole path). GRP-28: with as_group,
-    title and path are the group's (None: proposed as in DEP-12). answers and selected are the user's, by relative
-    path; progress says what is done already (CLN-14). Only reads."""
+    (DEP-11), or the one path for all (category, Q-119 B). GRP-28: with as_group, title and category are the
+    group's (None: proposed as in DEP-12). answers and selected are the user's, by relative path; progress says what
+    is done already (CLN-14). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
     progress = progress or Progress(source)
-    for_all = () if as_group else levels_of(category, subcategory)  # CAT-09
+    for_all = () if as_group else parse_levels(category)  # CAT-09
     found, left_out = find(source, frozenset(source / name for name in progress.opened))
     names = {each.folder: each.folder.relative_to(source).as_posix() for each in found}
     found = [each for each in found if names[each.folder] not in progress.done]
@@ -140,15 +140,15 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, subcateg
     skipped.sort(key=lambda s: s[0].casefold())
     preview = BulkPreview(source, candidates, skipped, offered and bool(candidates), started=progress.started)
     if as_group and preview.group_offered:
-        preview.as_group = _as_group(root, source, candidates, title, category, subcategory)
+        preview.as_group = _as_group(root, source, candidates, title, category)
     return preview
 
 
 def _as_group(root: Path, source: Path, candidates: list[BulkCandidate], title: str | None,
-              category: str | None, subcategory: str | None) -> BulkGroup:
+              category: str | None) -> BulkGroup:
     """GRP-28: the listed folders as members of one group named after the source; None means proposed (DEP-12)."""
     title = one_line(source.name if title is None else title)
-    path = propose_path(source) if category is None and subcategory is None else levels_of(category, subcategory)
+    path = propose_path(source) if category is None else parse_levels(category)
     if not title:
         raise ValueError("Please enter a title.")
     target, _ = plan_target(root, title, path)
@@ -213,7 +213,7 @@ class BulkJob:
         plan = Plan(members=candidate.members) if whole else candidate.plan
         plan.spell(self.spelling)
         if whole:  # CLN-10
-            directories = [import_group(self.root, candidate.source, candidate.title, "/".join(candidate.path), None,
+            directories = [import_group(self.root, candidate.source, candidate.title, "/".join(candidate.path),
                                         label=self.label, members=candidate.members)]
         else:
             directories = carry_out(self.root, candidate, self.label)

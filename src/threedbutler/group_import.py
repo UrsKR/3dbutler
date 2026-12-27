@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .category_paths import levels_of
+from .category_paths import parse_levels
 from .filetypes import is_ignored, is_model_file
 from .folder_import import _is_inside
 from .groups import GroupRecord, write_group_record
@@ -45,7 +45,7 @@ def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
     return members, sorted(skipped, key=str.casefold)
 
 
-def import_group(root: Path, source: Path, title: str, category: str | None, subcategory: str | None, *,
+def import_group(root: Path, source: Path, title: str, category: str | None, *,
                  label: str, members: list[GroupMember] | None = None, details: Details | None = None) -> Path:
     """CLN-10: copy the group's own files and each member's files; write the group record and a sidecar per
     member, labelled. All or nothing (ADD-45). members: the member folders (GRP-28), else those of find_members.
@@ -54,7 +54,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
     if _is_inside(source, root) or _is_inside(root, source):  # ADD-46
         raise ImportRejected(f"The folder {source} cannot be imported into the library it belongs to.")
     record = GroupRecord.new(one_line(title))  # raises ValueError for an empty title
-    path = levels_of(category, subcategory)  # DEP-06, CAT-09
+    path = parse_levels(category)  # DEP-06, CAT-09
     found = find_members(source)[0] if members is None else sorted(members, key=lambda m: m.source)
     if not found:
         raise ImportRejected(f"The folder {source} has no folder with model files to import as member.")

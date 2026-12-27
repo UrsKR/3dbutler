@@ -17,8 +17,8 @@ from threedbutler.parts import (
     group_by_part,
     is_single_part,
     missing_part_names,
+    naming_note,
     normalize_part_name,
-    rule_zero_note,
 )
 from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
@@ -121,11 +121,11 @@ def test_missing_part_names_counts_cad_and_printable_only(library):
 
 def test_note_about_missing_part_names():
     """PRT-08, NFR-11."""
-    assert rule_zero_note(0, 0, "Tray") is None
-    assert rule_zero_note(1, 2, "Tray") == ("1 CAD or printable file has no part name yet. Renaming the model "
+    assert naming_note(0, 0, "Tray") is None
+    assert naming_note(1, 2, "Tray") == ("1 CAD or printable file has no part name yet. Renaming the model "
                                             "names files by part name only when all have one.")
-    assert rule_zero_note(2, 3, "Tray").startswith("2 CAD or printable files have no part name yet.")
-    assert rule_zero_note(0, 3, "Tray") == ("Every CAD and printable file has a part name, so renaming the model "
+    assert naming_note(2, 3, "Tray").startswith("2 CAD or printable files have no part name yet.")
+    assert naming_note(0, 3, "Tray") == ("Every CAD and printable file has a part name, so renaming the model "
                                             "will use the pattern “Tray - part name”.")
 
 

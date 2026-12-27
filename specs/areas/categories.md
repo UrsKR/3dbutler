@@ -1,7 +1,7 @@
 # Categories
 
 - Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0)
-- Replaces: SPEC-017, SPEC-048, SPEC-062, except what `id-map.md` assigns to other areas
+- Replaces: SPEC-017, SPEC-048, SPEC-062, except what other areas took over
 - Based on: editing in place (`editing-in-place.md`)
 - Related: library (folders, safe moves), groups, keywords, adding and importing, overview, details pages
 

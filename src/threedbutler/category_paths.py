@@ -38,14 +38,6 @@ def parse_levels(text: str | None) -> tuple[str, ...]:
     return levels
 
 
-def levels_of(category: str | None, subcategory: str | None = None) -> tuple[str, ...]:
-    """The path from a category text that may hold several levels, and the subcategory of older callers."""
-    levels, sub = parse_levels(category), parse_levels(subcategory)
-    if sub and not levels:
-        raise PathRefused("A subcategory needs a category.")
-    return levels + sub
-
-
 def label(levels) -> str:
     return " / ".join(levels)
 
@@ -121,14 +113,6 @@ class WithPath:
     levels: list[Level]
 
     @property
-    def category(self) -> str | None:
-        return self.path[0] if self.path else None
-
-    @property
-    def subcategory(self) -> str | None:
-        return self.path[1] if len(self.path) > 1 else None
-
-    @property
     def path_text(self) -> str:
         return label(self.path)
 
@@ -136,14 +120,6 @@ class WithPath:
     def description(self) -> str:
         """DEP-13."""
         return describe_levels(self.levels)
-
-    @property
-    def category_is_new(self) -> bool:
-        return bool(self.levels) and not self.levels[0].exists
-
-    @property
-    def subcategory_is_new(self) -> bool:
-        return len(self.levels) > 1 and not self.levels[1].exists
 
 
 def propose_path(source: Path, home: Path | None = None) -> tuple[str, ...]:

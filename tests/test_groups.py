@@ -228,10 +228,10 @@ def test_members_take_the_groups_category(library):
     make_model(library, "Home/Slatwall/Shelf/Cloud")
     lib = Library(library)
     [member] = lib.models
-    assert (member.category, member.subcategory) == ("Home", "Slatwall")
+    assert member.path == ("Home", "Slatwall")
     assert member.group == lib.groups[0].record.id
     assert lib.groups[0].directory == group
-    assert (lib.groups[0].category, lib.groups[0].subcategory) == ("Home", "Slatwall")
+    assert lib.groups[0].path == ("Home", "Slatwall")
     tree = lib.category_tree()
     assert [(c.name, c.count, [(s.name, s.count) for s in c.children]) for c in tree.categories] == \
         [("Home", 1, [("Slatwall", 1)])]

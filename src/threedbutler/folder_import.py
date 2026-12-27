@@ -7,7 +7,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from .category_paths import Level, WithPath, levels_of, propose_path, resolve_levels
+from .category_paths import Level, WithPath, parse_levels, propose_path, resolve_levels
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, import_model, plan_target
@@ -62,21 +62,21 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
     return entries
 
 
-def values_of(source: Path, title, category, subcategory=None) -> tuple[str, tuple[str, ...]]:
-    """The title and the category path. None for both category and subcategory means "use the proposal"
-    (DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
+def values_of(source: Path, title, category) -> tuple[str, tuple[str, ...]]:
+    """The title and the category path. None means "use the proposal" (DEP-12), an empty string
+    "cleared by the user"."""
     title = title_of(source) if title is None else one_line(title)  # CLN-17
-    if category is None and subcategory is None:
+    if category is None:
         return title, propose_path(source)
-    return title, levels_of(category, subcategory)
+    return title, parse_levels(category)
 
 
 def preview_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                   subcategory: str | None = None, group_dir: Path | None = None) -> FolderPreview:
+                   group_dir: Path | None = None) -> FolderPreview:
     """DLG-31, DEP-12: the proposal (or the user's values) and the resulting model directory."""
     check_root(root)
     check_source(root, source)
-    title, path = values_of(source, title, category, subcategory)
+    title, path = values_of(source, title, category)
     if not title:
         raise ValueError("Please enter a title.")
     target, _ = plan_target(root, title, path, group_dir)  # DLG-23
@@ -89,15 +89,14 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
 
 
 def import_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
-                  subcategory: str | None = None, keywords: list[str] | None = None,
-                  group_dir: Path | None = None, whole: bool = False,
+                  keywords: list[str] | None = None, group_dir: Path | None = None, whole: bool = False,
                   details: Details | None = None) -> Path:
     """ADD-06, ADD-11, ADD-13, ADD-45, SUB-08: copy the files of source and its sub-folders into a new model directory.
     whole: with the models inside; the folder needs no model file of its own ("One model", CLN-10).
     details: what it brings along, otherwise read here (CLN-17); keywords are for a model without any."""
     check_root(root)
     check_source(root, source, whole)
-    title, path = values_of(source, title, category, subcategory)
+    title, path = values_of(source, title, category)
     uploads = [UploadedFile.from_model(source, f.name) for f in (all_model_files if whole else model_files)(source)]
     if details is None and (source / SIDECAR_NAME).is_file():
         details = one_model(source)
