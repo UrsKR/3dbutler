@@ -431,8 +431,9 @@ class _Layout:
         self.models = {f.path for f in below if f.sidecar}
         self.records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
         with_files = {f.path for f in below if f.model_files}
-        # Models and candidates; the files of a group folder do not make it one (GRP-09)
-        first = self.models | (with_files - self.records)
+        # Models and candidates; neither the files of a group folder (GRP-09) nor loose files in a level of a category
+        # with records below it (CLN-32) make it one
+        first = self.models | (with_files - self.records - _above(root, self.models | self.records))
         self.groups = {p for p in self.records  # GRP-01, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
                        if not self.inside(p, first) and not self.inside(p, self.records)}
         self.units = self.models | (with_files - self.groups)

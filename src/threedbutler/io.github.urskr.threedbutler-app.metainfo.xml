@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.13" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Groups are still shown as groups if a model file lies loose in their category</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.12" date="2026-12-27">
       <description>
         <ul>

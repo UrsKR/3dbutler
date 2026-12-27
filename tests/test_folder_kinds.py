@@ -4,7 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import SIDECAR, make_model, put, sidecar, tree
+from conftest import SIDECAR, make_group, make_model, put, sidecar, tree
 
 from threedbutler.categories import relocate_level
 from threedbutler.combining import combine, propose
@@ -151,6 +151,19 @@ def test_a_category_with_records_is_not_asked_about(library, record):
     result = scan_library(library)
     assert result.questions == []
     assert (ProblemKind.NESTED, library / "Minis", "create-models") in [(p.kind, p.path, p.fix) for p in result.problems]
+
+
+@pytest.mark.parametrize("loose", ["Home/loose.stl", "Home/Wall/loose.stl"])
+def test_a_loose_file_leaves_the_groups_beside_it_alone(library, loose):
+    """AC-FLD-12."""
+    make_group(library, "Home/Wall/Shelf")
+    make_model(library, "Home/Wall/Shelf/Cloud")
+    make_model(library, "Home/Wall/Hook")
+    put(library, loose, "Home/Wall/Shelf/own.stl")
+    lib = Library(library)
+    assert [(g.record.title, [m.title for m in g.member_models]) for g in lib.groups] == [("Shelf", ["Cloud"])]
+    assert sorted(m.title for m in lib.models) == ["Cloud", "Hook"] and lib.questions == []
+    assert [(p.kind, p.path) for p in lib.problems] == [(ProblemKind.NESTED, (library / loose).parent)]
 
 
 def test_model_with_a_model_inside(library):
