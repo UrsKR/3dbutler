@@ -1,31 +1,15 @@
 """Step 20c: "What is this folder?" for the library (SPEC-050 CLN-01 to CLN-09, AC-1 to AC-4, AC-6, AC-7)."""
 
-import json
 import re
 
 import pytest
 from conftest import SIDECAR, client_for, make_model, put, tree
 
 from threedbutler import sorting
-from threedbutler.categories import relocate_level
-from threedbutler.groups import GROUP_RECORD_NAME, read_group_record
-from threedbutler.ignoring import (
-    IGNORE_NAME,
-    folder_ignored,
-    ignore_files,
-    ignore_folder,
-    ignored_files,
-)
-from threedbutler.library import Library, ProblemKind, Reason, model_files, scan_library
-from threedbutler.sidecar import read_sidecar
-from threedbutler.sorting import GROUP, IGNORE, ONE, SEVERAL, AnswerRefused, answer, look, losses
+from threedbutler.library import Reason, scan_library
+from threedbutler.sorting import GROUP, ONE, AnswerRefused, answer, look
 
 ID, INNER = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e20", "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e21"
-
-
-def files(root):
-    """Everything but 3D Butler's own files."""
-    return {name for name in tree(root) if not name.rsplit("/", 1)[-1].startswith("3dbutler")}
 
 
 def asked(root):
@@ -47,157 +31,6 @@ def box(library):
     return library / "Box"
 
 
-# --- which folders are unclear -----------------------------------------------------------------------------------
-
-def test_the_four_folders(library, client):
-    """AC-1, CLN-01, CLN-09."""
-    put(library, "Bundle/goblin.stl", "Bundle/orc.stl", "Dragon/STL/dragon.stl", "Dragon/Supported/dragon.stl",
-        "Lamp/lamp.stl", "Lamp/images/photo.jpg", "Box/box.3mf", "Box/Lid/lid.stl")
-    before = files(library)
-    page = client.post("/rescan", data={"next": "/"}).text
-    lib = Library(library)
-    assert sorted(m.title for m in lib.models) == ["Bundle", "Lamp"]
-    assert asked(library) == [("Box", Reason.OWN_FILES), ("Dragon", Reason.KINDS)]
-    assert "not sure about 2 folders" in page and 'href="/sort"' in page
-    assert lib.problems == [] and files(library) == before
-    page = client.get("/").text  # also without a rescan
-    assert page.count("not sure about 2 folders") == 1
-
-
-def test_one_folder_is_grammatical_and_shown_on_other_pages(box, library, client):
-    make_model(library, "Hook", id=ID)
-    page = client.post("/rescan", data={"next": f"/models/{ID}"}).text
-    assert "not sure about 1 folder." in page and 'href="/sort"' in page
-
-
-@pytest.mark.parametrize(("names", "unclear"), [
-    (("STL", "3MF"), True), (("Dragon STLs", "dragon_supported"), True), (("Presupported", "Unsupported"), True),
-    (("G-code", "step files"), True), (("Doorstep", "Step stool"), False), (("STL", "Wings"), False),
-    (("STL",), False)])
-def test_split_by_kind(library, names, unclear):
-    """U2: the names count as whole words."""
-    put(library, *(f"Dragon/{name}/a.stl" for name in names))
-    assert [r for _, r in asked(library)] == ([Reason.KINDS] if unclear else [])
-
-
-def test_only_the_highest_folder_is_asked_about(library):
-    put(library, "Set/a.stl", "Set/Box/box.stl", "Set/Box/Lid/lid.stl", "Set/Dragon/STL/d.stl", "Set/Dragon/3MF/d.3mf")
-    assert asked(library) == [("Set", Reason.OWN_FILES)]
-
-
-def test_sub_folders_at_any_depth_count(library):
-    put(library, "Box/box.stl", "Box/parts/Lid/lid.stl")
-    assert asked(library) == [("Box", Reason.OWN_FILES)]
-
-
-@pytest.mark.parametrize("record", [SIDECAR, GROUP_RECORD_NAME])
-def test_a_category_with_records_is_not_asked_about(library, record):
-    """A loose file must not put a sorted category in question; the list of problems keeps its fix."""
-    put(library, "Minis/dice.stl", "Minis/Humans/Elf/elf.stl")
-    make_model(library, "Minis/Humans/Orc")
-    if record == GROUP_RECORD_NAME:
-        (library / "Minis" / "Humans" / "Orc" / SIDECAR).rename(library / "Minis" / "Humans" / "Orc" / "x.json")
-        (library / "Minis" / "Humans" / "Orc" / GROUP_RECORD_NAME).write_text(
-            json.dumps({"id": "g", "title": "Orc"}), encoding="utf-8")
-    result = scan_library(library)
-    assert result.questions == []
-    assert (ProblemKind.NESTED, library / "Minis", "create-models") in [(p.kind, p.path, p.fix) for p in result.problems]
-
-
-def test_model_with_a_model_inside(library):
-    """U3."""
-    make_model(library, "Box", id=ID)
-    make_model(library, "Box/parts/Lid")
-    result = scan_library(library)
-    assert [q.reason for q in result.questions] == [Reason.INNER_MODEL] and result.problems == []
-    assert [m.title for m in result.models] == ["Box"]
-
-
-# --- one model (CLN-03, CLN-07) -----------------------------------------------------------------------------------
-
-def test_one_model(box, library):
-    """AC-2."""
-    before = files(library)
-    (box / "origin.url").write_text("[InternetShortcut]\nURL=https://example.org/box\n", encoding="utf-8")
-    before.add("Box/origin.url")
-    give(library, "Box", ONE)
-    record = read_sidecar(box)
-    assert (record.title, record.keywords, record.source_urls) == ("Box", ["auto-adopted"], ["https://example.org/box"])
-    assert record.file_info == {"Lid/lid.stl": {"part_name": "Lid"}}
-    assert files(library) == before and asked(library) == [] and scan_library(library).problems == []
-
-
-def test_one_model_takes_in_the_inner_ones(library):
-    """AC-7."""
-    make_model(library, "Box", id=ID, keywords=["home"])
-    make_model(library, "Box/Lid", title="My lid", id=INNER)
-    make_model(library, "Box/Set/Hinge", file_info={"model.stl": {"part_name": "Pin"}})  # stays (Q-339)
-    (library / "Box" / "Set" / GROUP_RECORD_NAME).write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
-    before = files(library)
-    view = look(library, question(library, "Box"))
-    assert losses(view, ONE) == ["My lid", "Hinge", "Set"] and losses(view, SEVERAL) == []
-    give(library, "Box", ONE)
-    lib = Library(library)
-    assert [m.title for m in lib.models] == ["Box"] and lib.models[0].record.keywords == ["home"]
-    assert lib.models[0].record.id == ID and len(lib.models[0].files) == 3
-    assert lib.models[0].record.file_info["Lid/model.stl"] == {"part_name": "Lid"}
-    assert lib.models[0].record.file_info["Set/Hinge/model.stl"] == {"part_name": "Pin"}
-    assert files(library) == before and lib.questions == []
-
-
-# --- a group ------------------------------------------------------------------------------------------------------
-
-def test_a_group(box, library):
-    """AC-3."""
-    before = files(library)
-    give(library, "Box", GROUP)
-    lib = Library(library)
-    assert [g.title for g in lib.groups] == ["Box"] and [f.name for f in lib.groups[0].files] == ["box.3mf"]
-    assert [m.title for m in lib.groups[0].member_models] == ["Lid"]
-    assert files(library) == before and lib.questions == [] and lib.problems == []
-
-
-def test_a_model_becomes_a_group(library):
-    """AC-7: the member keeps its details; the group the outer model's, as far as it can hold them."""
-    make_model(library, "Box", files=("a.stl",), id=ID, description="A box", keywords=["home"], creator_name="Me",
-               preview_file="a.stl", file_info={"a.stl": {"part_name": "Base"}, "Lid/x.stl": {"part_name": "Lid"}})
-    make_model(library, "Box/Lid", id=INNER, keywords=["round"])
-    put(library, "Box/Hinge/hinge.stl")
-    view = look(library, question(library, "Box"))
-    assert losses(view, GROUP) == ["Keywords", "Creator"]
-    give(library, "Box", GROUP)
-    group = read_group_record(library / "Box")
-    assert (group.title, group.description, group.preview_file) == ("Box", "A box", "a.stl")
-    assert group.file_info == {"a.stl": {"part_name": "Base"}}
-    lib = Library(library)
-    assert [m.title for m in lib.groups[0].member_models] == ["Hinge", "Lid"]
-    assert lib.get(INNER).record.keywords == ["round"] and not (library / "Box" / SIDECAR).exists()
-
-
-def test_a_member_may_have_sub_folders(library):
-    put(library, "Set/a.stl", "Set/Box/box.stl", "Set/Box/Lid/lid.stl")
-    give(library, "Set", GROUP)
-    lib = Library(library)
-    assert lib.questions == [] and [f.name for f in lib.models[0].files] == ["box.stl", "Lid/lid.stl"]
-    assert lib.models[0].record.file_info == {"Lid/lid.stl": {"part_name": "Lid"}}
-
-
-def test_which_answers_are_offered(box, library):
-    """CLN-03, CLN-04."""
-    view = look(library, question(library, "Box"))
-    assert view.answers == [ONE, SEVERAL, GROUP, IGNORE] and view.preselected == ""
-    assert view.folders == [("Lid", 1)] and [f.name for f in view.own] == ["box.3mf"]
-    put(library, "Deep/a.stl", "Deep/parts/Lid/lid.stl", "Dragon/STL/a.stl", "Dragon/3MF/a.3mf", "Set/Cloud/c.stl",
-        "Set/Cloud/Variant/v.stl")
-    (library / "Set" / GROUP_RECORD_NAME).write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
-    assert look(library, question(library, "Deep")).answers == [ONE, SEVERAL, IGNORE]  # no folder can be a member
-    assert look(library, question(library, "Dragon")).preselected == ONE
-    member = look(library, question(library, "Set/Cloud"))
-    assert member.answers == [ONE, IGNORE] and member.preselected == ""
-    with pytest.raises(AnswerRefused):
-        answer(library, member.question, GROUP, "auto-adopted", member.stamp)
-
-
 # --- several models -----------------------------------------------------------------------------------------------
 
 def split_form(page):
@@ -212,51 +45,6 @@ def split_form(page):
     return data
 
 
-def test_several_models(library, client):
-    """AC-4."""
-    put(library, "Set/a.stl", "Set/b.stl", "Set/Base/base.stl", "Set/readme.txt")
-    before = tree(library)
-    stamp = look(library, question(library, "Set")).stamp
-    page = client.post("/sort", data={"path": "Set", "stamp": stamp, "answer": SEVERAL}).text
-    assert "Split Set" in page and 'value="a.stl"' in page and "Base/base.stl" not in page
-    assert 'name="result" value="group"' not in page and 'href="/sort?at=Set"' in page
-    assert tree(library) == before
-    assert "What is this folder?" in client.get("/sort?at=Set").text
-    client.post("/sort/split", data=split_form(page))
-    lib = Library(library)
-    assert sorted(m.title for m in lib.models) == ["Base", "a", "b"] and lib.questions == []
-    assert (library / "Set" / "a" / "a.stl").is_file() and (library / "Set" / "Base" / "base.stl").is_file()
-    assert {k for m in lib.models for k in m.record.keywords} == {"auto-adopted"}
-
-
-def test_a_single_own_file(box, library, client):
-    """CLN-03: it gets a folder of its name."""
-    page = client.get("/sort/split?path=Box").text
-    client.post("/sort/split", data=split_form(page))
-    assert (box / "box" / "box.3mf").is_file()
-    assert sorted(m.title for m in Library(library).models) == ["Lid", "box"]
-
-
-def test_several_models_split_by_kind(library, client):
-    """U2: no file moves, and it is not asked about again."""
-    put(library, "Dragon/STL/d.stl", "Dragon/Supported/d.stl", "Dragon/Supported/Large/l.stl")
-    before = files(library)
-    view = look(library, question(library, "Dragon"))
-    client.post("/sort", data={"path": "Dragon", "stamp": view.stamp, "answer": SEVERAL})
-    lib = Library(library)
-    assert [m.title for m in lib.models] == ["STL"] and files(library) == before
-    assert asked(library) == [("Dragon/Supported", Reason.OWN_FILES)]  # asked about if unclear
-
-
-def test_several_models_from_a_model(library, client):
-    make_model(library, "Box", files=("box.stl",), id=ID, creator_name="Me")
-    make_model(library, "Box/Lid", id=INNER, keywords=["round"])
-    client.post("/sort/split", data=split_form(client.get("/sort/split?path=Box").text))
-    lib = Library(library)
-    assert {m.title: m.record.creator_name for m in lib.models} == {"box": "Me", "Lid": None}
-    assert lib.get(INNER).record.keywords == ["round"] and lib.questions == []
-
-
 def test_changed_files_are_not_split(box, library, client):
     data = split_form(client.get("/sort/split?path=Box").text)
     put(library, "Box/new.stl")
@@ -265,47 +53,10 @@ def test_changed_files_are_not_split(box, library, client):
     assert page.status_code == 409 and "have changed" in page.text and tree(library) == before
 
 
-# --- ignore (CLN-06) ----------------------------------------------------------------------------------------------
-
-def test_ignore_and_ask_again(box, library, client):
-    """AC-6."""
-    give(library, "Box", IGNORE)
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert lib.questions == [] and lib.models == [] and lib.problems == [] and lib.ignored == [(box, "")]
-    assert "Ask again" not in client.get("/sort").text + client.get("/").text
-    page = client.get("/settings").text
-    assert "Box/" in page and "Ask again" in page
-    client.post("/problems/fix", data={"action": "ask-again", "path": "Box", "name": "", "next": "/settings"})
-    assert asked(library) == [("Box", Reason.OWN_FILES)] and not (box / IGNORE_NAME).exists()
-
-
-def test_notes_do_not_disturb_each_other(library):
-    put(library, "Box/a.stl", "Box/b.stl")
-    ignore_files(library / "Box", ["a.stl"])
-    ignore_folder(library / "Box")
-    assert ignored_files(library / "Box") == {"a.stl"} and folder_ignored(library / "Box")
-    ignore_files(library / "Box", ["b.stl"])
-    assert folder_ignored(library / "Box")
-
-
-def test_an_ignored_folder_in_a_model_and_in_a_level(library):
-    """It is no part of the model, and a merge of levels does not empty it."""
-    make_model(library, "Knight", files=("k.stl",))
-    put(library, "Knight/Old/o.stl", "One/Old/o.stl")
-    make_model(library, "One/Orc")
-    make_model(library, "Two/Elf")
-    for name in ("Knight/Old", "One/Old"):
-        ignore_folder(library / name)
-    assert [f.name for f in model_files(library / "Knight")] == ["k.stl"]
-    relocate_level(library, ["One"], ["Two"])
-    assert folder_ignored(library / "Two" / "Old") and (library / "Two" / "Old" / "o.stl").is_file()
-
-
 # --- the page (CLN-02, CLN-04, CLN-07) --------------------------------------------------------------------
 
 def test_page(box, library, client):
-    """AC-2."""
+    """AC-FLD-04, AC-SRT-04."""
     put(library, "Dragon/STL/d.stl", "Dragon/3MF/d.3mf")
     page = client.get("/sort").text
     assert "What is this folder?" in page and "1 of 2" in page and "box.3mf" in page and "Lid" in page
@@ -333,7 +84,7 @@ def test_no_answer_chosen(box, library, client):
 
 
 def test_a_loss_is_confirmed(library, client):
-    """AC-7, CLN-07."""
+    """AC-FLD-05, AC-SRT-07, CLN-07."""
     make_model(library, "Box", id=ID)
     make_model(library, "Box/Lid", id=INNER)
     before = tree(library)

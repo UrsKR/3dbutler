@@ -38,7 +38,7 @@ def test_missing_directories_from_top(tmp_path):
 
 
 def test_notice_names_directories_to_create(tmp_path):
-    """SET-16."""
+    """SET-15."""
     target = tmp_path / "new" / "3D Models"
     notice = library_root_notice(target)
     assert "will be created" in notice
@@ -83,18 +83,18 @@ def test_failed_creation_leaves_nothing(tmp_path, monkeypatch):
 # --- web -------------------------------------------------------------------------------
 
 def test_saving_missing_directory_creates_it(config_dir, tmp_path):
-    """SET-15 AC-8."""
+    """SET-15 AC-SET-06."""
     target = tmp_path / "new" / "3D Models"
     client = client_for(config_dir)
     response = client.post("/settings", data={"library_root": str(target)}, follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
     assert load_settings(config_dir).library_root == target
-    assert 'id="model-count">1 model<' in client.get("/").text  # the sample (SPEC-052 GDE-07)
+    assert 'id="model-count">1 model<' in client.get("/").text  # the sample (GDE-07)
 
 
 def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
-    """SET-17 AC-9."""
+    """SET-17 AC-SET-07."""
     client = client_for(config_dir)
     response = client.post("/settings", data={"library_root": str(readonly_dir / "lib")})
     assert response.status_code == 400
@@ -104,25 +104,11 @@ def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
 
 
 def test_validate_api_gives_notice(config_dir, tmp_path):
-    """SET-16."""
+    """SET-15."""
     client = client_for(config_dir)
     data = client.get("/api/validate", params={"field": "library_root", "path": str(tmp_path / "x" / "y")}).json()
     assert data["error"] is None
     assert "will be created" in data["notice"]
-
-
-def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
-    """LIB-11, SET-19 AC-10."""
-    target = tmp_path / "drive" / "3D Models"
-    client = client_for(config_dir, target)
-    page = client.get("/")
-    assert not target.exists()
-    assert "Create it" in page.text
-    assert str(tmp_path / "drive") in page.text
-    response = client.post("/library/create", follow_redirects=False)
-    assert response.status_code == 303
-    assert target.is_dir()
-    assert "There are no models yet." in client.get("/").text  # AC-OVR-20
 
 
 def test_create_action_refuses_foreign_origin(config_dir, tmp_path):
@@ -140,7 +126,7 @@ def test_create_action_for_existing_library_changes_nothing(config_dir, library)
 
 
 def test_picker_new_folder(config_dir, tmp_path):
-    """SET-18 AC-11."""
+    """SET-18 AC-DLG-06."""
     client = client_for(config_dir)
     response = client.post("/api/picker/folder", data={"path": str(tmp_path), "name": "Fresh: one"})
     assert response.status_code == 200

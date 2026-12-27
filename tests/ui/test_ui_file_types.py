@@ -1,10 +1,11 @@
-"""Step 2f in a real browser: adding, opening and showing files (FIL-05, FIL-09, FIL-10)."""
+"""Adding, opening and showing files in a real browser (specs/areas/file-types.md, FIL-05, FIL-09, FIL-10)."""
 
 import pytest
 from conftest import STL_BYTES, make_model
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
+
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -33,7 +34,7 @@ def test_add_open_and_show(page, live, tmp_path):
     new.parent.mkdir()
     new.write_bytes(STL_BYTES)
     page.goto(f"{url}/models/{ID}")
-    page.get_by_role("link", name="Edit files").click()  # SPEC-063 INE-26
+    page.get_by_role("link", name="Edit files").click()  # INE-26
     with page.expect_file_chooser() as chooser:  # DET-11: the button opens the dialog, confirming adds
         page.get_by_role("button", name="Add files").click()
     chooser.value.set_files([str(new)])
@@ -55,7 +56,7 @@ def test_cancelled_file_dialog_adds_nothing(page, live):
     url, _library, _ = live
     page.goto(f"{url}/models/{ID}")
     before = page.locator("table.files").inner_text()
-    page.get_by_role("link", name="Edit files").click()  # SPEC-063 INE-26
+    page.get_by_role("link", name="Edit files").click()  # INE-26
     with page.expect_file_chooser() as chooser:
         page.get_by_role("button", name="Add files").click()
     chooser.value.set_files([])

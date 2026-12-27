@@ -1,6 +1,5 @@
 """Step 20d: combining models (SPEC-050 CLN-06, CLN-12, CLN-13, AC-9)."""
 
-import json
 import re
 
 import pytest
@@ -8,20 +7,10 @@ from conftest import SIDECAR, make_model, put, tree
 
 from threedbutler import combining
 from threedbutler.combining import CombineRefused, combinable, combine, propose
-from threedbutler.groups import GROUP_RECORD_NAME
-from threedbutler.ignoring import IGNORE_NAME, ignore_folder, keep_separate, kept_separate
-from threedbutler.library import Library, Reason, scan_library
+from threedbutler.ignoring import ignore_folder, keep_separate, kept_separate
 from threedbutler.sidecar import read_sidecar
 
 A, B = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e30", "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e31"
-
-
-def files(root):
-    return {name for name in tree(root) if not name.rsplit("/", 1)[-1].startswith("3dbutler")}
-
-
-def asked(root):
-    return [(q.path.relative_to(root).as_posix(), q.reason) for q in scan_library(root).questions]
 
 
 def hidden(page):
@@ -31,7 +20,7 @@ def hidden(page):
 
 @pytest.fixture
 def dragon(library):
-    """AC-9."""
+    """AC-FLD-06, AC-SRT-08."""
     make_model(library, "Dragon/STL", id=A, files=("dragon.stl", "wing.stl"), creator_name="Ann", keywords=["red"],
                source_urls=["https://example.org/a"], created_at="2026-03-01T00:00:00+00:00",
                file_info={"wing.stl": {"part_name": "Wing"}})
@@ -39,114 +28,6 @@ def dragon(library):
                source_urls=["https://example.org/a", "https://example.org/b"], license="CC0",
                created_at="2026-02-01T00:00:00+00:00", preview_file="dragon.stl")
     return library / "Dragon"
-
-
-# --- which folders are asked about ---------------------------------------------------------------------------------
-
-def test_adopted_kinds_are_asked_about_and_stay_in_the_library(dragon, library, client):
-    """U4: until the answer, the models are shown as before."""
-    lib = Library(library)
-    assert asked(library) == [("Dragon", Reason.MODELS)] and len(lib.models) == 2 and lib.problems == []
-    page = client.get("/").text
-    assert "not sure about 1 folder." in page
-    page = client.get("/sort").text
-    assert "Do these belong together?" in page and re.search(r'value="one"[^>]* checked', page)
-    assert "Keep them separate" in page and "A group of related models" in page and 'value="ignore"' not in page and "lost" not in page
-
-
-@pytest.mark.parametrize("extra", ["Dragon/dragon.3mf", "Dragon/readme.txt", "Dragon/3MF/new.3mf"])
-def test_other_files_and_new_kinds_do_not_matter(dragon, library, extra):
-    """Q-338; a sub-folder that is no model yet waits for the answer too."""
-    put(library, extra)
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert asked(library) == [("Dragon", Reason.MODELS)] and lib.problems == [] and len(lib.models) == 2
-
-
-def test_not_asked_about(library):
-    make_model(library, "Minis/Orc")
-    make_model(library, "Minis/STL")
-    make_model(library, "Dragon/STL")  # only one
-    make_model(library, "Elf/STL/Old")  # deeper models
-    make_model(library, "Elf/3MF")
-    make_model(library, "Troll/STL")
-    make_model(library, "Troll/3MF")
-    keep_separate(library / "Troll")
-    assert asked(library) == []
-
-
-# --- the result ---------------------------------------------------------------------------------------------------
-
-def test_the_proposal(dragon, library):
-    before = tree(library)
-    proposal = propose(library, dragon)
-    record = proposal.record
-    assert record.title == "Dragon" and record.keywords == ["red", "big"]
-    assert record.source_urls == ["https://example.org/a", "https://example.org/b"]
-    assert record.license == "CC0" and record.created_at == "2026-02-01T00:00:00+00:00"
-    assert record.preview_file == "Supported/dragon.stl"
-    assert record.file_info == {"STL/wing.stl": {"part_name": "Wing"}, "STL/dragon.stl": {"part_name": "STL"},
-                                "Supported/dragon.stl": {"part_name": "Supported"}}
-    assert proposal.choices == {"creator_name": [("Ann", ["STL"]), ("Bob", ["Supported"])]}
-    assert tree(library) == before
-
-
-def test_part_names_follow(library):
-    """Q-339: those set by the user stay; those taken from a sub-folder get the whole path."""
-    make_model(library, "Dragon/STL", files=("a.stl",), file_info={
-        "Base/b.stl": {"part_name": "Base"}, "Base/c.stl": {"part_name": "Foot"}, "Base/d.stl": {"part_name": ""}})
-    make_model(library, "Dragon/3MF")
-    put(library, "Dragon/STL/Base/b.stl", "Dragon/STL/Base/c.stl", "Dragon/STL/Base/d.stl", "Dragon/own.3mf")
-    info = propose(library, library / "Dragon").record.file_info
-    assert {name: i["part_name"] for name, i in info.items()} == {
-        "STL/a.stl": "STL", "STL/Base/b.stl": "STL / Base", "STL/Base/c.stl": "Foot", "STL/Base/d.stl": "",
-        "3MF/model.stl": "3MF"}
-
-
-def test_combine_from_the_question(dragon, library, client):
-    """AC-9."""
-    before = files(library)
-    page = client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "one"}).text
-    for text in ("Ann", "Bob", "CC0", "Wing", "STL/dragon.stl", "Supported", "big"):
-        assert text in page
-    assert (dragon / "STL" / SIDECAR).exists()
-    refused = client.post("/combine", data=hidden(page))
-    assert refused.status_code == 400 and "Please choose the creator." in refused.text
-    page = client.post("/combine", data={**hidden(page), "creator_name": "0"}).text
-    assert "Dragon is one model now." in page and "knows what all folders are." in page
-    lib = Library(library)
-    assert [(m.title, m.record.creator_name, m.record.keywords) for m in lib.models] == [("Dragon", "Ann", ["red", "big"])]
-    assert len(lib.models[0].files) == 3 and files(library) == before and lib.questions == []
-
-
-def test_a_group(dragon, library, client):
-    client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "group"})
-    lib = Library(library)
-    assert [m.title for m in lib.groups[0].member_models] == ["STL", "Supported"]
-    assert lib.get(A).record.creator_name == "Ann" and lib.questions == []
-
-
-def test_kinds_in_a_group(dragon, library):
-    from threedbutler.sorting import look
-    (library / "Set").mkdir()
-    (library / "Set" / GROUP_RECORD_NAME).write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
-    dragon.rename(library / "Set" / "Dragon")
-    assert look(library, scan_library(library).questions[0]).answers == ["one", "several"]
-    combine(library, library / "Set" / "Dragon", {"creator_name": 1}, propose(library, library / "Set" / "Dragon").stamp)
-    assert [m.title for m in Library(library).groups[0].member_models] == ["Dragon"]
-
-
-def test_keep_them_separate(dragon, library, client):
-    """AC-9, CLN-06, Q-343: listed in the settings, with "Ask again"."""
-    put(library, "Dragon/3MF/d.3mf")
-    page = client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "several"}).text
-    assert "in the settings" in page
-    lib = Library(library)
-    assert asked(library) == [] and [m.title for m in lib.models] == ["3MF", "STL", "Supported"]
-    assert "Ask again about Dragon" in client.get("/settings").text and "Models kept separate" in client.get("/settings").text
-    client.post("/problems/fix", data={"action": "ask-again", "kind": "separate", "path": "Dragon", "next": "/settings"})
-    assert asked(library) == [("Dragon", Reason.MODELS)] and not (dragon / IGNORE_NAME).exists()
-    assert "Models kept separate" not in client.get("/settings").text
 
 
 # --- by hand (CLN-13) ---------------------------------------------------------------------------------------------

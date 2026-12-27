@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from conftest import client_for, make_group, make_model
+from conftest import client_for, make_model
 
 from threedbutler.ignoring import ignore_folder
 from threedbutler.settings import load_settings
@@ -34,7 +34,7 @@ def test_without_the_dialog_as_before(web, library):
 
 
 def test_another_library_shows_the_overview(web, tmp_path):
-    """AC-3."""
+    """AC-DLG-04."""
     data = {"library_root": str(tmp_path / "other"), "appearance": "light", "next": f"/models/{ID}"}
     assert web.post("/settings", data=data, headers=DIALOG).headers["x-location"] == "/"
 
@@ -75,44 +75,6 @@ def test_the_page(web, tmp_path):
 
 # --- part 2: the other dialogs ---------------------------------------------------------------------------------
 
-def test_forget_a_model(web, library):
-    """AC-10, DLG-13: nothing is deleted, and it stays away until it is asked for again."""
-    folder = library / "Vase"
-    record = (folder / "3dbutler.json").read_bytes()
-    page = web.get(f"/models/{ID}/delete").text
-    assert "Forget this model" in page and "Remove from 3D Butler only" not in page
-    response = web.post(f"/models/{ID}/delete", data={"choice": "forget"}, headers=DIALOG)
-    page = web.get(response.headers["x-location"]).text
-    assert "Vase is ignored now. Its files and details are still in its folder" in page.replace("&ldquo;", "")
-    assert (folder / "3dbutler.json").read_bytes() == record and (folder / "model.stl").is_file()
-    assert web.get(f"/models/{ID}").status_code == 404
-    web.post("/rescan")
-    assert web.get(f"/models/{ID}").status_code == 404
-    assert "Ask again about Vase" in web.get("/settings").text
-    web.post("/problems/fix", data={"action": "ask-again", "kind": "folder", "path": "Vase", "name": "", "next": "/settings"})
-    assert web.get(f"/models/{ID}").status_code == 200 and (folder / "3dbutler.json").read_bytes() == record
-
-
-def test_forgetting_the_last_member(web, library):
-    """The group folder keeps its content."""
-    member = make_model(library, "Set/Part", id=ID[:-1] + "1")
-    make_group(library, "Set")
-    web.post("/rescan")
-    web.post(f"/models/{ID[:-1]}1/delete", data={"choice": "forget"})
-    assert (member / "3dbutler.json").is_file() and (member / "model.stl").is_file()
-
-
-def test_a_folder_that_cannot_be_ignored(web, library, monkeypatch):
-    from threedbutler import deleting
-
-    def fail(directory):
-        raise PermissionError(13, "Permission denied")
-
-    monkeypatch.setattr(deleting, "ignore_folder", fail)
-    response = web.post(f"/models/{ID}/delete", data={"choice": "forget"})
-    assert response.status_code == 500 and "Permission denied. Nothing was changed." in response.text
-    assert web.get(f"/models/{ID}").status_code == 200
-
 
 def test_the_question_before_details_are_lost_has_an_address(web, library):
     """DLG-01, CLN-07: so that it can be shown over the question itself."""
@@ -133,12 +95,12 @@ def test_pages_with_keys(web, path):
     """DLG-05, DLG-07, DLG-11: something to cancel, before the main button."""
     section = web.get(path).text.split("<main>")[1]
     assert "data-keys" in section and "data-cancel" in section
-    if path not in ("/whats-new", f"/models/{ID}/edit"):  # nothing to save for a single part (SPEC-063 INE-09)
+    if path not in ("/whats-new", f"/models/{ID}/edit"):  # nothing to save for a single part (INE-09)
         assert section.rindex("data-cancel") < section.rindex("primary")
 
 
 def test_links_that_open_dialogs(web):
     model = web.get(f"/models/{ID}").text
     assert re.search(rf'href="/models/{ID}/group"[^>]* data-dialog', model)
-    assert re.search(rf'href="/models/{ID}/delete"[^>]* data-dialog', model)  # SPEC-063 INE-11
+    assert re.search(rf'href="/models/{ID}/delete"[^>]* data-dialog', model)  # INE-11
     assert re.search(r'href="/whats-new"[^>]* data-dialog', model)

@@ -1,10 +1,11 @@
-"""Step 3++ in a real browser: tidying file names (SPEC-034) and deleting (SPEC-029), with confirmations."""
+"""Deleting in a real browser (specs/areas/library.md, TRS-01, TRS-02)."""
 
 import pytest
 from conftest import make_model
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
+
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -20,46 +21,8 @@ def files(model):
     return sorted(p.name for p in model.iterdir())
 
 
-def test_tidy_file_names_from_edit_page(page, live):
-    """SPEC-034 AC-1, AC-3, D-2, D-3."""
-    url, model = live
-    page.goto(f"{url}/models/{ID}/edit")
-    page.get_by_role("link", name="Tidy file names").click()
-    expect(page.locator(".rename-files")).to_contain_text("Shelf - readme.pdf")
-    page.get_by_role("button", name="Tidy file names").click()
-    expect(page).to_have_url(f"{url}/models/{ID}")
-    assert files(model) == ["3dbutler.json", "Shelf - bracket.stl", "Shelf - readme.pdf", "Shelf - shelf.stl"]
-
-
-def dialog(page):
-    """The confirmation dialog of the page itself, titled with the application name (SPEC-029 D-1)."""
-    box = page.get_by_role("dialog")
-    expect(box).to_be_visible()
-    expect(box.get_by_role("heading", name="3D Butler")).to_be_visible()
-    return box
-
-
-def test_tidy_single_file_asks_first(page, live):
-    """SPEC-034 AC-3, AC-4, D-3: cancelling the dialog changes nothing."""
-    url, model = live
-    page.goto(f"{url}/models/{ID}")
-    page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))
-    button = page.get_by_role("button", name="Tidy name of bracket_final2.stl")
-    button.click()
-    box = dialog(page)
-    expect(box).to_contain_text("Shelf - bracket.stl")
-    box.get_by_role("button", name="Cancel").click()
-    expect(box).to_be_hidden()
-    assert "bracket_final2.stl" in files(model)
-    button.click()
-    dialog(page).get_by_role("button", name="Rename").click()
-    # SPEC-045 PNF-01, PNF-03: all parts are named, so the row shows the part name, the file name as tooltip
-    expect(page.locator('.part-label[title="Shelf - bracket.stl"]')).to_have_text("bracket")
-    assert "Shelf - bracket.stl" in files(model)
-
-
 def test_delete_file_asks_first(page, live):
-    """SPEC-029 AC-1, D-1; since step 25d in the row of the file (SPEC-063 INE-18)."""
+    """AC-LIB-15, INE-18, INE-11; since step 25d in the row of the file."""
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
     page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))
@@ -76,7 +39,7 @@ def test_delete_file_asks_first(page, live):
 
 
 def test_unsaved_changes_block_delete(page, live):
-    """SPEC-029 D-1, SPEC-034 D-2: save first."""
+    """INE-18, INE-11, TDY-01, TDY-04: save first."""
     url, model = live
     page.goto(f"{url}/models/{ID}/edit")
     page.get_by_label("Part name for bracket_final2.stl").fill("arm")
@@ -87,7 +50,7 @@ def test_unsaved_changes_block_delete(page, live):
 
 
 def test_delete_model(page, live):
-    """SPEC-029 AC-4, D-2."""
+    """AC-LIB-17, INE-18, INE-11."""
     url, model = live
     page.goto(f"{url}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()

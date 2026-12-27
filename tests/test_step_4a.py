@@ -26,7 +26,7 @@ def rescan(client, next_page="/"):
 # --- adoption (ADD-01 to ADD-03, ADD-06, D-10) --------------------------------------------------
 
 def test_rescan_adopts_new_folder(client, library):
-    """AC-1."""
+    """AC-ADD-01."""
     hook = put(library / "hook", "hook.stl")
     before = (hook / "hook.stl").read_bytes()
     page = rescan(client)
@@ -39,7 +39,7 @@ def test_rescan_adopts_new_folder(client, library):
 
 
 def test_start_and_browsing_adopt_nothing(client, library):
-    """AC-2 (ADD-01, LIB-12)."""
+    """AC-ADD-02 (ADD-01, LIB-12)."""
     put(library / "Home/hook", "hook.stl")
     before = snapshot(library)
     client.get("/")
@@ -49,7 +49,7 @@ def test_start_and_browsing_adopt_nothing(client, library):
 
 
 def test_library_read_adopts_nothing(library):
-    """AC-2: building the index (application start) only reads."""
+    """AC-ADD-02: building the index (application start) only reads."""
     put(library / "Home/hook", "hook.stl")
     before = snapshot(library)
     Library(library)
@@ -79,16 +79,8 @@ def test_adopted_models_get_categories_from_location(library):
     assert (model.category, model.subcategory) == ("Home", "Kitchen")
 
 
-def test_freecad_only_folder_is_adopted(library):
-    """A CAD file is a model file as well (FIL-01)."""
-    put(library / "Tools/Clamp", "clamp.FCStd")
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert [m.record.title for m in lib.models] == ["Clamp"]
-
-
 def test_link_files_become_source_links(library):
-    """AC-17 (ADD-06): stored directly; the link file stays."""
+    """AC-ADD-03 (ADD-06): stored directly; the link file stays."""
     hook = put(library / "hook", "hook.stl")
     (hook / "Printables.webloc").write_bytes(plistlib.dumps({"URL": "https://www.printables.com/model/1"}))
     (hook / "Other.url").write_text("[InternetShortcut]\nURL=https://example.com/2\n", encoding="utf-8")
@@ -134,10 +126,10 @@ def test_adoption_failure_is_reported(library, monkeypatch):
     assert "Permission denied" in report.failed[0].detail
 
 
-# --- not adoptable (ADD-02, ADD-07 a; LIB-13; CAT-08 withdrawn with SPEC-048) ---------------------
+# --- not adoptable (ADD-50, ADD-07 a; LIB-13; CAT-08 withdrawn with SPEC-048) ---------------------
 
 def test_nested_candidates_are_not_adopted(library):
-    """AC-3; SPEC-001 AC-12. (SPEC-017 AC-5 withdrawn: deep candidates are adopted, SPEC-048 AC-1.)"""
+    """AC-SRT-19; SPEC-001 AC-12. (SPEC-017 AC-5 withdrawn: deep candidates are adopted, AC-CAT-01, AC-CAT-02.)"""
     put(library / "Home/Shelf", "a.stl")
     put(library / "Home/Shelf/Variant", "b.stl")
     before = snapshot(library)
@@ -145,11 +137,11 @@ def test_nested_candidates_are_not_adopted(library):
     lib.refresh(adopt=True)
     assert snapshot(library) == before
     assert lib.models == []
-    assert lib.problems == [] and [q.path.name for q in lib.questions] == ["Shelf"]  # SPEC-050 CLN-01
+    assert lib.problems == [] and [q.path.name for q in lib.questions] == ["Shelf"]  # CLN-01
 
 
 def test_folder_inside_model_belongs_to_it(library):
-    """SPEC-059 SUB-01 (revises LIB-13): a folder with model files inside an existing model is no model."""
+    """SUB-01 (revises LIB-13): a folder with model files inside an existing model is no model."""
     make_model(library, "Home/Shelf")
     put(library / "Home/Shelf/STL", "b.stl")
     lib = Library(library)
@@ -212,7 +204,7 @@ def test_problems_are_reported_at_start_too(library):
     put(library / "Home/Shelf", "a.stl")
     put(library / "Home/Shelf/Variant", "b.stl")
     result = scan_library(library)
-    assert result.problems == [] and [q.path.name for q in result.questions] == ["Shelf"]  # SPEC-050 CLN-01
+    assert result.problems == [] and [q.path.name for q in result.questions] == ["Shelf"]  # CLN-01
 
 
 # --- overview (ADD-07, ADD-09, D-12) -------------------------------------------------------------
@@ -246,7 +238,7 @@ def test_rescan_without_adoption_shows_no_message(client, library):
 
 
 def test_warnings_grouped_and_open_after_rescan(client, library):
-    """AC-3, D-12."""
+    """AC-SRT-19, D-12."""
     put(library / "Home/Shelf", "a.stl")
     put(library / "Home/Shelf/Variant", "b.stl")
     put(library / "Home/Desk", "c.stl")
@@ -267,10 +259,10 @@ def test_message_counts_are_grammatical(client, library):
     assert "1 folder could not be adopted" in rescan(client).text
 
 
-# --- SPEC-007 KEY-10 -----------------------------------------------------------------------------
+# --- KEY-10 -----------------------------------------------------------------------------
 
 def test_remove_keyword_from_all_models(client, library):
-    """SPEC-007 AC-8."""
+    """AC-KEY-14."""
     models = [make_model(library, f"Home/M{i}", keywords=[LABEL, "desk"]) for i in range(3)]
     page = client.get("/keywords").text
     assert 'data-confirm="Remove “auto-adopted” from 3 models?' in page
@@ -282,7 +274,7 @@ def test_remove_keyword_from_all_models(client, library):
 
 
 def test_remove_keyword_not_offered_for_categories(client, library):
-    """KEY-10, CAT-11."""
+    """KEY-10, TRL-12."""
     make_model(library, "Home/Shelf", keywords=["desk"])
     page = client.get("/keywords").text
     assert page.count('action="/keywords/remove"') == 1

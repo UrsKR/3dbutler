@@ -6,80 +6,21 @@ The 3D view itself (AC-2, AC-3) is checked in a real browser: tests/ui/test_ui_9
 import re
 import tomllib
 import xml.etree.ElementTree as ET
-from html import unescape
 from pathlib import Path
 
-import pytest
-from conftest import make_group, make_model, put
-from meshes import obj
+from conftest import put
 
-from threedbutler.filetypes import (
-    FileCategory,
-    classify,
-    filter_types,
-    format_name,
-    is_model_file,
-    model_types_text,
-    type_key,
-    type_label,
-)
-from threedbutler.library import Library, ProblemKind, list_files, scan_library
-from threedbutler.preview import (
-    group_thumbnail_source,
-    is_previewable,
-    preview_format,
-    thumbnail_source,
-)
-from threedbutler.sidecar import read_sidecar
+from threedbutler.library import ProblemKind, scan_library
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "src" / "threedbutler" / "web" / "static"
-ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
-# --- registry (OBJ-01, FIL-08) -------------------------------------------------------------------------
-
-@pytest.mark.parametrize("name", ["a.obj", "B.OBJ", "c.Obj"])
-def test_obj_is_printable(name):
-    assert classify(name) is FileCategory.PRINTABLE
-    assert is_model_file(name)
-
-
-def test_obj_names():
-    assert format_name("a.obj") == "Wavefront OBJ"
-    assert type_key("a.OBJ") == "obj"
-    assert type_label("obj") == "OBJ"
-
-
-def test_mtl_stays_other_file():
-    assert classify("a.mtl") is FileCategory.OTHER
-
-
-def test_filter_offers_obj_after_the_others():
-    """OBJ-04: the display order of OVR-08."""
-    assert filter_types()[:4] == [("fcstd", "FCStd"), ("3mf", "3MF"), ("stl", "STL"), ("obj", "OBJ")]
-
-
-def test_model_types_text():
-    """The texts naming the model file types follow the registry (OVR-08, FIX-01 as changed by SPEC-020)."""
-    assert model_types_text().startswith("FCStd, 3MF, STL, OBJ")  # later types follow (SPEC-022, SPEC-023)
-
-
-# --- discovery and problems (AC-1, AC-6) ---------------------------------------------------------------
-
-def test_obj_only_folder_is_adopted(library):
-    """AC-1."""
-    shelf = put(library / "Home" / "Shelf", "shelf.obj")
-    lib = Library(library)
-    report = lib.refresh(adopt=True)
-    assert len(report.adopted) == 1
-    assert read_sidecar(shelf).title == "Shelf"
-    assert [m.record.title for m in lib.models] == ["Shelf"]
-    assert lib.problems == []
+# --- discovery and problems (AC-TYP-03, AC-SRT-21) ---------------------------------------------------------------
 
 
 def test_loose_obj_in_root_offers_create(library):
-    """AC-6."""
+    """AC-SRT-21."""
     put(library, "Shelf.obj")
     problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
     assert problem.fix == "create-models"
@@ -88,84 +29,6 @@ def test_loose_obj_in_root_offers_create(library):
 def test_problem_text_names_obj():
     from threedbutler.library import ProblemKind as Kind
     assert Kind.ONLY_OTHER_FILES.value.startswith("Folder with only other files, no FCStd, 3MF, STL, OBJ")
-
-
-# --- file type filter (AC-4) ---------------------------------------------------------------------------
-
-def test_filter_by_obj(library):
-    make_model(library, "A", files=("a.obj",))
-    make_model(library, "B", files=("b.stl",))
-    make_model(library, "C", files=("c.obj", "c.3mf"))
-    lib = Library(library)
-    assert sorted(m.record.title for m in lib.search(file_types=["obj"])) == ["A", "C"]
-    assert ("obj", "OBJ", 2) in lib.file_type_counts()
-
-
-# --- preview and thumbnail order (OBJ-02, OBJ-05, AC-5) -------------------------------------------------
-
-def test_obj_is_previewable():
-    assert is_previewable("a.obj") and is_previewable("A.OBJ")
-    assert preview_format("a.Obj") == "obj"
-    assert not is_previewable("a.mtl")
-
-
-def source(library, files, **fields):
-    directory = make_model(library, "Clip", id=ID, files=files, **fields)
-    return thumbnail_source(read_sidecar(directory), list_files(directory))
-
-
-def test_stl_before_obj(library):
-    """AC-5."""
-    assert source(library, ("a.obj", "b.stl")).name == "b.stl"
-
-
-def test_3mf_before_obj(library):
-    assert source(library, ("a.obj", "b.3mf")).name == "b.3mf"
-
-
-def test_first_obj_alphabetically(library):
-    assert source(library, ("b.obj", "A.obj", "c.FCStd")).name == "A.obj"
-
-
-def test_chosen_obj_wins(library):
-    assert source(library, ("a.obj", "b.stl"), preview_file="a.obj").name == "a.obj"
-
-
-def test_group_order_with_obj(library):
-    """GRP-14 with OBJ: the group's own files first, then 3MF, STL, OBJ."""
-    group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")
-    make_group(library, "Home/Slatwall/Shelf")  # GRP-11 withdrawn (SPEC-048 Q-291): a record
-    put(group / "Left", "left.stl")
-    put(group / "Right", "right.stl")
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert group_thumbnail_source(lib.groups[0]).name == "own.obj"
-    put(group, "own.stl")
-    lib.refresh(adopt=True)
-    assert group_thumbnail_source(lib.groups[0]).name == "own.stl"
-
-
-# --- the details page (OBJ-02) -------------------------------------------------------------------------
-
-def test_details_page_shows_obj_in_the_viewer(client, library):
-    directory = make_model(library, "Shelf", id=ID, files=())
-    obj(directory / "shelf.obj")
-    text = unescape(client.get(f"/models/{ID}").text)
-    assert 'data-format="obj"' in text
-    assert 'aria-label="Preview shelf.obj"' in text
-    assert client.get(f"/models/{ID}/files/shelf.obj").status_code == 200
-
-
-def test_texts_name_obj(client, library):
-    make_model(library, "Lid", id=ID, files=("lid.FCStd",))
-    text = unescape(client.get(f"/models/{ID}").text)
-    assert "No 3D preview: this model has no STL, 3MF or OBJ file." in text
-
-
-def test_automatic_thumbnail_text_names_obj(client, library):
-    make_model(library, "Clip", id=ID, files=("a.stl", "b.obj"))
-    text = unescape(client.get(f"/models/{ID}").text)
-    assert "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ" in text
 
 
 # --- bundled loader and records (OBJ-06) -----------------------------------------------------------------

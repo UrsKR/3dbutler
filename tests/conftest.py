@@ -121,6 +121,11 @@ def put(root: Path, *names: str, content: bytes = STL_BYTES) -> Path:
     return root
 
 
+def put_model(root: Path, rel: str, *names: str, **fields) -> Path:
+    """Create a model whose files may lie in sub-folders."""
+    return put(make_model(root, rel, files=(), **fields), *names)
+
+
 def sidecar(directory: Path, name: str = SIDECAR) -> dict:
     """The record of a model, or of a group with GROUP_FILE as name."""
     return json.loads((directory / name).read_text(encoding="utf-8"))

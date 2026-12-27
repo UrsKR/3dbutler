@@ -5,8 +5,9 @@ import html
 from datetime import datetime
 
 import pytest
-from conftest import make_model, snapshot
+from conftest import STL_BYTES, client_for, make_model, put_model, snapshot
 
+from threedbutler.sidecar import read_sidecar, write_sidecar
 from threedbutler.web.app import timestamp
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
@@ -45,7 +46,17 @@ def group(page_text, key):
     return page_text[start:page_text.index("</tbody>", start)]
 
 
-# --- DET-01: stable address -----------------------------------------------------------------
+@pytest.fixture
+def model(library):
+    return make_model(library, "Home/Lid rack", id=ID, files=("lid.stl", "info.pdf", "setup.command"))
+
+
+@pytest.fixture
+def rack_client(config_dir, library, model, opener):
+    return client_for(config_dir, library, opener=opener)
+
+
+# --- DET-01: stable address ---------------------------------------------------------------------------------
 
 def test_reachable_from_overview_by_uuid(client, full):
     """DET-01."""
@@ -57,7 +68,7 @@ def test_unknown_model(client):
     assert client.get("/models/unknown").status_code == 404
 
 
-# --- DET-02: all record fields --------------------------------------------------------------
+# --- DET-02: all record fields ------------------------------------------------------------------------------
 
 def test_all_fields_are_shown(client, full):
     """DET-02."""
@@ -101,7 +112,7 @@ def test_timestamps_in_local_time():
     assert timestamp(None) == ""
 
 
-# --- DET-06: source link ----------------------------------------------------------------------
+# --- DET-06: source link ------------------------------------------------------------------------------------
 
 def test_source_link_opens_in_new_tab(client, full):
     """DET-06 AC-3."""
@@ -117,7 +128,7 @@ def test_non_web_source_link_is_not_clickable(client, full):
     assert "javascript:alert(1)" in text
 
 
-# --- DET-10: plain text description -----------------------------------------------------------
+# --- DET-10: plain text description -------------------------------------------------------------------------
 
 def test_description_is_plain_text(client, full):
     """DET-10 AC-5: HTML is shown as text; line breaks are kept (white-space in CSS, UI test)."""
@@ -126,7 +137,7 @@ def test_description_is_plain_text(client, full):
     assert "<b>" not in description
 
 
-# --- DET-14 (display), LIB-17: category and subcategory -------------------------------------
+# --- DET-14 (display), LIB-17: category and subcategory -----------------------------------------------------
 
 def test_location_links_to_filtered_overview(client, full):
     """DET-14, LIB-17."""
@@ -141,7 +152,7 @@ def test_without_category(client, library):
     assert "Uncategorized" in location  # SPEC-048 DEP-03, Q-286
 
 
-# --- DET-04, DET-16, FIL-04, OTH-01: files ----------------------------------------------------
+# --- DET-04, DET-16, FIL-04, OTH-01: files ------------------------------------------------------------------
 
 def test_files_grouped_by_category(client, full):
     """DET-04 AC-9, FIL-04: one table, a group per category, in the order CAD, printable, other."""
@@ -231,3 +242,45 @@ def test_viewing_changes_nothing(client, full, library):
     before = snapshot(library)
     client.get(f"/models/{ID}")
     assert snapshot(library) == before
+
+
+# --- files (DET-11, SUB-02) ---------------------------------------------------------------------------------
+
+def test_show_folder_is_above_the_file_lists(rack_client):
+    """DET-11: the folder button comes before the first file list."""
+    page = rack_client.get(f"/models/{ID}").text
+    assert page.index('aria-label="Show folder in file manager"') < page.index('<table class="files"')
+
+
+def test_files_in_sub_folders_are_shown_and_served(library, config_dir):
+    """AC-NAM-05, SUB-02."""
+    directory = put_model(library, "Knight", "knight.stl", "Base/a b.stl", "docs/info.txt", id=ID)
+    web = client_for(config_dir, library)
+    page = web.get(f"/models/{ID}").text
+    assert page.index("knight.stl</td>") < page.index("Base/a b.stl</td>")
+    assert "?preview=Base/a%20b.stl" in page
+    assert web.get(f"/models/{ID}/files/Base/a%20b.stl").content == STL_BYTES
+    assert 'data-src="/models/' + ID + '/files/Base/a%20b.stl"' in web.get(f"/models/{ID}?preview=Base/a%20b.stl").text
+    for bad in ("Base/none.stl", "../Knight/knight.stl", "Base/%2e%2e/knight.stl", "%2e%2e/Knight/knight.stl"):
+        assert web.get(f"/models/{ID}/files/{bad}").status_code == 404
+    web.post(f"/models/{ID}/thumbnail-file", data={"name": "Base/a b.stl"})
+    assert read_sidecar(directory).preview_file == "Base/a b.stl"
+
+
+def test_folder_is_left_out_of_the_name_while_the_part_repeats_it(library, config_dir):
+    """AC-DET-09, SUB-02."""
+    directory = put_model(library, "Knight", "a.stl", "Base/Large/b.stl", id=ID,
+                      file_info={"Base/Large/b.stl": {"part_name": "Base / Large"}})
+    web = client_for(config_dir, library)
+    short = '<span title="Base/Large/b.stl">b.stl</span></td><td>Base / Large</td>'
+    label = '<span class="viewer-name" title="Base/Large/b.stl">'
+    page = web.get(f"/models/{ID}?preview=Base/Large/b.stl").text
+    assert short in page and label + "b.stl</span>" in page
+    assert short in web.get(f"/models/{ID}?group=part").text
+    assert "<td>Base/Large/b.stl<" in web.get(f"/models/{ID}/edit").text
+    for part in ("Foot", ""):
+        record = read_sidecar(directory)
+        record.file_info["Base/Large/b.stl"]["part_name"] = part
+        write_sidecar(directory, record)
+        page = client_for(config_dir, library).get(f"/models/{ID}?preview=Base/Large/b.stl").text
+        assert "<td>Base/Large/b.stl</td>" in page and label + "Base/Large/b.stl</span>" in page

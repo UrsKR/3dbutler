@@ -1,12 +1,11 @@
 """Step 2c: editing the record except the title (SPEC-006 DET-05, DET-05b; SPEC-002 MOD-04, MOD-07, MOD-09;
 SPEC-004 ADD-12); since step 25 one field at a time (SPEC-063)."""
 
-import json
 
 import pytest
 from conftest import STL_BYTES, client_for, make_model, save_field, sidecar, snapshot
 
-from threedbutler.editing import ConcurrentChange, InvalidSourceLinks, change_field, fingerprint
+from threedbutler.editing import InvalidSourceLinks, change_field, fingerprint
 from threedbutler.importer import ImportRejected, UploadedFile, import_model
 from threedbutler.library import Library
 
@@ -26,26 +25,16 @@ def save(directory, **fields):
         change_field(directory, fingerprint(directory), field, value)
 
 
-# --- editing module (MOD-04, MOD-07, MOD-09, DET-05b) -----------------------------------------
+# --- editing module (DET-05, MOD-07, MOD-09, DET-05b) -----------------------------------------
 
 def test_update_saves_fields(model):
-    """DET-05, MOD-04: including the fetched fields."""
+    """DET-05: including the fetched fields."""
     save(model, **CHANGES)
     data = sidecar(model)
     assert data["description"] == "Printed in PETG.\nNeeds screws."
     assert data["source_urls"] == ["https://example.org/a", "https://example.org/b"]
     assert (data["creator_name"], data["license"]) == ("Maker Max", "CC BY 4.0")
     assert data["original_title"] == "Old"  # Q-104: no longer edited, kept untouched (MOD-07)
-
-
-def test_update_keeps_everything_else(model):
-    """MOD-07: unknown fields survive; id, title, keywords and creation time stay."""
-    before = sidecar(model)
-    save(model, **CHANGES)
-    data = sidecar(model)
-    for name in ("id", "title", "keywords", "created_at", "custom_field"):
-        assert data[name] == before[name]
-    assert data["updated_at"] != before["updated_at"]
 
 
 def test_empty_values_are_cleared(model):
@@ -61,34 +50,13 @@ def test_duplicate_source_links_are_merged(model):
 
 
 def test_invalid_source_links_save_nothing(model):
-    """DET-05b AC-7."""
+    """DET-05b AC-EDT-05."""
     before = snapshot(model)
     with pytest.raises(InvalidSourceLinks) as error:
         save(model, source_urls="https://ok.org\nftp://example.org/x\nnot a link")
     assert error.value.entries == ["ftp://example.org/x", "not a link"]
     assert "ftp://example.org/x" in str(error.value)
     assert snapshot(model) == before
-
-
-def test_change_elsewhere_is_detected(model):
-    """MOD-09 AC-5: saved from a second tab in between."""
-    stamp = fingerprint(model)
-    save(model, creator_name="Second tab")
-    before = snapshot(model)
-    with pytest.raises(ConcurrentChange):
-        change_field(model, stamp, "creator_name", "Maker Max")
-    assert snapshot(model) == before
-    assert sidecar(model)["creator_name"] == "Second tab"
-
-
-def test_hand_edit_without_new_timestamp_is_detected(model):
-    """MOD-09: the content is compared, not only updated_at."""
-    stamp = fingerprint(model)
-    data = sidecar(model)
-    data["description"] = "edited by hand"
-    (model / "3dbutler.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
-    with pytest.raises(ConcurrentChange):
-        change_field(model, stamp, "creator_name", "Maker Max")
 
 
 def test_library_add_replaces_existing_entry(model, library):

@@ -32,8 +32,8 @@ This applies to every test, including those that are only moved or renamed, exce
 |------------|---------|--------|
 | 1 | Shared helpers for the browser tests | Done |
 | 2 | Shared helpers for the other tests | Done |
-| 3 | Library, file types, file names, folder kinds | Next |
-| 4 | Categories, keywords, groups | |
+| 3 | Library, file types, file names, folder kinds | Done |
+| 4 | Categories, keywords, groups | Next |
 | 5 | Adding and importing, sorting out folders | |
 | 6 | Overview, details, editing in place, previews | |
 | 7 | Settings, guidance, distribution, vision | |
