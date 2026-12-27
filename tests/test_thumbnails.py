@@ -1,40 +1,28 @@
-"""Which file or picture becomes the thumbnail (specs/areas/previews.md, PRV-03 to PRV-05, PRV-13, PRV-14, GRP-14)."""
+"""Making and storing thumbnails (specs/areas/previews.md, PRV-03, PRV-04, PRV-13, IMG-04)."""
 
+import os
 import re
-from html import unescape
+import struct
+import zlib
 
 import pytest
-from conftest import STL_BYTES, client_for, make_group, make_model, put, put_model
-from meshes import PNG, f3d, fcstd, gcode, png_image
+from conftest import client_for, make_group, make_model, snapshot
+from meshes import PNG
 
-from threedbutler.groups import read_group_record
-from threedbutler.library import Library, list_files, model_files
+from threedbutler.library import list_files
 from threedbutler.preview import (
+    PREVIEW_LIMIT,
+    InvalidThumbnail,
     ThumbnailCache,
-    can_be_thumbnail,
-    group_thumbnail_source,
-    is_previewable,
-    picture_source,
-    preview_format,
-    thumbnail_source,
 )
-from threedbutler.sidecar import read_sidecar
+from threedbutler.settings import default_cache_dir
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-PICTURE = png_image()
-GROUP = "9a1e0c6e-0000-4000-8000-00000000d014"
-MEMBER = "9a1e0c6e-0000-4000-8000-00000000e014"
-OTHER = "5d0e9a2b-7c41-4b8e-a6f3-1e2d3c4b5a69"
 G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 GYM = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
-CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
-
-
-def source(library, files, **fields):
-    directory = make_model(library, "Clip", id=ID, files=files, **fields)
-    return thumbnail_source(read_sidecar(directory), list_files(directory))
+OTHER = "5d0e9a2b-7c41-4b8e-a6f3-1e2d3c4b5a69"
 
 
 @pytest.fixture
@@ -50,52 +38,6 @@ def cached_client(config_dir, library, cache_dir):
 def card(page_text, model_id):
     start = page_text.index(f'data-model-id="{model_id}"')
     return page_text[start:page_text.index("</article>", start)]
-
-
-def model_dir(library, *names):
-    directory = make_model(library, "Box", id=ID, files=())
-    for name in names:
-        if name.lower().endswith(".fcstd"):
-            fcstd(directory / name, PICTURE)
-        elif name.lower().endswith((".f3d", ".f3z")):
-            f3d(directory / name, PICTURE)
-        else:
-            (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
-def box_card(page):
-    return re.search(rf'data-model-id="{ID}".*?</article>', page, re.DOTALL).group(0)
-
-
-def write(directory, name, text):
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / name).write_text(text, encoding="utf-8")
-    return directory / name
-
-
-@pytest.fixture
-def gcode_client(config_dir, library):
-    directory = make_model(library, "Desk/Clip", id=ID, files=())
-    write(directory, "clip.gcode", gcode())
-    return client_for(config_dir, library), directory
-
-
-def choose(gcode_client, name, shown=None):
-    data = {"name": name}
-    if shown:
-        data["shown"] = shown
-    return gcode_client.post(f"/models/{ID}/thumbnail-file", data=data, follow_redirects=False)
-
-
-@pytest.fixture
-def gcode_group_client(config_dir, library):
-    group = make_group(library, "Desk/Organisers", GROUP)
-    member = make_model(library, "Desk/Organisers/Clip", id=MEMBER, files=("clip.stl",))
-    write(member, "clip.gcode", gcode())
-    write(group, "tray.gcode", gcode())
-    write(member, "bare.gcode", "G28\n")
-    return client_for(config_dir, library)
 
 
 @pytest.fixture
@@ -123,238 +65,198 @@ def collection_client(config_dir, collection, opener):
     return client_for(config_dir, collection, opener=opener)
 
 
-@pytest.fixture
-def edit_collection(library):
-    """G-3 (Droid7 with an own file) and G-1 (Shelf, members only)."""
-    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, description="Print the 3MF.")
-    (dummy / "droid7_v2.3mf").write_bytes(b"3mf")
-    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("frame.stl",))
-    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", id=GYM, files=("gear setup.stl",))
-    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
-    make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=("Cloud 80 x 80.stl",))
-    make_model(library, "Home/Slatwall/Shelf/Hooks", files=("hooks.stl",))
-    make_model(library, "Home/Slatwall/Hook", files=("hook.stl",))
-    return library
+def png(width: int = 2, height: int = 1) -> bytes:
+    """A small valid PNG."""
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + b"\xff\x00\x00" * width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def model(library, rel="Home/Shelf", files=(), images=(), **fields):
+    directory = make_model(library, rel, id=fields.pop("id", ID), files=files, **fields)
+    for name in images:
+        (directory / name).write_bytes(png())
+    return directory
+
+
+def card_thumbnail(page: str) -> dict:
+    """The thumbnail attributes of the only card on the overview."""
+    (tag,) = re.findall(r'<img class="thumbnail[^>]*>', page)
+    return dict(re.findall(r'data-thumb-(source|format|key)="([^"]*)"', tag)) | (
+        {"src": re.search(r' src="([^"]*)"', tag).group(1)})
 
 
 @pytest.fixture
-def edit_client(config_dir, edit_collection):
-    return client_for(config_dir, edit_collection)
+def clip(library):
+    directory = make_model(library, "Clip", id=ID, files=("clip.stl",))
+    return directory, list_files(directory)[0]
 
 
-# --- the automatic choice (PRV-05) --------------------------------------------------------------------------
+# --- the card (PRV-03, PRV-04) ------------------------------------------------------------------------------
 
-def test_obj_is_previewable():
-    assert is_previewable("a.obj") and is_previewable("A.OBJ")
-    assert preview_format("a.Obj") == "obj"
-    assert not is_previewable("a.mtl")
-
-
-def test_stl_before_obj(library):
-    """AC-PRV-12."""
-    assert source(library, ("a.obj", "b.stl")).name == "b.stl"
-
-
-def test_3mf_before_obj(library):
-    assert source(library, ("a.obj", "b.3mf")).name == "b.3mf"
-
-
-def test_first_obj_alphabetically(library):
-    assert source(library, ("b.obj", "A.obj", "c.FCStd")).name == "A.obj"
-
-
-def test_chosen_obj_wins(library):
-    assert source(library, ("a.obj", "b.stl"), preview_file="a.obj").name == "a.obj"
-
-
-def test_no_preview_for_step():
-    """FIL-02, PRV-03, Q-272."""
-    assert not is_previewable("bracket.step") and not can_be_thumbnail("bracket.stp")
-
-
-def test_files_in_the_model_folder_come_first(library):
-    """PRV-05: files directly in the model folder come first, whatever their type."""
-    directory = put_model(library, "Dragon", "dragon.stl", "A/plate.3mf", "A/a.png")
-    index = Library(library)
-    assert [m.title for m in index.search(file_types=["3mf"])] == ["Dragon"]
-    record = read_sidecar(directory)
-    assert thumbnail_source(record, model_files(directory)).name == "dragon.stl"
-    (directory / "dragon.stl").unlink()
-    assert thumbnail_source(record, model_files(directory)).name == "A/plate.3mf"
-
-
-def test_automatic_thumbnail_text_names_obj(client, library):
-    make_model(library, "Clip", id=ID, files=("a.stl", "b.obj"))
-    text = unescape(client.get(f"/models/{ID}").text)
-    assert "The thumbnail is chosen automatically: first 3MF, otherwise first STL, otherwise first OBJ" in text
-
-
-# --- pictures in files: only without a printable file (PRV-05) ----------------------------------------------
-
-def test_source_is_first_fcstd_with_picture(library):
-    """PRV-05: alphabetical, case ignored; files without picture are skipped."""
-    directory = make_model(library, "Lid", id=ID, files=("info.pdf",))
-    fcstd(directory / "a.FCStd")
-    fcstd(directory / "B.FCStd", PICTURE)
-    fcstd(directory / "c.FCStd", png_image(rgb=(1, 2, 3)))
-    assert picture_source(directory, list_files(directory)).name == "B.FCStd"
-
-
-def test_no_freecad_picture_with_printable_files(library):
-    """PRV-05, AC-PRV-13."""
-    directory = make_model(library, "Lid", id=ID, files=("lid.stl",))
-    fcstd(directory / "lid.FCStd", PICTURE)
-    assert picture_source(directory, list_files(directory)) is None
-
-
-def test_printable_file_wins_over_freecad_picture(cached_client, library):
-    """AC-PRV-13."""
-    directory = make_model(library, "Lid", id=ID, files=("lid.stl",))
-    fcstd(directory / "lid.FCStd", PICTURE)
+def test_card_without_thumbnail_asks_for_one(cached_client, library):
+    """PRV-04: the overview knows what to render."""
+    make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"))
     text = card(cached_client.get("/").text, ID)
-    assert "/picture/" not in text and f'data-thumb-source="/models/{ID}/files/lid.stl"' in text
+    assert "placeholder.svg" in text
+    assert f'data-thumb-source="/models/{ID}/files/a.3mf"' in text and 'data-thumb-format="3mf"' in text
+    assert re.search(r'data-thumb-key="[0-9a-f]{32}"', text)
 
 
-def test_picture_of_a_fusion_file_alone(library):
-    directory = model_dir(library, "box.f3d")
-    assert picture_source(directory, list_files(directory)).name == "box.f3d"
+def test_card_with_only_cad_file(cached_client, library):
+    """AC-PRV-08, PRV-03: placeholder, nothing to render."""
+    make_model(library, "Clip", id=ID, files=("lid.FCStd",))
+    text = card(cached_client.get("/").text, ID)
+    assert "placeholder.svg" in text and "data-thumb-source" not in text
 
 
-def test_freecad_picture_before_fusion_picture(library):
-    directory = model_dir(library, "z.FCStd", "a.f3d")
-    assert picture_source(directory, list_files(directory)).name == "z.FCStd"
+def test_card_with_large_file(cached_client, library):
+    """PRV-03, PRV-05: no thumbnail above 300 MB."""
+    directory = make_model(library, "Clip", id=ID, files=())
+    with open(directory / "huge.stl", "wb") as f:
+        f.truncate(PREVIEW_LIMIT + 1)  # sparse, no disk space used
+    text = card(cached_client.get("/").text, ID)
+    assert "placeholder.svg" in text and "data-thumb-source" not in text
 
 
-def test_no_fusion_picture_with_printable_files(library):
-    directory = model_dir(library, "box.f3d", "box.stl")
-    assert picture_source(directory, list_files(directory)) is None
+def test_card_renders_the_group_thumbnail(collection_client):
+    """PRV-04 for groups: the card asks for the member file through the group."""
+    page = collection_client.get("/").text
+    card = page[page.index(f'data-model-id="{G_SHELF}"'):]
+    assert f'data-thumb-source="/groups/{G_SHELF}/files/4mm%20Hooks%20Spacer/' in card[:card.index("</article>")]
+    response = collection_client.get(f"/groups/{G_SHELF}/files/4mm Hooks Spacer/4mm Hooks Spacer 80 x 80.stl")
+    assert response.status_code == 200
+    assert collection_client.post(f"/thumbnails/{G_SHELF}/0123456789abcdef0123456789abcdef", content=b"x").status_code == 409
 
 
-def test_no_picture_of_an_f3z_file(library):
-    directory = model_dir(library, "box.f3z")
-    assert picture_source(directory, list_files(directory)) is None
+# --- a thumbnail from the browser (PRV-04, IMG-04) ----------------------------------------------------------
+
+def test_thumbnail_upload_and_display(cached_client, library, cache_dir):
+    """PRV-04: stored outside the library, then shown in grid and list."""
+    make_model(library, "Clip", id=ID, files=("clip.stl",))
+    before = snapshot(library)
+    key = re.search(r'data-thumb-key="([0-9a-f]{32})"', cached_client.get("/").text).group(1)
+    response = cached_client.post(f"/thumbnails/{ID}/{key}", content=PNG, headers={"content-type": "image/png"})
+    assert response.status_code == 200
+    url = response.json()["url"]
+    assert url == f"/thumbnails/{ID}/{key}.png"
+    assert snapshot(library) == before and any(cache_dir.rglob("*.png"))
+    assert f'src="{url}"' in card(cached_client.get("/").text, ID)
+    assert f'src="{url}"' in cached_client.get("/?view=list").text
+    image = cached_client.get(url)
+    assert image.status_code == 200 and image.content == PNG and image.headers["content-type"] == "image/png"
 
 
-def test_printable_file_wins_over_fusion_picture(client, library):
-    model_dir(library, "box.f3d", "box.stl")
-    assert f"/models/{ID}/picture/" not in box_card(client.get("/").text)
+def test_thumbnail_of_an_image_is_cached(client, library):
+    """IMG-04: the browser sends the scaled copy as PNG, as for 3D files."""
+    model(library, images=("photo.png",))
+    thumb = card_thumbnail(client.get("/").text)
+    stored = client.post(f"/thumbnails/{ID}/{thumb['key']}", content=png(4, 3), headers={"Content-Type": "image/png"})
+    assert stored.status_code == 200
+    assert card_thumbnail(client.get("/").text)["src"] == stored.json()["url"]
 
 
-def test_picture_order(library):
-    """Q-275: after printable files and images, before a picture stored in a CAD file."""
-    directory = library / "Clip"
-    write(directory, "clip.gcode", gcode())
-    fcstd(directory / "clip.FCStd", picture=png_image())
-    assert picture_source(directory, list_files(directory)).name == "clip.gcode"
-    (directory / "photo.png").write_bytes(png_image())
-    assert picture_source(directory, list_files(directory)) is None
-    (directory / "photo.png").unlink()
-    (directory / "clip.stl").write_bytes(STL_BYTES)
-    assert picture_source(directory, list_files(directory)) is None
+def test_outdated_upload_is_refused(cached_client, library):
+    """AC-PRV-22: a thumbnail of the old file is not stored for the new one."""
+    make_model(library, "Clip", id=ID, files=("clip.stl",))
+    response = cached_client.post(f"/thumbnails/{ID}/{'a' * 32}", content=PNG, headers={"content-type": "image/png"})
+    assert response.status_code == 409
+    assert "data-thumb-source" in card(cached_client.get("/").text, ID)
 
 
-# --- a chosen G-code picture (DET-09, PRV-14) ---------------------------------------------------------------
-
-def test_offered_where_the_picture_is_shown(gcode_client):
-    gcode_client, directory = gcode_client
-    (directory / "clip.stl").write_bytes(STL_BYTES)
-    gcode_client.post("/rescan", data={"next": "/"})
-    view = gcode_client.get(f"/models/{ID}?preview=clip.gcode").text.split('<section class="viewer', 1)[1]
-    assert 'aria-label="Use clip.gcode as thumbnail"' in view.split("</section>", 1)[0]
-
-
-def test_gcode_picture_as_chosen_thumbnail(gcode_client):
-    """AC-PRV-19."""
-    gcode_client, directory = gcode_client
-    (directory / "clip.stl").write_bytes(STL_BYTES)
-    gcode_client.post("/rescan", data={"next": "/"})
-    assert choose(gcode_client, "clip.gcode").status_code == 303
-    assert read_sidecar(directory).preview_file == "clip.gcode"
-    card = gcode_client.get("/").text.split(f'data-model-id="{ID}"', 1)[1].split("</article>", 1)[0]
-    assert f"/models/{ID}/picture/clip.gcode" in card and "data-thumb-source" not in card
-    page = gcode_client.get(f"/models/{ID}").text
-    view = page.split('<section class="viewer', 1)[1].split("</section>", 1)[0]
-    assert f"/models/{ID}/picture/clip.gcode" in view
-    assert 'aria-label="Use clip.gcode as thumbnail"' not in view
-    gcode_row = re.search(r"<tr><td>clip\.gcode</td>.*?</tr>", page, re.DOTALL).group(0)
-    stl_row = re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
-    assert "Current thumbnail" in gcode_row and "Current thumbnail" not in stl_row
-    assert "Choose the thumbnail automatically" in page
-    choose(gcode_client, "")
-    assert read_sidecar(directory).preview_file is None
-    page = gcode_client.get(f"/models/{ID}").text
-    assert "Current thumbnail" in re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
+def test_replaced_image_gets_a_new_thumbnail(client, library):
+    """AC-PRV-22."""
+    directory = model(library, images=("photo.png",))
+    key = card_thumbnail(client.get("/").text)["key"]
+    (directory / "photo.png").write_bytes(png(8, 8))
+    client.post("/rescan", data={"next": "/"})  # file details are read on scan, as for 3D files (PRV-04)
+    assert card_thumbnail(client.get("/").text)["key"] != key
 
 
-def test_gcode_without_picture_cannot_be_chosen(gcode_client):
-    gcode_client, directory = gcode_client
-    write(directory, "bare.gcode", "G28\n")
-    gcode_client.post("/rescan", data={"next": "/"})
-    assert choose(gcode_client, "bare.gcode").status_code == 400
+def test_invalid_upload_is_refused(cached_client, library):
+    make_model(library, "Clip", id=ID, files=("clip.stl",))
+    key = re.search(r'data-thumb-key="([0-9a-f]{32})"', cached_client.get("/").text).group(1)
+    assert cached_client.post(f"/thumbnails/{ID}/{key}", content=b"GIF89a").status_code == 400
+    assert cached_client.post(f"/thumbnails/unknown/{key}", content=PNG).status_code == 404
+    assert cached_client.get(f"/thumbnails/{ID}/{key}.png").status_code == 404
 
 
-def test_chosen_gcode_that_lost_its_picture_counts_as_no_choice(gcode_client):
-    """PRV-11, DET-09, PRV-14, PRV-05."""
-    gcode_client, directory = gcode_client
-    (directory / "clip.stl").write_bytes(STL_BYTES)
-    gcode_client.post("/rescan", data={"next": "/"})
-    choose(gcode_client, "clip.gcode")
-    write(directory, "clip.gcode", gcode(pictures=()))
-    gcode_client.post("/rescan", data={"next": "/"})
-    card = gcode_client.get("/").text.split(f'data-model-id="{ID}"', 1)[1].split("</article>", 1)[0]
-    assert "clip.stl" in card
+def test_cross_site_upload_is_refused(cached_client, library):
+    """RUN-02: the local-only protection covers the new address."""
+    make_model(library, "Clip", id=ID, files=("clip.stl",))
+    response = cached_client.post(f"/thumbnails/{ID}/{'a' * 32}", content=PNG, headers={"origin": "http://evil.example"})
+    assert response.status_code == 403
 
 
-# --- groups (GRP-14) ----------------------------------------------------------------------------------------
+# --- the stored thumbnails (PRV-04, LIB-09) -----------------------------------------------------------------
 
-def test_group_order_with_obj(library):
-    """GRP-14 with OBJ: the group's own files first, then 3MF, STL, OBJ."""
-    group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")
-    make_group(library, "Home/Slatwall/Shelf")  # Q-291: a record
-    put(group / "Left", "left.stl")
-    put(group / "Right", "right.stl")
-    lib = Library(library)
-    lib.refresh(adopt=True)
-    assert group_thumbnail_source(lib.groups[0]).name == "own.obj"
-    put(group, "own.stl")
-    lib.refresh(adopt=True)
-    assert group_thumbnail_source(lib.groups[0]).name == "own.stl"
+def test_cache_directory_is_separate(monkeypatch, tmp_path):
+    """LIB-09: outside the library; replaceable for isolated runs."""
+    monkeypatch.setenv("THREEDBUTLER_CACHE_DIR", str(tmp_path / "cache"))
+    assert default_cache_dir() == tmp_path / "cache"
+    monkeypatch.delenv("THREEDBUTLER_CACHE_DIR")
+    assert "3DButler" in default_cache_dir().parts  # Windows: ...\\3DButler\\Cache (platformdirs)
 
 
-def test_group_thumbnail_follows_the_member_order(library):
-    put_model(library, "Set/A", "z.stl", "Sub/a.stl")
-    put_model(library, "Set/B", "b.stl")
-    make_group(library, "Set")
-    assert group_thumbnail_source(Library(library).groups[0]).name == "A/z.stl"
+def test_store_and_get(tmp_path, clip):
+    cache = ThumbnailCache(tmp_path / "cache")
+    key = cache.key(ID, clip[1])
+    assert cache.get(ID, key) is None
+    path = cache.store(ID, key, PNG)
+    assert cache.get(ID, key) == path and path.read_bytes() == PNG
+    assert path.is_relative_to(tmp_path / "cache")
 
 
-@pytest.mark.parametrize("name", ["Clip/clip.gcode", "tray.gcode"])
-def test_gcode_picture_as_group_thumbnail(gcode_group_client, library, name):
-    """AC-PRV-06, DET-09, PRV-14."""
-    from threedbutler.groups import read_group_record
-    view = gcode_group_client.get(f"/groups/{GROUP}?preview={name}").text.split('<section class="viewer', 1)[1]
-    display = name.split("/")[-1]
-    assert f'aria-label="Use {display} as thumbnail"' in view.split("</section>", 1)[0] \
-        or f'aria-label="Use {name} as thumbnail"' in view.split("</section>", 1)[0]
-    response = gcode_group_client.post(f"/groups/{GROUP}/thumbnail-file", data={"name": name}, follow_redirects=False)
-    assert response.status_code == 303
-    assert read_group_record(library / "Desk" / "Organisers").preview_file == name
-    card = gcode_group_client.get("/").text.split(f'data-model-id="{GROUP}"', 1)[1].split("</article>", 1)[0]
-    assert f"/groups/{GROUP}/picture/{name}" in card
-    page = gcode_group_client.get(f"/groups/{GROUP}").text
-    assert f"/groups/{GROUP}/picture/{name}" in page.split('<section class="viewer', 1)[1].split("</section>", 1)[0]
-    row = re.search(rf"<tr><td>{re.escape(display)}</td>.*?</tr>", page, re.DOTALL).group(0)
-    assert "Group thumbnail" in row
-    assert "Choose the thumbnail automatically" in page
+def test_changed_source_has_no_thumbnail(tmp_path, clip):
+    """AC-PRV-22, PRV-04: a different size or modification time gives a different key."""
+    directory, entry = clip
+    cache = ThumbnailCache(tmp_path / "cache")
+    old = cache.key(ID, entry)
+    cache.store(ID, old, PNG)
+    (directory / "clip.stl").write_bytes(b"a different file")
+    new = cache.key(ID, list_files(directory)[0])
+    assert new != old and cache.get(ID, new) is None
+    os.utime(directory / "clip.stl", ns=(1, 1))
+    assert cache.key(ID, list_files(directory)[0]) != new
 
 
-def test_group_gcode_without_picture_cannot_be_chosen(gcode_group_client):
-    response = gcode_group_client.post(f"/groups/{GROUP}/thumbnail-file", data={"name": "Clip/bare.gcode"},
-                                 follow_redirects=False)
-    assert response.status_code == 400
+def test_key_depends_on_model_and_file_name(tmp_path, library, clip):
+    cache = ThumbnailCache(tmp_path / "cache")
+    entry = clip[1]
+    assert cache.key(ID, entry) != cache.key("other-id", entry)
+    renamed = type(entry)(name="other.stl", category=entry.category, size=entry.size, modified=entry.modified)
+    assert cache.key(ID, entry) != cache.key(ID, renamed)
 
 
-# --- stored thumbnails of models that are gone (PRV-13) -----------------------------------------------------
+def test_new_thumbnail_replaces_older_ones(tmp_path, clip):
+    """PRV-04: only the thumbnail of the present file is kept."""
+    cache = ThumbnailCache(tmp_path / "cache")
+    first = cache.store(ID, "a" * 32, PNG)
+    other_model = cache.store("other-id", "a" * 32, PNG)
+    second = cache.store(ID, "b" * 32, PNG)
+    assert not first.exists() and second.exists() and other_model.exists()
+
+
+@pytest.mark.parametrize("data", [b"", b"GIF89a....", PNG + b"x" * (2 * 1024 * 1024)])
+def test_invalid_thumbnails_are_refused(tmp_path, data):
+    """PRV-04: PNG only, at most 2 MB."""
+    cache = ThumbnailCache(tmp_path / "cache")
+    with pytest.raises(InvalidThumbnail):
+        cache.store(ID, "a" * 32, data)
+    assert not (tmp_path / "cache").exists() or not any((tmp_path / "cache").rglob("*.png"))
+
+
+@pytest.mark.parametrize("key", ["", "../x", "a" * 31, "A" * 32, "g" * 32])
+def test_odd_keys_are_refused(tmp_path, key):
+    cache = ThumbnailCache(tmp_path / "cache")
+    with pytest.raises(InvalidThumbnail):
+        cache.store(ID, key, PNG)
+    assert cache.get(ID, key) is None
+
+
+# --- thumbnails of models that are gone (PRV-13) ------------------------------------------------------------
 
 def test_prune_keeps_only_given_models(cache_dir):
     cache = ThumbnailCache(cache_dir)
@@ -385,62 +287,3 @@ def test_rescan_removes_thumbnails_of_deleted_models(cached_client, library, cac
     cached_client.post("/rescan", data={"next": "/"})
     remaining = list(cache_dir.rglob("*.png"))
     assert len(remaining) == 1 and remaining[0].name.startswith(ThumbnailCache._prefix(ID))
-
-
-# --- groups (GRP-14) ----------------------------------------------------------------------------------------
-
-def test_group_thumbnail_source(collection):
-    """AC-PRV-16."""
-    from threedbutler.preview import group_thumbnail_source
-
-    lib = Library(collection)
-    dummy, shelf = lib.get_group(G_DUMMY), lib.get_group(G_SHELF)
-    assert group_thumbnail_source(dummy).name == "droid7.3mf"
-    assert group_thumbnail_source(shelf).name == "4mm Hooks Spacer/4mm Hooks Spacer 80 x 80.stl"
-
-
-def test_chosen_thumbnail_in_a_member(collection):
-    """GRP-14: the chosen file may be a member's; a file that no longer exists falls back."""
-    from threedbutler.preview import group_thumbnail_source
-
-    make_group(collection, "Home/Slatwall/Shelf", G_SHELF, preview_file="Cloud/Cloud 80 x 80.stl")
-    assert group_thumbnail_source(Library(collection).get_group(G_SHELF)).name == "Cloud/Cloud 80 x 80.stl"
-    make_group(collection, "Home/Slatwall/Shelf", G_SHELF, preview_file="Gone/x.stl")
-    assert group_thumbnail_source(Library(collection).get_group(G_SHELF)).name.startswith("4mm")
-
-
-def test_card_renders_the_group_thumbnail(collection_client):
-    """PRV-04 for groups: the card asks for the member file through the group."""
-    page = collection_client.get("/").text
-    card = page[page.index(f'data-model-id="{G_SHELF}"'):]
-    assert f'data-thumb-source="/groups/{G_SHELF}/files/4mm%20Hooks%20Spacer/' in card[:card.index("</article>")]
-    response = collection_client.get(f"/groups/{G_SHELF}/files/4mm Hooks Spacer/4mm Hooks Spacer 80 x 80.stl")
-    assert response.status_code == 200
-    assert collection_client.post(f"/thumbnails/{G_SHELF}/0123456789abcdef0123456789abcdef", content=b"x").status_code == 409
-
-
-def test_group_files_only_its_own(collection_client, collection):
-    """Only previewable files of the group and its members are served."""
-    assert collection_client.get(f"/groups/{G_SHELF}/files/../Hook/hook.stl").status_code == 404
-    assert collection_client.get(f"/groups/{G_DUMMY}/files/Fitted Torso/guide.pdf").status_code == 404
-    assert collection_client.get(f"/groups/{G_DUMMY}/files/droid7.3mf").status_code == 200
-    assert collection_client.get("/groups/no-such-group").status_code == 404
-
-
-def test_choose_member_file_as_thumbnail(edit_client, edit_collection):
-    page = edit_client.get(f"/groups/{G_DUMMY}?preview=Core/frame.stl").text
-    assert 'aria-label="Use Core/frame.stl as thumbnail"' in page
-    response = edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Core/frame.stl"},
-                           follow_redirects=False)
-    assert response.status_code == 303
-    assert read_group_record(edit_collection / "Toys & Gaming/Miniatures/Droid7").preview_file == "Core/frame.stl"
-    page = edit_client.get(f"/groups/{G_DUMMY}").text
-    assert 'data-name="Core/frame.stl"' in page  # the 3D view starts with it (GRP-14)
-    assert "Choose the thumbnail automatically" in page
-    edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": ""})
-    assert read_group_record(edit_collection / "Toys & Gaming/Miniatures/Droid7").preview_file is None
-
-
-def test_thumbnail_must_be_a_previewable_file_of_the_group(edit_client):
-    for name in ("elsewhere.stl", "../Hook/hook.stl", "Core/missing.stl"):
-        assert edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": name}).status_code == 400

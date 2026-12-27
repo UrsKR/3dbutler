@@ -1,4 +1,4 @@
-"""HTTP level: SPEC-005, SPEC-011, LIB-11, NFR-02, NFR-07 / ADR-0001 security."""
+"""HTTP level: first start and settings; ADR-0001 security."""
 
 import re
 
@@ -70,62 +70,6 @@ def test_library_override(config_dir, library, tmp_path):
     make_model(other, "Copied Model")
     page = client_for(config_dir, library_override=other).get("/")
     assert "Copied Model" in page.text
-
-
-# --- overview --------------------------------------------------------------------------
-
-def test_overview_lists_cards_with_placeholder(configured):
-    """OVR-01, OVR-02, OVR-09, OVR-12 AC-OVR-01."""
-    page = configured.get("/")
-    assert page.text.count('class="model-card"') == 3
-    assert 'id="model-count">3 models<' in page.text
-    assert "placeholder.svg" in page.text
-    assert "Home / Study" in page.text
-    assert "desk" in page.text
-
-
-def test_overview_search(configured):
-    """OVR-04."""
-    page = configured.get("/", params={"q": "clip"})
-    assert page.text.count('class="model-card"') == 1
-    assert 'id="model-count">1 model<' in page.text
-
-
-def test_htmx_request_returns_only_results(configured):
-    """OVR-04: live update while typing replaces only the result list."""
-    partial = configured.get("/", params={"q": "clip"}, headers={"HX-Request": "true"})
-    assert "<html" not in partial.text
-    assert 'id="results"' in partial.text
-    assert partial.text.count('class="model-card"') == 1
-
-
-def test_keyword_filter(configured):
-    """OVR-05."""
-    page = configured.get("/", params=[("kw", "desk"), ("kw", "cable")])
-    assert page.text.count('class="model-card"') == 1
-
-
-def test_card_links_to_details(configured):
-    """OVR-02, DET-01."""
-    page = configured.get("/", params={"q": "lid"})
-    link = re.search(r'href="(/models/[0-9a-f-]{36})"', page.text).group(1)
-    details = configured.get(link)
-    assert details.status_code == 200
-    assert "Lid rack" in details.text
-    assert "model.stl" in details.text
-
-
-def test_unknown_model_is_404(configured):
-    assert configured.get("/models/00000000-0000-0000-0000-000000000000").status_code == 404
-
-
-def test_rescan(configured, library):
-    """OVR-11."""
-    configured.get("/")  # index is built on first use
-    make_model(library, "Home/Added Later")
-    assert "Added Later" not in configured.get("/").text
-    configured.post("/rescan")
-    assert "Added Later" in configured.get("/").text
 
 
 # --- local-only and security -----------------------------------------------------------

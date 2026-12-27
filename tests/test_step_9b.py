@@ -5,20 +5,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from conftest import put
-
-from threedbutler.library import ProblemKind, scan_library
-
 ROOT = Path(__file__).resolve().parent.parent
-
-
-# --- discovery (OPE AC-TYP-03, FUS, FUS AC-TYP-01) ---------------------------------------------------------------
-
-
-def test_loose_scad_in_root_offers_create(library):
-    put(library, "Clamp.scad")
-    problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
-    assert problem.fix == "create-models"
 
 
 # --- version -------------------------------------------------------------------------------------------------

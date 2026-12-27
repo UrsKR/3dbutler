@@ -5,7 +5,15 @@ import re
 import time
 
 import pytest
-from conftest import make_model
+from conftest import client_for, make_model
+
+ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
+
+
+@pytest.fixture
+def rack_client(config_dir, library):
+    make_model(library, "Home/Lid rack", id=ID)
+    return client_for(config_dir, library)
 
 
 @pytest.mark.parametrize(("files", "label"), [
@@ -41,3 +49,12 @@ def test_a_library_with_1000_models_stays_fast(client, library):
     start = time.perf_counter()
     client.post("/rescan", follow_redirects=False)
     assert time.perf_counter() - start < 15
+
+
+def test_static_files_are_versioned(rack_client, library):
+    """NFR-12: the address changes with the content."""
+    page = rack_client.get("/").text
+    css = re.search(r'href="(/static/app\.css\?v=[0-9a-f]+)"', page)
+    assert css and re.search(r'src="/static/vendor/htmx\.min\.js\?v=[0-9a-f]+"', page)
+    assert re.search(r'src="/static/overview\.js\?v=[0-9a-f]+"', page)
+    assert rack_client.get(css.group(1)).status_code == 200

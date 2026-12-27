@@ -1,57 +1,106 @@
-"""Overview (specs/areas/overview.md): the corrections of version 1.4.6 (Q-443 to Q-448)."""
+"""The overview: its entries as grid and list (specs/areas/overview.md)."""
 
 import html
 import re
 import time
 
 import pytest
-from conftest import make_model
+from conftest import client_for, make_model
+
+from threedbutler.settings import Settings, save_settings
+from threedbutler.web.app import VIEW_COOKIE
 
 
-def side_bar(page):
-    """The entries of the side bar below the categories: text -> address."""
-    part = page.split('aria-label="Categories"')[1].split("</nav>", 1)[1].split("</aside>")[0]
-    return {re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip(): html.unescape(address)
-            for address, text in re.findall(r'<a[^>]*href="([^"]*)"[^>]*>(.*?)</a>', part, re.DOTALL)}
+@pytest.fixture
+def configured(config_dir, library):
+    save_settings(config_dir, Settings(library, 8765))
+    make_model(library, "Home/Study/Cable Clip", keywords=["desk", "cable"])
+    make_model(library, "Home/Kitchen/Lid rack")
+    make_model(library, "Node Panel")
+    return client_for(config_dir)
 
 
-def test_only_a_search_gets_the_bare_results(client, library):
-    """AC-OVR-15: the browser neither keeps them as the page nor asks for them when going back."""
-    make_model(library, "Hook")
-    part = client.get("/?q=hook", headers={"HX-Request": "true"})
-    assert "<html" not in part.text and part.headers["cache-control"] == "no-store"
-    back = client.get("/?q=hook", headers={"HX-Request": "true", "HX-History-Restore-Request": "true"})
-    assert "<html" in back.text
-    assert "HX-Request" in client.get("/?q=hook").headers["vary"]
+@pytest.fixture
+def study_client(config_dir, library):
+    save_settings(config_dir, Settings(library, 8765))
+    make_model(library, "Home/Study/A", files=("a.FCStd", "a.stl"), keywords=["desk"])
+    make_model(library, "Home/B", files=("b.3mf",))
+    make_model(library, "C", files=("c.FCStd",))
+    return client_for(config_dir)
 
 
-@pytest.mark.parametrize(("query", "entry"), [("kw=gift", "gift 0"), ("ft=obj", "OBJ 0"), ("own=1", "Own creations 0")])
-def test_what_is_selected_stays_in_the_side_bar(client, library, query, entry):
-    """AC-OVR-17."""
-    make_model(library, "Home/Hook", keywords=["wall"])
-    page = client.get(f"/?{query}&cat=Home").text
-    assert side_bar(page)[entry] == "/?cat=Home"  # a click takes it back
-    assert entry not in side_bar(client.get("/").text)
-    assert '<option value="gift">' not in page  # but it is not suggested for other models
+def cards(page):
+    return page.text.count('class="model-card"')
 
 
-def test_a_selected_keyword_is_listed_once(client, library):
-    make_model(library, "Hook", keywords=["Gift"])
-    entries = [name for name in side_bar(client.get("/?kw=GIFT&kw=gift").text) if name.casefold().startswith("gift")]
-    assert entries == ["Gift 1"]
+def rows(page):
+    return page.text.count('class="model-row"')
 
 
-def test_the_new_models_stay_selected(client, library):
-    """AC-OVR-18."""
-    make_model(library, "Home/Hook", keywords=["wall"])
-    (library / "Home/New").mkdir()
-    (library / "Home/New/new.stl").write_bytes(b"solid x\nendsolid x\n")
-    client.post("/rescan")
-    page = client.get("/?adopted=last").text
-    assert '<input type="hidden" name="adopted" value="last">' in page  # for search and sorting
-    for address in [*side_bar(page).values(), *re.findall(r'href="(/\?[^"]*view=[^"]*)"', page)]:
-        assert address == "/keywords" or "adopted=last" in address
-    assert ">Hook<" not in client.get("/?adopted=last&sort=added&view=list&cat=Home").text
+# --- the entries (OVR-01, OVR-02, OVR-12) -------------------------------------------------------------------
+
+def test_overview_lists_cards_with_placeholder(configured):
+    """OVR-01, OVR-02, OVR-09, OVR-12 AC-OVR-01."""
+    page = configured.get("/")
+    assert page.text.count('class="model-card"') == 3
+    assert 'id="model-count">3 models<' in page.text
+    assert "placeholder.svg" in page.text
+    assert "Home / Study" in page.text
+    assert "desk" in page.text
+
+
+def test_card_links_to_details(configured):
+    """OVR-02, DET-01."""
+    page = configured.get("/", params={"q": "lid"})
+    link = re.search(r'href="(/models/[0-9a-f-]{36})"', page.text).group(1)
+    details = configured.get(link)
+    assert details.status_code == 200
+    assert "Lid rack" in details.text
+    assert "model.stl" in details.text
+
+
+# --- grid and list (OVR-07) ---------------------------------------------------------------------------------
+
+def test_grid_is_default(study_client):
+    page = study_client.get("/")
+    assert cards(page) == 3 and rows(page) == 0
+
+
+def test_list_view_keeps_filters_and_is_remembered(study_client):
+    """OVR-07 AC-OVR-02."""
+    page = study_client.get("/", params={"q": "a", "view": "list"})
+    assert rows(page) == 1 and cards(page) == 0
+    assert page.cookies.get(VIEW_COOKIE) == "list" or study_client.cookies.get(VIEW_COOKIE) == "list"
+    again = study_client.get("/")  # cookie sent by the client
+    assert rows(again) == 3
+
+
+def test_list_row_content(study_client):
+    """OVR-07: title, location, keywords, file types, date modified."""
+    page = study_client.get("/", params={"q": "a", "view": "list"})
+    row = page.text[page.text.index('class="model-row"'):]
+    row = row[:row.index("</tr>")]
+    for expected in ("A", "Home / Study", "desk", "FCStd", "STL", "2026-01-01"):
+        assert expected in row
+
+
+def test_the_thumbnail_in_the_list_is_a_link(study_client):
+    """OVR-07: the small thumbnail leads to the model and is kept out of the tab order."""
+    page = study_client.get("/", params={"q": "a", "view": "list"})
+    row = page.text[page.text.index('class="model-row"'):]
+    cell = row[:row.index("</td>")]
+    title_link = row[row.index('<a class="title" href="'):].split('"')[3]
+    assert f'<a class="thumb-link" href="{title_link}" tabindex="-1" aria-hidden="true">' in cell
+    assert 'class="thumbnail small' in cell
+
+
+def test_view_toggle_links_keep_query(study_client):
+    page = study_client.get("/", params={"q": "a"})
+    assert "view=list" in page.text and "q=a" in page.text
+
+
+def test_invalid_view_falls_back_to_grid(study_client):
+    assert cards(study_client.get("/", params={"view": "bogus"})) == 3
 
 
 @pytest.mark.skipif(not hasattr(time, "tzset"), reason="the time zone cannot be changed on Windows")
@@ -68,6 +117,8 @@ def test_the_list_has_the_local_day(client, library, monkeypatch):
         time.tzset()
     assert re.findall(r'class="date">([^<]*)<', page) == ["2026-01-02", "some day"]
 
+
+# --- nothing to show (OVR-09, OVR-25) -----------------------------------------------------------------------
 
 def test_an_empty_library(client, library):
     """AC-OVR-20."""

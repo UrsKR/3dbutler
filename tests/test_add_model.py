@@ -16,6 +16,7 @@ from threedbutler.settings import Settings, save_settings
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e42"
 DIALOG = {"X-Dialog": "1"}
 STL = {"files": ("clip.stl", STL_BYTES)}
+ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
 def upload(name, data=STL_BYTES):
@@ -53,6 +54,17 @@ def alert(response):
 def add_model(web, *files, title="Clip", category="Home"):
     return web.post("/models", data={"title": title, "category": category, "description": "typed before"},
                     files=[("files", (name, STL_BYTES)) for name in files])
+
+
+@pytest.fixture
+def model(library):
+    return make_model(library, "Home/Lid rack", id=ID, keywords=["kitchen"], custom_field="kept",
+                      original_title="Old", license="CC0")
+
+
+@pytest.fixture
+def rack_client(config_dir, library, model):
+    return client_for(config_dir, library)
 
 
 # --- the new model ------------------------------------------------------------------------------------------
@@ -307,3 +319,23 @@ def test_a_name_that_is_too_long_is_refused(web, library, values):
     answer = add_model(web, "clip.stl", **values)
     assert answer.status_code == 400 and alert(answer)
     assert "typed before" in answer.text and everything(library) == []
+
+
+# --- source links (DET-05b) ---------------------------------------------------------------------------------
+
+def test_import_refuses_typed_non_web_link(library, tmp_path):
+    """ADD-12: refused with a message naming the entry; nothing is created."""
+    stl = tmp_path / "a.stl"
+    stl.write_bytes(STL_BYTES)
+    with stl.open("rb") as stream, pytest.raises(ImportRejected, match="ftp://example.org/x"):
+        import_model(library, "Clip", [UploadedFile("a.stl", stream)], source_urls=["ftp://example.org/x"])
+    assert not any(library.iterdir())
+
+
+def test_import_dialog_refuses_non_web_link(config_dir, library):
+    rack_client = client_for(config_dir, library)
+    response = rack_client.post("/models", data={"title": "Clip", "source_urls": "javascript:alert(1)"},
+                           files={"files": ("a.stl", STL_BYTES)})
+    assert response.status_code == 400
+    assert "javascript:alert(1)" in response.text
+    assert not any(library.iterdir())

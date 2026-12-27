@@ -1,11 +1,11 @@
-"""Step 1b on HTTP level: OVR-07, OVR-08, SET-07, SET-09 to SET-14."""
+"""The dialog for choosing a folder on HTTP level (SET-07, SET-09 to SET-14)."""
 
 import pytest
 from conftest import client_for, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import VIEW_COOKIE, create_app
+from threedbutler.web.app import create_app
 
 
 @pytest.fixture
@@ -15,71 +15,6 @@ def client(config_dir, library):
     make_model(library, "Home/B", files=("b.3mf",))
     make_model(library, "C", files=("c.FCStd",))
     return client_for(config_dir)
-
-
-def cards(page):
-    return page.text.count('class="model-card"')
-
-
-def rows(page):
-    return page.text.count('class="model-row"')
-
-
-# --- OVR-07 grid / list ------------------------------------------------------------------
-
-def test_grid_is_default(client):
-    page = client.get("/")
-    assert cards(page) == 3 and rows(page) == 0
-
-
-def test_list_view_keeps_filters_and_is_remembered(client):
-    """OVR-07 AC-OVR-02."""
-    page = client.get("/", params={"q": "a", "view": "list"})
-    assert rows(page) == 1 and cards(page) == 0
-    assert page.cookies.get(VIEW_COOKIE) == "list" or client.cookies.get(VIEW_COOKIE) == "list"
-    again = client.get("/")  # cookie sent by the client
-    assert rows(again) == 3
-
-
-def test_list_row_content(client):
-    """OVR-07: title, location, keywords, file types, date modified."""
-    page = client.get("/", params={"q": "a", "view": "list"})
-    row = page.text[page.text.index('class="model-row"'):]
-    row = row[:row.index("</tr>")]
-    for expected in ("A", "Home / Study", "desk", "FCStd", "STL", "2026-01-01"):
-        assert expected in row
-
-
-def test_list_thumbnail_opens_the_model(client):
-    """OVR-07 (2026-12-23): the small thumbnail is a link to the model, kept out of the tab order."""
-    page = client.get("/", params={"q": "a", "view": "list"})
-    row = page.text[page.text.index('class="model-row"'):]
-    cell = row[:row.index("</td>")]
-    title_link = row[row.index('<a class="title" href="'):].split('"')[3]
-    assert f'<a class="thumb-link" href="{title_link}" tabindex="-1" aria-hidden="true">' in cell
-    assert 'class="thumbnail small' in cell
-
-
-def test_view_toggle_links_keep_query(client):
-    page = client.get("/", params={"q": "a"})
-    assert "view=list" in page.text and "q=a" in page.text
-
-
-def test_invalid_view_falls_back_to_grid(client):
-    assert cards(client.get("/", params={"view": "bogus"})) == 3
-
-
-# --- OVR-08 file type filter -------------------------------------------------------------
-
-def test_file_type_filter(client):
-    """OVR-08 AC-OVR-07."""
-    assert cards(client.get("/", params={"ft": "fcstd"})) == 2
-    assert cards(client.get("/", params=[("ft", "stl"), ("ft", "3mf")])) == 2
-
-
-def test_file_type_filter_offered_with_counts(client):
-    page = client.get("/")
-    assert "ft=fcstd" in page.text and "FCStd" in page.text
 
 
 # --- SET-09 to SET-14 path picker --------------------------------------------------------

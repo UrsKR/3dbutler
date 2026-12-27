@@ -18,6 +18,10 @@ def by_title(result):
     return {m.record.title: m for m in result.models}
 
 
+def titles(html):
+    return re.findall(r'class="title"[^>]*>([^<]*)<', html)
+
+
 def names_of(files):
     return [f.name for f in files]
 
@@ -27,12 +31,23 @@ def web(config_dir, library):
     return client_for(config_dir, library, follow_redirects=False, raise_server_exceptions=False)
 
 
-def titles(html):
-    return re.findall(r'class="title"[^>]*>([^<]*)<', html)
-
-
 def plain(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html))
+
+
+@pytest.fixture
+def lib(library):
+    make_model(library, "Home/Study/Cable Clip", keywords=["desk", "cable"],
+               created_at="2026-01-03T00:00:00+00:00", updated_at="2026-02-01T00:00:00+00:00")
+    make_model(library, "Home/Study/Pen Holder", keywords=["Desk"],
+               created_at="2026-01-01T00:00:00+00:00", updated_at="2026-03-01T00:00:00+00:00")
+    make_model(library, "Home/Kitchen/Lid rack",
+               created_at="2026-01-02T00:00:00+00:00", updated_at="2026-01-02T00:00:00+00:00")
+    make_model(library, "Replacements/Kitchen/Hinge")
+    make_model(library, "Replacements/Spare Knob", keywords=["Kitchen"])
+    make_model(library, "Node Panel", description="Tag reader with an ESP32",
+               original_title="Badge Scanner", creator_name="Maker Joe")
+    return Library(library)
 
 
 # --- models and their files (LIB-02, SUB-01, LIB-10, LIB-12, LIB-13, LIB-18) --------------------------------
@@ -275,3 +290,27 @@ def test_names_equal_ignores_case_and_outer_spaces():
     """CAT-09."""
     assert names_equal(" Kitchen ", "kitchen")
     assert not names_equal("Kitchen", "Kitchens")
+
+
+# --- the index (LIB-06) -------------------------------------------------------------------------------------
+
+def test_get_by_id(lib):
+    model = lib.search(text="hinge")[0]
+    assert lib.get(model.record.id) is model
+    assert lib.get("unknown") is None
+
+
+def test_refresh_picks_up_changes(lib, library):
+    """OVR-11, LIB-06."""
+    make_model(library, "Home/New One")
+    assert len(lib.search()) == 6
+    lib.refresh()
+    assert len(lib.search()) == 7
+
+
+# --- the library folder cannot be reached (LIB-11) ----------------------------------------------------------
+
+def test_an_index_without_its_folder_is_refused(tmp_path):
+    """LIB-11."""
+    with pytest.raises(LibraryNotFound):
+        Library(tmp_path / "missing")

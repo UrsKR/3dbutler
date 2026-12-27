@@ -35,8 +35,8 @@ This applies to every test, including those that are only moved or renamed, exce
 | 3 | Library, file types, file names, folder kinds | Done |
 | 4 | Categories, keywords, groups | Done |
 | 5 | Adding and importing, sorting out folders | Done |
-| 6 | Overview, details, editing in place, previews | Next |
-| 7 | Settings, guidance, distribution, vision | |
+| 6 | Overview, details, editing in place, previews | Done |
+| 7 | Settings, guidance, distribution, vision | Next |
 | 8 | Acceptance criteria without a test: the list first, then the missing tests | |
 | 9 | Clean-up: code that only tests use, the name `rule_zero`, the table of old IDs | |
 

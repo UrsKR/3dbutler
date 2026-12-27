@@ -10,6 +10,7 @@ from threedbutler.filetypes import (
     classify,
     filter_types,
     format_name,
+    is_image,
     is_model_file,
     model_types_text,
     type_key,
@@ -27,18 +28,18 @@ KIT = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e22"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e14"
 
 
-def write(directory, name, text):
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / name).write_text(text, encoding="utf-8")
-    return directory / name
-
-
 @pytest.fixture
 def lib(library):
     make_model(library, "Home/A", files=("a.stl", "info.pdf"))
     make_model(library, "Home/B", files=("b.3mf",))
     make_model(library, "C", files=("c.FCStd", "Printables.webloc"))
     return Library(library)
+
+
+def write(directory, name, text):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / name).write_text(text, encoding="utf-8")
+    return directory / name
 
 
 def titles(models):
@@ -316,3 +317,16 @@ def test_a_step_file_on_the_card_and_the_page(config_dir, library):
     details = client.get(f"/models/{ID}").text
     assert "STEP CAD exchange" in details
     assert 'aria-label="Open bracket.step"' in details
+
+
+# --- images (FIL-02) ----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name", ["a.jpg", "a.JPEG", "a.png", "a.webp", "photo.Jpg"])
+def test_images(name):
+    assert is_image(name)
+    assert not is_model_file(name)  # an image alone does not make a model folder
+
+
+@pytest.mark.parametrize("name", ["a.gif", "a.heic", "a.stl", "a.pdf", "jpg"])
+def test_not_images(name):
+    assert not is_image(name)

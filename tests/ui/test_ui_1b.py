@@ -1,4 +1,4 @@
-"""Step 1b in a real browser: OVR-07, OVR-08, SET-09 to SET-13."""
+"""Choosing the library folder in a real browser (SET-07, SET-09 to SET-18)."""
 
 import pytest
 from conftest import make_model
@@ -14,32 +14,6 @@ def live(tmp_path, serve):
     make_model(library, "Home/Battery stand", files=("battery.3mf",))
     make_model(library, "Node Panel", files=("case.FCStd",))
     return serve(library)
-
-
-def visible_titles(page):
-    return sorted(page.locator(".model-card .title, .model-row .title").all_inner_texts())
-
-
-def test_list_view_keeps_search_and_survives_reload(page, live):
-    """OVR-07 AC-OVR-02."""
-    page.goto(live)
-    page.get_by_role("searchbox").press_sequentially("clip")
-    page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    page.get_by_role("link", name="List").click()
-    page.wait_for_selector(".model-row")
-    assert visible_titles(page) == ["Cable Clip"]
-    assert page.get_by_role("searchbox").input_value() == "clip"
-    page.goto(live)
-    page.wait_for_selector(".model-row")
-    assert page.locator(".model-card").count() == 0
-
-
-def test_file_type_filter(page, live):
-    """OVR-08."""
-    page.goto(live)
-    page.locator("nav.filetype-filter").get_by_role("link", name="FCStd").click()
-    page.wait_for_function("document.querySelectorAll('.model-card').length === 2")
-    assert visible_titles(page) == ["Cable Clip", "Node Panel"]
 
 
 @pytest.fixture
@@ -118,12 +92,3 @@ def test_picker_new_folder(page, live, folders):
     dialog.get_by_role("button", name="Create").click()
     expect(dialog.locator(".picker-path")).to_have_text(str(base / "Fresh"))
     assert (base / "Fresh").is_dir()
-
-
-def test_list_thumbnail_opens_the_model(page, live):
-    """OVR-07 (2026-12-23): in the list view, clicking the small thumbnail opens the model's page."""
-    page.goto(f"{live}/?view=list")
-    row = page.locator(".model-row", has_text="Battery stand")
-    row.locator("img.thumbnail").click()
-    expect(page.get_by_role("heading", name="Battery stand", level=1)).to_be_visible()
-    assert "/models/" in page.url

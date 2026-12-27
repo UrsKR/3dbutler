@@ -1,6 +1,6 @@
 """Step 9a: OBJ files (SPEC-020 OBJ-01, OBJ-02, OBJ-04 to OBJ-06; AC-1, AC-4 to AC-6).
 
-The 3D view itself (AC-2, AC-3) is checked in a real browser: tests/ui/test_ui_9a.py.
+The 3D view itself (AC-2, AC-3) is checked in a real browser: tests/ui/test_ui_previews.py.
 """
 
 import re
@@ -8,27 +8,8 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from conftest import put
-
-from threedbutler.library import ProblemKind, scan_library
-
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "src" / "threedbutler" / "web" / "static"
-
-
-# --- discovery and problems (AC-TYP-03, AC-SRT-21) ---------------------------------------------------------------
-
-
-def test_loose_obj_in_root_offers_create(library):
-    """AC-SRT-21."""
-    put(library, "Shelf.obj")
-    problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
-    assert problem.fix == "create-models"
-
-
-def test_problem_text_names_obj():
-    from threedbutler.library import ProblemKind as Kind
-    assert Kind.ONLY_OTHER_FILES.value.startswith("Folder with only other files, no FCStd, 3MF, STL, OBJ")
 
 
 # --- bundled loader and records (OBJ-06) -----------------------------------------------------------------

@@ -4,6 +4,7 @@ import html
 import re
 import sys
 from html import unescape
+from pathlib import Path
 
 import pytest
 from conftest import (
@@ -332,7 +333,6 @@ def test_create_leaves_existing_model_untouched(library):
 def test_create_is_undone_if_a_file_cannot_be_moved(library, monkeypatch):
     """FIX-01, AC-SRT-24: completely or not at all (Q-434)."""
     put(library, "Castle.stl", "Dragon.stl", "Dragon.3mf")
-    from pathlib import Path
     before = sorted(p.relative_to(library).as_posix() for p in library.rglob("*"))
     real_rename = Path.rename
 
@@ -518,3 +518,25 @@ def test_creating_model_folders_adopts_only_there(web, library):
     assert adopted(library) == ["Figures/Knight", "Figures/orc"]
     fix_problem(web, "create-models", ".")
     assert adopted(library) == ["Figures/Knight", "Figures/orc", "goblin"]
+
+
+# --- Create model folder (FIX-01) ---------------------------------------------------------------------------
+
+def test_loose_obj_in_root_offers_create(library):
+    """AC-SRT-21."""
+    put(library, "Shelf.obj")
+    problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
+    assert problem.fix == "create-models"
+
+
+def test_loose_scad_in_root_offers_create(library):
+    put(library, "Clamp.scad")
+    problem = next(p for p in scan_library(library).problems if p.kind is ProblemKind.LOOSE_FILES)
+    assert problem.fix == "create-models"
+
+
+# --- discovery and problems (AC-TYP-03, AC-SRT-21) ----------------------------------------------------------
+
+def test_problem_text_names_obj():
+    from threedbutler.library import ProblemKind as Kind
+    assert Kind.ONLY_OTHER_FILES.value.startswith("Folder with only other files, no FCStd, 3MF, STL, OBJ")

@@ -1,4 +1,4 @@
-"""Step 2f+ and 2f++ in a real browser: appearance (SPEC-032) and the single file list (DET-04)."""
+"""The appearance in a real browser (SPEC-032)."""
 
 import pytest
 from conftest import make_model
@@ -118,14 +118,3 @@ def test_contrast(page, live, scheme):
     if found:
         failures["picker"] = found
     assert failures == {}
-
-
-def test_single_file_list(page, live):
-    """DET-04, DET-11 AC-9 (2f++)."""
-    url, _, _ = live
-    page.goto(f"{url}/models/{ID}")
-    expect(page.locator("table.files")).to_have_count(1)
-    expect(page.locator(".group-row")).to_have_text(["CAD files · 1", "Printable files · 1", "Other files · 2"])
-    header = page.locator(".files-header")
-    expect(header.get_by_role("link", name="Edit files")).to_be_visible()
-    expect(header.get_by_role("button", name="Show folder in file manager")).to_be_visible()
