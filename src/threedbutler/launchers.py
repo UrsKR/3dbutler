@@ -148,7 +148,7 @@ class Launchers:
     def place_description(self) -> str:
         """For the settings page: where the launcher goes and what the user can do with it."""
         if self.platform == "darwin":
-            return (f"It is created as {BUNDLE_NAME} in the Applications folder of your home directory and can be "
+            return (f"It is created as {BUNDLE_NAME} in the Applications folder of your home folder and can be "
                     "placed in the Dock.")
         if self.platform == "win32":
             return "It is created as the entry “3D Butler” in your Start menu and can be pinned to Start or the taskbar."

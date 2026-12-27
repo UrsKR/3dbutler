@@ -146,7 +146,7 @@ def test_validate_api(client, tmp_path):
     assert ok == {"error": None, "notice": None}
     (tmp_path / "file.txt").write_text("x")
     bad = client.get("/api/validate", params={"field": "library_root", "path": str(tmp_path / "file.txt")}).json()
-    assert "not a directory" in bad["error"]
+    assert "not a folder" in bad["error"]
     assert client.get("/api/validate", params={"field": "slicer_path", "path": ""}).status_code == 400  # Q-090
 
 

@@ -5,8 +5,8 @@
 <section class="narrow" data-keys>{# DLG-11 #}
   {% if first_start %}
   <h1>Welcome to 3D Butler</h1>
-  <p>Choose the directory that holds your models. 3D Butler reads it and only writes there when you
-     create or change a model. A new or empty directory gets a sample model to look at.</p>{# SPEC-052 GDE-07 #}
+  <p>Choose the folder that holds your models. 3D Butler reads it and only writes there when you
+     create or change a model. A new or empty folder gets a sample model to look at.</p>{# SPEC-052 GDE-07 #}
   {% else %}
   <h1>Settings</h1>
   {% endif %}
@@ -15,7 +15,7 @@
   {% if override %}<p class="hint">This run uses the library {{ override }} (started with --library); the setting below is not used until the next start.</p>{% endif %}
 
   <form method="post" action="/settings" class="form" id="settings-form">
-    <label for="library_root">Library directory</label>
+    <label for="library_root">Library folder</label>
     <div class="path-field">
       <input id="library_root" name="library_root" value="{{ library_root }}" required
              autofocus placeholder="/Users/me/3D Library" data-validate="library_root">

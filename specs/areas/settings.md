@@ -1,6 +1,6 @@
 # Settings, start, window
 
-- Status: Draft (2026-12-26); for review by the user
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10)
 - Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039 (see `id-map.md`)
 - Based on: `docs/adr/ADR-0002-path-picker.md` (folder browser), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-29); adding and importing
@@ -36,7 +36,7 @@ and can change this and a few other things in the settings.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| SET-05 | On first start, a welcome page asks for the library folder. As long as none is chosen, every other page and the settings lead there; afterwards the welcome page leads to the overview. | Must |
+| SET-05 | On first start, a welcome page asks for the library folder. As long as none is chosen, every page that needs the library and the settings lead there; afterwards the welcome page leads to the overview. | Must |
 | SET-07 | The path can be typed, pasted or chosen with "Choose ...". Once the field is left, a message below it says at once if the path cannot be used. "~" stands for the home folder. Any other path must be complete. | Must |
 | SET-15 | A folder that does not exist is created when saving, with all folders above it. Before that, a message below the field names all folders that will be created. | Must |
 | SET-17 | The path is refused with the reason if it is not a folder, cannot be read or cannot be created. The setting then stays as it was, and no folder is left behind. | Must |
@@ -158,15 +158,4 @@ and can change this and a few other things in the settings.
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-470 | A path that is not complete, e.g. `Models`, is accepted as library folder. It then depends on where 3D Butler was started which folder this is; with the next start, the library can be missing or another one. | It is refused: "Please enter the complete path." (SET-07). |
-| Q-471 | If the settings file is damaged, the message is technical ("Unterminated string starting at: line 8 ..."). Saving the settings replaces the file, and what else was in it is lost, e.g. the port. | A plain message, and the damaged file is kept as `settings-damaged.json` (SET-21). |
-| Q-472 | If the settings file cannot be written, the settings and the welcome page answer with "Internal Server Error". A new library folder has been created by then. | The page stays with the reason, and the new folder is removed again (SET-20). |
-| Q-473 | A library folder that exists but cannot be read, e.g. without permission, is accepted and shown as an empty library. | It is refused when chosen, and later treated like one that cannot be reached (SET-17, LIB-11). LIB-11 then says "cannot be reached or read". |
-| Q-474 | If a port cannot be used, 3D Butler sometimes says that it is running and then ends with a technical error, e.g. for `--port 99999`, or if a program has the port but does not answer. The window opens all the same and stays empty. | 3D Butler makes sure of the port first. If it cannot be used, there is a plain message and nothing opens (RUN-10). |
-| Q-475 | `3dbutler --library <copy>` while 3D Butler is running only brings the running window to the front. The user sees the usual library and may take it for the copy. | The start is refused with a message that names `--port` (RUN-07). |
-| Q-476 | The welcome page can still be opened after the first start, e.g. from a bookmark, and says "Welcome to 3D Butler". Before the first start, the settings can be opened, where "Cancel" leads back to the welcome page. | Each leads to where the user belongs (SET-05). |
-| Q-477 | The settings, the welcome page and the page for a missing library say "directory", everything else says "folder", e.g. the folder browser that is opened there. | "folder" everywhere in the user interface, e.g. "Library folder", also in "More information" on the details pages. |
+None. Q-470 to Q-477 were answered by the user (2026-12-26); see `specs/open-questions.md`.

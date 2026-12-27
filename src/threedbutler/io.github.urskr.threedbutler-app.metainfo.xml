@@ -28,6 +28,19 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.10" date="2026-12-26">
+      <description>
+        <ul>
+          <li>A library folder that cannot be read is no longer shown as an empty library; a message says why</li>
+          <li>Only a complete path is accepted as library folder</li>
+          <li>If the settings cannot be saved, the page says why, and nothing is changed</li>
+          <li>A damaged settings file is reported in plain words and kept as settings-damaged.json</li>
+          <li>If the port cannot be used, 3D Butler says so and opens nothing</li>
+          <li>With --library, 3D Butler no longer shows the usual library if it is already running, but says so</li>
+          <li>The settings say "folder" instead of "directory"</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.9" date="2026-12-26">
       <description>
         <ul>

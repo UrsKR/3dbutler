@@ -96,7 +96,7 @@ def test_pick_library_directory(page, live, folders):
     """SET-09 AC-4, SET-11 AC-6, SET-13/14 AC-7."""
     base, _ = folders
     page.goto(live + "/settings")
-    field = page.get_by_label("Library directory")
+    field = page.get_by_label("Library folder")
     field.fill(str(base))
     page.locator('[data-pick="directory"]').click()
     dialog = page.locator("dialog.picker")
@@ -117,7 +117,7 @@ def test_cancel_leaves_field_unchanged(page, live, folders):
     """SET-12 AC-4."""
     base, _ = folders
     page.goto(live + "/settings")
-    field = page.get_by_label("Library directory")
+    field = page.get_by_label("Library folder")
     field.fill(str(base))
     page.locator('[data-pick="directory"]').click()
     page.locator("dialog.picker").get_by_role("button", name="Cancel").click()
@@ -129,10 +129,10 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
     """SET-07."""
     (tmp_path / "file.txt").write_text("x")
     page.goto(live + "/settings")
-    field = page.get_by_label("Library directory")
+    field = page.get_by_label("Library folder")
     field.fill(str(tmp_path / "file.txt"))
     field.blur()
-    page.locator(".field-error", has_text="not a directory").wait_for()
+    page.locator(".field-error", has_text="not a folder").wait_for()
 
 
 # --- step 1c -----------------------------------------------------------------------------
@@ -140,7 +140,7 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
 def test_missing_library_path_shows_notice(page, live, tmp_path):
     """SET-16."""
     page.goto(live + "/settings")
-    field = page.get_by_label("Library directory")
+    field = page.get_by_label("Library folder")
     field.fill(str(tmp_path / "new" / "3D Models"))
     field.blur()
     page.locator(".field-notice", has_text="will be created").wait_for()
@@ -150,7 +150,7 @@ def test_picker_new_folder(page, live, folders):
     """SET-18 AC-11."""
     base, _ = folders
     page.goto(live + "/settings")
-    page.get_by_label("Library directory").fill(str(base))
+    page.get_by_label("Library folder").fill(str(base))
     page.locator('[data-pick="directory"]').click()
     dialog = page.locator("dialog.picker")
     dialog.wait_for()

@@ -99,7 +99,7 @@ def test_a_new_folder(page, start, library, browser_dialogs):
     expect(dialog.get_by_role("alert")).to_be_empty()
     assert (library / "Lamps").is_dir() and browser_dialogs == []
     page.keyboard.press(CONFIRM)
-    expect(page.get_by_label("Library directory")).to_have_value(str(library / "Lamps"))
+    expect(page.get_by_label("Library folder")).to_have_value(str(library / "Lamps"))
 
 
 @pytest.mark.parametrize("way", ["Escape", "Cancel"])
@@ -149,7 +149,7 @@ def test_keys_on_first_start(page, start, tmp_path):
     page.goto(start())
     save = page.get_by_role("button", name="Save")
     expect(save.locator("kbd")).to_have_count(1)
-    page.get_by_label("Library directory").fill(str(tmp_path / "Models"))
+    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
     page.keyboard.press(CONFIRM)
     expect(page.get_by_role("heading", name="How your library is organized")).to_be_visible()
 

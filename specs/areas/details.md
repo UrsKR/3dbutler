@@ -119,7 +119,7 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 | ID | For | Given / When / Then |
 |----|-----|---------------------|
 | AC-DET-01 | DET-01 | Given the address of the page of "Hook" is stored as a bookmark, when "Hook" is renamed and moved to another category, then the bookmark still opens it. |
-| AC-DET-02 | DET-02, DET-02a | Given a model without creator and chosen thumbnail, then its page says "not set" for the creator. "Added", "Changed", "ID" and "Directory" are only visible once "More information" is opened; the thumbnail file is "automatic", as for a group. |
+| AC-DET-02 | DET-02, DET-02a | Given a model without creator and chosen thumbnail, then its page says "not set" for the creator. "Added", "Changed", "ID" and "Folder" are only visible once "More information" is opened; the thumbnail file is "automatic", as for a group. |
 | AC-DET-03 | DET-02a, INE-07 | Given "More information" is open, when creator or keywords are edited, then "Changed" shows the new time without loading the page again. |
 | AC-DET-04 | DET-10 | Given the description `Line 1`, `Line 2 <b>x</b>` on two lines, then it is shown on two lines, with `<b>` as text. |
 | AC-DET-05 | DET-06, DET-05b | Given the source links `javascript:alert(1)` and `http://[x` in a record, then the page shows both as text. When `http://[x` is entered in the panel, it is refused by name. |

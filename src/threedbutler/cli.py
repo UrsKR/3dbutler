@@ -2,8 +2,10 @@
 SPEC-039)."""
 
 import argparse
+import errno
 import io
 import json
+import os
 import socket
 import sys
 import threading
@@ -18,7 +20,13 @@ from . import __version__
 from . import window as own_window
 from .dock import event_loop_factory
 from .launchers import LauncherError, Launchers
-from .settings import SettingsError, default_cache_dir, default_config_dir, load_settings
+from .settings import (
+    DEFAULT_PORT,
+    SettingsError,
+    default_cache_dir,
+    default_config_dir,
+    load_settings,
+)
 from .system import show_error_dialog
 
 HOST = "127.0.0.1"  # NFR-07: loopback only
@@ -32,7 +40,7 @@ def build_parser() -> argparse.ArgumentParser:
     shown = parser.add_mutually_exclusive_group()  # SPEC-039 WIN-07
     shown.add_argument("--browser", action="store_true", help="open the default browser instead of the window")
     shown.add_argument("--no-browser", action="store_true", help="start without opening a browser or a window")
-    parser.add_argument("--library", type=Path, help="use this library directory for this run only")
+    parser.add_argument("--library", type=Path, help="use this library folder for this run only")
     parser.add_argument("--version", action="version", version=f"3D Butler {__version__}")
     launcher = parser.add_mutually_exclusive_group()  # SPEC-016 LCH-06
     launcher.add_argument("--create-launcher", action="store_true",
@@ -44,12 +52,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def probe_port(host: str, port: int) -> str:
-    """'free', '3dbutler' (a 3D Butler is already running there) or 'other' (RUN-05)."""
+    """'free', '3dbutler' (a 3D Butler is already running there) or 'other' (RUN-05). Raises OSError if the port
+    cannot be used for another reason (RUN-10)."""
     try:
         with socket.create_connection((host, port), timeout=0.5):
             pass
     except OSError:
-        return "free"
+        return "free" if can_listen(host, port) else "other"
     try:
         with urllib.request.urlopen(f"http://{host}:{port}/api/health", timeout=1) as response:
             if json.loads(response.read().decode("utf-8")).get("app") == "3dbutler":
@@ -57,6 +66,31 @@ def probe_port(host: str, port: int) -> str:
     except (OSError, ValueError, urllib.error.URLError):
         pass
     return "other"
+
+
+def can_listen(host: str, port: int) -> bool:
+    """RUN-10: False if a program has the port without answering. Raises OSError if it cannot be used at all."""
+    with socket.socket() as attempt:
+        if os.name != "nt":  # as the server does; on Windows this would take the port from another program
+            attempt.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            attempt.bind((host, port))
+        except OSError as error:
+            if error.errno == errno.EADDRINUSE:
+                return False
+            raise
+    return True
+
+
+def port_state(port: int) -> tuple[str, str | None]:
+    """RUN-05, RUN-10: what probe_port finds, and why 3D Butler cannot start with this port, or None."""
+    if not 1 <= port <= 65535:
+        return "unusable", f"port {port} cannot be used: a port is a number from 1 to 65535"
+    try:
+        state = probe_port(HOST, port)
+    except OSError as error:
+        return "unusable", f"port {port} cannot be used: {error.strerror or error}"
+    return state, f"port {port} is used by another program" if state == "other" else None
 
 
 def open_browser(url: str) -> None:
@@ -244,20 +278,27 @@ def main(argv: list[str] | None = None) -> int:
 def start(args, log: LaunchLog | None = None) -> int:
     """SPEC-015: start the server and open the browser."""
     if args.library and not args.library.is_dir():  # RUN-07: never created
-        print(f"The library {args.library} does not exist or is not a directory.", file=sys.stderr)
+        print(f"The library {args.library} does not exist or is not a folder.", file=sys.stderr)
         if log:
             log.failure = f"the library {args.library} does not exist"
         return 1
     config_dir = default_config_dir()
     try:
-        settings = load_settings(config_dir)
-        port = args.port or settings.port
-    except SettingsError as error:
-        print(f"Warning: {error}. The settings page will let you fix this.", file=sys.stderr)
-        port = args.port or 8765
+        port = load_settings(config_dir).port
+    except SettingsError as error:  # SET-21
+        print(f"Warning: {error} The settings page lets you fix this.", file=sys.stderr)
+        port = DEFAULT_PORT
+    if args.port is not None:
+        port = args.port
     url = f"http://{HOST}:{port}/"
 
-    state = probe_port(HOST, port)
+    state, problem = port_state(port)
+    if state == "3dbutler" and args.library:  # RUN-07: the running one shows another library
+        print(f"3D Butler is already running at {url}. Quit it first, or start with --port <number> to use "
+              "this library beside it.", file=sys.stderr)
+        if log:
+            log.failure = "3D Butler is already running with another library"
+        return 1
     if state == "3dbutler":
         print(f"3D Butler is already running at {url}")
         if args.browser or (not args.no_browser and not request_front(HOST, port)):  # WIN-02, RUN-05
@@ -265,11 +306,11 @@ def start(args, log: LaunchLog | None = None) -> int:
         return 0
     if log:
         log.open()
-    if state == "other":
-        print(f"Port {port} is used by another program. Start with --port <number> to use a different one.",
+    if problem:
+        print(f"{problem[0].upper()}{problem[1:]}. Start with --port <number> to use a different one.",
               file=sys.stderr)
         if log:
-            log.failure = f"port {port} is used by another program"
+            log.failure = problem
         return 1
 
     from .web.app import create_app

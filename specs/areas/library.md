@@ -42,7 +42,7 @@ readable files. So the collection can be used, moved and backed up without 3D Bu
 | LIB-18 | Hidden files and folders (names starting with ".") and system files (`.DS_Store`, `Thumbs.db`, `desktop.ini`) are ignored everywhere. | Must |
 | LIB-06 | 3D Butler needs nothing but the library folder to know all models: it can be moved, copied or restored from a backup. | Must |
 | LIB-10 | Changes made with other programs (files added, renamed or deleted, folders moved) are taken over at the next rescan. A model is recognised by the ID in its record, wherever its folder is. | Must |
-| LIB-11 | If the library folder cannot be reached, at the start or later, e.g. because a drive is not connected, 3D Butler says so on every page that needs it, offers to try again or to change the setting, and changes nothing. It never creates a missing library folder by itself. | Must |
+| LIB-11 | If the library folder cannot be reached or read, at the start or later, e.g. because a drive is not connected, 3D Butler says so on every page that needs it, offers to try again or to change the setting, and changes nothing. It never creates a missing library folder by itself. | Must |
 
 ### What 3D Butler writes
 

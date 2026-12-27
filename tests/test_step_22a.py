@@ -64,7 +64,8 @@ def test_terms_then_folders(config_dir, library):
 @pytest.mark.parametrize("path", ["/", "/settings", "/setup", "/keywords", "/whats-new", "/models/none"])
 def test_link_in_the_footer(config_dir, library, path):
     """AC-2, GDE-02: only where it explains the page."""
-    save_settings(config_dir, Settings(library))
+    if path != "/setup":  # the welcome page is only there on the first start (SET-05, Q-476)
+        save_settings(config_dir, Settings(library))
     page = client_for(config_dir).get(path).text
     footer = page[page.index("<footer>"):]
     assert ('<a href="/?explain=library" data-explain>How this page works</a>' in footer) == (path == "/")

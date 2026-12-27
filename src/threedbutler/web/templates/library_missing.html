@@ -3,13 +3,14 @@
 {% block content %}
 <section class="narrow">
   <h1>Library not found</h1>
-  <p class="error" role="alert">The library directory <code>{{ root }}</code> cannot be reached.
-     Is the drive connected? Nothing has been changed.</p>
+  <p class="error" role="alert">The library folder <code>{{ root }}</code> {% if reason %}cannot be read: {{ reason }}.
+     {% else %}cannot be reached.
+     Is the drive connected? {% endif %}Nothing has been changed.</p>
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
-  <p><a class="button" href="/">Try again</a> <a class="button" href="/settings">Change the library directory</a></p>
+  <p><a class="button" href="/">Try again</a> <a class="button" href="/settings">Change the library folder</a></p>
   {% if can_create %}
-  <h2>The directory really is gone?</h2>
-  <p>Only if it is not on a disconnected drive: 3D Butler can create an empty library here. These directories will be created:</p>
+  <h2>The folder really is gone?</h2>
+  <p>Only if it is not on a disconnected drive: 3D Butler can create an empty library here. These folders will be created:</p>
   <ul>{% for d in to_create %}<li><code>{{ d }}</code></li>{% endfor %}</ul>
   <form method="post" action="/library/create"><button type="submit">Create it</button></form>
   {% endif %}

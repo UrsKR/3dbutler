@@ -44,7 +44,7 @@ def test_first_start(page, live, tmp_path):
     """AC-1, AC-4, AC-5."""
     page.goto(live)
     shot(page, "setup")
-    page.get_by_label("Library directory").fill(str(tmp_path / "Models"))
+    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
     page.get_by_role("button", name="Save").click()
     box = page.get_by_role("complementary", name=HEADING)
     expect(box).to_contain_text("We added a sample model, 3DBenchy")
@@ -72,7 +72,7 @@ def test_from_the_footer(page, live, tmp_path):
     make_model(tmp_path / "Models", "Home/Hook")
     page.goto(live)
     box = page.get_by_role("complementary", name=HEADING)
-    page.get_by_label("Library directory").fill(str(tmp_path / "Models"))
+    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
     page.get_by_role("button", name="Save").click()
     expect(box).not_to_contain_text("3DBenchy")
     box.get_by_role("button", name="Close").click()

@@ -65,7 +65,7 @@ def test_validate_library_root(tmp_path):
     assert validate_library_root(tmp_path) is None
     assert validate_library_root(tmp_path / "missing") is None
     (tmp_path / "file.txt").write_text("x")
-    assert "not a directory" in validate_library_root(tmp_path / "file.txt")
+    assert "not a folder" in validate_library_root(tmp_path / "file.txt")
 
 
 def test_old_settings_file_with_slicer_still_loads(config_dir, tmp_path):

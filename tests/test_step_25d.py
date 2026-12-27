@@ -47,8 +47,8 @@ def test_description_and_directory(web, library, address, folder):
     more = page[page.index('class="more-info"'):]
     assert "<section" not in more and "<table" not in more
     last = re.findall(r"<dt>([^<]*)</dt><dd>(.*?)</dd>", more, re.DOTALL)[-1]
-    assert last == ("Directory", f"<code>{library / 'Home' / folder}</code>")
-    assert page.count("Directory") == 1 and "Added files are copied" not in page
+    assert last == ("Folder", f"<code>{library / 'Home' / folder}</code>")
+    assert "Directory" not in page and "Added files are copied" not in page
 
 
 def test_moving_is_previewed(web, library):

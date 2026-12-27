@@ -218,9 +218,11 @@ def test_foreign_host_is_rejected(config_dir):
 
 
 @pytest.mark.parametrize("path", ["/", "/settings", "/models/new", "/setup"])
-def test_no_external_resources(configured, path):
+def test_no_external_resources(configured, tmp_path, path):
     """NFR-02: scripts, styles and images only from the application itself."""
-    page = configured.get(path)
+    web = client_for(tmp_path / "first start") if path == "/setup" else configured  # SET-05, Q-476
+    page = web.get(path)
+    assert ("Welcome to 3D Butler" in page.text) == (path == "/setup")
     for match in re.finditer(r'<(script|link|img)[^>]+(src|href)="([^"]+)"', page.text):
         assert match.group(3).startswith("/"), match.group(0)
 

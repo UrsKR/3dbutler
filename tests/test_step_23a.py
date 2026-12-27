@@ -67,12 +67,13 @@ def test_actions_in_the_dialog(web, library):
     assert response.status_code == 204 and response.headers["x-location"].startswith("/settings")
 
 
-def test_the_page(web):
+def test_the_page(web, tmp_path):
     page = web.get("/settings").text
     section = page.split("<main>")[1]
     assert section.index("Launcher") < section.index("data-cancel") < section.index('class="primary"')  # at the end
     assert re.search(r'href="/settings"[^>]* data-dialog', web.get("/").text)
-    assert "data-cancel" not in web.get("/setup").text.split("<main>")[1]  # nothing to go back to yet
+    first = TestClient(create_app(tmp_path / "first start"), base_url="http://127.0.0.1:8765")  # SET-05, Q-476
+    assert "data-cancel" not in first.get("/setup").text.split("<main>")[1]  # nothing to go back to yet
 
 
 # --- part 2: the other dialogs ---------------------------------------------------------------------------------

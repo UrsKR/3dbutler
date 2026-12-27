@@ -108,6 +108,7 @@ from ..library import (
     LibraryNotFound,
     Question,
     Reason,
+    check_root,
     is_record_name,
     list_files,
 )
@@ -161,14 +162,17 @@ from ..releases import load_releases, releases_since
 from ..renaming import RenameFailed, apply_rename, plan_rename
 from ..settings import (
     APPEARANCES,
+    DAMAGED_FILE,
     SETTINGS_FILE,
     Settings,
     SettingsError,
     create_library_root,
     default_cache_dir,
+    folder_path,
     library_root_notice,
     load_settings,
     missing_directories,
+    remove_created,
     save_settings,
     validate_library_root,
 )
@@ -324,8 +328,8 @@ class AppState:
         with self._lock:
             if self._library is None or self._library.root != root:
                 self._library = Library(root)
-            elif not root.is_dir():  # LIB-11: e.g. the drive was disconnected; the index is kept for its return
-                raise LibraryNotFound(root)
+            else:  # LIB-11: e.g. the drive was disconnected; the index is kept for its return
+                check_root(root)
             return self._library
 
     def rescan(self, adopt: bool = False, within: list[Path] | None = None) -> None:
@@ -562,6 +566,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
             return state.library(), None
         except LibraryNotFound as error:
             return None, render(request, "library_missing.html", status_code=503, root=error.root,
+                                reason=error.reason,
                                 can_create=not state.library_override and not validate_library_root(error.root),
                                 to_create=missing_directories(error.root))
 
@@ -757,7 +762,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         try:
             settings = state.settings()
         except SettingsError as exc:
-            settings, error = Settings(None), f"The settings file could not be read: {exc}"
+            settings = Settings(None)
+            error = (f"{exc} Please choose the library folder again; everything else is reset. When you save, "
+                     f"the present file is kept as {DAMAGED_FILE}.")  # SET-21
         library = None
         if not first_start and not error:
             try:
@@ -771,19 +778,34 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         return render(request, "settings.html", status_code=status_code, first_start=first_start, library=library,
                       override=state.library_override, launcher=app.state.launchers, packaged=packaged, **values)
 
+    def nothing_chosen() -> bool:
+        """SET-05: the first start is not done yet; a damaged settings file is no first start (SET-21)."""
+        try:
+            return state.library_root() is None
+        except SettingsError:
+            return False
+
     @app.get("/setup")
     def setup(request: Request):
+        """SET-05: only as long as no library folder is chosen."""
+        try:
+            if state.library_root() is not None:
+                return RedirectResponse("/", status_code=303)
+        except SettingsError:
+            return RedirectResponse("/settings", status_code=303)
         return settings_page(request, first_start=True)
 
     @app.get("/settings")
     def settings_get(request: Request):
+        if nothing_chosen():
+            return RedirectResponse("/setup", status_code=303)
         return settings_page(request, first_start=False)
 
     @app.post("/settings")
     async def settings_post(request: Request):
         form = await request.form()
         root_text = str(form.get("library_root", "")).strip()
-        root = Path(root_text).expanduser() if root_text else None
+        root = folder_path(root_text)
         try:
             current = state.settings()
         except SettingsError:
@@ -792,7 +814,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         forced = "on" in form.getlist("system_cursor") if "system_cursor" in form else current.system_cursor  # INE-15
 
         def refused(error: str):
-            return settings_page(request, first_start=False, status_code=400, error=error, library_root=root_text,
+            return settings_page(request, first_start=nothing_chosen(), status_code=400, error=error,
+                                 library_root=root_text,
                                  chosen=chosen if chosen in APPEARANCES else current.appearance,
                                  cursor_choice=forced)
 
@@ -801,15 +824,21 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         error = validate_library_root(root)
         if error:
             return refused(error)
+        created = []
         if not root.exists():
             try:
-                create_library_root(root)  # SET-15
+                created = create_library_root(root)  # SET-15
             except OSError as exc:  # SET-17
-                return refused(f"The directory {root} cannot be created: {exc.strerror or exc}")
+                return refused(f"The folder {root} cannot be created: {exc.strerror or exc}")
         first = not (state.config_dir / SETTINGS_FILE).exists() and not state.library_override  # SPEC-052 GDE-01
-        save_settings(state.config_dir, replace(current, library_root=root, appearance=chosen, system_cursor=forced,
-                                                guide_seen=current.guide_seen and not first,
-                                                page_guide_seen=current.page_guide_seen and not first))  # NEW-02
+        try:
+            save_settings(state.config_dir, replace(
+                current, library_root=root, appearance=chosen, system_cursor=forced,
+                guide_seen=current.guide_seen and not first,
+                page_guide_seen=current.page_guide_seen and not first))  # NEW-02
+        except OSError as exc:  # SET-20
+            remove_created(created)
+            return refused(f"The settings could not be saved: {exc.strerror or exc}")
         if first and sample.is_empty(root):  # GDE-07
             try:
                 await run_in_threadpool(sample.add_sample, root)
@@ -2742,7 +2771,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         except ValueError:
             return JSONResponse({"error": "Please enter a folder name."}, status_code=400)
         if not parent.is_dir():
-            return JSONResponse({"error": f"{parent} is not a directory."}, status_code=400)
+            return JSONResponse({"error": f"{parent} is not a folder."}, status_code=400)
         target = parent / name
         try:
             target.mkdir()
@@ -2769,7 +2798,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
 
     @app.get("/api/validate")
     def validate(field: str, path: str = ""):
-        value = Path(path.strip()).expanduser() if path.strip() else None
+        value = folder_path(path)
         if field == "library_root":
             error = validate_library_root(value) if value else None
             return {"error": error, "notice": None if error else library_root_notice(value)}

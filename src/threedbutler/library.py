@@ -29,17 +29,19 @@ from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .ignoring import IGNORE_NAME, folder_ignored, ignored_files, kept_separate
 from .naming import names_equal, sanitize_name
 from .placing import remove_leftovers
+from .settings import unreadable_reason
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import PART_NAME, set_part_names
 from .text import plural
 
 
 class LibraryNotFound(Exception):
-    """The library root does not exist or is not a directory (LIB-11)."""
+    """The library folder does not exist or, with the reason, cannot be read (LIB-11)."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, reason: str | None = None):
         super().__init__(f"Library not found: {root}")
         self.root = root
+        self.reason = reason
 
 
 # SPEC-004 D-16: why a folder without a record is not adopted; also the reasons in the list of "Add folder"
@@ -290,8 +292,12 @@ class ScanResult:
 
 
 def check_root(root: Path) -> None:
+    """LIB-11: a folder that cannot be read must not look like an empty library."""
     if not root.is_dir():
         raise LibraryNotFound(root)
+    reason = unreadable_reason(root)
+    if reason:
+        raise LibraryNotFound(root, reason)
 
 
 def list_files(directory: Path) -> list[FileEntry]:
