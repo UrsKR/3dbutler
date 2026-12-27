@@ -2,7 +2,6 @@
 
 import os
 import plistlib
-import socket
 import subprocess
 import sys
 import threading
@@ -10,14 +9,13 @@ import time
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from conftest import client_for, free_port
 
 from threedbutler import cli
 from threedbutler.launchers import BUNDLE_ID, LauncherError, Launchers, launcher_python
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ICONS = Path(__file__).parent.parent / "src" / "threedbutler" / "icons"
 POSIX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="runs the macOS start script with sh")
 
@@ -191,28 +189,13 @@ def test_launched_option_hidden(capsys):
 
 # --- the settings page (LCH-06, AC-1) -------------------------------------------------------------
 
-@pytest.fixture
-def library(tmp_path):
-    root = tmp_path / "library"
-    root.mkdir()
-    return root
-
-
-def client_for(config_dir, library, launchers, quits=None):
-    save_settings(config_dir, Settings(library))
-    app = create_app(config_dir, cache_dir=config_dir / "cache", launchers=launchers)
-    if quits is not None:
-        app.state.quit = lambda: quits.append(True)
-    return TestClient(app, base_url=BASE)
-
-
 def launcher_section(page):
     start = page.index('<section class="launcher"')
     return page[start:page.index("</section>", start)]
 
 
 def test_settings_without_launcher(config_dir, library, mac):
-    section = launcher_section(client_for(config_dir, library, mac).get("/settings").text)
+    section = launcher_section(client_for(config_dir, library, launchers=mac).get("/settings").text)
     assert "<h2>Launcher</h2>" in section
     assert "There is no launcher yet." in section
     assert '<button type="submit" name="action" value="create">Create launcher</button>' in section
@@ -221,7 +204,7 @@ def test_settings_without_launcher(config_dir, library, mac):
 
 def test_settings_create_and_remove(config_dir, library, mac, home):
     """AC-1."""
-    client = client_for(config_dir, library, mac)
+    client = client_for(config_dir, library, launchers=mac)
     response = client.post("/settings/launcher", data={"action": "create"}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/settings?launcher=created"
     assert bundle(home).is_dir()
@@ -236,21 +219,21 @@ def test_settings_create_and_remove(config_dir, library, mac, home):
 
 def test_settings_launcher_error(config_dir, library, mac, home):
     foreign_bundle(home)
-    client = client_for(config_dir, library, mac)
+    client = client_for(config_dir, library, launchers=mac)
     response = client.post("/settings/launcher", data={"action": "create"})
     assert response.status_code == 400
     assert "not created by 3D Butler" in launcher_section(response.text)
 
 
 def test_settings_unsupported_system(config_dir, library, home):
-    section = launcher_section(client_for(config_dir, library, Launchers("freebsd14", home, Path("/p"))).get(
+    section = launcher_section(client_for(config_dir, library, launchers=Launchers("freebsd14", home, Path("/p"))).get(
         "/settings").text)
     assert "Launchers for this system follow in a later version." in section
     assert "<button" not in section
 
 
 def test_settings_launcher_unknown_action(config_dir, library, mac):
-    assert client_for(config_dir, library, mac).post("/settings/launcher", data={"action": "x"}).status_code == 400
+    assert client_for(config_dir, library, launchers=mac).post("/settings/launcher", data={"action": "x"}).status_code == 400
 
 
 # --- quitting from the web interface (LCH-08, AC-8) -----------------------------------------------
@@ -261,7 +244,7 @@ QUIT_FORM = '<form method="post" action="/quit" class="inline" data-confirm="Qui
 
 @pytest.mark.parametrize("path", ["/", "/settings"])
 def test_quit_icon_in_top_bar(config_dir, library, mac, path):
-    page = client_for(config_dir, library, mac).get(path).text
+    page = client_for(config_dir, library, launchers=mac).get(path).text
     bar = page[page.index('<header class="topbar">'):page.index("</header>")]
     assert QUIT_FORM in bar
     assert 'aria-label="Quit 3D Butler" title="Quit 3D Butler"' in bar
@@ -270,7 +253,9 @@ def test_quit_icon_in_top_bar(config_dir, library, mac, path):
 
 def test_quit_stops(config_dir, library, mac):
     quits = []
-    response = client_for(config_dir, library, mac, quits).post("/quit")
+    client = client_for(config_dir, library, launchers=mac)
+    client.app.state.quit = lambda: quits.append(True)
+    response = client.post("/quit")
     assert response.status_code == 200
     assert "3D Butler has stopped. Start it again to continue." in response.text  # without JavaScript (LCH-08)
     assert 'class="topbar"' not in response.text  # its links would no longer work
@@ -281,7 +266,7 @@ def test_quit_stops(config_dir, library, mac):
 
 def test_pages_check_liveness(config_dir, library, mac):
     """LCH-14: every page loads the check and knows the instance that served it."""
-    client = client_for(config_dir, library, mac)
+    client = client_for(config_dir, library, launchers=mac)
     instance = client.get("/api/health").json()["instance"]
     assert len(instance) >= 16
     for path in ("/", "/settings"):
@@ -293,8 +278,8 @@ def test_pages_check_liveness(config_dir, library, mac):
 
 def test_instance_differs_per_start(config_dir, library, mac):
     """LCH-14: a restarted 3D Butler is told apart from one that was only out of reach."""
-    first = client_for(config_dir, library, mac).get("/api/health").json()["instance"]
-    second = client_for(config_dir, library, mac).get("/api/health").json()["instance"]
+    first = client_for(config_dir, library, launchers=mac).get("/api/health").json()["instance"]
+    second = client_for(config_dir, library, launchers=mac).get("/api/health").json()["instance"]
     assert first != second
 
 
@@ -382,12 +367,6 @@ def test_dialog_command(platform):
 
 
 # --- the server can be stopped; the Dock on macOS (LCH-04, LCH-08, AC-7, Q-179) ---------------------------------------------
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
 
 def test_server_stops_on_request(config_dir, library, mac):
     """AC-7: stop() ends the server after open requests (RUN-06)."""

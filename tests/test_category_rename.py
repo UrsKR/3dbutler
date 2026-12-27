@@ -4,15 +4,11 @@ decisions D-6 to D-9 of SPEC-017)."""
 import json
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, snapshot
 
 from threedbutler import categories
 from threedbutler.categories import RenameRefused, rename_category
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -110,8 +106,7 @@ def test_failure_changes_nothing(shelf, monkeypatch):
 
 @pytest.fixture
 def client(config_dir, shelf):
-    save_settings(config_dir, Settings(shelf))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, shelf)
 
 
 def test_overview_offers_rename(client):

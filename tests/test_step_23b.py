@@ -1,35 +1,20 @@
 """Step 23b: the review of "Add model" (SPEC-061 DLG-20 to DLG-25)."""
 
-import json
 import re
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
+from conftest import STL_BYTES, client_for, make_group, make_model
 
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e42"
-GROUP_FILE = "3dbutler-group.json"
 DIALOG = {"X-Dialog": "1"}
 STL = {"files": ("clip.stl", STL_BYTES)}
-
-
-def make_group(root, rel, id):
-    directory = root / rel
-    directory.mkdir(parents=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name,
-            "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
 
 
 @pytest.fixture
 def web(config_dir, library):
     make_group(library, "Home/Shelf", id=SHELF)
     make_model(library, "Home/Shelf/Hook")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 def more(page: str) -> str:

@@ -5,17 +5,14 @@ import json
 import re
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
-from test_step_20a import form, run, tree
+from conftest import make_model, put, tree
+from test_step_20a import form, run
 
 from threedbutler import splitting
 from threedbutler.ignoring import IGNORE_NAME, ignore_files, ignore_folder
 from threedbutler.library import scan_library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.splitting import DISSOLVE, SEPARATE, SplitRefused, cannot_dissolve, propose_split
-from threedbutler.web.app import create_app
 
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e30"
 
@@ -24,18 +21,6 @@ ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e30"
 def bundle(library):
     return make_model(library, "Minis/Bundle", id=ID, files=("cat.stl", "dog.stl", "readme.txt"),
                       creator_name="Mini Maker", keywords=["fantasy"])
-
-
-@pytest.fixture
-def web(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765")
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
 
 
 def dissolve(library, directory, **rest):
@@ -200,12 +185,12 @@ def ignored_folder(folder):
     (lambda folder: (folder / ".hidden").write_bytes(b"x"), ".hidden"),
     (lambda folder: (folder / ".git").mkdir(), ".git"),
     (lambda folder: put(folder, "Lid/lid.stl", "../Lid/other.stl"), "Lid")])
-def test_not_offered(library, bundle, web, prepare, named):
+def test_not_offered(library, bundle, client, prepare, named):
     """AC-12."""
-    assert 'value="dissolve"' in web.get(f"/models/{ID}/split").text
+    assert 'value="dissolve"' in client.get(f"/models/{ID}/split").text
     prepare(bundle)
     assert named in cannot_dissolve(bundle)
-    page = web.get(f"/models/{ID}/split?result=dissolve").text
+    page = client.get(f"/models/{ID}/split?result=dissolve").text
     assert 'value="dissolve"' not in page and re.search(rf"cannot be dissolved[^<]*{re.escape(named)}", page)
     split = propose_split(bundle, result=DISSOLVE)
     before = tree(library)
@@ -216,62 +201,62 @@ def test_not_offered(library, bundle, web, prepare, named):
 
 # --- the pages ---------------------------------------------------------------------------------------------
 
-def test_the_answers_name_what_happens(library, bundle, web):
+def test_the_answers_name_what_happens(library, bundle, client):
     make_model(library, "Loose", id=ID[:-1] + "1", files=("a.stl", "b.stl"))
-    page = web.get(f"/models/{ID}/split").text
+    page = client.get(f"/models/{ID}/split").text
     for text in ("What happens to the folder?", "Treat it as a category with separate models",
                  "Treat it as a group with these models as members",
                  "Dissolve it: Move the models to “Minis” and delete it afterwards", "Propose models:"):
         assert text in page
-    assert "Move the models to the library folder and delete it afterwards" in web.get(
+    assert "Move the models to the library folder and delete it afterwards" in client.get(
         f"/models/{ID[:-1]}1/split").text
 
 
-def test_dissolving_shows_the_parent(library, bundle, web):
-    response = web.post(f"/models/{ID}/split", data=form(bundle, propose_split(bundle, result=DISSOLVE)),
+def test_dissolving_shows_the_parent(library, bundle, client):
+    response = client.post(f"/models/{ID}/split", data=form(bundle, propose_split(bundle, result=DISSOLVE)),
                         follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/?cat=Minis"
-    page = web.get("/?cat=Minis").text
+    page = client.get("/?cat=Minis").text
     assert "Bundle was dissolved. Its models are in “Minis” now." in page
 
 
-def test_dissolving_in_the_library_folder(library, web):
+def test_dissolving_in_the_library_folder(library, client):
     directory = make_model(library, "Bundle", id=ID, files=("a.stl", "b.stl"))
-    page = web.post(f"/models/{ID}/split", data=form(directory, propose_split(directory, result=DISSOLVE))).text
+    page = client.post(f"/models/{ID}/split", data=form(directory, propose_split(directory, result=DISSOLVE))).text
     assert "Its models are in the library folder now." in page
 
 
-def test_a_file_left_behind_is_named(library, bundle, web, monkeypatch):
+def test_a_file_left_behind_is_named(library, bundle, client, monkeypatch):
     monkeypatch.setattr(splitting, "_delete", lambda path: (_ for _ in ()).throw(OSError(13, "Permission denied")))
     split = propose_split(bundle, result=DISSOLVE)
     split.rest = {"readme.txt": "delete"}
-    page = web.post(f"/models/{ID}/split", data=form(bundle, split)).text
+    page = client.post(f"/models/{ID}/split", data=form(bundle, split)).text
     assert "readme.txt could not be deleted and is still in the folder “Bundle”." in page
     assert "was dissolved" not in page
 
 
-def test_an_unclear_folder(library, web):
+def test_an_unclear_folder(library, client):
     """SPL-12: "Several models" of a folder without a record; its sub-folder is adopted in its new place."""
     put(library, "Minis/Box/box.stl", "Minis/Box/Lid/lid.stl")
-    page = web.get("/sort/split?path=Minis/Box").text
+    page = client.get("/sort/split?path=Minis/Box").text
     assert 'value="dissolve"' in page and 'value="group"' not in page
     assert "description, keywords, creator" not in page  # SPL-15
     folder = library / "Minis" / "Box"
     data = form(folder, propose_split(folder, result=DISSOLVE)) | {"path": "Minis/Box"}
-    page = web.post("/sort/split", data=data).text
+    page = client.post("/sort/split", data=data).text
     assert "Box was dissolved. Its models are in “Minis” now." in page
     assert inside(library / "Minis") == ["Lid", "box"]
     assert sorted(m.title for m in scan_library(library).models) == ["Lid", "box"]
 
 
-def test_details_are_mentioned_for_a_folder_with_a_record(bundle, web):
+def test_details_are_mentioned_for_a_folder_with_a_record(bundle, client):
     """SPL-15."""
-    assert "description, keywords, creator" in web.get(f"/models/{ID}/split").text
+    assert "description, keywords, creator" in client.get(f"/models/{ID}/split").text
 
 
-def test_split_is_an_icon(bundle, web):
+def test_split_is_an_icon(bundle, client):
     """SPL-15."""
-    page = web.get(f"/models/{ID}").text
+    page = client.get(f"/models/{ID}").text
     location = page.split('class="title-row"')[1].split("</div>")[0]  # SPEC-062 TRL-07
     assert f'href="/models/{ID}/split" aria-label="Split into models" title="Split into models"' in location
     assert page.count(f"/models/{ID}/split") == 1
@@ -283,37 +268,37 @@ def test_separate_stays_the_default(bundle):
 
 # --- SPEC-050 CLN-19 to CLN-22 -------------------------------------------------------------------------------
 
-def test_import_options(web, tmp_path):
+def test_import_options(client, tmp_path):
     """CLN-19."""
     source = tmp_path / "source"
     put(source, "a/a.stl", "b/b.stl")
-    page = web.get("/models/import-folder", params={"path": str(source)}).text
+    page = client.get("/models/import-folder", params={"path": str(source)}).text
     options = page.split('<details class="bulk-options"')[1].split("</details>")[0]
     assert not options.startswith(" open") and 'name="as_group"' in options and "Category for all" in options
     for used in ({"as_group": "1"}, {"category": "Kitchen"}):
-        page = web.post("/models/bulk-import", data={"path": str(source), "update": "1"} | used).text
+        page = client.post("/models/bulk-import", data={"path": str(source), "update": "1"} | used).text
         assert '<details class="bulk-options" open>' in page
 
 
 @pytest.mark.parametrize(("answer", "title", "button"), [
     ("one", "Make Vase one model?", "Make it one model"), ("group", "Make Vase a group?", "Make it a group")])
-def test_losing_details(library, web, answer, title, button):
+def test_losing_details(library, client, answer, title, button):
     """CLN-20."""
     make_model(library, "Vase", keywords=["home"])
     make_model(library, "Vase/Insert", keywords=["small"])
-    stamp = re.search(r'name="stamp" value="([^"]+)"', web.get("/sort?at=Vase").text)[1]
-    page = web.post("/sort", data={"path": "Vase", "stamp": stamp, "answer": answer}).text
+    stamp = re.search(r'name="stamp" value="([^"]+)"', client.get("/sort?at=Vase").text)[1]
+    page = client.post("/sort", data={"path": "Vase", "stamp": stamp, "answer": answer}).text
     assert f"<h1>{title}</h1>" in page and f">{button}</button>" in page
 
 
-def test_notice(library, web):
+def test_notice(library, client):
     """CLN-22."""
     put(library, "Box/box.stl", "Box/Lid/lid.stl")
-    page = web.get("/").text
+    page = client.get("/").text
     assert re.search(r'class="warning sort-notice"[^>]*>3D Butler is not sure about 1 folder\. '
                      r'<a href="/sort">Tell it what it is</a>', page)
     put(library, "Tin/tin.stl", "Tin/Lid/lid.stl")
-    web.post("/rescan")
-    page = web.get("/").text
+    client.post("/rescan")
+    page = client.get("/").text
     assert "not sure about 2 folders" in page and "Tell it what they are" in page
-    assert "still not sure about 2 folders" in web.get("/sort?after=Tin").text
+    assert "still not sure about 2 folders" in client.get("/sort?after=Tin").text

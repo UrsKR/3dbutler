@@ -1,11 +1,10 @@
 """SPEC-004 import dialog (ADD-06, ADD-10 to ADD-13), LIB-05, CAT-02, CAT-09."""
 
 import io
-import json
 import plistlib
 
 import pytest
-from conftest import STL_BYTES, snapshot
+from conftest import STL_BYTES, sidecar, snapshot
 
 from threedbutler.importer import ImportRejected, UploadedFile, import_model
 from threedbutler.library import LibraryNotFound, scan_library
@@ -13,10 +12,6 @@ from threedbutler.library import LibraryNotFound, scan_library
 
 def upload(name, data=STL_BYTES):
     return UploadedFile(name, io.BytesIO(data))
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 def test_import_copies_files_and_creates_sidecar(library, tmp_path):

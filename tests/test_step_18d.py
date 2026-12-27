@@ -1,31 +1,19 @@
 """Step 18d: renaming and moving a level in a panel below the result heading (SPEC-048 DEP-14, DEP-15; AC-12,
 AC-13). The panel in the browser is tested in tests/ui/test_ui_18d.py."""
 
-import json
 import re
 from pathlib import Path
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler.categories import relocation_status
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.web import app as app_module
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 HANDLE = "9a1e0c6e-0000-4000-8000-000000001841"
 GROUP = "9a1e0c6e-0000-4000-8000-000000001842"
 DRAWERS = ("Home", "Kitchen", "Drawers")
-
-
-def group_record(folder, id_, title):
-    folder.mkdir(parents=True)
-    (folder / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": id_, "title": title, "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
 
 
 @pytest.fixture
@@ -37,7 +25,7 @@ def deep(library):
     make_model(library, "Home/Kitchen/Drawers/Small/Pull")
     make_model(library, "Home/Kitchen/Lid rack")
     make_model(library, "Kitchen/Drawers/Old handle")
-    group_record(library / "Home" / "Set", GROUP, "Set")
+    make_group(library, "Home/Set", GROUP)
     make_model(library, "Home/Set/Part")
     (library / "Home" / "notes.txt").write_text("a file", encoding="utf-8")
     return library
@@ -45,8 +33,7 @@ def deep(library):
 
 @pytest.fixture
 def http(config_dir, deep):
-    save_settings(config_dir, Settings(deep))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, deep)
 
 
 # --- the short line (DEP-15, AC-13) -----------------------------------------------------------------

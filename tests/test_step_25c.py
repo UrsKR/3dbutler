@@ -4,23 +4,13 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
+from conftest import client_for, make_group, make_model
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e81"
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e82"
 CLIP = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e83"
 EMPTY = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e84"
 RACK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e85"
-
-
-def make_group(folder, group_id, title):
-    data = {"schema_version": 1, "id": group_id, "title": title, "description": "All of them",
-            "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
 
 
 @pytest.fixture
@@ -30,12 +20,11 @@ def web(config_dir, library):
     make_model(library, "Home/Clip", id=CLIP, files=("Clip.stl",))
     make_model(library, "Home/Empty", id=EMPTY, files=())
     make_model(library, "Home/Shelf/Cloud")
-    make_group(library / "Home/Shelf", SHELF, "Shelf")
+    make_group(library, "Home/Shelf", SHELF, description="All of them")
     (library / "Home/Shelf/screw.stl").write_bytes(b"solid x\nendsolid x\n")
     make_model(library, "Home/Rack/Bar")
-    make_group(library / "Home/Rack", RACK, "Rack")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    make_group(library, "Home/Rack", RACK, description="All of them")
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 def main_of(page):

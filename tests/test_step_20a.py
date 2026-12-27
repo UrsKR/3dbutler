@@ -1,20 +1,16 @@
 """Step 20a: splitting a model into several models (SPEC-060 SPL-01 to SPL-11, AC-1 to AC-9)."""
 
-import json
 
 import pytest
-from conftest import SIDECAR, make_model
-from fastapi.testclient import TestClient
+from conftest import SIDECAR, client_for, make_group, make_model, tree
 
 from threedbutler import splitting
 from threedbutler.categories import relocate_level
 from threedbutler.groups import read_group_record
 from threedbutler.ignoring import IGNORE_NAME, ignore_files, ignored_files
 from threedbutler.library import ProblemKind, scan_library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.splitting import Split, SplitModel, SplitRefused, propose, split_model, stamp
-from threedbutler.web.app import create_app
 
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e20"
 SIX = ("goblin.stl", "goblin_supported.stl", "orc_body.stl", "orc_arm.stl", "knight.stl", "wizard.stl")
@@ -24,10 +20,6 @@ DETAILS = {"description": "May rewards", "keywords": ["fantasy"], "creator_name"
 
 def titles(models):
     return {m.title: m.files for m in models}
-
-
-def tree(root):
-    return {str(p.relative_to(root)): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 @pytest.fixture
@@ -278,7 +270,7 @@ def test_note_without_its_file_leaves_an_empty_folder(library, config_dir):
     ignore_files(folder, ["gone.stl"])
     result = scan_library(library)
     assert [p.kind for p in result.problems] == [ProblemKind.EMPTY_FOLDER] and result.ignored == []
-    client(config_dir, library).post("/problems/fix", data={"action": "delete-folder", "path": "Box"})
+    client_for(config_dir, library).post("/problems/fix", data={"action": "delete-folder", "path": "Box"})
     assert not folder.exists()
 
 
@@ -287,7 +279,7 @@ def test_create_model_folders_leaves_ignored_files(library, config_dir):
     for name in ("a.stl", "b.stl"):
         (library / "Set" / name).write_bytes(b"x")
     ignore_files(library / "Set", ["b.stl"])
-    client(config_dir, library).post("/problems/fix", data={"action": "create-models", "path": "Set"})
+    client_for(config_dir, library).post("/problems/fix", data={"action": "create-models", "path": "Set"})
     assert (library / "Set" / "a" / "a.stl").is_file() and (library / "Set" / "b.stl").is_file()
 
 
@@ -303,11 +295,6 @@ def test_merging_levels_joins_their_notes(library):
 
 
 # --- the pages (SPL-01, SPL-06, SPL-09, SPL-11) ------------------------------------------------------------
-
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765")
-
 
 def form(directory, split):
     """The fields the page sends."""
@@ -327,10 +314,9 @@ def form(directory, split):
 def test_offered_only_for_several_models(library, config_dir, bundle):
     """AC-7, SPL-01."""
     single = make_model(library, "Clip", files=("clip.stl", "clip.3mf"))
-    group = library / "Set"
     member = make_model(library, "Set/Part", files=("a.stl", "b.stl"))
-    (group / "3dbutler-group.json").write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
-    web = client(config_dir, library)
+    make_group(library, "Set")
+    web = client_for(config_dir, library)
     assert f"/models/{ID}/split" in web.get(f"/models/{ID}").text
     for directory in (single, member):
         model_id = read_sidecar(directory).id
@@ -343,7 +329,7 @@ def test_offered_only_for_several_models(library, config_dir, bundle):
 def test_page_shows_the_proposal_and_changes_nothing(library, config_dir, bundle):
     """AC-5, SPL-02, SPL-06."""
     before = tree(library)
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     page = web.get(f"/models/{ID}/split").text
     assert 'value="orc_arm"' in page and 'value="orc"' not in page
     assert 'value="orc"' in web.get(f"/models/{ID}/split?by=word").text
@@ -352,7 +338,7 @@ def test_page_shows_the_proposal_and_changes_nothing(library, config_dir, bundle
 
 def test_splitting_shows_the_level(library, config_dir, bundle):
     """SPL-09."""
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     response = web.post(f"/models/{ID}/split", data=form(bundle, by_name(bundle)), follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"].startswith("/?cat=Minis%2FBundle")
     page = web.get(response.headers["location"]).text
@@ -360,7 +346,7 @@ def test_splitting_shows_the_level(library, config_dir, bundle):
 
 
 def test_splitting_shows_the_group(library, config_dir, bundle):
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     response = web.post(f"/models/{ID}/split", data=form(bundle, by_name(bundle, "group")), follow_redirects=False)
     assert response.headers["location"] == f"/groups/{read_group_record(bundle).id}"
     assert web.get(response.headers["location"]).status_code == 200
@@ -370,14 +356,14 @@ def test_a_refusal_keeps_what_was_entered(library, config_dir, bundle):
     split = by_name(bundle)
     split.models[0].title = "My goblins"
     split.models[1].title = ""
-    response = client(config_dir, library).post(f"/models/{ID}/split", data=form(bundle, split))
+    response = client_for(config_dir, library).post(f"/models/{ID}/split", data=form(bundle, split))
     assert response.status_code == 400 and "needs a name" in response.text and 'value="My goblins"' in response.text
 
 
 def test_a_changed_folder_shows_a_new_proposal(library, config_dir, bundle):
     data = form(bundle, by_name(bundle))
     (bundle / "new.stl").write_bytes(b"x")
-    response = client(config_dir, library).post(f"/models/{ID}/split", data=data)
+    response = client_for(config_dir, library).post(f"/models/{ID}/split", data=data)
     assert response.status_code == 409 and "changed" in response.text and 'value="new"' in response.text
     assert (bundle / "goblin.stl").is_file()
 
@@ -385,7 +371,7 @@ def test_a_changed_folder_shows_a_new_proposal(library, config_dir, bundle):
 def test_not_deleted_files_are_named(library, config_dir, monkeypatch):
     directory = make_model(library, "Bundle", id=ID, files=("a.stl", "b.stl", "offer.pdf"))
     monkeypatch.setattr(splitting, "_delete", lambda path: (_ for _ in ()).throw(OSError(13, "Permission denied")))
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     page = web.post(f"/models/{ID}/split", data=form(directory, by_name(directory, rest={"offer.pdf": "delete"})))
     assert "offer.pdf could not be deleted" in page.text
 
@@ -395,7 +381,7 @@ def test_ask_again(library, config_dir, bundle):
     split = by_name(bundle)
     split.models = [m for m in split.models if m.title != "wizard"]
     split.rest["wizard.stl"] = "ignore"
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     web.post(f"/models/{ID}/split", data=form(bundle, split))
     assert "Ask again" not in web.get("/").text
     assert "Ask again" in web.get("/settings").text

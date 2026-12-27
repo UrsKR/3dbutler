@@ -1,14 +1,9 @@
 """Step 25b: the name of a model or group in place, with the preview of a rename (SPEC-063 INE-08)."""
 
-import json
 import re
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
+from conftest import client_for, make_group, make_model, put, snapshot
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e81"
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e82"
@@ -21,13 +16,8 @@ def web(config_dir, library):
     make_model(library, "Home/Hook", id=HOOK, files=("Hook.stl", "Hook.pdf"))
     make_model(library, "Home/Taken", files=("Taken.stl",))
     make_model(library, "Home/Shelf/Cloud", id=CLOUD, files=("Cloud.stl",))
-    folder = library / "Home" / "Shelf"
-    (folder / "Shelf.stl").write_bytes(b"solid x\nendsolid x\n")
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    put(make_group(library, "Home/Shelf", SHELF), "Shelf.stl")
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 def ask(web, address, title):

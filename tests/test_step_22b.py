@@ -4,19 +4,13 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler import sample
 from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea1"
 ARCH = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea2"
-
-
-def client_for(config_dir):
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
 
 
 def box(page: str) -> str:
@@ -30,13 +24,13 @@ def due(client, model=HOOK) -> bool:
 def test_once_for_a_new_user(config_dir, library):
     """AC-10, GDE-13, GDE-15."""
     make_model(library, "Home/Hook", id=HOOK)
-    client = client_for(config_dir)
+    client = client_for(config_dir, follow_redirects=False)
     client.post("/settings", data={"library_root": str(library)})
     text = box(client.get(f"/models/{HOOK}").text)
     assert "How this page works" in text and " hidden" in text.split(">")[0]  # shown by page-guide.js
-    assert due(client) and due(client_for(config_dir))
+    assert due(client) and due(client_for(config_dir, follow_redirects=False))
     assert client.post("/page-guide/seen").status_code == 204
-    assert not due(client) and not due(client_for(config_dir))
+    assert not due(client) and not due(client_for(config_dir, follow_redirects=False))
     settings = load_settings(config_dir)
     assert settings.page_guide_seen and not settings.guide_seen and settings.library_root == library
 
@@ -46,7 +40,7 @@ def test_not_for_existing_users(config_dir, library):
     make_model(library, "Home/Hook", id=HOOK)
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "settings.json").write_text(json.dumps({"library_root": str(library), "port": 8765}), encoding="utf-8")
-    client = client_for(config_dir)
+    client = client_for(config_dir, follow_redirects=False)
     assert not due(client)
     client.post("/settings", data={"library_root": str(library)})
     assert not due(client)
@@ -62,7 +56,7 @@ def test_show_me_a_model(config_dir, library, with_sample):
         path = library / "3D Printing/Benchmarks/3DBenchy/3dbutler.json"
         path.write_text(path.read_text(encoding="utf-8").replace('"title": "3DBenchy"', '"title": "Zebra"'), encoding="utf-8")
     save_settings(config_dir, Settings(library, guide_seen=False))
-    client = client_for(config_dir)
+    client = client_for(config_dir, follow_redirects=False)
     target = f"/models/{sample.ID if with_sample else ARCH}?explain=page"
     assert f'<a href="{target}">Show me a model</a>' in box(client.get("/").text)
 
@@ -71,7 +65,7 @@ def test_no_model_to_show(config_dir, library):
     """GDE-14."""
     library.mkdir(exist_ok=True)
     save_settings(config_dir, Settings(library, guide_seen=False))
-    client = client_for(config_dir)
+    client = client_for(config_dir, follow_redirects=False)
     page = client.get("/").text
     assert "How your library is organized" in box(page) and "Show me a model" not in page
 
@@ -83,12 +77,10 @@ SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea4"
 def web(config_dir, library):
     make_model(library, "Home/Hook", id=HOOK)
     make_model(library, "Home/Shelf/Board", id=ARCH)
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (library / "Home/Shelf/3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Shelf", SHELF)
     sample.add_sample(library)
     save_settings(config_dir, Settings(library, page_guide_seen=False))
-    return client_for(config_dir)
+    return client_for(config_dir, follow_redirects=False)
 
 
 @pytest.mark.parametrize(("address", "noun"), [(f"/models/{HOOK}", "model"), (f"/groups/{SHELF}", "group")])

@@ -4,15 +4,11 @@ SPEC-006 DET-14; decisions D-1 to D-5 in SPEC-017)."""
 import json
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, snapshot
 
 from threedbutler import moving
 from threedbutler.moving import MoveRefused, move_model, remove_empty_directories
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -168,8 +164,7 @@ def test_failed_cleanup_keeps_the_move(library, lid, monkeypatch):
 @pytest.fixture
 def client(config_dir, library, lid):
     make_model(library, "Garden/Hose clip")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_details_offer_move(client):

@@ -1,8 +1,7 @@
 """Step 14a: STEP files (SPEC-021 STE-01 to STE-04, AC-1 to AC-4; Q-271, Q-272)."""
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler.filetypes import (
     FileCategory,
@@ -15,11 +14,8 @@ from threedbutler.filetypes import (
 from threedbutler.library import Library
 from threedbutler.preview import can_be_thumbnail, is_previewable
 from threedbutler.renaming import plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e14"
 STEP_TEXT = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n"
 
@@ -68,8 +64,7 @@ def test_filter_by_step(library):
 def test_card_and_details(config_dir, library):
     """AC-3, STE-02: placeholder on the card; the details page lists the file as CAD file with "Open"."""
     make_model(library, "Workshop/Bracket", id=ID, files=("bracket.step",))
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, library)
     overview = client.get("/").text
     card = overview.split(f'data-model-id="{ID}"', 1)[1].split("</article>", 1)[0]
     assert "data-thumb-source" not in card

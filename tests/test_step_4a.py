@@ -2,46 +2,21 @@
 D-10, D-12; SPEC-001 LIB-13 AC-12; SPEC-017 CAT-08 AC-5) and removing a keyword from all models
 (SPEC-007 KEY-10, AC-8)."""
 
-import json
 import plistlib
 import re
 import sys
 
-import pytest
-from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, put, sidecar, snapshot
 
 from threedbutler.library import Library, ProblemKind, scan_library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 WINDOWS = sys.platform == "win32"
 
-BASE = "http://127.0.0.1:8765"
 LABEL = "auto-adopted"
-
-
-def folder(root, rel, *files):
-    """A folder as the user drops it into the library: files, no sidecar."""
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 def kinds(problems):
     return sorted((p.kind.name, p.path.name) for p in problems)
-
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
 
 
 def rescan(client, next_page="/"):
@@ -52,7 +27,7 @@ def rescan(client, next_page="/"):
 
 def test_rescan_adopts_new_folder(client, library):
     """AC-1."""
-    hook = folder(library, "hook", "hook.stl")
+    hook = put(library / "hook", "hook.stl")
     before = (hook / "hook.stl").read_bytes()
     page = rescan(client)
     data = sidecar(hook)
@@ -65,7 +40,7 @@ def test_rescan_adopts_new_folder(client, library):
 
 def test_start_and_browsing_adopt_nothing(client, library):
     """AC-2 (ADD-01, LIB-12)."""
-    folder(library, "Home/hook", "hook.stl")
+    put(library / "Home/hook", "hook.stl")
     before = snapshot(library)
     client.get("/")
     client.get("/keywords")
@@ -75,7 +50,7 @@ def test_start_and_browsing_adopt_nothing(client, library):
 
 def test_library_read_adopts_nothing(library):
     """AC-2: building the index (application start) only reads."""
-    folder(library, "Home/hook", "hook.stl")
+    put(library / "Home/hook", "hook.stl")
     before = snapshot(library)
     Library(library)
     assert snapshot(library) == before
@@ -84,7 +59,7 @@ def test_library_read_adopts_nothing(library):
 @NEEDS_SPACED_NAMES
 def test_adoption_writes_only_the_sidecar(library):
     """ADD-03, LIB-12: no renames, even for names not following LIB-05."""
-    folder(library, "Home/ hook v2 ", "Hook_final.STL", "readme.txt")
+    put(library / "Home/ hook v2 ", "Hook_final.STL", "readme.txt")
     before = snapshot(library)
     report = Library(library).refresh(adopt=True)
     after = snapshot(library)
@@ -97,7 +72,7 @@ def test_adoption_writes_only_the_sidecar(library):
 
 def test_adopted_models_get_categories_from_location(library):
     """ADD-03, CAT-01."""
-    folder(library, "Home/Kitchen/Lid rack", "lid.stl")
+    put(library / "Home/Kitchen/Lid rack", "lid.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     [model] = lib.models
@@ -106,7 +81,7 @@ def test_adopted_models_get_categories_from_location(library):
 
 def test_freecad_only_folder_is_adopted(library):
     """A CAD file is a model file as well (FIL-01)."""
-    folder(library, "Tools/Clamp", "clamp.FCStd")
+    put(library / "Tools/Clamp", "clamp.FCStd")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert [m.record.title for m in lib.models] == ["Clamp"]
@@ -114,7 +89,7 @@ def test_freecad_only_folder_is_adopted(library):
 
 def test_link_files_become_source_links(library):
     """AC-17 (ADD-06): stored directly; the link file stays."""
-    hook = folder(library, "hook", "hook.stl")
+    hook = put(library / "hook", "hook.stl")
     (hook / "Printables.webloc").write_bytes(plistlib.dumps({"URL": "https://www.printables.com/model/1"}))
     (hook / "Other.url").write_text("[InternetShortcut]\nURL=https://example.com/2\n", encoding="utf-8")
     Library(library).refresh(adopt=True)
@@ -125,7 +100,7 @@ def test_link_files_become_source_links(library):
 def test_label_uses_existing_spelling(library):
     """KEY-04a: the library's spelling of the keyword is kept."""
     make_model(library, "Home/Old", keywords=["Auto-adopted"])
-    hook = folder(library, "Home/hook", "hook.stl")
+    hook = put(library / "Home/hook", "hook.stl")
     Library(library).refresh(adopt=True)
     assert sidecar(hook)["keywords"] == ["Auto-adopted"]
 
@@ -142,8 +117,8 @@ def test_adoption_failure_is_reported(library, monkeypatch):
     """ADD-07: a folder that cannot be written to is reported, the rest is adopted."""
     from threedbutler import discovery
 
-    folder(library, "Home/a", "a.stl")
-    folder(library, "Home/b", "b.stl")
+    put(library / "Home/a", "a.stl")
+    put(library / "Home/b", "b.stl")
     real = discovery.write_sidecar
 
     def write(directory, record):
@@ -163,8 +138,8 @@ def test_adoption_failure_is_reported(library, monkeypatch):
 
 def test_nested_candidates_are_not_adopted(library):
     """AC-3; SPEC-001 AC-12. (SPEC-017 AC-5 withdrawn: deep candidates are adopted, SPEC-048 AC-1.)"""
-    folder(library, "Home/Shelf", "a.stl")
-    folder(library, "Home/Shelf/Variant", "b.stl")
+    put(library / "Home/Shelf", "a.stl")
+    put(library / "Home/Shelf/Variant", "b.stl")
     before = snapshot(library)
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -176,7 +151,7 @@ def test_nested_candidates_are_not_adopted(library):
 def test_folder_inside_model_belongs_to_it(library):
     """SPEC-059 SUB-01 (revises LIB-13): a folder with model files inside an existing model is no model."""
     make_model(library, "Home/Shelf")
-    folder(library, "Home/Shelf/STL", "b.stl")
+    put(library / "Home/Shelf/STL", "b.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert not (library / "Home" / "Shelf" / "STL" / "3dbutler.json").exists()
@@ -186,7 +161,7 @@ def test_folder_inside_model_belongs_to_it(library):
 
 def test_candidate_containing_model_is_not_adopted(library):
     """LIB-13: a folder with model files that contains an existing model."""
-    folder(library, "Home", "loose.stl")
+    put(library / "Home", "loose.stl")
     make_model(library, "Home/Shelf")
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -212,7 +187,7 @@ def test_notes_on_the_library(library):
     (library / "Home" / "Empty").mkdir()  # (d)
     (library / "Home" / "Empty" / ".DS_Store").write_bytes(b"x")  # hidden files do not count (LIB-18)
     if not WINDOWS:  # (e), still adopted; such a name cannot exist on Windows
-        folder(library, "Home/ Spaced ", "x.stl")
+        put(library / "Home/ Spaced ", "x.stl")
     step = library / "Home" / "Step only"
     step.mkdir()
     (step / "manual.pdf").write_bytes(b"x")  # (f); an other file (STEP became a model file with SPEC-021)
@@ -234,8 +209,8 @@ def test_files_in_subfolders_of_models_are_not_reported(library):
 
 def test_problems_are_reported_at_start_too(library):
     """Reading the library reports the same, without adopting (ADD-07, LIB-12)."""
-    folder(library, "Home/Shelf", "a.stl")
-    folder(library, "Home/Shelf/Variant", "b.stl")
+    put(library / "Home/Shelf", "a.stl")
+    put(library / "Home/Shelf/Variant", "b.stl")
     result = scan_library(library)
     assert result.problems == [] and [q.path.name for q in result.questions] == ["Shelf"]  # SPEC-050 CLN-01
 
@@ -245,8 +220,8 @@ def test_problems_are_reported_at_start_too(library):
 def test_rescan_message_on_the_page_it_was_started_from(client, library):
     """ADD-09, OVR-11: the details page is shown again, with the message."""
     model = make_model(library, "Home/Shelf", id="0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71")
-    folder(library, "Home/hook", "hook.stl")
-    folder(library, "Home/clip", "clip.stl")
+    put(library / "Home/hook", "hook.stl")
+    put(library / "Home/clip", "clip.stl")
     page = rescan(client, "/models/0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71")
     assert page.url.path == "/models/0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
     assert "2 models were adopted" in page.text
@@ -256,9 +231,9 @@ def test_rescan_message_on_the_page_it_was_started_from(client, library):
 
 def test_link_shows_exactly_the_models_adopted_by_the_last_rescan(client, library):
     """ADD-09: not the ones adopted before, even if they still carry the label."""
-    folder(library, "Home/hook", "hook.stl")
+    put(library / "Home/hook", "hook.stl")
     rescan(client)
-    folder(library, "Home/clip", "clip.stl")
+    put(library / "Home/clip", "clip.stl")
     rescan(client)
     page = client.get("/?adopted=last").text
     assert ">clip<" in page and ">hook<" not in page
@@ -272,10 +247,10 @@ def test_rescan_without_adoption_shows_no_message(client, library):
 
 def test_warnings_grouped_and_open_after_rescan(client, library):
     """AC-3, D-12."""
-    folder(library, "Home/Shelf", "a.stl")
-    folder(library, "Home/Shelf/Variant", "b.stl")
-    folder(library, "Home/Desk", "c.stl")
-    folder(library, "Home/Desk/Legs", "d.stl")
+    put(library / "Home/Shelf", "a.stl")
+    put(library / "Home/Shelf/Variant", "b.stl")
+    put(library / "Home/Desk", "c.stl")
+    put(library / "Home/Desk/Legs", "d.stl")
     make_model(library, "Home/Shelf/Old")  # with records, they are categories and not asked about (SPEC-050)
     make_model(library, "Home/Desk/Old")
     page = rescan(client).text
@@ -288,7 +263,7 @@ def test_warnings_grouped_and_open_after_rescan(client, library):
 def test_message_counts_are_grammatical(client, library):
     """NFR-11."""
     make_model(library, "Home/Shelf")
-    folder(library, "Home", "loose.stl")  # model files next to a model (LIB-13)
+    put(library / "Home", "loose.stl")  # model files next to a model (LIB-13)
     assert "1 folder could not be adopted" in rescan(client).text
 
 

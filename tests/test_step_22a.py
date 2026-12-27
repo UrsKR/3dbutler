@@ -5,19 +5,13 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler import sample
 from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
 
 HEADING = "How your library is organized"
 FOLDER = "3D Printing/Benchmarks/3DBenchy"
-
-
-def client_for(config_dir, **more):
-    return TestClient(create_app(config_dir, **more), base_url="http://127.0.0.1:8765")
 
 
 def guide(page: str) -> str | None:

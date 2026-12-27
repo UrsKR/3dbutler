@@ -1,12 +1,10 @@
 """Step 20b: files in a model's sub-folders (SPEC-059 SUB-01 to SUB-09, AC-1 to AC-9)."""
 
-import json
 import os
 import re
 
 import pytest
-from conftest import SIDECAR, STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import SIDECAR, STL_BYTES, client_for, make_group, make_model, put
 
 from threedbutler import library as library_module
 from threedbutler.bulk_import import BulkJob, preview_bulk
@@ -18,21 +16,12 @@ from threedbutler.library import Library, model_files, scan_library
 from threedbutler.parts import shown_part_names
 from threedbutler.preview import group_thumbnail_source, thumbnail_source
 from threedbutler.renaming import apply_rename, plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar, write_sidecar
 from threedbutler.splitting import propose_split
 from threedbutler.tidying import plan_tidy, tidy_names
-from threedbutler.web.app import create_app
 
 ID = "7f0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e20"
 OLD = "2026-01-01T00:00:00+00:00"
-
-
-def put(folder, *names):
-    for name in names:
-        path = folder / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(STL_BYTES)
 
 
 def model(library, rel, *names, **fields):
@@ -49,11 +38,6 @@ def names(files):
     return [f.name for f in files]
 
 
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765")
-
-
 # --- SUB-01: which files belong to a model --------------------------------------------------------------
 
 def test_files_at_any_depth(library):
@@ -67,7 +51,7 @@ def test_folders_with_their_own_record_are_left_out(library):
     directory = model(library, "Knight", "knight.stl")
     model(library, "Knight/Inner", "i.stl", "deep/d.stl")
     put(directory, "Set/s.stl")
-    (directory / "Set" / "3dbutler-group.json").write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
+    make_group(directory, "Set")
     assert names(model_files(directory)) == ["knight.stl"]
     assert [q.path for q in scan_library(library).questions] == [directory]  # SPEC-050 U3
 
@@ -82,7 +66,7 @@ def test_a_group_has_only_its_own_files(library):
     group = library / "Set"
     model(library, "Set/Part", "a.stl", "Large/b.stl")
     put(group, "all.3mf")
-    (group / "3dbutler-group.json").write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
+    make_group(library, "Set")
     entry = Library(library).groups[0]
     assert names(entry.files) == ["all.3mf"]
     assert names(entry.member_files) == ["Part/a.stl", "Part/Large/b.stl"]
@@ -138,7 +122,7 @@ def test_a_record_that_cannot_be_written_is_not_reported(library, monkeypatch):
 def test_changing_and_clearing_a_part_name(library, config_dir):
     """AC-2, SUB-03: a cleared name is not filled in again."""
     directory = model(library, "Knight", "knight.stl", "Base/a.stl", "Base/b.stl", id=ID)
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     web.post("/rescan", data={"next": "/"})
     page = web.get(f"/models/{ID}/edit").text
     stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
@@ -152,7 +136,7 @@ def test_changing_and_clearing_a_part_name(library, config_dir):
 def test_sub_folder_files_may_share_a_part_name(library, config_dir):
     """AC-3, SUB-04: but files directly in the folder may not (PRT-09)."""
     model(library, "Knight", "a.stl", "b.stl", "Base/a.stl", "Base/b.stl", id=ID)
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     files = ["a.stl", "b.stl", "Base/a.stl", "Base/b.stl"]
 
     def save(*typed):
@@ -198,7 +182,7 @@ def test_tidying_leaves_sub_folders(library):
 def test_parts_are_shown_though_every_type_occurs_once(library, config_dir):
     """AC-9."""
     model(library, "Box", "box.3mf", "Lid/lid.stl", id=ID, file_info={"Lid/lid.stl": {"part_name": "Lid"}})
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     page = web.get(f"/models/{ID}").text
     assert '<td><span title="Lid/lid.stl">lid.stl</span></td><td>Lid</td>' in page
     edit = web.get(f"/models/{ID}/edit").text
@@ -210,7 +194,7 @@ def test_parts_are_shown_though_every_type_occurs_once(library, config_dir):
 def test_page_shows_and_serves_the_files(library, config_dir):
     """AC-1, SUB-02."""
     directory = model(library, "Knight", "knight.stl", "Base/a b.stl", "docs/info.txt", id=ID)
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     page = web.get(f"/models/{ID}").text
     assert page.index("knight.stl</td>") < page.index("Base/a b.stl</td>")
     assert "?preview=Base/a%20b.stl" in page
@@ -226,7 +210,7 @@ def test_folder_is_left_out_of_the_name_while_the_part_repeats_it(library, confi
     """AC-10, SUB-02."""
     directory = model(library, "Knight", "a.stl", "Base/Large/b.stl", id=ID,
                       file_info={"Base/Large/b.stl": {"part_name": "Base / Large"}})
-    web = client(config_dir, library)
+    web = client_for(config_dir, library)
     short = '<span title="Base/Large/b.stl">b.stl</span></td><td>Base / Large</td>'
     label = '<span class="viewer-name" title="Base/Large/b.stl">'
     page = web.get(f"/models/{ID}?preview=Base/Large/b.stl").text
@@ -237,7 +221,7 @@ def test_folder_is_left_out_of_the_name_while_the_part_repeats_it(library, confi
         record = read_sidecar(directory)
         record.file_info["Base/Large/b.stl"]["part_name"] = part
         write_sidecar(directory, record)
-        page = client(config_dir, library).get(f"/models/{ID}?preview=Base/Large/b.stl").text
+        page = client_for(config_dir, library).get(f"/models/{ID}?preview=Base/Large/b.stl").text
         assert "<td>Base/Large/b.stl</td>" in page and label + "Base/Large/b.stl</span>" in page
 
 
@@ -250,7 +234,7 @@ def test_nested_folders_have_a_text_per_case(library, config_dir):
     put(broken, "b.stl")
     (broken / "3dbutler.json").write_text("{", encoding="utf-8")
     model(library, "Broken/Inner", "i.stl")
-    page = client(config_dir, library).get("/").text
+    page = client_for(config_dir, library).get("/").text
     for text in ("Not adopted: has model files of its own and models in its sub-folders",
                  "Not adopted: inside a folder that has model files of its own",
                  "Not shown: a model inside another model"):
@@ -267,8 +251,7 @@ def test_opening_a_file_in_a_sub_folder(library, config_dir):
         reveal = open
 
     directory = model(library, "Knight", "knight.stl", "Base/a.stl", id=ID)
-    save_settings(config_dir, Settings(library))
-    web = TestClient(create_app(config_dir, opener=Opener()), base_url="http://127.0.0.1:8765")
+    web = client_for(config_dir, library, opener=Opener())
     web.post(f"/models/{ID}/file-action", data={"action": "open", "name": "Base/a.stl"})
     assert opened == [directory / "Base" / "a.stl"]
 
@@ -287,13 +270,13 @@ def test_filter_and_thumbnail(library):
 def test_group_thumbnail_follows_the_member_order(library):
     model(library, "Set/A", "z.stl", "Sub/a.stl")
     model(library, "Set/B", "b.stl")
-    (library / "Set" / "3dbutler-group.json").write_text(json.dumps({"id": "g", "title": "Set"}), encoding="utf-8")
+    make_group(library, "Set")
     assert group_thumbnail_source(Library(library).groups[0]).name == "A/z.stl"
 
 
 def test_rescan_report_names_the_models(library, config_dir):
     model(library, "Knight", "knight.stl", "Base/base.stl", id=ID)
-    page = client(config_dir, library).post("/rescan", data={"next": "/"}).text
+    page = client_for(config_dir, library).post("/rescan", data={"next": "/"}).text
     assert "1 model gained the files of its sub-folders: Knight." in page
 
 
@@ -311,9 +294,9 @@ def test_deleting_a_file_in_a_sub_folder(library):
 
 def test_splitting_uses_only_the_files_directly_in_the_folder(library, config_dir):
     directory = model(library, "Knight", "knight.stl", "Base/base.stl", id=ID)
-    assert "/split" not in client(config_dir, library).get(f"/models/{ID}").text
+    assert "/split" not in client_for(config_dir, library).get(f"/models/{ID}").text
     put(directory, "orc.stl")
-    page = client(config_dir, library).get(f"/models/{ID}/split").text
+    page = client_for(config_dir, library).get(f"/models/{ID}/split").text
     assert "base.stl" not in page and "Sub-folders stay where they are" in page
     assert [m.title for m in propose_split(directory).models] == ["knight", "orc"]
 

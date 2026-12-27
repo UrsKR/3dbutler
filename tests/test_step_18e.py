@@ -2,19 +2,14 @@
 (SPEC-048 DEP-16 to DEP-19, DEP-21; AC-14 to AC-19, AC-21). The panels in the browser: tests/ui/test_ui_18e.py."""
 
 import html
-import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler.library import Library
 from threedbutler.moving import move_status
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000018e1"
 G_KIT = "9a1e0c6e-0000-4000-8000-0000000018e2"
 HOOK = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18e1"
@@ -22,15 +17,6 @@ CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18e2"
 PEG = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18e3"
 LOOSE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18e4"
 PANEL_TIP = "Keywords of a group come from its members; edit them on the members' pages."
-
-
-def make_group(root, rel, id_):
-    directory = root / rel
-    directory.mkdir(parents=True)
-    (directory / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": id_, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
-    return directory
 
 
 @pytest.fixture
@@ -50,8 +36,7 @@ def shelf(library):
 
 @pytest.fixture
 def http(config_dir, shelf):
-    save_settings(config_dir, Settings(shelf))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, shelf)
 
 
 def page_text(response):

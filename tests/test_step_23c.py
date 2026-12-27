@@ -1,15 +1,10 @@
 """Step 23c: the review of "Add folder" (SPEC-061 DLG-30 to DLG-38)."""
 
-import json
 import re
 from html import unescape
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
+from conftest import STL_BYTES, client_for, make_group, make_model
 
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e44"
 PAGE = "/models/import-folder"
@@ -18,14 +13,9 @@ DIALOG = {"X-Dialog": "1"}
 
 @pytest.fixture
 def web(config_dir, library):
-    folder = library / "Home" / "Shelf"
-    folder.mkdir(parents=True)
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Shelf", SHELF)
     make_model(library, "Home/Shelf/Hook")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 @pytest.fixture

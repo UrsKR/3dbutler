@@ -5,12 +5,9 @@ import json
 import re
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model, snapshot
 
 from threedbutler.ignoring import ignore_files, ignore_folder
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 HOOK = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e01"
 INNER = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e02"
@@ -19,19 +16,10 @@ KIT = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e03"
 
 @pytest.fixture
 def web(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False,
-                      raise_server_exceptions=False)
+    return client_for(config_dir, library, follow_redirects=False, raise_server_exceptions=False)
 
 
-def make_group(folder, title, group_id):
-    folder.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": group_id, "title": title, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-
-
-def put(path, text="x"):
+def write(path, text="x"):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
@@ -50,9 +38,9 @@ def plain(html):
 @pytest.fixture
 def out_of_sight(library):
     """An ignored folder "Old" and a hidden one ".attic"."""
-    put(library / "Old" / "x.stl")
+    write(library / "Old" / "x.stl")
     ignore_folder(library / "Old")
-    put(library / ".attic" / "n.txt")
+    write(library / ".attic" / "n.txt")
 
 
 REFUSED = [("Old", "Ignored folder in path"), ("old / Wall", "Ignored folder in path"),
@@ -64,7 +52,7 @@ REFUSED = [("Old", "Ignored folder in path"), ("old / Wall", "Ignored folder in 
 def test_no_move_out_of_sight(web, library, out_of_sight, kind, path, reason):
     """AC-CAT-22."""
     if kind == "group":
-        make_group(library / "Home" / "Kit", "Kit", HOOK)
+        make_group(library, "Home/Kit", HOOK)
         make_model(library, "Home/Kit/Part")
     else:
         make_model(library, "Home/Hook", id=HOOK)
@@ -103,12 +91,12 @@ def test_deleting_a_model_names_what_is_not_shown(web, library):
     """AC-LIB-20."""
     folder = make_model(library, "Shelf", id=HOOK, files=("a.stl", "b.stl"))
     make_model(library, "Shelf/Variant", id=INNER, title="Long variant", files=("c.stl", "d.stl"))
-    put(folder / "note.txt")
+    write(folder / "note.txt")
     ignore_files(folder, ["note.txt"])
-    put(folder / "Old" / "o.stl")
+    write(folder / "Old" / "o.stl")
     ignore_folder(folder / "Old")
-    put(folder / ".hidden")
-    put(folder / "Old" / ".DS_Store")
+    write(folder / ".hidden")
+    write(folder / "Old" / ".DS_Store")
     text = plain(web.get(f"/models/{HOOK}/delete").text)
     assert "deletes the folder for good, with 2 files of this model and 4 other files that 3D Butler does not show" in text
     assert "The folder also holds another model, which is deleted too: Long variant." in text
@@ -117,7 +105,7 @@ def test_deleting_a_model_names_what_is_not_shown(web, library):
 def test_deleting_an_ordinary_model(web, library):
     """AC-LIB-20: nothing to warn about, no warning."""
     make_model(library, "Hook", id=HOOK, files=("a.stl",))
-    put(library / "Hook" / "Base" / "base.stl")
+    write(library / "Hook" / "Base" / "base.stl")
     text = plain(web.get(f"/models/{HOOK}/delete").text)
     assert "deletes the folder for good, with 2 files of this model." in text
     assert "does not show" not in text and "also holds" not in text
@@ -125,8 +113,8 @@ def test_deleting_an_ordinary_model(web, library):
 
 def test_deleting_a_group_names_what_is_not_shown(web, library):
     """AC-LIB-20 for a group: its members are announced, other models in it are not members."""
-    make_group(library / "Kit", "Kit", KIT)
-    put(library / "Kit" / "plan.pdf")
+    make_group(library, "Kit", KIT)
+    write(library / "Kit" / "plan.pdf")
     make_model(library, "Kit/A", files=("a.stl",))
     make_model(library, "Kit/A/Inner", title="Inner one", files=("b.stl",))
     make_model(library, "Kit/Deep/C", title="Deep one", files=("c.stl",))
@@ -180,7 +168,7 @@ def test_damaged_record(web, library, field, value):
 def test_damaged_group_record(web, library):
     """AC-LIB-14 for a group record."""
     make_model(library, "Good")
-    make_group(library / "Kit", "Kit", KIT)
+    make_group(library, "Kit", KIT)
     make_model(library, "Kit/A")
     record = library / "Kit" / "3dbutler-group.json"
     record.write_text(json.dumps({**json.loads(record.read_text(encoding="utf-8")), "description": 7}), encoding="utf-8")

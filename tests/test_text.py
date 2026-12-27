@@ -1,14 +1,11 @@
 """NFR-11: grammatically correct texts, singular and plural after numbers."""
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler.settings import Settings, save_settings
 from threedbutler.text import plural
 from threedbutler.web.app import create_app, filesize
-
-BASE = "http://127.0.0.1:8765"
 
 
 @pytest.mark.parametrize(("count", "expected"), [(0, "0 models"), (1, "1 model"), (2, "2 models")])
@@ -36,7 +33,7 @@ def test_problem_summary_singular(config_dir, library):
     broken = library / "B"
     broken.mkdir()
     (broken / "3dbutler.json").write_text("{broken", encoding="utf-8")
-    page = TestClient(create_app(config_dir), base_url=BASE).get("/")
+    page = client_for(config_dir).get("/")
     assert "1 problem found" in page.text
     assert 'id="model-count">1 model<' in page.text
 

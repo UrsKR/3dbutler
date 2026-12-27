@@ -9,37 +9,17 @@ import shutil
 import time
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, make_group, make_model, put, sidecar, tree
 
 from threedbutler import group_import, importer, placing
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 PAGE = "/models/import-folder"
 LINK = b"[InternetShortcut]\nURL=https://example.org/set\n"
 
 
 @pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library_root=library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765",
-                      follow_redirects=False)
-
-
-@pytest.fixture
 def source(tmp_path):
     return tmp_path / "Downloads"
-
-
-def put(root, *names, content=STL_BYTES):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(content)
-
-
-def record(folder):
-    return json.loads((folder / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 def everything(root):
@@ -104,7 +84,7 @@ def test_a_rescan_during_an_import_sees_complete_models_only(web, library, sourc
     assert calls and "Hook" not in seen[0]
     page = web.get("/").text
     assert len(re.findall(r'<article class="model-card', page)) == (1 if extra else 2)
-    assert len({record(p.parent)["id"] for p in library.rglob("3dbutler.json")}) == 2
+    assert len({sidecar(p.parent)["id"] for p in library.rglob("3dbutler.json")}) == 2
     assert not [name for name in everything(library) if name.startswith(".")]
 
 
@@ -233,7 +213,7 @@ def test_add_files_leaves_out_files_of_3d_butler(web, library):
     """AC-TYP-15, FIL-05a."""
     folder = make_model(library, "Clip", files=("clip.stl",))
     before = (folder / "3dbutler.json").read_bytes()
-    address = f"/models/{record(folder)['id']}"
+    address = f"/models/{sidecar(folder)['id']}"
     answer = web.post(f"{address}/files", files=[("files", (name, STL_BYTES)) for name in (
         "new.stl", "3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json")])
     assert answer.status_code == 303
@@ -283,7 +263,7 @@ def test_several_models_get_the_source_links(web, library, source):
     web.post(PAGE, data={"path": str(source / "Set"), "previewed": str(source / "Set"), "title": "Set",
                          "category": "", "answer": "several"})
     result(web)
-    links = {name: record(library / "Set" / name).get("source_urls", []) for name in ("a", "b", "Base")}
+    links = {name: sidecar(library / "Set" / name).get("source_urls", []) for name in ("a", "b", "Base")}
     assert links == {"a": ["https://example.org/set"], "b": ["https://example.org/set"], "Base": []}
 
 
@@ -295,7 +275,7 @@ def test_sub_folders_get_the_details_of_the_record_too(web, library, source):
     import_list(web, source / "All", ["Set"], **{"answer:Set": "several"})
     page = result(web)
     assert "Set/Box" in page  # unclear: asked about afterwards, as in CLN-15
-    base = record(library / "Set" / "Base")
+    base = sidecar(library / "Set" / "Base")
     assert base["creator_name"] == "Jo Example" and base["title"] == "Base" and base["preview_file"] == "base.stl"
     assert base["file_info"]["base.stl"]["part_name"] == "foot" and "auto-adopted" not in base["keywords"]
 
@@ -307,7 +287,7 @@ def test_a_record_decides_about_the_source_links(web, library, source):
     put(source, "All/Pot/pot.stl")
     import_list(web, source / "All", ["Set"], **{"answer:Set": "several"})
     result(web)
-    assert record(library / "Set" / "a")["source_urls"] == ["https://example.org/record"]
+    assert sidecar(library / "Set" / "a")["source_urls"] == ["https://example.org/record"]
 
 
 OLD = 1_000_000_000  # 2001-09-09
@@ -353,41 +333,35 @@ def former_library(root):
     (root / "Home/Hook/3dbutler-ignore.json").write_text(
         json.dumps({"schema_version": 1, "files": ["old.stl"]}), encoding="utf-8")
     make_model(root, "Home/Shelf/Board", title="Long board", creator_name="Jo Example")
-    (root / "Home/Shelf/3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": "9a1e0c6e-0000-4000-8000-000000000c01", "title": "Shelf system",
-        "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(root, "Home/Shelf", "9a1e0c6e-0000-4000-8000-000000000c01", title="Shelf system")
     put(root, "Junk/junk.stl")
     (root / "Junk/3dbutler-ignore.json").write_text(json.dumps({"schema_version": 1, "folder": True}), encoding="utf-8")
-
-
-def contents(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
 def test_an_existing_library_is_taken_over_unchanged(web, library):
     """Chosen as the library folder: all records count, and neither opening nor a rescan changes a file."""
     former_library(library)
-    before = contents(library)
+    before = tree(library)
     for _ in range(2):
         page = html.unescape(web.get("/").text)
         assert "Wall hook" in page and "Shelf system" in page and "junk" not in page.lower().split("<main")[1]
         web.post("/rescan")
-    assert contents(library) == before
+    assert tree(library) == before
 
 
 def test_a_former_library_is_imported_with_its_details(web, library, source):
     """CLN-17: with "Add folder", the records of the source are read and taken over."""
     former_library(source)
-    before = contents(source)
+    before = tree(source)
     page = web.get(PAGE, params={"path": str(source)}).text
     import_list(web, source, re.findall(r'name="selected" value="([^"]+)"', page))
     result(web)
-    hook = next(p.parent for p in library.rglob("3dbutler.json") if record(p.parent)["title"] == "Wall hook")
-    board = next(p.parent for p in library.rglob("3dbutler.json") if record(p.parent)["title"] == "Long board")
-    assert record(hook)["keywords"] == ["gift"] and record(board)["creator_name"] == "Jo Example"
+    hook = next(p.parent for p in library.rglob("3dbutler.json") if sidecar(p.parent)["title"] == "Wall hook")
+    board = next(p.parent for p in library.rglob("3dbutler.json") if sidecar(p.parent)["title"] == "Long board")
+    assert sidecar(hook)["keywords"] == ["gift"] and sidecar(board)["creator_name"] == "Jo Example"
     assert json.loads((board.parent / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Shelf system"
     assert "old.stl" not in everything(hook) and not list(library.rglob("junk.stl"))
-    assert contents(source) == before
+    assert tree(source) == before
 
 
 # --- a model in a model whose own record cannot be read (Q-440) ----------------------------------------------------
@@ -423,9 +397,9 @@ def test_it_is_imported_as_answered(web, library, source, broken, answer, models
     assert NOT_READ in result(web)
     assert sorted(p.parent.relative_to(library).as_posix() for p in library.rglob("3dbutler.json")) == models
     if answer == "one":
-        assert record(library / "Box")["file_info"]["Lid/lid.stl"]["part_name"] == "cap"
+        assert sidecar(library / "Box")["file_info"]["Lid/lid.stl"]["part_name"] == "cap"
     else:
-        assert record(library / "Box/Lid")["creator_name"] == "Jo Example"
+        assert sidecar(library / "Box/Lid")["creator_name"] == "Jo Example"
     assert everything(source) == before
 
 
@@ -435,7 +409,7 @@ def test_the_chosen_folder_is_asked_about(web, library, broken):
     assert "It is a model and contains other models: Lid." in page and NOT_READ in page
     assert "Its 3D Butler details are taken over" not in page
     web.post(PAGE, data={"path": str(broken), "previewed": str(broken), "title": "Box", "category": "", "answer": "one"})
-    assert record(library / "Box")["title"] == "Box"
+    assert sidecar(library / "Box")["title"] == "Box"
 
 
 def test_in_the_library_it_stays_a_problem(web, library):
@@ -454,7 +428,7 @@ def test_in_the_library_it_stays_a_problem(web, library):
 def test_a_new_model_has_no_double_spaces(web, library):
     """AC-ADD-38: neither in its title nor in its folder; the hint agrees with it."""
     assert add_model(web, "clip.stl", title=" Lid   rack ").status_code == 303
-    assert record(library / "Home/Lid rack")["title"] == "Lid rack"
+    assert sidecar(library / "Home/Lid rack")["title"] == "Lid rack"
     assert web.get("/models/folder-name", params={"title": "Pot   rack", "category": "Home"}).json()["hint"] == ""
     assert "“Lid rack (2)”" in web.get("/models/folder-name", params={"title": "Lid  rack", "category": "Home"}).json()["hint"]
 
@@ -468,8 +442,8 @@ def test_an_imported_folder_has_no_double_spaces(web, library, source):
         folder = str(source / name)
         assert f'value="{title}"' in web.get(PAGE, params={"path": folder}).text
         web.post(PAGE, data={"path": folder, "previewed": folder, "title": title.replace(" ", "   "), "category": ""})
-        assert record(library / title)["title"] == title
-    assert record(library / "Pot rack")["creator_name"] == "Maker Max"
+        assert sidecar(library / title)["title"] == title
+    assert sidecar(library / "Pot rack")["creator_name"] == "Maker Max"
     assert everything(source) == before
 
 
@@ -483,11 +457,11 @@ def test_imported_lists_and_groups_have_no_double_spaces(web, library, source):
     members = group_import.find_members(folder)[0]
     group = group_import.import_group(library, folder, "Big   set", "", None, label="x", members=members)
     assert group.name == "Big set" and json.loads((group / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Big set"
-    assert {p.name: record(p)["title"] for p in group.iterdir() if p.is_dir()} == {"Lid rack": "Lid rack", "Pot rack": "Pot rack"}
+    assert {p.name: sidecar(p)["title"] for p in group.iterdir() if p.is_dir()} == {"Lid rack": "Lid rack", "Pot rack": "Pot rack"}
 
 
 def test_an_adopted_folder_is_called_as_it_is(web, library):
     """ADD-03: nothing is renamed, and files named after the folder are still recognized."""
     put(library, "Lid  rack/Lid  rack - left.stl")
     web.post("/rescan")
-    assert record(library / "Lid  rack")["title"] == "Lid  rack"
+    assert sidecar(library / "Lid  rack")["title"] == "Lid  rack"

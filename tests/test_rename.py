@@ -1,29 +1,15 @@
 """Step 2i: renaming a model with its folder and files (SPEC-001 LIB-14, LIB-14a, LIB-16; SPEC-006 DET-05,
 DET-05a; SPEC-027 PRT-02, PRT-07, PRT-10; decisions D-1 to D-6 of SPEC-001)."""
 
-import json
 
 import pytest
-from conftest import make_model, rename_entry, save_field, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, rename_entry, save_field, sidecar, snapshot, tree
 
 from threedbutler import renaming
 from threedbutler.renaming import RenameFailed, apply_rename, plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
-
-
-def contents(root):
-    """Names and file contents below root (renaming changes folder times, so snapshot() does not fit)."""
-    return {str(p.relative_to(root)): p.read_bytes() if p.is_file() else None for p in sorted(root.rglob("*"))}
 
 
 def parts(info):
@@ -221,7 +207,7 @@ def test_apply_change_of_case(library):
 def test_failure_restores_everything(library, monkeypatch, failing_call):
     """AC-21, D-5: calls 1-2 first pass, 3-4 second pass; the folder rename comes last."""
     model = make_model(library, "Pen Tray", files=("Pen Tray - a.stl", "Pen Tray - b.stl"))
-    before = contents(library)
+    before = tree(library)
     calls = []
     real = renaming._rename
 
@@ -237,7 +223,7 @@ def test_failure_restores_everything(library, monkeypatch, failing_call):
         apply_rename(plan_rename(model, record, "Desk Tray"), record)
     assert "Permission denied" in str(caught.value)
     monkeypatch.setattr(renaming, "_rename", real)
-    assert contents(library) == before
+    assert tree(library) == before
 
 
 def test_folder_rename_failure_restores_files_and_sidecar(library, monkeypatch):
@@ -267,8 +253,7 @@ def lid(library):
 
 @pytest.fixture
 def client(config_dir, library, lid):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_preview_then_rename(client, library, lid):
@@ -289,7 +274,6 @@ def test_preview_then_rename(client, library, lid):
 
 def test_title_change_without_name_changes_saves_directly(config_dir, library):
     make_model(library, "Empty", id=ID, files=())
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, library)
     assert save_field(client, f"/models/{ID}", "title", "Empty.").json() == {"saved": True}
     assert sidecar(library / "Empty")["title"] == "Empty."

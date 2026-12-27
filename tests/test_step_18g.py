@@ -1,27 +1,18 @@
 """Step 18g: merging levels (SPEC-048 DEP-22; AC-22, AC-23, Q-312, Q-313). In the browser: tests/ui/test_ui_18d.py."""
 
-import json
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model, tree
 
 from threedbutler import categories
 from threedbutler.categories import RenameRefused, relocate_level, relocation_status
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 HANDLE = "9a1e0c6e-0000-4000-8000-0000000018a1"
 OLD = "9a1e0c6e-0000-4000-8000-0000000018a2"
 GROUP = "9a1e0c6e-0000-4000-8000-0000000018a3"
 INNER = ("Home", "Kitchen", "Drawers", "Inner")
 DRAWERS = ("Home", "Kitchen", "Drawers")
-
-
-def tree(root):
-    return {str(p.relative_to(root)): p.read_bytes() if p.is_file() else None for p in sorted(root.rglob("*"))}
 
 
 @pytest.fixture
@@ -138,14 +129,9 @@ def test_failure_changes_nothing(inner, monkeypatch, failing_call):
 
 def test_merge_through_the_panel(config_dir, two):
     """The overview then shows the merged level; the index follows without a rescan, groups included."""
-    group = two / "Kitchen" / "Drawers" / "Knob set"
-    group.mkdir()
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Knob set", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(two, "Kitchen/Drawers/Knob set", GROUP)
     make_model(two, "Kitchen/Drawers/Knob set/Round")
-    save_settings(config_dir, Settings(two))
-    http = TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    http = client_for(config_dir, two)
     status = http.get("/categories/describe", params={"path": "Home / Kitchen / Drawers", "level": "Kitchen/Drawers"})
     assert status.json() == {"text": "Merge", "error": None}
     response = http.post("/categories/rename", data={"cat": "Kitchen/Drawers", "new_path": "Home / Kitchen / Drawers"})

@@ -1,7 +1,6 @@
 """Step 11: images as thumbnails (SPEC-046 IMG-01 to IMG-07; AC-1 to AC-8; Q-229 to Q-233, Q-258, Q-259)."""
 
 import io
-import json
 import re
 import struct
 import zipfile
@@ -9,15 +8,11 @@ import zlib
 from urllib.parse import quote
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import make_group, make_model
 
 from threedbutler.filetypes import is_image, is_model_file
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 GROUP = "9a1e0c6e-0000-4000-8000-00000000d013"
 MEMBER = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
@@ -45,12 +40,6 @@ def model(library, rel="Home/Shelf", files=(), images=(), **fields):
     for name in images:
         (directory / name).write_bytes(png())
     return directory
-
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
 
 
 def card_thumbnail(page: str) -> dict:
@@ -204,24 +193,15 @@ def test_automatic_order_text_names_images(client, library):
 
 # --- groups (IMG-02, IMG-03 for groups; AC-4, Q-233) ---------------------------------------------------------
 
-def make_group(library, rel, **fields):
-    directory = library / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": GROUP, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-    return directory
-
-
 def test_group_3d_files_of_members_before_own_images(client, library):
-    group = make_group(library, "Toys/Minis/Knights")
+    group = make_group(library, "Toys/Minis/Knights", GROUP)
     (group / "cover.png").write_bytes(png())
     model(library, "Toys/Minis/Knights/Knight", id=MEMBER, files=("knight.stl",))
     assert card_thumbnail(client.get("/").text)["source"] == f"/groups/{GROUP}/files/Knight/knight.stl"
 
 
 def test_group_own_image_before_member_images(client, library):
-    group = make_group(library, "Toys/Minis/Knights")
+    group = make_group(library, "Toys/Minis/Knights", GROUP)
     (group / "cover.png").write_bytes(png())
     model(library, "Toys/Minis/Knights/Knight", id=MEMBER, images=("a.png",))
     assert card_thumbnail(client.get("/").text)["source"] == f"/groups/{GROUP}/files/cover.png"
@@ -229,7 +209,7 @@ def test_group_own_image_before_member_images(client, library):
 
 def test_member_image_as_group_thumbnail(client, library):
     """AC-4."""
-    make_group(library, "Toys/Minis/Knights")
+    make_group(library, "Toys/Minis/Knights", GROUP)
     model(library, "Toys/Minis/Knights/Knight", id=MEMBER, files=("knight.stl",), images=("knight.png",))
     response = client.post(f"/groups/{GROUP}/thumbnail-file", data={"name": "Knight/knight.png"},
                            follow_redirects=False)
@@ -241,7 +221,7 @@ def test_member_image_as_group_thumbnail(client, library):
 
 
 def test_group_page_image_preview(client, library):
-    make_group(library, "Toys/Minis/Knights")
+    make_group(library, "Toys/Minis/Knights", GROUP)
     model(library, "Toys/Minis/Knights/Knight", id=MEMBER, files=("knight.stl",), images=("knight.png",))
     page = client.get(f"/groups/{GROUP}?preview=Knight/knight.png").text
     assert 'aria-label="Preview knight.png"' in page

@@ -4,31 +4,17 @@ import json
 import re
 
 import pytest
-from conftest import make_model, save_field
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model, save_field
 
 from threedbutler.creators import OWN_CREATION, is_own_creation
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
-GROUP_FILE = "3dbutler-group.json"
 TRAY = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 CLIP = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
 HOOK = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 G_PLAIN = "9a1e0c6e-0000-4000-8000-0000000005e2"
 ICON = 'class="own-icon"'
-
-
-def make_group(root, rel, id):
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-    return directory
 
 
 # --- recognising the reserved value (OWN-01, AC-2) --------------------------------------------------
@@ -113,8 +99,7 @@ def test_text_search_finds_own_creations(collection):
 
 @pytest.fixture
 def client(config_dir, collection):
-    save_settings(config_dir, Settings(collection))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, collection)
 
 
 def cards(page):
@@ -162,8 +147,7 @@ def test_overview_filter_combines(client):
 def test_overview_filter_hidden_without_own_creations(config_dir, library):
     """OWN-04: no entry while the library has no own creation."""
     make_model(library, "Home/Hook", creator_name="Maker Max")
-    save_settings(config_dir, Settings(library))
-    page = TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE).get("/").text
+    page = client_for(config_dir, library).get("/").text
     assert 'class="own-filter"' not in page
 
 

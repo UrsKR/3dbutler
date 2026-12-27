@@ -3,8 +3,7 @@
 import os
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler import cli, settings
 from threedbutler.settings import (
@@ -16,9 +15,6 @@ from threedbutler.settings import (
     save_settings,
     validate_library_root,
 )
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
 
 
 @pytest.fixture
@@ -89,7 +85,7 @@ def test_failed_creation_leaves_nothing(tmp_path, monkeypatch):
 def test_saving_missing_directory_creates_it(config_dir, tmp_path):
     """SET-15 AC-8."""
     target = tmp_path / "new" / "3D Models"
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     response = client.post("/settings", data={"library_root": str(target)}, follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
@@ -99,7 +95,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
 
 def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
     """SET-17 AC-9."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     response = client.post("/settings", data={"library_root": str(readonly_dir / "lib")})
     assert response.status_code == 400
     assert "cannot be created" in response.text
@@ -109,7 +105,7 @@ def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
 
 def test_validate_api_gives_notice(config_dir, tmp_path):
     """SET-16."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     data = client.get("/api/validate", params={"field": "library_root", "path": str(tmp_path / "x" / "y")}).json()
     assert data["error"] is None
     assert "will be created" in data["notice"]
@@ -118,8 +114,7 @@ def test_validate_api_gives_notice(config_dir, tmp_path):
 def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
     """LIB-11, SET-19 AC-10."""
     target = tmp_path / "drive" / "3D Models"
-    save_settings(config_dir, Settings(target, 8765))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, target)
     page = client.get("/")
     assert not target.exists()
     assert "Create it" in page.text
@@ -132,22 +127,21 @@ def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
 
 def test_create_action_refuses_foreign_origin(config_dir, tmp_path):
     save_settings(config_dir, Settings(tmp_path / "gone", 8765))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     assert client.post("/library/create", headers={"Origin": "https://evil.example"}).status_code == 403
     assert not (tmp_path / "gone").exists()
 
 
 def test_create_action_for_existing_library_changes_nothing(config_dir, library):
     make_model(library, "Home/A")
-    save_settings(config_dir, Settings(library, 8765))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, library)
     assert client.post("/library/create", follow_redirects=False).status_code == 303
     assert 'id="model-count">1 model<' in client.get("/").text
 
 
 def test_picker_new_folder(config_dir, tmp_path):
     """SET-18 AC-11."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     response = client.post("/api/picker/folder", data={"path": str(tmp_path), "name": "Fresh: one"})
     assert response.status_code == 200
     assert response.json()["path"] == str(tmp_path / "Fresh- one")  # naming rule LIB-05
@@ -156,13 +150,13 @@ def test_picker_new_folder(config_dir, tmp_path):
 
 def test_picker_new_folder_existing_is_refused(config_dir, tmp_path):
     (tmp_path / "Fresh").mkdir()
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     response = client.post("/api/picker/folder", data={"path": str(tmp_path), "name": "Fresh"})
     assert response.status_code == 409
 
 
 def test_picker_new_folder_empty_name_is_refused(config_dir, tmp_path):
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     assert client.post("/api/picker/folder", data={"path": str(tmp_path), "name": " . "}).status_code == 400
 
 

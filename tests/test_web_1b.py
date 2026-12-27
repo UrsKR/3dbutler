@@ -1,13 +1,11 @@
 """Step 1b on HTTP level: OVR-07, OVR-08, OVR-14, SET-07, SET-09 to SET-14."""
 
 import pytest
-from conftest import make_model
+from conftest import client_for, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import VIEW_COOKIE, create_app
-
-BASE = "http://127.0.0.1:8765"
 
 
 @pytest.fixture
@@ -16,7 +14,7 @@ def client(config_dir, library):
     make_model(library, "Home/Study/A", files=("a.FCStd", "a.stl"), keywords=["desk"])
     make_model(library, "Home/B", files=("b.3mf",))
     make_model(library, "C", files=("c.FCStd",))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir)
 
 
 def cards(page):
@@ -112,7 +110,7 @@ def test_settings_page_has_choose_buttons(client):
 
 
 def test_setup_page_has_choose_button(config_dir):
-    page = TestClient(create_app(config_dir), base_url=BASE).get("/setup")
+    page = client_for(config_dir).get("/setup")
     assert 'data-pick="directory"' in page.text
 
 

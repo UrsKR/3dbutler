@@ -8,26 +8,18 @@ import socket
 from pathlib import Path
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler import cli
 from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 COMPLETE = "Please enter the complete path."
-
-
-def client_for(config_dir, **options):
-    return TestClient(create_app(config_dir, **options), base_url=BASE, follow_redirects=False)
 
 
 @pytest.fixture
 def web(library, config_dir):
     make_model(library, "Hook", title="Hook")
-    save_settings(config_dir, Settings(library_root=library))
-    return client_for(config_dir)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 @pytest.fixture
@@ -119,7 +111,7 @@ def test_a_folder_that_was_there_stays_if_the_settings_cannot_be_saved(web, tmp_
 
 def test_the_first_settings_cannot_be_saved(config_dir, tmp_path, not_writable):
     """AC-SET-02: the welcome page stays."""
-    answer = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "Models")})
+    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"library_root": str(tmp_path / "Models")})
     assert answer.status_code == 400
     assert "Welcome to 3D Butler" in answer.text and "The settings could not be saved: Permission denied" in answer.text
     assert not (tmp_path / "Models").exists()
@@ -127,7 +119,7 @@ def test_the_first_settings_cannot_be_saved(config_dir, tmp_path, not_writable):
 
 def test_a_refused_path_on_the_first_start_stays_on_the_welcome_page(config_dir, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # if the path were accepted, the folder would be created here
-    answer = client_for(config_dir).post("/settings", data={"library_root": "Models"})
+    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"library_root": "Models"})
     assert answer.status_code == 400 and "Welcome to 3D Butler" in answer.text and COMPLETE in answer.text
 
 
@@ -139,7 +131,7 @@ def test_a_damaged_settings_file(config_dir, library):
     make_model(library, "Hook", title="Hook")
     path = config_dir / "settings.json"
     path.write_text(BROKEN, encoding="utf-8")
-    web = client_for(config_dir)
+    web = client_for(config_dir, follow_redirects=False)
     assert web.get("/").headers["location"] == "/settings"
     assert web.get("/setup").headers["location"] == "/settings"
     page = web.get("/settings").text
@@ -154,7 +146,7 @@ def test_a_damaged_settings_file(config_dir, library):
 def test_a_damaged_settings_file_stays_in_place_if_saving_fails(config_dir, library, not_writable):
     """SET-20: nothing is changed."""
     (config_dir / "settings.json").write_text(BROKEN, encoding="utf-8")
-    assert client_for(config_dir).post("/settings", data={"library_root": str(library)}).status_code == 400
+    assert client_for(config_dir, follow_redirects=False).post("/settings", data={"library_root": str(library)}).status_code == 400
     assert [p.name for p in config_dir.iterdir()] == ["settings.json"]
     assert (config_dir / "settings.json").read_text(encoding="utf-8") == BROKEN
 
@@ -168,7 +160,7 @@ def test_a_good_settings_file_is_simply_replaced(web, config_dir, library):
 
 def test_before_the_first_start_is_done(config_dir, library):
     """AC-SET-04, Q-476."""
-    web = client_for(config_dir)
+    web = client_for(config_dir, follow_redirects=False)
     for address in ("/", "/keywords", "/settings"):
         assert web.get(address).headers.get("location") == "/setup", address
     assert "Welcome to 3D Butler" in web.get("/setup").text
@@ -179,7 +171,7 @@ def test_before_the_first_start_is_done(config_dir, library):
 
 def test_with_a_library_for_this_run_only(config_dir, library):
     """RUN-07, Q-476: nothing is chosen in the settings, but there is a library."""
-    web = client_for(config_dir, library_override=library)
+    web = client_for(config_dir, library_override=library, follow_redirects=False)
     assert web.get("/setup").headers.get("location") == "/"
     assert "started with --library" in web.get("/settings").text
 
@@ -285,8 +277,8 @@ def test_the_pages_say_folder(web, config_dir, library, tmp_path, capsys):
     """Q-477."""
     (tmp_path / "file.txt").write_text("x", encoding="utf-8")
     (tmp_path / "empty").mkdir()
-    pages = [web.get("/settings").text, client_for(tmp_path / "empty").get("/setup").text,
-             client_for(config_dir, library_override=tmp_path / "gone").get("/").text]
+    pages = [web.get("/settings").text, client_for(tmp_path / "empty", follow_redirects=False).get("/setup").text,
+             client_for(config_dir, library_override=tmp_path / "gone", follow_redirects=False).get("/").text]
     pages += [web.post("/settings", data={"library_root": str(p)}).text
               for p in ("", tmp_path / "file.txt", tmp_path / "file.txt" / "lib")]
     pages.append(web.get(re.search(r'href="(/models/[0-9a-f-]+)"', web.get("/").text).group(1)).text)

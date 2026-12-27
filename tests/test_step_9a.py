@@ -3,7 +3,6 @@
 The 3D view itself (AC-2, AC-3) is checked in a real browser: tests/ui/test_ui_9a.py.
 """
 
-import json
 import re
 import tomllib
 import xml.etree.ElementTree as ET
@@ -11,8 +10,7 @@ from html import unescape
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import make_group, make_model, put
 from meshes import obj
 
 from threedbutler.filetypes import (
@@ -32,21 +30,11 @@ from threedbutler.preview import (
     preview_format,
     thumbnail_source,
 )
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "src" / "threedbutler" / "web" / "static"
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-
-
-def put(directory, *names):
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in names:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
 
 
 # --- registry (OBJ-01, FIL-08) -------------------------------------------------------------------------
@@ -146,9 +134,7 @@ def test_chosen_obj_wins(library):
 def test_group_order_with_obj(library):
     """GRP-14 with OBJ: the group's own files first, then 3MF, STL, OBJ."""
     group = put(library / "Home" / "Slatwall" / "Shelf", "own.obj")
-    (group / "3dbutler-group.json").write_text(json.dumps({  # GRP-11 withdrawn (SPEC-048 Q-291): a record
-        "schema_version": 1, "id": "9a1e0c6e-0000-4000-8000-000000000901", "title": "Shelf",
-        "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Home/Slatwall/Shelf")  # GRP-11 withdrawn (SPEC-048 Q-291): a record
     put(group / "Left", "left.stl")
     put(group / "Right", "right.stl")
     lib = Library(library)
@@ -160,12 +146,6 @@ def test_group_order_with_obj(library):
 
 
 # --- the details page (OBJ-02) -------------------------------------------------------------------------
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
 
 def test_details_page_shows_obj_in_the_viewer(client, library):
     directory = make_model(library, "Shelf", id=ID, files=())

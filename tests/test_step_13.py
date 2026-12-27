@@ -6,18 +6,15 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 from markupsafe import escape
 
 import threedbutler
 from threedbutler.releases import is_newer, load_releases, releases_since
 from threedbutler.settings import SETTINGS_FILE, Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
 METAINFO_NAME = "io.github.urskr.threedbutler-app.metainfo.xml"
-BASE = "http://127.0.0.1:8765"
 ID = "5d0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e13"
 
 
@@ -77,7 +74,7 @@ def test_last_seen_version_is_saved(config_dir, library):
 
 def test_saving_the_settings_page_keeps_the_last_seen_version(config_dir, library):
     save_settings(config_dir, Settings(library, last_seen_version="1.0.0"))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     client.post("/settings", data={"library_root": str(library), "appearance": "dark"})
     assert load_settings(config_dir).last_seen_version == "1.0.0"
 
@@ -87,7 +84,7 @@ def test_saving_the_settings_page_keeps_the_last_seen_version(config_dir, librar
 def client_having_seen(config_dir, library, version):
     make_model(library, "Home/Lid rack", id=ID)
     save_settings(config_dir, Settings(library, last_seen_version=version))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir)
 
 
 def dialog(page: str) -> str | None:
@@ -122,7 +119,7 @@ def test_dialog_closed_once_does_not_come_back(config_dir, library):
 def test_closing_keeps_the_other_settings(config_dir, library):
     make_model(library, "Home/Lid rack", id=ID)
     save_settings(config_dir, Settings(library, port=8790, appearance="dark", last_seen_version="1.0.0"))
-    TestClient(create_app(config_dir), base_url=BASE).post("/whats-new/seen", data={"next": "/"})
+    client_for(config_dir).post("/whats-new/seen", data={"next": "/"})
     settings = load_settings(config_dir)
     assert (settings.library_root, settings.port, settings.appearance) == (library, 8790, "dark")
 
@@ -149,14 +146,14 @@ def test_no_dialog_when_up_to_date(config_dir, library):
 
 def test_no_dialog_on_first_start(config_dir):
     """AC-3, NEW-05: no settings yet."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     assert dialog(client.get("/setup").text) is None
     assert dialog(client.get("/", follow_redirects=True).text) is None
 
 
 def test_first_settings_saved_count_as_seen(config_dir, library):
     """NEW-05: after the first start's settings are saved, no dialog for the current version."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     client.post("/settings", data={"library_root": str(library)})
     assert load_settings(config_dir).last_seen_version == threedbutler.__version__
     assert dialog(client.get("/").text) is None

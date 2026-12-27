@@ -2,36 +2,21 @@
 choosing the group thumbnail (GRP-14, DET-09 for groups)."""
 
 import html
-import json
 import re
 
 import pytest
-from conftest import make_model, rename_entry, save_field
-from fastapi.testclient import TestClient
+from conftest import GROUP_FILE, client_for, make_group, make_model, rename_entry, save_field
 
 from threedbutler.groups import read_group_record
 from threedbutler.library import Library
 from threedbutler.renaming import plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
-GROUP_FILE = "3dbutler-group.json"
 G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 GYM = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
 CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
-
-
-def make_group(root, rel, id, **fields):
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-    return directory
 
 
 @pytest.fixture
@@ -50,8 +35,7 @@ def collection(library):
 
 @pytest.fixture
 def client(config_dir, collection):
-    save_settings(config_dir, Settings(collection))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, collection)
 
 
 def hidden(page, name):

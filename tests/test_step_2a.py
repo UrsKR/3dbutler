@@ -4,18 +4,12 @@ P-02 (OVR-04, AC-2a) is browser behaviour and tested in tests/ui/test_ui_2a.py.
 """
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_model, snapshot
 
 from threedbutler import importer
 from threedbutler.folder_import import import_folder
 from threedbutler.importer import UploadedFile, import_model
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
-
 
 # --- OTH-06: "other files" in the file type filter -----------------------------------------
 
@@ -56,8 +50,7 @@ def test_type_keys_for_display_unchanged(lib):
 def test_other_files_filter_in_overview(config_dir, library):
     make_model(library, "Home/A", files=("a.stl", "info.pdf"))
     make_model(library, "Home/B", files=("b.3mf",))
-    save_settings(config_dir, Settings(library, 8765))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, library)
     page = client.get("/")
     assert "ft=other" in page.text and "Other files" in page.text
     filtered = client.get("/", params={"ft": "other"})
@@ -67,8 +60,7 @@ def test_other_files_filter_in_overview(config_dir, library):
 def test_other_files_filter_hidden_without_other_files(config_dir, library):
     """As for the other types, an entry with 0 models is not offered."""
     make_model(library, "Home/B", files=("b.3mf",))
-    save_settings(config_dir, Settings(library, 8765))
-    assert "ft=other" not in TestClient(create_app(config_dir), base_url=BASE).get("/").text
+    assert "ft=other" not in client_for(config_dir, library).get("/").text
 
 
 # --- P-05, SPEC-004 AC-16: Ctrl+C during an import ----------------------------------------

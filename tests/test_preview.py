@@ -6,8 +6,7 @@ import os
 import re
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, snapshot
 from meshes import PNG, binary_stl
 
 from threedbutler.library import list_files
@@ -19,11 +18,9 @@ from threedbutler.preview import (
     is_previewable,
     thumbnail_source,
 )
-from threedbutler.settings import Settings, default_cache_dir, save_settings
+from threedbutler.settings import default_cache_dir
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 AUTOMATIC = ("Choose the thumbnail automatically (first 3MF, otherwise first STL, otherwise first OBJ, otherwise first image, "
              "otherwise a picture stored in a G-code or CAD file)")
@@ -158,8 +155,7 @@ def cache_dir(tmp_path):
 
 @pytest.fixture
 def client(config_dir, library, cache_dir):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=cache_dir), base_url=BASE)
+    return client_for(config_dir, library, cache_dir=cache_dir)
 
 
 def card(page_text, model_id):

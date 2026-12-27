@@ -18,10 +18,12 @@ from pathlib import Path
 
 import pytest
 import uvicorn
+from fastapi.testclient import TestClient
 
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
+BASE = "http://127.0.0.1:8765"
 SIDECAR = "3dbutler.json"
 GROUP_FILE = "3dbutler-group.json"
 STL_BYTES = b"solid cube\nendsolid cube\n"
@@ -110,12 +112,23 @@ def make_group(root: Path, rel: str, id: str | None = None, **fields) -> Path:
     return directory
 
 
-def put(root: Path, *names: str) -> Path:
+def put(root: Path, *names: str, content: bytes = STL_BYTES) -> Path:
     """Create files below root, with the folders they need and without any record."""
+    root.mkdir(parents=True, exist_ok=True)
     for name in names:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
+        (root / name).write_bytes(content)
     return root
+
+
+def sidecar(directory: Path, name: str = SIDECAR) -> dict:
+    """The record of a model, or of a group with GROUP_FILE as name."""
+    return json.loads((directory / name).read_text(encoding="utf-8"))
+
+
+def tree(root: Path) -> dict:
+    """Folders and files below root with their contents; the times of folders change when a step is undone."""
+    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 def snapshot(root: Path) -> dict:
@@ -172,6 +185,50 @@ def no_real_window(monkeypatch):
         raise window.WindowUnavailable("tests never open a real window")
 
     monkeypatch.setattr(window, "load_webview", unavailable)
+
+
+def client_for(config_dir: Path, library: Path | None = None, follow_redirects=True,
+               raise_server_exceptions=True, **options) -> TestClient:
+    """A client for 3D Butler with the settings in config_dir; a library is written to them first."""
+    if library:
+        save_settings(config_dir, Settings(library))
+    return TestClient(create_app(config_dir, **options), base_url=BASE, follow_redirects=follow_redirects,
+                      raise_server_exceptions=raise_server_exceptions)
+
+
+@pytest.fixture
+def client(config_dir: Path, library: Path) -> TestClient:
+    """3D Butler with the library of the test, as a browser sees it: redirects are followed."""
+    return client_for(config_dir, library)
+
+
+@pytest.fixture
+def web(config_dir: Path, library: Path) -> TestClient:
+    """As client, but a redirect is the answer itself."""
+    return client_for(config_dir, library, follow_redirects=False)
+
+
+class FakeOpener:
+    """Records what would be opened or shown instead of starting a program."""
+
+    def __init__(self, fail=False):
+        self.calls, self.fail = [], fail
+
+    def open(self, path):
+        self._record("open", path)
+
+    def reveal(self, path):
+        self._record("reveal", path)
+
+    def _record(self, action, path):
+        if self.fail:
+            raise FileNotFoundError("xdg-open")
+        self.calls.append((action, path))
+
+
+@pytest.fixture
+def opener() -> FakeOpener:
+    return FakeOpener()
 
 
 def free_port() -> int:

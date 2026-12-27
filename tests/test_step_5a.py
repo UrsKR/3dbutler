@@ -6,37 +6,11 @@ adopts no group."""
 import json
 import plistlib
 
-import pytest
-from conftest import STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import GROUP_FILE, STL_BYTES, make_group, make_model, put, snapshot
 
 from threedbutler.library import Library, ProblemKind, scan_library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 LABEL = "auto-adopted"
-GROUP_FILE = "3dbutler-group.json"
-
-
-def folder(root, rel, *files):
-    """A folder as the user drops it into the library: files, no sidecar."""
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
-def make_group(root, rel, title=None, **fields):
-    """A group folder with its record, as 3D Butler writes it (GRP-09)."""
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": fields.pop("id", f"group-{rel}"),
-            "title": title or directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-    return directory
 
 
 def read_json(path):
@@ -55,23 +29,17 @@ def kinds(problems):
 def shelf(library):
     """G-1: Home/Slatwall/Shelf with three member folders, no files of its own."""
     for name in ("4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"):
-        folder(library, f"Home/Slatwall/Shelf/{name}", "80 x 80 x 30mm.stl")
+        put(library / f"Home/Slatwall/Shelf/{name}", "80 x 80 x 30mm.stl")
     return library / "Home" / "Slatwall" / "Shelf"
 
 
 def droid7(library):
     """G-3: a group folder with a 3MF of its own."""
-    group = folder(library, "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
-    folder(group, "Core", "parts, frame.stl")
-    folder(group, "Fitted Torso", "frame-chest-a.stl")
-    folder(group, "Gear Set", "gear setup.stl")
+    group = put(library / "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
+    put(group / "Core", "parts, frame.stl")
+    put(group / "Fitted Torso", "frame-chest-a.stl")
+    put(group / "Gear Set", "gear setup.stl")
     return group
-
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
 
 
 def rescan(client, next_page="/"):
@@ -94,8 +62,8 @@ def test_rescan_adopts_no_group(library):
 
 def test_no_group_at_second_level(library):
     """AC-3: Home/Shelf could be a subcategory, so it stays nested."""
-    folder(library, "Home/Shelf", "a.stl")
-    folder(library, "Home/Shelf/Variant", "b.stl")
+    put(library / "Home/Shelf", "a.stl")
+    put(library / "Home/Shelf/Variant", "b.stl")
     before = snapshot(library)
     lib = Library(library)
     lib.refresh(adopt=True)
@@ -123,7 +91,7 @@ def test_new_member_in_existing_group(library):
     """GRP-10, GRP-11: a new folder in a group is adopted as a member; the group is not adopted again."""
     group = make_group(library, "Home/Slatwall/Shelf")
     make_model(library, "Home/Slatwall/Shelf/Cloud")
-    folder(group, "Big", "big.stl")
+    put(group / "Big", "big.stl")
     record_before = (group / GROUP_FILE).read_bytes()
     lib = Library(library)
     report = lib.refresh(adopt=True)
@@ -193,7 +161,7 @@ def test_folder_inside_member_is_nested(library):
     """AC-12 (GRP-12): LIB-13 below a member; the rest of the group is adopted and shown."""
     group = shelf(library)
     make_group(library, "Home/Slatwall/Shelf")
-    folder(group, "Cloud/Variant", "v.stl")
+    put(group / "Cloud/Variant", "v.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert (group / GROUP_FILE).exists()
@@ -207,7 +175,7 @@ def test_folder_inside_existing_member_belongs_to_it(library):
     """SPEC-059 SUB-01 (revises GRP-12): below a member that already is a model."""
     make_group(library, "Home/Slatwall/Shelf")
     make_model(library, "Home/Slatwall/Shelf/Cloud")
-    folder(library, "Home/Slatwall/Shelf/Cloud/Variant", "v.stl")
+    put(library / "Home/Slatwall/Shelf/Cloud/Variant", "v.stl")
     lib = Library(library)
     assert lib.problems == []
     assert "Cloud/Variant/v.stl" in [f.name for f in lib.groups[0].member_files]
@@ -217,7 +185,7 @@ def test_folder_inside_existing_member_belongs_to_it(library):
 def test_model_at_third_level_with_sub_folders_stays_a_model(library):
     """GRP-11: only a folder without sidecar becomes a group."""
     make_model(library, "Home/Slatwall/Shelf")
-    folder(library, "Home/Slatwall/Shelf/Cloud", "c.stl")
+    put(library / "Home/Slatwall/Shelf/Cloud", "c.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.groups == []
@@ -227,7 +195,7 @@ def test_model_at_third_level_with_sub_folders_stays_a_model(library):
 def test_group_candidate_inside_model_is_not_adopted(library):
     """GRP-11, LIB-13: a third-level folder inside a model is no group."""
     make_model(library, "Home/Desk")
-    folder(library, "Home/Desk/Parts/Left", "l.stl")
+    put(library / "Home/Desk/Parts/Left", "l.stl")
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.groups == [] and not (library / "Home" / "Desk" / "Parts" / GROUP_FILE).exists()

@@ -3,17 +3,11 @@
 import re
 
 import pytest
-from conftest import STL_BYTES, make_model
+from conftest import BASE, STL_BYTES, client_for, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler.settings import Settings, load_settings, save_settings
 from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
-
-
-def client_for(config_dir, library_override=None):
-    return TestClient(create_app(config_dir, library_override=library_override), base_url=BASE)
 
 
 @pytest.fixture
@@ -72,8 +66,7 @@ def test_changing_library_root_shows_other_models(configured, config_dir, tmp_pa
 def test_missing_library_root_is_explained(config_dir, tmp_path):
     """LIB-11 AC-10."""
     missing = tmp_path / "unplugged-drive"
-    save_settings(config_dir, Settings(missing, 8765))
-    page = client_for(config_dir).get("/")
+    page = client_for(config_dir, missing).get("/")
     assert str(missing) in page.text
     assert 'href="/settings"' in page.text
 

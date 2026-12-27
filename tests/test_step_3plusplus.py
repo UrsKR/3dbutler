@@ -5,23 +5,15 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, sidecar
 
 from threedbutler import deleting
 from threedbutler.deleting import DeleteFailed, delete_file, delete_model
 from threedbutler.library import list_files
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.tidying import plan_tidy, plan_tidy_file, tidy_offered
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 def parts(info):
@@ -30,11 +22,6 @@ def parts(info):
 
 def names(directory):
     return sorted(p.name for p in directory.iterdir())
-
-
-def client_for(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
 
 
 def tidy_plan(directory):

@@ -5,17 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, FakeOpener, client_for, make_model, snapshot
 
 from threedbutler import system
 from threedbutler.files import add_files
 from threedbutler.importer import UploadedFile
-from threedbutler.settings import Settings, save_settings
 from threedbutler.system import SystemOpener, is_program_file, open_command, reveal_command
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -138,27 +134,6 @@ def test_add_does_not_read_link_files(library, tmp_path):
 
 # --- web --------------------------------------------------------------------------------------------
 
-class FakeOpener:
-    def __init__(self, fail=False):
-        self.calls, self.fail = [], fail
-
-    def open(self, path):
-        self._record("open", path)
-
-    def reveal(self, path):
-        self._record("reveal", path)
-
-    def _record(self, action, path):
-        if self.fail:
-            raise FileNotFoundError("xdg-open")
-        self.calls.append((action, path))
-
-
-@pytest.fixture
-def opener():
-    return FakeOpener()
-
-
 @pytest.fixture
 def model(library):
     return make_model(library, "Home/Lid rack", id=ID, files=("lid.stl", "info.pdf", "setup.command"))
@@ -166,8 +141,7 @@ def model(library):
 
 @pytest.fixture
 def client(config_dir, library, model, opener):
-    save_settings(config_dir, Settings(library, 8765))
-    return TestClient(create_app(config_dir, opener=opener), base_url=BASE)
+    return client_for(config_dir, library, opener=opener)
 
 
 def test_details_offers_file_actions(client):
@@ -221,8 +195,7 @@ def test_unknown_action(client, opener):
 
 
 def test_opener_failure_is_reported(config_dir, library, model):
-    save_settings(config_dir, Settings(library, 8765))
-    client = TestClient(create_app(config_dir, opener=FakeOpener(fail=True)), base_url=BASE)
+    client = client_for(config_dir, library, opener=FakeOpener(fail=True))
     response = client.post(f"/models/{ID}/file-action", data={"action": "open", "name": "info.pdf"})
     assert response.status_code == 500
     assert "could not be opened" in response.text

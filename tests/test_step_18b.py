@@ -2,14 +2,12 @@
 AC-9, AC-10). The live description in the browser is tested in tests/ui/test_ui_18b.py."""
 
 import io
-import json
 import re
 import time
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_group, make_model, put
 
 from threedbutler.bulk_import import preview_bulk
 from threedbutler.category_paths import PathRefused, describe_path, parse_levels, propose_path
@@ -17,10 +15,7 @@ from threedbutler.folder_import import preview_folder
 from threedbutler.importer import UploadedFile, import_model
 from threedbutler.library import Library
 from threedbutler.moving import MoveRefused, move_model
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 RACK = "9a1e0c6e-0000-4000-8000-000000001811"
 GROUP = "9a1e0c6e-0000-4000-8000-000000001812"
 
@@ -35,16 +30,7 @@ def kitchen(library):
 
 @pytest.fixture
 def http(config_dir, kitchen):
-    save_settings(config_dir, Settings(kitchen))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
-
-def folder(base: Path, rel: str, *files: str) -> Path:
-    directory = base / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
+    return client_for(config_dir, kitchen)
 
 
 # --- the path text (DEP-06, DEP-07) ------------------------------------------------------------
@@ -109,11 +95,7 @@ def test_details_page_has_the_path_for_the_panel(http):
 
 def test_move_a_group_into_a_deeper_level(http, kitchen):
     """DEP-06 (GRP-17): the group moves with its members."""
-    group = kitchen / "Toys" / "Set"
-    group.mkdir(parents=True)
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Set", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(kitchen, "Toys/Set", GROUP)
     make_model(kitchen, "Toys/Set/Member")
     http.post("/rescan", data={"next": "/"})
     response = http.post(f"/groups/{GROUP}/category", data={"new_path": "Toys / Figures / Sets"})  # DEP-16
@@ -195,7 +177,7 @@ def test_proposal_is_at_least_two_levels(tmp_path):
 def test_preview_of_one_folder_uses_the_proposal(kitchen, tmp_path, monkeypatch):
     """DEP-12 (ADD-42): the import preview shows the proposed path; existing levels are marked."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
-    source = folder(tmp_path, "home/Downloads/Printables/Home/Kitchen/Lid rack 2", "lid.stl")
+    source = put(tmp_path / "home/Downloads/Printables/Home/Kitchen/Lid rack 2", "lid.stl")
     preview = preview_folder(kitchen, source)
     assert preview.path == ("Printables", "Home", "Kitchen")
     preview = preview_folder(kitchen, source, category="home / kitchen / Lids")
@@ -206,7 +188,7 @@ def test_preview_of_one_folder_uses_the_proposal(kitchen, tmp_path, monkeypatch)
 def test_import_folder_page_has_one_path_field(http, kitchen, tmp_path, monkeypatch):
     """DEP-06: the preview shows the path in one field, with the description below it (DEP-13)."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
-    source = folder(tmp_path, "home/Documents/Home/Kitchen/Lid rack 2", "lid.stl")
+    source = put(tmp_path / "home/Documents/Home/Kitchen/Lid rack 2", "lid.stl")
     page = http.get("/models/import-folder", params={"path": str(source)}).text
     assert 'name="subcategory"' not in page
     assert re.search(r'<input id="category" name="category" value="Home / Kitchen"', page)
@@ -223,9 +205,9 @@ def test_import_folder_page_has_one_path_field(http, kitchen, tmp_path, monkeypa
 def test_list_has_whole_paths_and_no_group_rows(kitchen, tmp_path):
     """AC-9 (DEP-11, Q-292, Q-293)."""
     source = tmp_path / "source"
-    folder(source, "Home/Slatwall/Shelf/Hook", "hook.stl")
-    folder(source, "Home/Slatwall/Shelf/Bracket", "bracket.stl")
-    folder(source, "A/B/C/D/Deep", "deep.stl")
+    put(source / "Home/Slatwall/Shelf/Hook", "hook.stl")
+    put(source / "Home/Slatwall/Shelf/Bracket", "bracket.stl")
+    put(source / "A/B/C/D/Deep", "deep.stl")
     preview = preview_bulk(kitchen, source)
     assert [(c.relative, c.path) for c in preview.candidates] == [
         ("A/B/C/D/Deep", ("A", "B", "C", "D")),
@@ -237,8 +219,8 @@ def test_list_has_whole_paths_and_no_group_rows(kitchen, tmp_path):
 def test_list_category_for_all_takes_a_path(kitchen, tmp_path):
     """DEP-06: "Category for all" is one path field."""
     source = tmp_path / "source"
-    folder(source, "a", "a.stl")
-    folder(source, "x/y/z/b", "b.stl")
+    put(source / "a", "a.stl")
+    put(source / "x/y/z/b", "b.stl")
     preview = preview_bulk(kitchen, source, category="Imports / 2026 / December")
     assert {c.path for c in preview.candidates} == {("Imports", "2026", "December")}
 
@@ -246,7 +228,7 @@ def test_list_category_for_all_takes_a_path(kitchen, tmp_path):
 def test_list_import_creates_deep_paths(http, kitchen, tmp_path):
     """DEP-11: the import creates the whole path."""
     source = tmp_path / "source"
-    folder(source, "A/B/C/D/Deep", "deep.stl")
+    put(source / "A/B/C/D/Deep", "deep.stl")
     http.post("/models/bulk-import", data={"path": str(source), "selected": "A/B/C/D/Deep"})
     for _ in range(200):
         if "Import finished" in http.get("/models/bulk-import/progress").text:
@@ -258,8 +240,8 @@ def test_list_import_creates_deep_paths(http, kitchen, tmp_path):
 def test_list_page_has_one_path_column(http, tmp_path):
     """DEP-06, DEP-11: one column "Category" with the path; one field for all."""
     source = tmp_path / "source"
-    folder(source, "Home/Slatwall/Shelf/Hook", "hook.stl")
-    folder(source, "Other", "o.stl")
+    put(source / "Home/Slatwall/Shelf/Hook", "hook.stl")
+    put(source / "Other", "o.stl")
     page = http.get("/models/import-folder", params={"path": str(source)}).text
     assert 'name="subcategory"' not in page
     assert "<td>Home / Slatwall / Shelf</td>" in page

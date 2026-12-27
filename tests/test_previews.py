@@ -1,30 +1,19 @@
 """Previews and thumbnails (specs/areas/previews.md): the corrections of version 1.4.8 (Q-457, Q-460 to Q-462)."""
 
-import json
 import re
 from html import unescape
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, make_group, make_model
 from meshes import fcstd, png_image
 from test_step_14b import gcode
 
 from threedbutler import preview
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea1"
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea2"
 RED, BLUE = png_image(rgb=(200, 0, 0)), png_image(rgb=(0, 0, 200))
 STORED = "otherwise first image, otherwise a picture stored in a G-code or CAD file"
-
-
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library_root=library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765",
-                      follow_redirects=False)
 
 
 @pytest.fixture
@@ -36,10 +25,7 @@ def small_limit(monkeypatch):
 
 def group(library, **fields):
     make_model(library, "Shelf/Hook", id=HOOK, files=())
-    (library / "Shelf/3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00", **fields}), encoding="utf-8")
-    return library / "Shelf"
+    return make_group(library, "Shelf", SHELF, **fields)
 
 
 def card(web):

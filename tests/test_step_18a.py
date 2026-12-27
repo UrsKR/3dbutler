@@ -1,29 +1,17 @@
 """Step 18a: category paths of any depth, recognised and shown (SPEC-048 DEP-01 to DEP-05, Q-291).
 The tree in the browser is tested in tests/ui/test_ui_18a.py."""
 
-import json
 import re
 from urllib.parse import quote
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_group, make_model
 
 from threedbutler.library import Library, ProblemKind
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 HANDLE = "9a1e0c6e-0000-4000-8000-000000001801"
 RACK = "9a1e0c6e-0000-4000-8000-000000001802"
 GROUP = "9a1e0c6e-0000-4000-8000-000000001803"
-
-
-def group_record(folder, group_id, title):
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": group_id, "title": title, "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
 
 
 @pytest.fixture
@@ -38,8 +26,7 @@ def deep(library):
 
 @pytest.fixture
 def http(config_dir, deep):
-    save_settings(config_dir, Settings(deep))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, deep)
 
 
 def titles(html: str) -> list[str]:
@@ -90,7 +77,7 @@ def test_third_level_folder_with_model_folders_is_a_level(library):
 
 def test_group_record_at_fourth_level(library):
     """DEP-04, GRP-08: a group record makes a group at any depth; members take its path."""
-    group_record(library / "Home" / "Kitchen" / "Drawers" / "Knob set", GROUP, "Knob set")
+    make_group(library, "Home/Kitchen/Drawers/Knob set", GROUP)
     make_model(library, "Home/Kitchen/Drawers/Knob set/Round knob")
     lib = Library(library)
     assert not lib.problems
@@ -103,7 +90,7 @@ def test_group_record_at_fourth_level(library):
 
 def test_group_record_directly_in_root(library):
     """DEP-04: a group at the first level has no category path."""
-    group_record(library / "Starter set", GROUP, "Starter set")
+    make_group(library, "Starter set", GROUP)
     make_model(library, "Starter set/Base")
     lib = Library(library)
     assert not lib.problems
@@ -112,9 +99,9 @@ def test_group_record_directly_in_root(library):
 
 def test_group_inside_a_group_is_still_reported(library):
     """DEP-04, GRP-10 (Q-115): no nesting of groups."""
-    group_record(library / "Toys" / "Set", GROUP, "Set")
+    make_group(library, "Toys/Set", GROUP)
     make_model(library, "Toys/Set/Member")
-    group_record(library / "Toys" / "Set" / "Inner", "9a1e0c6e-0000-4000-8000-000000001804", "Inner")
+    make_group(library, "Toys/Set/Inner", "9a1e0c6e-0000-4000-8000-000000001804")
     make_model(library, "Toys/Set/Inner/Part")
     lib = Library(library)
     assert [p.kind for p in lib.problems if p.path.name == "Inner"] == [ProblemKind.NESTED_GROUP]
@@ -240,8 +227,7 @@ def test_details_page_without_category(http, deep):
 
 def test_group_page_links_every_level(config_dir, library):
     """DEP-05: the group page shows the group's path as links."""
-    group_record(library / "Home" / "Kitchen" / "Drawers" / "Knob set", GROUP, "Knob set")
+    make_group(library, "Home/Kitchen/Drawers/Knob set", GROUP)
     make_model(library, "Home/Kitchen/Drawers/Knob set/Round knob")
-    save_settings(config_dir, Settings(library))
-    page = TestClient(create_app(config_dir), base_url=BASE).get(f"/groups/{GROUP}").text
+    page = client_for(config_dir, library).get(f"/groups/{GROUP}").text
     assert '<a href="/?cat=Home%2FKitchen%2FDrawers" title="Drawers">Drawers</a>' in page

@@ -4,8 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import SIDECAR, STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import SIDECAR, client_for, make_model, put, tree
 
 from threedbutler import sorting
 from threedbutler.categories import relocate_level
@@ -18,22 +17,10 @@ from threedbutler.ignoring import (
     ignored_files,
 )
 from threedbutler.library import Library, ProblemKind, Reason, model_files, scan_library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.sorting import GROUP, IGNORE, ONE, SEVERAL, AnswerRefused, answer, look, losses
-from threedbutler.web.app import create_app
 
 ID, INNER = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e20", "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e21"
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
-
-
-def tree(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 def files(root):
@@ -55,12 +42,6 @@ def give(root, path, what):
 
 
 @pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765")
-
-
-@pytest.fixture
 def box(library):
     put(library, "Box/box.3mf", "Box/Lid/lid.stl")
     return library / "Box"
@@ -68,24 +49,24 @@ def box(library):
 
 # --- which folders are unclear -----------------------------------------------------------------------------------
 
-def test_the_four_folders(library, web):
+def test_the_four_folders(library, client):
     """AC-1, CLN-01, CLN-09."""
     put(library, "Bundle/goblin.stl", "Bundle/orc.stl", "Dragon/STL/dragon.stl", "Dragon/Supported/dragon.stl",
         "Lamp/lamp.stl", "Lamp/images/photo.jpg", "Box/box.3mf", "Box/Lid/lid.stl")
     before = files(library)
-    page = web.post("/rescan", data={"next": "/"}).text
+    page = client.post("/rescan", data={"next": "/"}).text
     lib = Library(library)
     assert sorted(m.title for m in lib.models) == ["Bundle", "Lamp"]
     assert asked(library) == [("Box", Reason.OWN_FILES), ("Dragon", Reason.KINDS)]
     assert "not sure about 2 folders" in page and 'href="/sort"' in page
     assert lib.problems == [] and files(library) == before
-    page = web.get("/").text  # also without a rescan
+    page = client.get("/").text  # also without a rescan
     assert page.count("not sure about 2 folders") == 1
 
 
-def test_one_folder_is_grammatical_and_shown_on_other_pages(box, library, web):
+def test_one_folder_is_grammatical_and_shown_on_other_pages(box, library, client):
     make_model(library, "Hook", id=ID)
-    page = web.post("/rescan", data={"next": f"/models/{ID}"}).text
+    page = client.post("/rescan", data={"next": f"/models/{ID}"}).text
     assert "not sure about 1 folder." in page and 'href="/sort"' in page
 
 
@@ -231,71 +212,71 @@ def split_form(page):
     return data
 
 
-def test_several_models(library, web):
+def test_several_models(library, client):
     """AC-4."""
     put(library, "Set/a.stl", "Set/b.stl", "Set/Base/base.stl", "Set/readme.txt")
     before = tree(library)
     stamp = look(library, question(library, "Set")).stamp
-    page = web.post("/sort", data={"path": "Set", "stamp": stamp, "answer": SEVERAL}).text
+    page = client.post("/sort", data={"path": "Set", "stamp": stamp, "answer": SEVERAL}).text
     assert "Split Set" in page and 'value="a.stl"' in page and "Base/base.stl" not in page
     assert 'name="result" value="group"' not in page and 'href="/sort?at=Set"' in page
     assert tree(library) == before
-    assert "What is this folder?" in web.get("/sort?at=Set").text
-    web.post("/sort/split", data=split_form(page))
+    assert "What is this folder?" in client.get("/sort?at=Set").text
+    client.post("/sort/split", data=split_form(page))
     lib = Library(library)
     assert sorted(m.title for m in lib.models) == ["Base", "a", "b"] and lib.questions == []
     assert (library / "Set" / "a" / "a.stl").is_file() and (library / "Set" / "Base" / "base.stl").is_file()
     assert {k for m in lib.models for k in m.record.keywords} == {"auto-adopted"}
 
 
-def test_a_single_own_file(box, library, web):
+def test_a_single_own_file(box, library, client):
     """CLN-03: it gets a folder of its name."""
-    page = web.get("/sort/split?path=Box").text
-    web.post("/sort/split", data=split_form(page))
+    page = client.get("/sort/split?path=Box").text
+    client.post("/sort/split", data=split_form(page))
     assert (box / "box" / "box.3mf").is_file()
     assert sorted(m.title for m in Library(library).models) == ["Lid", "box"]
 
 
-def test_several_models_split_by_kind(library, web):
+def test_several_models_split_by_kind(library, client):
     """U2: no file moves, and it is not asked about again."""
     put(library, "Dragon/STL/d.stl", "Dragon/Supported/d.stl", "Dragon/Supported/Large/l.stl")
     before = files(library)
     view = look(library, question(library, "Dragon"))
-    web.post("/sort", data={"path": "Dragon", "stamp": view.stamp, "answer": SEVERAL})
+    client.post("/sort", data={"path": "Dragon", "stamp": view.stamp, "answer": SEVERAL})
     lib = Library(library)
     assert [m.title for m in lib.models] == ["STL"] and files(library) == before
     assert asked(library) == [("Dragon/Supported", Reason.OWN_FILES)]  # asked about if unclear
 
 
-def test_several_models_from_a_model(library, web):
+def test_several_models_from_a_model(library, client):
     make_model(library, "Box", files=("box.stl",), id=ID, creator_name="Me")
     make_model(library, "Box/Lid", id=INNER, keywords=["round"])
-    web.post("/sort/split", data=split_form(web.get("/sort/split?path=Box").text))
+    client.post("/sort/split", data=split_form(client.get("/sort/split?path=Box").text))
     lib = Library(library)
     assert {m.title: m.record.creator_name for m in lib.models} == {"box": "Me", "Lid": None}
     assert lib.get(INNER).record.keywords == ["round"] and lib.questions == []
 
 
-def test_changed_files_are_not_split(box, library, web):
-    data = split_form(web.get("/sort/split?path=Box").text)
+def test_changed_files_are_not_split(box, library, client):
+    data = split_form(client.get("/sort/split?path=Box").text)
     put(library, "Box/new.stl")
     before = tree(library)
-    page = web.post("/sort/split", data=data)
+    page = client.post("/sort/split", data=data)
     assert page.status_code == 409 and "have changed" in page.text and tree(library) == before
 
 
 # --- ignore (CLN-06) ----------------------------------------------------------------------------------------------
 
-def test_ignore_and_ask_again(box, library, web):
+def test_ignore_and_ask_again(box, library, client):
     """AC-6."""
     give(library, "Box", IGNORE)
     lib = Library(library)
     lib.refresh(adopt=True)
     assert lib.questions == [] and lib.models == [] and lib.problems == [] and lib.ignored == [(box, "")]
-    assert "Ask again" not in web.get("/sort").text + web.get("/").text
-    page = web.get("/settings").text
+    assert "Ask again" not in client.get("/sort").text + client.get("/").text
+    page = client.get("/settings").text
     assert "Box/" in page and "Ask again" in page
-    web.post("/problems/fix", data={"action": "ask-again", "path": "Box", "name": "", "next": "/settings"})
+    client.post("/problems/fix", data={"action": "ask-again", "path": "Box", "name": "", "next": "/settings"})
     assert asked(library) == [("Box", Reason.OWN_FILES)] and not (box / IGNORE_NAME).exists()
 
 
@@ -323,55 +304,55 @@ def test_an_ignored_folder_in_a_model_and_in_a_level(library):
 
 # --- the page (CLN-02, CLN-04, CLN-07) --------------------------------------------------------------------
 
-def test_page(box, library, web):
+def test_page(box, library, client):
     """AC-2."""
     put(library, "Dragon/STL/d.stl", "Dragon/3MF/d.3mf")
-    page = web.get("/sort").text
+    page = client.get("/sort").text
     assert "What is this folder?" in page and "1 of 2" in page and "box.3mf" in page and "Lid" in page
     assert not re.search(r'name="answer"[^>]* checked', page) and 'href="/sort?after=Box"' in page
-    page = web.get("/sort?after=Box").text
+    page = client.get("/sort?after=Box").text
     assert "2 of 2" in page and re.search(r'value="one"[^>]* checked', page)
-    page = web.get("/sort?after=Dragon").text
+    page = client.get("/sort?after=Dragon").text
     assert "still not sure about 2 folders" in page and 'href="/sort"' in page
-    assert web.get("/sort?at=Nothing").status_code == 404
+    assert client.get("/sort?at=Nothing").status_code == 404
 
 
-def test_answering_leads_to_the_next_folder(box, library, web):
+def test_answering_leads_to_the_next_folder(box, library, client):
     put(library, "Dragon/STL/d.stl", "Dragon/3MF/d.3mf")
     stamp = look(library, question(library, "Box")).stamp
-    page = web.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE}).text
+    page = client.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE}).text
     assert "Dragon" in page and "1 of 1" in page and "Box is one model now." in page
-    assert web.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE}).status_code == 404
+    assert client.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE}).status_code == 404
 
 
-def test_no_answer_chosen(box, library, web):
+def test_no_answer_chosen(box, library, client):
     before = tree(library)
     stamp = look(library, question(library, "Box")).stamp
-    page = web.post("/sort", data={"path": "Box", "stamp": stamp})
+    page = client.post("/sort", data={"path": "Box", "stamp": stamp})
     assert page.status_code == 400 and "Please choose what the folder is." in page.text and tree(library) == before
 
 
-def test_a_loss_is_confirmed(library, web):
+def test_a_loss_is_confirmed(library, client):
     """AC-7, CLN-07."""
     make_model(library, "Box", id=ID)
     make_model(library, "Box/Lid", id=INNER)
     before = tree(library)
     data = {"path": "Box", "stamp": look(library, question(library, "Box")).stamp, "answer": ONE}
-    page = web.post("/sort", data=data).text
+    page = client.post("/sort", data=data).text
     assert "Lid" in page and "lost" in page and tree(library) == before
     fields = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', page))
     fields.pop("next")  # of the rescan button in the top bar
     assert fields == {**data, "confirmed": "1"}
-    web.post("/sort", data=fields)
+    client.post("/sort", data=fields)
     assert not (library / "Box" / "Lid" / SIDECAR).exists()
 
 
-def test_every_folder_gets_its_own_answer(library, web):
+def test_every_folder_gets_its_own_answer(library, client):
     """CLN-05 withdrawn: nothing is offered for several folders."""
     put(library, "A/x.stl", "A/Sub/s.stl", "B/x.stl", "B/Sub/s.stl")
-    assert "checkbox" not in web.get("/sort").text
+    assert "checkbox" not in client.get("/sort").text
     data = {"path": "A", "stamp": look(library, question(library, "A")).stamp, "answer": ONE, "all": "1"}
-    web.post("/sort", data=data)
+    client.post("/sort", data=data)
     assert asked(library) == [("B", Reason.OWN_FILES)]
 
 
@@ -384,19 +365,18 @@ def test_the_folder_is_shown(box, library, config_dir):
 
         open = reveal
 
-    save_settings(config_dir, Settings(library))
-    web = TestClient(create_app(config_dir, opener=Opener()), base_url="http://127.0.0.1:8765")
-    web.post("/sort/reveal", data={"path": "Box"})
-    assert shown == [box] and web.post("/sort/reveal", data={"path": ".."}).status_code == 404
+    client = client_for(config_dir, library, opener=Opener())
+    client.post("/sort/reveal", data={"path": "Box"})
+    assert shown == [box] and client.post("/sort/reveal", data={"path": ".."}).status_code == 404
 
 
 # --- safe (CLN-08) ------------------------------------------------------------------------------------------------
 
-def test_a_changed_folder_is_not_answered(box, library, web):
+def test_a_changed_folder_is_not_answered(box, library, client):
     stamp = look(library, question(library, "Box")).stamp
     put(library, "Box/Cover/cover.stl")
     before = tree(library)
-    page = web.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE})
+    page = client.post("/sort", data={"path": "Box", "stamp": stamp, "answer": ONE})
     assert page.status_code == 409 and "has changed" in page.text and "Cover" in page.text and tree(library) == before
 
 
@@ -423,11 +403,11 @@ def test_a_failure_leaves_everything_as_it_was(library, monkeypatch, what, fails
     assert calls and tree(library) == before
 
 
-def test_a_failure_is_shown_with_the_question(box, library, web, monkeypatch):
+def test_a_failure_is_shown_with_the_question(box, library, client, monkeypatch):
     def failing(*_):
         raise PermissionError(13, "Permission denied")
 
     monkeypatch.setattr(sorting, "_write_model", failing)
     data = {"path": "Box", "stamp": look(library, question(library, "Box")).stamp, "answer": ONE}
-    page = web.post("/sort", data=data)
+    page = client.post("/sort", data=data)
     assert page.status_code == 409 and "Permission denied" in page.text and "What is this folder?" in page.text

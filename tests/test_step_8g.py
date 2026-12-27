@@ -1,12 +1,10 @@
 """Step 8g: fixing folder problems from the problems list (SPEC-041 FIX-01 to FIX-07, AC-1 to AC-9)."""
 
-import json
 import re
 from html import unescape
 
 import pytest
-from conftest import NEEDS_RESERVED_CHARACTERS, STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import NEEDS_RESERVED_CHARACTERS, client_for, make_model, put, sidecar
 
 from threedbutler.folder_fixes import (
     FixError,
@@ -15,21 +13,6 @@ from threedbutler.folder_fixes import (
     plan_model_folders,
 )
 from threedbutler.library import ProblemKind, scan_library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
-
-
-def put(directory, *names):
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in names:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 def problem(root, kind, path):
@@ -177,26 +160,9 @@ def test_delete_refuses_library_folder_and_outside(library, tmp_path):
 
 # --- the problems list (FIX-03 to FIX-07) --------------------------------------------------------------
 
-class FakeOpener:
-    def __init__(self):
-        self.calls = []
-
-    def open(self, path):
-        self.calls.append(("open", path))
-
-    def reveal(self, path):
-        self.calls.append(("reveal", path))
-
-
-@pytest.fixture
-def opener():
-    return FakeOpener()
-
-
 @pytest.fixture
 def client(config_dir, library, opener):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache", opener=opener), base_url=BASE)
+    return client_for(config_dir, library, opener=opener)
 
 
 def fix(client, action, path="", next_page="/"):

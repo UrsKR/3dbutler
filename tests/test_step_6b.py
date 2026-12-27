@@ -6,12 +6,9 @@ from pathlib import Path
 
 import pytest
 from conftest import make_model
-from fastapi.testclient import TestClient
 
 from threedbutler.licenses import SUGGESTIONS, foundry_initial, recognise
-from threedbutler.settings import Settings, save_settings
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 CC = "https://creativecommons.org/licenses/"
 NO_VERSION = "Version not stated; the link shows the current version."
@@ -80,14 +77,6 @@ def test_suggestions():
 
 
 # --- in the app ------------------------------------------------------------------------------------
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    from threedbutler.web.app import create_app
-
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
 
 def license_field(client):
     page = client.get(f"/models/{ID}").text

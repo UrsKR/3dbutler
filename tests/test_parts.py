@@ -1,10 +1,8 @@
 """Step 2g: part names (SPEC-027 PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09; decisions D-1 to D-5)."""
 
-import json
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, sidecar
 
 from threedbutler.editing import ConcurrentChange, change_field, change_part_names, fingerprint
 from threedbutler.library import FileCategory, list_files
@@ -21,14 +19,8 @@ from threedbutler.parts import (
 )
 from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 # --- normalizing and uniqueness (D-1, D-3, PRT-09) ---------------------------------------------
@@ -170,8 +162,7 @@ def test_concurrent_change_still_detected(tray):
 
 @pytest.fixture
 def client(config_dir, library, tray):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def form_for(client, **overrides):
@@ -269,14 +260,14 @@ def clip(library, config_dir):
 
 def test_single_part_edit_page(clip, config_dir):
     """AC-10, D-6: no part-name fields, and no note about renaming (SPEC-063 INE-09)."""
-    page = TestClient(create_app(config_dir), base_url=BASE).get(f"/models/{ID}/edit").text
+    page = client_for(config_dir).get(f"/models/{ID}/edit").text
     assert 'name="part_name"' not in page
     assert "single part" not in page and "renaming the model" not in page.lower()
 
 
 def test_single_part_details_page(clip, config_dir):
     """AC-10, D-6: no Part column, no grouping choice."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     for address in (f"/models/{ID}", f"/models/{ID}?group=part"):
         page = client.get(address).text
         assert "<th>Part</th>" not in page and "Group by" not in page
@@ -285,7 +276,7 @@ def test_single_part_details_page(clip, config_dir):
 
 def test_single_part_save_keeps_file_info(clip, config_dir):
     """AC-10: saving the edit page leaves stored part names untouched."""
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir)
     page = client.get(f"/models/{ID}/edit").text
     marker = 'name="fingerprint" value="'
     start = page.index(marker) + len(marker)

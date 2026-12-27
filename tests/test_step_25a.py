@@ -4,12 +4,10 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model, sidecar
 
-from threedbutler.settings import Settings, load_settings, save_settings
+from threedbutler.settings import load_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e71"
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e72"
@@ -19,23 +17,14 @@ CLOUD = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e73"
 @pytest.fixture
 def web(config_dir, library):
     make_model(library, "Home/Hook", id=HOOK, keywords=["wall"], license="CC BY 4.0", description="Holds.")
-    folder = library / "Home" / "Shelf"
-    folder.mkdir(parents=True)
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Shelf", SHELF)
     make_model(library, "Home/Shelf/Cloud", id=CLOUD)
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 def change(web, address, value):
     stamp = web.get(address).json()["fingerprint"]
     return web.post(address, data={"value": value, "fingerprint": stamp})
-
-
-def sidecar(directory, name="3dbutler.json"):
-    return json.loads((directory / name).read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize(("field", "typed", "stored"), [

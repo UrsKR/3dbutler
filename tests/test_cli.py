@@ -6,6 +6,7 @@ import socket
 import threading
 
 import pytest
+from conftest import free_port
 
 import threedbutler
 from threedbutler import cli
@@ -103,12 +104,6 @@ def test_help(capsys):
 
 
 # --- probe_port against real sockets ---------------------------------------------------
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
 
 def test_probe_free_port():
     assert cli.probe_port("127.0.0.1", free_port()) == "free"

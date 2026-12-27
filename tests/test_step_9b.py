@@ -8,8 +8,7 @@ from html import unescape
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, FakeOpener, client_for, make_model, put
 from meshes import f3d, fcstd, png_image
 
 from threedbutler.filetypes import (
@@ -23,21 +22,11 @@ from threedbutler.filetypes import (
 from threedbutler.library import Library, ProblemKind, list_files, scan_library
 from threedbutler.preview import fusion_picture, is_previewable, picture_source, stored_picture
 from threedbutler.renaming import plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 PICTURE = png_image()
-
-
-def put(directory, *names):
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in names:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
 
 
 # --- registry (OPE-01, FUS-01, FUS-05) --------------------------------------------------------------------
@@ -156,12 +145,6 @@ def test_source_never_f3z(library):
     assert picture_source(directory, list_files(directory)) is None
 
 
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
-
 def card(page):
     return re.search(rf'data-model-id="{ID}".*?</article>', page, re.DOTALL).group(0)
 
@@ -206,22 +189,10 @@ def test_placeholder(client, library, name):
     assert "No 3D preview: this model has no STL, 3MF or OBJ file." in view
 
 
-class FakeOpener:
-    def __init__(self):
-        self.calls = []
-
-    def open(self, path):
-        self.calls.append(("open", path))
-
-    def reveal(self, path):
-        self.calls.append(("reveal", path))
-
-
 @pytest.mark.parametrize("name", ["box.scad", "box.f3d", "box.f3z"])
 def test_open_in_default_application(config_dir, library, name):
     opener = FakeOpener()
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache", opener=opener), base_url=BASE)
+    client = client_for(config_dir, library, opener=opener)
     directory = model_dir(library, name)
     assert f'aria-label="Open {name}"' in client.get(f"/models/{ID}").text
     client.post(f"/models/{ID}/file-action", data={"action": "open", "name": name}, follow_redirects=False)

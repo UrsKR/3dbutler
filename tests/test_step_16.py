@@ -5,17 +5,13 @@ import re
 from html import unescape
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_group, make_model, put
 from meshes import fcstd
 
 from threedbutler.filetypes import FileCategory
 from threedbutler.library import FileEntry
 from threedbutler.parts import shown_part_names
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 SHELF = "9a1e0c6e-0000-4000-8000-000000001601"
 GROUP = "9a1e0c6e-0000-4000-8000-000000001602"
 CORE = "9a1e0c6e-0000-4000-8000-000000001603"
@@ -60,33 +56,21 @@ def test_single_part_and_no_parts_show_file_names():
 
 # --- pages ------------------------------------------------------------------------------------------------
 
-def write_group(directory, file_info=None):
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": GROUP, "title": "Gear Kit", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    if file_info:
-        data["file_info"] = file_info
-    (directory / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-
-
 @pytest.fixture
 def client(config_dir, library):
     shelf = make_model(library, "Home/Shelf", id=SHELF, files=("bracket_final2.stl", "shelf.stl"),
                        file_info=SHELF_PARTS)
     fcstd(shelf / "bracket.FCStd")
     (shelf / "README.md").write_text("Shelf", encoding="utf-8")
-    group = library / "Workshop" / "Gear Kit"
-    write_group(group, {"frame.stl": {"part_name": "frame"}, "kit.FCStd": {"part_name": "frame"},
+    group = make_group(library, "Workshop/Gear Kit", GROUP, file_info={"frame.stl": {"part_name": "frame"}, "kit.FCStd": {"part_name": "frame"},
                         "lid.stl": {"part_name": "lid"}})
-    for name in ("frame.stl", "lid.stl"):
-        (group / name).write_bytes(STL_BYTES)
+    put(group, "frame.stl", "lid.stl")
     fcstd(group / "kit.FCStd")
     make_model(library, "Workshop/Gear Kit/Core", id=CORE, files=("core_v3.stl", "cover_final.stl"),
                file_info={"core_v3.stl": {"part_name": "core"}, "cover_final.stl": {"part_name": "cover"}})
     make_model(library, "Workshop/Gear Kit/Gear Set", id=GEARS, files=("gear_a.stl", "gear_b.stl"),
                file_info={"gear_a.stl": {"part_name": "gear a"}})
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE), shelf
+    return client_for(config_dir, library), shelf
 
 
 def name_cells(html: str) -> list[str]:

@@ -6,14 +6,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from conftest import client_for
 
 from threedbutler import cli
 from threedbutler.launchers import LauncherError, Launchers, launcher_python, shortcut_command
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ICO = Path(__file__).parent.parent / "src" / "threedbutler" / "icons" / "3dbutler.ico"
 ARGUMENTS = "-m threedbutler --launched"
 WINDOWS_ONLY = pytest.mark.skipif(sys.platform != "win32", reason="needs Windows PowerShell")
@@ -139,8 +136,7 @@ def test_place_description(win, tmp_path):
 def test_settings_page(config_dir, tmp_path, win, start_menu):
     library = tmp_path / "library"
     library.mkdir()
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache", launchers=win), base_url=BASE)
+    client = client_for(config_dir, library, launchers=win)
     assert "in your Start menu" in client.get("/settings").text
     client.post("/settings/launcher", data={"action": "create"})
     assert f"A launcher exists: {start_menu / '3D Butler.lnk'}" in client.get("/settings").text

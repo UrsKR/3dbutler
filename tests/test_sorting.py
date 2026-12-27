@@ -1,17 +1,14 @@
 """Sorting out folders (specs/areas/sorting.md): the corrections of version 1.4.4 (Q-433 to Q-439)."""
 
 import html
-import json
 import re
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import make_model, put, sidecar, tree
 
 from threedbutler import splitting
 from threedbutler.folder_fixes import plan_member_folders, plan_model_folders
 from threedbutler.groups import GroupRecord, write_group_record
-from threedbutler.settings import Settings, save_settings
 from threedbutler.splitting import (
     DISSOLVE,
     GROUP,
@@ -21,30 +18,8 @@ from threedbutler.splitting import (
     split_model,
     stamp,
 )
-from threedbutler.web.app import create_app
 
 OLD = "2024-01-01T00:00:00+00:00"
-
-
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library_root=library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765",
-                      follow_redirects=False)
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
-
-
-def record(folder, name="3dbutler.json"):
-    return json.loads((folder / name).read_text(encoding="utf-8"))
-
-
-def everything(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 def adopted(library):
@@ -76,7 +51,7 @@ def test_a_folder_that_cannot_be_read_is_a_problem(web, library, locked_folder):
     page = web.get("/")
     assert page.status_code == 200 and "Lamp" in page.text and "Hook" in page.text
     assert problems(web) == {"Cannot be read": ["Lamp/images: Permission denied", "Secret: Permission denied"]}
-    address = f"/models/{record(lamp)['id']}"
+    address = f"/models/{sidecar(lamp)['id']}"
     for path in (address, f"{address}/edit", f"{address}/delete"):
         assert web.get(path).status_code == 200, path
     assert "model.stl" in web.get(address).text
@@ -87,7 +62,7 @@ def test_a_model_with_such_a_folder_is_not_dissolved(web, library, locked_folder
     bundle = make_model(library, "Bundle", files=("cat.stl", "dog.stl"))
     put(bundle, "Sub/s.stl")
     locked_folder(bundle / "Sub")
-    page = web.get(f"/models/{record(bundle)['id']}/split")
+    page = web.get(f"/models/{sidecar(bundle)['id']}/split")
     assert page.status_code == 200 and "cannot be dissolved" in page.text and "Sub" in page.text
 
 
@@ -122,22 +97,22 @@ def test_sub_folders_become_models_with_the_details(web, library, bundle, result
     """AC-FLD-07."""
     web.get("/")
     split_model(bundle, propose_split(bundle, "name", result), stamp(bundle))
-    sub = record(library / home / "Sub")
+    sub = sidecar(library / home / "Sub")
     assert (sub["title"], sub["creator_name"], sub["keywords"], sub["note"]) == ("Sub", "Jo Example", ["mini"], "kept")
     assert sub["preview_file"] == "s.stl" and sub["created_at"] == OLD
     assert {n: i["part_name"] for n, i in sub["file_info"].items() if "part_name" in i} == {
         "s.stl": "tail", "Deep/pic.png": "Deep"}
     for name in ("cat", "dog"):
-        assert record(library / home / name)["created_at"] == OLD
+        assert sidecar(library / home / name)["created_at"] == OLD
     if result == GROUP:
-        group = record(bundle, "3dbutler-group.json")
+        group = sidecar(bundle, "3dbutler-group.json")
         assert (group["created_at"], group["note"], group["preview_file"]) == (OLD, "kept", "Sub/s.stl")
 
 
 def test_all_models_are_shown_right_after_splitting(web, library, bundle):
     """AC-SRT-27, through the page."""
     web.get("/")
-    address = f"/models/{record(bundle)['id']}/split"
+    address = f"/models/{sidecar(bundle)['id']}/split"
     page = web.get(address).text
     assert "next rescan" not in page
     answer = web.post(address, data={
@@ -150,7 +125,7 @@ def test_all_models_are_shown_right_after_splitting(web, library, bundle):
 
 def test_splitting_is_undone_if_a_sub_folder_gets_no_record(library, bundle, monkeypatch):
     """SPL-08."""
-    before, original = everything(library), splitting.write_sidecar
+    before, original = tree(library), splitting.write_sidecar
 
     def write(folder, new):
         if folder.name == "Sub":
@@ -160,7 +135,7 @@ def test_splitting_is_undone_if_a_sub_folder_gets_no_record(library, bundle, mon
     monkeypatch.setattr(splitting, "write_sidecar", write)
     with pytest.raises(SplitRefused, match="Nothing was changed"):
         split_model(bundle, propose_split(bundle), stamp(bundle))
-    assert everything(library) == before
+    assert tree(library) == before
 
 
 def test_a_group_made_from_a_model_keeps_its_date(web, library):
@@ -169,7 +144,7 @@ def test_a_group_made_from_a_model_keeps_its_date(web, library):
     make_model(library, "Box/Lid")
     seen = re.search(r'name="stamp" value="([^"]*)"', web.get("/sort?at=Box").text)[1]
     web.post("/sort", data={"path": "Box", "answer": "group", "stamp": seen, "confirmed": "1"})
-    group = record(box, "3dbutler-group.json")
+    group = sidecar(box, "3dbutler-group.json")
     assert (group["created_at"], group["note"]) == (OLD, "kept")
 
 

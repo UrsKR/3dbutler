@@ -5,8 +5,7 @@ import re
 import time
 
 import pytest
-from conftest import NEEDS_RESERVED_CHARACTERS, SIDECAR, STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import NEEDS_RESERVED_CHARACTERS, SIDECAR, make_model, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.folder_import import import_folder, preview_folder
@@ -16,19 +15,11 @@ from threedbutler.groups import (
     read_group_record,
     write_group_record,
 )
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 LABEL = "auto-adopted"
 DETAILS = {"description": "Fits all lamps", "creator_name": "Ann", "license": "CC0", "keywords": ["light", "Desk"],
            "source_urls": ["https://example.org/lamp"], "my_field": 7}
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
 
 
 @pytest.fixture
@@ -37,12 +28,6 @@ def source(tmp_path):
     make_model(base, "Lamp", title="Desk lamp", files=("lamp.stl", "shade.stl"), preview_file="shade.stl",
                file_info={"shade.stl": {"part_name": "Shade"}}, **DETAILS)
     return base
-
-
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765")
 
 
 def row_of(library, source, name, **values):
@@ -56,9 +41,9 @@ def run(library, source, name, answer="one", spelling=None):
     return job
 
 
-def finished(web):
+def finished(client):
     for _ in range(300):
-        page = web.get("/models/bulk-import/progress").text
+        page = client.get("/models/bulk-import/progress").text
         if "Import finished" in page:
             return page
         time.sleep(0.02)
@@ -228,49 +213,49 @@ def test_one_chosen_folder(library, source):
     assert (new.title, new.creator_name, new.keywords) == ("My lamp", "Ann", ["light", "Desk"])
 
 
-def test_the_page_of_one_chosen_folder(web, library, source):
+def test_the_page_of_one_chosen_folder(client, library, source):
     make_model(library, "Old", keywords=["desk"])
-    page = web.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
+    page = client.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
     assert 'value="Desk lamp"' in page and "Its 3D Butler details are taken over" in page
-    web.post("/models/import-folder", data={"path": str(source / "Lamp"), "previewed": str(source / "Lamp"),
+    client.post("/models/import-folder", data={"path": str(source / "Lamp"), "previewed": str(source / "Lamp"),
                                             "title": "Desk lamp", "category": "Home"})
     assert read_sidecar(library / "Home/Desk lamp").keywords == ["light", "desk"]
     (source / "Lamp" / SIDECAR).write_text("{", encoding="utf-8")
-    page = web.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
+    page = client.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
     assert "Not taken over: all details, since the record cannot be read." in page
 
 
-def test_the_page_of_an_unclear_chosen_folder(web, library, source):
+def test_the_page_of_an_unclear_chosen_folder(client, library, source):
     make_model(source, "Lamp/Foot", title="Lamp foot")
-    page = web.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
+    page = client.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
     assert 'value="Desk lamp"' in page and "Not taken over: the details of Lamp foot" in page
-    web.post("/models/import-folder", data={"path": str(source / "Lamp"), "previewed": str(source / "Lamp"),
+    client.post("/models/import-folder", data={"path": str(source / "Lamp"), "previewed": str(source / "Lamp"),
                                             "title": "Lamp 2", "category": "", "answer": "one"})
     assert read_sidecar(library / "Lamp 2").creator_name == "Ann"
 
 
-def test_the_list_and_the_result(web, library, source):
+def test_the_list_and_the_result(client, library, source):
     """Q-351: the list says which folders bring their details along."""
     put(source, "Clip/clip.stl")
     make_model(source, "Dragon/STL", creator_name="Ann <b>")
     make_model(source, "Dragon/3MF", creator_name="Bob")
-    page = web.get("/models/import-folder", params={"path": str(source)}).text
+    page = client.get("/models/import-folder", params={"path": str(source)}).text
     assert page.count("Brings 3D Butler details along") == 2
     assert "Not taken over: the creator, which differs between the models" in page
-    web.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp", "Clip", "Dragon"]})
-    page = re.sub(r"\s+", " ", finished(web))
+    client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp", "Clip", "Dragon"]})
+    page = re.sub(r"\s+", " ", finished(client))
     assert "3 models were imported: 2 with their details, 1 labelled “auto-adopted”." in page.replace(
         "&ldquo;", "“").replace("&rdquo;", "”")
     assert "<code>Dragon</code>: the creator, which differs between the models" in page
 
 
-def test_the_result_when_all_have_details(web, source):
-    web.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
-    page = finished(web)
+def test_the_result_when_all_have_details(client, source):
+    client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
+    page = finished(client)
     assert "1 model was imported with its details." in page and "auto-adopted" not in page.split("<h1>")[1]
 
 
-def test_the_list_names_groups_and_notes_without_any_choice(web, tmp_path):
+def test_the_list_names_groups_and_notes_without_any_choice(client, tmp_path):
     """Also when no row has a choice, the list says what each becomes and what is not taken over."""
     source = tmp_path / "Other library"
     make_model(source, "Team/a", title="Ann")
@@ -279,7 +264,7 @@ def test_the_list_names_groups_and_notes_without_any_choice(web, tmp_path):
     (source / "Broken").mkdir()
     put(source, "Broken/b.stl")
     (source / "Broken" / SIDECAR).write_text("{", encoding="utf-8")
-    page = web.get("/models/import-folder", params={"path": str(source)}).text
+    page = client.get("/models/import-folder", params={"path": str(source)}).text
     assert "<select" not in page.split("<h1>")[1] and "can be split or combined later" not in page
     assert "A group of related models" in page and "Members: Ann, Bob" in page
     assert "Not taken over: all details, since the record cannot be read" in page

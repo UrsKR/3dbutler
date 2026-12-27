@@ -4,11 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
+from conftest import client_for, make_group, make_model, put
 
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e91"
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e92"
@@ -19,14 +15,9 @@ def web(config_dir, library):
     make_model(library, "Home/Hook", id=HOOK, files=("left.stl", "right.stl"), keywords=["wall"], description="Two hooks")
     for name in ("Cloud", "Rain"):
         make_model(library, f"Home/Shelf/{name}", keywords=["wall"])
-    folder = library / "Home/Shelf"
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "description": "Both", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (folder / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-    (folder / "screw.stl").write_bytes(b"solid x\nendsolid x\n")
+    folder = put(make_group(library, "Home/Shelf", SHELF, description="Both"), "screw.stl")
     (folder / "notes.txt").write_text("x", encoding="utf-8")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 @pytest.mark.parametrize("address", [f"/models/{HOOK}", f"/groups/{SHELF}"])

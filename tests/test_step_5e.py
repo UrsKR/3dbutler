@@ -1,19 +1,15 @@
 """Step 5e: long names of other files in single-part models (SPEC-001 LIB-14 exception, AC-23; SPEC-034 AC-8;
 Q-131)."""
 
-import json
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler.groups import read_group_record
 from threedbutler.renaming import apply_rename, plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.tidying import plan_tidy, tidy_names
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 LINK = "gear set for lucky_droid 7 by maker _ Printables.com.webloc"
 
@@ -107,10 +103,7 @@ def test_multi_part_models_are_unchanged(library):
 
 def test_group_files_are_unchanged(library):
     """A group's own files are never single-part (SPEC-014 GRP-16)."""
-    directory = library / "Toys/Droid7"
-    directory.mkdir(parents=True)
-    (directory / "3dbutler-group.json").write_text(json.dumps(
-        {"schema_version": 1, "id": "g1", "title": "Droid7", "created_at": "", "updated_at": ""}))
+    directory = make_group(library, "Toys/Droid7")
     (directory / "droid7.3mf").write_bytes(b"3mf")
     (directory / LINK).write_bytes(b"link")
     plan = plan_rename(directory, read_group_record(directory), "Droid7")
@@ -122,10 +115,7 @@ def test_group_files_are_unchanged(library):
 @pytest.fixture
 def client(config_dir, library):
     make_model(library, "Toys/Gear Set", id=ID, files=("gear.stl", LINK))
-    save_settings(config_dir, Settings(library))
-    from threedbutler.web.app import create_app
-
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_tidy_offered_with_the_short_name(client, library):

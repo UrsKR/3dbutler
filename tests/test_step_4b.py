@@ -1,30 +1,12 @@
 """Step 4b: bulk import below a source directory (SPEC-004 ADD-20 to ADD-25, ADD-27, ADD-28; Q-119 B)."""
 
-import json
 import time
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, make_model, put, sidecar, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.importer import ImportRejected
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
-
-
-def folder(base, rel, *files):
-    directory = base / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files or ("model.stl",):
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture
@@ -42,9 +24,9 @@ def rows(preview):
 
 def test_categories_from_relative_path(library, source):
     """ADD-23: <source>/<category>/<subcategory>/<model>."""
-    folder(source, "hook")
-    folder(source, "Home/clip")
-    folder(source, "Home/Kitchen/Lid rack")
+    put(source / "hook", "model.stl")
+    put(source / "Home/clip", "model.stl")
+    put(source / "Home/Kitchen/Lid rack", "model.stl")
     assert rows(preview_bulk(library, source)) == [
         ("Home/clip", "clip", "Home", None),
         ("Home/Kitchen/Lid rack", "Lid rack", "Home", "Kitchen"),
@@ -53,8 +35,8 @@ def test_categories_from_relative_path(library, source):
 
 def test_one_setting_for_all(library, source):
     """Q-119 B: one optional setting puts all into the given category and subcategory."""
-    folder(source, "Home/Kitchen/Lid rack")
-    folder(source, "hook")
+    put(source / "Home/Kitchen/Lid rack", "model.stl")
+    put(source / "hook", "model.stl")
     preview = preview_bulk(library, source, category="Imports", subcategory="Dec")
     assert {(c.category, c.subcategory) for c in preview.candidates} == {("Imports", "Dec")}
 
@@ -67,10 +49,10 @@ def test_source_itself_with_model_files(library, source):
 
 def test_nested_are_asked_about(library, source):
     """SPEC-050 CLN-10 (before: skipped, ADD-02); deep folders are listed since SPEC-048 DEP-11."""
-    folder(source, "Home/Shelf")
-    folder(source, "Home/Shelf/Variant")
-    folder(source, "A/B/C/D/Deep")
-    folder(source, "ok")
+    put(source / "Home/Shelf", "model.stl")
+    put(source / "Home/Shelf/Variant", "model.stl")
+    put(source / "A/B/C/D/Deep", "model.stl")
+    put(source / "ok", "model.stl")
     preview = preview_bulk(library, source)
     assert rows(preview) == [("A/B/C/D/Deep", "Deep", "A", "B"), ("Home/Shelf", "Shelf", "Home", None),
                              ("ok", "ok", None, None)]
@@ -78,7 +60,7 @@ def test_nested_are_asked_about(library, source):
 
 
 def test_hidden_folders_and_other_files_ignored(library, source):
-    folder(source, ".git/objects", "x.stl")
+    put(source / ".git/objects", "x.stl")
     other = source / "pdfonly"
     other.mkdir()
     (other / "a.pdf").write_bytes(b"x")  # an other file (STEP became a model file with SPEC-021)
@@ -87,7 +69,7 @@ def test_hidden_folders_and_other_files_ignored(library, source):
 
 def test_source_inside_library_refused(library):
     """AC-8 (ADD-25)."""
-    inside = folder(library, "Home/new")
+    inside = put(library / "Home/new", "model.stl")
     with pytest.raises(ImportRejected, match="rescan"):
         preview_bulk(library, inside)
 
@@ -104,7 +86,7 @@ def test_missing_source_refused(library, tmp_path):
 
 
 def test_preview_writes_nothing(library, source):
-    folder(source, "hook")
+    put(source / "hook", "model.stl")
     before = snapshot(library), snapshot(source)
     preview_bulk(library, source)
     assert (snapshot(library), snapshot(source)) == before
@@ -121,8 +103,8 @@ def run(library, source, **kwargs):
 
 def test_import_copies_each_folder(library, source):
     """AC-6, AC-19 (ADD-23, ADD-27); the source stays unchanged."""
-    folder(source, "a", "a.stl")
-    folder(source, "b", "b.3mf")
+    put(source / "a", "a.stl")
+    put(source / "b", "b.3mf")
     before = snapshot(source)
     job = run(library, source)
     assert job.finished and job.done == 2 and not job.errors
@@ -136,16 +118,16 @@ def test_import_copies_each_folder(library, source):
 def test_import_into_categories_reuses_existing_ones(library, source):
     """ADD-23: existing categories reused ignoring case (CAT-09)."""
     make_model(library, "home/Shelf")
-    folder(source, "Home/Kitchen/Lid rack")
+    put(source / "Home/Kitchen/Lid rack", "model.stl")
     run(library, source)
     assert (library / "home" / "Kitchen" / "Lid rack" / "3dbutler.json").exists()
 
 
 def test_error_does_not_stop_the_import(library, source, unreadable):
     """AC-7 (ADD-24)."""
-    folder(source, "a")
-    bad = folder(source, "b", "b.stl", "locked.stl")
-    folder(source, "c")
+    put(source / "a", "model.stl")
+    bad = put(source / "b", "b.stl", "locked.stl")
+    put(source / "c", "model.stl")
     unreadable(bad / "locked.stl")
     job = run(library, source)
     assert sorted(path.name for _, path in job.imported) == ["a", "c"]
@@ -155,7 +137,7 @@ def test_error_does_not_stop_the_import(library, source, unreadable):
 
 def test_link_files_become_source_links(library, source):
     """ADD-06 on import."""
-    hook = folder(source, "hook")
+    hook = put(source / "hook", "model.stl")
     (hook / "Link.url").write_text("[InternetShortcut]\nURL=https://example.com/1\n", encoding="utf-8")
     run(library, source)
     assert sidecar(library / "hook")["source_urls"] == ["https://example.com/1"]
@@ -164,7 +146,7 @@ def test_link_files_become_source_links(library, source):
 def test_progress_is_counted(library, source):
     """ADD-28."""
     for name in ("a", "b", "c"):
-        folder(source, name)
+        put(source / name, "model.stl")
     preview = preview_bulk(library, source)
     seen = []
     job = BulkJob(library, preview.candidates, label="auto-adopted",
@@ -177,12 +159,6 @@ def test_progress_is_counted(library, source):
 
 # --- web (ADD-20, ADD-22, ADD-24, ADD-28) ---------------------------------------------------------
 
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
-
 def wait_until_finished(client):
     for _ in range(200):
         page = client.get("/models/bulk-import/progress").text
@@ -194,8 +170,8 @@ def wait_until_finished(client):
 
 def test_preview_lists_candidates_with_checkboxes(client, source):
     """ADD-21, ADD-22."""
-    folder(source, "Home/clip")
-    folder(source, "A/B/C/D/Deep")
+    put(source / "Home/clip", "model.stl")
+    put(source / "A/B/C/D/Deep", "model.stl")
     page = client.get("/models/import-folder", params={"path": str(source)}).text  # ADD-48
     assert 'name="selected" value="Home/clip" checked' in page
     assert 'name="selected" value="A/B/C/D/Deep" checked' in page  # SPEC-048 DEP-11
@@ -204,8 +180,8 @@ def test_preview_lists_candidates_with_checkboxes(client, source):
 
 def test_import_only_selected_and_report(client, library, source):
     """ADD-22, ADD-24, AC-6."""
-    folder(source, "a")
-    folder(source, "b")
+    put(source / "a", "model.stl")
+    put(source / "b", "model.stl")
     response = client.post("/models/bulk-import", data={"path": str(source), "selected": ["a"]},
                            follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/models/bulk-import/progress"
@@ -217,7 +193,7 @@ def test_import_only_selected_and_report(client, library, source):
 
 def test_import_with_setting_for_all(client, library, source):
     """Q-119 B."""
-    folder(source, "Home/clip")
+    put(source / "Home/clip", "model.stl")
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Home/clip"],
                                              "category": "Imports"})
     wait_until_finished(client)
@@ -225,14 +201,14 @@ def test_import_with_setting_for_all(client, library, source):
 
 
 def test_nothing_selected(client, source):
-    folder(source, "a")
+    put(source / "a", "model.stl")
     response = client.post("/models/bulk-import", data={"path": str(source)})
     assert response.status_code == 400 and "Please select at least one folder" in response.text
 
 
 def test_source_inside_library_refused_on_page(client, library):
     """AC-8."""
-    inside = folder(library, "Home/new")
+    inside = put(library / "Home/new", "model.stl")
     page = client.get("/models/import-folder", params={"path": str(inside)})
     assert page.status_code == 400 and "rescan" in page.text
 

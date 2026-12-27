@@ -5,20 +5,10 @@ import json
 import re
 
 import pytest
-from conftest import STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, make_group, make_model, snapshot
 
 from threedbutler import keywords
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
-
-
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library_root=library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765",
-                      follow_redirects=False)
 
 
 def stored(library, name):
@@ -137,9 +127,7 @@ def test_the_side_bar_counts_a_group_once(web, library):
     make_model(library, "Home/Z", keywords=["wall"])
     for member in ("M1", "M2"):
         make_model(library, f"Home/Kit/{member}", keywords=["wall"])
-    (library / "Home" / "Kit" / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": "9a1e0c6e-0000-4000-8000-000000000c01", "title": "Kit",
-        "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Home/Kit", "9a1e0c6e-0000-4000-8000-000000000c01")
     assert [(name, count) for _, _, name, count in side_bar(web.get("/"))] == [("wall", "2")]
     assert listed(web.get("/keywords")) == {"wall": "3 models"}
 

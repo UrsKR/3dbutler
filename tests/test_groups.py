@@ -6,15 +6,12 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import make_group, make_model, put, snapshot
 
 from threedbutler import folder_fixes
 from threedbutler.folder_fixes import FixError, create_member_folders, plan_member_folders
 from threedbutler.groups import read_group_record
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 KIT = "9a1e0c6e-0000-4000-8000-000000000a01"
 CLIP = "9a1e0c6e-0000-4000-8000-000000000a02"
@@ -23,26 +20,12 @@ HOOK = "9a1e0c6e-0000-4000-8000-000000000a04"
 STL = b"solid a\nendsolid a\n"
 
 
-def make_group(library, *files, **fields):
-    directory = library / "Home" / "Kit"
-    directory.mkdir(parents=True)
-    data = {"schema_version": 1, "id": KIT, "title": "Kit", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
-    for name in files:
-        (directory / name).write_bytes(STL)
-    return directory
+def make_kit(library, *files, **fields):
+    return put(make_group(library, "Home/Kit", KIT, **fields), *files)
 
 
 def named(parts):
     return {name: {"part_name": part} for name, part in parts.items()}
-
-
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library_root=library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765",
-                      follow_redirects=False)
 
 
 def fail_for(monkeypatch, *names):
@@ -60,7 +43,7 @@ def fail_for(monkeypatch, *names):
 
 def test_a_failed_move_is_undone(library, monkeypatch):
     """AC-GRP-26, GRP-36."""
-    kit = make_group(library, "a.stl", "b.3mf", "b.stl", preview_file="a.stl", file_info=named({"a.stl": "arm"}))
+    kit = make_kit(library, "a.stl", "b.3mf", "b.stl", preview_file="a.stl", file_info=named({"a.stl": "arm"}))
     before = snapshot(kit)
     fail_for(monkeypatch, "b.stl")
     with pytest.raises(FixError) as error:
@@ -73,7 +56,7 @@ def test_a_failed_move_is_undone(library, monkeypatch):
 @pytest.mark.parametrize("step", ["write_sidecar", "write_group_record"])
 def test_a_record_that_cannot_be_written_undoes_the_move(library, monkeypatch, step):
     """GRP-36: the files alone are not enough."""
-    kit = make_group(library, "a.stl", "b.stl")
+    kit = make_kit(library, "a.stl", "b.stl")
     before = snapshot(kit)
 
     def full(*_):
@@ -88,7 +71,7 @@ def test_a_record_that_cannot_be_written_undoes_the_move(library, monkeypatch, s
 
 def test_what_cannot_be_undone_is_named(library, monkeypatch):
     """GRP-36: never "Nothing was changed" if that is not true."""
-    kit = make_group(library, "a.stl", "b.stl")
+    kit = make_kit(library, "a.stl", "b.stl")
     original = Path.rename
 
     def rename(self, target):
@@ -108,7 +91,7 @@ def test_what_cannot_be_undone_is_named(library, monkeypatch):
 
 def test_new_members_are_named_without_the_title_of_the_group(library):
     """AC-GRP-25, GRP-32: also in the preview, as it uses the same plan."""
-    kit = make_group(library, "Kit - frame.stl", "Kit - frame.txt", "Kit.stl", "Kit 2.stl", "Kitchen.stl")
+    kit = make_kit(library, "Kit - frame.stl", "Kit - frame.txt", "Kit.stl", "Kit 2.stl", "Kitchen.stl")
     assert plan_member_folders(kit) == [
         ("frame", ["Kit - frame.stl", "Kit - frame.txt"]), ("Kit", ["Kit.stl"]), ("Kit 2", ["Kit 2.stl"]),
         ("Kitchen", ["Kitchen.stl"])]
@@ -119,7 +102,7 @@ def test_new_members_are_named_without_the_title_of_the_group(library):
 
 def test_a_shortened_name_that_is_taken_gets_a_number(library):
     """GRP-32, LIB-05."""
-    kit = make_group(library, "Kit - frame.stl")
+    kit = make_kit(library, "Kit - frame.stl")
     make_model(library, "Home/Kit/Frame", files=("old.stl",))
     assert plan_member_folders(kit) == [("frame (2)", ["Kit - frame.stl"])]
 
@@ -128,7 +111,7 @@ def test_a_shortened_name_that_is_taken_gets_a_number(library):
 
 def test_tidy_name_in_the_row_of_an_own_file(web, library):
     """AC-GRP-27, GRP-16, TDY-04, TDY-05."""
-    kit = make_group(library, "x1.stl", "x1.gcode", preview_file="x1.stl", file_info=named({"x1.stl": "frame"}))
+    kit = make_kit(library, "x1.stl", "x1.gcode", preview_file="x1.stl", file_info=named({"x1.stl": "frame"}))
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl",))
     page = web.get(f"/groups/{KIT}").text
     assert re.findall(r'data-confirm="(Rename [^"]*)"', page) == [
@@ -144,7 +127,7 @@ def test_tidy_name_in_the_row_of_an_own_file(web, library):
 
 def test_tidy_name_of_an_own_file_is_refused(web, library):
     """TDY-05: a name that is taken, a name the user did not see, a file of a member, an unknown group."""
-    kit = make_group(library, "x1.stl", "Kit - Frame.stl", file_info=named({"x1.stl": "frame"}))
+    kit = make_kit(library, "x1.stl", "Kit - Frame.stl", file_info=named({"x1.stl": "frame"}))
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl",))
     before = snapshot(kit)
     address = f"/groups/{KIT}/tidy-file"
@@ -157,7 +140,7 @@ def test_tidy_name_of_an_own_file_is_refused(web, library):
 
 def test_a_failed_tidy_name_says_which_file(web, library, monkeypatch):
     """TDY-05, LIB-16."""
-    make_group(library, "x1.stl", file_info=named({"x1.stl": "frame"}))
+    make_kit(library, "x1.stl", file_info=named({"x1.stl": "frame"}))
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl",))
 
     def refuse(*_):
@@ -173,7 +156,7 @@ def test_a_failed_tidy_name_says_which_file(web, library, monkeypatch):
 @pytest.mark.parametrize("choice", ["all", "forget"])
 def test_the_thumbnail_is_automatic_when_its_member_is_gone(web, library, choice):
     """AC-GRP-20, MEM-07."""
-    kit = make_group(library, preview_file="Clip/c1.stl")
+    kit = make_kit(library, preview_file="Clip/c1.stl")
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl",))
     make_model(library, "Home/Kit/Tray", id=TRAY, files=("t1.stl",))
     assert web.post(f"/models/{CLIP}/delete", data={"choice": choice}).status_code == 303
@@ -184,7 +167,7 @@ def test_the_thumbnail_is_automatic_when_its_member_is_gone(web, library, choice
 @pytest.mark.parametrize("choice", ["all", "forget"])
 def test_the_thumbnail_of_another_member_stays(web, library, choice):
     """MEM-07: only the choice of the member that is gone is removed; otherwise the record is not touched."""
-    kit = make_group(library, preview_file="Tray/t1.stl")
+    kit = make_kit(library, preview_file="Tray/t1.stl")
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl",))
     make_model(library, "Home/Kit/Tray", id=TRAY, files=("t1.stl",))
     before = (kit / "3dbutler-group.json").read_bytes()
@@ -195,7 +178,7 @@ def test_the_thumbnail_of_another_member_stays(web, library, choice):
 @pytest.mark.parametrize(("deleted", "left"), [("c1.stl", None), ("c2.stl", "Clip/c1.stl")])
 def test_the_thumbnail_is_automatic_when_its_file_is_deleted(web, library, deleted, left):
     """AC-GRP-20, MEM-07 (Q-415): the member stays; another file of it changes nothing."""
-    kit = make_group(library, preview_file="Clip/c1.stl")
+    kit = make_kit(library, preview_file="Clip/c1.stl")
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl", "c2.stl"))
     web.get(f"/groups/{KIT}")
     assert web.post(f"/models/{CLIP}/delete-file", data={"name": deleted}).status_code == 303
@@ -211,7 +194,7 @@ def start(web, model, title):
 
 def test_a_new_group_gets_a_number_if_the_folder_is_taken(web, library):
     """AC-GRP-14, MEM-06, LIB-05."""
-    make_group(library)
+    make_kit(library)
     make_model(library, "Home/Kit/Clip", id=CLIP)
     make_model(library, "Home/Hook", id=HOOK)
     before = snapshot(library / "Home" / "Kit")
@@ -237,9 +220,7 @@ def test_a_new_group_takes_the_place_of_a_numbered_model(web, library):
 def both(library, web):
     """The model "Clip" with a group record copied into its folder."""
     directory = make_model(library, "Home/Clip", id=CLIP, title="Clip", files=("clip.stl", "lid.stl"))
-    (directory / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": KIT, "title": "Kit", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Home/Clip", KIT, title="Kit")
     return directory
 
 

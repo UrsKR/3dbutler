@@ -1,20 +1,14 @@
 """Step 1d: importing a single folder from anywhere on the disk (SPEC-004 ADD-40 to ADD-47)."""
 
-import json
 
 import pytest
-from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import NEEDS_SPACED_NAMES, STL_BYTES, make_model, sidecar, snapshot
 
 from threedbutler import importer
 from threedbutler import library as library_module
 from threedbutler.folder_import import check_source, import_folder, preview_folder
 from threedbutler.importer import ImportRejected
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
 
 
 @pytest.fixture
@@ -26,10 +20,6 @@ def source(tmp_path):
     (folder / "lid.FCStd").write_bytes(b"PK fcstd")
     (folder / "photo.jpg").write_bytes(b"jpeg")
     return folder
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 # --- preview (ADD-41, ADD-42, ADD-43) -----------------------------------------------------
@@ -238,12 +228,6 @@ def test_library_add_without_rescan(library, source, monkeypatch):
 
 
 # --- web (ADD-40, ADD-41, ADD-46, ADD-47) -------------------------------------------------
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library, 8765))
-    return TestClient(create_app(config_dir), base_url=BASE)
-
 
 def test_entry_points(client):
     """ADD-40: on the overview and in the new model dialog."""

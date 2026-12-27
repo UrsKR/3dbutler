@@ -1,37 +1,22 @@
 """Step 9c: moving a group's own model files into member folders (SPEC-043 OWN-01 to OWN-08; AC-1 to AC-7)."""
 
 import html
-import json
 import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import GROUP_FILE, client_for, make_group, make_model, snapshot
 
 from threedbutler.folder_fixes import FixError, create_member_folders, plan_member_folders
 from threedbutler.groups import read_group_record
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "http://127.0.0.1:8765"
-GROUP_FILE = "3dbutler-group.json"
 G_SAMPLES = "9a1e0c6e-0000-4000-8000-0000000005a1"
 G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 URL = "https://example.com/filament-samples"
-
-
-def make_group(root, rel, id, **fields):
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-    return directory
 
 
 def webloc(path, url):
@@ -152,8 +137,7 @@ def test_a_failure_is_undone_and_reported(dummy, monkeypatch):
 def client(config_dir, library, samples, dummy):
     make_group(library, "Home/Slatwall/Shelf", G_SHELF)
     make_model(library, "Home/Slatwall/Shelf/Cloud", files=("cloud.stl",))
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_edit_page_offers_the_action(client):

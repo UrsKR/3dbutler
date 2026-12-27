@@ -8,19 +8,15 @@ import re
 from html import unescape
 
 import pytest
-from conftest import STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_group, make_model
 from meshes import fcstd, png_image
 
 from threedbutler.filetypes import FileCategory, classify, filter_types, format_name, type_key
 from threedbutler.gcode import PrintDetails, gcode_picture, print_details
 from threedbutler.library import Library, list_files
 from threedbutler.preview import can_be_thumbnail, is_previewable, picture_source
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e15"
 SMALL = png_image(96, 96)
 LARGE = png_image(300, 300)
@@ -169,8 +165,7 @@ def test_picture_order(library):
 def client(config_dir, library):
     directory = make_model(library, "Desk/Clip", id=ID, files=())
     write(directory, "clip.gcode", gcode())
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE), directory
+    return client_for(config_dir, library), directory
 
 
 def block(page: str, name: str) -> str:
@@ -335,18 +330,12 @@ MEMBER = "9a1e0c6e-0000-4000-8000-00000000e014"
 
 @pytest.fixture
 def group_client(config_dir, library):
-    import json
-    group = library / "Desk" / "Organisers"
-    group.mkdir(parents=True)
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Organisers", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    group = make_group(library, "Desk/Organisers", GROUP)
     member = make_model(library, "Desk/Organisers/Clip", id=MEMBER, files=("clip.stl",))
     write(member, "clip.gcode", gcode())
     write(group, "tray.gcode", gcode())
     write(member, "bare.gcode", "G28\n")
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_group_rows_with_picture_have_the_preview_icon(group_client):

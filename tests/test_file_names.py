@@ -5,22 +5,13 @@ import re
 
 import pytest
 from conftest import make_model
-from fastapi.testclient import TestClient
 
 from threedbutler.library import list_files
 from threedbutler.renaming import apply_rename, plan_rename
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
 from threedbutler.tidying import plan_tidy, tidy_names, tidy_offered
-from threedbutler.web.app import create_app
 
 CLIP = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e11"
-
-
-@pytest.fixture
-def web(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
 
 
 def named(pairs):

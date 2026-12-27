@@ -3,13 +3,10 @@
 import json
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model
 
 from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -45,8 +42,7 @@ def test_unknown_value_falls_back_to_system(config_dir, tmp_path):
 @pytest.fixture
 def client(config_dir, library):
     make_model(library, "Home/Lid rack", id=ID)
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def theme(page):
@@ -97,12 +93,12 @@ def test_saving_without_the_field_keeps_the_choice(client, config_dir, library):
 
 def test_first_start_follows_the_system(config_dir):
     """APP-07: no choice on the first-start page."""
-    page = TestClient(create_app(config_dir), base_url=BASE).get("/setup")
+    page = client_for(config_dir).get("/setup")
     assert 'name="appearance"' not in page.text
     assert theme(page) == "system"
 
 
 def test_unreadable_settings_still_render(config_dir):
     (config_dir / "settings.json").write_text("{broken", encoding="utf-8")
-    page = TestClient(create_app(config_dir), base_url=BASE).get("/settings")
+    page = client_for(config_dir).get("/settings")
     assert theme(page) == "system"

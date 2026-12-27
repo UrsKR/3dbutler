@@ -1,18 +1,13 @@
 """Step 18f: inserting levels below a level (SPEC-048 DEP-20; AC-20, Q-310). In the browser: tests/ui/test_ui_18d.py."""
 
-import json
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model, snapshot, tree
 
 from threedbutler import categories
 from threedbutler.categories import RenameRefused, relocate_level, relocation_status
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 HANDLE = "9a1e0c6e-0000-4000-8000-0000000018f6"
 GROUP = "9a1e0c6e-0000-4000-8000-0000000018f7"
 DRAWERS = ("Home", "Kitchen", "Drawers")
@@ -26,11 +21,6 @@ def deep(library):
     make_model(library, "Home/Kitchen/Drawers/Small/Pull")
     make_model(library, "Home/Kitchen/Lid rack")
     return library
-
-
-def tree(root):
-    """Folders and files with their contents; folder timestamps change when a step is undone."""
-    return {str(p.relative_to(root)): p.read_bytes() if p.is_file() else None for p in sorted(root.rglob("*"))}
 
 
 def drawers(root):
@@ -120,14 +110,9 @@ def test_failure_when_creating_a_level_changes_nothing(deep, monkeypatch):
 
 @pytest.fixture
 def http(config_dir, deep):
-    group = drawers(deep) / "Knob set"
-    group.mkdir()
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Knob set", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(deep, "Home/Kitchen/Drawers/Knob set", GROUP)
     make_model(deep, "Home/Kitchen/Drawers/Knob set/Round")
-    save_settings(config_dir, Settings(deep))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, deep)
 
 
 def test_insert_through_the_panel(http, deep):

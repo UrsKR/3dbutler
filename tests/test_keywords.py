@@ -4,16 +4,13 @@ import json
 import re
 
 import pytest
-from conftest import make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import client_for, make_model, snapshot
 
 from threedbutler.editing import change_keywords, fingerprint
 from threedbutler.keywords import apply_spellings, keyword_list, rename_keyword
 from threedbutler.library import Library
 from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
 
@@ -42,7 +39,7 @@ def client(config_dir, library):
     make_model(library, "Home/Kitchen/Lid rack", id=ID, keywords=["gift"])
     make_model(library, "Home/Desk organizer", keywords=["desk", "gridfnity"])
     make_model(library, "Garden/Hook", keywords=["gridfnity", "gridfinity"])
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir)
 
 
 def change(client, **data):

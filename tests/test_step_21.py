@@ -5,15 +5,11 @@ import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler.editing import fingerprint
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 RACK = "9a1e0c6e-0000-4000-8000-000000002101"
 STAND = "9a1e0c6e-0000-4000-8000-000000002102"
 GROUP = "9a1e0c6e-0000-4000-8000-000000002103"
@@ -23,14 +19,9 @@ GROUP = "9a1e0c6e-0000-4000-8000-000000002103"
 def client(config_dir, library):
     rack = make_model(library, "Home/Lid rack", id=RACK, keywords=["gift", "Kitchen"], description="Holds lids.")
     make_model(library, "Home/Battery stand", id=STAND)
-    group = library / "Workshop" / "Tools" / "Gear Kit"
-    group.mkdir(parents=True)
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Gear Kit", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Workshop/Tools/Gear Kit", GROUP)
     make_model(library, "Workshop/Tools/Gear Kit/Core", keywords=["gears"])
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE), rack
+    return client_for(config_dir, library), rack
 
 
 def current(http, model_id=RACK):

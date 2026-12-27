@@ -1,17 +1,11 @@
 """Step 15: collapsible sections on the group and model pages, as the server renders them
 (SPEC-044 COL-01 to COL-09). The behaviour in the browser is tested in tests/ui/test_ui_15.py."""
 
-import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
 GROUP = "9a1e0c6e-0000-4000-8000-000000001501"
 CORE = "9a1e0c6e-0000-4000-8000-000000001502"
 GEARS = "9a1e0c6e-0000-4000-8000-000000001503"
@@ -21,19 +15,14 @@ BOX = "9a1e0c6e-0000-4000-8000-000000001505"
 
 @pytest.fixture
 def client(config_dir, library):
-    group = library / "Workshop" / "Gear Kit"
-    group.mkdir(parents=True)
-    (group / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": GROUP, "title": "Gear Kit", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Workshop/Gear Kit", GROUP)
     make_model(library, "Workshop/Gear Kit/Core", id=CORE, files=("a.stl", "b.stl", "c.stl"))
     make_model(library, "Workshop/Gear Kit/Gear Set", id=GEARS, files=("gear.stl",))
     make_model(library, "Workshop/Gear Kit/Spare", id=EMPTY, files=())
     make_model(library, "Workshop/Gear Box", id=BOX, files=("box.scad", "lid.scad", "box.stl", "notes.txt"),
                file_info={"box.scad": {"part_name": "Box"}, "box.stl": {"part_name": "Box"},
                           "lid.scad": {"part_name": "Lid"}})
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def member(page: str, member_id: str) -> str:

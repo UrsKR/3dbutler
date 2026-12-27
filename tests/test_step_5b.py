@@ -6,26 +6,13 @@ import plistlib
 import time
 
 import pytest
-from conftest import STL_BYTES, snapshot
-from fastapi.testclient import TestClient
+from conftest import GROUP_FILE, STL_BYTES, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.group_import import find_members, import_group
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 LABEL = "auto-adopted"
-GROUP_FILE = "3dbutler-group.json"
-
-
-def folder(base, rel, *files):
-    directory = base / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files or ("model.stl",):
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
 
 
 def read_json(path):
@@ -42,11 +29,11 @@ def outside(tmp_path):
 
 def droid7(base):
     """G-3: model files directly in the folder, and member folders."""
-    group = folder(base, "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
-    folder(group, "Core", "parts, frame.stl")
-    folder(group, "Fitted Torso", "frame-chest-a.stl")
+    group = put(base / "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
+    put(group / "Core", "parts, frame.stl")
+    put(group / "Fitted Torso", "frame-chest-a.stl")
     (group / "Fitted Torso" / "guide.pdf").write_bytes(b"%PDF")
-    gym = folder(group, "Gear Set", "gear setup.stl")
+    gym = put(group / "Gear Set", "gear setup.stl")
     (gym / "Printables.webloc").write_bytes(plistlib.dumps({"URL": "https://www.printables.com/model/2"}))
     return group
 
@@ -55,7 +42,7 @@ def shelf(base, rel="Home/Slatwall/Shelf"):
     """G-1: only member folders."""
     group = base / rel
     for name in ("4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"):
-        folder(group, name, "80 x 80 x 30mm.stl")
+        put(group / name, "80 x 80 x 30mm.stl")
     return group
 
 
@@ -64,7 +51,7 @@ def shelf(base, rel="Home/Slatwall/Shelf"):
 def test_members(outside):
     """The sub-folders with model files, with everything in them; the others are not imported."""
     group = droid7(outside)
-    folder(group, "Core/Variant", "v.stl")  # below a member: belongs to it (SPEC-059 SUB-08)
+    put(group / "Core/Variant", "v.stl")  # below a member: belongs to it (SPEC-059 SUB-08)
     (group / "Docs").mkdir()
     (group / "Docs" / "notes.txt").write_text("x")
     members, skipped = find_members(group)
@@ -114,7 +101,7 @@ def test_import_group_all_or_nothing(library, outside, unreadable):
 
 def test_group_name_collision(library, outside):
     """LIB-05: a collision suffix, as for models."""
-    folder(library, "Toys & Gaming/Miniatures/Droid7", "other.stl")
+    put(library / "Toys & Gaming/Miniatures/Droid7", "other.stl")
     group = import_group(library, droid7(outside), "Droid7", "Toys & Gaming", "Miniatures", label=LABEL)
     assert group.name != "Droid7" and group.name.startswith("Droid7")
 
@@ -125,7 +112,7 @@ def test_list_proposes_no_groups(library, outside):
     """SPEC-048 DEP-11 (GRP-29 withdrawn): the Shelf folder is a level; Droid7 with own files is asked about
     (SPEC-050 CLN-10)."""
     shelf(outside)
-    folder(outside, "Home/hook")
+    put(outside / "Home/hook", "model.stl")
     droid7(outside)
     preview = preview_bulk(library, outside)
     assert [(c.relative, c.path) for c in preview.candidates] == [
@@ -153,8 +140,8 @@ def test_one_group_offered_when_all_folders_are_directly_in_it(library, outside)
 
 
 def test_one_group_not_offered_for_deeper_folders(library, outside):
-    folder(outside, "a")
-    folder(outside, "Home/b")
+    put(outside / "a", "model.stl")
+    put(outside / "Home/b", "model.stl")
     preview = preview_bulk(library, outside, as_group=True)
     assert not preview.group_offered and preview.as_group is None
 
@@ -164,7 +151,7 @@ def test_one_group_not_offered_for_deeper_folders(library, outside):
 def test_job_with_groups_and_models(library, outside, unreadable):
     """AC-21 (ADD-24): a failing group does not stop the others."""
     good = shelf(outside)
-    folder(outside, "Home/hook")
+    put(outside / "Home/hook", "model.stl")
     bad = droid7(outside)
     hook = [c for c in preview_bulk(library, outside).candidates if c.relative == "Home/hook"]
     as_group = preview_bulk(library, good, as_group=True, category="Home / Slatwall").as_group
@@ -182,12 +169,6 @@ def test_job_with_groups_and_models(library, outside, unreadable):
 
 
 # --- web (GRP-27, GRP-28, GRP-29, GRP-31) -------------------------------------------------------
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
 
 def wait_until_finished(client):
     for _ in range(200):
@@ -223,7 +204,7 @@ def test_group_import_from_the_page(client, library, outside):
 
 def test_single_model_import_unchanged(client, library, outside):
     """ADD-48: a folder without model folders still becomes one model, shown at once."""
-    source = folder(outside, "Clip", "clip.stl")
+    source = put(outside / "Clip", "clip.stl")
     response = client.post("/models/import-folder", data={
         "path": str(source), "previewed": str(source), "title": "Clip", "category": ""},
         follow_redirects=False)
@@ -233,7 +214,7 @@ def test_single_model_import_unchanged(client, library, outside):
 def test_list_page_imports_models_with_their_path(client, library, outside):
     """SPEC-048 DEP-11 on the page (GRP-29 withdrawn): rows of models with their whole path."""
     shelf(outside)
-    folder(outside, "Home/hook")
+    put(outside / "Home/hook", "model.stl")
     page = client.get("/models/import-folder", params={"path": str(outside)}).text
     assert 'name="selected" value="Home/Slatwall/Shelf/Cloud" checked' in page
     assert "Group with" not in page

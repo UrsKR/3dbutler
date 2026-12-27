@@ -4,16 +4,12 @@ SPEC-004 ADD-12); since step 25 one field at a time (SPEC-063)."""
 import json
 
 import pytest
-from conftest import STL_BYTES, make_model, save_field, snapshot
-from fastapi.testclient import TestClient
+from conftest import STL_BYTES, client_for, make_model, save_field, sidecar, snapshot
 
 from threedbutler.editing import ConcurrentChange, InvalidSourceLinks, change_field, fingerprint
 from threedbutler.importer import ImportRejected, UploadedFile, import_model
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 CHANGES = {"description": "Printed in PETG.\nNeeds screws.", "source_urls": "https://example.org/a\n\nhttps://example.org/b\n",
            "creator_name": "Maker Max", "license": "CC BY 4.0"}
@@ -28,10 +24,6 @@ def model(library):
 def save(directory, **fields):
     for field, value in fields.items():
         change_field(directory, fingerprint(directory), field, value)
-
-
-def sidecar(directory):
-    return json.loads((directory / "3dbutler.json").read_text(encoding="utf-8"))
 
 
 # --- editing module (MOD-04, MOD-07, MOD-09, DET-05b) -----------------------------------------
@@ -120,8 +112,7 @@ def test_import_refuses_typed_non_web_link(library, tmp_path):
 
 
 def test_import_dialog_refuses_non_web_link(config_dir, library):
-    save_settings(config_dir, Settings(library, 8765))
-    client = TestClient(create_app(config_dir), base_url=BASE)
+    client = client_for(config_dir, library)
     response = client.post("/models", data={"title": "Clip", "source_urls": "javascript:alert(1)"},
                            files={"files": ("a.stl", STL_BYTES)})
     assert response.status_code == 400
@@ -133,8 +124,7 @@ def test_import_dialog_refuses_non_web_link(config_dir, library):
 
 @pytest.fixture
 def client(config_dir, library, model):
-    save_settings(config_dir, Settings(library, 8765))
-    return TestClient(create_app(config_dir), base_url=BASE)
+    return client_for(config_dir, library)
 
 
 def test_details_page_has_edit_link(client):

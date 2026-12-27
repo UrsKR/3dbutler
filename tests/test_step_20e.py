@@ -6,25 +6,16 @@ import time
 from html import unescape
 
 import pytest
-from conftest import SIDECAR, STL_BYTES, make_model, snapshot
-from fastapi.testclient import TestClient
+from conftest import SIDECAR, make_model, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, Progress, preview_bulk
 from threedbutler.groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
 from threedbutler.ignoring import ignore_files, ignore_folder, kept_separate
 from threedbutler.library import Reason, model_files, scan_library
 from threedbutler.parts import part_names
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 HINT = "can be split or combined later"
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
 
 
 def files(root):
@@ -45,12 +36,6 @@ def source(tmp_path):
     return base
 
 
-@pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url="http://127.0.0.1:8765")
-
-
 def rows(preview):
     return {r.relative: r for r in preview.rows}
 
@@ -62,9 +47,9 @@ def run(library, source, answers, selected=None, progress=None, **values):
     return job
 
 
-def finished(web):
+def finished(client):
     for _ in range(300):
-        page = web.get("/models/bulk-import/progress").text
+        page = client.get("/models/bulk-import/progress").text
         if "Import finished" in page:
             return page
         time.sleep(0.02)
@@ -241,9 +226,9 @@ def test_as_one_group(library, source):
 
 # --- piece by piece on the page (CLN-14, CLN-15) ----------------------------------------------------------
 
-def test_the_list_page(web, source):
+def test_the_list_page(client, source):
     """AC-12 (CLN-15): the hint stands once, above the list."""
-    page = web.get("/models/import-folder", params={"path": str(source)}).text
+    page = client.get("/models/import-folder", params={"path": str(source)}).text
     assert options(page, "Box") == (["", "one", "several", "group", "ignore"], "")
     assert options(page, "Dragon") == (["one", "several", "group", "ignore"], "one")
     assert options(page, "Bundle") == (["one", "several"], "one") and options(page, "Lamp") is None
@@ -251,58 +236,58 @@ def test_the_list_page(web, source):
     assert page.count(HINT) == 1 and page.index(HINT) < page.index("<table")
 
 
-def test_no_hint_without_a_choice(web, tmp_path):
+def test_no_hint_without_a_choice(client, tmp_path):
     put(tmp_path / "new", "Clip/clip.stl")
-    assert HINT not in web.get("/models/import-folder", params={"path": str(tmp_path / "new")}).text
+    assert HINT not in client.get("/models/import-folder", params={"path": str(tmp_path / "new")}).text
 
 
-def test_piece_by_piece(web, library, source):
+def test_piece_by_piece(client, library, source):
     """AC-10 (CLN-14)."""
     data = {"path": str(source), "selected": ["Box", "Dragon", "Bundle"], "answer:Box": "", "answer:Dragon": "ignore",
             "answer:Bundle": "several"}
-    web.post("/models/bulk-import", data=data)
-    page = finished(web)
+    client.post("/models/bulk-import", data=data)
+    page = finished(client)
     assert models(library) == ["Bundle/cat", "Bundle/dog"]
     assert "2 folders left" in page
     assert re.search(r'value="Box" checked', page) and re.search(r'value="Lamp"(?! checked)', page)
     assert 'name="answer:Dragon"' not in page and 'name="selected" value="Bundle"' not in page
-    again = web.get("/models/import-folder", params={"path": str(source)}).text  # left and opened again
+    again = client.get("/models/import-folder", params={"path": str(source)}).text  # left and opened again
     assert "2 folders left" in again and "Show all folders again" in again
-    web.post("/models/bulk-import", data={"path": str(source), "selected": ["Box", "Lamp"], "answer:Box": "group"})
-    page = finished(web)
+    client.post("/models/bulk-import", data={"path": str(source), "selected": ["Box", "Lamp"], "answer:Box": "group"})
+    page = finished(client)
     assert models(library) == ["Box/Lid", "Bundle/cat", "Bundle/dog", "Lamp"]
     assert "left" not in page.split("<h1>")[1] and "<select" not in page
-    assert "4 folders found" in web.get("/models/import-folder", params={"path": str(source)}).text
+    assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source)}).text
 
 
-def test_show_all_again_and_another_folder(web, source, tmp_path):
-    web.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
-    finished(web)
-    assert "3 folders left" in web.get("/models/import-folder", params={"path": str(source)}).text
-    assert "4 folders found" in web.get("/models/import-folder", params={"path": str(source), "all": "1"}).text
-    assert "4 folders found" in web.get("/models/import-folder", params={"path": str(source)}).text
+def test_show_all_again_and_another_folder(client, source, tmp_path):
+    client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
+    finished(client)
+    assert "3 folders left" in client.get("/models/import-folder", params={"path": str(source)}).text
+    assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source), "all": "1"}).text
+    assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source)}).text
 
 
-def test_nothing_answered(web, library, source):
-    page = web.post("/models/bulk-import", data={"path": str(source), "selected": ["Box"], "answer:Box": ""})
+def test_nothing_answered(client, library, source):
+    page = client.post("/models/bulk-import", data={"path": str(source), "selected": ["Box"], "answer:Box": ""})
     assert page.status_code == 400 and "Please select at least one folder and say what it is." in page.text
     assert re.search(r'value="Lamp"(?! checked)', page.text) and files(library) == []
 
 
-def test_only_do_not_import(web, library, source):
-    page = web.post("/models/bulk-import", data={"path": str(source), "selected": ["Box"], "answer:Box": "ignore"})
+def test_only_do_not_import(client, library, source):
+    page = client.post("/models/bulk-import", data={"path": str(source), "selected": ["Box"], "answer:Box": "ignore"})
     assert page.status_code == 200 and "3 folders left" in page.text and files(library) == []
 
 
-def test_do_not_import_the_last_one(web, library, tmp_path):
+def test_do_not_import_the_last_one(client, library, tmp_path):
     put(tmp_path / "new", "Box/box.3mf", "Box/Lid/lid.stl")
-    page = web.post("/models/bulk-import", data={"path": str(tmp_path / "new"), "selected": ["Box"],
+    page = client.post("/models/bulk-import", data={"path": str(tmp_path / "new"), "selected": ["Box"],
                                                  "answer:Box": "ignore"})
     assert page.url.path == "/" and "Nothing is left to import from new." in page.text and files(library) == []
 
 
-def test_update_list_keeps_ticks_and_answers(web, library, source):
-    page = web.post("/models/bulk-import", data={
+def test_update_list_keeps_ticks_and_answers(client, library, source):
+    page = client.post("/models/bulk-import", data={
         "path": str(source), "update": "1", "category": "New", "selected": ["Box", "Bundle"], "answer:Box": "group",
         "answer:Bundle": "several"}).text
     assert options(page, "Box")[1] == "group" and options(page, "Bundle")[1] == "several"
@@ -310,100 +295,100 @@ def test_update_list_keeps_ticks_and_answers(web, library, source):
     assert "<td>New</td>" in page and files(library) == []
 
 
-def test_an_answer_that_is_not_offered(web, library, source):
-    page = web.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"], "answer:Lamp": "group"})
+def test_an_answer_that_is_not_offered(client, library, source):
+    page = client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"], "answer:Lamp": "group"})
     assert page.status_code == 400 and files(library) == []
 
 
-def test_names_are_escaped(web, tmp_path):
+def test_names_are_escaped(client, tmp_path):
     put(tmp_path / "new", "R&D 'x'/box.3mf", "R&D 'x'/Lid #1/lid.stl")
-    page = web.get("/models/import-folder", params={"path": str(tmp_path / "new")}).text
+    page = client.get("/models/import-folder", params={"path": str(tmp_path / "new")}).text
     assert "R&amp;D" in page and "R&D" not in page
     name = unescape(re.search(r'<select name="(answer:[^"]*)"', page).group(1))
-    web.post("/models/bulk-import", data={"path": str(tmp_path / "new"), "selected": [name[7:]], name: "group"})
-    assert "1 group was imported" in finished(web)
+    client.post("/models/bulk-import", data={"path": str(tmp_path / "new"), "selected": [name[7:]], name: "group"})
+    assert "1 group was imported" in finished(client)
 
 
 # --- the chosen folder itself (CLN-18) ------------------------------------------------------------------------
 
-def chosen(web, folder, **data):
-    return web.post("/models/import-folder", data={
+def chosen(client, folder, **data):
+    return client.post("/models/import-folder", data={
         "path": str(folder), "previewed": str(folder), "title": folder.name, "category": "Home", **data})
 
 
-def test_the_chosen_folder_is_asked_about(web, source):
+def test_the_chosen_folder_is_asked_about(client, source):
     """AC-11: no longer always a group (GRP-27)."""
-    page = web.get("/models/import-folder", params={"path": str(source / "Box")}).text
+    page = client.get("/models/import-folder", params={"path": str(source / "Box")}).text
     assert "What is this folder?" in page and "Group with" not in page
     assert re.findall(r'name="answer" value="(\w+)"( checked)?', page) == [("one", ""), ("several", ""), ("group", "")]
     assert page.count(HINT) == 1
-    page = web.get("/models/import-folder", params={"path": str(source / "Dragon")}).text
+    page = client.get("/models/import-folder", params={"path": str(source / "Dragon")}).text
     assert ("one", " checked") in re.findall(r'name="answer" value="(\w+)"( checked)?', page)
 
 
-def test_a_clear_folder_is_not_asked_about(web, source):
-    page = web.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
+def test_a_clear_folder_is_not_asked_about(client, source):
+    page = client.get("/models/import-folder", params={"path": str(source / "Lamp")}).text
     assert "What is this folder?" not in page and "Will be created" not in page  # SPEC-061 DLG-33
 
 
-def test_the_chosen_folder_needs_an_answer(web, library, source):
-    page = chosen(web, source / "Box")
+def test_the_chosen_folder_needs_an_answer(client, library, source):
+    page = chosen(client, source / "Box")
     assert page.status_code == 400 and "Please choose what the folder is." in page.text and files(library) == []
 
 
-def test_the_chosen_folder_as_one_model(web, library, source):
-    page = chosen(web, source / "Dragon", title="Big dragon", answer="one")
+def test_the_chosen_folder_as_one_model(client, library, source):
+    page = chosen(client, source / "Dragon", title="Big dragon", answer="one")
     assert page.url.path.startswith("/models/") and models(library) == ["Home/Big dragon"]
     assert files(library / "Home/Big dragon") == ["STL/d.stl", "Supported/d.stl"]
     assert read_sidecar(library / "Home/Big dragon").keywords == []  # as any single model (ADD-48)
 
 
-def test_the_chosen_folder_as_a_group(web, library, source):
-    chosen(web, source / "Box", answer="group")
-    assert "1 group was imported: Box (1 member)" in finished(web)
+def test_the_chosen_folder_as_a_group(client, library, source):
+    chosen(client, source / "Box", answer="group")
+    assert "1 group was imported: Box (1 member)" in finished(client)
     assert models(library) == ["Home/Box/Lid"] and (library / "Home/Box" / GROUP_RECORD_NAME).is_file()
 
 
-def test_the_chosen_folder_as_several_models(web, library, source):
+def test_the_chosen_folder_as_several_models(client, library, source):
     """Its title becomes the last level of the category; unclear sub-folders are asked about afterwards."""
     put(source, "Box/Feet/STL/f.stl", "Box/Feet/3MF/f.3mf")
-    chosen(web, source / "Box", title="Boxes", answer="several")
-    page = finished(web)
+    chosen(client, source / "Box", title="Boxes", answer="several")
+    page = finished(client)
     assert models(library) == ["Home/Boxes/Lid", "Home/Boxes/box"]
     assert "1 folder left" in page and options(page, "Feet") == (["one", "several", "group", "ignore"], "one")
-    web.post("/models/bulk-import", data={"path": str(source / "Box"), "selected": ["Feet"], "answer:Feet": "one"})
-    assert "left" not in finished(web).split("<h1>")[1]
+    client.post("/models/bulk-import", data={"path": str(source / "Box"), "selected": ["Feet"], "answer:Feet": "one"})
+    assert "left" not in finished(client).split("<h1>")[1]
     assert models(library) == ["Home/Boxes/Feet", "Home/Boxes/Lid", "Home/Boxes/box"]
-    assert "What is this folder?" in web.get("/models/import-folder", params={"path": str(source / "Box")}).text
+    assert "What is this folder?" in client.get("/models/import-folder", params={"path": str(source / "Box")}).text
 
 
-def test_update_preview_keeps_the_answer(web, source):
-    page = web.get("/models/import-folder", params={"path": str(source / "Box"), "previewed": str(source / "Box"),
+def test_update_preview_keeps_the_answer(client, source):
+    page = client.get("/models/import-folder", params={"path": str(source / "Box"), "previewed": str(source / "Box"),
                                                     "title": "Box", "category": "New", "answer": "group"}).text
     assert 'value="group" checked' in page and "New: New." in page
 
 
-def test_the_chosen_folder_into_a_group(web, library, source):
+def test_the_chosen_folder_into_a_group(client, library, source):
     """SPEC-035 MEM-04: only as one model."""
     make_model(library, "Set/A")
     group = GroupRecord.new("Set")
     write_group_record(library / "Set", group)
-    web.post("/rescan")
-    page = web.get("/models/import-folder", params={"path": str(source / "Box"), "group": group.id}).text
+    client.post("/rescan")
+    page = client.get("/models/import-folder", params={"path": str(source / "Box"), "group": group.id}).text
     assert re.findall(r'name="answer" value="(\w+)"', page) == ["one"]
-    page = chosen(web, source / "Box", answer="group", group=group.id)
+    page = chosen(client, source / "Box", answer="group", group=group.id)
     assert page.status_code == 400 and "cannot be imported into a group" in unescape(page.text)
-    chosen(web, source / "Box", answer="one", group=group.id)
+    chosen(client, source / "Box", answer="one", group=group.id)
     assert models(library) == ["Set/A", "Set/Box"]
 
 
-def test_an_ignored_folder_is_explained(web, source):
+def test_an_ignored_folder_is_explained(client, source):
     ignore_folder(source / "Lamp")
-    page = web.get("/models/import-folder", params={"path": str(source / "Lamp")})
+    page = client.get("/models/import-folder", params={"path": str(source / "Lamp")})
     assert "ignored" in page.text and "Import selected" not in page.text
 
 
-def test_an_import_that_finishes_while_the_page_is_built(web, library):
+def test_an_import_that_finishes_while_the_page_is_built(client, library):
     """The page must not say "finished" without the list of what is left, since it is not fetched again then."""
     class Job(BulkJob):
         asked = 0
@@ -417,6 +402,6 @@ def test_an_import_that_finishes_while_the_page_is_built(web, library):
         def finished(self, value):
             pass
 
-    web.app.state.butler.bulk_job = Job(library, [], "auto-adopted")
-    page = web.get("/models/bulk-import/progress").text
+    client.app.state.butler.bulk_job = Job(library, [], "auto-adopted")
+    page = client.get("/models/bulk-import/progress").text
     assert "Import finished" not in page and 'hx-trigger="every 1s"' in page

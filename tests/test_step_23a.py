@@ -3,12 +3,10 @@
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import client_for, make_group, make_model
 
 from threedbutler.ignoring import ignore_folder
-from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
+from threedbutler.settings import load_settings
 
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e40"
 DIALOG = {"X-Dialog": "1"}
@@ -17,8 +15,7 @@ DIALOG = {"X-Dialog": "1"}
 @pytest.fixture
 def web(config_dir, library):
     make_model(library, "Vase", id=ID)
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765", follow_redirects=False)
+    return client_for(config_dir, library, follow_redirects=False)
 
 
 def test_saving_returns_to_the_page_below(web, library, config_dir):
@@ -72,7 +69,7 @@ def test_the_page(web, tmp_path):
     section = page.split("<main>")[1]
     assert section.index("Launcher") < section.index("data-cancel") < section.index('class="primary"')  # at the end
     assert re.search(r'href="/settings"[^>]* data-dialog', web.get("/").text)
-    first = TestClient(create_app(tmp_path / "first start"), base_url="http://127.0.0.1:8765")  # SET-05, Q-476
+    first = client_for(tmp_path / "first start")  # SET-05, Q-476
     assert "data-cancel" not in first.get("/setup").text.split("<main>")[1]  # nothing to go back to yet
 
 
@@ -99,7 +96,7 @@ def test_forget_a_model(web, library):
 def test_forgetting_the_last_member(web, library):
     """The group folder keeps its content."""
     member = make_model(library, "Set/Part", id=ID[:-1] + "1")
-    (library / "Set" / "3dbutler-group.json").write_text('{"id": "g", "title": "Set"}', encoding="utf-8")
+    make_group(library, "Set")
     web.post("/rescan")
     web.post(f"/models/{ID[:-1]}1/delete", data={"choice": "forget"})
     assert (member / "3dbutler.json").is_file() and (member / "model.stl").is_file()

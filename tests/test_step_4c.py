@@ -1,34 +1,13 @@
 """Step 4c: one "Add folder" action (SPEC-004 ADD-40, ADD-46 c, ADD-48; AC-21, AC-22) and the "Add"
 menu in the overview's top bar (SPEC-005 OVR-17)."""
 
-import pytest
-from conftest import STL_BYTES
-from fastapi.testclient import TestClient
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
-BASE = "http://127.0.0.1:8765"
-
-
-@pytest.fixture
-def client(config_dir, library):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
-
-
-def folder(base, rel, *files):
-    directory = base / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
+from conftest import put
 
 
 def test_folder_with_model_files_gives_single_preview(client, tmp_path):
     """AC-21: one model, editable title."""
-    clip = folder(tmp_path / "src", "Clip", "clip.stl")
-    folder(clip, "Variant", "v.stl")  # its sub-folders are not imported (ADD-43)
+    clip = put(tmp_path / "src" / "Clip", "clip.stl")
+    put(clip / "Variant", "v.stl")  # its sub-folders are not imported (ADD-43)
     page = client.get("/models/import-folder", params={"path": str(clip)}).text
     assert 'id="title"' in page and 'value="Clip"' in page
     assert 'name="selected"' not in page
@@ -37,8 +16,8 @@ def test_folder_with_model_files_gives_single_preview(client, tmp_path):
 def test_folder_with_model_folders_below_gives_list(client, tmp_path):
     """AC-21: the list of ADD-21."""
     downloads = tmp_path / "Downloads"
-    folder(downloads, "a", "a.stl")
-    folder(downloads, "b", "b.stl")
+    put(downloads / "a", "a.stl")
+    put(downloads / "b", "b.stl")
     page = client.get("/models/import-folder", params={"path": str(downloads)}).text
     assert 'name="selected" value="a" checked' in page and 'name="selected" value="b" checked' in page
     assert 'id="title"' not in page
@@ -71,7 +50,7 @@ def test_old_bulk_address_forwards(client, tmp_path):
 def test_update_list_keeps_the_list(client, tmp_path):
     """Q-119 B on the merged page: the category for all."""
     downloads = tmp_path / "Downloads"
-    folder(downloads, "Home/a", "a.stl")
+    put(downloads / "Home/a", "a.stl")
     page = client.get("/models/import-folder", params={"path": str(downloads), "category": "Imports"}).text
     assert 'name="selected" value="Home/a"' in page and "<td>Imports</td>" in page
 

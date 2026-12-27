@@ -4,29 +4,16 @@ import json
 import re
 
 import pytest
-from conftest import SIDECAR, STL_BYTES, make_model
-from fastapi.testclient import TestClient
+from conftest import SIDECAR, make_model, put, tree
 
 from threedbutler import combining
 from threedbutler.combining import CombineRefused, combinable, combine, propose
 from threedbutler.groups import GROUP_RECORD_NAME
 from threedbutler.ignoring import IGNORE_NAME, ignore_folder, keep_separate, kept_separate
 from threedbutler.library import Library, Reason, scan_library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 A, B = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e30", "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e31"
-
-
-def put(root, *names):
-    for name in names:
-        (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(STL_BYTES)
-
-
-def tree(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 def files(root):
@@ -43,12 +30,6 @@ def hidden(page):
 
 
 @pytest.fixture
-def web(library, config_dir):
-    save_settings(config_dir, Settings(library))
-    return TestClient(create_app(config_dir), base_url="http://127.0.0.1:8765")
-
-
-@pytest.fixture
 def dragon(library):
     """AC-9."""
     make_model(library, "Dragon/STL", id=A, files=("dragon.stl", "wing.stl"), creator_name="Ann", keywords=["red"],
@@ -62,13 +43,13 @@ def dragon(library):
 
 # --- which folders are asked about ---------------------------------------------------------------------------------
 
-def test_adopted_kinds_are_asked_about_and_stay_in_the_library(dragon, library, web):
+def test_adopted_kinds_are_asked_about_and_stay_in_the_library(dragon, library, client):
     """U4: until the answer, the models are shown as before."""
     lib = Library(library)
     assert asked(library) == [("Dragon", Reason.MODELS)] and len(lib.models) == 2 and lib.problems == []
-    page = web.get("/").text
+    page = client.get("/").text
     assert "not sure about 1 folder." in page
-    page = web.get("/sort").text
+    page = client.get("/sort").text
     assert "Do these belong together?" in page and re.search(r'value="one"[^>]* checked', page)
     assert "Keep them separate" in page and "A group of related models" in page and 'value="ignore"' not in page and "lost" not in page
 
@@ -122,24 +103,24 @@ def test_part_names_follow(library):
         "3MF/model.stl": "3MF"}
 
 
-def test_combine_from_the_question(dragon, library, web):
+def test_combine_from_the_question(dragon, library, client):
     """AC-9."""
     before = files(library)
-    page = web.post("/sort", data={**hidden(web.get("/sort").text), "answer": "one"}).text
+    page = client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "one"}).text
     for text in ("Ann", "Bob", "CC0", "Wing", "STL/dragon.stl", "Supported", "big"):
         assert text in page
     assert (dragon / "STL" / SIDECAR).exists()
-    refused = web.post("/combine", data=hidden(page))
+    refused = client.post("/combine", data=hidden(page))
     assert refused.status_code == 400 and "Please choose the creator." in refused.text
-    page = web.post("/combine", data={**hidden(page), "creator_name": "0"}).text
+    page = client.post("/combine", data={**hidden(page), "creator_name": "0"}).text
     assert "Dragon is one model now." in page and "knows what all folders are." in page
     lib = Library(library)
     assert [(m.title, m.record.creator_name, m.record.keywords) for m in lib.models] == [("Dragon", "Ann", ["red", "big"])]
     assert len(lib.models[0].files) == 3 and files(library) == before and lib.questions == []
 
 
-def test_a_group(dragon, library, web):
-    web.post("/sort", data={**hidden(web.get("/sort").text), "answer": "group"})
+def test_a_group(dragon, library, client):
+    client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "group"})
     lib = Library(library)
     assert [m.title for m in lib.groups[0].member_models] == ["STL", "Supported"]
     assert lib.get(A).record.creator_name == "Ann" and lib.questions == []
@@ -155,48 +136,48 @@ def test_kinds_in_a_group(dragon, library):
     assert [m.title for m in Library(library).groups[0].member_models] == ["Dragon"]
 
 
-def test_keep_them_separate(dragon, library, web):
+def test_keep_them_separate(dragon, library, client):
     """AC-9, CLN-06, Q-343: listed in the settings, with "Ask again"."""
     put(library, "Dragon/3MF/d.3mf")
-    page = web.post("/sort", data={**hidden(web.get("/sort").text), "answer": "several"}).text
+    page = client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "several"}).text
     assert "in the settings" in page
     lib = Library(library)
     assert asked(library) == [] and [m.title for m in lib.models] == ["3MF", "STL", "Supported"]
-    assert "Ask again about Dragon" in web.get("/settings").text and "Models kept separate" in web.get("/settings").text
-    web.post("/problems/fix", data={"action": "ask-again", "kind": "separate", "path": "Dragon", "next": "/settings"})
+    assert "Ask again about Dragon" in client.get("/settings").text and "Models kept separate" in client.get("/settings").text
+    client.post("/problems/fix", data={"action": "ask-again", "kind": "separate", "path": "Dragon", "next": "/settings"})
     assert asked(library) == [("Dragon", Reason.MODELS)] and not (dragon / IGNORE_NAME).exists()
-    assert "Models kept separate" not in web.get("/settings").text
+    assert "Models kept separate" not in client.get("/settings").text
 
 
 # --- by hand (CLN-13) ---------------------------------------------------------------------------------------------
 
-def test_combine_by_hand(library, web):
+def test_combine_by_hand(library, client):
     make_model(library, "Toys/Robot/Left arm", files=("l.stl",))
     make_model(library, "Toys/Robot/Right arm", files=("r.stl",))
     make_model(library, "Toys/Ball")
     link = 'href="/combine?path=Toys/Robot"'
-    assert link in web.get("/?cat=Toys/Robot").text and link in web.get("/?cat=toys/robot").text
+    assert link in client.get("/?cat=Toys/Robot").text and link in client.get("/?cat=toys/robot").text
     for other in ("/", "/?cat=Toys", "/?cat=Toys/Robot&q=arm"):
-        assert "/combine" not in web.get(other).text
-    page = web.get("/combine?path=Toys/Robot").text
+        assert "/combine" not in client.get(other).text
+    page = client.get("/combine?path=Toys/Robot").text
     assert "Left arm" in page and "Right arm" in page and 'href="/?cat=Toys/Robot"' in page
-    page = web.post("/combine", data=hidden(page), follow_redirects=False)
+    page = client.post("/combine", data=hidden(page), follow_redirects=False)
     assert page.headers["location"].startswith("/models/")
     record = read_sidecar(library / "Toys" / "Robot")
     assert record.file_info["Left arm/l.stl"]["part_name"] == "Left arm"
 
 
 @pytest.mark.parametrize("extra", ["Robot/loose.stl", "Robot/notes.txt", "Robot/New/n.stl", "Robot/Set/Leg/l.stl"])
-def test_only_levels_with_nothing_but_models(library, web, extra):
+def test_only_levels_with_nothing_but_models(library, client, extra):
     make_model(library, "Robot/A")
     make_model(library, "Robot/B")
     assert combinable(library / "Robot")
     put(library, extra)
-    assert not combinable(library / "Robot") and "/combine" not in web.get("/?cat=Robot").text
-    assert web.get("/combine?path=Robot").status_code == 404
+    assert not combinable(library / "Robot") and "/combine" not in client.get("/?cat=Robot").text
+    assert client.get("/combine?path=Robot").status_code == 404
 
 
-def test_what_cannot_be_combined(library, web):
+def test_what_cannot_be_combined(library, client):
     make_model(library, "One/A")
     make_model(library, "Two/A")
     make_model(library, "Two/A/Inner")
@@ -204,7 +185,7 @@ def test_what_cannot_be_combined(library, web):
     make_model(library, "Bad/A")
     (make_model(library, "Bad/B") / SIDECAR).write_text("{", encoding="utf-8")
     for folder in ("One", "Two", "Bad", ".", "..", "Nothing", ""):
-        assert web.get("/combine", params={"path": folder}).status_code == 404
+        assert client.get("/combine", params={"path": folder}).status_code == 404
 
 
 def test_the_separate_note_goes(library):
@@ -217,11 +198,11 @@ def test_the_separate_note_goes(library):
 
 # --- safe ---------------------------------------------------------------------------------------------------------
 
-def test_a_changed_folder_is_not_combined(dragon, library, web):
-    page = web.get("/combine?path=Dragon").text
+def test_a_changed_folder_is_not_combined(dragon, library, client):
+    page = client.get("/combine?path=Dragon").text
     put(library, "Dragon/STL/new.stl")
     before = tree(library)
-    answer = web.post("/combine", data={**hidden(page), "creator_name": "0"})
+    answer = client.post("/combine", data={**hidden(page), "creator_name": "0"})
     assert answer.status_code == 409 and "has changed" in answer.text and "new.stl" in answer.text
     assert tree(library) == before
 
@@ -251,9 +232,9 @@ def test_choices_are_checked(dragon, library):
     assert tree(library) == before
 
 
-def test_no_settings_section_without_entries(library, web):
+def test_no_settings_section_without_entries(library, client):
     make_model(library, "Orc")
-    assert "Ignored files and folders" not in web.get("/settings").text
+    assert "Ignored files and folders" not in client.get("/settings").text
 
 
 # --- found when checking the step again ---------------------------------------------------------------------------
@@ -267,30 +248,30 @@ def test_hidden_and_ignored_folders_keep_their_records(dragon, library):
     assert not (dragon / "STL" / SIDECAR).exists()
 
 
-def test_an_unreadable_record_is_explained(dragon, library, web):
+def test_an_unreadable_record_is_explained(dragon, library, client):
     (dragon / "STL" / SIDECAR).write_text("{", encoding="utf-8")
     before = tree(library)
-    page = web.post("/sort", data={**hidden(web.get("/sort").text), "answer": "one"})
+    page = client.post("/sort", data={**hidden(client.get("/sort").text), "answer": "one"})
     assert page.status_code == 409 and "could not be read" in page.text and "Do these belong together?" in page.text
     assert tree(library) == before
 
 
-def test_a_level_changed_meanwhile_is_explained(library, web):
+def test_a_level_changed_meanwhile_is_explained(library, client):
     make_model(library, "Robot/A")
     make_model(library, "Robot/B")
-    page = web.get("/combine?path=Robot").text
+    page = client.get("/combine?path=Robot").text
     put(library, "Robot/loose.stl")
     before = tree(library)
-    answer = web.post("/combine", data=hidden(page))
+    answer = client.post("/combine", data=hidden(page))
     assert answer.status_code == 200 and "Robot can no longer be combined. Nothing was changed." in answer.text
     assert tree(library) == before
 
 
-def test_a_choice_is_asked_again_after_a_change(dragon, library, web):
+def test_a_choice_is_asked_again_after_a_change(dragon, library, client):
     """The number of the chosen value may stand for another one now."""
-    page = web.get("/combine?path=Dragon").text
+    page = client.get("/combine?path=Dragon").text
     make_model(library, "Dragon/3MF", creator_name="Zoe")
-    answer = web.post("/combine", data={**hidden(page), "creator_name": "0"})
+    answer = client.post("/combine", data={**hidden(page), "creator_name": "0"})
     assert answer.status_code == 409 and "Zoe" in answer.text and " checked" not in answer.text
 
 

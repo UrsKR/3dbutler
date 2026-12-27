@@ -1,21 +1,15 @@
 """Step 5f: managing group membership (SPEC-035 MEM-01 to MEM-07, AC-1 to AC-7; Q-132 to Q-134)."""
 
 import html
-import json
 import re
 
 import pytest
-from conftest import make_model
-from fastapi.testclient import TestClient
+from conftest import GROUP_FILE, client_for, make_group, make_model, tree
 
 from threedbutler.groups import read_group_record
 from threedbutler.library import Library
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
-GROUP_FILE = "3dbutler-group.json"
 G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
@@ -23,15 +17,6 @@ CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
 HOOKS = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e74"
 HOOK = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e75"
 LID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e76"
-
-
-def make_group(root, rel, id, **fields):
-    directory = root / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name, "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00", **fields}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-    return directory
 
 
 @pytest.fixture
@@ -51,8 +36,7 @@ def collection(library):
 
 @pytest.fixture
 def client(config_dir, collection):
-    save_settings(config_dir, Settings(collection))
-    return TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    return client_for(config_dir, collection)
 
 
 def cards(page):
@@ -61,10 +45,6 @@ def cards(page):
 
 def text(response):
     return html.unescape(response.text)
-
-
-def contents(directory):
-    return {str(p.relative_to(directory)): p.read_bytes() for p in sorted(directory.rglob("*")) if p.is_file()}
 
 
 def move(client, model_id, **data):
@@ -111,14 +91,14 @@ def test_group_has_no_grouping_page(client):
 
 def test_start_group_from_model(client, collection):
     """AC-1."""
-    before = contents(collection / "Home/Kitchen/Lid rack")
+    before = tree(collection / "Home/Kitchen/Lid rack")
     response = move(client, LID, target="new-group", group_title="Kitchen helpers")
     assert response.status_code == 303
     group_dir = collection / "Home/Kitchen/Kitchen helpers"
     record = read_group_record(group_dir)
     assert response.headers["location"] == f"/groups/{record.id}"
     assert record.title == "Kitchen helpers"
-    assert contents(group_dir / "Lid rack") == before
+    assert tree(group_dir / "Lid rack") == before
     assert not (collection / "Home/Kitchen/Lid rack").exists()
     page = client.get("/").text
     assert "Kitchen helpers" in cards(page) and "Lid rack" not in cards(page)
@@ -128,11 +108,11 @@ def test_start_group_from_model(client, collection):
 
 def test_start_group_with_the_model_title(client, collection):
     """AC-2: group folder and member folder of the same name."""
-    before = contents(collection / "Home/Kitchen/Lid rack")
+    before = tree(collection / "Home/Kitchen/Lid rack")
     assert move(client, LID, target="new-group", group_title="Lid rack").status_code == 303
     group_dir = collection / "Home/Kitchen/Lid rack"
     assert (group_dir / GROUP_FILE).is_file()
-    assert contents(group_dir / "Lid rack") == before
+    assert tree(group_dir / "Lid rack") == before
     assert read_sidecar(group_dir / "Lid rack").title == "Lid rack"
 
 
@@ -354,8 +334,7 @@ def test_member_move_page_says_how_to_leave_the_group(config_dir, library):
     """MEM-03 with a single group in the library: the way out of the group is named on the page."""
     make_group(library, "Toys/Minis/Droid7", G_DUMMY)
     make_model(library, "Toys/Minis/Droid7/Core", id=CORE, files=("frame.stl",))
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache"), base_url=BASE)
+    client = client_for(config_dir, library)
     page = text(client.get(f"/models/{CORE}/group"))
     assert "Member of the group “Droid7”. To take it out of the group, change its category on its page." in page
     assert 'value="category"' not in page  # SPEC-048 DEP-17

@@ -6,15 +6,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
+from conftest import client_for
 
 from threedbutler import cli, system
 from threedbutler.launchers import LauncherError, Launchers
-from threedbutler.settings import Settings, save_settings
 from threedbutler.system import error_dialog_command
-from threedbutler.web.app import create_app
 
-BASE = "http://127.0.0.1:8765"
 HICOLOR = Path(__file__).parent.parent / "src" / "threedbutler" / "icons" / "hicolor"
 SIZES = sorted(p.name for p in HICOLOR.iterdir() if p.is_dir())
 
@@ -185,8 +182,7 @@ def test_other_systems_follow(tmp_path):
 def test_settings_page(config_dir, tmp_path, linux):
     library = tmp_path / "library"
     library.mkdir()
-    save_settings(config_dir, Settings(library))
-    client = TestClient(create_app(config_dir, cache_dir=config_dir / "cache", launchers=linux), base_url=BASE)
+    client = client_for(config_dir, library, launchers=linux)
     assert "applications menu" in client.get("/settings").text
     client.post("/settings/launcher", data={"action": "create"})
     assert f"A launcher exists: {linux.location()}" in client.get("/settings").text

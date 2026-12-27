@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import ClassVar
 
 import pytest
-from conftest import make_model
+from conftest import BASE, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler import cli, window
@@ -22,7 +22,6 @@ from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE = "http://127.0.0.1:8765"
 URL = "http://127.0.0.1:8765/"
 
 
