@@ -1,10 +1,11 @@
-"""Choosing the library folder in a real browser (SET-07, SET-09 to SET-18)."""
+"""Choosing the library folder in a real browser (specs/areas/settings.md, SET-07 to SET-18)."""
 
 import pytest
 from conftest import make_model
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
+
 
 
 @pytest.fixture
@@ -26,7 +27,7 @@ def folders(tmp_path):
 
 
 def test_pick_library_directory(page, live, folders):
-    """SET-09 AC-SET-11, SET-11, SET-14/14 AC-SET-12."""
+    """AC-SET-11, AC-SET-12 (SET-09, SET-11, SET-14)."""
     base, _ = folders
     page.goto(live + "/settings")
     field = page.get_by_label("Library folder")
@@ -47,7 +48,7 @@ def test_pick_library_directory(page, live, folders):
 
 
 def test_cancel_leaves_field_unchanged(page, live, folders):
-    """SET-07, SET-09 AC-SET-11."""
+    """AC-SET-11 (SET-09)."""
     base, _ = folders
     page.goto(live + "/settings")
     field = page.get_by_label("Library folder")
@@ -68,7 +69,7 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
     page.locator(".field-error", has_text="not a folder").wait_for()
 
 
-# --- step 1c -----------------------------------------------------------------------------
+# --- folders that are created (SET-15, SET-18) --------------------------------------------------------------
 
 def test_missing_library_path_shows_notice(page, live, tmp_path):
     """SET-15."""
@@ -79,8 +80,8 @@ def test_missing_library_path_shows_notice(page, live, tmp_path):
     page.locator(".field-notice", has_text="will be created").wait_for()
 
 
-def test_picker_new_folder(page, live, folders):
-    """SET-18 AC-DLG-06."""
+def test_a_folder_created_while_choosing(page, live, folders):
+    """SET-18."""
     base, _ = folders
     page.goto(live + "/settings")
     page.get_by_label("Library folder").fill(str(base))

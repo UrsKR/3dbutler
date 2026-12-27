@@ -8,6 +8,7 @@ from html import unescape
 import pytest
 from conftest import STL_BYTES, client_for, make_group, make_model
 from meshes import LARGE, binary_stl, fcstd, gcode, obj
+from project_files import ROOT
 
 from threedbutler.library import list_files
 from threedbutler.preview import (
@@ -28,6 +29,7 @@ G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
 CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 GYM = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
+STATIC = ROOT / "src" / "threedbutler" / "web" / "static"
 
 
 @pytest.fixture
@@ -43,6 +45,14 @@ def cached_client(config_dir, library, cache_dir):
 def viewer(page_text):
     start = page_text.index('class="viewer')
     return page_text[start:page_text.index("</section>", start)]
+
+
+def view(web, address):
+    """What the view shows at first, and the marked rows."""
+    page = web.get(address).text
+    name = re.search(r'class="viewer-name" title="([^"]*)"', page)
+    rows = [row for row in page.split("<tr>") if 'class="thumb-badge"' in row]
+    return name and name[1], page, rows
 
 
 def png(width: int = 2, height: int = 1) -> bytes:
@@ -72,14 +82,6 @@ def gcode_client(config_dir, library):
     directory = make_model(library, "Desk/Clip", id=ID, files=())
     write(directory, "clip.gcode", gcode())
     return client_for(config_dir, library), directory
-
-
-def view(web, address):
-    """What the view shows at first, and the marked rows."""
-    page = web.get(address).text
-    name = re.search(r'class="viewer-name" title="([^"]*)"', page)
-    rows = [row for row in page.split("<tr>") if 'class="thumb-badge"' in row]
-    return name and name[1], page, rows
 
 
 def group(library, **fields):
@@ -338,3 +340,11 @@ def test_group_picture_only_for_gcode_files_of_the_group(gcode_group_client):
     assert gcode_group_client.get(f"/groups/{GROUP}/picture/Clip/bare.gcode").status_code == 404
     assert gcode_group_client.get(f"/groups/{GROUP}/picture/Clip/clip.stl").status_code == 404
     assert gcode_group_client.get(f"/groups/{GROUP}/picture/../x.gcode").status_code == 404
+
+
+# --- OBJ files (PRV-01) -------------------------------------------------------------------------------------
+
+def test_viewer_uses_the_obj_loader():
+    viewer = (STATIC / "viewer.js").read_text(encoding="utf-8")
+    assert 'import { OBJLoader } from "three/addons/loaders/OBJLoader.js";' in viewer
+    assert re.search(r'format === "obj"', viewer)

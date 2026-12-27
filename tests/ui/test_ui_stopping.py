@@ -1,5 +1,4 @@
-"""Step 8a in a real browser: quitting from the web interface and pages left open
-(SPEC-016 LCH-08, LCH-14, AC-8, AC-11)."""
+"""Quitting and pages left open, in a real browser (specs/areas/settings.md, LCH-08, LCH-14)."""
 
 import threading
 import time
@@ -15,6 +14,7 @@ from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
+
 STOPPED = "3D Butler has stopped. Start it again to continue."
 AGAIN = "3D Butler is running again."
 
@@ -72,7 +72,7 @@ def test_cancel_keeps_running(page, live):
 
 
 def test_quit_shows_notice_in_place(page, live):
-    """AC-8, Q-174: the page stays, covered by the notice; after a restart it offers Reload."""
+    """AC-SET-23 (LCH-14): the page stays, covered by the notice; after a restart it offers Reload."""
     page.goto(f"{live.url}/settings")
     quit_from(page)
     notice = page.locator(".liveness-notice")
@@ -91,7 +91,7 @@ def test_quit_shows_notice_in_place(page, live):
 
 
 def test_other_tab_notices(context, live):
-    """AC-11: a second page shows the notice when 3D Butler is stopped from the first."""
+    """AC-SET-23 (LCH-14): a second page shows the notice when 3D Butler is stopped from the first."""
     first, second = context.new_page(), context.new_page()
     first.goto(live.url)
     second.goto(f"{live.url}/settings")

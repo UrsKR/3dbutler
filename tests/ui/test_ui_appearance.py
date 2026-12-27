@@ -1,12 +1,12 @@
-"""The appearance in a real browser (SPEC-032)."""
+"""Light and dark in a real browser (specs/areas/guidance.md, APR-01 to APR-04)."""
 
 import pytest
 from conftest import make_model
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
-ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 
+ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 # Collects text whose contrast against its effective background is below 4.5:1 (WCAG AA).
 CONTRAST_CHECK = """
 () => {
@@ -41,6 +41,8 @@ CONTRAST_CHECK = """
   return failures;
 }
 """
+PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/settings", "/models/new",
+         "/models/import-folder", "/models/unknown", "/?cat=Home"]
 
 
 @pytest.fixture
@@ -65,7 +67,7 @@ def is_dark(page):
 
 
 def test_follow_system_switches_without_reload(page, live):
-    """APP-03 AC-3."""
+    """APR-02 AC-DLG-15."""
     url, _, _ = live
     page.emulate_media(color_scheme="dark")
     page.goto(url)
@@ -77,7 +79,7 @@ def test_follow_system_switches_without_reload(page, live):
 
 
 def test_choice_overrides_system(page, live):
-    """APP-01, AC-1: choosing on the settings page applies immediately."""
+    """APR-01, AC-DLG-16: choosing on the settings page applies immediately."""
     url, _, _ = live
     page.emulate_media(color_scheme="light")
     page.goto(url + "/settings")
@@ -92,13 +94,9 @@ def test_choice_overrides_system(page, live):
     assert not is_dark(page)
 
 
-PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/settings", "/models/new",
-         "/models/import-folder", "/models/unknown", "/?cat=Home"]
-
-
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_contrast(page, live, scheme):
-    """APP-05 AC-4: text contrast at least 4.5:1 on the main pages, in both appearances."""
+    """APR-04 AC-DLG-17: text contrast at least 4.5:1 on the main pages, in both appearances."""
     url, _, _ = live
     page.emulate_media(color_scheme=scheme)
     failures = {}

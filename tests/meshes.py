@@ -1,4 +1,4 @@
-"""Real STL and 3MF files for preview tests (SPEC-009): cubes of a given edge length in mm."""
+"""Real STL and 3MF files for preview tests (specs/areas/previews.md): cubes of a given edge length in mm."""
 
 import base64
 import struct
@@ -89,7 +89,7 @@ def png_image(width: int = 4, height: int = 4, rgb=(40, 120, 200)) -> bytes:
 
 
 def fcstd(path: Path, picture: bytes | None = None) -> Path:
-    """A FreeCAD file as FreeCAD writes it: a zip archive, optionally with its preview picture (SPEC-012)."""
+    """A FreeCAD file as FreeCAD writes it: a zip archive, optionally with its preview picture."""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("Document.xml", '<?xml version="1.0" encoding="utf-8"?><Document SchemaVersion="4"/>')
         if picture is not None:
@@ -98,7 +98,7 @@ def fcstd(path: Path, picture: bytes | None = None) -> Path:
 
 
 def obj(path: Path, size: float = 20.0, offset=(0, 0, 0), header: str = "") -> Path:
-    """A Wavefront OBJ cube (SPEC-020); header lines (e.g. 'mtllib missing.mtl') come first."""
+    """A Wavefront OBJ cube; header lines (e.g. 'mtllib missing.mtl') come first."""
     lines = [header] if header else []
     lines += [f"v {x:g} {y:g} {z:g}" for x, y, z in _vertices(size, offset)]
     lines += [f"f {a + 1} {b + 1} {c + 1}" for a, b, c in _FACES]
@@ -108,7 +108,7 @@ def obj(path: Path, size: float = 20.0, offset=(0, 0, 0), header: str = "") -> P
 
 def f3d(path: Path, picture: bytes | None = None, folder: str = "FusionAssetName[Active]") -> Path:
     """A Fusion archive as found in the collection: a zip archive, optionally with its preview picture
-    `<folder>/Previews/small.png` (SPEC-023 FUS-04)."""
+    `<folder>/Previews/small.png`."""
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("Manifest.dat", "x")
         archive.writestr(f"{folder}/Manifest.dat", "x")

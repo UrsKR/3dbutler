@@ -1,11 +1,25 @@
-"""NFR-11: grammatically correct texts, singular and plural after numbers."""
+"""Texts (specs/areas/vision.md, NFR-11)."""
+
+import re
 
 import pytest
 from conftest import client_for, make_model
 
+from threedbutler import cli
 from threedbutler.settings import Settings, save_settings
 from threedbutler.text import plural
 from threedbutler.web.app import create_app, filesize
+
+
+@pytest.fixture
+def hook_web(library, config_dir):
+    make_model(library, "Hook", title="Hook")
+    return client_for(config_dir, library, follow_redirects=False)
+
+
+def visible(page: str) -> str:
+    """The text of a page, without its scripts and tags."""
+    return re.sub(r"<[^>]*>", " ", re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.DOTALL))
 
 
 @pytest.mark.parametrize(("count", "expected"), [(0, "0 models"), (1, "1 model"), (2, "2 models")])
@@ -44,7 +58,7 @@ def test_plural_filter_available_in_templates(config_dir):
     assert route_env.filters["plural"](1, "file") == "1 file"
 
 
-# --- NFR-13: paths inside the library with "/" on all platforms ------------------------------------
+# --- NFR-13: paths inside the library with "/" on all platforms ---------------------------------------------
 
 def test_inner_path_uses_slashes_on_windows():
     from pathlib import PureWindowsPath
@@ -62,3 +76,28 @@ def test_inner_path_on_posix():
 
     root = PurePosixPath("/lib")
     assert inner_path(root / "Home" / "Shelf", root) == "Home/Shelf"
+
+
+# --- "folder", not "directory" ------------------------------------------------------------------------------
+
+def test_the_pages_say_folder(hook_web, config_dir, library, tmp_path, capsys):
+    """NFR-11."""
+    (tmp_path / "file.txt").write_text("x", encoding="utf-8")
+    (tmp_path / "empty").mkdir()
+    pages = [hook_web.get("/settings").text, client_for(tmp_path / "empty", follow_redirects=False).get("/setup").text,
+             client_for(config_dir, library_override=tmp_path / "gone", follow_redirects=False).get("/").text]
+    pages += [hook_web.post("/settings", data={"library_root": str(p)}).text
+              for p in ("", tmp_path / "file.txt", tmp_path / "file.txt" / "lib")]
+    pages.append(hook_web.get(re.search(r'href="(/models/[0-9a-f-]+)"', hook_web.get("/").text).group(1)).text)
+    pages.append(hook_web.get("/api/validate", params={"field": "library_root", "path": str(tmp_path / "new")}).text)
+    pages.append(hook_web.post("/api/picker/folder", data={"path": str(tmp_path / "gone"), "name": "A"}).text)
+    save_settings(config_dir, Settings(library_root=tmp_path / "gone"))
+    pages.append(hook_web.get("/").text)
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    pages.append(capsys.readouterr().out)
+    cli.main(["--library", str(tmp_path / "gone")])
+    pages.append(capsys.readouterr().err)
+    for page in pages:
+        assert "folder" in visible(page).lower()
+        assert not re.search("director(y|ies)", visible(page), re.IGNORECASE), visible(page)

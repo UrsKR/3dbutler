@@ -20,6 +20,7 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
+from threedbutler import cli
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import create_app
 
@@ -28,18 +29,18 @@ SIDECAR = "3dbutler.json"
 GROUP_FILE = "3dbutler-group.json"
 STL_BYTES = b"solid cube\nendsolid cube\n"
 
-# SPEC-028: folder names with leading or trailing spaces cannot be created on Windows.
+# NFR-10: folder names with leading or trailing spaces cannot be created on Windows.
 NEEDS_SPACED_NAMES = pytest.mark.skipif(
     sys.platform == "win32", reason="Windows does not allow leading or trailing spaces in folder names")
 
-# SPEC-028: file names with characters such as ":" cannot be created on Windows.
+# NFR-10: file names with characters such as ":" cannot be created on Windows.
 NEEDS_RESERVED_CHARACTERS = pytest.mark.skipif(
     sys.platform == "win32", reason="Windows does not allow characters such as ':' in file names")
 
 
 @pytest.fixture
 def unreadable(monkeypatch):
-    """Make reading the given files fail, on every platform (SPEC-028; chmod has no effect on Windows)."""
+    """Make reading the given files fail, on every platform (chmod has no effect on Windows)."""
     locked: set[str] = set()
     original = io.open
 
@@ -145,13 +146,13 @@ def snapshot(root: Path) -> dict:
 
 
 def save_field(client, address: str, field: str, value: str):
-    """SPEC-063: change one field in place, as the panel on the details page does (address: /models/<id>)."""
+    """INE-07: change one field in place, as the panel on the details page does (address: /models/<id>)."""
     stamp = client.get(f"{address}/fields/{field}").json()["fingerprint"]
     return client.post(f"{address}/fields/{field}", data={"value": value, "fingerprint": stamp})
 
 
 def rename_entry(client, address: str, title: str):
-    """SPEC-063 INE-08: rename a model or group, confirming the preview if there is one. Returns the last answer."""
+    """INE-08: rename a model or group, confirming the preview if there is one. Returns the last answer."""
     answer = save_field(client, address, "title", title)
     if "preview" not in answer.json():
         return answer
@@ -182,7 +183,7 @@ def isolated_config(tmp_path: Path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_real_window(monkeypatch):
-    """SPEC-039 WIN-10: no test opens a real window; a start without --browser falls back to the browser
+    """No test opens a real window; a start without --browser falls back to the browser
     (WIN-09) unless a test passes its own fake pywebview."""
     from threedbutler import window
 
@@ -199,6 +200,16 @@ def client_for(config_dir: Path, library: Path | None = None, follow_redirects=T
         save_settings(config_dir, Settings(library))
     return TestClient(create_app(config_dir, **options), base_url=BASE, follow_redirects=follow_redirects,
                       raise_server_exceptions=raise_server_exceptions)
+
+
+@pytest.fixture
+def no_server(monkeypatch):
+    """The command starts neither the server nor the browser; what it would start is recorded."""
+    started = []
+    monkeypatch.setattr(cli, "run_server", lambda *args, **kwargs: started.append((args, kwargs)))
+    monkeypatch.setattr(cli, "open_browser", lambda url: started.append(url))
+    monkeypatch.setattr(cli, "probe_port", lambda host, port: "free")
+    return started
 
 
 @pytest.fixture

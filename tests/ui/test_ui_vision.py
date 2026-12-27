@@ -1,4 +1,4 @@
-"""No request leaves the machine, in a real browser (NFR-01)."""
+"""No request leaves the computer, in a real browser (specs/areas/vision.md, NFR-01)."""
 
 from urllib.parse import urlparse
 
@@ -6,6 +6,7 @@ import pytest
 from conftest import make_model
 
 pytestmark = pytest.mark.ui
+
 
 
 @pytest.fixture

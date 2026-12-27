@@ -1,4 +1,4 @@
-"""Step 23a in a real browser: the settings as a dialog, Esc and Cmd/Ctrl+Enter (SPEC-061 AC-1 to AC-5, AC-8, AC-9)."""
+"""Dialogs and their keys in a real browser (specs/areas/guidance.md, DLG-01 to DLG-17)."""
 
 import re
 
@@ -11,9 +11,11 @@ from threedbutler.ignoring import ignore_folder
 from threedbutler.settings import load_settings
 
 pytestmark = pytest.mark.ui
+
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e41"
 LAMP = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e42"
 CONFIRM = "ControlOrMeta+Enter"
+HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ed1"
 
 
 @pytest.fixture
@@ -33,8 +35,32 @@ def open_settings(page):
     return dialog
 
 
+@pytest.fixture
+def chosen_library(tmp_path):
+    make_model(tmp_path / "library", "Hook", id=HOOK)
+    return tmp_path / "library"
+
+
+@pytest.fixture
+def browser_dialogs(page):
+    asked = []
+    page.on("dialog", lambda d: (asked.append(d.message), d.dismiss()))
+    return asked
+
+
+def folder_browser(page, url):
+    page.goto(url)
+    page.get_by_role("link", name="Settings").click()
+    page.get_by_role("button", name="Choose ...").click()
+    dialog = page.get_by_role("dialog", name="Choose a folder")
+    expect(dialog.locator(".picker-path")).not_to_be_empty()
+    return dialog
+
+
+# --- opening, saving, refusing (DLG-01 to DLG-04, DLG-14, DLG-15) -------------------------------------------
+
 def test_escape_changes_nothing(page, live):
-    """AC-1."""
+    """AC-DLG-01."""
     base, _, config = live
     page.goto(f"{base}/?cat=Home&sort=title")
     dialog = open_settings(page)
@@ -52,7 +78,7 @@ def test_escape_changes_nothing(page, live):
 
 
 def test_save_with_the_keyboard(page, live):
-    """AC-2."""
+    """AC-DLG-03."""
     base, _, config = live
     page.goto(f"{base}/models/{ID}")
     dialog = open_settings(page)
@@ -79,7 +105,7 @@ def test_unsaved_input_below_stays(page, live):
 
 
 def test_another_library(page, live, tmp_path):
-    """AC-3."""
+    """AC-DLG-04."""
     base, _, _ = live
     make_model(tmp_path / "other", "Hook")
     page.goto(f"{base}/models/{ID}")
@@ -91,7 +117,7 @@ def test_another_library(page, live, tmp_path):
 
 
 def test_a_refusal_stays_in_the_dialog(page, live, tmp_path):
-    """AC-4."""
+    """AC-DLG-02."""
     base, _, _ = live
     (tmp_path / "file.txt").write_text("x", encoding="utf-8")
     page.goto(base)
@@ -103,26 +129,6 @@ def test_a_refusal_stays_in_the_dialog(page, live, tmp_path):
     shot(page, "refused")
     page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
-
-
-def test_only_the_topmost_closes(page, live):
-    """AC-5, DLG-06, DLG-09."""
-    base, library, _ = live
-    page.goto(base)
-    dialog = open_settings(page)
-    field = dialog.get_by_label("Library folder")
-    for key, value in (("Escape", str(library)), (CONFIRM, str(library.parent))):
-        dialog.get_by_role("button", name="Choose ...").click()
-        picker = page.locator("dialog.picker")
-        expect(picker.locator(".picker-path")).to_have_text(str(library))
-        if key == CONFIRM:
-            picker.get_by_role("button", name="Up").click()
-            expect(picker.locator(".picker-path")).to_have_text(str(library.parent))
-            shot(page, "picker")
-        page.keyboard.press(key)
-        expect(picker).to_have_count(0)
-        expect(dialog).to_be_visible()
-        expect(field).to_have_value(value)
 
 
 def test_ask_again_stays_open(page, live):
@@ -139,62 +145,8 @@ def test_ask_again_stays_open(page, live):
     expect(page.get_by_role("link", name="Old").first).to_be_visible()
 
 
-@pytest.mark.parametrize(("platform", "key", "spoken"), [("MacIntel", "⌘↩", "Meta+Enter"),
-                                                         ("Win32", "Ctrl+Enter", "Control+Enter"),
-                                                         ("Linux x86_64", "Ctrl+Enter", "Control+Enter")])
-def test_the_buttons_show_their_keys(page, live, platform, key, spoken):
-    """AC-8, DLG-08: shown, and not part of the name."""
-    page.add_init_script(f"Object.defineProperty(navigator, 'platform', {{get: () => '{platform}'}})")
-    page.goto(live[0])
-    dialog = open_settings(page)
-    save = dialog.get_by_role("button", name="Save", exact=True)
-    expect(save.locator("kbd")).to_have_text(key)
-    expect(save).to_have_attribute("aria-keyshortcuts", spoken)
-    expect(dialog.get_by_role("link", name="Cancel", exact=True).locator("kbd")).to_have_text("Esc")
-
-
-def test_confirmations_and_panels(page, live):
-    """DLG-07, DLG-09, DLG-10."""
-    base, library, _ = live
-    page.goto(f"{base}/keywords")
-    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
-    box = page.locator("dialog.app-dialog")
-    expect(box.get_by_role("button", name="Cancel", exact=True)).to_be_focused()
-    shot(page, "confirm")
-    page.keyboard.press("Enter")  # Cancel
-    expect(box).to_have_count(0)
-    expect(page.get_by_role("button", name="Rename round")).to_be_visible()
-    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
-    page.keyboard.press(CONFIRM)
-    expect(page.get_by_role("button", name="Rename round")).to_have_count(0)
-
-    page.goto(f"{base}/models/{ID}")
-    page.get_by_role("button", name="Change category of Vase").click()
-    page.get_by_label("Path").fill("Garden")
-    shot(page, "panel")
-    page.keyboard.press(CONFIRM)
-    expect(page.get_by_role("link", name="Garden")).to_be_visible()
-    assert (library / "Garden" / "Vase").is_dir()
-
-
-def test_the_page_itself(page, live):
-    """AC-9."""
-    base, _, _ = live
-    page.goto(f"{base}/settings")
-    expect(page.get_by_role("heading", name="Settings", exact=True)).to_be_visible()
-    expect(page.get_by_role("dialog")).to_have_count(0)
-    page.get_by_role("link", name="Settings").click()  # it is there already
-    expect(page.get_by_role("dialog")).to_have_count(0)
-    page.get_by_label("Dark").check()
-    page.keyboard.press(CONFIRM)
-    page.wait_for_url(re.compile(r"/$"))
-    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-
-
-# --- part 2: the other dialogs and the shortcuts on pages -------------------------------------------------------
-
 def test_delete_and_forget(page, live):
-    """AC-6, AC-10, DLG-10, DLG-13."""
+    """AC-DLG-08, AC-LIB-18, DLG-10, TRS-05."""
     base, library, _ = live
     page.goto(f"{base}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()
@@ -271,6 +223,106 @@ def test_losing_details_in_a_dialog(page, live):
     assert not (library / "Home/Vase/Insert/3dbutler.json").exists()
 
 
+def test_history_in_a_dialog(page, live):
+    page.goto(live[0])
+    page.locator("footer").get_by_role("link", name="What's new").click()
+    dialog = page.get_by_role("dialog", name="What's new")
+    expect(dialog.get_by_role("heading", name="3D Butler 1.0.0")).to_be_visible()
+    shot(page, "history")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+
+
+def test_the_page_itself(page, live):
+    """AC-DLG-11."""
+    base, _, _ = live
+    page.goto(f"{base}/settings")
+    expect(page.get_by_role("heading", name="Settings", exact=True)).to_be_visible()
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.get_by_role("link", name="Settings").click()  # it is there already
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    page.get_by_label("Dark").check()
+    page.keyboard.press(CONFIRM)
+    page.wait_for_url(re.compile(r"/$"))
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+
+
+def test_opening_a_dialog_without_an_answer(page, serve, chosen_library):
+    """AC-DLG-07."""
+    url = serve(chosen_library)
+    page.goto(f"{url}/models/{HOOK}")
+    page.route("**/settings", lambda route: route.abort())
+    page.get_by_role("link", name="Settings").click()
+    expect(page.get_by_role("dialog", name="3D Butler")).to_contain_text(
+        "The page could not be shown: 3D Butler did not answer.")
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    expect(page).to_have_url(f"{url}/models/{HOOK}")
+    page.unroute("**/settings")
+    page.get_by_role("link", name="Settings").click()
+    expect(page.get_by_role("dialog", name="Settings")).to_be_visible()
+
+
+# --- keys (DLG-05 to DLG-11) --------------------------------------------------------------------------------
+
+def test_only_the_topmost_closes(page, live):
+    """AC-DLG-12 (DLG-06), INE-05."""
+    base, library, _ = live
+    page.goto(base)
+    dialog = open_settings(page)
+    field = dialog.get_by_label("Library folder")
+    for key, value in (("Escape", str(library)), (CONFIRM, str(library.parent))):
+        dialog.get_by_role("button", name="Choose ...").click()
+        picker = page.locator("dialog.picker")
+        expect(picker.locator(".picker-path")).to_have_text(str(library))
+        if key == CONFIRM:
+            picker.get_by_role("button", name="Up").click()
+            expect(picker.locator(".picker-path")).to_have_text(str(library.parent))
+            shot(page, "picker")
+        page.keyboard.press(key)
+        expect(picker).to_have_count(0)
+        expect(dialog).to_be_visible()
+        expect(field).to_have_value(value)
+
+
+@pytest.mark.parametrize(("platform", "key", "spoken"), [("MacIntel", "⌘↩", "Meta+Enter"),
+                                                         ("Win32", "Ctrl+Enter", "Control+Enter"),
+                                                         ("Linux x86_64", "Ctrl+Enter", "Control+Enter")])
+def test_the_buttons_show_their_keys(page, live, platform, key, spoken):
+    """AC-DLG-14, DLG-08: shown, and not part of the name."""
+    page.add_init_script(f"Object.defineProperty(navigator, 'platform', {{get: () => '{platform}'}})")
+    page.goto(live[0])
+    dialog = open_settings(page)
+    save = dialog.get_by_role("button", name="Save", exact=True)
+    expect(save.locator("kbd")).to_have_text(key)
+    expect(save).to_have_attribute("aria-keyshortcuts", spoken)
+    expect(dialog.get_by_role("link", name="Cancel", exact=True).locator("kbd")).to_have_text("Esc")
+
+
+def test_confirmations_and_panels(page, live):
+    """DLG-07, DLG-10, INE-05."""
+    base, library, _ = live
+    page.goto(f"{base}/keywords")
+    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
+    box = page.locator("dialog.app-dialog")
+    expect(box.get_by_role("button", name="Cancel", exact=True)).to_be_focused()
+    shot(page, "confirm")
+    page.keyboard.press("Enter")  # Cancel
+    expect(box).to_have_count(0)
+    expect(page.get_by_role("button", name="Rename round")).to_be_visible()
+    page.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("button", name="Rename round")).to_have_count(0)
+
+    page.goto(f"{base}/models/{ID}")
+    page.get_by_role("button", name="Change category of Vase").click()
+    page.get_by_label("Path").fill("Garden")
+    shot(page, "panel")
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("link", name="Garden")).to_be_visible()
+    assert (library / "Garden" / "Vase").is_dir()
+
+
 def test_a_quick_second_try(page, live):
     """The dialog opens again even before the browser has reported that it was closed."""
     base, library, _ = live
@@ -288,18 +340,8 @@ def test_a_quick_second_try(page, live):
     expect(page.get_by_role("dialog", name="Make Vase one model?")).to_be_visible()
 
 
-def test_history_in_a_dialog(page, live):
-    page.goto(live[0])
-    page.locator("footer").get_by_role("link", name="What's new").click()
-    dialog = page.get_by_role("dialog", name="What's new")
-    expect(dialog.get_by_role("heading", name="3D Butler 1.0.0")).to_be_visible()
-    shot(page, "history")
-    page.keyboard.press("Escape")
-    expect(dialog).to_have_count(0)
-
-
 def test_keys_on_the_edit_page(page, live):
-    """AC-7, DLG-05, DLG-11."""
+    """AC-DET-21, AC-DET-26, DLG-05, DLG-11."""
     base, _, _ = live
     asked = []
     page.on("dialog", lambda d: (asked.append(d.type), d.dismiss()))
@@ -329,3 +371,73 @@ def test_enter_in_the_import_form_still_imports(page, live, tmp_path):
     assert cancel < main
     page.get_by_label("Title").press("Enter")
     page.wait_for_url(re.compile("/models/[0-9a-f-]+$"))
+
+
+def test_keys_on_first_start(page, serve, tmp_path):
+    """AC-DLG-13."""
+    page.goto(serve())
+    save = page.get_by_role("button", name="Save")
+    expect(save.locator("kbd")).to_have_count(1)
+    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("heading", name="How your library is organized")).to_be_visible()
+
+
+def test_a_question_starts_at_its_beginning(page, serve, chosen_library):
+    """DLG-10: in a low window, too; the focus is on "Cancel" at the end."""
+    page.set_viewport_size({"width": 600, "height": 260})
+    page.goto(f"{serve(chosen_library)}/models/{HOOK}")
+    page.get_by_role("link", name="Delete model").click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog.get_by_role("link", name="Cancel")).to_be_focused()
+    expect(dialog.get_by_role("heading", level=1)).to_be_in_viewport(ratio=1)
+    expect(dialog.get_by_role("link", name="Cancel")).to_be_in_viewport(ratio=1)
+
+
+# --- the folder browser (DLG-14, AC-DLG-06) -----------------------------------------------------------------
+
+def test_a_new_folder(page, serve, chosen_library, browser_dialogs):
+    """AC-DLG-06."""
+    dialog = folder_browser(page, serve(chosen_library))
+    dialog.get_by_role("button", name="New folder").click()
+    name = dialog.get_by_label("Name of the new folder")
+    expect(name).to_be_focused()
+    expect(dialog.get_by_role("button", name="Choose this folder")).to_be_hidden()
+    name.fill("Hook")
+    name.press("Enter")
+    expect(dialog.get_by_role("alert")).to_contain_text("already exists")
+    expect(name).to_have_value("Hook")
+    name.fill("Lamps")
+    name.press("Enter")
+    expect(dialog.locator(".picker-path")).to_have_text(str(chosen_library / "Lamps"))
+    expect(name).to_have_count(0)
+    expect(dialog.get_by_role("alert")).to_be_empty()
+    assert (chosen_library / "Lamps").is_dir() and browser_dialogs == []
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_label("Library folder")).to_have_value(str(chosen_library / "Lamps"))
+
+
+@pytest.mark.parametrize("way", ["Escape", "Cancel"])
+def test_no_new_folder_after_all(page, serve, chosen_library, browser_dialogs, way):
+    """AC-DLG-06, DLG-06."""
+    dialog = folder_browser(page, serve(chosen_library))
+    dialog.get_by_role("button", name="New folder").click()
+    name = dialog.get_by_label("Name of the new folder")
+    name.fill("Lamps")
+    page.keyboard.press("Escape") if way == "Escape" else dialog.get_by_role("button", name="Cancel").click()
+    expect(name).to_have_count(0)
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="New folder")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(page.get_by_role("dialog", name="Settings")).to_be_visible()
+    assert not (chosen_library / "Lamps").exists() and browser_dialogs == []
+
+
+def test_create_with_the_keys(page, serve, chosen_library):
+    """DLG-07."""
+    dialog = folder_browser(page, serve(chosen_library))
+    dialog.get_by_role("button", name="New folder").click()
+    dialog.get_by_label("Name of the new folder").fill("Lamps")
+    page.keyboard.press(CONFIRM)
+    expect(dialog.locator(".picker-path")).to_have_text(str(chosen_library / "Lamps"))

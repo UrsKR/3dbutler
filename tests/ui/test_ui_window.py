@@ -1,12 +1,10 @@
-"""Step 10a in a real browser: "Open in browser" only in the own window (SPEC-039 WIN-06, Q-214).
-
-The window itself is pywebview's; here a page imitates it by defining `window.pywebview` as pywebview does.
-"""
+""""Open in browser" in the window, in a real browser (specs/areas/settings.md, WIN-06)."""
 
 import pytest
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
+
 
 
 @pytest.fixture

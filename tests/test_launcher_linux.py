@@ -1,4 +1,4 @@
-"""Step 8c: the Linux launcher (SPEC-016 LCH-03, LCH-06, LCH-07, LCH-09, AC-1 to AC-3, AC-6)."""
+"""The launcher on Linux (specs/areas/settings.md, LCH-01 to LCH-15)."""
 
 import configparser
 import shutil
@@ -8,9 +8,8 @@ from pathlib import Path
 import pytest
 from conftest import client_for
 
-from threedbutler import cli, system
+from threedbutler import cli
 from threedbutler.launchers import LauncherError, Launchers
-from threedbutler.system import error_dialog_command
 
 HICOLOR = Path(__file__).parent.parent / "src" / "threedbutler" / "icons" / "hicolor"
 SIZES = sorted(p.name for p in HICOLOR.iterdir() if p.is_dir())
@@ -65,9 +64,9 @@ def unquote_exec(value: str) -> list[str]:
     return [a.replace("%%", "%") for a in args]
 
 
-# --- the desktop entry and icons (LCH-03, LCH-07, AC-3, AC-6) ----------------------------------------
+# --- the entry in the applications menu (LCH-01, LCH-07, LCH-15) --------------------------------------------
 
-def test_location(linux, data_home):
+def test_linux_location(linux, data_home):
     assert linux.supported()
     assert linux.location() == data_home / "applications" / "3dbutler.desktop"
     assert not linux.exists()
@@ -84,7 +83,7 @@ def test_default_data_home(monkeypatch, tmp_path):
 
 
 def test_create_entry(linux, data_home):
-    """AC-6: Type, Name, Exec, Icon; AC-3: the creating Python, as a module, with --launched."""
+    """LCH-01: Type, Name, Exec, Icon; LCH-07: the creating Python, as a module, with --launched."""
     assert linux.create() == data_home / "applications" / "3dbutler.desktop"
     entry = entry_of(linux.location())
     assert entry["Type"] == "Application"
@@ -98,7 +97,7 @@ def test_create_entry(linux, data_home):
 
 
 def test_icons_installed(linux, data_home):
-    """LCH-03, LCH-11: the icon in the user's hicolor theme, every size the package has."""
+    """LCH-01: the icon in the user's hicolor theme, every size the package has."""
     linux.create()
     for size in SIZES:
         installed = data_home / "icons" / "hicolor" / size / "apps" / "3dbutler.png"
@@ -111,20 +110,20 @@ def test_icons_installed(linux, data_home):
     '/opt/"quoted"/$HOME/`tick`/back\\slash/100%/python',
 ])
 def test_exec_quoting(tmp_path, python):
-    """Decision 8c: reserved characters are quoted and escaped; the path comes back unchanged."""
+    """LCH-07: reserved characters are quoted and escaped; the path comes back unchanged."""
     launchers = Launchers(platform="linux", home=tmp_path, python=Path(python), data_home=tmp_path / "data")
     launchers.create()
     assert unquote_exec(entry_of(launchers.location())["Exec"])[0] == str(Path(python))
 
 
-def test_create_again_replaces(linux, data_home):
+def test_linux_create_again_replaces(linux, data_home):
     linux.create()
     other = Launchers(platform="linux", home=linux.home, python=Path("/new/env/bin/python"), data_home=data_home)
     other.create()
     assert unquote_exec(entry_of(linux.location())["Exec"])[0] == str(Path("/new/env/bin/python"))
 
 
-def test_remove(linux, data_home):
+def test_linux_remove(linux, data_home):
     """LCH-06: the entry and 3D Butler's icons go; other files stay."""
     linux.create()
     other_icon = data_home / "icons" / "hicolor" / "48x48" / "apps" / "other.png"
@@ -161,25 +160,20 @@ def test_foreign_entry_left_alone(linux, data_home):
 
 @pytest.mark.skipif(shutil.which("desktop-file-validate") is None, reason="desktop-file-validate is not installed")
 def test_entry_validates(linux):
-    """AC-6: a valid desktop entry by the freedesktop.org tool."""
+    """LCH-01: a valid desktop entry by the freedesktop.org tool."""
     linux.create()
     result = subprocess.run(["desktop-file-validate", str(linux.location())], capture_output=True, text=True,
                             check=False, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_place_description(linux):
+def test_linux_place_description(linux):
     assert "applications menu" in linux.place_description()
 
 
-def test_other_systems_follow(tmp_path):
-    with pytest.raises(LauncherError, match="later version"):
-        Launchers(platform="freebsd14", home=tmp_path, python=Path("/p")).create()
+# --- the settings page (LCH-06) -----------------------------------------------------------------------------
 
-
-# --- settings page and command option (LCH-06, AC-1, AC-2) ------------------------------------------
-
-def test_settings_page(config_dir, tmp_path, linux):
+def test_linux_settings_page(config_dir, tmp_path, linux):
     library = tmp_path / "library"
     library.mkdir()
     client = client_for(config_dir, library, launchers=linux)
@@ -188,26 +182,7 @@ def test_settings_page(config_dir, tmp_path, linux):
     assert f"A launcher exists: {linux.location()}" in client.get("/settings").text
 
 
-def test_create_launcher_option(linux, monkeypatch, capsys):
+def test_linux_create_launcher_option(linux, monkeypatch, capsys):
     monkeypatch.setattr(cli, "launchers", lambda: linux)
     assert cli.main(["--create-launcher"]) == 0
     assert f"Launcher created: {linux.location()}" in capsys.readouterr().out
-
-
-# --- the system dialog (LCH-09) ---------------------------------------------------------------------
-
-def test_dialog_kdialog(monkeypatch):
-    monkeypatch.setattr(system.shutil, "which", lambda name: f"/usr/bin/{name}" if name == "kdialog" else None)
-    assert error_dialog_command("Port 8765 is used", "linux") == \
-        ["kdialog", "--title", "3D Butler", "--error", "Port 8765 is used"]
-
-
-def test_dialog_zenity(monkeypatch):
-    monkeypatch.setattr(system.shutil, "which", lambda name: f"/usr/bin/{name}" if name == "zenity" else None)
-    assert error_dialog_command("A <b> & c", "linux") == \
-        ["zenity", "--error", "--title=3D Butler", "--text=A &lt;b&gt; &amp; c"]  # zenity reads markup
-
-
-def test_dialog_none(monkeypatch):
-    monkeypatch.setattr(system.shutil, "which", lambda name: None)
-    assert error_dialog_command("x", "linux") is None
