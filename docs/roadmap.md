@@ -10,7 +10,7 @@ No new features until this is finished.
 | Part | Content | Status |
 |------|---------|--------|
 | M1 Specs | One spec per area that says how 3D Butler works today, in place of one per step; the errors found on the way corrected | Done, versions 1.4.0 to 1.4.11 |
-| M2 Code | Split `web/app.py` by area, remove duplication, drop the old addresses (Q-397). Tests and behaviour stay as they are | Next |
+| M2 Code | Split `web/app.py` by area, remove duplication, drop the old addresses (Q-397). Tests and behaviour stay as they are, except for the old addresses | In progress |
 | M3 Tests | Sort the tests by area instead of by step, with shared helpers | After M2 |
 
 For M3, every refactoring of a test follows this order (user, 2026-12-26):

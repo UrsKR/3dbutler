@@ -1,0 +1,77 @@
+"""The settings and the library index of the running application."""
+
+import threading
+from pathlib import Path
+
+from ..bulk_import import BulkJob, Progress
+from ..discovery import AdoptionReport
+from ..groups import GROUP_RECORD_NAME
+from ..library import Library, check_root
+from ..settings import Settings, load_settings
+
+
+class AppState:
+    """Settings and the in-memory library index of the running application."""
+
+    def __init__(self, config_dir: Path, library_override: Path | None):
+        self.config_dir = config_dir
+        self.library_override = library_override
+        self._library: Library | None = None
+        self._lock = threading.Lock()
+        self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
+        self.fix_messages: list[tuple[str, str]] = []  # SPEC-041: ("notice" or "warning", text), shown once
+        self.bulk_job: BulkJob | None = None  # SPEC-004 ADD-28: one at a time, kept until the next
+        self.import_progress: Progress | None = None  # SPEC-050 CLN-14: the source that is imported piece by piece
+
+    def settings(self) -> Settings:
+        return load_settings(self.config_dir)
+
+    def library_root(self) -> Path | None:
+        if self.library_override:
+            return self.library_override
+        return self.settings().library_root
+
+    def library(self) -> Library:
+        """The index for the current root; built on first use. Raises LibraryNotFound."""
+        root = self.library_root()
+        with self._lock:
+            if self._library is None or self._library.root != root:
+                self._library = Library(root)
+            else:  # LIB-11: e.g. the drive was disconnected; the index is kept for its return
+                check_root(root)
+            return self._library
+
+    def rescan(self, adopt: bool = False, within: list[Path] | None = None) -> None:
+        """adopt for the rescan button (SPEC-004 ADD-01), and after an answer or a fix for the folders within (Q-438)."""
+        if adopt:
+            self.library()  # build the index first if no page has been shown yet
+        with self._lock:
+            if self._library is None:
+                return
+            report = self._library.refresh(adopt=adopt, within=within)
+            if adopt:
+                self.last_rescan = report
+
+    def import_running(self) -> bool:
+        return self.bulk_job is not None and not self.bulk_job.finished
+
+    def add(self, directory: Path) -> None:
+        """ADD-47: add one new model to the index without a full rescan; a group with its members (GRP-31)."""
+        with self._lock:
+            if self._library is not None:
+                if (directory / GROUP_RECORD_NAME).is_file():
+                    self._library.add_group(directory)
+                else:
+                    self._library.add(directory)
+
+    def remove(self, model_id: str) -> None:
+        """SPEC-029 TRS-02."""
+        with self._lock:
+            if self._library is not None:
+                self._library.remove(model_id)
+
+    def remove_group(self, group_id: str) -> None:
+        """SPEC-014 GRP-18, GRP-26."""
+        with self._lock:
+            if self._library is not None:
+                self._library.remove_group(group_id)

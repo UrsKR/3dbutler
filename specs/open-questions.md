@@ -156,6 +156,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-490 | SPEC-065 | Is the archive itself kept in the library, next to the unpacked files, or left out? | | |
 | Q-491 | SPEC-065 | An archive can hold several models or a group. Is it treated like a folder with the same content, i.e. with the question "What is this folder?"? | | |
 | Q-492 | SPEC-065 | Where is an archive chosen: in "Add folder", in "Add model", or in both? | | |
+| Q-493 | M2 (roadmap) | Dropping the old addresses (Q-397) makes tests fail that use them. May they be changed, although M2 leaves the tests alone? | Yes, but only the address or field in them; the one test that checks that the old addresses work is deleted. | OK (user, 2026-12-27). |
+| Q-494 | M2 (roadmap) | Which version does M2 get? | One version, 1.4.12, when the old addresses are dropped; the restructuring before it gets none of its own. | OK (user, 2026-12-27). |
+| Q-495 | M2 (roadmap) | How is the code of the web interface organised? | One file per area in `web/`, named like the area specs; large areas are split further. | OK (user, 2026-12-27). |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
