@@ -1,5 +1,7 @@
 # Roadmap
 
+The steps name the specs of their time; `specs/README.md` says in which area their content is now.
+
 Each build step: specs approved -> tests written -> production code until all
 tests pass -> user review. Claude asks before starting each step.
 Order approved by the user on 2026-12-13.
@@ -47,8 +49,8 @@ Order approved by the user on 2026-12-13.
 | 23 | Dialogs in place of pages for short decisions, Esc and Cmd+Enter everywhere (user, 2026-12-25). 23a dialogs and shortcuts, starting with the settings; 23b review of "New model"; 23c review of "Add folder" | SPEC-061 (Q-360 to Q-371 answered) | 23a approved (2026-12-25), done (2026-12-25), checked by the user; 23b done (2026-12-25), checked by the user; 23c done (2026-12-25), checked by the user; in version 1.2.0 |
 | 24 | The category in the top bar as a trail, a click on the category next to the keywords opens the category panel, no categories among the keywords (user, 2026-12-26) | SPEC-062 (Q-372 to Q-375 answered) | Approved (2026-12-26), done 2026-12-26, checked by the user; goes out with version 1.3.0, there is no release 1.2.1 (user, 2026-12-26) |
 | 25 | Edit name, creator, license, links and description in place on the details page; the edit page is left with the files (user, 2026-12-26). 25a the fields, the pen cursor and its setting; 25b the name; 25c the rest of the edit page; 25d review and refinement of the user interface (user, 2026-12-26) | SPEC-063 (Q-376 to Q-382 answered) | Approved (2026-12-26); 25a done (2026-12-26), checked by the user; 25b (INE-08, INE-16) done 2026-12-26, checked by the user; 25c (INE-09 to INE-11) done 2026-12-26, checked by the user; 25d (INE-17 to INE-30) done 2026-12-26, checked by the user; version 1.3.0 |
-| 26 | Warning on import when a model seems to be in the library already (user, 2026-12-26) | SPEC-004 ADD-26 | Planned; to be refined |
-| 27 | ZIP archives (user, 2026-12-26): 27a showing the contents of archives in model folders, 27b extracting an archive on import | 27a SPEC-047 (Q-234 to Q-238 open), 27b SPEC-004 ADD-31 | Planned; to be refined |
+| 26 | Warning on import when a model seems to be in the library already (user, 2026-12-26) | SPEC-064 | Planned; to be refined |
+| 27 | ZIP archives (user, 2026-12-26): 27a showing the contents of archives in model folders, 27b extracting an archive on import | 27a SPEC-047 (Q-234 to Q-238 open), 27b SPEC-065 | Planned; to be refined |
 | 28 | Descriptions with Markdown formatting (user, 2026-12-26) | SPEC-030 | Planned; to be refined |
 | 29 | Showing README and LICENSE files, recognising a known license (user, 2026-12-26) | SPEC-019 | Planned; to be refined |
 | 30 | Editing files (part names, file names, deleting) directly in the file table of the details page (user, 2026-12-26) | Spec to be written (SPEC-063, Q-377) | Planned |
@@ -66,7 +68,7 @@ No new features meanwhile; each part is finished before the next one starts.
   checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
   built and is then merged into its area. The user approved the form with the first area (2026-12-26);
   the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing; Previews and thumbnails; Dialogs, appearance, guidance; Settings, start, window; Distribution and test systems; Vision and constraints. These are all areas (2026-12-27); the old specs are still to be dealt with. What several areas have in
+  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing; Previews and thumbnails; Dialogs, appearance, guidance; Settings, start, window; Distribution and test systems; Vision and constraints. These are all areas. The old specs were deleted on 2026-12-27, except those for planned and deferred features; M1 is done. What several areas have in
   common gets a spec of its own (user, 2026-12-26): What a folder is; Editing in place. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
   filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
   released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
@@ -105,16 +107,5 @@ are built by whichever of 2h, 2i, 2j comes first and reused by the others.
 
 The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
 
-To consider later (user, 2026-12-26); not in the specs until settled:
-
-- The search finds several words in any order: today they are searched for as typed, so "clip cable" does not find "Cable Clip"
-  (OVR-04).
-- Forgetting the last member of a group: today the group stays as a card with "0 members" and is reported as "Group without
-  members", because its folder still holds the forgotten model, which can be brought back.
-- A sub-folder of a group with other files only, e.g. `images/`: today it is reported as a problem, and its files are not
-  shown on the page of the group.
-
-Not for the moment (user, 2026-12-26): everything about organizing many models at once (SPEC-057, SPEC-058, KEY-08, Q-314),
-dropping files anywhere on the window (ADD-30), further file types (SPEC-024 and variants without samples; ZIP is step 27).
-
-Other deferred specs: SPEC-033, SPEC-042, SPEC-053, SPEC-054, SPEC-056. Withdrawn: SPEC-008, SPEC-010, SPEC-013, SPEC-026, SPEC-049, and the single requirements GRP-19, ADD-32 and LCH-05 (user, 2026-12-26).
+Deferred and withdrawn features: `specs/README.md`; smaller ideas: `specs/deferred.md`. Of single requirements, GRP-19, ADD-32
+and LCH-05 were withdrawn (user, 2026-12-26).

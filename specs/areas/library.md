@@ -1,6 +1,6 @@
 # Library, records and deleting
 
-- Status: Approved (user, 2026-12-26)
+- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0)
 - Replaces: SPEC-001, SPEC-002, SPEC-029, SPEC-059, except what `id-map.md` assigns to other areas
 - Related: categories, groups, file and part names, adding and importing, sorting out folders, settings
 

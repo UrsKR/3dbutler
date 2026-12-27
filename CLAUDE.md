@@ -5,7 +5,8 @@
 
 ## Process: spec-driven development
 
-1. **Specs first.** Every feature is described in `specs/` before any code is written.
+1. **Specs first.** Every feature is described in `specs/` before any code is written. `specs/areas/` says how 3D Butler
+   works today; a planned feature has a spec of its own until it is built and is then merged into its area.
    The specs are the source of truth; code follows the specs, not the other way round.
 2. **Clarify, don't invent.** Open questions are recorded in the spec they belong to
    and collected in `specs/open-questions.md`. Claude asks the user instead of guessing.
@@ -26,14 +27,14 @@
    the rest into a separate spec with status `Deferred`.
 
 Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
-`Withdrawn` when the user drops a spec; withdrawn specs stay for traceability).
+`Withdrawn` when the user drops a spec; it is then deleted and listed with the reason in `specs/README.md`).
 `Partly implemented` marks a spec whose requirements are spread over several build
 steps and not all built yet; the status line names what is still open (user, 2026-12-15).
 
 ## Hard constraints (from the user)
 
 - Runs entirely locally. No internet access required for any function; the app
-  has no network feature (the metadata fetch of SPEC-008 was withdrawn 2026-12-17).
+  has no network feature (loading metadata from websites was withdrawn 2026-12-17).
 - Technology stack: `docs/adr/ADR-0001-technology-stack.md` (status: Accepted).
   Local web app, UI in the user's browser.
 - The library directory structure must stay usable without 3D Butler running
@@ -57,7 +58,7 @@ steps and not all built yet; the status line names what is still open (user, 202
 - Target platforms from the start: macOS, Windows, Linux (Q-002). Platform-
   specific behaviour (paths, launching programs) goes behind a small platform
   layer. Tests run locally on macOS and on GitHub Actions on Linux, Windows and
-  macOS for every push (SPEC-028).
+  macOS for every push (XPT-01).
 - Build order and current step: `docs/roadmap.md`.
 - Before asking for the go on a build step, check `specs/open-questions.md` for a
   section "To ask again before step N starts" and raise every point in it.
@@ -75,9 +76,11 @@ steps and not all built yet; the status line names what is still open (user, 202
 ```
 CLAUDE.md                 this file
 README.md                 short project description
-specs/README.md           spec process, index and status of all specs
+specs/README.md           spec process, index of all specs, where the earlier specs went
 specs/_template.md        template for new specs
-specs/SPEC-*.md           one spec per feature area
+specs/areas/              how 3D Butler works today, one spec per area
+specs/SPEC-*.md           planned and deferred features
+specs/deferred.md         smaller deferred ideas without a spec
 specs/open-questions.md   all open questions, consolidated
 docs/adr/                 architecture decision records (ADR-0001 stack, ADR-0002 path picker,
                           ADR-0003 packaging tool, ADR-0004 own window)

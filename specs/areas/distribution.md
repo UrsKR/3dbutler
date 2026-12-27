@@ -101,7 +101,8 @@ on all three systems, so that it works there, too, although it is developed on m
   builds it first.
 - The Flatpak is on the branch `stable`; otherwise, each version would be installed beside the others. Its name, version
   and menu categories are in `io.github.urskr.threedbutler-app.metainfo.xml`, which is also the source of "What's new". Qt
-  needs Kerberos, which the runtime lacks and which is built with it.
+  needs Kerberos, which the runtime lacks and which is built with it: version 1.22.5 from its makers' source code, with the
+  checksum `b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d`.
 - In the Flatpak, no dialog can be shown if the start fails (LCH-09); the reason is only in the log.
 - The settings of the Flatpak are in `~/.var/app/io.github.urskr.threedbutler-app`. An installation from source has
   settings of its own.
@@ -109,7 +110,8 @@ on all three systems, so that it works there, too, although it is developed on m
 - Sizes of version 1.3.0: 49 MB for macOS, 23 MB for Windows, 199 MB for Linux, where Qt is included.
 - To verify: that a newer version replaces the installed one on Windows (APP-08). The template of the installer provides
   for it (`MajorUpgrade`), but no check by hand is recorded. The same goes for installing
-  there without administrator rights (APP-03), for which the installer is set up.
+  there without administrator rights (APP-03), for which the installer is set up. On Linux, the user's check is open whether the
+  settings stay when a newer Flatpak is installed (Q-227), and a library on a network drive has not been tried yet.
 
 ## Out of scope
 

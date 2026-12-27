@@ -1,6 +1,6 @@
 # File types
 
-- Status: Approved (user, 2026-12-26)
+- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0)
 - Replaces: SPEC-003, SPEC-012, SPEC-018, SPEC-020, SPEC-021, SPEC-022, SPEC-023, SPEC-025, except what `id-map.md`
   assigns to other areas
 - Related: library, records and deleting (SUB-01); file and part names; previews and thumbnails; overview; details pages

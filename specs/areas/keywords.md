@@ -1,6 +1,6 @@
 # Keywords
 
-- Status: Approved (user, 2026-12-26)
+- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.2)
 - Replaces: SPEC-007, SPEC-051, and the Keywords page of SPEC-063
 - Based on: editing in place (`editing-in-place.md`)
 - Related: library, records and deleting (MOD-09); categories; groups (GRP-04, GRP-13); adding and importing; overview

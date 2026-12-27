@@ -91,7 +91,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 ## Out of scope
 
 - A shorter list of keywords in the side bar (OVR-20): only when a library has so many that the filters below move out of view.
-- Finding several words in any order: to be considered later (user, 2026-12-26; see `docs/roadmap.md`).
+- Finding several words in any order: to be considered later (user, 2026-12-26; see `specs/deferred.md`).
 
 ## Open questions
 

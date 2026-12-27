@@ -150,6 +150,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-484 | areas/vision.md | That 3D Butler stays fast with 1,000 models (NFR-08) has never been tested; "responsive" says nothing that could be tested. Measured now, it is far below a second. | The spec names a second, and a test with 1,000 generated models guards it. The test allows more time, since GitHub's computers are slow at times, but notices if something becomes many times slower. Large files (NFR-09) are still measured by hand. | OK (user, 2026-12-27). NFR-08 |
 | Q-485 | areas/vision.md | That the library can be used without 3D Butler (NFR-05) only is a "Should", although the user named it as a hard constraint. | "Must". Nothing changes in 3D Butler. | OK (user, 2026-12-27). NFR-05 |
 | Q-486 | areas/vision.md | A button in the list of folder problems is called "Create model folder(s)", although 3D Butler knows how many there will be: the question that follows names them. This does not fit NFR-11. | "Create model folder" for one, "Create 2 model folders" for several. FIX-01 is worded accordingly. | OK (user, 2026-12-27). NFR-11, FIX-01 |
+| Q-487 | SPEC-064 | When does a model count as already there: all its files have the same name and size as those of one model in the library, or are some of them enough? A renamed model has other file names; comparing the contents would find it as well, but takes longer. | | |
+| Q-488 | SPEC-064 | What can the user do after the warning: only add it anyway or cancel, or also open the model that is there? | | |
+| Q-489 | SPEC-064 | Where does it apply: "Add model", "Add folder" with one model, the list with many folders, and new folders found by a rescan? | | |
+| Q-490 | SPEC-065 | Is the archive itself kept in the library, next to the unpacked files, or left out? | | |
+| Q-491 | SPEC-065 | An archive can hold several models or a group. Is it treated like a folder with the same content, i.e. with the question "What is this folder?"? | | |
+| Q-492 | SPEC-065 | Where is an archive chosen: in "Add folder", in "Add model", or in both? | | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

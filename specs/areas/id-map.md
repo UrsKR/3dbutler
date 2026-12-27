@@ -1,6 +1,6 @@
 # Where the old IDs went
 
-Working list for the maintenance M1 to M3: code and tests still name the old IDs. It is deleted when they are adapted.
+Working list for the maintenance M1 to M3: code and tests still name the old IDs. It is deleted when they are adapted. The old specs are in the tag `v1.3.0`; deferred requirements are in `specs/deferred.md`.
 IDs that are not listed are unchanged.
 
 ## Categories (SPEC-017, SPEC-048, SPEC-062)
@@ -240,7 +240,7 @@ IDs that are not listed are unchanged.
 | Old | New |
 |-----|-----|
 | GRP-02 | MEM-02, MEM-03 |
-| GRP-03, GRP-22 | MEM-05; area "Adding and importing" (MEM-04) |
+| GRP-03, GRP-22 | MEM-05; DLG-23 |
 | GRP-05, GRP-06, GRP-07, GRP-11, GRP-19, GRP-21, GRP-23, GRP-29 | withdrawn |
 | GRP-08 | GRP-01 |
 | GRP-14 | GRP-14 (area "Previews and thumbnails"), DET-03 |
@@ -329,8 +329,9 @@ IDs that are not listed are unchanged.
 | ADD-22 | ADD-21 |
 | ADD-23 | DEP-11, ADD-11 |
 | ADD-25 | ADD-46 |
-| ADD-26 | roadmap step 26 |
-| ADD-30, ADD-31 | section "Out of scope" |
+| ADD-26 | SPEC-064 (roadmap step 26) |
+| ADD-30 | `specs/deferred.md` |
+| ADD-31 | SPEC-065 (roadmap step 27b) |
 | ADD-41 | DLG-31, ADD-40 |
 | ADD-42 | DEP-12 |
 | ADD-43 | SUB-08, ADD-13 |

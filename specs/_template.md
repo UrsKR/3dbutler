@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Owner: (user)
-- Related: SPEC-xxx
+- Related: areas "..." (XXX-01)
 
 ## Purpose
 
@@ -16,7 +16,7 @@ As a ..., I want ..., so that ...
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| XXX-01 | The system shall ... | Must |
+| XXX-01 | 3D Butler ... | Must |
 
 ## Acceptance criteria
 

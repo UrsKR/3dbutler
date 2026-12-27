@@ -89,7 +89,7 @@ def test_flatpak_builds_kerberos():
 
 
 def test_spec_records_the_kerberos_source():
-    spec = (ROOT / "specs" / "SPEC-039-own-window.md").read_text(encoding="utf-8")
+    spec = (ROOT / "specs" / "areas" / "distribution.md").read_text(encoding="utf-8")
     assert "1.22.5" in spec and KRB5_SHA256 in spec
 
 

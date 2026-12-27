@@ -144,9 +144,9 @@ folder is"; its terms are used here.
 
 ## Out of scope
 
-- Warning about models that are in the library already (ADD-26, roadmap step 26).
-- ZIP files (ADD-31, roadmap step 27).
-- Dropping files elsewhere on the window (ADD-30, not for the moment).
+- Warning about models that are in the library already (SPEC-064, roadmap step 26).
+- ZIP files (SPEC-047 and SPEC-065, roadmap step 27).
+- Dropping files elsewhere on the window (ADD-30, see `specs/deferred.md`).
 - Moving instead of copying, watching folders, importing from the internet.
 
 ## Open questions
