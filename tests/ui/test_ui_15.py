@@ -122,6 +122,30 @@ def test_state_survives_leaving_and_coming_back(page, live):
     expect(member(page, BASE).locator("table")).to_be_visible()
 
 
+def test_state_survives_leaving_right_after_the_click(page, live):
+    """COL-05: the browser reports a collapsed member a moment later, perhaps only after the page was left."""
+    page.goto(f"{live}/groups/{GROUP}")
+    stored = page.evaluate("""(id) => {
+        document.querySelector(`details.member[data-member="${id}"] summary`).click();
+        window.dispatchEvent(new Event("pagehide"));
+        return JSON.stringify(localStorage);
+    }""", GEARS)
+    assert GEARS in stored
+
+
+def test_leaving_without_a_change_stores_nothing(page, live):
+    """COL-05: a page that was open for long does not overwrite what another one stored meanwhile."""
+    page.goto(f"{live}/groups/{GROUP}")
+    toggle(page, CORE).click()
+    page.wait_for_function("localStorage.length > 0")
+    stored = page.evaluate("""() => {
+        localStorage.clear();
+        window.dispatchEvent(new Event("pagehide"));
+        return localStorage.length;
+    }""")
+    assert stored == 0
+
+
 def section(page, key):
     return page.locator(f'tbody[data-section="{key}"]')
 

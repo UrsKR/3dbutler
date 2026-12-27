@@ -27,14 +27,19 @@
     const key = container.dataset.collapseKey;
     const members = [...container.querySelectorAll("details.member[data-member]")];
     const collapsed = load(key);
-    members.forEach((member) => {
-      if (collapsed.has(member.dataset.member)) member.open = false;  // COL-03: otherwise expanded
-      member.addEventListener("toggle", () => {
+    const keep = () => {
+      const changed = members.filter((member) => member.open === collapsed.has(member.dataset.member));
+      changed.forEach((member) => {
         if (member.open) collapsed.delete(member.dataset.member);
         else collapsed.add(member.dataset.member);
-        save(key, collapsed);
       });
+      if (changed.length) save(key, collapsed);
+    };
+    members.forEach((member) => {
+      if (collapsed.has(member.dataset.member)) member.open = false;  // COL-03: otherwise expanded
+      member.addEventListener("toggle", keep);
     });
+    window.addEventListener("pagehide", keep);  // "toggle" comes a moment after the click, perhaps too late
   });
 
   // Model page: the sections of the file list are row groups of one table (COL-07 to COL-09).
