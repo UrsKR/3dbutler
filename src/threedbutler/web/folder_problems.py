@@ -12,7 +12,7 @@ from ..library import CREATE_MODELS, DELETE_FOLDER, LibraryNotFound
 from ..settings import SettingsError
 from ..text import inner_path, plural
 from .addresses import local_target
-from .context import WebDep
+from .context import LibraryDep, WebDep
 
 router = APIRouter()
 
@@ -48,11 +48,8 @@ def delete_all_confirmation(library) -> str:
 
 
 @router.post("/problems/fix")
-async def problems_fix(request: Request, web: WebDep):
+async def problems_fix(request: Request, web: WebDep, library: LibraryDep):
     """FIX-01 to FIX-03, FIX-06; only for problems the list reports, with the fix they offer."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     form = await request.form()
     action, key = str(form.get("action", "")), str(form.get("path", ""))
     target = local_target(str(form.get("next", "")))
@@ -109,7 +106,7 @@ async def problems_fix(request: Request, web: WebDep):
         return web.render(request, "not_found.html", status_code=404)
     try:  # FIX-05: the list shows the new state; new model folders are adopted (ADD-01)
         web.state.rescan(adopt=True, within=concerned)
-        web.thumbnails.prune(web.thumbnail_ids())
+        web.prune_thumbnails()
     except (LibraryNotFound, SettingsError, OSError):
         pass
     web.state.fix_messages = messages

@@ -8,17 +8,10 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar, Self
 
 SIDECAR_NAME = "3dbutler.json"
 SCHEMA_VERSION = 1
-
-# Fields this version knows; everything else is preserved untouched (MOD-07),
-# including original_title, dropped on 2026-12-15 (Q-104), and metadata_fetched_at,
-# dropped on 2026-12-17 (SPEC-002 MOD-10, Q-137).
-_KNOWN = (
-    "id", "title", "description", "keywords", "source_urls", "creator_name",
-    "license", "preview_file", "file_info", "created_at", "updated_at",
-)
 
 
 class SidecarError(Exception):
@@ -58,8 +51,64 @@ def now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+class Record:
+    """What the records of models and groups have in common; both are dataclasses with the fields named in KNOWN."""
+
+    KNOWN: ClassVar[tuple[str, ...]]  # everything else is preserved untouched (MOD-07, GRP-09)
+    NOUN: ClassVar[str]
+
+    @classmethod
+    def new(cls, title: str) -> Self:
+        title = title.strip()
+        if not title:
+            raise ValueError(f"A {cls.NOUN} needs a title.")
+        timestamp = now_iso()
+        return cls(id=str(uuid.uuid4()), title=title, created_at=timestamp, updated_at=timestamp)
+
+    def to_dict(self) -> dict:
+        data = {"schema_version": SCHEMA_VERSION}
+        data.update({name: getattr(self, name) for name in self.KNOWN})
+        data.update(self.extra)
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict, strict: bool = True) -> Self:
+        version = data.get("schema_version", 1)
+        if not isinstance(version, int) or version > SCHEMA_VERSION:
+            raise SidecarError(f"written by a newer 3D Butler (schema version {version})")
+        if not isinstance(data.get("id"), str) or not data["id"]:
+            raise SidecarError("missing id")
+        if not isinstance(data.get("title"), str) or not data["title"].strip():
+            raise SidecarError("missing title")
+        known = known_fields(data, cls.KNOWN, strict)
+        if strict and "keywords" in known:
+            known["keywords"] = normalize_keywords(known["keywords"])  # KEY-03: also those typed by hand (Q-422)
+        extra = {k: v for k, v in data.items() if k not in cls.KNOWN and k != "schema_version"}
+        try:
+            return cls(**known, extra=extra)
+        except TypeError as error:
+            raise SidecarError(str(error)) from error
+
+    @classmethod
+    def read(cls, path: Path, strict: bool = True) -> Self:
+        """strict=False only for records from outside, whose wrong values the caller leaves out (SPEC-050 CLN-17)."""
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SidecarError(f"{path}: {error}") from error
+        if not isinstance(data, dict):
+            raise SidecarError(f"{path}: not a JSON object")
+        return cls.from_dict(data, strict)
+
+
 @dataclass
-class ModelRecord:
+class ModelRecord(Record):
+    # Without original_title, dropped on 2026-12-15 (Q-104), and metadata_fetched_at, dropped on 2026-12-17
+    # (SPEC-002 MOD-10, Q-137).
+    KNOWN = ("id", "title", "description", "keywords", "source_urls", "creator_name",
+             "license", "preview_file", "file_info", "created_at", "updated_at")
+    NOUN = "model"
+
     id: str
     title: str
     description: str = ""
@@ -73,49 +122,9 @@ class ModelRecord:
     updated_at: str = ""
     extra: dict = field(default_factory=dict)
 
-    @classmethod
-    def new(cls, title: str) -> "ModelRecord":
-        title = title.strip()
-        if not title:
-            raise ValueError("A model needs a title.")
-        timestamp = now_iso()
-        return cls(id=str(uuid.uuid4()), title=title, created_at=timestamp, updated_at=timestamp)
-
-    def to_dict(self) -> dict:
-        data = {"schema_version": SCHEMA_VERSION}
-        data.update({name: getattr(self, name) for name in _KNOWN})
-        data.update(self.extra)
-        return data
-
-    @classmethod
-    def from_dict(cls, data: dict, strict: bool = True) -> "ModelRecord":
-        version = data.get("schema_version", 1)
-        if not isinstance(version, int) or version > SCHEMA_VERSION:
-            raise SidecarError(f"written by a newer 3D Butler (schema version {version})")
-        if not isinstance(data.get("id"), str) or not data["id"]:
-            raise SidecarError("missing id")
-        if not isinstance(data.get("title"), str) or not data["title"].strip():
-            raise SidecarError("missing title")
-        known = known_fields(data, _KNOWN, strict)
-        if strict and "keywords" in known:
-            known["keywords"] = normalize_keywords(known["keywords"])  # KEY-03: also those typed by hand (Q-422)
-        extra = {k: v for k, v in data.items() if k not in _KNOWN and k != "schema_version"}
-        try:
-            return cls(**known, extra=extra)
-        except TypeError as error:
-            raise SidecarError(str(error)) from error
-
 
 def read_sidecar(directory: Path, strict: bool = True) -> ModelRecord:
-    """strict=False only for records from outside, whose wrong values the caller leaves out (SPEC-050 CLN-17)."""
-    path = directory / SIDECAR_NAME
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise SidecarError(f"{path}: {error}") from error
-    if not isinstance(data, dict):
-        raise SidecarError(f"{path}: not a JSON object")
-    return ModelRecord.from_dict(data, strict)
+    return ModelRecord.read(directory / SIDECAR_NAME, strict)
 
 
 def write_sidecar(directory: Path, record: ModelRecord) -> None:

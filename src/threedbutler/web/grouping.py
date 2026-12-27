@@ -11,7 +11,7 @@ from ..deleting import remove_if_empty
 from ..groups import forget_member, read_group_record
 from ..library import Library
 from ..moving import MoveRefused, move_into_group, start_group
-from .context import Web, WebDep
+from .context import LibraryDep, ModelDep, Web, WebDep
 
 router = APIRouter()
 
@@ -29,7 +29,7 @@ def grouping_page(web: Web, request: Request, library: Library, model, values: d
     values = {"target": "", "group": "", "group_title": model.title, **values}
     return web.render(request, "group_model.html", status_code=status_code, model=model, values=values, error=error,
                       base=model.url, groups=group_choices(library, model.group),  # MEM-06: no group in a group
-                      member_of=library.get_group(model.group) if model.group else None)  # MEM-03
+                      member_of=library.group_of(model))  # MEM-03
 
 
 def after_leaving(web: Web, library: Library, old_group, target: Path) -> dict:
@@ -50,27 +50,15 @@ def after_leaving(web: Web, library: Library, old_group, target: Path) -> dict:
 
 
 @router.get("/models/{model_id}/group")
-def grouping_get(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None:
-        return web.render(request, "not_found.html", status_code=404)
+def grouping_get(request: Request, web: WebDep, library: LibraryDep, model: ModelDep):
     return grouping_page(web, request, library, model, {})
 
 
 @router.post("/models/{model_id}/group")
-async def grouping_post(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None:
-        return web.render(request, "not_found.html", status_code=404)
+async def grouping_post(request: Request, web: WebDep, library: LibraryDep, model: ModelDep):
     form = await request.form()
     values = {name: str(form.get(name, "")) for name in ("target", "group", "group_title")}
-    old_group = library.get_group(model.group) if model.group else None
+    old_group = library.group_of(model)
     try:
         new_group = None
         if values["target"] == "new-group":  # SPEC-035 MEM-01; for a member next to its group (Q-135)
@@ -87,5 +75,5 @@ async def grouping_post(request: Request, web: WebDep, model_id: str):
         return grouping_page(web, request, library, model, values, 400, str(exc))
     web.state.add(new_group or target)
     params = after_leaving(web, library, old_group, target)
-    page = f"/groups/{read_group_record(new_group).id}" if new_group else f"/models/{model_id}"
+    page = f"/groups/{read_group_record(new_group).id}" if new_group else f"/models/{model.id}"
     return RedirectResponse(page + (f"?{urlencode(params)}" if params else ""), status_code=303)

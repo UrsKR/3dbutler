@@ -21,7 +21,7 @@ from ..text import one_line
 from .adding import chosen_group, known_group, name_hint
 from .adding_list import bulk_page, file_type, list_values, progress_of, start_import
 from .addresses import path_choices
-from .context import Web, WebDep
+from .context import LibraryDep, Web, WebDep
 
 router = APIRouter()
 
@@ -136,10 +136,7 @@ def shows_list(web: Web, library: Library, path: str) -> bool:
 
 
 @router.get("/models/import-folder")
-def import_folder_get(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def import_folder_get(request: Request, web: WebDep, library: LibraryDep):
     params = request.query_params
     path = typed_folder(params.get("path", ""))
     group = params.get("group", "")
@@ -159,10 +156,7 @@ def import_folder_get(request: Request, web: WebDep):
 
 
 @router.post("/models/import-folder")
-async def import_folder_post(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def import_folder_post(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     path = typed_folder(str(form.get("path", "")))
     group = str(form.get("group", ""))

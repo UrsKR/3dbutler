@@ -30,7 +30,7 @@ from ..splitting import can_split
 from ..system import is_program_file
 from ..tidying import tidied_along, tidy_names
 from .addresses import path_choices
-from .context import Web, WebDep
+from .context import LibraryDep, ModelDep, Web, WebDep
 from .formats import WEB_DIR
 from .previews import picture_url, print_blocks, thumbnail_file, with_stored_gcode_picture
 
@@ -62,13 +62,7 @@ def standard_license_button(initial: str):
 
 
 @router.get("/models/{model_id}")
-def model_details(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None:
-        return web.render(request, "not_found.html", status_code=404)
+def model_details(request: Request, web: WebDep, library: LibraryDep, model: ModelDep):
     return details_page(web, request, library, model, group=request.query_params.get("group", "type"),
                         preview=request.query_params.get("preview"))
 
@@ -92,7 +86,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
     return web.render(request, "model.html", status_code=status_code, model=model, page_guide_due=web.guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # SPEC-035 AC-4
                       asked_for=preview if any(f.name == preview for f in model.files) else None,  # DET-18
-                      member_of=library.get_group(model.group) if model.group else None,  # SPEC-014 GRP-15
+                      member_of=library.group_of(model),  # SPEC-014 GRP-15
                       category_paths=path_choices(library),  # DEP-16
                       suggestions=[name for name, _ in library.keyword_counts()],  # SPEC-051 KWO-08
                       sections=[s for s in sections if s[2]], part_names=names, group=group,

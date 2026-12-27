@@ -20,9 +20,10 @@ from ..preview import (
     thumbnail_source,
     too_large,
 )
-from .context import Web, WebDep
+from .context import EntryDep, GroupDep, LibraryDep, Web, WebDep
 
 router = APIRouter()
+KEEP = "max-age=31536000, immutable"  # for addresses that change with their content
 
 
 def thumbnail_format(name: str) -> str | None:
@@ -37,7 +38,7 @@ def file_media_type(name: str) -> str:
 def thumbnail_file(entry):
     """PRV-05, PRV-14, GRP-14: (3D file or image, file with a stored picture, is it chosen?) for the thumbnail of a
     model or group; at most one of the two files is given."""
-    files = entry.all_files if entry.is_group else entry.files
+    files = entry.all_files
     name = entry.record.preview_file
     if name and name.lower().endswith(".gcode"):  # GCO-10, GCO-11
         found = next((f for f in files if f.name == name), None)
@@ -81,33 +82,6 @@ def picture_url(web: Web, model, entry) -> str:
     return f"/models/{model.record.id}/picture/{quote(entry.name)}?v={web.thumbnails.key(model.record.id, entry)}"
 
 
-@router.get("/groups/{group_id}/files/{name:path}")
-def group_file(request: Request, web: WebDep, group_id: str, name: str):
-    """An STL, 3MF or OBJ file or an image (SPEC-046) of the group or of a member, for the view and the
-    thumbnail."""
-    group, response = web.group_or_page(request, group_id)
-    if response:
-        return response
-    if not can_be_thumbnail(name) or name not in {f.name for f in group.all_files}:
-        return web.render(request, "not_found.html", status_code=404)
-    return FileResponse(group.directory / name, media_type=file_media_type(name),
-                        headers={"Cache-Control": "no-cache"})
-
-
-@router.get("/groups/{group_id}/picture/{name:path}")
-def group_picture(request: Request, web: WebDep, group_id: str, name: str):
-    """GCO-11, GRP-14: the picture stored in a G-code or CAD file of the group or of a member."""
-    group, response = web.group_or_page(request, group_id)
-    if response:
-        return response
-    data = None
-    if name in {f.name for f in group.all_files}:
-        data = stored_picture(group.directory / name)
-    if data is None:
-        return PlainTextResponse("No such picture.", status_code=404)
-    return Response(data, media_type="image/png", headers={"Cache-Control": "no-cache"})
-
-
 def print_blocks(directory: Path, files) -> dict:
     """GCO-02, GCO-07: file name -> (anchor, details) for each G-code file with details, in the given order."""
     found = ((f.name, print_details(directory / f.name)) for f in files)
@@ -115,34 +89,35 @@ def print_blocks(directory: Path, files) -> dict:
             for i, (name, details) in enumerate(((n, d) for n, d in found if d), start=1)}
 
 
-@router.get("/models/{model_id}/files/{name:path}")
-def model_file(request: Request, web: WebDep, model_id: str, name: str):
-    """The content of an STL, 3MF or OBJ file or an image (SPEC-046) of the model, for the view and the
-    thumbnail."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None or not can_be_thumbnail(name) or name not in {f.name for f in model.files}:
+@router.get("/models/{entry_id}/files/{name:path}")
+@router.get("/groups/{entry_id}/files/{name:path}")
+def shown_file(request: Request, web: WebDep, entry: EntryDep, name: str):
+    """An STL, 3MF or OBJ file or an image (SPEC-046) of the model, or of the group or a member, for the view and
+    the thumbnail."""
+    if not can_be_thumbnail(name) or name not in {f.name for f in entry.all_files}:
         return web.render(request, "not_found.html", status_code=404)
-    return FileResponse(model.directory / name, media_type=file_media_type(name),
+    return FileResponse(entry.directory / name, media_type=file_media_type(name),
                         headers={"Cache-Control": "no-cache"})
 
 
-@router.get("/models/{model_id}/picture/{name:path}")
-def stored_picture_image(request: Request, web: WebDep, model_id: str, name: str):
-    """SPEC-012 FCP-02, FCP-03, SPEC-023 FUS-04: the picture stored in a CAD file of the model, read on
-    demand."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None or name not in {f.name for f in model.files}:
-        return PlainTextResponse("No such picture.", status_code=404)
-    data = stored_picture(model.directory / name)
+def _picture(entry, name: str, keep: str) -> Response:
+    """The picture stored in a G-code or CAD file, read on demand; keep: how long the browser may keep it."""
+    data = stored_picture(entry.directory / name) if entry and name in {f.name for f in entry.all_files} else None
     if data is None:
         return PlainTextResponse("No such picture.", status_code=404)
-    return Response(data, media_type="image/png", headers={"Cache-Control": "max-age=31536000, immutable"})
+    return Response(data, media_type="image/png", headers={"Cache-Control": keep})
+
+
+@router.get("/models/{model_id}/picture/{name:path}")
+def model_picture(library: LibraryDep, model_id: str, name: str):
+    """SPEC-012 FCP-02, FCP-03, SPEC-023 FUS-04; the address names the version (picture_url)."""
+    return _picture(library.get(model_id), name, KEEP)
+
+
+@router.get("/groups/{group_id}/picture/{name:path}")
+def group_picture(group: GroupDep, name: str):
+    """GCO-11, GRP-14: of a file of the group or of a member."""
+    return _picture(group, name, "no-cache")
 
 
 @router.get("/thumbnails/{model_id}/{key}.png")
@@ -151,14 +126,11 @@ def thumbnail_image(web: WebDep, model_id: str, key: str):
     if path is None:
         return PlainTextResponse("No such thumbnail.", status_code=404)
     return FileResponse(path, media_type="image/png",
-                        headers={"Cache-Control": "max-age=31536000, immutable"})  # the key is in the address
+                        headers={"Cache-Control": KEEP})
 
 
 @router.post("/thumbnails/{model_id}/{key}")
-async def thumbnail_upload(request: Request, web: WebDep, model_id: str, key: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def thumbnail_upload(request: Request, web: WebDep, library: LibraryDep, model_id: str, key: str):
     model = library.get(model_id) or library.get_group(model_id)  # SPEC-014 GRP-14
     if model is None:
         return PlainTextResponse("Unknown model.", status_code=404)

@@ -15,9 +15,7 @@ from ..deleting import (
     remove_if_empty,
 )
 from ..groups import forget_member
-from ..library import LibraryNotFound
-from ..settings import SettingsError
-from .context import Web, WebDep
+from .context import GroupDep, LibraryDep, ModelDep, Web, WebDep
 
 router = APIRouter()
 
@@ -30,32 +28,23 @@ def group_delete_page(web: Web, request: Request, group, status_code: int = 200,
 
 
 @router.get("/groups/{group_id}/delete")
-def group_delete_get(request: Request, web: WebDep, group_id: str):
-    group, response = web.group_or_page(request, group_id)
-    if response:
-        return response
+def group_delete_get(request: Request, web: WebDep, group: GroupDep):
     return group_delete_page(web, request, group)
 
 
 @router.post("/groups/{group_id}/delete")
-async def group_delete_post(request: Request, web: WebDep, group_id: str):
+async def group_delete_post(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
     """GRP-18: the group folder with all members, after confirmation."""
-    group, response = web.group_or_page(request, group_id)
-    if response:
-        return response
     form = await request.form()
     if str(form.get("confirm", "")) != "yes":
         return group_delete_page(web, request, group, 400, "Please confirm the deletion.")
     try:
-        await run_in_threadpool(delete_group, web.state.library().root, group.directory)
+        await run_in_threadpool(delete_group, library.root, group.directory)
     except DeleteFailed as exc:  # TRS-04
         web.state.rescan()
         return group_delete_page(web, request, group, 500, str(exc))
-    web.state.remove_group(group_id)
-    try:  # PRV-13
-        web.thumbnails.prune(web.thumbnail_ids())
-    except (LibraryNotFound, SettingsError, OSError):
-        pass
+    web.state.remove_group(group.id)
+    web.prune_thumbnails()
     return RedirectResponse("/?" + urlencode({"deleted": group.record.title}), status_code=303)
 
 
@@ -66,24 +55,12 @@ def delete_page(web: Web, request: Request, model, status_code: int = 200, error
 
 
 @router.get("/models/{model_id}/delete")
-def delete_get(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None:
-        return web.render(request, "not_found.html", status_code=404)
+def delete_get(request: Request, web: WebDep, model: ModelDep):
     return delete_page(web, request, model)
 
 
 @router.post("/models/{model_id}/delete")
-async def delete_post(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
-    model = library.get(model_id)
-    if model is None:
-        return web.render(request, "not_found.html", status_code=404)
+async def delete_post(request: Request, web: WebDep, library: LibraryDep, model: ModelDep):
     form = await request.form()
     choice = str(form.get("choice", ""))
     if choice not in ("all", "forget"):
@@ -96,11 +73,11 @@ async def delete_post(request: Request, web: WebDep, model_id: str):
     except DeleteFailed as exc:  # TRS-04
         web.state.rescan()
         return delete_page(web, request, model, 500, str(exc))
-    group = library.get_group(model.group) if model.group else None
+    group = library.group_of(model)
     if group:
         forget_member(group.directory, model.directory.name)  # MEM-07 (Q-413)
     if choice == "all":
-        web.state.remove(model_id)
+        web.state.remove(model.id)
         if group:
             web.state.add(group.directory)
     else:
@@ -108,15 +85,12 @@ async def delete_post(request: Request, web: WebDep, model_id: str):
         library = web.state.library()
     key = "deleted" if choice == "all" else "forgotten"
     params = {key: model.record.title}
-    group = library.get_group(model.group) if model.group else None
+    group = library.group_of(model)
     if group and not group.members:  # SPEC-014 GRP-26: the last member is gone
         if remove_if_empty(library.root, group.directory):
             web.state.remove_group(group.record.id)
             params["group_removed"] = group.record.title
         else:
             web.state.rescan()  # reported as "Group without members"
-    try:  # TRS-02b, PRV-13
-        web.thumbnails.prune(web.thumbnail_ids())
-    except (LibraryNotFound, SettingsError, OSError):
-        pass
+    web.prune_thumbnails()
     return RedirectResponse("/?" + urlencode(params), status_code=303)

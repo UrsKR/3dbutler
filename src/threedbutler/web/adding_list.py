@@ -15,7 +15,7 @@ from ..folder_import import typed_folder
 from ..library import Library, LibraryNotFound
 from ..sorting import IGNORE
 from .addresses import path_choices
-from .context import Web, WebDep
+from .context import LibraryDep, Web, WebDep
 
 router = APIRouter()
 
@@ -95,10 +95,7 @@ def bulk_get(request: Request, web: WebDep):
 
 
 @router.post("/models/bulk-import")
-async def bulk_post(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
     if web.state.import_running():
         return RedirectResponse("/models/bulk-import/progress", status_code=303)
     form = await request.form()

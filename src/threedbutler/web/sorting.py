@@ -32,7 +32,7 @@ from ..splitting import (
 )
 from ..splitting import stamp as split_stamp
 from ..text import inner_path
-from .context import Web, WebDep
+from .context import LibraryDep, Web, WebDep
 from .splitting import (
     SEE_SETTINGS,
     dissolved,
@@ -67,10 +67,7 @@ def sort_page(web: Web, request: Request, library, key: str | None, status_code:
 
 
 @router.get("/sort")
-def sort_get(request: Request, web: WebDep, at: str = "", after: str = ""):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def sort_get(request: Request, web: WebDep, library: LibraryDep, at: str = "", after: str = ""):
     keys = list(questions_of(library))
     if at and at not in keys:
         return web.render(request, "not_found.html", status_code=404)
@@ -82,11 +79,8 @@ def sort_get(request: Request, web: WebDep, at: str = "", after: str = ""):
 
 
 @router.post("/sort")
-async def sort_post(request: Request, web: WebDep):
+async def sort_post(request: Request, web: WebDep, library: LibraryDep):
     """CLN-03, CLN-04, CLN-07: carries out the answer, or shows first what it splits or loses."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     form = await request.form()
     key, what, stamp = (str(form.get(name, "")) for name in ("path", "answer", "stamp"))
     questions = questions_of(library)
@@ -121,16 +115,13 @@ async def sort_post(request: Request, web: WebDep):
         text += SEE_SETTINGS
     web.state.fix_messages = [("notice", text)]
     web.state.rescan(adopt=what == SEVERAL, within=[view.question.path])  # its sub-folders are adopted like new folders
-    web.thumbnails.prune(web.thumbnail_ids())  # PRV-13
+    web.prune_thumbnails()
     return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
 
 
 @router.get("/sort/confirm")
-def sort_confirm(request: Request, web: WebDep, path: str = "", answer: str = ""):
+def sort_confirm(request: Request, web: WebDep, library: LibraryDep, path: str = "", answer: str = ""):
     """CLN-07 as a page of its own, shown in a dialog over the question (SPEC-061 DLG-01)."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     question = questions_of(library).get(path)
     try:
         view = look(library.root, question) if question else None
@@ -142,10 +133,7 @@ def sort_confirm(request: Request, web: WebDep, path: str = "", answer: str = ""
 
 
 @router.post("/sort/reveal")
-async def sort_reveal(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def sort_reveal(request: Request, web: WebDep, library: LibraryDep):
     key = str((await request.form()).get("path", ""))
     question = questions_of(library).get(key)
     if question is None:
@@ -212,7 +200,7 @@ async def sort_split_post(request: Request, web: WebDep):
     except SplitRefused as exc:
         return folder_split_page(web, request, key, folder, split, by, seen, 400, str(exc))
     web.state.rescan(adopt=True, within=outcome.moved if split.result == DISSOLVE else [folder])
-    web.thumbnails.prune(web.thumbnail_ids())  # PRV-13
+    web.prune_thumbnails()
     category = [("notice", f"{folder.name} is a category with separate models now.")]
     web.state.fix_messages = [*(category if split.result == SEPARATE else dissolved(web, folder, split, outcome)),
                               *split_messages(split, outcome)]

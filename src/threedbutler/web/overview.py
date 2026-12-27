@@ -11,7 +11,7 @@ from ..settings import SettingsError
 from ..text import inner_path
 from .addresses import category_filter, local_target, path_choices
 from .combining import level_to_combine
-from .context import WebDep
+from .context import LibraryDep, WebDep
 from .guidance import guide_context
 
 router = APIRouter()
@@ -22,10 +22,7 @@ SORT_OPTIONS = [("title", "Title"), ("added", "Date added"), ("modified", "Date 
 
 
 @router.get("/")
-def overview(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def overview(request: Request, web: WebDep, library: LibraryDep):
     params = request.query_params
     text = params.get("q", "")
     keywords = [k for k in params.getlist("kw") if k.strip()]
@@ -100,7 +97,7 @@ async def rescan(request: Request, web: WebDep):
     form = await request.form()
     try:
         web.state.rescan(adopt=True)  # SPEC-004 ADD-01
-        web.thumbnails.prune(web.thumbnail_ids())  # PRV-13
+        web.prune_thumbnails()
     except (LibraryNotFound, SettingsError, OSError):
         pass
     target = local_target(str(form.get("next", "")))

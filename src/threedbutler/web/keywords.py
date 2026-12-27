@@ -17,7 +17,7 @@ from ..keywords import (
 from ..library import Library
 from ..sidecar import SidecarError, read_sidecar
 from ..text import plural
-from .context import Web, WebDep
+from .context import LibraryDep, Web, WebDep
 from .formats import timestamp
 from .record_errors import not_saved, reason
 
@@ -33,11 +33,8 @@ def keywords_answer(directory: Path, record, status_code: int = 200, message: st
 
 
 @router.get("/models/{model_id}/keywords")
-def model_keywords(request: Request, web: WebDep, model_id: str):
+def model_keywords(library: LibraryDep, model_id: str):
     """KWO-02: the stored keywords and the version they belong to (MOD-09); groups have none (KWO-04)."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     model = library.get(model_id)
     if model is None:
         return JSONResponse({"error": "No such model."}, status_code=404)
@@ -48,11 +45,8 @@ def model_keywords(request: Request, web: WebDep, model_id: str):
 
 
 @router.post("/models/{model_id}/keywords")
-async def change_model_keywords(request: Request, web: WebDep, model_id: str):
+async def change_model_keywords(request: Request, web: WebDep, library: LibraryDep, model_id: str):
     """KWO-01, KWO-02: add (comma-separated) or remove keywords, saved at once."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     model = library.get(model_id)
     if model is None:
         return JSONResponse({"error": "No such model."}, status_code=404)
@@ -78,10 +72,7 @@ def keywords_page(web: Web, request: Request, library: Library, status_code: int
 
 
 @router.get("/keywords")
-def keywords_get(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def keywords_get(request: Request, web: WebDep, library: LibraryDep):
     return keywords_page(web, request, library)
 
 
@@ -102,10 +93,7 @@ async def change_keyword_everywhere(web: Web, request: Request, library: Library
 
 
 @router.post("/keywords/rename")
-async def keywords_rename(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def keywords_rename(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     old, new = str(form.get("old", "")), str(form.get("new", ""))
     return await change_keyword_everywhere(web,
@@ -114,11 +102,8 @@ async def keywords_rename(request: Request, web: WebDep):
 
 
 @router.post("/keywords/remove")
-async def keywords_remove(request: Request, web: WebDep):
+async def keywords_remove(request: Request, web: WebDep, library: LibraryDep):
     """SPEC-007 KEY-10; the confirmation is asked on the page (confirm.js)."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     form = await request.form()
     name = " ".join(str(form.get("name", "")).split())
     return await change_keyword_everywhere(web, request, library, lambda: remove_keyword(library, name),

@@ -19,7 +19,7 @@ from ..library import Library
 from ..renaming import RenameFailed, apply_rename, plan_rename
 from ..sidecar import SidecarError
 from ..text import one_line
-from .context import Web, WebDep
+from .context import LibraryDep, LibraryForScriptDep, Web, WebDep
 from .record_errors import not_saved, reason
 
 router = APIRouter()
@@ -85,10 +85,7 @@ def rename_page(web: Web, request: Request, entry, title: str, stamp: str, statu
 
 
 @router.get("/{kind}/{entry_id}/rename")
-def rename_preview(request: Request, web: WebDep, kind: str, entry_id: str, title: str = "", fingerprint: str = ""):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def rename_preview(request: Request, web: WebDep, library: LibraryDep, kind: str, entry_id: str, title: str = "", fingerprint: str = ""):
     entry = field_entry(library, kind, entry_id, "title")
     if entry is None:
         return web.render(request, "not_found.html", status_code=404)
@@ -96,11 +93,8 @@ def rename_preview(request: Request, web: WebDep, kind: str, entry_id: str, titl
 
 
 @router.post("/{kind}/{entry_id}/rename")
-async def rename_entry(request: Request, web: WebDep, kind: str, entry_id: str):
+async def rename_entry(request: Request, web: WebDep, library: LibraryDep, kind: str, entry_id: str):
     """INE-08: carries out exactly what the preview showed (SPEC-001 D-1)."""
-    library, response = web.library_or_page(request)
-    if response:
-        return response
     entry = field_entry(library, kind, entry_id, "title")
     if entry is None:
         return web.render(request, "not_found.html", status_code=404)
@@ -120,10 +114,7 @@ async def rename_entry(request: Request, web: WebDep, kind: str, entry_id: str):
 
 
 @router.get("/{kind}/{entry_id}/fields/{field}")
-def field_value(request: Request, web: WebDep, kind: str, entry_id: str, field: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return JSONResponse({"error": "The library is not available."}, status_code=503)
+def field_value(library: LibraryForScriptDep, kind: str, entry_id: str, field: str):
     entry = field_entry(library, kind, entry_id, field)
     if entry is None:
         return JSONResponse({"error": "No longer exists."}, status_code=404)
@@ -135,10 +126,7 @@ def field_value(request: Request, web: WebDep, kind: str, entry_id: str, field: 
 
 
 @router.post("/{kind}/{entry_id}/fields/{field}")
-async def field_change(request: Request, web: WebDep, kind: str, entry_id: str, field: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return JSONResponse({"error": "The library is not available."}, status_code=503)
+async def field_change(request: Request, web: WebDep, library: LibraryForScriptDep, kind: str, entry_id: str, field: str):
     entry = field_entry(library, kind, entry_id, field)
     if entry is None:
         return JSONResponse({"error": "No longer exists."}, status_code=404)

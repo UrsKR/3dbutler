@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
+from typing import ClassVar
 
 from . import discovery, groups
 from .creators import is_own_creation
@@ -121,14 +122,12 @@ def filter_keys(files: list[FileEntry]) -> set[str]:
     return keys
 
 
-@dataclass
-class ModelEntry:
-    record: ModelRecord
-    directory: Path
-    path: tuple[str, ...]  # the category path: the folders above (SPEC-048 DEP-01; a member: its group's)
-    files: list[FileEntry]
-    group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
-    is_group = False
+class Entry:
+    """What a model and a group in the index have in common: what the overview shows and searches (SPEC-014 GRP-04)."""
+
+    record: ModelRecord | GroupRecord
+    path: tuple[str, ...]
+    is_group: ClassVar[bool]
 
     @property
     def category(self) -> str | None:
@@ -144,26 +143,49 @@ class ModelEntry:
     def location(self) -> str:
         return " / ".join(self.path)
 
-    # What the overview shows and searches; a group offers the same (SPEC-014 GRP-04).
     @property
     def id(self) -> str:
         return self.record.id
 
     @property
     def url(self) -> str:
-        return f"/models/{self.record.id}"
+        return f"/{'groups' if self.is_group else 'models'}/{self.record.id}"
 
     @property
     def title(self) -> str:
         return self.record.title
 
     @property
-    def keywords(self) -> list[str]:
-        return self.record.keywords
-
-    @property
     def created_at(self) -> str:
         return self.record.created_at
+
+    @property
+    def type_keys(self) -> list[str]:
+        """Supported file types present in this model or group, in registry order."""
+        present = {type_key(f.name) for f in self.all_files} - {None}
+        return [key for key, _ in filter_types() if key in present]
+
+    @property
+    def filter_keys(self) -> set[str]:
+        return filter_keys(self.all_files)
+
+
+@dataclass
+class ModelEntry(Entry):
+    record: ModelRecord
+    directory: Path
+    path: tuple[str, ...]  # the category path: the folders above (SPEC-048 DEP-01; a member: its group's)
+    files: list[FileEntry]
+    group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
+    is_group = False
+
+    @property
+    def all_files(self) -> list[FileEntry]:
+        return self.files
+
+    @property
+    def keywords(self) -> list[str]:
+        return self.record.keywords
 
     @property
     def updated_at(self) -> str:
@@ -180,20 +202,11 @@ class ModelEntry:
         """SPEC-031 OWN-01: the creator is the reserved value."""
         return is_own_creation(self.record.creator_name)
 
-    @property
-    def type_keys(self) -> list[str]:
-        """Supported file types present in this model, in registry order."""
-        present = {type_key(f.name) for f in self.files} - {None}
-        return [key for key, _ in filter_types() if key in present]
-
-    @property
-    def filter_keys(self) -> set[str]:
-        return filter_keys(self.files)
-
 
 @dataclass
-class GroupEntry:
-    """A group folder (SPEC-014 GRP-01); its members are models (Q-127)."""
+class GroupEntry(Entry):
+    """A group folder (SPEC-014 GRP-01); its members are models (Q-127). Search and filters see the group and its
+    members together."""
 
     record: GroupRecord
     directory: Path
@@ -202,31 +215,6 @@ class GroupEntry:
     members: list[str] = field(default_factory=list)  # model ids
     member_models: list["ModelEntry"] = field(default_factory=list)  # in title order, kept by the Library
     is_group = True
-
-    @property
-    def category(self) -> str | None:
-        return self.path[0] if self.path else None
-
-    @property
-    def subcategory(self) -> str | None:
-        return self.path[1] if len(self.path) > 1 else None
-
-    @property
-    def location(self) -> str:
-        return " / ".join(self.path)
-
-    # GRP-04: the card of a group; search and filters see the group and its members together.
-    @property
-    def id(self) -> str:
-        return self.record.id
-
-    @property
-    def url(self) -> str:
-        return f"/groups/{self.record.id}"
-
-    @property
-    def title(self) -> str:
-        return self.record.title
 
     @property
     def keywords(self) -> list[str]:
@@ -246,19 +234,6 @@ class GroupEntry:
     @property
     def all_files(self) -> list[FileEntry]:
         return [*self.files, *self.member_files]
-
-    @property
-    def type_keys(self) -> list[str]:
-        present = {type_key(f.name) for f in self.all_files} - {None}
-        return [key for key, _ in filter_types() if key in present]
-
-    @property
-    def filter_keys(self) -> set[str]:
-        return filter_keys(self.all_files)
-
-    @property
-    def created_at(self) -> str:
-        return self.record.created_at
 
     @property
     def updated_at(self) -> str:
@@ -781,6 +756,10 @@ class Library:
 
     def get_group(self, group_id: str) -> GroupEntry | None:
         return self._groups_by_id.get(group_id)
+
+    def group_of(self, entry: ModelEntry | GroupEntry) -> GroupEntry | None:
+        """The group that a model is a member of; None for others, and for a group (MEM-06)."""
+        return None if entry.is_group or not entry.group else self.get_group(entry.group)
 
     def search(self, text: str = "", keywords: list[str] | None = None, category: str | None = None,
                subcategory: str | None = None, sort: str = "title", file_types: list[str] | None = None,

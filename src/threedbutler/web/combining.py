@@ -90,7 +90,7 @@ async def combine_post(request: Request, web: WebDep):
     except CombineRefused as exc:
         return combine_page(web, request, library, key, folder, asked, 400, str(exc), chosen)
     web.state.rescan()
-    web.thumbnails.prune(web.thumbnail_ids())  # PRV-13
+    web.prune_thumbnails()
     if not asked:
         return RedirectResponse(f"/models/{record.id}", status_code=303)
     web.state.fix_messages = [("notice", f"{record.title} is one model now.")]

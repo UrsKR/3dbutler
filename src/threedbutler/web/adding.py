@@ -14,7 +14,7 @@ from ..sidecar import read_sidecar
 from ..sorting import SEVERAL
 from ..text import one_line
 from .addresses import path_choices, typed_path
-from .context import Web, WebDep
+from .context import LibraryDep, Web, WebDep
 from .grouping import group_choices
 
 router = APIRouter()
@@ -69,18 +69,12 @@ def chosen_group(library: Library, group_id: str):
 
 
 @router.get("/models/new")
-def new_model(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+def new_model(request: Request, web: WebDep, library: LibraryDep):
     return new_model_page(web, request, library, values={"group": request.query_params.get("group", "")})
 
 
 @router.post("/models")
-async def create_model(request: Request, web: WebDep):
-    library, response = web.library_or_page(request)
-    if response:
-        return response
+async def create_model(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "group")}
     values["category"] = typed_path(form)  # SPEC-048 DEP-06

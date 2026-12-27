@@ -137,7 +137,7 @@ async def split_post(request: Request, web: WebDep, model_id: str):
     except SplitRefused as exc:
         return split_page(web, request, model, split, by, seen, 400, str(exc))
     web.state.rescan()
-    web.thumbnails.prune(web.thumbnail_ids())  # PRV-13
+    web.prune_thumbnails()
     if split.result == AS_GROUP:
         return RedirectResponse(f"/groups/{read_group_record(outcome.directory).id}", status_code=303)
     web.state.fix_messages = [*dissolved(web, model.directory, split, outcome), *split_messages(split, outcome)]

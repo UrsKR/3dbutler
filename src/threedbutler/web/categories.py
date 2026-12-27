@@ -10,7 +10,7 @@ from ..categories import RenameRefused, level_folder, relocate_level, relocation
 from ..category_paths import PathRefused, describe_path, parse_levels
 from ..moving import LEAVE_GROUP, MoveRefused, move_model, move_status, stays
 from .addresses import category_filter, path_query
-from .context import Web, WebDep
+from .context import LibraryForScriptDep, Web, WebDep
 from .grouping import after_leaving
 
 router = APIRouter()
@@ -36,21 +36,15 @@ async def change_category(web: Web, request: Request, entry, old_group=None):
 
 
 @router.post("/models/{model_id}/category")
-async def model_category_post(request: Request, web: WebDep, model_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return JSONResponse({"error": "The library is not available."}, status_code=503)
+async def model_category_post(request: Request, web: WebDep, library: LibraryForScriptDep, model_id: str):
     model = library.get(model_id)
     if model is None:
         return JSONResponse({"error": "The model no longer exists. Please rescan the library."}, status_code=404)
-    return await change_category(web, request, model, library.get_group(model.group) if model.group else None)
+    return await change_category(web, request, model, library.group_of(model))
 
 
 @router.post("/groups/{group_id}/category")
-async def group_category_post(request: Request, web: WebDep, group_id: str):
-    library, response = web.library_or_page(request)
-    if response:
-        return JSONResponse({"error": "The library is not available."}, status_code=503)
+async def group_category_post(request: Request, web: WebDep, library: LibraryForScriptDep, group_id: str):
     group = library.get_group(group_id)
     if group is None:
         return JSONResponse({"error": "The group no longer exists. Please rescan the library."}, status_code=404)
@@ -81,12 +75,9 @@ def category_describe(request: Request, web: WebDep, path: str = "", level: str 
 
 
 @router.post("/categories/rename")
-async def category_rename_post(request: Request, web: WebDep):
+async def category_rename_post(request: Request, web: WebDep, library: LibraryForScriptDep):
     """SPEC-048 DEP-14: saving the panel below the result heading (DEP-08, DEP-09, DEP-10); the answer names
     the overview of the level at its new place, or the reason it was refused."""
-    library, response = web.library_or_page(request)
-    if response:
-        return JSONResponse({"error": "The library is not available."}, status_code=503)
     form = await request.form()
     old_levels = category_filter(form)
     new_path = str(form.get("new_path", ""))

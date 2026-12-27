@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from .. import __version__
-from ..library import LibraryNotFound
+from ..library import GroupEntry, Library, LibraryNotFound, ModelEntry
 from ..picker import PathPicker
 from ..preview import ThumbnailCache
 from ..releases import releases_since
@@ -29,11 +29,6 @@ class Web:
     opener: Opener  # FIL-09, FIL-10
     packaged: bool  # SPEC-038 APP-03: the downloaded application has no launcher to create
     instance: str  # SPEC-016 LCH-14: tells a restarted 3D Butler from one out of reach
-
-    def thumbnail_ids(self) -> list[str]:
-        """PRV-13: models and groups have thumbnails."""
-        library = self.state.library()
-        return [m.record.id for m in library.models] + [g.record.id for g in library.groups]
 
     def system_cursor(self) -> bool:
         """SPEC-063 INE-15."""
@@ -86,15 +81,13 @@ class Web:
                                      can_create=not self.state.library_override and not validate_library_root(error.root),
                                      to_create=missing_directories(error.root))
 
-    def group_or_page(self, request: Request, group_id: str):
-        """Returns (group, None) or (None, response) for a missing library or group."""
-        library, response = self.library_or_page(request)
-        if response:
-            return None, response
-        group = library.get_group(group_id)
-        if group is None:
-            return None, self.render(request, "not_found.html", status_code=404)
-        return group, None
+    def prune_thumbnails(self) -> None:
+        """PRV-13: without those of models and groups that are gone. Never raises: what was done before is done."""
+        try:
+            library = self.state.library()
+            self.thumbnails.prune([entry.id for entry in (*library.models, *library.groups)])
+        except (LibraryNotFound, SettingsError, OSError):
+            pass
 
 
 async def _web_of(request: Request) -> Web:
@@ -102,3 +95,55 @@ async def _web_of(request: Request) -> Web:
 
 
 WebDep = Annotated[Web, Depends(_web_of)]
+
+
+class PageInstead(Exception):
+    """Ends a route early: this page is the answer, e.g. since the library is missing."""
+
+    def __init__(self, response: Response):
+        self.response = response
+
+
+# What a route asks for by the type of a parameter. If it is not there, the page that says so is the answer.
+
+def _library(request: Request, web: WebDep) -> Library:
+    library, response = web.library_or_page(request)
+    if response:
+        raise PageInstead(response)
+    return library
+
+
+def _library_for_script(request: Request, web: WebDep) -> Library:
+    library, response = web.library_or_page(request)
+    if response:
+        raise PageInstead(JSONResponse({"error": "The library is not available."}, status_code=503))
+    return library
+
+
+LibraryDep = Annotated[Library, Depends(_library)]
+LibraryForScriptDep = Annotated[Library, Depends(_library_for_script)]  # routes that are asked by a script
+
+
+def _found(entry, request: Request, web: Web):
+    if entry is None:
+        raise PageInstead(web.render(request, "not_found.html", status_code=404))
+    return entry
+
+
+def _model(request: Request, web: WebDep, library: LibraryDep, model_id: str) -> ModelEntry:
+    return _found(library.get(model_id), request, web)
+
+
+def _group(request: Request, web: WebDep, library: LibraryDep, group_id: str) -> GroupEntry:
+    return _found(library.get_group(group_id), request, web)
+
+
+def _entry(request: Request, web: WebDep, library: LibraryDep, entry_id: str) -> ModelEntry | GroupEntry:
+    """For routes that do the same below /models/{entry_id} and /groups/{entry_id}."""
+    is_group = request.url.path.startswith("/groups/")
+    return _found(library.get_group(entry_id) if is_group else library.get(entry_id), request, web)
+
+
+ModelDep = Annotated[ModelEntry, Depends(_model)]
+GroupDep = Annotated[GroupEntry, Depends(_group)]
+EntryDep = Annotated[ModelEntry | GroupEntry, Depends(_entry)]

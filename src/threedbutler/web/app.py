@@ -53,7 +53,7 @@ from . import (
     tidying,
 )
 from .addresses import path_query
-from .context import Web
+from .context import PageInstead, Web
 from .formats import WEB_DIR, card_count, day, filesize, static_url, timestamp
 from .overview import VIEW_COOKIE  # noqa: F401 (tests import it from here)
 from .state import AppState
@@ -96,6 +96,7 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     for area in AREAS:
         app.include_router(area.router)
     app.add_exception_handler(404, _unknown_address)
+    app.add_exception_handler(PageInstead, _page_instead)
     app.middleware("http")(_local_only)
     return app
 
@@ -135,6 +136,10 @@ async def _unknown_address(request: Request, exc):
     if request.url.path.startswith(("/api/", "/static/")):
         return await http_exception_handler(request, exc)
     return request.app.state.web.render(request, "not_found.html", status_code=404)
+
+
+async def _page_instead(request: Request, exc: PageInstead):
+    return exc.response
 
 
 async def _local_only(request: Request, call_next):
