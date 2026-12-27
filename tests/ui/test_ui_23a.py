@@ -1,20 +1,14 @@
 """Step 23a in a real browser: the settings as a dialog, Esc and Cmd/Ctrl+Enter (SPEC-061 AC-1 to AC-5, AC-8, AC-9)."""
 
-import os
 import re
-import socket
-import threading
-import time
-from pathlib import Path
 
 import pytest
-import uvicorn
+from browser import shot
 from conftest import make_model
 from playwright.sync_api import expect
 
 from threedbutler.ignoring import ignore_folder
-from threedbutler.settings import Settings, load_settings, save_settings
-from threedbutler.web.app import create_app
+from threedbutler.settings import load_settings
 
 pytestmark = pytest.mark.ui
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e41"
@@ -22,33 +16,14 @@ LAMP = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e42"
 CONFIRM = "ControlOrMeta+Enter"
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"23a-{name}.png")
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Vase", id=ID, keywords=["round"])
     make_model(library, "Home/Lamp", id=LAMP, files=("foot.stl", "shade.stl"))
     make_model(library, "Old")
     ignore_folder(library / "Old")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, config
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library, tmp_path / "config"
 
 
 def open_settings(page):

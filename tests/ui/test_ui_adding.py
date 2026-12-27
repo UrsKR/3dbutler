@@ -1,39 +1,21 @@
 """Adding and importing in a real browser (specs/areas/adding.md): the corrections of version 1.4.3."""
 
-import socket
 import threading
-import time
 
 import pytest
-import uvicorn
 from conftest import STL_BYTES
 from playwright.sync_api import expect
 
 from threedbutler import importer
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 
 
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     library.mkdir()
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library)
 
 
 def test_quit_asks_differently_during_an_import(page, live, tmp_path, monkeypatch):

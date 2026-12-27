@@ -1,12 +1,12 @@
 """Step 8a in a real browser: quitting from the web interface and pages left open
 (SPEC-016 LCH-08, LCH-14, AC-8, AC-11)."""
 
-import socket
 import threading
 import time
 from pathlib import Path
 
 import pytest
+from conftest import free_port
 from playwright.sync_api import expect
 
 from threedbutler.cli import AppServer
@@ -17,12 +17,6 @@ from threedbutler.web.app import create_app
 pytestmark = pytest.mark.ui
 STOPPED = "3D Butler has stopped. Start it again to continue."
 AGAIN = "3D Butler is running again."
-
-
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 class Live:

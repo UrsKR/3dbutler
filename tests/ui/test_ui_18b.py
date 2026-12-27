@@ -1,44 +1,19 @@
 """Step 18b in a real browser: the path field says what saving will do (SPEC-048 DEP-06, DEP-13; AC-5, AC-6)."""
 
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
 from conftest import make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 RACK = "9a1e0c6e-0000-4000-8000-000000001821"
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Kitchen/Lid rack", id=RACK)
     make_model(library, "Home/Kitchen/Pot stand")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library
 
 
 def test_details_page_describes_the_path_while_typing(page, live):

@@ -1,19 +1,11 @@
 """Step 25a in a real browser: fields edited in place and the pen cursor (SPEC-063 AC-1 to AC-12)."""
 
 import json
-import os
-import socket
-import threading
-import time
-from pathlib import Path
 
 import pytest
-import uvicorn
-from conftest import make_model
+from browser import shot
+from conftest import make_group, make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e54"
@@ -21,36 +13,13 @@ HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e55"
 CLOUD = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e56"
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"25a-{name}.png")
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
-    group = library / "Home" / "Slatwall" / "Shelf"
-    group.mkdir(parents=True)
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (group / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Slatwall/Shelf", id=SHELF)
     make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, keywords=["wall"])
     make_model(library, "Home/Slatwall/Hook", id=HOOK, keywords=["wall", "metal"], files=("a.stl", "b.stl"), license="CC BY 4.0")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library
 
 
 def label(page, field, title="Hook"):

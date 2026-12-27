@@ -1,17 +1,9 @@
 """What the view says if a file cannot be shown (specs/areas/previews.md): version 1.4.8 (Q-458, Q-459)."""
 
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
 from conftest import make_model
 from meshes import binary_stl
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8eb1"
@@ -20,23 +12,10 @@ NOT_STL = "it is not a readable STL file"
 
 
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     directory = make_model(library, "Hook", id=HOOK, files=())
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", directory
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), directory
 
 
 def message(page):

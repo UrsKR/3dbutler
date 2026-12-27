@@ -1,30 +1,16 @@
 """Step 16 in a real browser: part names in place of file names (SPEC-045 PNF-01, PNF-03, PNF-05; AC-1, AC-5)."""
 
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
 from conftest import make_model
 from meshes import binary_stl, fcstd
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 SHELF = "9a1e0c6e-0000-4000-8000-000000001611"
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     shelf = make_model(library, "Home/Shelf", id=SHELF, files=("bracket_final2.stl", "shelf.stl"),
                        preview_file="shelf.stl",
@@ -33,18 +19,7 @@ def live(tmp_path):
     fcstd(shelf / "bracket.FCStd")
     binary_stl(shelf / "bracket_final2.stl")
     (shelf / "README.md").write_text("Shelf", encoding="utf-8")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library)
 
 
 def test_list_and_view_use_part_names(page, live):

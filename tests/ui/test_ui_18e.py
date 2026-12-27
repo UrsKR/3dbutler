@@ -1,18 +1,10 @@
 """Step 18e in a real browser: the category in place on the details pages and the overview's cards, and the
 grouping page (SPEC-048 DEP-16 to DEP-19, DEP-21; AC-14 to AC-19, AC-21)."""
 
-import json
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
-from conftest import make_model
+from browser import card
+from conftest import make_group, make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 G_SHELF = "9a1e0c6e-0000-4000-8000-0000000018f1"
@@ -20,41 +12,16 @@ HOOK = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18f1"
 CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b18f2"
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Slatwall/Hook", id=HOOK)
-    shelf = library / "Home" / "Slatwall" / "Shelf"
-    shelf.mkdir(parents=True)
-    (shelf / "3dbutler-group.json").write_text(json.dumps({
-        "schema_version": 1, "id": G_SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    make_group(library, "Home/Slatwall/Shelf", id=G_SHELF)
     make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, keywords=["wall"])
     make_model(library, "Home/Slatwall/Shelf/Peg", keywords=["gift"])
     make_model(library, "Loose")
     make_model(library, "Garden/Hose clip")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library
-    server.should_exit = True
-    thread.join(timeout=5)
-
-
-def card(page, title):
-    return page.locator("article.model-card", has=page.locator(".title", has_text=title))
+    return serve(library), library
 
 
 def test_details_page_moves_the_model(page, live):

@@ -1,20 +1,11 @@
 """Step 22b in a real browser: "How this page works" (SPEC-052 AC-9, AC-10)."""
 
-import json
-import os
-import socket
-import threading
-import time
-from pathlib import Path
-
 import pytest
-import uvicorn
-from conftest import make_model
+from browser import shot
+from conftest import make_group, make_model
 from playwright.sync_api import expect
 
 from threedbutler import sample
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea3"
@@ -22,34 +13,14 @@ SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea5"
 GUIDE = "How your library is organized"
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"22b-{name}.png")
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Hook", id=HOOK)
     make_model(library, "Home/Shelf/Board", keywords=["wall"])
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (library / "Home/Shelf/3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Shelf", id=SHELF)
     sample.add_sample(library)
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    save_settings(tmp_path / "config", Settings(library, guide_seen=False, page_guide_seen=False))
-    app = create_app(tmp_path / "config", cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library, guide_seen=False, page_guide_seen=False)
 
 
 def box_on(page):

@@ -25,6 +25,23 @@ For M3, every refactoring of a test follows this order (user, 2026-12-26):
 If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. Tests with the same name
 that check different things get different names.
 
+This applies to every test, including those that are only moved or renamed, except where only comments or docstrings change
+(Q-497). The changes of point 1 are made in a copy outside the repository, and a test has to fail at the same check in 2 and 4.
+
+| Step of M3 | Content | Status |
+|------------|---------|--------|
+| 1 | Shared helpers for the browser tests | Done |
+| 2 | Shared helpers for the other tests | Next |
+| 3 | Library, file types, file names, folder kinds | |
+| 4 | Categories, keywords, groups | |
+| 5 | Adding and importing, sorting out folders | |
+| 6 | Overview, details, editing in place, previews | |
+| 7 | Settings, guidance, distribution, vision | |
+| 8 | Acceptance criteria without a test: the list first, then the missing tests | |
+| 9 | Clean-up: code that only tests use, the name `rule_zero`, the table of old IDs | |
+
+File names and deleted duplicates: Q-498, Q-499.
+
 ## Next
 
 The order can still change.

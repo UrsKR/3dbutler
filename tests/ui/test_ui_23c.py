@@ -1,60 +1,26 @@
 """Step 23c in a real browser: "Add folder" as a dialog (SPEC-061 AC-30 to AC-36)."""
 
-import json
-import os
 import re
-import socket
-import threading
-import time
-from pathlib import Path
 
 import pytest
-import uvicorn
-from conftest import STL_BYTES, make_model
+from browser import shot
+from conftest import make_group, make_model, put
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e45"
 CONFIRM = "ControlOrMeta+Enter"
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"23c-{name}.png")
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
-    group = library / "Home" / "Shelf"
-    group.mkdir(parents=True)
-    data = {"schema_version": 1, "id": SHELF, "title": "Shelf", "created_at": "2026-01-01T00:00:00+00:00",
-            "updated_at": "2026-01-01T00:00:00+00:00"}
-    (group / "3dbutler-group.json").write_text(json.dumps(data), encoding="utf-8")
+    make_group(library, "Home/Shelf", id=SHELF)
     make_model(library, "Home/Shelf/Hook")
     source = tmp_path / "Downloads"
-    for rel in ("Kitchen/Lid rack/lid.stl", "Kitchen/Lid rack/notes.txt", "Kitchen/Pot/pot.stl",
-                "Box/box.stl", "Box/Lid/lid.stl"):
-        (source / rel).parent.mkdir(parents=True, exist_ok=True)
-        (source / rel).write_bytes(STL_BYTES)
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, source
-    server.should_exit = True
-    thread.join(timeout=5)
+    put(source, "Kitchen/Lid rack/lid.stl", "Kitchen/Lid rack/notes.txt", "Kitchen/Pot/pot.stl",
+        "Box/box.stl", "Box/Lid/lid.stl")
+    return serve(library), library, source
 
 
 def open_folder(page, url):

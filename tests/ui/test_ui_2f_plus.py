@@ -1,16 +1,8 @@
 """Step 2f+ and 2f++ in a real browser: appearance (SPEC-032) and the single file list (DET-04)."""
 
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
 from conftest import make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
@@ -51,14 +43,8 @@ CONTRAST_CHECK = """
 """
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.FCStd", "lid.stl", "info.pdf", "setup.command"),
                keywords=["gift"], description="Line 1", source_urls=["https://example.org/x"], license="CC BY 4.0")
@@ -66,17 +52,7 @@ def live(tmp_path):
     broken = library / "Broken"
     broken.mkdir(parents=True)
     (broken / "3dbutler.json").write_text("{broken", encoding="utf-8")  # shows the problems box
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", config, library
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), tmp_path / "config", library
 
 
 def background(page):

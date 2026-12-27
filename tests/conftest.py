@@ -9,13 +9,21 @@ import io
 import json
 import os
 import re
+import socket
 import sys
+import threading
+import time
 import uuid
 from pathlib import Path
 
 import pytest
+import uvicorn
+
+from threedbutler.settings import Settings, save_settings
+from threedbutler.web.app import create_app
 
 SIDECAR = "3dbutler.json"
+GROUP_FILE = "3dbutler-group.json"
 STL_BYTES = b"solid cube\nendsolid cube\n"
 
 # SPEC-028: folder names with leading or trailing spaces cannot be created on Windows.
@@ -92,6 +100,24 @@ def make_model(root: Path, rel: str, title: str | None = None, files=("model.stl
     return directory
 
 
+def make_group(root: Path, rel: str, id: str | None = None, **fields) -> Path:
+    """Create a group directory with its record; make_model creates the members in it."""
+    directory = root / rel
+    directory.mkdir(parents=True, exist_ok=True)
+    data = {"schema_version": 1, "id": id or str(uuid.uuid4()), "title": directory.name,
+            "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00", **fields}
+    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
+    return directory
+
+
+def put(root: Path, *names: str) -> Path:
+    """Create files below root, with the folders they need and without any record."""
+    for name in names:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_bytes(STL_BYTES)
+    return root
+
+
 def snapshot(root: Path) -> dict:
     """Paths, sizes and modification times of everything below root."""
     return {
@@ -146,3 +172,37 @@ def no_real_window(monkeypatch):
         raise window.WindowUnavailable("tests never open a real window")
 
     monkeypatch.setattr(window, "load_webview", unavailable)
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture
+def serve(tmp_path: Path):
+    """Start 3D Butler for a test in the browser and return its address; it is stopped after the test.
+
+    The settings are written to tmp_path / "config". Without a library there are none, as on a first start.
+    """
+    running = []
+
+    def start(library: Path | None = None, opener=None, **settings) -> str:
+        config = tmp_path / "config"
+        if library:
+            save_settings(config, Settings(library, **settings))
+        app = create_app(config, opener=opener, cache_dir=tmp_path / "cache")
+        port = free_port()
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        while not server.started:
+            time.sleep(0.05)
+        running.append((server, thread))
+        return f"http://127.0.0.1:{port}"
+
+    yield start
+    for server, thread in running:
+        server.should_exit = True
+        thread.join(timeout=5)

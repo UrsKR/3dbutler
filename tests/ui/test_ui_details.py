@@ -1,18 +1,10 @@
 """Details pages in a real browser (specs/areas/details.md): the corrections of version 1.4.7 (Q-451, Q-452, Q-455)."""
 
-import json
 import shutil
-import socket
-import threading
-import time
 
 import pytest
-import uvicorn
-from conftest import make_model
+from conftest import make_group, make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e91"
@@ -21,29 +13,10 @@ LONG = "x" * 200
 
 
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Hook", id=HOOK)
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-
-    def start():
-        server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                               port=port, log_level="warning"))
-        thread = threading.Thread(target=server.run, daemon=True)
-        thread.start()
-        while not server.started:
-            time.sleep(0.05)
-        running.append((server, thread))
-        return f"http://127.0.0.1:{port}"
-    running = []
-    yield start, library
-    for server, thread in running:
-        server.should_exit = True
-        thread.join(timeout=5)
+    return lambda: serve(library), library
 
 
 def test_keywords_change_the_time_shown(page, live):
@@ -89,9 +62,7 @@ def test_long_texts_wrap(page, live, width):
     make_model(library, "Long", title=LONG, id="long", keywords=[LONG], creator_name=LONG, license=LONG, files=files,
                file_info={"a.stl": {"part_name": LONG}}, **texts)
     make_model(library, "Shelf/Member", title=LONG, keywords=[LONG], files=files)
-    group = {"schema_version": 1, "id": SHELF, "title": LONG, "created_at": "2026-01-01T00:00:00+00:00",
-             "updated_at": "2026-01-01T00:00:00+00:00", **texts}
-    (library / "Shelf/3dbutler-group.json").write_text(json.dumps(group), encoding="utf-8")
+    make_group(library, "Shelf", id=SHELF, title=LONG, **texts)
     url = start()
     page.set_viewport_size({"width": width, "height": 800})
     for address in ("/models/long", "/models/long?group=part", f"/groups/{SHELF}"):

@@ -1,59 +1,21 @@
 """Step 23b in a real browser: "Add model" as a dialog, with files dropped on it (SPEC-061 AC-20 to AC-25)."""
 
-import json
-import os
-import socket
-import threading
-import time
-from pathlib import Path
-
 import pytest
-import uvicorn
-from conftest import STL_BYTES, make_model
+from browser import shot
+from conftest import STL_BYTES, make_group, make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e43"
-GROUP_FILE = "3dbutler-group.json"
 CONFIRM = "ControlOrMeta+Enter"
 
 
-def make_group(root, rel, id):
-    directory = root / rel
-    directory.mkdir(parents=True)
-    data = {"schema_version": 1, "id": id, "title": directory.name,
-            "created_at": "2026-01-01T00:00:00+00:00", "updated_at": "2026-01-01T00:00:00+00:00"}
-    (directory / GROUP_FILE).write_text(json.dumps(data), encoding="utf-8")
-
-
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"23b-{name}.png")
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_group(library, "Home/Shelf", id=SHELF)
     make_model(library, "Home/Shelf/Hook")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library
 
 
 @pytest.fixture

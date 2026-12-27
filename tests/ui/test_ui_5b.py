@@ -1,57 +1,23 @@
 """Step 5b in a real browser: importing groups (SPEC-014 GRP-27, GRP-28, GRP-31; AC-18, AC-19)."""
 
 import json
-import socket
-import threading
-import time
 
 import pytest
-import uvicorn
-from conftest import STL_BYTES
+from conftest import put
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-def folder(base, rel, *files):
-    directory = base / rel
-    directory.mkdir(parents=True, exist_ok=True)
-    for name in files:
-        (directory / name).write_bytes(STL_BYTES)
-    return directory
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     library.mkdir()
-    source = tmp_path / "3D Models"
-    dummy = folder(source, "Toys & Gaming/Miniatures/Droid7", "droid7.3mf")
-    for name in ("Core", "Fitted Torso", "Gear Set"):
-        folder(dummy, name, "part.stl")
-    for name in ("4mm Hooks Spacer", "Cloud"):
-        folder(source, f"Home/Slatwall/Shelf/{name}", "shelf.stl")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, source
-    server.should_exit = True
-    thread.join(timeout=5)
+    droid = "Toys & Gaming/Miniatures/Droid7"
+    source = put(tmp_path / "3D Models", f"{droid}/droid7.3mf", f"{droid}/Core/part.stl",
+                 f"{droid}/Fitted Torso/part.stl", f"{droid}/Gear Set/part.stl",
+                 "Home/Slatwall/Shelf/4mm Hooks Spacer/shelf.stl", "Home/Slatwall/Shelf/Cloud/shelf.stl")
+    return serve(library), library, source
 
 
 def open_import(page, url, path):

@@ -1,54 +1,25 @@
 """Step 20g in a real browser: dissolving a folder (SPEC-060 SPL-12 to SPL-15, AC-10, AC-12) and the options of the
 import list (SPEC-050 CLN-19, CLN-21)."""
 
-import os
 import re
-import socket
-import threading
-import time
-from pathlib import Path
 
 import pytest
-import uvicorn
-from conftest import STL_BYTES, make_model
+from browser import shot
+from conftest import make_model, put
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e31"
 DISSOLVE = "Dissolve it: Move the models to “Minis” and delete it afterwards"
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"20g-{name}.png", full_page=True)
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Minis/Bundle", id=ID, files=("cat.stl", "dog.stl", "owl.stl", "license.txt", "notes.txt"),
                creator_name="Mini Maker")
-    for name in ("Downloads/Lamp/lamp.stl", "Downloads/Hook/hook.stl"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_bytes(STL_BYTES)
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, tmp_path / "Downloads"
-    server.should_exit = True
-    thread.join(timeout=5)
+    put(tmp_path, "Downloads/Lamp/lamp.stl", "Downloads/Hook/hook.stl")
+    return serve(library), library, tmp_path / "Downloads"
 
 
 def options(select):

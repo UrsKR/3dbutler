@@ -6,53 +6,23 @@ The user reports visual defects manually.
 
 import os
 import re
-import socket
-import threading
-import time
 
 import pytest
-import uvicorn
+from browser import open_viewer
 from conftest import make_model
 from meshes import ascii_stl, binary_stl, three_mf
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 THUMBNAIL = re.compile(rf"/thumbnails/{ID}/[0-9a-f]{{32}}\.png$")
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     directory = make_model(library, "Home/Cube", id=ID, files=())
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", directory, tmp_path / "cache"
-    server.should_exit = True
-    thread.join(timeout=5)
-
-
-def open_viewer(page, url):
-    page.goto(url)
-    viewer = page.locator(".viewer")
-    expect(viewer).to_have_attribute("data-state", "ready", timeout=15000)
-    return viewer
+    return serve(library), directory, tmp_path / "cache"
 
 
 def test_binary_stl(page, live):

@@ -1,42 +1,18 @@
 """Step 2b in a real browser: details page (DET-01, DET-04, DET-06, DET-10)."""
 
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
 from conftest import make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Home/Kitchen/Lid rack", files=("lid.FCStd", "lid.stl", "info.pdf"),
                description="Line 1\nLine 2", source_urls=["https://www.printables.com/model/1"])
-    config = tmp_path / "config"
-    save_settings(config, Settings(library, 8765))
-    port = free_port()
-    server = uvicorn.Server(uvicorn.Config(create_app(config), host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library)
 
 
 def test_details_page(page, live):

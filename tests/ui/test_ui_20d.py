@@ -1,31 +1,17 @@
 """Step 20d in a real browser: combining models and the list in the settings (SPEC-050 CLN-06, CLN-12, CLN-13)."""
 
-import os
-import socket
-import threading
-import time
-from pathlib import Path
-
 import pytest
-import uvicorn
+from browser import shot
 from conftest import make_model
 from playwright.sync_api import expect
 
-from threedbutler.settings import Settings, save_settings
 from threedbutler.sidecar import read_sidecar
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 
 
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"20d-{name}.png", full_page=True)
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Dragon/STL", files=("dragon.stl", "wing.stl"), creator_name="Ann", keywords=["red"],
                file_info={"wing.stl": {"part_name": "Wing"}}, license="CC0")
@@ -34,20 +20,7 @@ def live(tmp_path):
     make_model(library, "Elf/STL")
     make_model(library, "Robot/Left arm")
     make_model(library, "Robot/Right arm")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library
 
 
 def test_combine_and_keep_separate(page, live):

@@ -1,17 +1,10 @@
 """Step 20a in a real browser: correcting the proposal and splitting (SPEC-060 AC-2, AC-3, AC-5, AC-8, AC-9)."""
 
 import re
-import socket
-import threading
-import time
 
 import pytest
-import uvicorn
 from conftest import make_model
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e21"
@@ -20,23 +13,10 @@ FILES = ("goblin.stl", "goblin_supported.stl", "orc_body.stl", "orc_arm.stl", "k
 
 
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     make_model(library, "Minis/Bundle", id=ID, files=FILES, creator_name="Mini Maker")
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library / "Minis" / "Bundle"
-    server.should_exit = True
-    thread.join(timeout=5)
+    return serve(library), library / "Minis" / "Bundle"
 
 
 def box(page, title):

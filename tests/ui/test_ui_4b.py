@@ -1,47 +1,20 @@
 """Step 4b in a real browser: bulk import (SPEC-004 ADD-20 to ADD-24, ADD-27, ADD-28; Q-119 option B)."""
 
 import json
-import socket
-import threading
-import time
 
 import pytest
-import uvicorn
-from conftest import STL_BYTES
+from conftest import put
 from playwright.sync_api import expect
-
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
 
 pytestmark = pytest.mark.ui
 
 
-def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     library.mkdir()
-    source = tmp_path / "downloads"
-    for rel in ("Home/clip", "Home/Kitchen/Lid rack", "hook"):
-        (source / rel).mkdir(parents=True)
-        (source / rel / "model.stl").write_bytes(STL_BYTES)
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    port = free_port()
-    app = create_app(config, cache_dir=tmp_path / "cache")
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, source
-    server.should_exit = True
-    thread.join(timeout=5)
+    source = put(tmp_path / "downloads", "Home/clip/model.stl", "Home/Kitchen/Lid rack/model.stl", "hook/model.stl")
+    return serve(library), library, source
 
 
 def test_bulk_import(page, live):

@@ -1,27 +1,12 @@
 """Steps 20e and 20f in a real browser: "What is this folder?" and details in "Add folder" (SPEC-050 CLN-10, CLN-14,
 CLN-15, CLN-17, CLN-18)."""
 
-import os
-import socket
-import threading
-import time
-from pathlib import Path
-
 import pytest
-import uvicorn
-from conftest import SIDECAR, STL_BYTES, make_model
+from browser import shot
+from conftest import SIDECAR, make_model, put
 from playwright.sync_api import expect
 
-from threedbutler.settings import Settings, save_settings
-from threedbutler.web.app import create_app
-
 pytestmark = pytest.mark.ui
-
-
-def shot(page, name):
-    """Screenshots for a look by hand, only when asked for."""
-    if folder := os.environ.get("SHOTS"):
-        page.screenshot(path=Path(folder) / f"20e-{name}.png", full_page=True)
 
 
 def models(root):
@@ -29,28 +14,13 @@ def models(root):
 
 
 @pytest.fixture
-def live(tmp_path):
+def live(tmp_path, serve):
     library = tmp_path / "library"
     library.mkdir()
     source = tmp_path / "Downloads"
-    for name in ("Dragon/STL/d.stl", "Dragon/Supported/d.stl", "Box/box.3mf", "Box/Lid/lid.stl", "Bundle/cat.stl",
-                 "Bundle/dog.stl", "Bundle/readme.txt", "Lamp/lamp.stl"):
-        (source / name).parent.mkdir(parents=True, exist_ok=True)
-        (source / name).write_bytes(STL_BYTES)
-    config = tmp_path / "config"
-    save_settings(config, Settings(library))
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(config, cache_dir=tmp_path / "cache"), host="127.0.0.1",
-                                           port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", library, source
-    server.should_exit = True
-    thread.join(timeout=5)
+    put(source, "Dragon/STL/d.stl", "Dragon/Supported/d.stl", "Box/box.3mf", "Box/Lid/lid.stl", "Bundle/cat.stl",
+        "Bundle/dog.stl", "Bundle/readme.txt", "Lamp/lamp.stl")
+    return serve(library), library, source
 
 
 def open_import(page, base, path):
