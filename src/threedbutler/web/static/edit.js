@@ -12,6 +12,7 @@
 (function () {
   "use strict";
 
+  const { element, CHANGED } = window.threedbutler;
   const FORM = "form[data-unsaved-warning]";
   let asking = null;  // {row, question, button, save}
   let saving = false;  // the page is left by saving
@@ -36,7 +37,7 @@
     if (!form || !changed(form)) return false;
     event.preventDefault();
     event.stopImmediatePropagation();
-    say(form, "Save or cancel your changes first.");
+    say(form, CHANGED);
     return true;
   }
 
@@ -52,28 +53,18 @@
   function ask(button) {  // INE-18
     if (asking && asking.question.isConnected) stopAsking();
     const row = button.closest("tr");
-    const question = document.createElement("tr");
-    question.className = "question";
-    question.setAttribute("aria-label", button.getAttribute("aria-label"));
-    const cell = document.createElement("td");
-    cell.colSpan = row.cells.length;
-    const text = document.createElement("span");
-    text.textContent = button.dataset.question;
-    const cancel = document.createElement("button");
-    cancel.type = "button";
-    cancel.textContent = "Cancel";
+    const question = element("tr", { class: "question", "aria-label": button.getAttribute("aria-label") });
+    const cell = element("td", { colspan: row.cells.length });
+    const cancel = element("button", { type: "button" }, "Cancel");
     cancel.addEventListener("click", stopAsking);
-    const confirm = document.createElement("button");
-    confirm.type = "button";
-    confirm.className = "primary danger";
-    confirm.textContent = "Delete";
+    const confirm = element("button", { type: "button", class: "primary danger" }, "Delete");
     confirm.addEventListener("click", () => {
       confirm.disabled = true;
       button.form.requestSubmit(button);
     });
-    const answers = document.createElement("div");  // INE-27: together on one line
+    const answers = element("div");  // INE-27: together on one line
     answers.append(cancel, confirm);
-    cell.append(text, answers);
+    cell.append(element("span", {}, button.dataset.question), answers);
     question.append(cell);
     row.after(question);
     row.hidden = true;

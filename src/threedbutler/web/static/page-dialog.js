@@ -8,6 +8,7 @@
 (function () {
   "use strict";
 
+  const { element, NOT_SAVED } = window.threedbutler;
   const HEADERS = { "X-Dialog": "1" };
   const NO_PAGE = "The page could not be shown: 3D Butler did not answer.";
   const here = () => location.pathname + location.search;
@@ -66,10 +67,7 @@
         return;
       }
       if (!content) { location.assign(url); return; }
-      const dialog = document.createElement("dialog");
-      dialog.className = "page-dialog";
-      dialog.tabIndex = -1;
-      dialog.setAttribute("aria-labelledby", "page-dialog-title");
+      const dialog = element("dialog", { class: "page-dialog", tabindex: "-1", "aria-labelledby": "page-dialog-title" });
       const state = { dialog, opener, path: url.pathname, changed: false, busy: false, next: null };
       dialog.addEventListener("close", (event) => { if (event.target === dialog) closed(state); });
       dialog.addEventListener("cancel", (event) => { if (event.target === dialog && state.saving) event.preventDefault(); });
@@ -123,7 +121,7 @@
     if (!active()) location.assign(address);
     else if (!open.busy) load(open, address);
   }
-  window.threedbutler = Object.assign(window.threedbutler || {}, { goTo, openDialog: show });
+  Object.assign(window.threedbutler, { goTo, openDialog: show });
 
   async function send(state, form, submitter) {
     if (form.method === "get") {
@@ -169,7 +167,7 @@
       });
       focusFirst(state);
     } catch {
-      window.threedbutler.tell("The change could not be saved: 3D Butler did not answer.");
+      window.threedbutler.tell(NOT_SAVED);
     } finally {
       setBusy(state, false);
     }

@@ -2,6 +2,7 @@
 // The state is kept in the browser's local storage, one entry per group or per model and grouping
 // (COL-05, COL-08): the keys of the collapsed sections. Nothing is written into the library.
 (() => {
+  const { element } = window.threedbutler;
   const PREFIX = "threedbutler.collapsed.";
 
   function load(key) {
@@ -50,10 +51,7 @@
       const name = section.dataset.section;
       const cell = section.querySelector("tr.group-row > th");
       if (!cell) return;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "section-toggle";
-      button.textContent = cell.textContent;
+      const button = element("button", { type: "button", class: "section-toggle" }, cell.textContent);
       cell.replaceChildren(button);
       const show = (open) => {
         section.classList.toggle("collapsed", !open);

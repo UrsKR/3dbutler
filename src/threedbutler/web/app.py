@@ -117,6 +117,7 @@ def _fill_templates(web: Web) -> None:
         "version": __version__, "instance": web.instance, "static": static_url,
         "describe_path": lambda text: describe_path(web.state.library().root, text),  # DEP-13
         "thumbnail": lambda entry: previews.thumbnail(web, entry),
+        "picture_url": lambda entry, file: previews.picture_url(web, entry, file),
         "card_count": card_count,
         "own_creation": OWN_CREATION,  # SPEC-031 OWN-02, OWN-03
         "license_suggestions": LICENSE_SUGGESTIONS,  # SPEC-036 LCS-06

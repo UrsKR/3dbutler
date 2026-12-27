@@ -6,13 +6,10 @@
 (function () {
   "use strict";
 
+  const { sayProblem, showKeys, CHANGED, NOT_SAVED } = window.threedbutler;
   let open = null;  // {button, form, input}
   const changed = () => open.input.value !== open.input.defaultValue;
-  const say = (text) => {
-    const status = open.form.querySelector(".panel-status");
-    status.textContent = text;
-    status.classList.toggle("path-error", Boolean(text));
-  };
+  const say = (text) => sayProblem(open.form.querySelector(".panel-status"), text);
 
   function close(returnFocus) {
     const { button, form } = open;
@@ -34,7 +31,7 @@
     form.scrollIntoView({ block: "nearest" });
   }
 
-  const setUp = () => document.querySelectorAll(".keyword-name form").forEach((form) => window.threedbutler.showKeys(form));
+  const setUp = () => document.querySelectorAll(".keyword-name form").forEach((form) => showKeys(form));
 
   async function save(state) {
     if (state.saving) return;
@@ -52,7 +49,7 @@
     if (refused) {
       if (open !== state) return;
       const reason = page && page.querySelector(".error");
-      say(reason ? reason.textContent : "The change could not be saved: 3D Butler did not answer.");
+      say(reason ? reason.textContent : NOT_SAVED);
       state.input.focus();
       return;
     }
@@ -75,7 +72,7 @@
     if (open && changed() && !event.target.closest("a[href]:not([data-dialog])")) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      say("Save or cancel your changes first.");
+      say(CHANGED);
       open.input.focus();
       return;
     }

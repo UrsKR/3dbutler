@@ -9,17 +9,12 @@
 (function () {
   "use strict";
 
+  const { element, panelButton, removePanel, NOT_SAVED } = window.threedbutler;
   let open = null;  // {container, button, panel, list, input, status, url, title, fingerprint, keywords}
 
   function chipsOf(keywords, small) {
-    const chips = document.createElement("span");
-    chips.className = small ? "chips small" : "chips";
-    keywords.forEach((keyword) => {
-      const chip = document.createElement("span");
-      chip.className = "chip";
-      chip.textContent = keyword;
-      chips.append(chip);
-    });
+    const chips = element("span", { class: small ? "chips small" : "chips" });
+    chips.append(...keywords.map((keyword) => element("span", { class: "chip" }, keyword)));
     return chips;
   }
 
@@ -28,9 +23,7 @@
   }
 
   function showOnButton(button, keywords) {
-    const hint = document.createElement("span");
-    hint.className = "add-hint";
-    hint.textContent = "Add keywords";
+    const hint = element("span", { class: "add-hint" }, "Add keywords");
     const small = button.closest(".card-keywords").classList.contains("small");  // small on the overview
     button.replaceChildren(...(keywords.length ? [chipsOf(keywords, small)] : [hint]));
     button.classList.toggle("empty", keywords.length === 0);  // Q-252: the hint shows on hover or focus
@@ -40,12 +33,7 @@
     root.querySelectorAll(".card-keywords[data-edit-keywords]:not([data-ready])").forEach((container) => {
       container.dataset.ready = "true";
       const keywords = [...container.querySelectorAll(".chip")].map((chip) => chip.textContent);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "keywords-button";
-      button.setAttribute("aria-label", `Edit keywords of ${container.dataset.title}`);
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-expanded", "false");
+      const button = panelButton("keywords-button", `Edit keywords of ${container.dataset.title}`);
       container.replaceChildren(button);
       showOnButton(button, keywords);
     });
@@ -54,16 +42,9 @@
   function render(state) {
     const { list, keywords } = state;
     list.replaceChildren(...keywords.map((keyword) => {
-      const item = document.createElement("li");
-      item.className = "chip keyword";
-      item.append(keyword);
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "chip-remove";
-      remove.dataset.keyword = keyword;
-      remove.setAttribute("aria-label", `Remove ${keyword}`);
-      remove.textContent = "×";
-      item.append(remove);
+      const item = element("li", { class: "chip keyword" }, keyword);
+      item.append(element("button", { type: "button", class: "chip-remove", "data-keyword": keyword,
+                                      "aria-label": `Remove ${keyword}` }, "×"));
       return item;
     }));
     showOnButton(state.button, keywords);
@@ -82,7 +63,7 @@
     try {
       response = await fetch(state.url, { method: "POST", body });
     } catch (error) {
-      say("The change could not be saved: 3D Butler did not answer.");
+      say(NOT_SAVED);
       return;
     }
     const data = await response.json().catch(() => ({}));
@@ -110,29 +91,18 @@
     const state = open;
     if (!discard && state.input.value.trim()) addTyped();  // typed text is kept, except with Esc (KEY-04, Q-423)
     open = null;
-    state.panel.remove();
-    state.button.setAttribute("aria-expanded", "false");
-    if (returnFocus) state.button.focus();
+    removePanel(state, returnFocus);
   }
 
   function openPanel(button) {
     const container = button.closest(".card-keywords");
     close(false);
-    const panel = document.createElement("div");
-    panel.className = "keyword-panel";
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", `Keywords of ${container.dataset.title}`);
-    const list = document.createElement("ul");
-    list.className = "chips keyword-chips";
-    const input = document.createElement("input");
-    input.type = "text";
-    input.setAttribute("list", "keyword-suggestions");
-    input.autocomplete = "off";
-    input.setAttribute("aria-label", "Add keywords");
-    input.placeholder = "Keyword, then Enter";
-    const status = document.createElement("p");
-    status.className = "panel-status";
-    status.setAttribute("role", "status");
+    const panel = element("div", { class: "keyword-panel", role: "dialog",
+                                   "aria-label": `Keywords of ${container.dataset.title}` });
+    const list = element("ul", { class: "chips keyword-chips" });
+    const input = element("input", { type: "text", list: "keyword-suggestions", autocomplete: "off",
+                                     "aria-label": "Add keywords", placeholder: "Keyword, then Enter" });
+    const status = element("p", { class: "panel-status", role: "status" });
     panel.append(list, input, status);
     container.append(panel);
     button.setAttribute("aria-expanded", "true");

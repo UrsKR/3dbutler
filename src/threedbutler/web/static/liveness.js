@@ -8,6 +8,7 @@
 (function () {
   "use strict";
 
+  const { element } = window.threedbutler;
   const STOPPED = "3D Butler has stopped. Start it again to continue.";
   const AGAIN = "3D Butler is running again.";
   const body = document.body;
@@ -19,24 +20,13 @@
 
   function show(running) {
     if (!notice) {
-      notice = document.createElement("dialog");
-      notice.className = "app-dialog liveness-notice";
-      notice.setAttribute("aria-labelledby", "liveness-title");
+      notice = element("dialog", { class: "app-dialog liveness-notice", "aria-labelledby": "liveness-title" });
       notice.addEventListener("cancel", (event) => event.preventDefault());  // cannot be dismissed
-      const title = document.createElement("h2");
-      title.id = "liveness-title";
-      title.textContent = "3D Butler";
-      const text = document.createElement("p");
-      text.setAttribute("role", "status");
-      const buttons = document.createElement("div");
-      buttons.className = "buttons";
-      const reload = document.createElement("button");
-      reload.type = "button";
-      reload.className = "primary";
-      reload.textContent = "Reload";
+      const buttons = element("div", { class: "buttons" });
+      const reload = element("button", { type: "button", class: "primary" }, "Reload");
       reload.addEventListener("click", () => window.location.reload());
       buttons.append(reload);
-      notice.append(title, text, buttons);
+      notice.append(element("h2", { id: "liveness-title" }, "3D Butler"), element("p", { role: "status" }), buttons);
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
       window.threedbutler.showKeys(notice);  // SPEC-061 DLG-08
       body.append(notice);

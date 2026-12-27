@@ -1,6 +1,7 @@
 // Splitting a model (SPEC-060 SPL-02 to SPL-06, SPL-10, SPL-12, SPL-13): files move between the proposed models on the page, so that it
 // always shows what "Split" will do. Nothing is saved before that.
 (() => {
+  const { element } = window.threedbutler;
   const form = document.querySelector(".split-form");
   if (!form) return;
   const models = form.querySelector("[data-models]");
@@ -23,12 +24,7 @@
   const choices = (row) => (row.dataset.modelFile === "yes" ? MODEL_FILES : OTHERS)[result()];
   const stem = (row) => row.querySelector(".split-name").textContent.replace(/\.[^.]+$/, "");
 
-  function option(value, text) {
-    const element = document.createElement("option");
-    element.value = value;
-    element.textContent = text;
-    return element;
-  }
+  const option = (value, text) => element("option", { value }, text);
 
   function refresh() {
     [...restList.children].filter((row) => !choices(row).length).forEach((row) => {  // it has to belong to a model
@@ -42,8 +38,7 @@
       const allowed = choices(row);
       let value = box ? box.dataset.key : select.value;
       if (!box && !allowed.includes(value)) value = allowed[0];
-      const moves = document.createElement("optgroup");
-      moves.label = "Move to";
+      const moves = element("optgroup", { label: "Move to" });
       moves.append(...named.map(([key, text]) => option(key, text)), option("new", "New model"));
       select.replaceChildren(moves, ...allowed.map((key) => option(key, LABELS[key])));
       select.value = value;

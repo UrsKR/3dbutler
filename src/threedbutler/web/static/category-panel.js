@@ -17,32 +17,21 @@
 (function () {
   "use strict";
 
+  const { element, panelButton, editPanel, removePanel, CHANGED, NOT_SAVED } = window.threedbutler;
   const TRIGGERS = ".rename-category, .category-path-button, .category-button";
-  const FIRST = "Save or cancel your changes first.";
   let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving, stored, waiting}
-
-  function addHint() {
-    const hint = document.createElement("span");
-    hint.className = "add-hint";
-    hint.textContent = "Add category";  // Q-308: shown on hover or focus
-    return hint;
-  }
 
   function showOnButton(button, path) {
     button.dataset.path = path;
-    button.replaceChildren(path || addHint());
+    // Q-308: the hint is shown on hover or focus
+    button.replaceChildren(path || element("span", { class: "add-hint" }, "Add category"));
   }
 
   function buttonFor(place, className) {
     place.dataset.ready = "true";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = className;
+    const button = panelButton(className, `Change category of ${place.dataset.title}`);
     button.dataset.editCategory = place.dataset.editCategory;
     button.dataset.describe = place.dataset.describe;
-    button.setAttribute("aria-label", `Change category of ${place.dataset.title}`);
-    button.setAttribute("aria-haspopup", "dialog");
-    button.setAttribute("aria-expanded", "false");
     return button;
   }
 
@@ -80,7 +69,7 @@
       const response = await fetch(`/categories/describe?${describeQuery(state)}`);
       const data = await response.json();
       if (number !== state.asked || open !== state) return;  // an answer to an older text
-      show(state, state.waiting ? FIRST : data.text, data.error, state.waiting || data.warning);
+      show(state, state.waiting ? CHANGED : data.text, data.error, state.waiting || data.warning);
     } catch {
       if (open === state) show(state, "", null);  // no answer: the server checks when saving
     }
@@ -108,7 +97,7 @@
       }
       if (open === state) show(state, "", data.error || "The change could not be saved.");
     } catch {
-      if (open === state) show(state, "", "The change could not be saved: 3D Butler did not answer.");
+      if (open === state) show(state, "", NOT_SAVED);
     }
     state.saving = false;
     if (open === state) state.save.disabled = state.problem;
@@ -119,16 +108,7 @@
     const state = open;
     open = null;
     clearTimeout(state.timer);
-    state.panel.remove();
-    state.button.setAttribute("aria-expanded", "false");
-    if (returnFocus) state.button.focus();
-  }
-
-  function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
-    return node;
+    removePanel(state, returnFocus);
   }
 
   function place(button, panel) {  // an overlay below what opened it, as the keyword panel (user, 2026-12-23)
@@ -143,38 +123,16 @@
 
   function openPanel(button) {
     close(false);
-    const panel = element("div", "category-panel");
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", button.getAttribute("aria-label"));
-    const label = element("label", "", "Path");
-    label.htmlFor = "category-panel-path";
-    const input = element("input");
-    input.id = "category-panel-path";
-    input.type = "text";
-    input.value = button.dataset.path || "";
-    input.autocomplete = "off";
-    input.placeholder = "Empty for Uncategorized";
-    input.setAttribute("list", "category-paths");
-    input.setAttribute("aria-describedby", "category-panel-status");
-    const status = element("p", "panel-status");
-    status.id = "category-panel-status";
-    status.setAttribute("role", "status");
-    const buttons = element("div", "buttons");
-    const saveButton = element("button", "primary", "Save");
-    saveButton.type = "button";
-    const cancel = element("button", "cancel", "Cancel");
-    cancel.type = "button";
-    cancel.dataset.cancel = "";
-    buttons.append(cancel, saveButton);
-    window.threedbutler.showKeys(buttons);
-    panel.append(label, input, status, buttons);
-    place(button, panel);
+    const state = {
+      ...editPanel("category-panel", button, "Path", { placeholder: "Empty for Uncategorized", list: "category-paths" }),
+      timer: null, asked: 0, problem: false, saving: false, stored: button.dataset.path || "", waiting: false,
+    };
+    state.input.value = state.stored;
+    place(button, state.panel);
     button.setAttribute("aria-expanded", "true");
-    const state = { button, panel, input, status, save: saveButton, timer: null, asked: 0, problem: false,
-                    saving: false, stored: input.value, waiting: false };
     open = state;
-    input.focus();
-    input.select();
+    state.input.focus();
+    state.input.select();
     ask(state);
   }
 
@@ -185,7 +143,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     open.waiting = true;
-    open.status.textContent = FIRST;
+    open.status.textContent = CHANGED;
     open.status.classList.add("path-error");
     open.input.focus();
   }, true);

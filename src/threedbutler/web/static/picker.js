@@ -9,19 +9,13 @@
 (function () {
   "use strict";
 
+  const { element } = window.threedbutler;
   const NO_ANSWER = "3D Butler did not answer.";
 
   async function fetchListing(kind, path, hidden) {
     const params = new URLSearchParams({ kind: kind, path: path || "", hidden: hidden ? "1" : "0" });
     const response = await fetch("/api/picker?" + params.toString());
     return response.json();
-  }
-
-  function element(tag, attributes, text) {
-    const node = document.createElement(tag);
-    Object.entries(attributes || {}).forEach(([name, value]) => node.setAttribute(name, value));
-    if (text !== undefined) node.textContent = text;
-    return node;
   }
 
   function pickPath({ kind, start }) {

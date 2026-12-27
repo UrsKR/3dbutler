@@ -9,23 +9,13 @@
 (function () {
   "use strict";
 
+  const { element } = window.threedbutler;
   function show(message, action) {
     return new Promise((resolve) => {
-      const box = document.createElement("dialog");
-      box.className = "app-dialog";
-      box.setAttribute("aria-labelledby", "app-dialog-title");
-      const title = document.createElement("h2");
-      title.id = "app-dialog-title";
-      title.textContent = "3D Butler";
-      const text = document.createElement("p");
-      text.textContent = message;
-      const buttons = document.createElement("div");
-      buttons.className = "buttons";
+      const box = element("dialog", { class: "app-dialog", "aria-labelledby": "app-dialog-title" });
+      const buttons = element("div", { class: "buttons" });
       const button = (label, value, primary) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = label;
-        if (primary) b.className = "primary";
+        const b = element("button", { type: "button", class: primary ? "primary" : undefined }, label);
         b.addEventListener("click", () => box.close(value));
         buttons.append(b);
         return b;
@@ -33,7 +23,7 @@
       const cancel = action ? button("Cancel", "no", false) : null;
       const confirm = button(action || "OK", "yes", true);  // last, as everywhere (SPEC-061)
       (cancel || confirm).dataset.cancel = "";  // Escape does the same
-      box.append(title, text, buttons);
+      box.append(element("h2", { id: "app-dialog-title" }, "3D Butler"), element("p", {}, message), buttons);
       box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });
       window.threedbutler.showKeys(box);  // SPEC-061 DLG-08
       document.body.append(box);
@@ -42,7 +32,7 @@
     });
   }
 
-  window.threedbutler = Object.assign(window.threedbutler || {}, {
+  Object.assign(window.threedbutler, {
     ask: (message, action) => show(message, action || "OK"),
     tell: (message) => show(message, null),
   });

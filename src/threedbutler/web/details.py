@@ -1,7 +1,6 @@
 """The page of a model (specs/areas/details.md)."""
 
 import re
-from functools import partial
 
 from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse, Response
@@ -32,7 +31,7 @@ from ..tidying import tidied_along, tidy_names
 from .addresses import path_choices
 from .context import LibraryDep, ModelDep, Web, WebDep
 from .formats import WEB_DIR
-from .previews import picture_url, print_blocks, thumbnail_file, with_stored_gcode_picture
+from .previews import print_blocks, thumbnail_file, with_stored_gcode_picture
 
 router = APIRouter()
 
@@ -97,7 +96,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
                       shown=None if shows_picture else shown, shown_picture=shown if shows_picture else None,
                       thumbnail_file=source or picture, thumbnail_chosen=chosen,  # PRV-14, PRV-15
                       gcode_pictures=gcode_pictures,
-                      picture_url=partial(picture_url, web), picture_program=picture_program,
+                      picture_program=picture_program,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record), tidied_along=tidied_along(model.directory),  # TDY-04, TDY-05
                       splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPEC-060

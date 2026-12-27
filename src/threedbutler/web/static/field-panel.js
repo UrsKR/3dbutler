@@ -10,6 +10,7 @@
 (function () {
   "use strict";
 
+  const { element, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED } = window.threedbutler;
   const details = document.querySelector(".details[data-url]");
   if (!details) return;
   const FIELDS = {
@@ -23,21 +24,10 @@
   const PEN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg>';
   let open = null;  // {field, button, panel, input, status, save, stored, fingerprint, saving}
 
-  function element(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text) node.textContent = text;
-    return node;
-  }
-
   function labelButton(field, content) {
-    const button = element("button", "field-label");
-    button.type = "button";
-    button.dataset.edits = field;
     const action = field === "title" ? "Rename" : `Edit ${FIELDS[field].label.toLowerCase()} of`;
-    button.setAttribute("aria-label", `${action} ${details.dataset.title}`);
-    button.setAttribute("aria-haspopup", "dialog");
-    button.setAttribute("aria-expanded", "false");
+    const button = panelButton("field-label", `${action} ${details.dataset.title}`);
+    button.dataset.edits = field;
     button.append(content);
     if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
     return button;
@@ -53,7 +43,7 @@
     if (heading) {
       heading.replaceChildren(labelButton("description", FIELDS.description.label));
     } else {
-      block.replaceChildren(labelButton("description", element("span", "add-hint", "Add description")));  // INE-12
+      block.replaceChildren(labelButton("description", element("span", { class: "add-hint" }, "Add description")));  // INE-12
     }
   }
 
@@ -66,54 +56,26 @@
 
   const changed = () => open && open.input.value !== open.stored;
 
-  function say(text) {
-    open.status.textContent = text;
-    open.status.classList.toggle("path-error", Boolean(text));
-  }
+  const say = (text) => sayProblem(open.status, text);
 
   function close(returnFocus) {
     if (!open) return;
     const state = open;
     open = null;
-    state.panel.remove();
-    state.button.setAttribute("aria-expanded", "false");
-    if (returnFocus) state.button.focus();
+    removePanel(state, returnFocus);
   }
 
   async function openPanel(field) {
     close(false);
     const button = details.querySelector(`.field-label[data-edits="${field}"]`);
     const { label, list, rows, placeholder } = FIELDS[field];
-    const panel = element("div", "field-panel");
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", button.getAttribute("aria-label"));
-    const caption = element("label", "", label);
-    caption.htmlFor = "field-panel-value";
-    const input = element(rows ? "textarea" : "input");
-    input.id = "field-panel-value";
-    input.autocomplete = "off";
-    if (rows) input.rows = rows;
-    else input.type = "text";
-    if (list) input.setAttribute("list", list);
-    if (placeholder) input.placeholder = placeholder;
+    const state = { ...editPanel("field-panel", button, label, { list, placeholder }, rows),
+                    field, stored: "", fingerprint: "", saving: false };
+    const { panel, input, save } = state;
     input.readOnly = true;  // until the stored value is there
-    input.setAttribute("aria-describedby", "field-panel-status");
-    const status = element("p", "panel-status");
-    status.id = "field-panel-status";
-    status.setAttribute("role", "status");
-    const buttons = element("div", "buttons");
-    const save = element("button", "primary", "Save");
-    save.type = "button";
     save.disabled = true;
-    const cancel = element("button", "cancel", "Cancel");
-    cancel.type = "button";
-    cancel.dataset.cancel = "";
-    buttons.append(cancel, save);
-    window.threedbutler.showKeys(buttons);
-    panel.append(caption, input, status, buttons);
     button.closest("dt, .description-block, .title-row").append(panel);
     button.setAttribute("aria-expanded", "true");
-    const state = { field, button, panel, input, status, save, stored: "", fingerprint: "", saving: false };
     open = state;
     input.focus();
     panel.scrollIntoView({ block: "nearest" });  // "Save" can be seen
@@ -161,7 +123,7 @@
         say(data.error || "The change could not be saved.");
       }
     } catch {
-      if (open === state) say("The change could not be saved: 3D Butler did not answer.");
+      if (open === state) say(NOT_SAVED);
     }
     state.saving = false;
     state.save.disabled = false;
@@ -190,7 +152,7 @@
     if (event.target.closest("a[href]:not([data-dialog])")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    say("Save or cancel your changes first.");
+    say(CHANGED);
     open.input.focus();
   }, true);
 

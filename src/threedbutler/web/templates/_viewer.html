@@ -1,0 +1,48 @@
+{# The preview on the page of a model or group (SPEC-009 PRV-01 to PRV-03, PRV-06 to PRV-08, PRV-11; SPEC-006 DET-03;
+   SPEC-014 GRP-14). entry: the model or group; shown_label and picture_label: the name of the shown file, for a
+   part-named file its part name (SPEC-045 PNF-05). #}
+{% from "_icons.html" import reset_view_icon %}
+{% from "_files.html" import use_as_thumbnail with context %}
+  {% if shown and is_image(shown.name) %}{# SPEC-046 IMG-05, IMG-06 #}
+  <section class="viewer picture-view image-view" aria-label="Preview image">
+    <img src="{{ entry.url }}/files/{{ shown.name|urlencode }}" alt="{{ shown_label }}">
+    <p class="viewer-status" role="status" hidden>{{ shown_label }} could not be shown: it is not a readable image.</p>
+    <div class="viewer-bar">
+      <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
+      {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
+      {{ use_as_thumbnail(entry, shown, shown_label) }}
+      {% endif %}
+    </div>
+  </section>
+  {% elif shown %}{% set large = too_large(shown) %}
+  <section class="viewer" aria-label="3D preview" data-src="{{ entry.url }}/files/{{ shown.name|urlencode }}" data-format="{{ preview_format(shown.name) }}" data-name="{{ shown_label }}" data-on-demand="{{ 'true' if large else 'false' }}" data-state="{{ 'waiting' if large else 'loading' }}">
+    <canvas aria-label="3D view of {{ shown_label }}"></canvas>
+    <p class="viewer-status" role="status">{% if large %}{{ shown_label }} is large and is shown on request.{% else %}Loading {{ shown_label }}&hellip;{% endif %}</p>
+    {% if large %}<button type="button" class="show-preview">Show preview ({{ shown.size|filesize }})</button>{% endif %}
+    <div class="viewer-bar">
+      <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
+      <span class="dimensions"></span>
+      {# DET-09, SPEC-009 D-7: offered for the shown file; the markers are in the file list #}
+      {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
+      {{ use_as_thumbnail(entry, shown, shown_label) }}
+      {% endif %}
+      <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view">{{ reset_view_icon() }}</button>
+    </div>
+  </section>
+  {% elif shown_picture %}{# SPEC-012 FCP-02, SPEC-023 FUS-04, SPEC-025 GCO-03, GCO-08 #}
+  <section class="viewer picture-view" aria-label="Preview picture">
+    <img src="{{ picture_url(entry, shown_picture) }}" alt="Picture of {{ picture_label }}">
+    <div class="viewer-bar">
+      <span class="viewer-name" title="{{ shown_picture.name }}">{{ picture_label }}</span>
+      <span class="picture-note">Picture saved by {{ picture_program(shown_picture.name) }}</span>
+      {% if shown_picture.name in gcode_pictures and not (thumbnail_chosen and thumbnail_file.name == shown_picture.name) %}{# DET-09 #}
+      {{ use_as_thumbnail(entry, shown_picture, picture_label) }}
+      {% endif %}
+    </div>
+  </section>
+  {% else %}
+  <section class="viewer placeholder-view" aria-label="3D preview">
+    <img src="{{ static('placeholder.svg') }}" alt="">
+    <p class="viewer-status">No 3D preview: this {{ entry.record.NOUN }} has no {{ preview_types }} file.</p>
+  </section>
+  {% endif %}
