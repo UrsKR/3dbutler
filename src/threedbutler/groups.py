@@ -73,16 +73,14 @@ def noun(record: "GroupRecord | ModelRecord") -> str:
     return record.NOUN
 
 
+def is_group_folder(directory: Path) -> bool:
+    """GRP-09: a folder that also has the record of a model is a model (Q-496)."""
+    return (directory / GROUP_RECORD_NAME).is_file() and not (directory / SIDECAR_NAME).is_file()
+
+
 def read_record(directory: Path) -> "GroupRecord | ModelRecord":
     """The group record of a group folder, otherwise the model's sidecar."""
-    if (directory / GROUP_RECORD_NAME).is_file():
-        return read_group_record(directory)
-    return read_sidecar(directory)
-
-
-def read_own_record(entry) -> "GroupRecord | ModelRecord":
-    """The record of a model or group of the index, read fresh."""
-    return read_group_record(entry.directory) if entry.is_group else read_sidecar(entry.directory)
+    return read_group_record(directory) if is_group_folder(directory) else read_sidecar(directory)
 
 
 def write_record(directory: Path, record: "GroupRecord | ModelRecord") -> None:

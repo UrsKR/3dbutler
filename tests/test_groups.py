@@ -229,3 +229,56 @@ def test_a_new_group_takes_the_place_of_a_numbered_model(web, library):
     assert start(web, HOOK, "Hook").status_code == 303
     assert (library / "Home" / "Hook (2)" / "Hook (2)" / "3dbutler.json").is_file()
     assert read_group_record(library / "Home" / "Hook (2)").title == "Hook"
+
+
+# --- a folder with the records of a model and a group is a model (GRP-09, Q-496) ------------------------------
+
+@pytest.fixture
+def both(library, web):
+    """The model "Clip" with a group record copied into its folder."""
+    directory = make_model(library, "Home/Clip", id=CLIP, title="Clip", files=("clip.stl", "lid.stl"))
+    (directory / "3dbutler-group.json").write_text(json.dumps({
+        "schema_version": 1, "id": KIT, "title": "Kit", "created_at": "2026-01-01T00:00:00+00:00",
+        "updated_at": "2026-01-01T00:00:00+00:00"}), encoding="utf-8")
+    return directory
+
+
+def only_the_model(web, directory):
+    """The library shows one card, and the group record is as it was."""
+    assert [card.id for card in web.app.state.butler.library().cards] == [CLIP]
+    assert json.loads((directory / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Kit"
+    assert "description" not in json.loads((directory / "3dbutler-group.json").read_text(encoding="utf-8"))
+
+
+def stamp_of(web):
+    return web.get(f"/models/{CLIP}/fields/title").json()["fingerprint"]
+
+
+def test_a_field_is_saved_in_the_record_of_the_model(web, both):
+    answer = web.post(f"/models/{CLIP}/fields/description", data={"value": "Holds", "fingerprint": stamp_of(web)})
+    assert answer.json()["saved"]
+    assert read_sidecar(both).description == "Holds"
+    only_the_model(web, both)
+
+
+def test_part_names_are_saved_in_the_record_of_the_model(web, both):
+    web.post(f"/models/{CLIP}/edit", data={"fingerprint": stamp_of(web), "part_file": ["clip.stl", "lid.stl"],
+                                           "part_name": ["Clip", "Lid"]})
+    assert read_sidecar(both).file_info["lid.stl"] == {"part_name": "Lid"}
+    only_the_model(web, both)
+
+
+def test_renaming_changes_the_record_of_the_model(web, both):
+    page = web.get(f"/models/{CLIP}/rename", params={"title": "Hook", "fingerprint": stamp_of(web)}).text
+    signature = re.search(r'name="signature" value="([^"]*)"', page)[1]
+    web.post(f"/models/{CLIP}/rename", data={"title": "Hook", "fingerprint": stamp_of(web),
+                                             "signature": html.unescape(signature)})
+    assert read_sidecar(both.parent / "Hook").title == "Hook"
+    only_the_model(web, both.parent / "Hook")
+
+
+def test_it_can_become_a_member(library, web, both):
+    answer = web.post(f"/models/{CLIP}/group", data={"target": "new-group", "group_title": "Fasteners"})
+    assert answer.status_code == 303
+    group, = web.app.state.butler.library().groups
+    assert (group.title, group.members) == ("Fasteners", [CLIP])

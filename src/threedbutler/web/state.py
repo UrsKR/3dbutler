@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..bulk_import import BulkJob, Progress
 from ..discovery import AdoptionReport
-from ..groups import GROUP_RECORD_NAME
+from ..groups import is_group_folder
 from ..library import Library, check_root
 from ..settings import Settings, load_settings
 
@@ -59,7 +59,7 @@ class AppState:
         """ADD-47: add one new model to the index without a full rescan; a group with its members (GRP-31)."""
         with self._lock:
             if self._library is not None:
-                if (directory / GROUP_RECORD_NAME).is_file():
+                if is_group_folder(directory):
                     self._library.add_group(directory)
                 else:
                     self._library.add(directory)

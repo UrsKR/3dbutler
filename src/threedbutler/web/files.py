@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from ..groups import read_own_record, write_record
+from ..groups import read_record, write_record
 from ..preview import can_be_thumbnail, preview_types_text, stored_picture
 from ..sidecar import now_iso
 from ..system import is_program_file
@@ -59,7 +59,7 @@ async def choose_thumbnail_file(request: Request, web: WebDep, library: LibraryD
         return entry_page(web, request, library, entry, 400, f"{name} is not an {preview_types_text()} file or an "
                                                              f"image of this {entry.record.NOUN}.", grouping=grouping)
     try:
-        record = read_own_record(entry)
+        record = read_record(entry.directory)
         record.preview_file = name or None
         record.updated_at = now_iso()
         write_record(entry.directory, record)

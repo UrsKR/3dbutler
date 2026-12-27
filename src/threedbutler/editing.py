@@ -5,7 +5,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from .groups import GROUP_RECORD_NAME, read_record, write_record
+from .groups import GROUP_RECORD_NAME, is_group_folder, read_record, write_record
 from .linkfiles import is_web_url
 from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
@@ -78,7 +78,7 @@ def change_keywords(directory: Path, expected_fingerprint: str, *, add: list[str
 
 
 def _record_name(directory: Path) -> str:
-    return GROUP_RECORD_NAME if (directory / GROUP_RECORD_NAME).exists() else SIDECAR_NAME
+    return GROUP_RECORD_NAME if is_group_folder(directory) else SIDECAR_NAME
 
 
 def read_field(directory: Path, field: str) -> tuple[str, str]:

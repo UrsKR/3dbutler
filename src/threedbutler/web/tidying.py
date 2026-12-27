@@ -4,7 +4,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from ..groups import read_own_record, read_record
+from ..groups import read_record
 from ..renaming import RenameFailed, apply_rename
 from ..tidying import plan_tidy, plan_tidy_file
 from .context import EntryDep, LibraryDep, Web, WebDep
@@ -22,14 +22,14 @@ def tidy_page(web: Web, request: Request, entry, plan, status_code: int = 200, e
 @router.get("/models/{entry_id}/tidy")
 @router.get("/groups/{entry_id}/tidy")
 def tidy_get(request: Request, web: WebDep, entry: EntryDep):
-    return tidy_page(web, request, entry, plan_tidy(entry.directory, read_own_record(entry)))
+    return tidy_page(web, request, entry, plan_tidy(entry.directory, read_record(entry.directory)))
 
 
 @router.post("/models/{entry_id}/tidy")
 @router.post("/groups/{entry_id}/tidy")
 async def tidy_post(request: Request, web: WebDep, entry: EntryDep):
     form = await request.form()
-    record = read_own_record(entry)
+    record = read_record(entry.directory)
     plan = plan_tidy(entry.directory, record)
     if plan.conflicts:
         return tidy_page(web, request, entry, plan, 400)

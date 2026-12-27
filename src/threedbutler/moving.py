@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from .category_paths import PathRefused, levels_of, resolve_levels
-from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
+from .groups import GROUP_RECORD_NAME, GroupRecord, is_group_folder, write_group_record
 from .naming import names_equal, sanitize_name, unique_dir_name
 from .sidecar import SIDECAR_NAME
 from .text import one_line
@@ -69,7 +69,7 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
 
     Raises MoveRefused and leaves everything unchanged if the move is not possible (LIB-16).
     """
-    what = "group" if (directory / GROUP_RECORD_NAME).is_file() else "model"  # SPEC-014 GRP-17
+    what = "group" if is_group_folder(directory) else "model"  # SPEC-014 GRP-17
     if what == "model" and not (directory / SIDECAR_NAME).is_file():
         raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.",
                           "No longer exists")
@@ -121,7 +121,7 @@ def remove_empty_directories(root: Path, start: Path) -> list[Path]:
 # --- group membership (SPEC-035 MEM-01 to MEM-03, MEM-06) ------------------------------------------------
 
 def _check_model(directory: Path) -> None:
-    if (directory / GROUP_RECORD_NAME).is_file():
+    if is_group_folder(directory):
         raise MoveRefused("A group cannot become a member of a group.")
     if not (directory / SIDECAR_NAME).is_file():
         raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.")
