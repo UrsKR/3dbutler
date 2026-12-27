@@ -133,3 +133,6 @@ Withdrawn, never built or removed again:
 | SPEC-013 | Importing from websites | 2026-12-17: the websites block automated access, and 3D Butler does not use the internet |
 | SPEC-026 | File type: FreeCAD backup | user, 2026-12-23 |
 | SPEC-049 | Model folders inside model folders | user, 2026-12-25: too close to groups; files in sub-folders and "What is this folder?" took its place |
+
+Single requirements withdrawn by the user (2026-12-26): marking a folder as a group by hand (GRP-19), moving instead of copying
+when importing (ADD-32), starting at login (LCH-05).

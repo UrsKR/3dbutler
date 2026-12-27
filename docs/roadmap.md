@@ -1,111 +1,73 @@
 # Roadmap
 
-The steps name the specs of their time; `specs/README.md` says in which area their content is now.
+Every step goes the same way: spec approved, tests written, built until all tests pass, checked by the user. Claude asks before
+starting a step.
 
-Each build step: specs approved -> tests written -> production code until all
-tests pass -> user review. Claude asks before starting each step.
-Order approved by the user on 2026-12-13.
+## Now: maintenance
 
-| Step | Content | Specs / requirements | Status |
-|------|---------|----------------------|--------|
-| 1 | Walking skeleton: `3dbutler` command, settings and first start, reading existing models from their sidecars (index), categories derived from location, import dialog, overview with category navigation, keyword filter and text search | SPEC-015, SPEC-011, SPEC-001 (without rename/move), SPEC-002 (record format), SPEC-003 (classification), SPEC-017 (read-only part), SPEC-004 ADD-06, ADD-10 to ADD-13, SPEC-005 | Done, reviewed and approved by the user (2026-12-14) |
-| 1b | Overview additions: grid/list toggle, file type filter, "Without category" / "Without subcategory"; path picker for library and slicer (ADR-0002; slicer part removed 2026-12-14) | SPEC-005 OVR-07, OVR-08, OVR-14; SPEC-011 SET-09 to SET-14 | Done, reviewed and approved by the user (2026-12-14) |
-| 1c | Creating a missing library directory: on save in the settings, via "Create it" when missing at start, "New folder" in the picker; `--library` refuses missing paths | SPEC-011 SET-07, SET-15 to SET-19; SPEC-015 RUN-07; SPEC-001 LIB-11 | Done, reviewed and approved by the user (2026-12-14) |
-| 1d | Import folder: copy a single model folder from anywhere on the disk into the library, title and categories proposed from its path | SPEC-004 ADD-40 to ADD-47 | Done, reviewed and approved by the user (2026-12-14) |
-| 2 | Details page and editing, split into sub-steps 2a to 2j (Q-078), see below | SPEC-006, SPEC-002, SPEC-003, SPEC-007, SPEC-018, SPEC-027, SPEC-001, SPEC-017, SPEC-005 | Done, reviewed and approved by the user (2026-12-15); look-and-feel round on the details page and top bar included. Released as version 0.2.0 |
-| 3 | Preview: STL and 3MF 3D view, thumbnails | SPEC-009; SPEC-006 DET-03, DET-09 (Q-079) | Done, reviewed and approved by the user (2026-12-15); decisions D-1 to D-8 of SPEC-009 confirmed; thumbnail choice revised (Q-110, Q-111). Released as version 0.3.0 |
-| 3+ | Follow-ups from step 3, done before step 4 (user, 2026-12-15): 3a 3MF files in other units than millimetres; 3b removing cached thumbnails of models that no longer exist; 3c finding out why some 3MF files load slowly; 3d showing the picture stored in FreeCAD files for models without STL or 3MF | SPEC-009 (D-1, D-5, PRV-07, PRV-13), SPEC-012 (narrowed 2026-12-15) | Done, reviewed and approved by the user (2026-12-15): 3a, 3b, 3d built; 3c: three.js loader kept, own reader deferred (SPEC-033). Released as version 0.3.1 |
-| 3++ | Clean-up before step 4 (user, 2026-12-16): tidy the file names of a model or of a single file with the current title (LIB-14 rules); delete a file or a model on the edit page | SPEC-034 TDY-01 to TDY-06; SPEC-029 TRS-01 to TRS-04 | Done, reviewed and approved by the user (2026-12-16); TDY-04 wording corrected to match AC-4; confirmations as dialogs titled "3D Butler". Released as version 0.3.5 (user, 2026-12-16); step 4 will be 0.4.0 |
-| 4a | Discovery: the rescan button adopts new model folders automatically, labels them, warns about folders it cannot adopt (Q-112) | SPEC-004 ADD-01 to ADD-03, ADD-06 to ADD-09; SPEC-001 LIB-13; SPEC-017 CAT-08; SPEC-007 KEY-10 (D-11) | Done, reviewed and approved by the user (2026-12-16); D-14, D-15 confirmed |
-| 4b | Bulk import: copy many model folders from a source directory, categories from the relative path | SPEC-004 ADD-20 to ADD-25, ADD-27, ADD-28 (ADD-26 deferred) | Specs approved by the user (2026-12-15); revised and approved 2026-12-16 (ADD-23 per Q-119 option B, ADD-25 wording, ADD-27, ADD-28, no cancelling). Built 2026-12-16; done, approved by the user (2026-12-25). Step 4 released as version 0.4.0 |
-| 4c | One import: folder import and bulk import merged into "Import folder"; "Import" menu in the overview's top bar (user, 2026-12-16) | SPEC-004 ADD-40, ADD-46, ADD-48; SPEC-005 OVR-17 | Built 2026-12-16; done, approved by the user (2026-12-25). Released as version 0.4.1 (user, 2026-12-16) |
-| 5 | Groups (before step 6, user 2026-12-15); three kinds of group found in the collection (SPEC-014 G-1 to G-3). Split into 5a and 5b, each with its own review (user, 2026-12-16). Step 5 released as version 0.5.0 (user, 2026-12-16) | SPEC-014 (GRP-02, GRP-03, GRP-22 deferred, later SPEC-035; GRP-19 withdrawn 2026-12-26; GRP-23 with step 6; GRP-05, GRP-06, GRP-21 withdrawn) | Spec approved by the user (2026-12-16; revised per Q-127, Q-128). Done; released as version 0.5.0 (2026-12-16) |
-| 5a | Groups, recognition and records: a rescan adopts groups at the third level and their members, membership follows the location, empty groups are removed, problems reported ("Group without members", groups inside groups); report counts groups. Until 5b, members show as separate cards | SPEC-014 GRP-01, GRP-08 to GRP-12 (GRP-09: the group record), GRP-20, GRP-25, GRP-26; AC-1 to AC-4, AC-11, AC-12, AC-16 (rescan part), AC-17 | Done, reviewed and approved by the user (2026-12-16) |
-| 5b | Groups, import: "Import folder" recognises groups (a folder with model files and model sub-folders; a list as one group; groups deeper in a list), with progress and result (Q-129, user 2026-12-16) | SPEC-014 GRP-27 to GRP-31; SPEC-004 ADD-48; AC-18 to AC-21 | Done, reviewed and approved by the user (2026-12-16) |
-| 5c | Groups, overview and viewing: group cards with search, filters, sorting and counts (Q-130), the group's details page with its own files and member sections, the group thumbnail, member pages with "Member of <group>" and without category fields | SPEC-014 GRP-04, GRP-13, GRP-14, GRP-15; AC-5 to AC-10 | Done, reviewed and approved by the user (2026-12-16) |
-| 5d | Groups, editing: the group's edit page (title, description, own files), renaming and moving a group, deleting a group, the chosen thumbnail following renames, removing a group after its last member is deleted. Step 5 then released as version 0.5.0 | SPEC-014 GRP-16, GRP-17, GRP-18, GRP-24, GRP-26 (deletion part); AC-13 to AC-16 | Done, reviewed and approved by the user (2026-12-16); tidying a group's own files follows TDY-01, an empty group also goes after its last own file is deleted, deleting a group always deletes its files, models cannot be moved into a group folder. Released as version 0.5.0 |
-| 5e | Tidying long names of other files in single-part models: the only other file of its extension with a multi-word name becomes `<title>.<extension>` (Q-131, user 2026-12-16); a separate step after 5d | SPEC-001 LIB-14 (Q-131 exception), AC-23; SPEC-034 AC-8 | Spec change approved by the user (2026-12-16). Done, reviewed and approved by the user (2026-12-16). Released as version 0.5.1 |
-| 5f | Managing group membership: start a group from a model (it becomes the first member), move models into, out of and between groups, create or import a model into a group, add models from the group page (Q-132, user 2026-12-16) | SPEC-035 MEM-01 to MEM-07 (takes over SPEC-014 GRP-02, GRP-03, GRP-22) | Spec approved by the user (2026-12-16; Q-133, Q-134 as proposed). Done, reviewed and approved by the user (2026-12-17); move page shows every target, unavailable ones disabled, members can start a new group next to their current one (Q-135). Released as version 0.5.5 |
-| 6 | External systems reduced to offline work: the spike on foundries (Q-019) was done 2026-12-17 and the metadata fetch then withdrawn by the user (SPEC-008, DET-08, GRP-23). Step 6 consists of 6a (tests) and 6b (license summary), in this order (user, 2026-12-17) | | Done; 6a and 6b reviewed and approved by the user (2026-12-17). Released as version 0.6.0 |
-| 6a | Tests on Windows and Linux | SPEC-028 (GitHub Actions, public repository, Q-138) | Built 2026-12-17: workflow `.github/workflows/tests.yml`; first green run on Linux, Windows and macOS (run 50019918715, commit 7d8947f). Fixes: three.js was git-ignored; tests made platform-independent; NFR-13 (paths with `/`). Done, reviewed and approved by the user (2026-12-17). Released as version 0.6.0 |
-| 6b | License links and suggestions (go given by the user 2026-12-17): built-in list of common licenses with a link to the license text, suggestions while typing, offline; no summaries (user, 2026-12-17; Q-136, Q-147); license buttons (LCS-10 to LCS-13, Q-148) | SPEC-036; SPEC-006 DET-15 | Built 2026-12-17 (965 tests green, including the license buttons; button placement LCS-14 built for review, Q-149); reviewed and approved by the user (2026-12-17). Released as version 0.6.0 |
-| 7 | Own creations: reserved creator value "Own creation", overview filter and icon; published / unpublished via keywords (after step 6, user 2026-12-15; refined 2026-12-17, Q-084, Q-151) | SPEC-031 OWN-01 to OWN-09 | Spec approved by the user (2026-12-17). Built 2026-12-17 (998 tests green). Done, reviewed and approved by the user (2026-12-17). Released as version 0.7.0 |
-| 8 | Launchers: start 3D Butler without a terminal on macOS, Windows and Linux (user, 2026-12-17). First launchers for an installed 3D Butler with quit, log file and install instructions (no tray icon, Q-179) (8a common + macOS, 8b Windows, 8c Linux); then downloadable applications once those work (8d to 8f, one per system; user, 2026-12-18, Q-154) | SPEC-016; SPEC-038 | 8a done, reviewed and approved by the user (2026-12-18; revised per Q-172 to Q-174); version 0.8.0 (user, 2026-12-18; pre-release for the checks of 8e and 8f), 0.8.1 (pre-release with the findings of the check of 8f and the name "3D Butler", Q-184), 0.8.2 (pre-release: Flatpak menu categories, Q-189); 8b built, automated Windows tests green, awaiting the check by hand; 8c done (checked by the user on KDE, 2026-12-18); SPEC-038 approved (2026-12-18); packaging tool Briefcase (ADR-0003); 8d done (checked by the user, 2026-12-18); 8e built, release workflow green on Windows, checked by the user (2026-12-20); 8f (Linux as a Flatpak, Q-180, Q-181) done (checked by the user on KDE with v0.8.2, 2026-12-18); open: the check of 8b on Windows (command install and launcher), awaiting feedback from users |
-| 8g | Fixing folder problems from the problems list: "Show folder" for every warning, "Delete folder" for empty folders, "Create model folder(s)" for files outside any model folder (user, 2026-12-18); in the 8 series while the Windows checks of 8b and 8e are pending; released as version 0.8.5 (user) | SPEC-041 FIX-01 to FIX-07 | Spec approved by the user (2026-12-18; build order FIX-06, FIX-02 and FIX-03, then FIX-01); built 2026-12-18; done, reviewed and approved by the user (2026-12-18). Version 0.8.5 |
-| 9 | More file types, first OBJ, OpenSCAD and Fusion (user, 2026-12-18); sub-steps per file type as required (user, 2026-12-17) | SPEC-020, SPEC-022, SPEC-023, SPEC-043 (approved 2026-12-19). Sub-steps (Q-199): 9a OBJ (SPEC-020; done 2026-12-19, version 0.9.0), 9b OpenSCAD and Fusion (SPEC-022, SPEC-023; done 2026-12-19, version 0.9.1), 9c group's own model files into member folders (SPEC-043, approved 2026-12-19; done 2026-12-19, version 0.9.2); one version per sub-step | Done; 9a, 9b and 9c reviewed and approved by the user (2026-12-19). Released as version 0.9.2 |
-| 10 | Own application window instead of a browser tab: the Dock, Start menu or launcher brings the one window to the front (user, 2026-12-18, Q-172); after the downloadable applications, which then include the window (Q-178) | SPEC-039 (refined 2026-12-19; Q-213 to Q-216 answered 2026-12-20); sub-steps 10a spike, ADR-0004 and macOS, 10b Windows, 10c Linux, one version each (Q-215) | Spec approved by the user (2026-12-20). 10a built 2026-12-20 (version 0.10.0), checked by hand on macOS by the user (2026-12-20); Window check workflow passed on Windows and Linux and ADR-0004 accepted (2026-12-20): 10a done. 10b built 2026-12-20 (version 0.10.1), window check of the Windows application passed in the release workflow (2026-12-20): 10b done. 10c built 2026-12-20 (version 0.10.2), window check of the Flatpak passed in the release workflow (2026-12-20); checked by the user on KDE (0.10.3, 2026-12-20); Windows application and window checked by the user (2026-12-20). Released as 1.0.0, the first proper release (user, 2026-12-20); open: the user's KDE check of the first Flatpak on the branch `stable` (SPEC-039, Q-227) |
-| 11 | Images (screenshots, photos) as thumbnails (feedback from a user; user, 2026-12-21: next on the roadmap) | SPEC-046 | Done (2026-12-21), version 1.1.0; checked by the user | 
-| 12 | Homebrew tap: install and update the macOS application with `brew` (user, 2026-12-18). Updates for the Flatpak (SPEC-054, planned as 12b) deferred indefinitely and removed from the roadmap (user, 2026-12-22) | SPEC-040 (Q-182, Q-183, Q-261 answered 2026-12-21; automation deferred to SPEC-053) | Done (2026-12-22), checked by the user |
-| 13 | "What's new" dialog once after each new version, with the history linked from the page footer (user, 2026-12-22: after step 12) | SPEC-055 | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 14 | The remaining file types (moved out of step 9 by the user, 2026-12-18): STEP and G-code; Lychee deferred, FreeCAD backup withdrawn (user, 2026-12-23) | 14a SPEC-021 STEP, 14b SPEC-025 G-code (Q-271 to Q-276 answered) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 15 | Collapsible sections on the group and model pages (user, 2026-12-19; file sections 2026-12-23) | SPEC-044 (approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 16 | Part names in place of file names when all parts have names, for models and groups (user, 2026-12-19) | SPEC-045 (approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 17 | The top bar stays visible while scrolling (user, 2026-12-23) | SPEC-005 OVR-18 (approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 18 | Folders deeper than category and subcategory (feedback from a user, 2026-12-21) | SPEC-048 (18a recognise and show, 18b add and edit; Q-239 to Q-243, Q-285 to Q-288, Q-291 answered; approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user (18a to 18g; Q-305 and Q-314 deferred): 18a done (2026-12-23), in version 1.1.0; checked by the user; 18b (adding, path field and import) done (2026-12-23), checked by the user; 18c (renaming and moving levels) done (2026-12-23), checked by the user; 18d (renaming and moving in a panel in place of the page; user, 2026-12-23) approved 2026-12-23; 18e (category in place on the details pages and on the overview's cards, grouping page) approved 2026-12-23, with the cards and the group page added and approved 2026-12-23, done (2026-12-23), checked by the user; 18f (inserting levels) done (2026-12-23), checked by the user; 18g (merging levels) done (2026-12-23), checked by the user; 18d done (2026-12-23), checked by the user (split approved 2026-12-23); build order 21, 18, 19, 20, 22 (user, 2026-12-23) |
-| 19 | Model folders inside model folders | SPEC-049 (withdrawn) | Withdrawn (user, 2026-12-25); replaced by step 20 |
-| 20 | Sorting unsorted libraries: "What is this folder?" (user, 2026-12-25). 20a splitting a model into several, 20b files in a model's sub-folders, 20c the question for the library, 20d combining models, 20e the question in "Import folder", 20f taking over details when importing, 20g review of the user interface, dissolving a folder | SPEC-060 (20a, 20g), SPEC-059 (20b), SPEC-050 (20c to 20g) | 20a done (2026-12-25), checked by the user; at the end of step 20 the user interface of all sub-steps is reviewed together, with the place of the link "Split into models" (user, 2026-12-25); 20b done (2026-12-25), checked by the user; SPEC-050 approved (2026-12-25), 20c done, checked by the user; 20d done (2026-12-25), checked by the user; 20e done (2026-12-25), checked by the user; 20f added by the user, done (2026-12-25), checked by the user; 20g, the review of the user interface and dissolving a folder (Q-352 to Q-359), done (2026-12-25), checked by the user; step 20 done, in version 1.2.0 |
-| 21 | Keywords from the overview (built first of steps 18 to 22) | SPEC-051 (Q-252 to Q-254, Q-289, Q-290 answered; several models at once deferred to SPEC-057; approved 2026-12-23) | Done (2026-12-23), in version 1.1.0; checked by the user |
-| 22 | New user experience: a dialog "How your library is organized" on first start and from the footer, a sample model (3DBenchy) in a new library, an explanation of the details page with 3DBenchy or the first model of the library (user, 2026-12-26) | SPEC-052 (Q-255 to Q-257, Q-383 to Q-385 answered) | Approved (2026-12-26), 22a dialog and sample model (GDE-01 to GDE-11) done 2026-12-26, checked by the user; 22b explanation of the details page (GDE-12 to GDE-17) done 2026-12-26, checked by the user; version 1.3.0 |
-| 23 | Dialogs in place of pages for short decisions, Esc and Cmd+Enter everywhere (user, 2026-12-25). 23a dialogs and shortcuts, starting with the settings; 23b review of "New model"; 23c review of "Add folder" | SPEC-061 (Q-360 to Q-371 answered) | 23a approved (2026-12-25), done (2026-12-25), checked by the user; 23b done (2026-12-25), checked by the user; 23c done (2026-12-25), checked by the user; in version 1.2.0 |
-| 24 | The category in the top bar as a trail, a click on the category next to the keywords opens the category panel, no categories among the keywords (user, 2026-12-26) | SPEC-062 (Q-372 to Q-375 answered) | Approved (2026-12-26), done 2026-12-26, checked by the user; goes out with version 1.3.0, there is no release 1.2.1 (user, 2026-12-26) |
-| 25 | Edit name, creator, license, links and description in place on the details page; the edit page is left with the files (user, 2026-12-26). 25a the fields, the pen cursor and its setting; 25b the name; 25c the rest of the edit page; 25d review and refinement of the user interface (user, 2026-12-26) | SPEC-063 (Q-376 to Q-382 answered) | Approved (2026-12-26); 25a done (2026-12-26), checked by the user; 25b (INE-08, INE-16) done 2026-12-26, checked by the user; 25c (INE-09 to INE-11) done 2026-12-26, checked by the user; 25d (INE-17 to INE-30) done 2026-12-26, checked by the user; version 1.3.0 |
-| 26 | Warning on import when a model seems to be in the library already (user, 2026-12-26) | SPEC-064 | Planned; to be refined |
-| 27 | ZIP archives (user, 2026-12-26): 27a showing the contents of archives in model folders, 27b extracting an archive on import | 27a SPEC-047 (Q-234 to Q-238 open), 27b SPEC-065 | Planned; to be refined |
-| 28 | Descriptions with Markdown formatting (user, 2026-12-26) | SPEC-030 | Planned; to be refined |
-| 29 | Showing README and LICENSE files, recognising a known license (user, 2026-12-26) | SPEC-019 | Planned; to be refined |
-| 30 | Editing files (part names, file names, deleting) directly in the file table of the details page (user, 2026-12-26) | Spec to be written (SPEC-063, Q-377) | Planned |
-| 31 | Icon refinements: small sizes, margins on macOS (user, 2026-12-26) | SPEC-037 | Planned; to be refined |
+No new features until this is finished.
 
-Steps 26 to 31 come after version 1.3.0, in the order the user named them; the order can still change.
+| Part | Content | Status |
+|------|---------|--------|
+| M1 Specs | One spec per area that says how 3D Butler works today, in place of one per step; the errors found on the way corrected | Done, versions 1.4.0 to 1.4.11 |
+| M2 Code | Split `web/app.py` by area, remove duplication, drop the old addresses (Q-397). Tests and behaviour stay as they are | Next |
+| M3 Tests | Sort the tests by area instead of by step, with shared helpers | After M2 |
 
-## Maintenance before step 26 (user, 2026-12-26)
+For M3, every refactoring of a test follows this order (user, 2026-12-26):
 
-No new features meanwhile; each part is finished before the next one starts.
+1. Make a small change to the production code so that the test must fail.
+2. See it fail.
+3. Refactor the test, without touching the production code.
+4. See it fail again.
+5. Revert the change of point 1.
+6. See it pass.
 
-- **M1, specs:** one spec per functional area that describes only how 3D Butler works today, in `specs/areas/`, in place
-  of the specs per step. Requirement IDs stay, except the double prefixes `APP` and `OWN`; acceptance criteria get unique
-  IDs; `specs/areas/id-map.md` says where old IDs went. The state before is kept in the tag `v1.3.0`. Contradictions are
-  checked against the application and decided by the user. Afterwards, a planned feature has a spec of its own until it is
-  built and is then merged into its area. The user approved the form with the first area (2026-12-26);
-  the others follow one by one. Done: Categories; Library, records and deleting; File and part names;
-  File types; Groups; Keywords; Adding and importing; Sorting out folders; Overview; Details pages and editing; Previews and thumbnails; Dialogs, appearance, guidance; Settings, start, window; Distribution and test systems; Vision and constraints. These are all areas. The old specs were deleted on 2026-12-27, except those for planned and deferred features; M1 is done. What several areas have in
-  common gets a spec of its own (user, 2026-12-26): What a folder is; Editing in place. The errors found on the way (Q-395, Q-396, Q-398 to Q-405, Q-407 to Q-409), print details of groups and the
-  filter "Image files" (both wished by the user) are in version 1.4.0, built 2026-12-26. Versions 1.3.1 and 1.3.2 were not
-  released; the release notes of 1.4.0 include their changes (user, 2026-12-26). The corrections for groups (Q-410 to Q-415)
-  are in version 1.4.1, those for keywords (Q-416 to Q-423) in version 1.4.2, those for adding and
-  importing (Q-424 to Q-432) in version 1.4.3, those for sorting out folders (Q-433 to Q-439) in version 1.4.4, those found while pulling out common parts (Q-440 to Q-442) in version 1.4.5, those for the overview (Q-443 to Q-448) in version 1.4.6, those for details pages (Q-449 to Q-456) in version 1.4.7, those for previews (Q-457 to Q-462) in version 1.4.8, those for dialogs and guidance (Q-463 to Q-469) in version 1.4.9, those for settings, start and window (Q-470 to Q-477) in version 1.4.10, all built 2026-12-26; those for distribution (Q-478 to Q-483) change only the build and the README and need no version of their own (2026-12-27); those for vision and constraints (Q-484 to Q-486) are in version 1.4.11, built 2026-12-27.
-- **M2, code:** splitting `web/app.py` by area, removing duplication, streamlining, dropping the old addresses (Q-397). The tests are not touched, and
-  behaviour does not change.
-- **M3, tests:** sorted by area instead of by build step, with shared helpers. Tests with the same name that check
-  different things get different names. Each refactoring of tests follows this order (user, 2026-12-26):
-  a) make a small change to the production code so that the test to be refactored must fail; b) see it fail;
-  c) refactor the test, without touching the production code; d) see it fail again; e) revert the change of a);
-  f) see it pass. If it does not fail in d) or does not pass in f), the refactoring is reverted, since it broke the test.
+If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. Tests with the same name
+that check different things get different names.
 
-## Step 2 sub-steps (approved 2026-12-14, Q-078)
+## Next
 
-Each sub-step is specified, tested and reviewed on its own. Sub-steps without a
-dependency can be built in any order; the order below is the proposal.
+The order can still change.
 
-| Sub-step | Content | Requirements | Depends on |
-|----------|---------|--------------|------------|
-| 2a | Fixes from earlier reviews: filters keep a typed search; "other files" in the file type filter; test for Ctrl+C during an import | OVR-04 (P-02, AC-2a), OTH-06, SPEC-004 AC-16 (P-05) | - (done, approved by the user 2026-12-14) |
-| 2b | Details page, read-only: all record fields, category and subcategory, files grouped by category with size and date, other files in their own section, description as plain text, source link in a new tab | DET-01, DET-02, DET-04, DET-06, DET-10, DET-14 (display), DET-16, FIL-04, OTH-01, LIB-17 | - (done, approved by the user 2026-12-14) |
-| 2c | Editing the record, except the title: description, source links, original title, creator, license; conflict check; warning on unsaved changes | DET-05 (without title), MOD-04, MOD-09, DET-13 | 2b (done, approved by the user 2026-12-14) |
-| 2d | Keywords on the details page: add and remove, autocomplete; category and subcategory shown as keywords | KEY-01 to KEY-04, CAT-11 | 2c (edit form) (done together with 2e, approved by the user 2026-12-14) |
-| 2e | Keywords across all models: rename, merge | KEY-06, KEY-07 | - (done together with 2d, approved by the user 2026-12-14) |
-| 2f | Files: add files, open a file with its default application, show model or file in the file manager | FIL-05, FIL-09, FIL-10, OTH-02, OTH-03, DET-11 | 2b (done, approved by the user 2026-12-14) |
-| 2f+ | Appearance: light, dark, follow system (requested 2026-12-14, scheduled as early as possible: directly after 2f, before 2g) | SPEC-032 APP-01 to APP-07 | - (done, approved by the user 2026-12-14) |
-| 2f++ | One file list on the details page: one table with group rows, "Add files" and "Show folder" in its header line (decided 2026-12-14) | SPEC-006 DET-04, DET-11, DET-16; SPEC-018 OTH-01 | 2b, 2f (done, approved by the user 2026-12-14) |
-| 2g | Part names: assign, show and group, uniqueness, orphaned part names, rule-0 indicator | PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09, PRT-11 | 2b (done, approved by the user 2026-12-14; D-1 to D-5 confirmed 2026-12-14; single-part models PRT-11 and D-6 added) |
-| 2h | Change category and subcategory: move the model directory, safe move, delete directories left empty | CAT-04, DET-14 (edit), LIB-15, LIB-16, LIB-19, CAT-05 | 2b (done, approved by the user 2026-12-14; D-1 to D-5 confirmed) |
-| 2i | Rename a model: new title renames directory and files (rules 0 to 2), preview with CAD warning, part names kept or created | DET-05 (title), DET-05a, LIB-14, LIB-14a, LIB-16, LIB-19, PRT-02, PRT-07, PRT-10 | 2c, 2g (done, approved by the user 2026-12-15; D-1 to D-6 confirmed) |
-| 2j | Rename a category or subcategory (from the overview's category navigation) | CAT-06, LIB-16, LIB-19 | - (done, approved by the user 2026-12-15; D-6 to D-9 confirmed) |
+| Step | Content | Spec |
+|------|---------|------|
+| 26 | Warning when a model that is added seems to be in the library already | SPEC-064 |
+| 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
+| 28 | Descriptions with formatting (Markdown) | SPEC-030 |
+| 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
+| 30 | Editing files directly in the file table of the details page | to be written (Q-377) |
+| 31 | A finer icon: small sizes, margins on macOS | SPEC-037 |
 
-Shared code: LIB-16 (safe rename/move) and LIB-19 (delete empty directories)
-are built by whichever of 2h, 2i, 2j comes first and reused by the others.
+Deferred features are listed in `specs/README.md`, smaller ideas in `specs/deferred.md`.
 
-The earlier step 5 (slicer handover, SPEC-010) was removed on 2026-12-14: the user withdrew SPEC-010, because "Open" on a printable file already opens the slicer. Step 5 now holds groups (2026-12-15).
+## Done
 
-Deferred and withdrawn features: `specs/README.md`; smaller ideas: `specs/deferred.md`. Of single requirements, GRP-19, ADD-32
-and LCH-05 were withdrawn (user, 2026-12-26).
+| Step | What it brought | Version |
+|------|-----------------|---------|
+| 1 | The first usable 3D Butler: overview with categories, search and filters, settings, importing a folder | |
+| 2 | Details page: editing, keywords, files, part names, renaming and moving models; light and dark appearance | 0.2.0 |
+| 3 | 3D view and thumbnails for STL and 3MF, pictures from FreeCAD files; tidying file names, deleting | 0.3.0 to 0.3.5 |
+| 4 | Finding new model folders with a rescan, importing many folders at once | 0.4.0, 0.4.1 |
+| 5 | Groups: recognizing, importing, showing and editing them, managing their members | 0.5.0 to 0.5.5 |
+| 6 | Automated tests on Windows, Linux and macOS; links to licenses | 0.6.0 |
+| 7 | Own creations: marked with an icon, with a filter of their own | 0.7.0 |
+| 8 | Starting without a terminal; downloads for macOS, Windows and Linux; fixing folder problems with a click | 0.8.0 to 0.8.5 |
+| 9 | OBJ, OpenSCAD and Fusion files; sorting a group's own files into members | 0.9.0 to 0.9.2 |
+| 10 | A window of its own instead of a browser tab; the first proper release | 0.10.0 to 1.0.0 |
+| 11 | Photos and screenshots as thumbnails | 1.1.0 |
+| 12 | Installing with Homebrew on macOS | |
+| 13 | "What's new" after an update | 1.1.0 |
+| 14 | STEP and G-code files, with print details | 1.1.0 |
+| 15 | Sections that can be collapsed | 1.1.0 |
+| 16 | Part names in place of file names | 1.1.0 |
+| 17 | The top bar stays visible while scrolling | 1.1.0 |
+| 18 | Categories of any depth, changed where they are shown | 1.1.0 |
+| 19 | Not built: models inside models; step 20 took its place | |
+| 20 | "What is this folder?": sorting out untidy libraries, splitting and combining models | 1.2.0 |
+| 21 | Changing keywords on the overview | 1.1.0 |
+| 22 | Help for new users: explanations of the pages and a sample model | 1.3.0 |
+| 23 | Dialogs instead of pages, and keys for them | 1.2.0 |
+| 24 | The category as a trail in the top bar | 1.3.0 |
+| 25 | Editing the details where they are shown | 1.3.0 |
+
+Code and tests still name sub-steps such as 8c or 20a. Their details are in this file as of the tag `v1.3.0`.
