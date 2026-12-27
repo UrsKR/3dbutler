@@ -6,6 +6,7 @@ SPEC-005 (search, filters, sorting). Reading never writes anything (LIB-12).
 
 import os
 import re
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
@@ -375,170 +376,234 @@ _KINDS = re.compile(r"(?<![^\W_])(?:" + "|".join(sorted(
     | {"supported", "unsupported", "presupported"})) + r")s?(?![^\W_])", re.IGNORECASE)
 
 
+def _above(root: Path, paths: Iterable[Path]) -> set[Path]:
+    """The folders around these, below the library folder."""
+    return {p for path in paths for p in path.parents if p != root and p.is_relative_to(root)}
+
+
+class _Folders:
+    """What there is on disk, before anything is decided: all folders in path order, with what the user noted."""
+
+    def __init__(self, root: Path, top: Path | None):
+        self.root = root
+        self.all: list[_Folder] = []
+        self.left_out: list[tuple[Path, str]] = []  # ignored folders (SPEC-050 CLN-06)
+        self.separate: set[Path] = set()  # SPEC-050 CLN-12
+        self.unreadable: list[tuple[Path, str]] = []  # Q-433
+        for current, dirs, files in os.walk(top or root, onerror=self._not_read):
+            dirs[:] = sorted(d for d in dirs if not is_ignored(d))
+            if not self._add(Path(current), files, len(dirs)):
+                dirs[:] = []
+
+    def _not_read(self, error: OSError) -> None:
+        self.unreadable.append((Path(error.filename), error.strerror or str(error)))
+
+    def _add(self, path: Path, files: list[str], subfolders: int) -> bool:
+        """False if the folder is ignored, with everything in it."""
+        noted: set[str] = set()
+        if IGNORE_NAME in files:
+            if path != self.root and folder_ignored(path):  # SPEC-050 CLN-06
+                self.left_out.append((path, ""))
+                return False
+            noted = ignored_files(path)
+            if SIDECAR_NAME not in files and GROUP_RECORD_NAME not in files and kept_separate(path):
+                self.separate.add(path)
+        visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
+        count = sum(1 for f in visible if is_model_file(f))
+        self.all.append(_Folder(path, SIDECAR_NAME in files, GROUP_RECORD_NAME in files, count, len(visible) - count,
+                                subfolders, sorted(noted.intersection(files), key=str.casefold)))
+        return True
+
+    @property
+    def ignored(self) -> list[tuple[Path, str]]:
+        """SPEC-060 SPL-11, SPEC-050 CLN-06: ignored folders and files."""
+        return sorted([*self.left_out, *((f.path, name) for f in self.all for name in f.ignored)],
+                      key=lambda entry: (_path_order(entry[0]), entry[1].casefold()))
+
+
+class _Layout:
+    """How the models, groups and candidates lie in each other; decides nothing about a single folder."""
+
+    def __init__(self, found: _Folders):
+        self.root = root = found.root
+        self.separate = found.separate
+        below = [f for f in found.all if f.path != root]
+        self.models = {f.path for f in below if f.sidecar}
+        self.records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
+        with_files = {f.path for f in below if f.model_files}
+        # Models and candidates; the files of a group folder do not make it one (GRP-09, G-3)
+        first = self.models | (with_files - self.records)
+        self.groups = {p for p in self.records  # GRP-08, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
+                       if not self.inside(p, first) and not self.inside(p, self.records)}
+        self.units = self.models | (with_files - self.groups)
+        self.over_units = _above(root, self.units)
+        self.over_models = _above(root, self.models)
+        self.over_records = _above(root, self.models | self.records)
+        self.parts: dict[Path, list[Path]] = {}  # folder -> its direct sub-folders with model files or a model record
+        for f in below:
+            if f.model_files or f.sidecar:
+                self.parts.setdefault(f.path.parent, []).append(f.path)
+
+    def inside(self, path: Path, outer: set[Path]) -> bool:
+        return any(p in outer for p in path.parents if p.is_relative_to(self.root) and p != self.root)
+
+    def by_kind(self, path: Path) -> Reason | None:
+        """SPEC-050 U2, U4: sub-folders named after kinds of files, without records or with models among them."""
+        found = self.parts.get(path, [])
+        if len(found) < 2 or not all(_KINDS.search(p.name) for p in found) or path in self.separate:
+            return None
+        if path not in self.over_records:
+            return Reason.KINDS
+        if any(path in r.parents for r in self.records) or any(
+                path in m.parents and m.parent != path for m in self.models):
+            return None  # groups or deeper models
+        return Reason.MODELS
+
+
+class _Scan:
+    """Decides for every folder, from the top down, what it is and what there is to report or to ask."""
+
+    def __init__(self, root: Path, top: Path | None):
+        self.root = root
+        self.folders = _Folders(root, top)
+        self.layout = _Layout(self.folders)
+        self.asked: set[Path] = set()  # nothing in these is looked at until the user has answered
+        self.undecided: set[Path] = set()  # U4
+        self.seen_ids: dict[str, Path] = {}
+        self.result = ScanResult(unreadable=self.folders.unreadable, ignored=self.folders.ignored,
+                                 separate=sorted(self.folders.separate, key=_path_order))
+
+    def run(self) -> ScanResult:
+        for path, reason in self.folders.unreadable:
+            self._report(ProblemKind.UNREADABLE, path, reason)
+        for folder in self.folders.all:
+            if folder.path == self.root:
+                self._library_folder(folder)
+            elif self.layout.inside(folder.path, self.asked):
+                continue  # only the highest folder is asked about (SPEC-050 CLN-01, CLN-09)
+            elif folder.path in self.layout.records:
+                self._group(folder)
+            elif not self._part_of_another(folder):
+                if folder.sidecar:
+                    self._model(folder)
+                else:
+                    self._without_record(folder)
+        self._link_members()
+        self.result.questions.sort(key=lambda q: _path_order(q.path))
+        return self.result
+
+    def _report(self, kind: ProblemKind, path: Path, detail: str = "", fix: str = "") -> None:
+        self.result.problems.append(Problem(kind, path, detail, fix))
+
+    def _ask(self, path: Path, reason: Reason) -> None:
+        (self.undecided if reason is Reason.MODELS else self.asked).add(path)
+        self.result.questions.append(Question(path, reason))
+
+    def _report_odd_name(self, path: Path) -> None:
+        if _odd_name(path.name):
+            self._report(ProblemKind.ODD_NAME, path)
+
+    def _read[R: (ModelRecord, GroupRecord)](self, path: Path, read: Callable[[Path], R]) -> R | None:
+        """The record in the folder; None if it cannot be read or its ID is taken, which is reported."""
+        try:
+            record = read(path)
+        except SidecarError as error:
+            self._report(ProblemKind.INVALID_SIDECAR, path, str(error))
+            return None
+        if record.id in self.seen_ids:
+            self._report(ProblemKind.DUPLICATE_ID, path, str(self.seen_ids[record.id]))
+            return None
+        self.seen_ids[record.id] = path
+        return record
+
+    def _library_folder(self, folder: _Folder) -> None:
+        if count := folder.model_files + folder.other_files:
+            self._report(ProblemKind.LOOSE_FILES, folder.path, plural(count, "file"),
+                         CREATE_MODELS if folder.model_files else "")  # FIX-01
+
+    def _group(self, folder: _Folder) -> None:
+        path = folder.path
+        if path not in self.layout.groups:
+            self._report(ProblemKind.NESTED_GROUP, path)
+            return
+        self._report_odd_name(path)
+        record = self._read(path, read_group_record)
+        if record is None:
+            return
+        entry = make_group_entry(self.root, path, record)
+        self.result.groups.append(entry)
+        if not folder.model_files and not folder.other_files and not folder.subfolders:
+            self.result.empty_groups.append(entry)  # GRP-26
+
+    def _part_of_another(self, folder: _Folder) -> bool:
+        """LIB-13: a model counts as nested only inside another model, a candidate inside another candidate; a folder
+        without a record inside a model belongs to it (SPEC-059 SUB-01)."""
+        path, layout = folder.path, self.layout
+        if folder.sidecar:
+            if layout.inside(path, layout.models):
+                self._report(ProblemKind.INNER_MODEL, path)
+                return True
+            return False
+        if layout.inside(path, self.undecided):  # a sub-folder that is no model yet waits for the answer
+            return True
+        if not layout.inside(path, layout.units):
+            return False
+        if folder.model_files and not layout.inside(path, layout.models):
+            self._report(ProblemKind.INSIDE_NESTED, path)
+            self.result.not_adoptable += 1
+        return True
+
+    def _model(self, folder: _Folder) -> None:
+        path = folder.path
+        self._report_odd_name(path)
+        record = self._read(path, read_sidecar)
+        if record is None:
+            return
+        group = path.parent if path.parent in self.layout.groups else None  # a member (GRP-08, GRP-10)
+        self.result.models.append(make_entry(self.root, path, record, group))
+        if path in self.layout.over_models:
+            self._ask(path, Reason.INNER_MODEL)
+
+    def _without_record(self, folder: _Folder) -> None:
+        path, layout = folder.path, self.layout
+        self._report_odd_name(path)
+        kind = layout.by_kind(path)
+        if kind is Reason.MODELS:
+            self._ask(path, kind)
+        elif folder.model_files:
+            if path not in layout.over_units:
+                self.result.candidates.append(path)
+            elif path not in layout.over_records:
+                self._ask(path, Reason.OWN_FILES)
+            else:  # LIB-13; SPEC-041 Q-190: a category; its loose files can get model folders
+                self._report(ProblemKind.NESTED, path, fix=CREATE_MODELS)
+                self.result.not_adoptable += 1
+        elif kind:
+            self._ask(path, kind)
+        elif folder.other_files:
+            self._report(ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES, path,
+                         plural(folder.other_files, "file"))
+        elif not folder.subfolders and not folder.ignored:
+            self._report(ProblemKind.EMPTY_FOLDER, path, fix=DELETE_FOLDER)  # FIX-02
+
+    def _link_members(self) -> None:
+        groups_by_folder = {g.directory: g for g in self.result.groups}
+        for model in self.result.models:
+            if group := groups_by_folder.get(model.directory.parent):
+                model.group = group.record.id
+                group.members.append(model.record.id)
+        for group in self.result.groups:
+            if not group.members:
+                self._report(ProblemKind.GROUP_WITHOUT_MEMBERS, group.directory)  # GRP-26
+
+
 def scan_library(root: Path, top: Path | None = None) -> ScanResult:
     """Read the library: models (directories with a sidecar), groups (folders with a group record, SPEC-014),
     candidates for adoption (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02) and
     everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads. With top, a folder below root,
     only that folder and what is in it."""
     check_root(root)
-    folders: list[_Folder] = []
-    left_out: list[tuple[Path, str]] = []
-    separate: set[Path] = set()
-    unreadable: list[tuple[Path, str]] = []
-
-    def not_read(error: OSError) -> None:
-        unreadable.append((Path(error.filename), error.strerror or str(error)))
-
-    for current, dirs, files in os.walk(top or root, onerror=not_read):
-        dirs[:] = sorted(d for d in dirs if not is_ignored(d))
-        if IGNORE_NAME in files and Path(current) != root and folder_ignored(Path(current)):  # SPEC-050 CLN-06
-            left_out.append((Path(current), ""))
-            dirs[:] = []
-            continue
-        noted = ignored_files(Path(current)) if IGNORE_NAME in files else set()
-        if IGNORE_NAME in files and not RECORD_NAMES.intersection(files) - {IGNORE_NAME} and kept_separate(Path(current)):
-            separate.add(Path(current))
-        visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
-        count = sum(1 for f in visible if is_model_file(f))
-        folders.append(_Folder(Path(current), SIDECAR_NAME in files, GROUP_RECORD_NAME in files,
-                               count, len(visible) - count, len(dirs),
-                               sorted(noted.intersection(files), key=str.casefold)))
-
-    def inside(path: Path, outer: set[Path]) -> bool:
-        return any(p in outer for p in path.parents if p.is_relative_to(root) and p != root)
-
-    below = [f for f in folders if f.path != root]
-    models = {f.path for f in below if f.sidecar}
-    records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
-
-    def units_without(group_folders: set[Path]) -> set[Path]:
-        """Models and candidates; the files of a group folder do not make it one (GRP-09, G-3)."""
-        return models | {f.path for f in below if f.model_files and f.path not in group_folders}
-
-    first = units_without(records)
-    group_like = {p for p in records  # GRP-08, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
-                  if not inside(p, first) and not inside(p, records)}
-    units = units_without(group_like)
-    around: set[Path] = set()  # folders that contain a model or candidate
-    for unit in units:
-        around.update(p for p in unit.parents if p != root and p.is_relative_to(root))
-
-    def above(paths: set[Path]) -> set[Path]:
-        return {p for path in paths for p in path.parents if p != root and p.is_relative_to(root)}
-
-    over_models, over_records = above(models), above(models | records)
-    parts: dict[Path, list[Path]] = {}  # folder -> its direct sub-folders with model files or a model record
-    for f in below:
-        if f.model_files or f.sidecar:
-            parts.setdefault(f.path.parent, []).append(f.path)
-
-    def by_kind(path: Path) -> Reason | None:
-        """SPEC-050 U2, U4: sub-folders named after kinds of files, without records or with models among them."""
-        found = parts.get(path, [])
-        if len(found) < 2 or not all(_KINDS.search(p.name) for p in found) or path in separate:
-            return None
-        if path not in over_records:
-            return Reason.KINDS
-        if any(path in r.parents for r in records) or any(path in m.parents and m.parent != path for m in models):
-            return None  # groups or deeper models
-        return Reason.MODELS
-
-    asked: set[Path] = set()
-    undecided: set[Path] = set()  # U4
-    result = ScanResult(unreadable=unreadable, separate=sorted(separate, key=_path_order), ignored=sorted([*left_out, *((f.path, name) for f in folders for name in f.ignored)],
-                                       key=lambda entry: (_path_order(entry[0]), entry[1].casefold())))
-
-    def ask(path: Path, reason: Reason) -> None:
-        asked.add(path)
-        result.questions.append(Question(path, reason))
-
-    result.problems += [Problem(ProblemKind.UNREADABLE, path, reason) for path, reason in unreadable]
-    group_dirs: dict[Path, GroupEntry] = {}
-    seen_ids: dict[str, Path] = {}
-    for folder in folders:
-        path = folder.path
-        if path == root:
-            if folder.model_files or folder.other_files:
-                result.problems.append(Problem(ProblemKind.LOOSE_FILES, path,
-                                               plural(folder.model_files + folder.other_files, "file"),
-                                               CREATE_MODELS if folder.model_files else ""))  # FIX-01
-            continue
-        if inside(path, asked):  # only the highest folder is asked about (SPEC-050 CLN-01, CLN-09)
-            continue
-        if path in records:
-            if path not in group_like:
-                result.problems.append(Problem(ProblemKind.NESTED_GROUP, path))
-                continue
-            if _odd_name(path.name):
-                result.problems.append(Problem(ProblemKind.ODD_NAME, path))
-            try:
-                group_record = read_group_record(path)
-            except SidecarError as error:
-                result.problems.append(Problem(ProblemKind.INVALID_SIDECAR, path, str(error)))
-                continue
-            if group_record.id in seen_ids:
-                result.problems.append(Problem(ProblemKind.DUPLICATE_ID, path, str(seen_ids[group_record.id])))
-                continue
-            seen_ids[group_record.id] = path
-            entry = make_group_entry(root, path, group_record)
-            result.groups.append(entry)
-            group_dirs[path] = entry
-            if not folder.model_files and not folder.other_files and not folder.subfolders:
-                result.empty_groups.append(entry)  # GRP-26
-            continue
-        group_dir = path.parent if path.parent in group_like else None  # a member (GRP-08, GRP-10)
-        if not folder.sidecar and inside(path, undecided):  # a sub-folder that is no model yet waits for the answer
-            continue
-        # LIB-13: a model counts as nested only inside another model, a candidate inside another candidate; a
-        # folder without a record inside a model belongs to it (SPEC-059 SUB-01)
-        if inside(path, models if folder.sidecar else units):
-            if folder.sidecar or folder.model_files and not inside(path, models):
-                kind = ProblemKind.INNER_MODEL if folder.sidecar else ProblemKind.INSIDE_NESTED
-                result.problems.append(Problem(kind, path))
-                result.not_adoptable += not folder.sidecar
-            continue  # anything else in a model folder belongs to the model
-        if _odd_name(path.name):
-            result.problems.append(Problem(ProblemKind.ODD_NAME, path))
-        if folder.sidecar:
-            try:
-                record = read_sidecar(path)
-            except SidecarError as error:
-                result.problems.append(Problem(ProblemKind.INVALID_SIDECAR, path, str(error)))
-                continue
-            if record.id in seen_ids:
-                result.problems.append(Problem(ProblemKind.DUPLICATE_ID, path, str(seen_ids[record.id])))
-                continue
-            seen_ids[record.id] = path
-            result.models.append(make_entry(root, path, record, group_dir))
-            if path in over_models:
-                ask(path, Reason.INNER_MODEL)
-        elif by_kind(path) is Reason.MODELS:
-            undecided.add(path)
-            result.questions.append(Question(path, Reason.MODELS))
-        elif folder.model_files:
-            if path in around and path not in over_records:
-                ask(path, Reason.OWN_FILES)
-            elif path in around:  # LIB-13; SPEC-041 Q-190: a category; its loose files can get model folders
-                result.problems.append(Problem(ProblemKind.NESTED, path, fix=CREATE_MODELS))
-                result.not_adoptable += 1
-            else:
-                result.candidates.append(path)
-        elif by_kind(path):
-            ask(path, Reason.KINDS)
-        elif folder.other_files:
-            kind = ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES
-            result.problems.append(Problem(kind, path, plural(folder.other_files, "file")))
-        elif not folder.subfolders and not folder.ignored:
-            result.problems.append(Problem(ProblemKind.EMPTY_FOLDER, path, fix=DELETE_FOLDER))  # FIX-02
-    for model in result.models:
-        group = group_dirs.get(model.directory.parent)
-        if group:
-            model.group = group.record.id
-            group.members.append(model.record.id)
-    result.problems.extend(Problem(ProblemKind.GROUP_WITHOUT_MEMBERS, g.directory)
-                           for g in result.groups if not g.members)  # GRP-26
-    result.questions.sort(key=lambda q: _path_order(q.path))
-    return result
+    return _Scan(root, top).run()
 
 
 def category_path(root: Path, directory: Path) -> tuple[str, ...]:

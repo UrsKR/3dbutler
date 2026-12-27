@@ -275,91 +275,145 @@ def _restore(path: Path, content: bytes | None) -> None:
         path.write_bytes(content)
 
 
+class _Splitting:
+    """The change of one folder in steps. Each step first notes in what it works on, for the message if it fails, and
+    then in undo how to take it back."""
+
+    def __init__(self, directory: Path, split: Split, folders: dict[str, SplitModel], label: str):
+        """Only reads; raises OSError and SidecarError."""
+        self.directory, self.split, self.folders = directory, split, folders
+        self.dissolving = split.result == DISSOLVE
+        self.recorded = (directory / SIDECAR_NAME).is_file()
+        self.old = read_sidecar(directory) if self.recorded else new_record(directory, label)
+        note = directory / IGNORE_NAME
+        self.note = note.read_bytes() if note.is_file() else None
+        self.sub_folders = _sub_folders(directory) if self.dissolving else []  # they go to the parent folder (SPL-14)
+        self.beside = _beside(directory) if self.dissolving else set()
+        self.home = directory.parent if self.dissolving else directory  # where the folders of the models go
+        self.source = directory  # where the files are
+        self.what = directory
+        self.undo: list[Callable[[], None]] = []
+
+    def _chosen(self, choice: str) -> list[str]:
+        return [name for name, chosen in self.split.rest.items() if chosen == choice]
+
+    def run(self) -> None:
+        """Everything but deleting; raises OSError."""
+        self._step_aside()
+        self._make_models()
+        self._move_sub_folders()
+        if self.split.result == GROUP:
+            self._make_group()
+        self._ignore_files()
+        if self.recorded:
+            self._replace_record()
+
+    def _move(self, path: Path, target: Path) -> None:
+        self.what = path
+        _rename(path, target)
+        self.undo.append(lambda: _rename(target, path))
+
+    def _step_aside(self) -> None:
+        """If its name is needed in the parent folder: under a name that is visible, should anything stop here."""
+        needed = [*self.folders, *self.sub_folders]
+        if not self.dissolving or self.directory.name.casefold() not in {name.casefold() for name in needed}:
+            return
+        aside = self.home / unique_name(self.beside | set(needed), f"{self.directory.name} (rest)")
+        self._move(self.directory, aside)
+        self.source = aside
+
+    def _make_models(self) -> None:
+        copied = self._chosen(COPY)
+        first = self.home / next(iter(self.folders))
+        for folder, model in self.folders.items():
+            self.what = target = self.home / folder
+            target.mkdir()
+            self.undo.append(target.rmdir)
+            for name in model.files:
+                self._move(self.source / name, target / name)
+            for name in copied:
+                if target == first:  # moved there, so that no original is left over
+                    self._move(self.source / name, target / name)
+                else:
+                    self._copy(name, first, target)
+            self.what = target / SIDECAR_NAME
+            write_sidecar(target, _new_record(self.old, model.title, [*model.files, *copied]))
+            self.undo.append(self.what.unlink)
+
+    def _copy(self, name: str, first: Path, target: Path) -> None:
+        self.what = self.directory / name
+        self.undo.append(lambda: (target / name).unlink(missing_ok=True))
+        shutil.copy2(first / name, target / name)
+
+    def _move_sub_folders(self) -> None:
+        for name in self.sub_folders:
+            self._move(self.source / name, self.home / name)
+
+    def _make_group(self) -> None:
+        self.what = self.directory / GROUP_RECORD_NAME
+        write_group_record(self.directory, _new_group(self.old, self.split, self.folders))
+        self.undo.append(self.what.unlink)
+
+    def _ignore_files(self) -> None:
+        if ignored := self._chosen(IGNORE):
+            self.what = note = self.directory / IGNORE_NAME
+            self.undo.append(lambda: _restore(note, self.note))
+            ignore_files(self.directory, ignored)
+
+    def _replace_record(self) -> None:
+        self.what = record_file = self.source / SIDECAR_NAME
+        content = record_file.read_bytes()
+        _remove_record(record_file)
+        self.undo.append(lambda: _restore(record_file, content))
+        self.what = self.source  # now the sub-folders are no longer part of the model
+        tops = [self.home / name for name in self.sub_folders] if self.dissolving else [self.directory]
+        for folder, record in _sub_models(self.old, self.home, tops):
+            self.what = folder / SIDECAR_NAME
+            write_sidecar(folder, record)
+            self.undo.append(self.what.unlink)
+
+    def delete_files(self) -> list[str]:
+        """The files that were to be deleted and could not be."""
+        not_deleted = []
+        for name in self._chosen(DELETE):
+            try:
+                _delete(self.source / name)
+            except OSError:
+                not_deleted.append(name)
+        return not_deleted
+
+
+def _prepare(directory: Path, split: Split, seen: str, label: str, least: int) -> _Splitting:
+    """Check the split and read what it needs. Raises SplitRefused; nothing is changed."""
+    try:
+        if stamp(directory) != seen:
+            raise FilesChanged("The model or its files have changed since the page was opened. Nothing was split.")
+        return _Splitting(directory, split, _check(directory, split, least), label)
+    except (OSError, SidecarError) as error:
+        raise SplitRefused(f"The model could not be read: {error}. Nothing was changed.") from None
+
+
 def split_model(directory: Path, split: Split, seen: str, label: str = "", least: int = 2) -> Outcome:
     """Split the model as given; seen is the stamp of the page. Raises SplitRefused and leaves everything as it
     was if that is not possible (LIB-16). Files are deleted last, when nothing else can fail.
     A folder without a record (SPEC-050 CLN-03) is split like a new model with the keyword label; least is the
     number of models needed. When the folder is dissolved (SPL-12), the models and the sub-folders go to its parent
     folder, and it is removed."""
-    dissolving = split.result == DISSOLVE
+    work = _prepare(directory, split, seen, label, least)
     try:
-        if stamp(directory) != seen:
-            raise FilesChanged("The model or its files have changed since the page was opened. Nothing was split.")
-        folders = _check(directory, split, least)
-        recorded = (directory / SIDECAR_NAME).is_file()
-        old = read_sidecar(directory) if recorded else new_record(directory, label)
-        note = (directory / IGNORE_NAME).read_bytes() if (directory / IGNORE_NAME).is_file() else None
-        moving = _sub_folders(directory) if dissolving else []
-        beside = _beside(directory) if dissolving else set()
-    except (OSError, SidecarError) as error:
-        raise SplitRefused(f"The model could not be read: {error}. Nothing was changed.") from None
-    copied = [name for name, choice in split.rest.items() if choice == COPY]
-    ignored = [name for name, choice in split.rest.items() if choice == IGNORE]
-    undo: list[Callable[[], None]] = []
-    what = ""
-    home = directory.parent if dissolving else directory  # where the folders of the models go
-    source = directory
-    first = home / next(iter(folders))
-    try:
-        if directory.name.casefold() in {name.casefold() for name in [*folders, *moving]} and dissolving:
-            what = directory  # its name is needed: it steps aside under a name that is visible, should anything stop here
-            source = home / unique_name(beside | {*folders, *moving}, f"{directory.name} (rest)")
-            _rename(directory, source)
-            undo.append(lambda: _rename(source, directory))
-        for folder, model in folders.items():
-            what = target = home / folder
-            target.mkdir()
-            undo.append(target.rmdir)
-            for name in [*model.files, *(copied if target == first else [])]:
-                what = source / name
-                _rename(what, target / name)
-                undo.append(lambda name=name, target=target: _rename(target / name, source / name))
-            for name in copied:
-                if target == first:
-                    continue  # moved there, so that no original is left over
-                what = directory / name
-                undo.append(lambda name=name, target=target: (target / name).unlink(missing_ok=True))
-                shutil.copy2(first / name, target / name)
-            what = target / SIDECAR_NAME
-            write_sidecar(target, _new_record(old, model.title, [*model.files, *copied]))
-            undo.append(what.unlink)
-        for name in moving:
-            what = source / name
-            _rename(what, home / name)
-            undo.append(lambda name=name: _rename(home / name, source / name))
-        if split.result == GROUP:
-            what = directory / GROUP_RECORD_NAME
-            write_group_record(directory, _new_group(old, split, folders))
-            undo.append(what.unlink)
-        if ignored:
-            what = directory / IGNORE_NAME
-            undo.append(lambda: _restore(directory / IGNORE_NAME, note))
-            ignore_files(directory, ignored)
-        if recorded:
-            what = source / SIDECAR_NAME
-            content = what.read_bytes()
-            _remove_record(what)
-            undo.append(lambda: _restore(source / SIDECAR_NAME, content))
-            what = source  # now the sub-folders are no longer part of the model
-            for folder, record in _sub_models(old, home, [home / name for name in moving] if dissolving else [directory]):
-                what = folder / SIDECAR_NAME
-                write_sidecar(folder, record)
-                undo.append(what.unlink)
+        work.run()
     except OSError as error:
-        left = take_back(undo)
+        left = take_back(work.undo)
         done = "Nothing was changed." if not left else (
             "Not everything could be put back; please check the folder " + str(directory) + ".")
-        raise SplitRefused(f"The model could not be split: {Path(what).name}: {error.strerror or error}. "
+        raise SplitRefused(f"The model could not be split: {work.what.name}: {error.strerror or error}. "
                            f"{done}") from None
-    not_deleted = []
-    for name in (name for name, choice in split.rest.items() if choice == DELETE):
-        try:
-            _delete(source / name)
-        except OSError:
-            not_deleted.append(name)
-    if not dissolving:
+    not_deleted = work.delete_files()
+    if not work.dissolving:
         return Outcome(directory, not_deleted)
-    return Outcome(home, not_deleted, [home / name for name in moving], source if not_deleted or not _remove_folder(source) else None)
+    removed = not not_deleted and _remove_folder(work.source)
+    return Outcome(work.home, not_deleted, [work.home / name for name in work.sub_folders],
+                   None if removed else work.source)
 
 
 def _remove_folder(directory: Path) -> bool:

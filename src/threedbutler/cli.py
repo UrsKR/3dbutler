@@ -275,66 +275,85 @@ def main(argv: list[str] | None = None) -> int:
     return code
 
 
-def start(args, log: LaunchLog | None = None) -> int:
-    """SPEC-015: start the server and open the browser."""
-    if args.library and not args.library.is_dir():  # RUN-07: never created
-        print(f"The library {args.library} does not exist or is not a folder.", file=sys.stderr)
-        if log:
-            log.failure = f"the library {args.library} does not exist"
-        return 1
-    config_dir = default_config_dir()
+def refuse(message: str, reason: str, log: LaunchLog | None) -> int:
+    """3D Butler does not start: says why, on the terminal and for the dialog of a launched start (LCH-09)."""
+    print(message, file=sys.stderr)
+    if log:
+        log.failure = reason
+    return 1
+
+
+def chosen_port(args, config_dir: Path) -> int:
+    """RUN-02: the port of this start, else that of the settings."""
     try:
         port = load_settings(config_dir).port
     except SettingsError as error:  # SET-21
         print(f"Warning: {error} The settings page lets you fix this.", file=sys.stderr)
         port = DEFAULT_PORT
-    if args.port is not None:
-        port = args.port
-    url = f"http://{HOST}:{port}/"
+    return port if args.port is None else args.port
 
-    state, problem = port_state(port)
-    if state == "3dbutler" and args.library:  # RUN-07: the running one shows another library
-        print(f"3D Butler is already running at {url}. Quit it first, or start with --port <number> to use "
-              "this library beside it.", file=sys.stderr)
-        if log:
-            log.failure = "3D Butler is already running with another library"
-        return 1
-    if state == "3dbutler":
-        print(f"3D Butler is already running at {url}")
-        if args.browser or (not args.no_browser and not request_front(HOST, port)):  # WIN-02, RUN-05
-            open_browser(url)
-        return 0
-    if log:
-        log.open()
-    if problem:
-        print(f"{problem[0].upper()}{problem[1:]}. Start with --port <number> to use a different one.",
-              file=sys.stderr)
-        if log:
-            log.failure = problem
-        return 1
 
-    from .web.app import create_app
+def already_running(args, port: int, url: str, log: LaunchLog | None) -> int:
+    """RUN-05, WIN-02: shows the 3D Butler that runs already."""
+    if args.library:  # RUN-07: the running one shows another library
+        return refuse(f"3D Butler is already running at {url}. Quit it first, or start with --port <number> to use "
+                      "this library beside it.", "3D Butler is already running with another library", log)
+    print(f"3D Butler is already running at {url}")
+    if args.browser or (not args.no_browser and not request_front(HOST, port)):
+        open_browser(url)
+    return 0
 
-    app = create_app(config_dir, library_override=args.library, packaged=args.packaged)
-    print(f"3D Butler is running at {url}", flush=True)
-    webview = None
-    if not args.browser and not args.no_browser:  # SPEC-039 WIN-07: the window by default
-        try:
-            webview = own_window.load_webview()
-        except own_window.WindowUnavailable as error:  # WIN-09
-            window_unavailable(str(error))
+
+def window_for(args):
+    """SPEC-039 WIN-07: the window by default; None for the browser, also if there is no window (WIN-09)."""
+    if args.browser or args.no_browser:
+        return None
+    try:
+        return own_window.load_webview()
+    except own_window.WindowUnavailable as error:
+        window_unavailable(str(error))
+        return None
+
+
+def run(app, args, port: int, url: str, launched: bool) -> None:
+    """Runs 3D Butler in its window or for the browser until it is stopped, after saying how to stop it (RUN-04)."""
+    webview = window_for(args)
     if webview is not None:
-        print(window_stop_hint(sys.platform, launched=log is not None), flush=True)
-        run_window(app, HOST, port, webview, launched=log is not None)
-        return 0
-    if log:  # LCH-09: no terminal, so no Ctrl+C
+        print(window_stop_hint(sys.platform, launched=launched), flush=True)
+        run_window(app, HOST, port, webview, launched=launched)
+        return
+    if launched:  # LCH-09: no terminal, so no Ctrl+C
         where = ' or with "Quit" in its Dock menu' if event_loop_factory(launched=True) else ""
         print(f'Stop it with "Quit 3D Butler" in the web interface{where}.', flush=True)
     else:
         print("Press Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         open_browser(url)
-    run_server(app, HOST, port, launched=log is not None)
+    run_server(app, HOST, port, launched=launched)
+
+
+def start(args, log: LaunchLog | None = None) -> int:
+    """SPEC-015: start 3D Butler, or show the one that runs already; returns the exit code."""
+    if args.library and not args.library.is_dir():  # RUN-07: never created
+        return refuse(f"The library {args.library} does not exist or is not a folder.",
+                      f"the library {args.library} does not exist", log)
+    config_dir = default_config_dir()
+    port = chosen_port(args, config_dir)
+    url = f"http://{HOST}:{port}/"
+    state, problem = port_state(port)
+    if state == "3dbutler":
+        return already_running(args, port, url, log)
+    if log:
+        log.open()
+    if problem:
+        return refuse(f"{problem[0].upper()}{problem[1:]}. Start with --port <number> to use a different one.",
+                      problem, log)
+
+    from .web.app import create_app
+
+    app = create_app(config_dir, library_override=args.library, packaged=args.packaged)
+    print(f"3D Butler is running at {url}", flush=True)
+    run(app, args, port, url, launched=log is not None)
     return 0
 
 
