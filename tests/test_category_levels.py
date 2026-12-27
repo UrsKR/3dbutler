@@ -14,7 +14,8 @@ from threedbutler.categories import (
     relocation_status,
     rename_category,
 )
-from threedbutler.library import Library
+from threedbutler.ignoring import ignore_files, ignored_files
+from threedbutler.library import Library, scan_library
 from threedbutler.web import app as app_module
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
@@ -563,3 +564,16 @@ def test_merge_through_the_panel(config_dir, two):
     assert lib.get_group(GROUP).path == DRAWERS and len(lib.get_group(GROUP).member_models) == 1
     assert len(lib.models) == len(Library(two).models)
     assert "cat=Kitchen" not in http.get("/").text.split('class="categories"')[1].split("</nav>")[0]
+
+
+# --- merging levels (DEP-22) --------------------------------------------------------------------------------
+
+def test_merging_levels_joins_their_notes(library):
+    """DEP-22: a note in both levels is no name clash."""
+    for level, name in (("One", "a.txt"), ("Two", "b.txt")):
+        make_model(library, f"{level}/Model {level}")
+        (library / level / name).write_bytes(b"x")
+        ignore_files(library / level, [name])
+    relocate_level(library, ["One"], ["Two"])
+    assert not (library / "One").exists() and ignored_files(library / "Two") == {"a.txt", "b.txt"}
+    assert scan_library(library).problems == []

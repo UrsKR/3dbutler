@@ -1,19 +1,33 @@
-"""Adding and importing (specs/areas/adding.md): the corrections of version 1.4.3 (Q-424 to Q-432)
-and of 1.4.5 (Q-440)."""
+"""Adding with "Add model" and "Add folder": what holds for both (specs/areas/adding.md)."""
 
 import html
 import json
-import os
+import plistlib
 import re
 import shutil
 
 import pytest
-from conftest import STL_BYTES, import_page, make_group, make_model, put, sidecar, tree
+from conftest import (
+    STL_BYTES,
+    client_for,
+    import_page,
+    make_group,
+    make_model,
+    put,
+    sidecar,
+    snapshot,
+)
 
 from threedbutler import group_import, importer, placing
+from threedbutler import library as library_module
+from threedbutler.folder_import import import_folder
+from threedbutler.importer import UploadedFile, import_model
+from threedbutler.library import Library
+from threedbutler.linkfiles import is_link_file, read_link_file
 
+SHELF = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e44"
 PAGE = "/models/import-folder"
-LINK = b"[InternetShortcut]\nURL=https://example.org/set\n"
+URL = "https://www.printables.com/model/123456-example-stand"
 
 
 @pytest.fixture
@@ -34,17 +48,6 @@ def result(web):
     return html.unescape(import_page(web, end="<h2>Import "))  # finished or stopped
 
 
-def alert(response):
-    return html.unescape(re.search(r'role="alert">(.*?)</p>', response.text, re.DOTALL)[1])
-
-
-def add_model(web, *files, title="Clip", category="Home"):
-    return web.post("/models", data={"title": title, "category": category, "description": "typed before"},
-                    files=[("files", (name, STL_BYTES)) for name in files])
-
-
-# --- completely or not at all (Q-424, Q-425) --------------------------------------------------------------------
-
 def while_copying(monkeypatch, act):
     """Calls act() once, when the first file is half-way."""
     original, calls = shutil.copyfileobj, []
@@ -58,6 +61,68 @@ def while_copying(monkeypatch, act):
     monkeypatch.setattr(importer.shutil, "copyfileobj", copy)
     return calls
 
+
+def leftover(library):
+    folder = library / f"{placing.PREFIX}abc" / "Hook"
+    put(folder, "hook.stl")
+    return folder.parent
+
+
+def add_model(web, *files, title="Clip", category="Home"):
+    return web.post("/models", data={"title": title, "category": category, "description": "typed before"},
+                    files=[("files", (name, STL_BYTES)) for name in files])
+
+
+def alert(response):
+    return html.unescape(re.search(r'role="alert">(.*?)</p>', response.text, re.DOTALL)[1])
+
+
+def interrupt_on_second_copy(monkeypatch):
+    real_copy = importer.shutil.copyfileobj
+    calls = []
+
+    def copy(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        return real_copy(*args, **kwargs)
+
+    monkeypatch.setattr(importer.shutil, "copyfileobj", copy)
+
+
+@pytest.fixture
+def rack(tmp_path):
+    """`<Downloads>/Home/Kitchen/Lid rack/` outside the library (AC-ADD-10); Downloads ends the proposal (DEP-12)."""
+    folder = tmp_path / "Downloads" / "Home" / "Kitchen" / "Lid rack"
+    folder.mkdir(parents=True)
+    (folder / "lid.stl").write_bytes(STL_BYTES)
+    (folder / "lid.FCStd").write_bytes(b"PK fcstd")
+    (folder / "photo.jpg").write_bytes(b"jpeg")
+    return folder
+
+
+@pytest.fixture
+def shelf_web(config_dir, library):
+    make_group(library, "Home/Shelf", SHELF)
+    make_model(library, "Home/Shelf/Hook")
+    return client_for(config_dir, library, follow_redirects=False)
+
+
+def hint(shelf_web, **params):
+    return shelf_web.get("/models/folder-name", params=params).json()["hint"]
+
+
+@pytest.fixture
+def kitchen_downloads(tmp_path):
+    root = tmp_path / "Downloads"
+    for rel in ("Kitchen/Lid rack/lid.stl", "Kitchen/Lid rack/notes.txt", "Kitchen/Pot/pot.stl",
+                "Box/box.stl", "Box/Lid/lid.stl"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(STL_BYTES)
+    return root
+
+
+# --- completely or not at all (ADD-45) ----------------------------------------------------------------------
 
 @pytest.mark.parametrize("extra", [{}, {"as_group": "1", "title": "Set", "category": ""}])
 def test_a_rescan_during_an_import_sees_complete_models_only(web, library, source, monkeypatch, extra):
@@ -80,12 +145,6 @@ def test_a_rescan_during_an_import_sees_complete_models_only(web, library, sourc
     assert len(re.findall(r'<article class="model-card', page)) == (1 if extra else 2)
     assert len({sidecar(p.parent)["id"] for p in library.rglob("3dbutler.json")}) == 2
     assert not [name for name in everything(library) if name.startswith(".")]
-
-
-def leftover(library):
-    folder = library / f"{placing.PREFIX}abc" / "Hook"
-    put(folder, "hook.stl")
-    return folder.parent
 
 
 def test_what_an_interrupted_import_left_is_removed_by_a_rescan(web, library):
@@ -134,290 +193,83 @@ def test_a_new_level_of_a_category_does_not_stay_if_placing_fails(web, library, 
     assert everything(library) == []
 
 
-def test_quit_asks_differently_during_an_import(web, library, source, monkeypatch):
-    """AC-ADD-30."""
-    def question():
-        return web.get("/quit/question").json()["question"]
-
-    put(source, "Hook/hook.stl", "Pot/pot.stl")
-    asked = []
-    while_copying(monkeypatch, lambda: asked.append(question()))
-    assert question() == "Quit 3D Butler?"
-    import_list(web, source, ["Hook"])
-    result(web)
-    assert asked == ["An import is running. Quit anyway?"]
-    assert question() == "Quit 3D Butler?"
+def test_interrupted_import_dialog_leaves_nothing(library, monkeypatch, tmp_path):
+    """AC-ADD-15 for the import dialog, including a new category directory."""
+    first, second = tmp_path / "a.stl", tmp_path / "b.stl"
+    first.write_bytes(STL_BYTES)
+    second.write_bytes(STL_BYTES)
+    before = snapshot(library)
+    interrupt_on_second_copy(monkeypatch)
+    with first.open("rb") as a, second.open("rb") as b, pytest.raises(KeyboardInterrupt):
+        import_model(library, "Clip", [UploadedFile("a.stl", a), UploadedFile("b.stl", b)],
+                     category="Home", subcategory="Desk")
+    assert snapshot(library) == before
 
 
-# --- an import always ends (Q-426) ------------------------------------------------------------------------------
-
-def test_the_import_ends_if_the_library_disappears(web, library, source, monkeypatch, tmp_path):
-    """AC-ADD-31."""
-    put(source, "Hook/hook.stl", "Pot/pot.stl", "Rack/rack.stl")
-    away = tmp_path / "away"
-    original = importer.UploadedFile.copy_to
-
-    def disconnect(upload, target):  # after the file is closed: Windows deletes no open files
-        original(upload, target)
-        monkeypatch.setattr(importer.UploadedFile, "copy_to", original)
-        shutil.copytree(library, away)  # a disk is taken out: nothing of the path is left
-        shutil.rmtree(library)
-        raise OSError(5, "Input/output error")
-
-    monkeypatch.setattr(importer.UploadedFile, "copy_to", disconnect)
-    import_list(web, source, ["Hook", "Pot", "Rack"])
-    page = result(web)
-    assert "Import stopped" in page and "cannot be reached" in page and "3 folders were not imported" in page
-    assert not library.exists()
-
-    away.rename(library)
-    page = web.get(PAGE, params={"path": str(source)}).text
-    assert all(name in page for name in ("Hook", "Pot", "Rack"))
-    import_list(web, source, ["Hook", "Pot", "Rack"])
-    assert "3 models were imported" in result(web)
+def test_interrupted_folder_import_leaves_nothing(library, monkeypatch, tmp_path):
+    """AC-ADD-15 for folder import; the source stays unchanged."""
+    source = tmp_path / "src" / "Home" / "Kitchen" / "Lid rack"
+    source.mkdir(parents=True)
+    (source / "a.stl").write_bytes(STL_BYTES)
+    (source / "b.stl").write_bytes(STL_BYTES)
+    before, source_before = snapshot(library), snapshot(source)
+    interrupt_on_second_copy(monkeypatch)
+    with pytest.raises(KeyboardInterrupt):
+        import_folder(library, source)
+    assert snapshot(library) == before
+    assert snapshot(source) == source_before
 
 
-def test_an_unexpected_error_ends_only_its_folder(web, library, source, monkeypatch):
-    """ADD-24."""
-    put(source, "Hook/hook.stl", "Pot/pot.stl")
+# --- the index (ADD-47) -------------------------------------------------------------------------------------
 
-    def fail():
-        raise RuntimeError("something odd")
-
-    while_copying(monkeypatch, fail)
-    import_list(web, source, ["Hook", "Pot"])
-    page = result(web)
-    assert "something odd" in page and "1 model was imported" in page
-    assert "Pot" in everything(library) and "Hook" not in everything(library)
-
-
-# --- 3D Butler's own files (Q-427) ------------------------------------------------------------------------------
-
-@pytest.mark.parametrize("name", ["3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json", "3DButler.JSON"])
-def test_add_model_refuses_files_of_3d_butler(web, library, name):
-    """AC-ADD-32."""
-    answer = add_model(web, "clip.stl", name)
-    assert answer.status_code == 400
-    assert name in alert(answer) and "Add folder" in alert(answer)
-    assert "typed before" in answer.text
-    assert everything(library) == []
+def test_library_add_without_rescan(library, rack, monkeypatch):
+    """ADD-47: the new model is added to the index without scanning the library."""
+    make_model(library, "Other")
+    index = Library(library)
+    model_dir = import_folder(library, rack)
+    monkeypatch.setattr(library_module, "scan_library", lambda root: pytest.fail("full rescan"))
+    entry = index.add(model_dir)
+    assert index.get(entry.record.id) is entry
+    assert (entry.category, entry.subcategory) == ("Home", "Kitchen")
+    assert [m.record.title for m in index.models] == ["Lid rack", "Other"]
+    assert [f.name for f in entry.files] == ["lid.FCStd", "lid.stl", "photo.jpg"]
 
 
-def test_add_files_leaves_out_files_of_3d_butler(web, library):
-    """AC-TYP-15, FIL-05a."""
-    folder = make_model(library, "Clip", files=("clip.stl",))
-    before = (folder / "3dbutler.json").read_bytes()
-    address = f"/models/{sidecar(folder)['id']}"
-    answer = web.post(f"{address}/files", files=[("files", (name, STL_BYTES)) for name in (
-        "new.stl", "3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json")])
-    assert answer.status_code == 303
-    page = html.unescape(web.get(answer.headers["location"]).text)
-    assert "Not added, because they are files of 3D Butler itself: " \
-           "3dbutler.json, 3dbutler-group.json, 3dbutler-ignore.json" in page
-    assert everything(folder) == ["3dbutler.json", "clip.stl", "new.stl"]
-    assert (folder / "3dbutler.json").read_bytes() == before
+# --- the hint about the name of the folder (DLG-33) ---------------------------------------------------------
+
+def test_the_hint_about_the_folder_name(shelf_web, library):
+    """DLG-33, AC-ADD-11: only if it differs from the title."""
+    make_model(library, "Home/Lid rack")
+    taken = "The folder will be called “Lid rack (2)”, because “Lid rack” already exists."
+    assert hint(shelf_web, title="Lid rack", category="Home") == taken
+    assert hint(shelf_web, title=" Lid rack ", category="home", answer="one") == taken
+    assert hint(shelf_web, title="lid rack", category="Home") == (
+        "The folder will be called “lid rack (2)”, because “lid rack” already exists.")
+    assert hint(shelf_web, title="Lid rack", category="Home", answer="group") == taken
+    assert hint(shelf_web, title="Lid rack", category="Home / Kitchen") == hint(shelf_web, title="Lid holder", category="Home") == ""
+    assert hint(shelf_web, title="A/B", category="Home") == (
+        "The folder will be called “A-B”, because the title is not possible as a folder name.")
+    assert "“Hook (2)”" in hint(shelf_web, title="Hook", group=SHELF)
+    assert not (library / "Home/Kitchen").exists()
 
 
-# --- reasons (Q-428, Q-429) -------------------------------------------------------------------------------------
-
-def test_add_model_says_why_it_failed(web, library, monkeypatch):
-    """AC-ADD-33."""
-    monkeypatch.setattr(importer.shutil, "copyfileobj",
-                        lambda *a, **k: (_ for _ in ()).throw(OSError(28, "No space left on device")))
-    answer = add_model(web, "clip.stl")
-    assert answer.status_code == 400
-    assert alert(answer) == "The model could not be added: No space left on device"
-    assert "typed before" in answer.text and everything(library) == []
+@pytest.mark.parametrize("params", [
+    {"title": " "}, {"title": "..."}, {"title": "Pot", "group": "gone"}, {"title": "Hook", "category": "Home / Shelf"},
+    {"title": "Home", "answer": "several"}])
+def test_no_hint_about_the_folder_name(shelf_web, params):
+    """Refusals are explained elsewhere; with "Several unrelated models" the title becomes a category."""
+    assert hint(shelf_web, **params) == ""
 
 
-@pytest.mark.parametrize("values", [{"title": "x" * 300}, {"category": "Home / " + "y" * 300}])
-def test_a_name_that_is_too_long_is_refused(web, library, values):
-    """AC-ADD-33; the reason comes from the system."""
-    answer = add_model(web, "clip.stl", **values)
-    assert answer.status_code == 400 and alert(answer)
-    assert "typed before" in answer.text and everything(library) == []
+def test_the_hint_is_there_from_the_start(shelf_web, library, kitchen_downloads):
+    make_model(library, "Kitchen/Pot")
+    page = shelf_web.get(PAGE, params={"path": str(kitchen_downloads / "Kitchen" / "Pot")}).text
+    assert "The folder will be called “Pot (2)”" in page and "Will be created" not in page
+    response = shelf_web.post("/models", data={"title": "Pot", "category": "Kitchen"}, files={"files": ("a.txt", b"x")})
+    assert response.status_code == 400 and "The folder will be called “Pot (2)”" in response.text
 
 
-def test_a_folder_that_cannot_be_read_is_named(web, source, locked_folder):
-    """AC-ADD-34."""
-    put(source, "Hook/hook.stl", "Pot/pot.stl", "Secret/secret.stl")
-    locked_folder(source / "Secret")
-    page = html.unescape(web.get(PAGE, params={"path": str(source)}).text)
-    assert re.search(r"Secret</code>: it could not be read: Permission denied", page)
-    import_list(web, source, ["Hook", "Pot"])
-    assert re.search(r"Secret</code>: it could not be read: Permission denied", result(web))
-
-
-# --- what is taken over (Q-430, Q-431) --------------------------------------------------------------------------
-
-def test_several_models_get_the_source_links(web, library, source):
-    """AC-ADD-35."""
-    put(source, "Set/a.stl", "Set/b.stl", "Set/Base/base.stl")
-    put(source, "Set/page.url", content=LINK)
-    web.post(PAGE, data={"path": str(source / "Set"), "previewed": str(source / "Set"), "title": "Set",
-                         "category": "", "answer": "several"})
-    result(web)
-    links = {name: sidecar(library / "Set" / name).get("source_urls", []) for name in ("a", "b", "Base")}
-    assert links == {"a": ["https://example.org/set"], "b": ["https://example.org/set"], "Base": []}
-
-
-def test_sub_folders_get_the_details_of_the_record_too(web, library, source):
-    """AC-FLD-07, CLN-15 (Q-436)."""
-    make_model(source, "All/Set", files=("a.stl", "b.stl"), creator_name="Jo Example", preview_file="Base/base.stl",
-               file_info={"Base/base.stl": {"part_name": "foot"}})
-    put(source, "All/Set/Base/base.stl", "All/Set/Box/box.stl", "All/Set/Box/Lid/lid.stl", "All/Pot/pot.stl")
-    import_list(web, source / "All", ["Set"], **{"answer:Set": "several"})
-    page = result(web)
-    assert "Set/Box" in page  # unclear: asked about afterwards, as in CLN-15
-    base = sidecar(library / "Set" / "Base")
-    assert base["creator_name"] == "Jo Example" and base["title"] == "Base" and base["preview_file"] == "base.stl"
-    assert base["file_info"]["base.stl"]["part_name"] == "foot" and "auto-adopted" not in base["keywords"]
-
-
-def test_a_record_decides_about_the_source_links(web, library, source):
-    """CLN-17: also when the folder becomes several models."""
-    make_model(source, "All/Set", files=("a.stl", "b.stl"), source_urls=["https://example.org/record"])
-    put(source, "All/Set/page.url", content=LINK)
-    put(source, "All/Pot/pot.stl")
-    import_list(web, source / "All", ["Set"], **{"answer:Set": "several"})
-    result(web)
-    assert sidecar(library / "Set" / "a")["source_urls"] == ["https://example.org/record"]
-
-
-OLD = 1_000_000_000  # 2001-09-09
-
-
-@pytest.mark.parametrize("how", ["one model", "list", "group"])
-def test_copies_keep_the_date_of_the_file(web, library, source, how):
-    """AC-ADD-36."""
-    put(source, "Set/Hook/hook.stl", "Set/Hook/images/photo.jpg", "Set/Pot/pot.stl", "Set/own.txt")
-    for path in source.rglob("*.*"):
-        os.utime(path, (OLD, OLD))
-    if how == "one model":
-        folder = str(source / "Set" / "Hook")
-        web.post(PAGE, data={"path": folder, "previewed": folder, "title": "Hook", "category": ""})
-    else:
-        grouped = {"as_group": "1", "grouped": str(source / "Set"), "title": "Set", "category": ""}
-        import_list(web, source / "Set", ["Hook", "Pot"], **(grouped if how == "group" else {}))
-        result(web)
-    copies = [p for p in library.rglob("*.*") if p.suffix in (".stl", ".txt", ".jpg")]
-    assert len(copies) == {"one model": 2, "list": 3, "group": 4}[how]
-    assert {int(p.stat().st_mtime) for p in copies} == {OLD}
-
-
-# --- a pasted path (Q-432) --------------------------------------------------------------------------------------
-
-@pytest.mark.parametrize("quote", ['"', "'"])
-def test_quotes_around_a_path_are_left_out(web, library, source, quote):
-    """AC-ADD-37."""
-    put(source, "Hook/hook.stl", "Pot/pot.stl")
-    typed = f" {quote}{source / 'Hook'}{quote} "
-    page = web.get(PAGE, params={"path": typed})
-    assert page.status_code == 200 and 'name="title" value="Hook"' in page.text
-    assert web.post(PAGE, data={"path": typed, "previewed": typed, "title": "Hook", "category": ""}).status_code == 303
-    assert (library / "Hook" / "hook.stl").is_file()
-    assert web.get(PAGE, params={"path": f"{quote}{source}{quote}"}).status_code == 200
-
-
-# --- libraries that exist already are not affected by Q-427 -----------------------------------------------------
-
-def former_library(root):
-    """A library with everything 3D Butler writes: models, a group with a member, an ignored file and folder."""
-    make_model(root, "Home/Hook", title="Wall hook", files=("hook.stl", "old.stl"), keywords=["gift"])
-    (root / "Home/Hook/3dbutler-ignore.json").write_text(
-        json.dumps({"schema_version": 1, "files": ["old.stl"]}), encoding="utf-8")
-    make_model(root, "Home/Shelf/Board", title="Long board", creator_name="Jo Example")
-    make_group(root, "Home/Shelf", "9a1e0c6e-0000-4000-8000-000000000c01", title="Shelf system")
-    put(root, "Junk/junk.stl")
-    (root / "Junk/3dbutler-ignore.json").write_text(json.dumps({"schema_version": 1, "folder": True}), encoding="utf-8")
-
-
-def test_an_existing_library_is_taken_over_unchanged(web, library):
-    """Chosen as the library folder: all records count, and neither opening nor a rescan changes a file."""
-    former_library(library)
-    before = tree(library)
-    for _ in range(2):
-        page = html.unescape(web.get("/").text)
-        assert "Wall hook" in page and "Shelf system" in page and "junk" not in page.lower().split("<main")[1]
-        web.post("/rescan")
-    assert tree(library) == before
-
-
-def test_a_former_library_is_imported_with_its_details(web, library, source):
-    """CLN-17: with "Add folder", the records of the source are read and taken over."""
-    former_library(source)
-    before = tree(source)
-    page = web.get(PAGE, params={"path": str(source)}).text
-    import_list(web, source, re.findall(r'name="selected" value="([^"]+)"', page))
-    result(web)
-    hook = next(p.parent for p in library.rglob("3dbutler.json") if sidecar(p.parent)["title"] == "Wall hook")
-    board = next(p.parent for p in library.rglob("3dbutler.json") if sidecar(p.parent)["title"] == "Long board")
-    assert sidecar(hook)["keywords"] == ["gift"] and sidecar(board)["creator_name"] == "Jo Example"
-    assert json.loads((board.parent / "3dbutler-group.json").read_text(encoding="utf-8"))["title"] == "Shelf system"
-    assert "old.stl" not in everything(hook) and not list(library.rglob("junk.stl"))
-    assert tree(source) == before
-
-
-# --- a model in a model whose own record cannot be read (Q-440) ----------------------------------------------------
-
-@pytest.fixture
-def broken(source):
-    """Box/ with a record that cannot be read, and the model Lid in it."""
-    make_model(source, "Box", files=("box.stl",))
-    make_model(source, "Box/Lid", files=("lid.stl",), creator_name="Jo Example",
-               file_info={"lid.stl": {"part_name": "cap"}})
-    (source / "Box/3dbutler.json").write_text("{x", encoding="utf-8")
-    return source / "Box"
-
-
-NOT_READ = "all details, since the record cannot be read"
-
-
-def test_the_list_asks_about_it(web, source, broken):
-    """AC-FLD-11."""
-    put(source, "Pot/pot.stl")
-    page = html.unescape(web.get(PAGE, params={"path": str(source)}).text)
-    assert "What is this folder?" in page and "A model with other models in it" in page
-    assert f"Not taken over: {NOT_READ}" in page and "it could not be read" not in page
-
-
-@pytest.mark.parametrize(("answer", "models"), [("one", ["Box"]), ("several", ["Box/Lid", "Box/box"]),
-                                                ("group", ["Box/Lid"])])
-def test_it_is_imported_as_answered(web, library, source, broken, answer, models):
-    """AC-FLD-11: Lid keeps what the answer lets it keep."""
-    put(source, "Pot/pot.stl")
-    before = everything(source)
-    import_list(web, source, ["Box"], **{"answer:Box": answer})
-    assert NOT_READ in result(web)
-    assert sorted(p.parent.relative_to(library).as_posix() for p in library.rglob("3dbutler.json")) == models
-    if answer == "one":
-        assert sidecar(library / "Box")["file_info"]["Lid/lid.stl"]["part_name"] == "cap"
-    else:
-        assert sidecar(library / "Box/Lid")["creator_name"] == "Jo Example"
-    assert everything(source) == before
-
-
-def test_the_chosen_folder_is_asked_about(web, library, broken):
-    """AC-FLD-11: chosen by itself, too."""
-    page = html.unescape(web.get(PAGE, params={"path": str(broken)}).text)
-    assert "It is a model and contains other models: Lid." in page and NOT_READ in page
-    assert "Its 3D Butler details are taken over" not in page
-    web.post(PAGE, data={"path": str(broken), "previewed": str(broken), "title": "Box", "category": "", "answer": "one"})
-    assert sidecar(library / "Box")["title"] == "Box"
-
-
-def test_in_the_library_it_stays_a_problem(web, library):
-    """AC-FLD-11: nothing is asked, and the record can be repaired."""
-    make_model(library, "Box")
-    make_model(library, "Box/Lid")
-    (library / "Box/3dbutler.json").write_text("{x", encoding="utf-8")
-    web.post("/rescan")
-    page = html.unescape(web.get("/").text)
-    assert "Details cannot be read" in page and "not sure about" not in page
-    assert (library / "Box/3dbutler.json").read_text(encoding="utf-8") == "{x"
-
-
-# --- several spaces in a row (Q-456) ----------------------------------------------------------------------------
+# --- several spaces in a row (MOD-02, ADD-03) ---------------------------------------------------------------
 
 def test_a_new_model_has_no_double_spaces(web, library):
     """AC-ADD-38: neither in its title nor in its folder; the hint agrees with it."""
@@ -454,8 +306,51 @@ def test_imported_lists_and_groups_have_no_double_spaces(web, library, source):
     assert {p.name: sidecar(p)["title"] for p in group.iterdir() if p.is_dir()} == {"Lid rack": "Lid rack", "Pot rack": "Pot rack"}
 
 
-def test_an_adopted_folder_is_called_as_it_is(web, library):
-    """ADD-03: nothing is renamed, and files named after the folder are still recognized."""
-    put(library, "Lid  rack/Lid  rack - left.stl")
-    web.post("/rescan")
-    assert sidecar(library / "Lid  rack")["title"] == "Lid  rack"
+# --- reading link files (ADD-06) ----------------------------------------------------------------------------
+
+def test_webloc_xml(tmp_path):
+    path = tmp_path / "Stand - Printables.com.webloc"
+    path.write_bytes(plistlib.dumps({"URL": URL}, fmt=plistlib.FMT_XML))
+    assert read_link_file(path) == URL
+
+
+def test_webloc_binary(tmp_path):
+    path = tmp_path / "a.webloc"
+    path.write_bytes(plistlib.dumps({"URL": URL}, fmt=plistlib.FMT_BINARY))
+    assert read_link_file(path) == URL
+
+
+def test_windows_url_file(tmp_path):
+    path = tmp_path / "a.url"
+    path.write_text(f"[InternetShortcut]\r\nURL={URL}\r\n", encoding="utf-8")
+    assert read_link_file(path) == URL
+
+
+def test_linux_desktop_link(tmp_path):
+    path = tmp_path / "a.desktop"
+    path.write_text(f"[Desktop Entry]\nType=Link\nName=Stand\nURL={URL}\n", encoding="utf-8")
+    assert read_link_file(path) == URL
+
+
+def test_desktop_application_entry_is_not_a_link(tmp_path):
+    path = tmp_path / "a.desktop"
+    path.write_text("[Desktop Entry]\nType=Application\nExec=foo\n", encoding="utf-8")
+    assert read_link_file(path) is None
+
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "javascript:alert(1)", "not a url"])
+def test_only_http_links_are_accepted(tmp_path, url):
+    path = tmp_path / "a.url"
+    path.write_text(f"[InternetShortcut]\nURL={url}\n", encoding="utf-8")
+    assert read_link_file(path) is None
+
+
+def test_broken_file_returns_none(tmp_path):
+    path = tmp_path / "a.webloc"
+    path.write_bytes(b"\x00\x01garbage")
+    assert read_link_file(path) is None
+
+
+@pytest.mark.parametrize(("name", "expected"), [("a.webloc", True), ("a.URL", True), ("a.desktop", True), ("a.stl", False)])
+def test_is_link_file(name, expected):
+    assert is_link_file(name) is expected

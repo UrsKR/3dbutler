@@ -1,9 +1,17 @@
 """Adding files to a model or group (specs/areas/file-types.md, FIL-05, FIL-05a)."""
 
+import html
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, client_for, make_group, make_model, snapshot
+from conftest import (
+    STL_BYTES,
+    client_for,
+    make_group,
+    make_model,
+    sidecar,
+    snapshot,
+)
 
 from threedbutler.files import add_files
 from threedbutler.importer import UploadedFile
@@ -31,6 +39,10 @@ def model(library):
 @pytest.fixture
 def rack_client(config_dir, library, model, opener):
     return client_for(config_dir, library, opener=opener)
+
+
+def everything(root):
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*"))
 
 
 # --- copying the files --------------------------------------------------------------------------------------
@@ -132,3 +144,18 @@ def test_nothing_left_out(client, library):
     make_model(library, "Hook", id=HOOK)
     client.post("/rescan", data={"next": "/"})
     assert "Not added" not in client.post(f"/models/{HOOK}/files", files=[("files", ("new.stl", STL_BYTES))]).text
+
+
+def test_add_files_leaves_out_files_of_3d_butler(web, library):
+    """AC-TYP-15, FIL-05a."""
+    folder = make_model(library, "Clip", files=("clip.stl",))
+    before = (folder / "3dbutler.json").read_bytes()
+    address = f"/models/{sidecar(folder)['id']}"
+    answer = web.post(f"{address}/files", files=[("files", (name, STL_BYTES)) for name in (
+        "new.stl", "3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json")])
+    assert answer.status_code == 303
+    page = html.unescape(web.get(answer.headers["location"]).text)
+    assert "Not added, because they are files of 3D Butler itself: " \
+           "3dbutler.json, 3dbutler-group.json, 3dbutler-ignore.json" in page
+    assert everything(folder) == ["3dbutler.json", "clip.stl", "new.stl"]
+    assert (folder / "3dbutler.json").read_bytes() == before

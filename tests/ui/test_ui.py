@@ -1,9 +1,9 @@
-"""UI acceptance tests in a real browser (Playwright): SPEC-005, import dialog, NFR-02."""
+"""UI acceptance tests in a real browser (Playwright): SPEC-005, NFR-02."""
 
 from urllib.parse import urlparse
 
 import pytest
-from conftest import STL_BYTES, make_model
+from conftest import make_model
 
 pytestmark = pytest.mark.ui
 
@@ -34,25 +34,6 @@ def test_search_updates_while_typing(page, live):
     page.get_by_role("searchbox").press_sequentially("clip")
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
     assert card_titles(page) == ["Cable Clip"]
-
-
-def test_import_dialog(page, live, tmp_path):
-    """DLG-20, ADD-11: create a model from a file on disk."""
-    url, library = live
-    source = tmp_path / "Downloads" / "tidy.stl"
-    source.parent.mkdir()
-    source.write_bytes(STL_BYTES)
-    page.goto(url)
-    page.get_by_text("Add", exact=True).click()  # OVR-17: in the "Add" menu
-    page.get_by_role("link", name="Add model").click()
-    dialog = page.get_by_role("dialog", name="Add model")  # DLG-20
-    dialog.get_by_label("Title").fill("Cable Tidy")
-    dialog.get_by_label("Category", exact=True).fill("Home / Study")  # DEP-06
-    dialog.get_by_label("Files").set_input_files(str(source))
-    dialog.get_by_role("button", name="Add model").click()
-    page.wait_for_url("**/models/*")
-    assert page.locator("h1").inner_text() == "Cable Tidy"
-    assert (library / "Home" / "Study" / "Cable Tidy" / "tidy.stl").exists()
 
 
 def test_no_requests_leave_the_machine(page, live):

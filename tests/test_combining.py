@@ -1,4 +1,4 @@
-"""Step 20d: combining models (SPEC-050 CLN-06, CLN-12, CLN-13, AC-9)."""
+"""Combining models into one (specs/areas/sorting.md, CLN-12, CLN-13, CLN-28)."""
 
 import re
 
@@ -30,7 +30,7 @@ def dragon(library):
     return library / "Dragon"
 
 
-# --- by hand (CLN-13) ---------------------------------------------------------------------------------------------
+# --- by hand (CLN-13) ---------------------------------------------------------------------------------------
 
 def test_combine_by_hand(library, client):
     make_model(library, "Toys/Robot/Left arm", files=("l.stl",))
@@ -77,7 +77,7 @@ def test_the_separate_note_goes(library):
     assert not kept_separate(library / "Dragon")
 
 
-# --- safe ---------------------------------------------------------------------------------------------------------
+# --- completely or not at all (CLN-08) ----------------------------------------------------------------------
 
 def test_a_changed_folder_is_not_combined(dragon, library, client):
     page = client.get("/combine?path=Dragon").text
@@ -89,7 +89,7 @@ def test_a_changed_folder_is_not_combined(dragon, library, client):
 
 
 @pytest.mark.parametrize(("name", "at"), [("_write", 1), ("_remove", 1), ("_remove", 2)])
-def test_a_failure_leaves_everything_as_it_was(dragon, library, monkeypatch, name, at):
+def test_a_failed_combination_leaves_everything_as_it_was(dragon, library, monkeypatch, name, at):
     keep_separate(dragon)
     before, calls, original = tree(library), [], getattr(combining, name)
 
@@ -113,12 +113,7 @@ def test_choices_are_checked(dragon, library):
     assert tree(library) == before
 
 
-def test_no_settings_section_without_entries(library, client):
-    make_model(library, "Orc")
-    assert "Ignored files and folders" not in client.get("/settings").text
-
-
-# --- found when checking the step again ---------------------------------------------------------------------------
+# --- details that need care (CLN-28, CLN-31) ----------------------------------------------------------------
 
 def test_hidden_and_ignored_folders_keep_their_records(dragon, library):
     make_model(library, "Dragon/.old")

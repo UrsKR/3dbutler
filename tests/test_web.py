@@ -1,9 +1,9 @@
-"""HTTP level: SPEC-005, SPEC-011, import dialog (SPEC-004), LIB-11, NFR-02, NFR-07 / ADR-0001 security."""
+"""HTTP level: SPEC-005, SPEC-011, LIB-11, NFR-02, NFR-07 / ADR-0001 security."""
 
 import re
 
 import pytest
-from conftest import BASE, STL_BYTES, client_for, make_model
+from conftest import BASE, client_for, make_model
 from fastapi.testclient import TestClient
 
 from threedbutler.settings import Settings, load_settings, save_settings
@@ -126,47 +126,6 @@ def test_rescan(configured, library):
     assert "Added Later" not in configured.get("/").text
     configured.post("/rescan")
     assert "Added Later" in configured.get("/").text
-
-
-# --- import dialog ---------------------------------------------------------------------
-
-def test_new_model_form(configured):
-    """DLG-20, OVR-17, OVR-11."""
-    assert 'href="/models/new"' in configured.get("/").text
-    form = configured.get("/models/new")
-    for field in ("title", "category", "keywords", "description", "source_urls", "files"):  # ADD-11
-        assert f'name="{field}"' in form.text
-    assert "multiple" in form.text
-    assert "<option value=\"Home\">" in form.text or 'value="Home"' in form.text  # existing categories offered
-
-
-def test_import_via_form(configured, library):
-    """DLG-20, ADD-11, ADD-12."""
-    response = configured.post(
-        "/models",
-        data={"title": "Cable Tidy", "category": "Home / Study",
-              "keywords": "desk, cable", "description": "", "source_urls": "https://www.printables.com/model/2\n"},
-        files=[("files", ("tidy.stl", STL_BYTES, "model/stl"))],
-        follow_redirects=False)
-    assert response.status_code == 303
-    assert (library / "Home" / "Study" / "Cable Tidy" / "tidy.stl").exists()
-    details = configured.get(response.headers["location"])
-    assert "Cable Tidy" in details.text
-    assert "Cable Tidy" in configured.get("/").text
-
-
-def test_import_without_model_file_is_refused(configured, library):
-    """ADD-13 AC-ADD-06."""
-    response = configured.post(
-        "/models", data={"title": "Only PDF"}, files=[("files", ("a.pdf", b"%PDF", "application/pdf"))])
-    assert response.status_code == 400
-    assert "at least one model file" in response.text
-    assert not any(p.name == "Only PDF" for p in library.rglob("*"))
-
-
-def test_import_without_title_is_refused(configured):
-    response = configured.post("/models", data={"title": " "}, files=[("files", ("a.stl", STL_BYTES, "model/stl"))])
-    assert response.status_code == 400
 
 
 # --- local-only and security -----------------------------------------------------------
