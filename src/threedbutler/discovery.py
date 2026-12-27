@@ -1,4 +1,4 @@
-"""Adopting new model folders on a rescan (SPEC-004 ADD-01 to ADD-03, ADD-06, ADD-08; D-10; Q-112).
+"""Adopting new model folders on a rescan (ADD-01 to ADD-03, ADD-06, ADD-08; Q-112).
 
 Which folders are candidates and which can be adopted is decided while reading the library
 (library.scan_library); this module only writes the sidecars, when the user rescans.
@@ -10,7 +10,7 @@ from pathlib import Path
 from .linkfiles import is_link_file, read_link_file
 from .sidecar import ModelRecord, write_sidecar
 
-LABEL = "auto-adopted"  # D-10, wording by the user
+LABEL = "auto-adopted"  # ADD-08, wording by the user
 
 
 @dataclass
@@ -18,12 +18,12 @@ class AdoptionReport:
     """What a rescan adopted (ADD-09) and which folders it could not adopt (ADD-07)."""
 
     adopted: list[str] = field(default_factory=list)  # model ids
-    not_adoptable: int = 0  # nested candidates (ADD-02)
+    not_adoptable: int = 0  # nested candidates (ADD-50)
     failed: list = field(default_factory=list)  # Problem entries of kind ADOPTION_FAILED
     removed_groups: list[str] = field(default_factory=list)  # titles of empty groups removed (GRP-26)
-    gained: list[str] = field(default_factory=list)  # titles of models that gained sub-folder files (SPEC-059 SUB-09)
+    gained: list[str] = field(default_factory=list)  # titles of models that gained sub-folder files (SUB-09)
 
-    questions: int = 0  # unclear folders the user is asked about (SPEC-050 CLN-01)
+    questions: int = 0  # unclear folders the user is asked about (CLN-01)
 
     @property
     def not_adopted(self) -> int:
@@ -31,7 +31,7 @@ class AdoptionReport:
 
     @property
     def anything(self) -> bool:
-        """Something to report after a rescan (ADD-09, D-12, GRP-25, GRP-26)."""
+        """Something to report after a rescan (ADD-09, GRP-26)."""
         return bool(self.adopted or self.not_adopted or self.removed_groups or self.gained or self.questions)
 
 

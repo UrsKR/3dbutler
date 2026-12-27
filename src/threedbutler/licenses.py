@@ -1,6 +1,6 @@
-"""Built-in list of common licenses: links to the license text and suggestions (SPEC-036, Q-147).
+"""Built-in list of common licenses: links to the license text and suggestions (specs/areas/details.md, Q-147).
 
-Bundled with the application; recognising a license needs no internet access (LCS-02).
+Bundled with the application; recognising a license needs no internet access (LCS-01).
 """
 
 import re
@@ -26,10 +26,10 @@ _CREATIVE_COMMONS = {
     "by-nc-nd": ("ccbyncnd", "creativecommonsattributionnoncommercialnoderivatives"),
 }
 _CC0 = ("cc0",)
-_PUBLIC_DOMAIN = ("publicdomain",)  # LCS-09
+_PUBLIC_DOMAIN = ("publicdomain",)
 _STANDARD_DIGITAL_FILE = ("standarddigitalfilelicense", "sdfl")  # LCS-08
 
-# Shown while typing in the license field (LCS-06).
+# Shown while typing in the license field (INE-06).
 SUGGESTIONS = ["CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0",
                "CC BY-NC-ND 4.0", "CC0 1.0", "Public Domain", "Standard Digital File License"]
 
@@ -42,12 +42,12 @@ class License:
 
     link: str | None = None
     note: str | None = None
-    button: str | None = None  # Creative Commons button below static/vendor/ (LCS-10, LCS-11, LCS-13)
+    button: str | None = None  # Creative Commons button below static/vendor/ (LCS-10)
     foundry_button: bool = False  # own button with the foundry's initial (LCS-12)
 
 
 def recognise(value: str | None) -> License | None:
-    """The list entry a license value matches, or None: then it is shown as text only (LCS-03)."""
+    """The list entry a license value matches, or None: then it is shown as text only (LCS-01)."""
     if not value:
         return None
     key = loose_key(value)  # LCS-05
@@ -63,7 +63,7 @@ def recognise(value: str | None) -> License | None:
     if base in _CC0 and version in (None, "1.0"):
         return License(CC0_LINK, button="cc/cc-zero.svg")
     if version is None and key in _PUBLIC_DOMAIN:
-        return License(button="cc/publicdomain.svg")  # LCS-11
+        return License(button="cc/publicdomain.svg")  # LCS-10
     if version is None and key in _STANDARD_DIGITAL_FILE:
         return License(note=FOUNDRY_TERMS, foundry_button=True)  # LCS-12
     return None

@@ -1,4 +1,4 @@
-"""Part names for the files of a model (SPEC-027 PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09)."""
+"""Part names for the files of a model (PRT-01, PRT-03 to PRT-05, PRT-08, PRT-09)."""
 
 import re
 from collections.abc import Iterable
@@ -32,7 +32,7 @@ class PartChanges:
 
 
 def normalize_part_name(text: str) -> str:
-    """D-1: trimmed, inner whitespace collapsed; "" means no part name."""
+    """PRT-01: trimmed, inner whitespace collapsed; "" means no part name."""
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -42,8 +42,8 @@ def part_names(file_info: dict) -> dict[str, str]:
 
 
 def check_part_names(names: dict[str, str]) -> dict[str, str]:
-    """PRT-09, D-3: unusable names and names that would give the same file name under rule 0. Files in sub-folders
-    are never renamed and may share a part name (SPEC-059 SUB-04)."""
+    """PRT-09: unusable names and names that would give the same file name under rule 2 of LIB-14. Files in sub-folders
+    are never renamed and may share a part name (PRT-09)."""
     problems: dict[str, str] = {}
     seen: dict[tuple[str, str], list[str]] = {}
     for file_name, typed in names.items():
@@ -72,9 +72,9 @@ def missing_part_names(files: list[FileEntry], names: dict[str, str]) -> tuple[i
 
 
 def shown_part_names(files: list[FileEntry], file_info: dict) -> dict[str, str]:
-    """SPEC-045 PNF-01: file name -> part name for every file with one, when all CAD and printable files have
-    a part name (the condition of rule 0, PRT-07; Q-207) and no part name occurs twice for a file type
-    (SPEC-059 SUB-05); otherwise empty, and so for single-part models (PRT-11, Q-211)."""
+    """PNF-01: file name -> part name for every file with one, when all CAD and printable files have
+    a part name (the condition of rule 2 of LIB-14; Q-207) and no part name occurs twice for a file type
+    (PNF-01); otherwise empty, and so for single-part models (PRT-11, Q-211)."""
     if is_single_part(files):
         return {}
     names = part_names(file_info)
@@ -87,7 +87,7 @@ def shown_part_names(files: list[FileEntry], file_info: dict) -> dict[str, str]:
 
 
 def short_names(files: Iterable[FileEntry], names: dict[str, str]) -> dict[str, str]:
-    """SPEC-059 SUB-02: the names without the sub-folder, for files whose part name still repeats it. For pages
+    """SUB-02: the names without the sub-folder, for files whose part name still repeats it. For pages
     that show the part name next to the file name."""
     return {f.name: PurePath(f.name).name for f in files if in_sub_folder(f.name)
             and normalize_part_name(names.get(f.name) or "") == normalize_part_name(folder_part(f.name))}
@@ -95,19 +95,19 @@ def short_names(files: Iterable[FileEntry], names: dict[str, str]) -> dict[str, 
 
 def is_single_part(files: Iterable[FileEntry]) -> bool:
     """PRT-11 (Q-094, Q-098): no CAD format and no printable format (extension, case ignored) occurs twice, and none
-    is in a sub-folder (SPEC-059 SUB-06)."""
+    is in a sub-folder (LIB-14)."""
     relevant = [f.name for f in files if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
     formats = [PurePath(name).suffix.casefold() for name in relevant]
     return not any(in_sub_folder(name) for name in relevant) and len(formats) == len(set(formats))
 
 
 def direct_files(files: Iterable[FileEntry]) -> list[FileEntry]:
-    """The files directly in the folder, the only ones a rename changes (SPEC-059 SUB-06)."""
+    """The files directly in the folder, the only ones a rename changes (LIB-14)."""
     return [f for f in files if not in_sub_folder(f.name)]
 
 
 def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> str | None:
-    """PRT-08, SPEC-059 SUB-06: the note of the edit page's part names, for the files a rename changes."""
+    """PRT-08: the note of the edit page's part names, for the files a rename changes."""
     direct = direct_files(files)
     if len(direct) < len(files) and is_single_part(direct):
         if missing_part_names(direct, {})[1] == 0:
@@ -117,7 +117,7 @@ def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> st
 
 
 def rule_zero_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
-    """D-4; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
+    """PRT-08; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
     if total == 0:
         return None
     if missing == 0:
@@ -133,7 +133,7 @@ def sorted_files(files: Iterable[FileEntry]) -> list[FileEntry]:
 
 
 def group_by_part(files: list[FileEntry], names: dict[str, str]) -> list[tuple[str, list[FileEntry]]]:
-    """PRT-03, D-2: one group per part name (case ignored), alphabetical, then the files without one."""
+    """PRT-03: one group per part name (case ignored), alphabetical, then the files without one."""
     groups: dict[str, list[FileEntry]] = {}
     without: list[FileEntry] = []
     for entry in sorted_files(files):
@@ -149,7 +149,7 @@ def group_by_part(files: list[FileEntry], names: dict[str, str]) -> list[tuple[s
 
 
 def apply_part_changes(record: ModelRecord, changes: PartChanges) -> None:
-    """D-1: change record.file_info in place; raises InvalidPartNames and then changes nothing. Part names of files
+    """PRT-01: change record.file_info in place; raises InvalidPartNames and then changes nothing. Part names of files
     that are missing stay in the record (PRT-05)."""
     stored = part_names(record.file_info)
     names = {name: normalize_part_name(changes.names.get(name, stored.get(name, ""))) for name in changes.present}
@@ -160,7 +160,7 @@ def apply_part_changes(record: ModelRecord, changes: PartChanges) -> None:
         if part:
             info[PART_NAME] = part
         elif in_sub_folder(name) and PART_NAME in info:
-            info[PART_NAME] = ""  # cleared, so that it is not filled in again (SPEC-059 SUB-03)
+            info[PART_NAME] = ""  # cleared, so that it is not filled in again (SUB-03)
         else:
             info.pop(PART_NAME, None)
         if info:

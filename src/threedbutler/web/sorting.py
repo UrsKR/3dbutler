@@ -121,7 +121,7 @@ async def sort_post(request: Request, web: WebDep, library: LibraryDep):
 
 @router.get("/sort/confirm")
 def sort_confirm(request: Request, web: WebDep, library: LibraryDep, path: str = "", answer: str = ""):
-    """CLN-07 as a page of its own, shown in a dialog over the question (SPEC-061 DLG-01)."""
+    """CLN-07 as a page of its own, shown in a dialog over the question (DLG-01)."""
     question = questions_of(library).get(path)
     try:
         view = look(library.root, question) if question else None
@@ -187,7 +187,7 @@ async def sort_split_post(request: Request, web: WebDep):
     if response:
         return response
     split, by = split_from(form)
-    if split.result != DISSOLVE:  # SPL-12; a group is an answer of its own
+    if split.result != DISSOLVE:  # SPL-04; a group is an answer of its own
         split.result = SEPARATE
     seen = str(form.get("stamp", ""))
     try:

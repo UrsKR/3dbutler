@@ -1,6 +1,6 @@
 /*
  * Overview: thumbnails for the cards on screen are rendered in the background, one after
- * another, stored by the server and shown at once (SPEC-009 PRV-04, Q-106, D-8).
+ * another, stored by the server and shown at once (PRV-04, Q-106).
  * Without JavaScript or WebGL the placeholder stays.
  */
 import { imageThumbnailBlob, loadModel, thumbnailBlob } from "viewer";
@@ -31,7 +31,7 @@ function watch() {
 async function make(image) {
   const holder = image.closest("[data-model-id]");
   const { thumbSource: source, thumbFormat: format } = image.dataset;
-  const blob = format === "image"  // SPEC-046 IMG-04
+  const blob = format === "image"  // IMG-04
     ? await imageThumbnailBlob(source)
     : await thumbnailBlob(await loadModel(source, format));
   const address = `/thumbnails/${encodeURIComponent(holder.dataset.modelId)}/${image.dataset.thumbKey}`;

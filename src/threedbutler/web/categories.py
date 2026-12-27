@@ -17,7 +17,7 @@ router = APIRouter()
 
 
 async def change_category(web: Web, request: Request, entry, old_group=None):
-    """SPEC-048 DEP-16, DEP-19: move a model or a group (with its members, GRP-17) to the typed path; the
+    """DEP-16, DEP-19: move a model or a group (with its members, GRP-17) to the typed path; the
     answer gives the new path and the page to show, or the reason it was refused."""
     library = web.state.library()
     form = await request.form()
@@ -53,7 +53,7 @@ async def group_category_post(request: Request, web: WebDep, library: LibraryFor
 
 @router.get("/categories/describe")
 def category_describe(request: Request, web: WebDep, path: str = "", level: str = "", model: str = "", group: str = ""):
-    """SPEC-048 DEP-13: what a typed path will use and create, or why it would be refused; with level (its
+    """DEP-13: what a typed path will use and create, or why it would be refused; with level (its
     folders joined with "/"), what renaming or moving that level to the path will do, in a word (DEP-15)."""
     library, response = web.library_or_page(request)
     if response:
@@ -65,7 +65,7 @@ def category_describe(request: Request, web: WebDep, path: str = "", level: str 
         member_of = library.get_group(entry.group) if model and entry.group else None
         text, error = move_status(library.root, entry.directory, path,
                                   member_of.directory if member_of else None)
-        warning = {"warning": True} if text == LEAVE_GROUP else {}  # SPEC-062 TRL-11: shown in red
+        warning = {"warning": True} if text == LEAVE_GROUP else {}  # TRL-11: shown in red
         return JSONResponse({"text": text, "error": error, **warning})
     if not level:
         text, error = describe_path(library.root, path)
@@ -76,7 +76,7 @@ def category_describe(request: Request, web: WebDep, path: str = "", level: str 
 
 @router.post("/categories/rename")
 async def category_rename_post(request: Request, web: WebDep, library: LibraryForScriptDep):
-    """SPEC-048 DEP-14: saving the panel below the result heading (DEP-08, DEP-09, DEP-10); the answer names
+    """DEP-14: saving the panel below the result heading (DEP-08, DEP-09, CAT-05); the answer names
     the overview of the level at its new place, or the reason it was refused."""
     form = await request.form()
     old_levels = category_filter(form)
@@ -90,7 +90,7 @@ async def category_rename_post(request: Request, web: WebDep, library: LibraryFo
     except (RenameRefused, PathRefused) as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
     if target != old:
-        for card in list(library.cards):  # D-9: index updated without a full rescan; a group with its members
+        for card in list(library.cards):  # the index is updated without a full rescan; a group with its members
             if card.directory.is_relative_to(old):
                 web.state.add(target / card.directory.relative_to(old))
     return JSONResponse({"url": path_query(target.relative_to(library.root).parts)})  # DEP-02

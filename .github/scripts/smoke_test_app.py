@@ -1,10 +1,10 @@
-"""Start check for a built 3D Butler application (SPEC-038 APP-05, AC-2).
+"""Start check for a built 3D Butler application (APP-05).
 
     python smoke_test_app.py [--timeout SECONDS] -- COMMAND [ARGUMENTS ...]
 
 Starts COMMAND with isolated settings (a temporary library, configuration and cache, a free port),
 waits until /api/health answers as 3D Butler, loads the start page; with --window, waits until it reports
-its own window as shown (SPEC-039, POST /api/window/front, as a second start asks); then stops it with "Quit 3D Butler"
+its own window as shown (POST /api/window/front, as a second start asks); then stops it with "Quit 3D Butler"
 (POST /quit, as the web interface does) and checks that the process ends. Exit code 0 on success.
 Uses only the standard library, so it runs before anything else is installed.
 """
@@ -59,7 +59,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--timeout", type=float, default=90, help="seconds to wait for the first answer")
     parser.add_argument("--window", action="store_true",
-                        help="require 3D Butler's own window (SPEC-039); pass the command without --no-browser")
+                        help="require 3D Butler's own window; pass the command without --no-browser")
     parser.add_argument("--window-timeout", type=float, default=90, help="seconds to wait for the window")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -73,7 +73,7 @@ def main() -> int:
         (base / "library").mkdir()
         (base / "config").mkdir()
         port = free_port()
-        settings = {"library_root": str(base / "library"), "port": port}  # SPEC-011 settings file
+        settings = {"library_root": str(base / "library"), "port": port}  # the settings file
         (base / "config" / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
         env = {**os.environ, "THREEDBUTLER_CONFIG_DIR": str(base / "config"),
                "THREEDBUTLER_CACHE_DIR": str(base / "cache")}

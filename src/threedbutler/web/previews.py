@@ -27,7 +27,7 @@ KEEP = "max-age=31536000, immutable"  # for addresses that change with their con
 
 
 def thumbnail_format(name: str) -> str | None:
-    """What the overview's script draws: 'stl', '3mf', 'obj', or 'image' (SPEC-046 IMG-04)."""
+    """What the overview's script draws: 'stl', '3mf', 'obj', or 'image' (IMG-04)."""
     return "image" if is_image(name) else preview_format(name)
 
 
@@ -40,7 +40,7 @@ def thumbnail_file(entry):
     model or group; at most one of the two files is given."""
     files = entry.all_files
     name = entry.record.preview_file
-    if name and name.lower().endswith(".gcode"):  # GCO-10, GCO-11
+    if name and name.lower().endswith(".gcode"):  # DET-09, PRV-14
         found = next((f for f in files if f.name == name), None)
         if found and stored_picture(entry.directory / name):
             return None, found, True
@@ -55,12 +55,12 @@ def thumbnail_file(entry):
 
 
 def with_stored_gcode_picture(directory: Path, files) -> set[str]:
-    """GCO-08, GCO-11: these G-code files can be shown in the view and chosen as thumbnail."""
+    """PRV-11, DET-09: these G-code files can be shown in the view and chosen as thumbnail."""
     return {f.name for f in files if f.name.lower().endswith(".gcode") and stored_picture(directory / f.name)}
 
 
 def thumbnail(web: Web, entry) -> dict:
-    """PRV-04, PRV-05, D-3, D-8: the cached thumbnail, or what the overview has to render."""
+    """PRV-03 to PRV-05: the cached thumbnail, or what the overview has to render."""
     source, picture, _ = thumbnail_file(entry)
     if picture:
         return {"url": picture_url(web, entry, picture)}
@@ -75,8 +75,8 @@ def thumbnail(web: Web, entry) -> dict:
 
 
 def picture_url(web: Web, model, entry) -> str:
-    """FCP-01, FCP-02, FUS-04: versioned by the file's name, size and time, so a changed file shows its new
-    picture. Those of groups are asked for each time instead (GCO-11)."""
+    """FCP-03: versioned by the file's name, size and time, so a changed file shows its new
+    picture. Those of groups are asked for each time instead."""
     if model.is_group:
         return f"/groups/{model.record.id}/picture/{quote(entry.name)}"
     return f"/models/{model.record.id}/picture/{quote(entry.name)}?v={web.thumbnails.key(model.record.id, entry)}"
@@ -92,7 +92,7 @@ def print_blocks(directory: Path, files) -> dict:
 @router.get("/models/{entry_id}/files/{name:path}")
 @router.get("/groups/{entry_id}/files/{name:path}")
 def shown_file(request: Request, web: WebDep, entry: EntryDep, name: str):
-    """An STL, 3MF or OBJ file or an image (SPEC-046) of the model, or of the group or a member, for the view and
+    """An STL, 3MF or OBJ file or an image (IMG-05) of the model, or of the group or a member, for the view and
     the thumbnail."""
     if not can_be_thumbnail(name) or name not in {f.name for f in entry.all_files}:
         return web.render(request, "not_found.html", status_code=404)
@@ -110,13 +110,13 @@ def _picture(entry, name: str, keep: str) -> Response:
 
 @router.get("/models/{model_id}/picture/{name:path}")
 def model_picture(library: LibraryDep, model_id: str, name: str):
-    """SPEC-012 FCP-02, FCP-03, SPEC-023 FUS-04; the address names the version (picture_url)."""
+    """FCP-02, FCP-03; the address names the version (picture_url)."""
     return _picture(library.get(model_id), name, KEEP)
 
 
 @router.get("/groups/{group_id}/picture/{name:path}")
 def group_picture(group: GroupDep, name: str):
-    """GCO-11, GRP-14: of a file of the group or of a member."""
+    """DET-09, GRP-14: of a file of the group or of a member."""
     return _picture(group, name, "no-cache")
 
 
@@ -131,11 +131,11 @@ def thumbnail_image(web: WebDep, model_id: str, key: str):
 
 @router.post("/thumbnails/{model_id}/{key}")
 async def thumbnail_upload(request: Request, web: WebDep, library: LibraryDep, model_id: str, key: str):
-    model = library.get(model_id) or library.get_group(model_id)  # SPEC-014 GRP-14
+    model = library.get(model_id) or library.get_group(model_id)  # GRP-14
     if model is None:
         return PlainTextResponse("Unknown model.", status_code=404)
     source, _, _ = thumbnail_file(model)
-    if source is None or web.thumbnails.key(model_id, source) != key:  # AC-5: made from an older file
+    if source is None or web.thumbnails.key(model_id, source) != key:  # PRV-13: made from an older file
         return PlainTextResponse("The thumbnail source has changed.", status_code=409)
     try:
         await run_in_threadpool(web.thumbnails.store, model_id, key, await request.body())

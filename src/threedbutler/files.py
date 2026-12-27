@@ -1,4 +1,4 @@
-"""Adding files to an existing model (SPEC-003 FIL-05, FIL-05a; SPEC-018 OTH-03)."""
+"""Adding files to an existing model (FIL-05, FIL-05a)."""
 
 import shutil
 from collections.abc import Iterable

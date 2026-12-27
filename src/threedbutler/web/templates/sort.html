@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}What is this folder? - 3D Butler{% endblock %}
-{# SPEC-050 CLN-02 to CLN-04, CLN-07: one unclear folder at a time #}
+{# CLN-02 to CLN-04, CLN-07: one unclear folder at a time #}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% macro choice(value, title) %}
 <label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}{% if losses(view, value) %} data-dialog-first="/sort/confirm?path={{ key|urlencode }}&amp;answer={{ value }}"{% endif %}>

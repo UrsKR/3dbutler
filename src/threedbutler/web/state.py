@@ -18,10 +18,10 @@ class AppState:
         self.library_override = library_override
         self._library: Library | None = None
         self._lock = threading.Lock()
-        self.last_rescan: AdoptionReport | None = None  # SPEC-004 ADD-09
-        self.fix_messages: list[tuple[str, str]] = []  # SPEC-041: ("notice" or "warning", text), shown once
-        self.bulk_job: BulkJob | None = None  # SPEC-004 ADD-28: one at a time, kept until the next
-        self.import_progress: Progress | None = None  # SPEC-050 CLN-14: the source that is imported piece by piece
+        self.last_rescan: AdoptionReport | None = None  # ADD-09
+        self.fix_messages: list[tuple[str, str]] = []  # FIX-05: ("notice" or "warning", text), shown once
+        self.bulk_job: BulkJob | None = None  # ADD-28: one at a time, kept until the next
+        self.import_progress: Progress | None = None  # CLN-14: the source that is imported piece by piece
 
     def settings(self) -> Settings:
         return load_settings(self.config_dir)
@@ -42,7 +42,7 @@ class AppState:
             return self._library
 
     def rescan(self, adopt: bool = False, within: list[Path] | None = None) -> None:
-        """adopt for the rescan button (SPEC-004 ADD-01), and after an answer or a fix for the folders within (Q-438)."""
+        """adopt for the rescan button (ADD-01), and after an answer or a fix for the folders within (Q-438)."""
         if adopt:
             self.library()  # build the index first if no page has been shown yet
         with self._lock:
@@ -56,7 +56,7 @@ class AppState:
         return self.bulk_job is not None and not self.bulk_job.finished
 
     def add(self, directory: Path) -> None:
-        """ADD-47: add one new model to the index without a full rescan; a group with its members (GRP-31)."""
+        """ADD-47: add one new model to the index without a full rescan; a group with its members (ADD-28)."""
         with self._lock:
             if self._library is not None:
                 if is_group_folder(directory):
@@ -65,13 +65,13 @@ class AppState:
                     self._library.add(directory)
 
     def remove(self, model_id: str) -> None:
-        """SPEC-029 TRS-02."""
+        """TRS-02."""
         with self._lock:
             if self._library is not None:
                 self._library.remove(model_id)
 
     def remove_group(self, group_id: str) -> None:
-        """SPEC-014 GRP-18, GRP-26."""
+        """TRS-02, GRP-26."""
         with self._lock:
             if self._library is not None:
                 self._library.remove_group(group_id)

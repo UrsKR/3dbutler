@@ -1,6 +1,6 @@
 """Import dialog: creating a model from files anywhere on the computer.
 
-SPEC-004 ADD-06, ADD-10 to ADD-13; LIB-05; CAT-02, CAT-09.
+DLG-20, ADD-06, ADD-11 to ADD-13; LIB-05; CAT-02, CAT-09.
 """
 
 import contextlib
@@ -34,7 +34,7 @@ class UploadedFile:
     filename: str
     stream: BinaryIO | None = None
     source: Path | None = None  # in place of stream: opened only while it is copied
-    folder: str = ""  # the sub-folder of the model it goes to, "/" between levels (SPEC-059 SUB-08)
+    folder: str = ""  # the sub-folder of the model it goes to, "/" between levels (SUB-08)
 
     @classmethod
     def from_model(cls, directory: Path, name: str) -> "UploadedFile":
@@ -57,7 +57,7 @@ class UploadedFile:
 
 @dataclass
 class Details:
-    """What an imported folder brings along (SPEC-050 CLN-17); read by import_details.py. File names are those of the
+    """What an imported folder brings along (CLN-17); read by import_details.py. File names are those of the
     source."""
 
     record: "ModelRecord | GroupRecord | None" = None  # None: there are none, or they cannot be read
@@ -102,10 +102,10 @@ def refuse_records(names: list[str]) -> None:
 def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -> tuple[Path, list[Path]]:
     """The new model directory and the directories that do not exist yet, outermost first.
 
-    levels is the category path (SPEC-048 DEP-06); existing levels are reused ignoring case (CAT-09, DEP-07), and
+    levels is the category path (DEP-06); existing levels are reused ignoring case (CAT-09), and
     a level that is a model or group folder is refused (PathRefused). The model directory name follows LIB-05 with
     a collision suffix. With group_dir, the model is created in that group folder and the path is not used
-    (SPEC-035 MEM-04).
+    (DLG-23).
     """
     resolved = [] if group_dir else resolve_levels(root, levels)
     parent = resolved[-1].folder if resolved else group_dir or root
@@ -120,12 +120,12 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
                  description: str = "", source_urls: list[str] | None = None,
                  group_dir: Path | None = None, details: Details | None = None) -> Path:
     """Create a new model directory with copies of the given files. Returns the directory. category may hold the
-    whole path (SPEC-048 DEP-06). With group_dir, in that group folder (SPEC-035 MEM-04). With
-    details that have a record, those count instead of the link files, keywords and description (SPEC-050 CLN-17)."""
+    whole path (DEP-06). With group_dir, in that group folder (DLG-23). With
+    details that have a record, those count instead of the link files, keywords and description (CLN-17)."""
     check_root(root)
     title = one_line(title)  # MOD-02
     record = ModelRecord.new(title)  # raises ValueError for an empty title (MOD-02)
-    levels = levels_of(category, subcategory)  # DEP-07
+    levels = levels_of(category, subcategory)  # CAT-09
 
     selected = [f for f in files if _base_name(f.filename) and not is_ignored(_base_name(f.filename))]
     if not any(is_model_file(_base_name(f.filename)) for f in selected):
@@ -166,6 +166,6 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     record.description = description.strip()
     if details:
         details.fill(record, copied)
-    set_part_names(record, copied.values())  # SPEC-059 SUB-03
+    set_part_names(record, copied.values())  # SUB-03
     write_sidecar(model_dir, record)
     return copied

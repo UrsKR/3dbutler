@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Move own model files of {{ group.title }} - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow" data-keys>{# SPEC-043 OWN-06, SPEC-063 INE-17 #}
+<section class="narrow" data-keys>{# GRP-35, INE-17 #}
   <h1>Move own model files into member folders</h1>
   <p>{{ plan|length|plural("new member") }} of the group &ldquo;{{ group.title }}&rdquo;, {{ "each in a folder of its own" if plan|length > 1 else "in a folder of its own" }}:</p>
   <table class="part-table move-plan">

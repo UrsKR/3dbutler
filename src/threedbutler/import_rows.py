@@ -1,4 +1,4 @@
-"""What "Add folder" finds in the source and what each answer makes of it (SPEC-050 CLN-10, CLN-11, CLN-15): the
+"""What "Add folder" finds in the source and what each answer makes of it (CLN-10, CLN-14, CLN-15): the
 source gets the same test as the library. The source is only read; carry_out() copies into the library."""
 
 import shutil
@@ -35,7 +35,7 @@ from .text import one_line
 
 IGNORED = "ignored"
 NOT_IN_A_MODEL = "belongs to none of the models"
-NOT_A_MEMBER = "no model files directly in it"  # SPEC-014 GRP-27
+NOT_A_MEMBER = "no model files directly in it"  # CLN-26
 
 
 @dataclass
@@ -102,7 +102,7 @@ class BulkCandidate(WithPath):
     source: Path
     relative: str  # "." for the source folder itself
     title: str
-    path: tuple[str, ...]  # SPEC-048 DEP-11
+    path: tuple[str, ...]  # DEP-11
     files: int
     target: Path
     reason: Reason | None = None

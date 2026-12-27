@@ -5,7 +5,7 @@
 {# DET-18: the page of a model keeps its grouping by part; on the page of a group, "group" is the group #}
 {% macro keep_grouping() %}{% if group == "part" %}<input type="hidden" name="group" value="part">{% endif %}{% endmacro %}
 
-{# DET-09, SPEC-009 D-7: offered for the shown file; the markers are in the file list #}
+{# DET-09: offered for the shown file; the markers are in the file list #}
 {% macro use_as_thumbnail(entry, file, label) -%}
 <form method="post" action="{{ entry.url }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ file.name }}">
@@ -18,7 +18,7 @@
 {% macro file_tools(entry, order_note="") -%}
 {% set order = automatic_order ~ order_note %}
 <div class="files-tools">
-  <a class="icon-link" href="{{ entry.url }}/edit" aria-label="Edit files" title="Edit files" data-dialog>{{ edit_icon() }}</a>{# SPEC-063 INE-10, INE-26 #}
+  <a class="icon-link" href="{{ entry.url }}/edit" aria-label="Edit files" title="Edit files" data-dialog>{{ edit_icon() }}</a>{# DET-11, INE-09 #}
   {% if thumbnail_file %}{# PRV-15 #}
   {% if thumbnail_chosen %}
   <form method="post" action="{{ entry.url }}/thumbnail-file" class="inline">
@@ -52,14 +52,14 @@
 {%- endmacro %}
 
 {% macro more_information(entry) -%}
-<details class="more-info">{# INE-28 #}
+<details class="more-info">{# DET-02a #}
   <summary>More information</summary>
   <dl class="fields">
     <dt>Thumbnail file</dt><dd>{% if thumbnail_chosen %}{{ entry.record.preview_file }}{% else %}{# PRV-14 #}<span class="unset">automatic</span>{% endif %}</dd>
     <dt>Added</dt><dd>{{ entry.record.created_at|timestamp }}</dd>
     <dt>Changed</dt><dd{% if not entry.is_group %} data-changed{% endif %}>{{ entry.record.updated_at|timestamp }}</dd>
     <dt>ID</dt><dd><code>{{ entry.record.id }}</code></dd>
-    <dt>Folder</dt><dd><code>{{ entry.directory }}</code></dd>{# INE-22 #}
+    <dt>Folder</dt><dd><code>{{ entry.directory }}</code></dd>{# DET-02a #}
   </dl>
 </details>
 {%- endmacro %}

@@ -1,4 +1,4 @@
-"""Window check for SPEC-039 (WIN-08, Q-175): opens 3D Butler's pages in a pywebview window and checks what
+"""Window check (WIN-01, Q-175): opens 3D Butler's pages in a pywebview window and checks what
 a script can check. Uses a throwaway library in a temporary folder; never the user's library or settings.
 
 Run it twice with the same port; the second run shows whether browser storage survives a restart:
@@ -104,18 +104,18 @@ def main() -> int:
                 state = js("document.querySelector('.viewer') && document.querySelector('.viewer').dataset.state", 0.5)
                 if state in ("ready", "error"):
                     break
-            results["viewer_state"] = state  # WIN-08: 3D preview (SPEC-009)
+            results["viewer_state"] = state  # WIN-01: 3D preview (PRV-01)
             results["dimensions"] = js("(document.querySelector('.viewer .dimensions') || {}).textContent || null")
             results["viewer_message"] = js("(document.querySelector('.viewer-status') || {}).textContent || null")
             results["webgl"] = js("!!document.createElement('canvas').getContext('webgl')")
             results["webgl2"] = js("!!document.createElement('canvas').getContext('webgl2')")
-            results["dialog_element"] = js(  # WIN-08: confirmation dialogs (SPEC-029 D-1)
+            results["dialog_element"] = js(  # WIN-01: confirmation dialogs (DLG-14)
                 "typeof HTMLDialogElement !== 'undefined' && 'showModal' in HTMLDialogElement.prototype")
             results["source_link_target"] = js(  # WIN-03
                 f"(document.querySelector('a[href=\"{SOURCE}\"]') || {{}}).target || null")
             results["pywebview_object"] = js("typeof window.pywebview")  # WIN-06: icon only in the window
             results["file_input_present"] = js("!!document.querySelector('input[type=file]')")
-            results["storage_before"] = js("localStorage.getItem('window-check')")  # WIN-08, SPEC-044 COL-05
+            results["storage_before"] = js("localStorage.getItem('window-check')")  # WIN-01, COL-05
             js("localStorage.setItem('window-check', new Date().toISOString())")
             window.minimize()
             time.sleep(1)

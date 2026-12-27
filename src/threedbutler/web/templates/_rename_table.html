@@ -1,4 +1,4 @@
-{# Old and new names of a rename plan: title change (LIB-14a) and tidying (SPEC-034 TDY-03). #}
+{# Old and new names of a rename plan: title change (LIB-14a) and tidying (TDY-03). #}
       {% if plan.cad_affected %}
       <p class="warning">CAD files are renamed. CAD documents can refer to other files by name, for example an assembly to its parts; such references may have to be fixed in the CAD program.</p>
       {% endif %}
@@ -9,7 +9,7 @@
         </tbody>
       </table>
       {% if plan.files %}{% set renamed = plan.files|selectattr("changed")|list|length %}{% set kept = plan.files|length - renamed %}
-      <details class="rename-files" open>{# SPEC-063 INE-16 #}
+      <details class="rename-files" open>{# INE-16 #}
         <summary>{{ renamed|plural("file") if renamed else "No files" }} to rename{% if kept %}, {{ kept }} unchanged{% endif %}</summary>
         <div class="rename-scroll" tabindex="0" role="region" aria-label="Files">
           <table class="rename-table">

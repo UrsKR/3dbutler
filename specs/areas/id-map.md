@@ -1,6 +1,6 @@
 # Where the old IDs went
 
-Working list for the maintenance M1 to M3: code and tests still name the old IDs. It is deleted when they are adapted. The old specs are in the tag `v1.3.0`; deferred requirements are in `specs/deferred.md`.
+Working list for the maintenance M3: the tests still name the old IDs; the code names the new ones. It is deleted when the tests are adapted. The old specs are in the tag `v1.3.0`; deferred requirements are in `specs/deferred.md`.
 IDs that are not listed are unchanged.
 
 ## Categories (SPEC-017, SPEC-048, SPEC-062)

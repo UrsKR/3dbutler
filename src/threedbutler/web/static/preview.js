@@ -1,6 +1,6 @@
 /*
- * Details page: the 3D view (SPEC-009 PRV-01 to PRV-03, PRV-06 to PRV-08, PRV-11; SPEC-006 DET-03).
- * The section carries the file to show; large files wait for "Show preview" (PRV-07, D-3).
+ * Details page: the 3D view (PRV-01, PRV-03, PRV-06, PRV-07, PRV-11, DET-03).
+ * The section carries the file to show; large files wait for "Show preview" (PRV-07).
  */
 import { dimensions, loadModel, showModel } from "viewer";
 
@@ -35,7 +35,7 @@ if (section) {
   }
 }
 
-/* SPEC-046 IMG-06: an image the browser cannot draw shows a message in its place. */
+/* IMG-06: an image the browser cannot draw shows a message in its place. */
 const picture = document.querySelector(".image-view img");
 if (picture) {
   const showError = () => {

@@ -1,4 +1,4 @@
-"""Category paths typed by the user: one text for all levels, separated by "/" (SPEC-048 DEP-06, DEP-07, DEP-12,
+"""Category paths typed by the user: one text for all levels, separated by "/" (DEP-06, CAT-09, CAT-13, DEP-12,
 DEP-13). Only reads; the folders are created by the import and the move."""
 
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ STOP_NAMES = {name.casefold() for name in (
 
 
 class PathRefused(ValueError):
-    """The typed path cannot be used; nothing was changed (DEP-07, DEP-13). short: the reason in a few words,
+    """The typed path cannot be used; nothing was changed (CAT-13). short: the reason in a few words,
     for the panel's line (DEP-15)."""
 
     def __init__(self, message: str, short: str = ""):
@@ -29,7 +29,7 @@ class PathRefused(ValueError):
 
 
 def parse_levels(text: str | None) -> tuple[str, ...]:
-    """DEP-06, DEP-07: the levels of a typed path, without outer spaces; empty text is the root."""
+    """DEP-06, CAT-09: the levels of a typed path, without outer spaces; empty text is the root."""
     if not (text or "").strip():
         return ()
     levels = tuple(part.strip() for part in text.split(SEPARATOR))
@@ -61,7 +61,7 @@ def resolve_folder(parent: Path, name: str) -> Path:
 
 @dataclass
 class Level:
-    name: str  # as it will be used: the existing folder's spelling (DEP-07) or the new folder name
+    name: str  # as it will be used: the existing folder's spelling (CAT-09) or the new folder name
     folder: Path
     exists: bool
 
@@ -115,7 +115,7 @@ def describe_path(root: Path, text: str | None) -> tuple[str, str | None]:
 
 
 class WithPath:
-    """For previews (ADD-41, GRP-27, ADD-21): path is the category path, levels its folders (DEP-13)."""
+    """For previews (DLG-31, CLN-18, ADD-21): path is the category path, levels its folders (DEP-13)."""
 
     path: tuple[str, ...]
     levels: list[Level]

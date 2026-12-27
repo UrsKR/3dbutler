@@ -32,11 +32,11 @@ from .details import details_page
 
 router = APIRouter()
 
-SEE_SETTINGS = " You can change this in the settings."  # SPEC-050 CLN-06
+SEE_SETTINGS = " You can change this in the settings."  # CLN-06
 
 
 def parent_name(web: Web, folder: Path) -> str:
-    """SPL-12: where the models of a dissolved folder go."""
+    """SPL-04: where the models of a dissolved folder go."""
     return "the library folder" if folder.parent == web.state.library().root else f"“{folder.parent.name}”"
 
 
@@ -83,7 +83,7 @@ def split_messages(split: Split, outcome) -> list[tuple[str, str]]:
 
 
 def dissolved(web: Web, folder: Path, split: Split, outcome) -> list[tuple[str, str]]:
-    """SPL-12."""
+    """SPL-04."""
     if split.result != DISSOLVE or outcome.left:
         return []
     return [("notice", f"{folder.name} was dissolved. Its models are in {parent_name(web, folder)} now.")]
@@ -120,7 +120,7 @@ def split_get(request: Request, web: WebDep, model_id: str):
 
 @router.post("/models/{model_id}/split")
 async def split_post(request: Request, web: WebDep, model_id: str):
-    """SPL-06: does exactly what the page shows."""
+    """SPL-08: does exactly what the page shows."""
     model, response = splittable_or_page(web, request, model_id)
     if response:
         return response

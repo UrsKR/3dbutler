@@ -4,7 +4,7 @@
 {% block content %}
 <section class="narrow" data-keys>
   <h1>Delete {{ model.record.title }}</h1>
-  {# SPEC-029 TRS-02, D-2; SPEC-061 DLG-10, DLG-13 #}
+  {# TRS-02, TRS-05, INE-11, DLG-10 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="folder-line">Folder: <code>{{ model.directory }}</code></p>
   <p><strong>Delete model and files</strong> deletes the folder for good, with {{ model.files|length|plural("file") }} of this model{{ and_other_files(not_shown) }}. Deleted files cannot be restored.</p>

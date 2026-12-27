@@ -1,5 +1,5 @@
-"""Renaming and moving a level of the category tree (SPEC-017 CAT-06, CAT-10; SPEC-048 DEP-08 to DEP-10, DEP-13;
-SPEC-001 LIB-16; decisions D-6 to D-9)."""
+"""Renaming and moving a level of the category tree (CAT-10, CAT-12, DEP-08, DEP-09, DEP-13, DEP-20,
+DEP-22, LIB-16)."""
 
 import os
 import uuid
@@ -13,13 +13,13 @@ from .moving import METADATA_FILES, remove_empty_directories
 from .naming import names_equal, sanitize_name
 from .sidecar import SIDECAR_NAME
 
-# Replaceable in tests to simulate failures (D-8).
+# Replaceable in tests to simulate failures (LIB-16).
 _rename = os.rename
 
 
 class RenameRefused(ValueError):
     """The level cannot be renamed or moved; nothing was changed (LIB-16). short: the reason in a few words, for
-    the panel's line (SPEC-048 DEP-15)."""
+    the panel's line (DEP-15)."""
 
     def __init__(self, message: str, short: str = ""):
         super().__init__(message)
@@ -42,7 +42,7 @@ def category_folder(root: Path, category: str, subcategory: str | None = None) -
 
 
 def level_folder(root: Path, levels) -> Path:
-    """SPEC-048 DEP-08: the folder of an existing level at any depth."""
+    """DEP-08: the folder of an existing level at any depth."""
     if not levels:
         raise RenameRefused("Please choose a category.")
     folder = root
@@ -56,7 +56,7 @@ def level_folder(root: Path, levels) -> Path:
 
 
 def rename_category(root: Path, category: str, subcategory: str | None, new_name: str) -> Path:
-    """Rename the folder of the category, or of the subcategory if given; returns the new folder (CAT-06)."""
+    """Rename the folder of the category, or of the subcategory if given; returns the new folder (DEP-08)."""
     old = (category, subcategory) if subcategory else (category,)
     category_folder(root, category, subcategory)  # the old messages for a missing (sub)category
     if not new_name.strip():
@@ -66,7 +66,7 @@ def rename_category(root: Path, category: str, subcategory: str | None, new_name
 
 @dataclass
 class Relocation:
-    """What renaming or moving a level would do (SPEC-048 DEP-08, DEP-09)."""
+    """What renaming or moving a level would do (DEP-08, DEP-09)."""
 
     root: Path
     folder: Path  # the level now
@@ -118,8 +118,8 @@ def _is_level(folder: Path) -> bool:
 
 
 def _content(folder: Path) -> list[Path]:
-    """What a merge moves: everything directly in the folder except the system files of D-5 and the note of ignored
-    files, which is joined with the other level's (SPEC-060 SPL-11)."""
+    """What a merge moves: everything directly in the folder except the system files and the note of ignored
+    files, which is joined with the other level's (CLN-06)."""
     return sorted((entry for entry in folder.iterdir()
                    if not (entry.is_file() and entry.name.lower() in {*METADATA_FILES, IGNORE_NAME})),
                   key=lambda entry: entry.name.casefold())
@@ -157,7 +157,7 @@ def _merge(plan: Relocation) -> Path:
             _rename(target, source)
         _rename(between, folder)
         raise RenameRefused(f"The level could not be merged: {exc.strerror or exc}. Nothing was changed.") from None
-    for entry in between.iterdir():  # the system files of D-5 and the joined note
+    for entry in between.iterdir():  # the system files and the joined note
         try:
             entry.unlink()
         except OSError:
@@ -166,7 +166,7 @@ def _merge(plan: Relocation) -> Path:
         between.rmdir()
     except OSError:
         pass  # reported at the next scan
-    remove_empty_directories(plan.root, folder.parent)  # DEP-10
+    remove_empty_directories(plan.root, folder.parent)  # CAT-05
     return into
 
 
@@ -220,7 +220,7 @@ def _insert(plan: Relocation) -> Path:
 
 
 def relocation_status(root: Path, old_levels, new_text: str) -> tuple[str, str | None]:
-    """SPEC-048 DEP-15: what saving the panel will do, "Rename", "Move" or "No change", or ("", the reason in a
+    """DEP-15: what saving the panel will do, "Rename", "Move" or "No change", or ("", the reason in a
     few words) if it would be refused (Q-298)."""
     try:
         plan = plan_relocation(root, old_levels, parse_levels(new_text))
@@ -236,7 +236,7 @@ def relocation_status(root: Path, old_levels, new_text: str) -> tuple[str, str |
 
 def relocate_level(root: Path, old_levels, new_levels) -> Path:
     """DEP-08, DEP-09: rename the level's folder, or move it with everything in it to the new path (a safe move,
-    LIB-16); missing levels of the new parent are created, and levels left empty deleted (DEP-10). Returns the
+    LIB-16); missing levels of the new parent are created, and levels left empty deleted (CAT-05). Returns the
     new folder. Raises RenameRefused and changes nothing if that is not possible."""
     plan = plan_relocation(root, old_levels, tuple(new_levels))
     if plan.inserting:
@@ -277,5 +277,5 @@ def relocate_level(root: Path, old_levels, new_levels) -> Path:
             except OSError:
                 pass
         raise RenameRefused(f"The {what} could not be moved: {exc.strerror or exc}. Nothing was changed.") from None
-    remove_empty_directories(root, folder.parent)  # DEP-10
+    remove_empty_directories(root, folder.parent)  # CAT-05
     return target

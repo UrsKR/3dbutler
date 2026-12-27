@@ -1,4 +1,4 @@
-"""What's new (SPEC-055): the versions and their changes, read from the metainfo file in this package
+"""What's new (NEW-01, NEW-06): the versions and their changes, read from the metainfo file in this package
 (Q-265), which Linux software centres show as well."""
 
 import xml.etree.ElementTree as ET
@@ -23,7 +23,7 @@ def _text(element: ET.Element) -> str:
 
 @cache
 def load_releases() -> tuple[Release, ...]:
-    """All releases, newest first, as listed in the metainfo file (NEW-03, NEW-06)."""
+    """All releases, newest first, as listed in the metainfo file (NEW-06)."""
     releases = []
     for element in ET.parse(METAINFO).getroot().iter("release"):
         description = element.find("description")
@@ -42,5 +42,5 @@ def is_newer(version: str, than: str) -> bool:
 
 
 def releases_since(last_seen: str, current: str) -> list[Release]:
-    """NEW-04: the releases after last_seen up to the running version, newest first."""
+    """NEW-01: the releases after last_seen up to the running version, newest first."""
     return [r for r in load_releases() if is_newer(r.version, last_seen) and not is_newer(r.version, current)]

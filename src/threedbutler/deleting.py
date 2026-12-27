@@ -1,4 +1,4 @@
-"""Deleting files and models for good (SPEC-029 TRS-01 to TRS-04; Q-118 option A: standard library only)."""
+"""Deleting files and models for good (TRS-01, TRS-02, TRS-04, LIB-19; Q-118 option A: standard library only)."""
 
 import os
 from collections.abc import Iterable
@@ -32,8 +32,8 @@ def _reason(exc: OSError) -> str:
 
 
 def delete_file(directory: Path, name: str) -> None:
-    """TRS-01, TRS-01a, TRS-01b: one file of the model (SPEC-059 SUB-01), never the sidecar; for a group, one of
-    its own files (SPEC-014 GRP-16), never a member's."""
+    """TRS-01, TRS-01b: one file of the model (SUB-01), never the sidecar; for a group, one of
+    its own files (GRP-16), never a member's."""
     record = read_record(directory)
     files = list_files if isinstance(record, GroupRecord) else model_files
     if name not in {f.name for f in files(directory)}:
@@ -45,7 +45,7 @@ def delete_file(directory: Path, name: str) -> None:
     remove_empty_directories(directory, (directory / name).parent)  # a sub-folder left empty (LIB-19)
     record.file_info.pop(name, None)  # part name and anything else stored for the file
     if record.preview_file == name:
-        record.preview_file = None  # back to automatic (SPEC-009)
+        record.preview_file = None  # back to automatic (PRV-14)
     record.updated_at = now_iso()
     try:
         write_record(directory, record)
@@ -55,7 +55,7 @@ def delete_file(directory: Path, name: str) -> None:
 
 
 def forget_model(directory: Path) -> None:
-    """SPEC-061 DLG-13: the folder is ignored (SPEC-050 CLN-06); its files and its record stay."""
+    """TRS-05: the folder is ignored (CLN-06); its files and its record stay."""
     try:
         ignore_folder(directory)
     except OSError as exc:
@@ -80,7 +80,7 @@ def not_shown(directory: Path, shown: int, members: Iterable[Path] = ()) -> tupl
 
 
 def delete_model(root: Path, directory: Path) -> None:
-    """TRS-02, TRS-03, TRS-04: the whole model folder."""
+    """TRS-02, LIB-19, TRS-04: the whole model folder."""
     root, directory = root.resolve(), directory.resolve()
     if directory == root or not directory.is_relative_to(root) or not (directory / SIDECAR_NAME).is_file():
         raise DeleteFailed(f"{directory} is not a model folder in the library. Nothing was deleted.")
@@ -88,7 +88,7 @@ def delete_model(root: Path, directory: Path) -> None:
 
 
 def delete_group(root: Path, directory: Path) -> None:
-    """SPEC-014 GRP-18: the group folder with all its members and files."""
+    """TRS-02: the group folder with all its members and files."""
     root, directory = root.resolve(), directory.resolve()
     if directory == root or not directory.is_relative_to(root) or not (directory / GROUP_RECORD_NAME).is_file():
         raise DeleteFailed(f"{directory} is not a group folder in the library. Nothing was deleted.")
@@ -96,7 +96,7 @@ def delete_group(root: Path, directory: Path) -> None:
 
 
 def remove_if_empty(root: Path, directory: Path) -> bool:
-    """SPEC-014 GRP-26: after a deletion in the app, a group folder with nothing left in it goes. Never raises."""
+    """GRP-26: after a deletion in the app, a group folder with nothing left in it goes. Never raises."""
     try:
         return (directory / GROUP_RECORD_NAME).is_file() and remove_empty_group(root, directory)
     except OSError:

@@ -1,5 +1,5 @@
 /*
- * Pages notice when 3D Butler has stopped (SPEC-016 LCH-14) and quitting keeps the page (LCH-08, Q-174).
+ * Pages notice when 3D Butler has stopped (LCH-14) and quitting keeps the page (LCH-08, Q-174).
  * Every few seconds, and when the window gets focus, the page asks /api/health. If there is no
  * answer, a notice covers the page; when a newly started 3D Butler answers (another instance), the
  * notice offers "Reload". Nothing reloads by itself, so unsaved input stays. If the same instance
@@ -28,7 +28,7 @@
       buttons.append(reload);
       notice.append(element("h2", { id: "liveness-title" }, "3D Butler"), element("p", { role: "status" }), buttons);
       document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-      window.threedbutler.showKeys(notice);  // SPEC-061 DLG-08
+      window.threedbutler.showKeys(notice);  // DLG-08
       body.append(notice);
       notice.showModal();
     }

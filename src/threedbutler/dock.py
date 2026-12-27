@@ -1,4 +1,4 @@
-"""The Dock on macOS while 3D Butler runs from its launcher (SPEC-016 LCH-04, Q-179; platform layer, NFR-04).
+"""The Dock on macOS while 3D Butler runs from its launcher (WIN-04, LCH-08, Q-179; platform layer, NFR-04).
 
 The bundle's process runs the macOS event loop on the main thread, so that the Dock's "Quit" and a
 click on the Dock icon reach 3D Butler; the server runs beside it. There is no menu bar or tray icon,
@@ -18,7 +18,7 @@ _delegate_class = None
 def _mac_delegate_class():
     """The application delegate: starts the server when the loop runs; "Quit" in the Dock menu, logging
     out and Ctrl+C stop the server in order (RUN-06) before the process ends; a click on the Dock icon
-    opens the start page (LCH-10)."""
+    opens the start page (WIN-02)."""
     global _delegate_class
     if _delegate_class is None:
         import AppKit

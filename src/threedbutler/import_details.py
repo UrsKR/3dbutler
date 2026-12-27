@@ -1,4 +1,4 @@
-"""The details that an imported folder brings along in its records (SPEC-050 CLN-17). Only reads; the records are
+"""The details that an imported folder brings along in its records (CLN-17). Only reads; the records are
 data from outside, so values of a wrong kind are left out."""
 
 from pathlib import Path

@@ -1,5 +1,5 @@
 /*
- * The explanations of the overview and of the page of a model or group (SPEC-052 GDE-01 to GDE-17): shown once to a new user
+ * The explanations of the overview and of the page of a model or group (GDE-01, GDE-02, GDE-13, GDE-14): shown once to a new user
  * (data-due), by the link in the footer (data-explain) and by addresses with ?explain. The page stays usable, and
  * what a click edits is highlighted while the box is shown (the class "explained"). It stays when the page is loaded
  * again, e.g. after a new name, but not on another one.
@@ -47,7 +47,7 @@
     show();
     window.scrollTo(0, 0);
   });
-  const link = box.querySelector("a");  // GDE-14, GDE-16: the page is left
+  const link = box.querySelector("a");  // GDE-14: the page is left
   if (link) link.addEventListener("click", () => sessionStorage.removeItem(KEY));
 
   window.addEventListener("keydown", (event) => {  // last: panels, menus and dialogs come first

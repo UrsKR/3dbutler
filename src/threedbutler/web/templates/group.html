@@ -14,33 +14,33 @@
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[-1] %}
-  <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ display }}">{{ labels[f.name] }}</span>{% else %}{{ display }}{% endif %}</td>{# SPEC-045 PNF-02, PNF-03 #}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+  <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ display }}">{{ labels[f.name] }}</span>{% else %}{{ display }}{% endif %}</td>{# PNF-02, PNF-03 #}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
     <td class="file-actions">
       {{ file_actions(group, f, display, "Group thumbnail") }}
     </td></tr>
   {% endfor %}
 {% endmacro %}
 {% block trail %}{{ trail(group) }}{% endblock %}
-{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
+{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# GDE-02 #}
 {% block content %}
 {% set r = group.record %}
-<article class="details group-details" data-url="/groups/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-014 GRP-13 #}
+<article class="details group-details" data-url="/groups/{{ r.id }}" data-title="{{ r.title }}">{# GRP-13 #}
   <div class="details-head">
   <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1><span class="group-mark">Group · {{ group.member_models|length|plural("member") }}</span>
     {{ delete_link(group, "group") }}
   </div>
 
-  {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
+  {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <div class="model-keywords">{# SPEC-048 DEP-21: as on a model's page; the members' keywords, not editable (KWO-09) #}
-    {{ category_path(group, "group") }}{# SPEC-062; SPEC-014 GRP-17: with all members #}
+  <div class="model-keywords">{# GRP-13: as on a model's page; the members' keywords, not editable (KWO-09) #}
+    {{ category_path(group, "group") }}{# TRL-05; GRP-17: with all members #}
     {% if group.keywords %}<div class="card-keywords group-keywords" title="Keywords of a group come from its members; edit them on the members' pages."><ul class="chips">{% for k in group.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul></div>{% endif %}
   </div>
 
   <section class="record-info" aria-label="Information">
-    {{ description_block(r) }}{# SPEC-063 INE-21 #}
+    {{ description_block(r) }}{# INE-21 #}
   </section>
   </div>
 
@@ -70,19 +70,19 @@
   <section class="members" aria-label="Members" data-collapse-key="group:{{ r.id }}">
     <div class="files-header">
       <h2>Members · {{ members|length }}</h2>
-      <div class="files-tools add-member">{# SPEC-035 MEM-05, SPEC-063 INE-29 #}
+      <div class="files-tools add-member">{# MEM-05 #}
         <a class="icon-link" href="/models/new?group={{ r.id }}" data-dialog aria-label="Add model to this group" title="Add model to this group"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M8 1.8 14 5v6.6l-6 3.2-6-3.2V5z M2 5l6 3.2L14 5M8 8.2v6.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M15.5 12.5v6M12.5 15.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
       </div>
     </div>
     <p class="hint">To add an existing model, open its page and move it into this group.</p>
     {% if members %}
-    <table class="files member-headings" aria-hidden="true">{# SPEC-063 INE-23: the tables of the members have their own, not shown #}
+    <table class="files member-headings" aria-hidden="true">{# INE-23: the tables of the members have their own, not shown #}
       <colgroup><col class="col-name"><col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
       <thead><tr><th>Name</th><th>Format</th><th>Size</th><th>Modified</th><th></th></tr></thead>
     </table>
     {% endif %}
     {% for m, files in members %}{% set mr = m.record %}
-    <details class="member" open data-member="{{ mr.id }}">{# SPEC-044 COL-01 to COL-03, COL-06 #}
+    <details class="member" open data-member="{{ mr.id }}">{# COL-01, COL-05, COL-06 #}
       <summary><h3><a href="/models/{{ mr.id }}">{{ mr.title }}</a></h3> <span class="member-count">{{ files|length|plural("file") }}</span></summary>
       {% if files %}
       <table class="files">
@@ -98,5 +98,5 @@
   {{ more_information(group) }}
 </article>
 {{ page_guide(r.id, "group") }}
-{{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
+{{ path_choices(category_paths) }}{# DEP-16 with DEP-06 #}
 {% endblock %}

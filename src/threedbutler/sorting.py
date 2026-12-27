@@ -1,4 +1,4 @@
-""""What is this folder?" (SPEC-050): look() gathers what the page shows about an unclear folder, answer() does what
+""""What is this folder?" (CLN-02, CLN-03): look() gathers what the page shows about an unclear folder, answer() does what
 the user chose. No answer here moves a file; "Several models" for a folder with files of its own goes through
 splitting.py."""
 
@@ -41,7 +41,7 @@ class FolderView:
     members: list[str]  # the direct sub-folders that would be members of a group
     models: list[tuple[Path, str]]  # inner folders with a model record, with their titles
     groups: list[tuple[Path, str]]  # the same with a group record
-    record: ModelRecord | None  # the folder's own (U3)
+    record: ModelRecord | None  # the folder's own (Reason.INNER_MODEL)
     answers: list[str]
     stamp: str  # identifies what the page was made from
 
@@ -150,7 +150,7 @@ def remove_record(path: Path, undo: list[Callable[[], None]], remove: Callable) 
 
 
 def _one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
-    """One record; the sub-folders become parts (SPEC-059). The inner records go, so that nothing is a model in
+    """One record; the sub-folders become parts (SUB-01). The inner records go, so that nothing is a model in
     a model (CLN-07)."""
     folder = view.question.path
     path = folder / SIDECAR_NAME

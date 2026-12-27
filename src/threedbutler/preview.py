@@ -1,7 +1,6 @@
-"""Preview and thumbnails (SPEC-009 PRV-03 to PRV-05, PRV-07, PRV-13; SPEC-006 DET-03; SPEC-012 FCP-01 to FCP-03;
-decisions D-1 to D-3, D-6, D-7 of SPEC-009).
+"""Preview and thumbnails (PRV-03 to PRV-05, PRV-07, PRV-11, PRV-13 to PRV-15; DET-03; FCP-02, FCP-03).
 
-The browser renders the 3D view and the thumbnails (SPEC-009 technical approach); this module decides
+The browser renders the 3D view and the thumbnails (specs/areas/previews.md); this module decides
 which file is shown and keeps the thumbnail cache outside the library (LIB-09).
 """
 
@@ -20,22 +19,22 @@ from .sidecar import ModelRecord
 from .subfolders import in_sub_folder
 
 PREVIEW_LIMIT = 300 * 1024 * 1024  # PRV-07, Q-107: larger files are previewed only on demand
-MAX_THUMBNAIL = 2 * 1024 * 1024  # D-2
+MAX_THUMBNAIL = 2 * 1024 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 _KEY = re.compile(r"[0-9a-f]{32}")
-_FORMATS = {".stl": "stl", ".3mf": "3mf", ".obj": "obj"}  # SPEC-020 OBJ-02
-# PRV-05, GRP-14, OBJ-05 (Q-195): the automatic thumbnail order
+_FORMATS = {".stl": "stl", ".3mf": "3mf", ".obj": "obj"}
+# PRV-05, GRP-14 (Q-195): the automatic thumbnail order
 THUMBNAIL_ORDER = ("3mf", "stl", "obj")
-FREECAD_PICTURE = "thumbnails/Thumbnail.png"  # SPEC-012: where FreeCAD stores its preview picture
-FUSION_PICTURE = "/Previews/small.png"  # SPEC-023 FUS-04: the end of the entry name in F3D files
+FREECAD_PICTURE = "thumbnails/Thumbnail.png"  # where FreeCAD stores its preview picture
+FUSION_PICTURE = "/Previews/small.png"  # the end of the entry name in F3D files
 
 
 class InvalidThumbnail(ValueError):
-    """Not a PNG, too large, or an unusable key (D-2)."""
+    """Not a PNG, too large, or an unusable key (PRV-04)."""
 
 
 def preview_format(name: str) -> str | None:
-    """'stl', '3mf' or 'obj' for previewable files (PRV-01, PRV-02, OBJ-02), otherwise None."""
+    """'stl', '3mf' or 'obj' for previewable files (PRV-01), otherwise None."""
     return _FORMATS.get(PurePath(name).suffix.lower())
 
 
@@ -44,7 +43,7 @@ def is_previewable(name: str) -> bool:
 
 
 def can_be_thumbnail(name: str) -> bool:
-    """A 3D file of PRV-05 or an image (SPEC-046 IMG-02)."""
+    """A 3D file of PRV-05 or an image (DET-09)."""
     return is_previewable(name) or is_image(name)
 
 
@@ -115,13 +114,13 @@ def _first_printable(files: list[FileEntry]) -> FileEntry | None:
 
 def file_in_view(files: list[FileEntry], requested: str | None, default: FileEntry | None,
                  pictures=()) -> FileEntry | None:
-    """DET-03, IMG-05, GCO-08: the requested file if it can be shown (3D file, image, or one of the names in
+    """DET-03, IMG-05, PRV-11: the requested file if it can be shown (3D file, image, or one of the names in
     `pictures`), otherwise the default."""
     return next((f for f in files if f.name == requested and (can_be_thumbnail(f.name) or f.name in pictures)), default)
 
 
 def _zip_picture(path: Path, choose) -> bytes | None:
-    """FCP-03, FUS-04: the PNG entry choose() picks from the archive's names, or None (no picture, not a PNG,
+    """FCP-03: the PNG entry choose() picks from the archive's names, or None (no picture, not a PNG,
     too large, unreadable)."""
     try:
         with zipfile.ZipFile(path) as archive:
@@ -143,25 +142,25 @@ def freecad_picture(path: Path) -> bytes | None:
 
 
 def fusion_picture(path: Path) -> bytes | None:
-    """FUS-04: the PNG Fusion stored in an F3D file: the first entry ending in /Previews/small.png."""
+    """FCP-03: the PNG Fusion stored in an F3D file: the first entry ending in /Previews/small.png."""
     return _zip_picture(path, lambda names: next((n for n in names if n.endswith(FUSION_PICTURE)), None))
 
 
 # Extension -> (reader, program named in the note of the details page), in the automatic order: the picture a
-# slicer embedded in G-code first (SPEC-025 GCO-03, Q-275), then FCStd, then F3D (FUS-04). F3Z has no picture
-# until a file can be checked (FUS-05).
+# slicer embedded in G-code first (Q-275), then FCStd, then F3D. F3Z has no picture
+# until a file can be checked.
 PICTURE_TYPES = {".gcode": (gcode_picture, "the slicer"), ".fcstd": (freecad_picture, "FreeCAD"),
                  ".f3d": (fusion_picture, "Fusion")}
 
 
 def stored_picture(path: Path) -> bytes | None:
-    """The picture a CAD program or a slicer stored in the file (FCP-03, FUS-04, GCO-03), or None."""
+    """The picture a CAD program or a slicer stored in the file (FCP-03), or None."""
     entry = PICTURE_TYPES.get(path.suffix.lower())
     return entry[0](path) if entry else None
 
 
 def picture_program(name: str) -> str:
-    """'FreeCAD', 'Fusion' or 'the slicer', for "Picture saved by ..." (FCP-02, FUS-04, GCO-03)."""
+    """'FreeCAD', 'Fusion' or 'the slicer', for "Picture saved by ..." (FCP-02)."""
     return PICTURE_TYPES[PurePath(name).suffix.lower()][1]
 
 
@@ -189,7 +188,7 @@ def _picture_file(directory: Path, tiers: list[list[FileEntry]]) -> FileEntry | 
 
 
 class ThumbnailCache:
-    """PNG files outside the library (LIB-09, D-1); one per model, named after the model and the source file."""
+    """PNG files outside the library (LIB-09, PRV-13); one per model, named after the model and the source file."""
 
     def __init__(self, directory: Path):
         self.directory = directory / "thumbnails"
@@ -230,7 +229,7 @@ class ThumbnailCache:
         return removed
 
     def store(self, model_id: str, key: str, data: bytes) -> Path:
-        """Write the thumbnail atomically and delete older ones of the same model (D-1)."""
+        """Write the thumbnail atomically and delete older ones of the same model (PRV-13)."""
         path = self._path(model_id, key)
         if not data.startswith(PNG_SIGNATURE) or len(data) > MAX_THUMBNAIL:
             raise InvalidThumbnail("A thumbnail must be a PNG image of at most 2 MB.")

@@ -1,4 +1,4 @@
-"""Draw the pen cursor (SPEC-063 INE-14) as PNG files for normal and dense screens: uv run python tools/make_pen_cursor.py
+"""Draw the pen cursor (INE-14) as PNG files for normal and dense screens: uv run python tools/make_pen_cursor.py
 
 Dark with a light outline, so that it is visible in both appearances. The tip is at 3, 21 (the hot spot in app.css).
 """

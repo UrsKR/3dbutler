@@ -1,7 +1,7 @@
-"""Launchers: start 3D Butler without a terminal (SPEC-016 LCH-01 to LCH-03, LCH-06, LCH-07, LCH-12).
+"""Launchers: start 3D Butler without a terminal (LCH-01, LCH-06, LCH-07).
 
 Part of the platform layer (NFR-04). Everything is written below the given home directory or Start
-menu folder, so tests use temporary ones (CLAUDE.md). macOS: sub-step 8a; Windows: 8b; Linux: 8c.
+menu folder, so tests use temporary ones (CLAUDE.md).
 """
 
 import os
@@ -17,11 +17,11 @@ PACKAGE = Path(__file__).parent
 BUNDLE_ID = "io.github.urskr.3dbutler"
 BUNDLE_NAME = "3D Butler.app"
 SHORTCUT_NAME = "3D Butler.lnk"
-# Q-184: launchers created before the rename to "3D Butler"; replaced when found (LCH-06, AC-12)
+# Q-184: launchers created before the rename to "3D Butler"; replaced when found (LCH-06)
 OLD_NAMES = {"darwin": "3DButler.app", "win32": "3DButler.lnk"}
 DESKTOP_NAME = "3dbutler.desktop"
 ICON_NAME = "3dbutler.png"
-ARGUMENTS = "-m threedbutler --launched"  # LCH-07, AC-3
+ARGUMENTS = "-m threedbutler --launched"  # LCH-07
 
 
 class LauncherError(Exception):
@@ -39,7 +39,7 @@ def _sh_quote(text: str) -> str:
     return "'" + text.replace("'", "'\\''") + "'"
 
 
-# --- Windows: the shortcut, written by Windows PowerShell (decision 8b) ------------------------------
+# --- Windows: the shortcut, written by Windows PowerShell ------------------------------------------
 
 _SHORTCUT_SCRIPT = (
     "$ErrorActionPreference = 'Stop'; "
@@ -80,7 +80,7 @@ def _default_start_menu() -> Path | None:
     return Path(appdata) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
 
 
-# --- Linux: the desktop entry (decision 8c) ----------------------------------------------------------
+# --- Linux: the desktop entry ----------------------------------------------------------------------
 
 _EXEC_RESERVED = set(' \t\n"\'\\><~|&;$*?#()`')
 
@@ -126,7 +126,7 @@ class Launchers:
         return self.platform in ("darwin", "win32", "linux")
 
     def location(self) -> Path | None:
-        """LCH-01, LCH-02: where the launcher is (or would be) created; None where not yet supported."""
+        """LCH-01: where the launcher is (or would be) created; None where not yet supported."""
         if self.platform == "darwin":
             return self.home / "Applications" / BUNDLE_NAME
         if self.platform == "win32":
@@ -140,7 +140,7 @@ class Launchers:
         return self.data_home or _default_data_home(self.home)
 
     def _icons(self):
-        """Pairs of (package icon, installed icon) for the user's hicolor theme (LCH-03)."""
+        """Pairs of (package icon, installed icon) for the user's hicolor theme (LCH-01)."""
         for source in sorted((PACKAGE / "icons" / "hicolor").glob(f"*/apps/{ICON_NAME}")):
             size = source.parent.parent.name
             yield source, self._data_home() / "icons" / "hicolor" / size / "apps" / ICON_NAME

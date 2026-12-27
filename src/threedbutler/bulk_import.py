@@ -1,7 +1,7 @@
-"""Bulk import: copy every model folder below a source folder into the library (SPEC-004 ADD-20 to ADD-25,
-ADD-27, ADD-28; Q-119 option B), and groups (SPEC-014 GRP-28, GRP-30, GRP-31). Each folder gets its whole path
-inside the source as category path, at any depth (SPEC-048 DEP-11). Unclear folders are asked about, and the list is
-worked through piece by piece (SPEC-050 CLN-10, CLN-14); what a row is and becomes is in import_rows.py. The source is
+"""Bulk import: copy every model folder below a source folder into the library (ADD-21, ADD-24, ADD-28,
+ADD-46, ADD-08; Q-119 option B), and groups (GRP-28, CLN-10). Each folder gets its whole path
+inside the source as category path, at any depth (DEP-11). Unclear folders are asked about, and the list is
+worked through piece by piece (CLN-10, CLN-14); what a row is and becomes is in import_rows.py. The source is
 only read."""
 
 import contextlib
@@ -89,7 +89,7 @@ def _inside(path: Path, other: Path) -> bool:
 
 
 def check_bulk_source(root: Path, source: Path) -> None:
-    """ADD-25, and the reverse: a source containing the library would copy the library into itself."""
+    """ADD-46, and the reverse: a source containing the library would copy the library into itself."""
     if not source.exists():
         raise ImportRejected(f"The folder {source} does not exist.")
     if not source.is_dir():
@@ -108,14 +108,14 @@ def _files(directory: Path) -> int:
 def preview_bulk(root: Path, source: Path, category: str | None = None, subcategory: str | None = None,
                  as_group: bool = False, title: str | None = None, answers: dict[str, str] | None = None,
                  selected: set[str] | None = None, progress: Progress | None = None) -> BulkPreview:
-    """ADD-21, ADD-23, CLN-10: the folders to import, with the folders between the source and each as category path
-    (SPEC-048 DEP-11), or the one path for all (Q-119 B; category may hold the whole path). GRP-28: with as_group,
+    """ADD-21, DEP-11, CLN-10: the folders to import, with the folders between the source and each as category path
+    (DEP-11), or the one path for all (Q-119 B; category may hold the whole path). GRP-28: with as_group,
     title and path are the group's (None: proposed as in DEP-12). answers and selected are the user's, by relative
     path; progress says what is done already (CLN-14). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
     progress = progress or Progress(source)
-    for_all = () if as_group else levels_of(category, subcategory)  # DEP-07
+    for_all = () if as_group else levels_of(category, subcategory)  # CAT-09
     found, left_out = find(source, frozenset(source / name for name in progress.opened))
     names = {each.folder: each.folder.relative_to(source).as_posix() for each in found}
     found = [each for each in found if names[each.folder] not in progress.done]
@@ -158,11 +158,11 @@ def _as_group(root: Path, source: Path, candidates: list[BulkCandidate], title: 
 
 @dataclass
 class BulkJob:
-    """One bulk import; run() copies the folders one after another (ADD-23, ADD-24, ADD-28)."""
+    """One bulk import; run() copies the folders one after another (ADD-24, ADD-28)."""
 
     root: Path
-    candidates: list  # BulkCandidate and BulkGroup (GRP-31)
-    label: str  # ADD-27
+    candidates: list  # BulkCandidate and BulkGroup
+    label: str  # ADD-08
     on_imported: Callable[[Path], None] | None = None
     skipped: list[tuple[str, str]] = field(default_factory=list)  # from the preview
     not_selected: int = 0
@@ -212,7 +212,7 @@ class BulkJob:
         whole = isinstance(candidate, BulkGroup)
         plan = Plan(members=candidate.members) if whole else candidate.plan
         plan.spell(self.spelling)
-        if whole:  # GRP-30
+        if whole:  # CLN-10
             directories = [import_group(self.root, candidate.source, candidate.title, "/".join(candidate.path), None,
                                         label=self.label, members=candidate.members)]
         else:

@@ -14,7 +14,7 @@ router = APIRouter()
 
 
 def tidy_page(web: Web, request: Request, entry, plan, status_code: int = 200, error: str | None = None):
-    """SPEC-034 D-3; for a model or a group (GRP-16)."""
+    """TDY-05; for a model or a group (GRP-16)."""
     return web.render(request, "tidy.html", status_code=status_code, model=entry, plan=plan, error=error,
                       base=entry.url)
 

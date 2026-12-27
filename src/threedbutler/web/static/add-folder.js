@@ -1,5 +1,5 @@
 /*
- * "Add folder" (SPEC-061 DLG-30), as a dialog and as a page: a folder chosen in the folder browser is looked at at once.
+ * "Add folder" (ADD-40), as a dialog and as a page: a folder chosen in the folder browser is looked at at once.
  * It listens on the document, because the form comes and goes with its dialog.
  */
 (function () {

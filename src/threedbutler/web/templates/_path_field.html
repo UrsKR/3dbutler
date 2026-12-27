@@ -1,4 +1,4 @@
-{# SPEC-048 DEP-06, DEP-13: one field for the whole category path, with suggestions and a line that says what
+{# DEP-06, DEP-13: one field for the whole category path, with suggestions and a line that says what
    saving will do (path-field.js keeps it up to date while typing). Renaming or moving a level has its own
    panel (DEP-14, category-panel.js). #}
 {% macro path_field(value, disabled=False, name="category", label="Category") %}
@@ -8,7 +8,7 @@
 {%- set text, problem = describe_path(value or "") %}
 <p id="{{ name }}-status" class="hint path-status{{ ' path-error' if problem }}" data-path-status aria-live="polite">{{ problem or text }}</p>
 {%- endmacro %}
-{# SPEC-061 DLG-23, DLG-35: opened from a group's page, in place of the category #}
+{# DLG-23: opened from a group's page, in place of the category #}
 {% macro fixed_group(id, label) %}
 <p class="fixed-label">Group</p>
 <p class="fixed-value" data-fixed-group>{{ label }}</p>

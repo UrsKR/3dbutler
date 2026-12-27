@@ -1,5 +1,4 @@
-"""Editing the record of a model or group, except the title (SPEC-006 DET-05, DET-05b; SPEC-002 MOD-04, MOD-09;
-SPEC-063)."""
+"""Editing the record of a model or group, except the title (DET-05, DET-05b, MOD-09)."""
 
 import hashlib
 import re
@@ -11,7 +10,7 @@ from .parts import PartChanges, apply_part_changes
 from .sidecar import SIDECAR_NAME, ModelRecord, now_iso, read_sidecar, write_sidecar
 from .text import one_line
 
-# SPEC-063 INE-01: the fields edited in place
+# DET-05: the fields edited in place
 MODEL_FIELDS = ("title", "creator_name", "license", "source_urls", "description")
 GROUP_FIELDS = ("title", "description")  # the title is changed by renaming (INE-08)
 
@@ -48,7 +47,7 @@ def _optional(value: str) -> str | None:
 
 
 def change_part_names(directory: Path, expected_fingerprint: str, changes: PartChanges) -> None:
-    """SPEC-063 INE-09, SPEC-027 D-1: save the part names of a model or of a group's own files; nothing else
+    """INE-09, PRT-01: save the part names of a model or of a group's own files; nothing else
     changes. Raises InvalidPartNames and ConcurrentChange (MOD-09) before anything is written."""
     if fingerprint(directory, _record_name(directory)) != expected_fingerprint:
         raise ConcurrentChange(directory)
@@ -60,7 +59,7 @@ def change_part_names(directory: Path, expected_fingerprint: str, changes: PartC
 
 def change_keywords(directory: Path, expected_fingerprint: str, *, add: list[str] = (), remove: str = "",
                     known: list[str] = ()) -> ModelRecord:
-    """SPEC-051 KWO-02: add keywords to a model and remove one, saved at once; nothing else changes.
+    """KWO-02: add keywords to a model and remove one, saved at once; nothing else changes.
     Raises ConcurrentChange when the sidecar changed since expected_fingerprint (MOD-09)."""
     from .keywords import apply_spellings  # here, because keywords imports this module
 
@@ -82,14 +81,14 @@ def _record_name(directory: Path) -> str:
 
 
 def read_field(directory: Path, field: str) -> tuple[str, str]:
-    """SPEC-063 INE-07: the stored value as text (one source link per line) and the version it belongs to."""
+    """INE-07: the stored value as text (one source link per line) and the version it belongs to."""
     stamp = fingerprint(directory, _record_name(directory))
     value = getattr(read_record(directory), field)
     return "\n".join(value) if isinstance(value, list) else value or "", stamp
 
 
 def change_field(directory: Path, expected_fingerprint: str, field: str, text: str) -> None:
-    """SPEC-063 INE-06, INE-07: save one field of a model or group; nothing else changes. Raises
+    """INE-06, INE-07: save one field of a model or group; nothing else changes. Raises
     InvalidSourceLinks and, when the record changed since expected_fingerprint, ConcurrentChange (MOD-09)."""
     if field == "source_urls":
         value = parse_source_links(text)

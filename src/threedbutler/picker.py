@@ -1,4 +1,4 @@
-"""Path picker backend (SPEC-011 SET-09 to SET-14, ADR-0002).
+"""Path picker backend (SET-09, SET-11, SET-14, ADR-0002).
 
 The UI calls one function `pickPath` in the browser. With the built-in folder
 browser (option B, active), the browser asks `list_entries` for directory

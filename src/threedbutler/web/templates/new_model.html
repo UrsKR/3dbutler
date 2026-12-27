@@ -2,7 +2,7 @@
 {% block title %}Add model - 3D Butler{% endblock %}
 {% from "_path_field.html" import fixed_group, path_field, path_choices %}
 {% block content %}
-<section class="narrow" data-keys>{# SPEC-061 DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
+<section class="narrow" data-keys>{# DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
   <h1>Add model</h1>
   <p>The selected files are copied into the library; the originals stay where they are.
      To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}" data-dialog>Add folder</a>.</p>
@@ -19,7 +19,7 @@
 
     <label for="title">Title</label>
     <input id="title" name="title" value="{{ values.title }}" required>
-    <p class="hint name-hint" data-name-hint aria-live="polite">{{ name_hint }}</p>{# SPEC-061 DLG-33: name-hint.js #}
+    <p class="hint name-hint" data-name-hint aria-live="polite">{{ name_hint }}</p>{# DLG-33: name-hint.js #}
 
     {% if group %}
     {{ fixed_group(group, group_label) }}
@@ -27,7 +27,7 @@
     {{ path_field(values.category) }}{{ path_choices(category_paths) }}
     {% endif %}
 
-    <details class="more-fields"{% if values.keywords or values.source_urls or values.description %} open{% endif %}>{# DLG-22 #}
+    <details class="more-fields"{% if values.keywords or values.source_urls or values.description %} open{% endif %}>{# DLG-20 #}
       <summary>More details</summary>
       <div class="form">
         <label for="keywords">Keywords</label>

@@ -1,5 +1,5 @@
-"""The `3dbutler` command (SPEC-015; launchers, log file and the Dock on macOS: SPEC-016; the own window:
-SPEC-039)."""
+"""The `3dbutler` command (specs/areas/settings.md): starting, stopping, the launchers, the log file and the
+own window."""
 
 import argparse
 import errno
@@ -29,30 +29,30 @@ from .settings import (
 )
 from .system import show_error_dialog
 
-HOST = "127.0.0.1"  # NFR-07: loopback only
-LOG_NAME = "3dbutler.log"  # SPEC-016 LCH-09
+HOST = "127.0.0.1"  # RUN-02: loopback only
+LOG_NAME = "3dbutler.log"  # LCH-09
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="3dbutler", description="Start 3D Butler and open it in its own window.")
     parser.add_argument("--port", type=int, help="port of the local user interface (default: from settings, else 8765)")
-    shown = parser.add_mutually_exclusive_group()  # SPEC-039 WIN-07
+    shown = parser.add_mutually_exclusive_group()  # RUN-01
     shown.add_argument("--browser", action="store_true", help="open the default browser instead of the window")
     shown.add_argument("--no-browser", action="store_true", help="start without opening a browser or a window")
     parser.add_argument("--library", type=Path, help="use this library folder for this run only")
     parser.add_argument("--version", action="version", version=f"3D Butler {__version__}")
-    launcher = parser.add_mutually_exclusive_group()  # SPEC-016 LCH-06
+    launcher = parser.add_mutually_exclusive_group()  # LCH-06
     launcher.add_argument("--create-launcher", action="store_true",
                           help="create (or replace) the launcher for this system and exit")
     launcher.add_argument("--remove-launcher", action="store_true", help="remove the launcher and exit")
     parser.add_argument("--launched", action="store_true", help=argparse.SUPPRESS)  # LCH-09: used by launchers
-    parser.add_argument("--packaged", action="store_true", help=argparse.SUPPRESS)  # SPEC-038 APP-03
+    parser.add_argument("--packaged", action="store_true", help=argparse.SUPPRESS)  # LCH-06
     return parser
 
 
 def probe_port(host: str, port: int) -> str:
-    """'free', '3dbutler' (a 3D Butler is already running there) or 'other' (RUN-05). Raises OSError if the port
+    """'free', '3dbutler' (a 3D Butler is already running there) or 'other' (RUN-05, RUN-10). Raises OSError if the port
     cannot be used for another reason (RUN-10)."""
     try:
         with socket.create_connection((host, port), timeout=0.5):
@@ -110,7 +110,7 @@ def open_browser(url: str) -> None:
 
 
 class AppServer:
-    """The web server; stop() ends it after the requests in progress (RUN-06, SPEC-016 LCH-08)."""
+    """The web server; stop() ends it after the requests in progress (RUN-06, LCH-08)."""
 
     def __init__(self, app, host: str, port: int):
         import uvicorn
@@ -130,7 +130,7 @@ class AppServer:
 
 
 def serve(server, url: str, make_loop) -> None:
-    """Runs the server; on macOS from the launcher, the event loop for the Dock (LCH-04) runs on the main
+    """Runs the server; on macOS from the launcher, the event loop for the Dock (LCH-08) runs on the main
     thread and the server beside it. Elsewhere the server runs alone (Q-179)."""
     loop = None
     if make_loop is not None:
@@ -146,7 +146,7 @@ def serve(server, url: str, make_loop) -> None:
         try:
             server.run()
         finally:
-            loop.stop()  # AC-7: the process ends with the server
+            loop.stop()  # RUN-06: the process ends with the server
 
     thread = threading.Thread(target=run_then_end_loop, name="3dbutler-server")
     try:
@@ -169,13 +169,13 @@ def window_unavailable(reason: str) -> None:
 
 
 def window_stop_hint(platform: str, launched: bool) -> str:
-    """RUN-04 with the window (WIN-04): on macOS closing the window only hides it."""
+    """RUN-01 with the window (WIN-04): on macOS closing the window only hides it."""
     how = 'with "Quit" in its Dock menu' if platform == "darwin" else "by closing the window"
     return f'Stop it {how} or with "Quit 3D Butler"' + ("." if launched else ", or press Ctrl+C.")
 
 
 def run_window(app, host: str, port: int, webview, launched: bool = False, window_class=None) -> None:
-    """SPEC-039: the server runs in a thread and is ready before the window shows its first page; the window's
+    """WIN-01: the server runs in a thread and is ready before the window shows its first page; the window's
     loop runs on the main thread (ADR-0004). If the window cannot be shown, the browser opens (WIN-09)."""
     url = f"http://{host}:{port}/"
     server = AppServer(app, host, port)
@@ -184,7 +184,7 @@ def run_window(app, host: str, port: int, webview, launched: bool = False, windo
     while not server.started and thread.is_alive():
         threading.Event().wait(0.05)
     shown = (window_class or own_window.AppWindow)(webview, url, server.stop, default_cache_dir() / "webview")
-    app.state.quit = shown.quit  # WIN-05: "Quit 3D Butler" closes the window too
+    app.state.quit = shown.quit  # LCH-08: "Quit 3D Butler" closes the window too
     app.state.window_front = shown.bring_to_front  # WIN-02
     try:
         shown.run()
@@ -194,7 +194,7 @@ def run_window(app, host: str, port: int, webview, launched: bool = False, windo
         open_browser(url)
         thread.join()
         return
-    server.stop()  # the window is closed for good: 3D Butler ends (WIN-04, WIN-05)
+    server.stop()  # the window is closed for good: 3D Butler ends (WIN-04, LCH-08)
     thread.join()
 
 
@@ -213,7 +213,7 @@ def launchers() -> Launchers:
 
 
 def launcher_command(args) -> int:
-    """LCH-06, AC-2: create or remove the launcher, print what was done and exit."""
+    """LCH-06: create or remove the launcher, print what was done and exit."""
     place = launchers()
     try:
         if args.create_launcher:
@@ -232,7 +232,7 @@ class LaunchLog:
     """LCH-09: without a terminal, output goes to the log file, replaced at each start.
 
     Output is held back until it is clear that this start runs a server or fails; a start that only
-    opens the browser on a running 3D Butler (LCH-10) leaves that instance's log alone.
+    opens the browser on a running 3D Butler (RUN-05) leaves that instance's log alone.
     """
 
     def __init__(self, path: Path):
@@ -305,7 +305,7 @@ def already_running(args, port: int, url: str, log: LaunchLog | None) -> int:
 
 
 def window_for(args):
-    """SPEC-039 WIN-07: the window by default; None for the browser, also if there is no window (WIN-09)."""
+    """RUN-01: the window by default; None for the browser, also if there is no window (WIN-09)."""
     if args.browser or args.no_browser:
         return None
     try:
@@ -316,7 +316,7 @@ def window_for(args):
 
 
 def run(app, args, port: int, url: str, launched: bool) -> None:
-    """Runs 3D Butler in its window or for the browser until it is stopped, after saying how to stop it (RUN-04)."""
+    """Runs 3D Butler in its window or for the browser until it is stopped, after saying how to stop it (RUN-01)."""
     webview = window_for(args)
     if webview is not None:
         print(window_stop_hint(sys.platform, launched=launched), flush=True)
@@ -333,7 +333,7 @@ def run(app, args, port: int, url: str, launched: bool) -> None:
 
 
 def start(args, log: LaunchLog | None = None) -> int:
-    """SPEC-015: start 3D Butler, or show the one that runs already; returns the exit code."""
+    """RUN-01: start 3D Butler, or show the one that runs already; returns the exit code."""
     if args.library and not args.library.is_dir():  # RUN-07: never created
         return refuse(f"The library {args.library} does not exist or is not a folder.",
                       f"the library {args.library} does not exist", log)

@@ -1,4 +1,4 @@
-"""Splitting a model into several models (SPEC-060). propose() suggests which files belong together; the user
+"""Splitting a model into several models (specs/areas/sorting.md). propose() suggests which files belong together; the user
 corrects it on the page; split_model() moves the files into a folder per model, or undoes everything."""
 
 import hashlib
@@ -20,7 +20,7 @@ from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, writ
 from .subfolders import file_inside, in_sub_folder, info_inside, set_part_names
 from .text import one_line
 
-SEPARATE, GROUP, DISSOLVE = "separate", "group", "dissolve"  # SPL-04, SPL-12
+SEPARATE, GROUP, DISSOLVE = "separate", "group", "dissolve"  # SPL-04
 LEAVE, COPY, IGNORE, DELETE, OWN = "leave", "copy", "ignore", "delete", "own"  # SPL-03, SPL-10
 
 _SEPARATORS = " _-.("  # SPL-02
@@ -177,7 +177,7 @@ def stamp(directory: Path) -> str:
     return digest.hexdigest()
 
 
-# --- the change (SPL-03 to SPL-08, SPL-10, SPL-11) ---------------------------------------------------------
+# --- the change (SPL-03 to SPL-05, SPL-07, SPL-08, SPL-10) ------------------------------------------------------
 
 def _folders(directory: Path, split: Split) -> dict[str, SplitModel]:
     """Folder name -> model; refuses names that cannot be used."""
@@ -214,7 +214,7 @@ def _check(directory: Path, split: Split, least: int) -> dict[str, SplitModel]:
     if sorted(assigned) != sorted(f.name for f in list_files(directory)):
         raise FilesChanged("The files in the folder have changed. Nothing was split.")
     for name, choice in split.rest.items():
-        if split.result == DISSOLVE:  # nothing can stay in the folder (SPL-13)
+        if split.result == DISSOLVE:  # nothing can stay in the folder (SPL-10)
             if is_model_file(name):
                 raise SplitRefused(f"{name} has to belong to a model.")
             allowed = {COPY, DELETE}
@@ -396,8 +396,8 @@ def _prepare(directory: Path, split: Split, seen: str, label: str, least: int) -
 def split_model(directory: Path, split: Split, seen: str, label: str = "", least: int = 2) -> Outcome:
     """Split the model as given; seen is the stamp of the page. Raises SplitRefused and leaves everything as it
     was if that is not possible (LIB-16). Files are deleted last, when nothing else can fail.
-    A folder without a record (SPEC-050 CLN-03) is split like a new model with the keyword label; least is the
-    number of models needed. When the folder is dissolved (SPL-12), the models and the sub-folders go to its parent
+    A folder without a record (CLN-03) is split like a new model with the keyword label; least is the
+    number of models needed. When the folder is dissolved (SPL-04), the models and the sub-folders go to its parent
     folder, and it is removed."""
     work = _prepare(directory, split, seen, label, least)
     try:

@@ -5,7 +5,7 @@
     <button type="submit" class="small" aria-label="Ask again about {{ name or key }}">Ask again</button></form></span>
 </li>
 {% endmacro %}
-{% macro ignored_section(library) %}{# SPEC-060 SPL-11, SPEC-050 CLN-06, CLN-12: what the user is not asked about again #}
+{% macro ignored_section(library) %}{# CLN-29: what the user is not asked about again #}
 {% if library.ignored or library.separate %}
 <section class="ignored-section" id="ignored">
   {% if library.ignored %}<h2>Ignored files and folders</h2>

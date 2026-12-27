@@ -34,7 +34,7 @@ def keywords_answer(directory: Path, record, status_code: int = 200, message: st
 
 @router.get("/models/{model_id}/keywords")
 def model_keywords(library: LibraryDep, model_id: str):
-    """KWO-02: the stored keywords and the version they belong to (MOD-09); groups have none (KWO-04)."""
+    """KWO-02: the stored keywords and the version they belong to (MOD-09); groups have none (KWO-09)."""
     model = library.get(model_id)
     if model is None:
         return JSONResponse({"error": "No such model."}, status_code=404)
@@ -103,7 +103,7 @@ async def keywords_rename(request: Request, web: WebDep, library: LibraryDep):
 
 @router.post("/keywords/remove")
 async def keywords_remove(request: Request, web: WebDep, library: LibraryDep):
-    """SPEC-007 KEY-10; the confirmation is asked on the page (confirm.js)."""
+    """KEY-10; the confirmation is asked on the page (confirm.js)."""
     form = await request.form()
     name = " ".join(str(form.get("name", "")).split())
     return await change_keyword_everywhere(web, request, library, lambda: remove_keyword(library, name),

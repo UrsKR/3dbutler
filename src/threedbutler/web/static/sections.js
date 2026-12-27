@@ -1,6 +1,6 @@
-// Collapsible sections on the group and model pages (SPEC-044).
+// Collapsible sections on the group and model pages (COL-01).
 // The state is kept in the browser's local storage, one entry per group or per model and grouping
-// (COL-05, COL-08): the keys of the collapsed sections. Nothing is written into the library.
+// (COL-05): the keys of the collapsed sections. Nothing is written into the library.
 (() => {
   const { element } = window.threedbutler;
   const PREFIX = "threedbutler.collapsed.";
@@ -23,7 +23,7 @@
     }
   }
 
-  // Group page: one <details> per member (COL-01 to COL-03, COL-05, COL-06).
+  // Group page: one <details> per member (COL-01, COL-05, COL-06).
   document.querySelectorAll(".members[data-collapse-key]").forEach((container) => {
     const key = container.dataset.collapseKey;
     const members = [...container.querySelectorAll("details.member[data-member]")];
@@ -37,13 +37,13 @@
       if (changed.length) save(key, collapsed);
     };
     members.forEach((member) => {
-      if (collapsed.has(member.dataset.member)) member.open = false;  // COL-03: otherwise expanded
+      if (collapsed.has(member.dataset.member)) member.open = false;  // COL-05: otherwise expanded
       member.addEventListener("toggle", keep);
     });
     window.addEventListener("pagehide", keep);  // "toggle" comes a moment after the click, perhaps too late
   });
 
-  // Model page: the sections of the file list are row groups of one table (COL-07 to COL-09).
+  // Model page: the sections of the file list are row groups of one table (COL-01, COL-05, COL-06).
   document.querySelectorAll("table.files[data-collapse-key]").forEach((table) => {
     const key = table.dataset.collapseKey;
     const collapsed = load(key);

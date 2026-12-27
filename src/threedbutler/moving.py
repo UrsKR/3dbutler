@@ -1,5 +1,5 @@
-"""Moving a model to another category or subcategory (SPEC-017 CAT-04, CAT-05; SPEC-001 LIB-15, LIB-16,
-LIB-19; decisions D-1 to D-5 of SPEC-017)."""
+"""Moving a model to another category or subcategory (CAT-04, CAT-05, LIB-16,
+LIB-19)."""
 
 import os
 from pathlib import Path
@@ -10,17 +10,17 @@ from .naming import names_equal, sanitize_name, unique_dir_name
 from .sidecar import SIDECAR_NAME
 from .text import one_line
 
-# D-5: files that do not keep a directory from counting as empty.
+# LIB-19: files that do not keep a directory from counting as empty.
 METADATA_FILES = {".ds_store", "thumbs.db", "desktop.ini"}
 
-# Replaceable in tests to simulate failures (D-4, D-5).
+# Replaceable in tests to simulate failures (LIB-16).
 _rename = os.rename
 _rmdir = os.rmdir
 
 
 class MoveRefused(ValueError):
     """The model cannot be moved; nothing was changed (LIB-16). short: the reason in a few words, for the panel's
-    line (SPEC-048 DEP-15, DEP-16)."""
+    line (DEP-15, DEP-16)."""
 
     def __init__(self, message: str, short: str = ""):
         super().__init__(message)
@@ -28,7 +28,7 @@ class MoveRefused(ValueError):
 
 
 def _target_parent(root: Path, category: str | None, subcategory: str | None) -> Path:
-    """The directory to move into; refuses targets that are models, groups or files (D-3, DEP-13)."""
+    """The directory to move into; refuses targets that are models, groups or files (CAT-13)."""
     try:
         resolved = resolve_levels(root, levels_of(category, subcategory))
     except PathRefused as refused:
@@ -40,7 +40,7 @@ LEAVE_GROUP = "Leave group"
 
 
 def move_status(root: Path, directory: Path, text: str, group_dir: Path | None = None) -> tuple[str, str | None]:
-    """SPEC-048 DEP-16: what moving the model or group to the typed path will do, "Move" or "No change" ("Leave
+    """DEP-16: what moving the model or group to the typed path will do, "Move" or "No change" ("Leave
     group" for a member, whose path is its group's, Q-302), or ("", the reason in a few words)."""
     if not directory.is_dir():
         return "", "No longer exists"
@@ -65,17 +65,17 @@ def stays(root: Path, text: str, group_dir: Path) -> bool:
 
 def move_model(root: Path, directory: Path, category: str | None, subcategory: str | None = None) -> Path:
     """Move the model (or group) directory to the category path, given as one text with "/" between the levels
-    (SPEC-048 DEP-06) or as category and subcategory; returns its new location.
+    (DEP-06) or as category and subcategory; returns its new location.
 
     Raises MoveRefused and leaves everything unchanged if the move is not possible (LIB-16).
     """
-    what = "group" if is_group_folder(directory) else "model"  # SPEC-014 GRP-17
+    what = "group" if is_group_folder(directory) else "model"  # GRP-17
     if what == "model" and not (directory / SIDECAR_NAME).is_file():
         raise MoveRefused(f"The model folder {directory} no longer exists. Please rescan the library.",
                           "No longer exists")
     parent = _target_parent(root, category, subcategory)
     if parent == directory.parent:
-        return directory  # D-1: location unchanged
+        return directory  # location unchanged
     if parent.is_dir():
         for entry in parent.iterdir():
             if names_equal(entry.name, directory.name):
@@ -100,7 +100,7 @@ def move_model(root: Path, directory: Path, category: str | None, subcategory: s
 
 
 def remove_empty_directories(root: Path, start: Path) -> list[Path]:
-    """D-5: delete start and its parents up to (not including) root while they are empty."""
+    """LIB-19: delete start and its parents up to (not including) root while they are empty."""
     removed: list[Path] = []
     current = start
     while current != root and current.is_relative_to(root) and current.is_dir():
@@ -118,7 +118,7 @@ def remove_empty_directories(root: Path, start: Path) -> list[Path]:
     return removed
 
 
-# --- group membership (SPEC-035 MEM-01 to MEM-03, MEM-06) ------------------------------------------------
+# --- group membership (MEM-01 to MEM-03, MEM-06) ------------------------------------------------
 
 def _check_model(directory: Path) -> None:
     if is_group_folder(directory):
@@ -170,7 +170,7 @@ def start_group(root: Path, directory: Path, title: str) -> Path:
     parent = directory.parent.parent if member else directory.parent
     name = unique_dir_name(parent, name, leaving=None if member else directory.name)  # LIB-05, Q-414
     group_dir = parent / name
-    same_name = not member and names_equal(name, directory.name)  # AC-2: group and member folder, same name
+    same_name = not member and names_equal(name, directory.name)  # group and member folder, same name
     done: list[tuple[Path, Path]] = []
     created = False
     try:

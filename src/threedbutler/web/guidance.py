@@ -16,10 +16,10 @@ router = APIRouter()
 
 
 def guide_context(library, came_from: str) -> dict:
-    """SPEC-052 GDE-07: whether the library has the sample model; GDE-14: the page
+    """GDE-07: whether the library has the sample model; GDE-14: the page
     its link opens."""
     found = library.get(sample.ID)
-    came_from = (library.get(came_from) or library.get_group(came_from))  # GDE-16
+    came_from = (library.get(came_from) or library.get_group(came_from))  # GDE-14
     shown = came_from or found or (library.models[0] if library.models else None)  # by title
     return {"sample_there": found is not None, "example": f"{shown.url}?explain=page" if shown else None,
             "example_label": f"Back to the {noun(shown.record)}" if came_from else "Show me a model"}
@@ -41,7 +41,7 @@ def library_guide_seen(web: WebDep):
 
 @router.post("/page-guide/seen")
 def page_guide_seen(web: WebDep):
-    """GDE-15: the same on the page of a model."""
+    """GDE-01: the same on the page of a model."""
     return note_seen(web, "page_guide_seen")
 
 

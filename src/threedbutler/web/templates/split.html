@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Split {{ title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('split.js') }}" defer></script>{% endblock %}
-{# SPEC-060 SPL-02 to SPL-06, SPL-10: the page always shows what "Split" will do; split.js keeps it up to date #}
+{# SPL-02 to SPL-05, SPL-08, SPL-10: the page always shows what "Split" will do; split.js keeps it up to date #}
 {% set choices = {"leave": "Leave in the folder", "copy": "Copy to every model", "ignore": "Ignore and don't ask again", "delete": "Delete for good", "own": "Keep as the group's own"} %}
 {% macro file_row(name, to) %}
 <li class="split-file" data-model-file="{{ 'yes' if is_model_file(name) else 'no' }}">
@@ -34,8 +34,8 @@
   </nav>
   <form method="post" action="{{ action }}" class="form split-form">
     <input type="hidden" name="stamp" value="{{ stamp }}"><input type="hidden" name="by" value="{{ by }}">
-    {% if folder_key %}<input type="hidden" name="path" value="{{ folder_key }}">{% endif %}{# SPEC-050 CLN-03 #}
-    <fieldset class="split-result">{# SPL-12 #}
+    {% if folder_key %}<input type="hidden" name="path" value="{{ folder_key }}">{% endif %}{# CLN-03 #}
+    <fieldset class="split-result">{# SPL-04 #}
       <legend>What happens to the folder?</legend>
       {% set dissolve = split.result == "dissolve" and not cannot_dissolve %}
       <label><input type="radio" name="result" value="separate"{% if split.result != "group" and not dissolve %} checked{% endif %}> Treat it as a category with separate models</label>
@@ -45,7 +45,7 @@
     </fieldset>
     <div class="split-models-head"><h2>Models · <span data-count>{{ split.models|length }}</span></h2>
       <button type="button" class="small" data-combine disabled>Combine selected</button></div>
-    {% set details %}{% if has_details %} Every model takes over the description, keywords, creator, license and source links.{% endif %}{% endset %}{# SPL-15 #}
+    {% set details %}{% if has_details %} Every model takes over the description, keywords, creator, license and source links.{% endif %}{% endset %}{# SPL-07 #}
     <p class="hint" data-hint="separate group">Each model gets a folder of its name inside the present folder. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders stay where they are; those with model files become models of their own.{% endif %}</p>
     <p class="hint" data-hint="dissolve">Each model gets a folder of its name in {{ parent }}. The files are moved there and keep their names.{{ details }}{% if sub_folders %} Sub-folders are moved there too and become models of their own.{% endif %}</p>
     <div data-models>{% for m in split.models %}{{ model_box("m" ~ loop.index0, m.title, m.files) }}{% endfor %}</div>

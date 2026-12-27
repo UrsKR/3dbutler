@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set becomes = "one model" if answer == "one" else "a group" %}{% set title = "Make " ~ view.question.path.name ~ " " ~ becomes ~ "?" %}{# CLN-20 #}
 {% block title %}{{ title }} - 3D Butler{% endblock %}
-{# SPEC-050 CLN-07: the details an answer loses, before anything changes #}
+{# CLN-07: the details an answer loses, before anything changes #}
 {% block content %}
 <section class="narrow sort-page" data-keys>
   <h1>{{ title }}</h1>

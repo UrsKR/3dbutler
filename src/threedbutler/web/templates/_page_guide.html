@@ -1,5 +1,5 @@
-{# SPEC-052: the explanations of the overview (GDE-01 to GDE-05) and of the page of a model or group (GDE-13, GDE-16,
-   GDE-17); page-guide.js shows them. data-due: by itself, and the address that notes it as seen #}
+{# The explanations of the overview (GDE-01 to GDE-03, GDE-05) and of the page of a model or group (GDE-13,
+   GDE-14); page-guide.js shows them. data-due: by itself, and the address that notes it as seen #}
 {% macro page_guide(id, noun, due=False) %}
 <aside class="page-guide" aria-labelledby="page-guide-title"{% if due %} data-due="/page-guide/seen"{% endif %} hidden>
   <h2 id="page-guide-title">How this page works</h2>

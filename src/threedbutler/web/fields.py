@@ -94,7 +94,7 @@ def rename_preview(request: Request, web: WebDep, library: LibraryDep, kind: str
 
 @router.post("/{kind}/{entry_id}/rename")
 async def rename_entry(request: Request, web: WebDep, library: LibraryDep, kind: str, entry_id: str):
-    """INE-08: carries out exactly what the preview showed (SPEC-001 D-1)."""
+    """INE-08: carries out exactly what the preview showed (LIB-14a)."""
     entry = field_entry(library, kind, entry_id, "title")
     if entry is None:
         return web.render(request, "not_found.html", status_code=404)
@@ -108,7 +108,7 @@ async def rename_entry(request: Request, web: WebDep, library: LibraryDep, kind:
         return rename_page(web, request, entry, title, stamp)
     try:
         web.state.add(await run_in_threadpool(apply_rename, plan, record))
-    except RenameFailed as exc:  # LIB-16, SPEC-001 D-5
+    except RenameFailed as exc:  # LIB-16
         return rename_page(web, request, entry, title, stamp, 500, str(exc))
     return RedirectResponse(entry.url, status_code=303)
 

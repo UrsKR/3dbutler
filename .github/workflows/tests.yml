@@ -1,4 +1,4 @@
-# SPEC-028: automated tests on Linux, Windows and macOS (XPT-01 to XPT-08).
+# Automated tests on Linux, Windows and macOS (XPT-01 to XPT-03, XPT-06, XPT-08).
 name: Tests
 
 on:
@@ -16,12 +16,12 @@ jobs:
     strategy:
       fail-fast: false  # XPT-03: every platform reports its own result
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]  # XPT-01, XPT-04
+        os: [ubuntu-latest, windows-latest, macos-latest]  # XPT-01
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Python 3.13 from .python-version; dependencies exactly as locked (XPT-05)
+      # Python 3.13 from .python-version; dependencies exactly as locked (XPT-01)
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Install dependencies
@@ -30,7 +30,7 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
-      # SPEC-016 AC-6: validates the Linux desktop entry (test_step_8c)
+      # LCH-01: validates the Linux desktop entry (test_step_8c)
       - name: Install desktop-file-validate (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y desktop-file-utils

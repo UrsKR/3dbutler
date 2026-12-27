@@ -42,11 +42,11 @@ def edit_page(web: Web, request: Request, entry, status_code: int = 200, error: 
     if entry.is_group:
         single = False
         kind = {"rule_zero": rule_zero_note(*missing_part_names(files, parts), entry.title, "group"),
-                "member_folders": bool(plan_member_folders(entry.directory))}  # SPEC-043 OWN-01
+                "member_folders": bool(plan_member_folders(entry.directory))}  # GRP-32
     else:
-        single = is_single_part(files)  # PRT-11, SPEC-027 D-6
+        single = is_single_part(files)  # PRT-11
         kind = {"rule_zero": rename_note(files, parts, entry.title),
-                "sub_folders": any(in_sub_folder(f.name) for f in files)}  # SPEC-059 SUB-06
+                "sub_folders": any(in_sub_folder(f.name) for f in files)}  # LIB-14
     left_out_files = request.query_params.getlist("left_out")  # FIL-05a: those of 3D Butler itself apart
     return web.render(request, "edit_files.html", status_code=status_code, entry=entry, noun=record.NOUN, files=files,
                       left_out=[n for n in left_out_files if not is_record_name(n)],
@@ -67,17 +67,17 @@ def edit_get(request: Request, web: WebDep, entry: EntryDep):
 @router.post("/groups/{entry_id}/edit")
 async def edit_post(request: Request, web: WebDep, entry: EntryDep):
     """Saves the part names."""
-    if not entry.is_group and is_single_part(entry.files):  # PRT-11, SPEC-027 D-6: part names stay as stored
+    if not entry.is_group and is_single_part(entry.files):  # PRT-11: part names stay as stored
         return RedirectResponse(entry.url, status_code=303)
     form = await request.form()
     stamp = str(form.get("fingerprint", ""))
-    changes = PartChanges(  # SPEC-027 D-1
+    changes = PartChanges(  # PRT-01
         [f.name for f in entry.files],
         dict(zip((str(v) for v in form.getlist("part_file")), (str(v) for v in form.getlist("part_name")),
                  strict=False)))
     try:
         change_part_names(entry.directory, stamp, changes)
-    except InvalidPartNames as exc:  # PRT-09, SPEC-027 D-3
+    except InvalidPartNames as exc:  # PRT-09
         return edit_page(web, request, entry, 400, str(exc), changes=changes, stamp=stamp, part_problems=exc.problems)
     except ConcurrentChange:  # MOD-09
         return edit_page(web, request, entry, 409,

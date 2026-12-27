@@ -1,5 +1,5 @@
-"""Combining the models of a folder into one (SPEC-050 CLN-12, CLN-13): propose() says what the one model would be,
-combine() replaces the models' records by its record. No file moves; the former models become parts (SPEC-059)."""
+"""Combining the models of a folder into one (CLN-12, CLN-28, CLN-31): propose() says what the one model would be,
+combine() replaces the models' records by its record. No file moves; the former models become parts (SUB-01)."""
 
 import os
 from collections.abc import Callable

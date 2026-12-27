@@ -1,5 +1,5 @@
-"""Renaming a model: folder and files follow the title (SPEC-001 LIB-14, LIB-14a, LIB-16; SPEC-027 PRT-02,
-PRT-07, PRT-10, PRT-11; decisions D-1 to D-6 of SPEC-001)."""
+"""Renaming a model: folder and files follow the title (LIB-14, LIB-14a, LIB-16, PRT-02,
+PRT-11). The rules named here are those of LIB-14 by their numbers."""
 
 import hashlib
 import json
@@ -23,7 +23,7 @@ from .naming import names_equal, sanitize_name
 from .parts import PART_NAME, is_single_part, part_names
 from .sidecar import ModelRecord, now_iso
 
-# Replaceable in tests to simulate failures (D-5).
+# Replaceable in tests to simulate failures (LIB-16).
 _rename = os.rename
 
 _SEPARATORS = " -_"
@@ -53,7 +53,7 @@ class RenamePlan:
     new_title: str
     files: list[FileRename]
     conflicts: list[str] = field(default_factory=list)
-    noun: str = "model"  # "group" for a group folder (SPEC-014 GRP-16)
+    noun: str = "model"  # "group" for a group folder (GRP-16)
 
     @property
     def folder_changed(self) -> bool:
@@ -70,7 +70,7 @@ class RenamePlan:
 
     @property
     def signature(self) -> str:
-        """D-1: identifies exactly what the preview showed."""
+        """LIB-14a: identifies exactly what the preview showed."""
         content = [self.directory.name, self.new_directory.name, [(f.old, f.new) for f in self.files]]
         return hashlib.sha256(json.dumps(content).encode("utf-8")).hexdigest()[:32]
 
@@ -81,7 +81,7 @@ def split_name(name: str) -> tuple[str, str]:
 
 
 def _title_forms(title: str) -> list[str]:
-    """D-2: the old title as typed and after the naming rule, longest first, case folded."""
+    """Rule 4: the old title as typed and after the naming rule, longest first, case folded."""
     forms = {title.casefold()}
     try:
         forms.add(sanitize_name(title).casefold())
@@ -91,7 +91,7 @@ def _title_forms(title: str) -> list[str]:
 
 
 def _without_title(stem: str, forms: list[str]) -> str | None:
-    """The rest of stem after a leading old title, or None if it does not start with it (D-2). A title within a
+    """The rest of stem after a leading old title, or None if it does not start with it (rule 4). A title within a
     longer word is none (Q-401): "Pencil" does not start with "Pen"."""
     for form in forms:
         if form and stem.casefold().startswith(form):
@@ -112,7 +112,7 @@ GCODE_SUFFIXES = (".gcode", ".bgcode")
 
 
 def gcode_leaders(files) -> dict[str, str]:
-    """SPEC-025 GCO-09 (Q-403): per G-code file that is named like a model file (without extension, case ignored),
+    """GCO-09 (Q-403): per G-code file that is named like a model file (without extension, case ignored),
     that model file, whose name it follows; a printable file goes before a CAD file."""
     leaders: dict[str, str] = {}
     for category in (FileCategory.CAD, FileCategory.PRINTABLE):  # the later one wins
@@ -148,7 +148,7 @@ def _folder_name(directory: Path, name: str) -> str:
 
 
 def single_part(files, record: ModelRecord | GroupRecord) -> bool:
-    """PRT-11; never for a group's own files (SPEC-014 GRP-16)."""
+    """PRT-11; never for a group's own files (GRP-16)."""
     return not isinstance(record, GroupRecord) and is_single_part(files)
 
 
@@ -171,20 +171,20 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
         stem, extension = split_name(entry.name)
         part = names.get(entry.name)
         if entry.category in (FileCategory.CAD, FileCategory.PRINTABLE):
-            if rule_zero:  # rule 0, PRT-07
+            if rule_zero:  # rule 2
                 new, after = f"{title} - {part}{extension}", part
-            elif per_type[extension.casefold()] == 1:  # rule 1, PRT-10 (not for single-part models, Q-096)
+            elif per_type[extension.casefold()] == 1:  # rule 3 (rule 1 for single-part models, Q-096)
                 keeps_old = not single and _without_title(stem, forms) != ""
                 new, after = f"{title}{extension}", part or (stem if keeps_old else None)
-            else:  # rule 2, D-3
+            else:  # rules 4 and 5
                 rest = _without_title(stem, forms)
                 new, after = (entry.name if rest is None else f"{title}{rest}{extension}"), part
-        else:  # other files (Q-055, Q-097)
+        else:  # other files, rule 6 (Q-055, Q-097)
             if part is None:
                 rest = _without_title(stem, forms)
                 part = (stem if rest is None else rest).lstrip(_SEPARATORS) or None
             if (parts_hidden and part and per_other[extension.casefold()] == 1
-                    and any(c in part for c in _WORD_BREAKS)):  # Q-131, Q-404
+                    and any(c in part for c in _WORD_BREAKS)):  # rule 7 (Q-131, Q-404)
                 new, after = f"{title}{extension}", None
             else:
                 new, after = (f"{title} - {part}{extension}" if part else f"{title}{extension}"), part
@@ -197,7 +197,7 @@ def plan_rename(directory: Path, record: ModelRecord | GroupRecord, new_title: s
 
 
 def conflicts(plan: RenamePlan, directory: Path) -> list[str]:
-    """D-4."""
+    """LIB-14, LIB-16: why the new names cannot be used; empty if they can."""
     conflicts: list[str] = []
     by_name: dict[str, list[str]] = {}
     for f in plan.files:
@@ -220,7 +220,7 @@ def conflicts(plan: RenamePlan, directory: Path) -> list[str]:
 
 
 def _updated_file_info(record: ModelRecord | GroupRecord, plan: RenamePlan) -> dict:
-    """D-6: entries follow their files; the part names of the plan are stored (PRT-02, PRT-10)."""
+    """PRT-02: entries follow their files; the part names of the plan are stored (rule 3)."""
     moved = {f.old: f for f in plan.files}
     info = {name: entry for name, entry in record.file_info.items() if name not in moved}
     for f in plan.files:
@@ -236,7 +236,7 @@ def _updated_file_info(record: ModelRecord | GroupRecord, plan: RenamePlan) -> d
 
 
 def apply_rename(plan: RenamePlan, record: ModelRecord | GroupRecord) -> Path:
-    """Carry out the plan and save record with the new title; returns the new folder (D-5). A member of a group
+    """Carry out the plan and save record with the new title; returns the new folder (LIB-16). A member of a group
     takes the group's chosen thumbnail along (GRP-24).
 
     Raises RenameFailed after undoing the steps already done.

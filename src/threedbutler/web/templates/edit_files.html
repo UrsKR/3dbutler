@@ -2,7 +2,7 @@
 {% block title %}Edit files of {{ entry.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('edit.js') }}" defer></script>{% endblock %}
 {% block content %}
-{# SPEC-063 INE-09: part names and files of a model, or a group's own files (SPEC-014 GRP-16); members are edited on
+{# INE-09: part names and files of a model, or a group's own files (GRP-16); members are edited on
    their own pages. Everything else is edited in place on the details page. #}
 <section class="narrow" data-keys data-path="{{ entry.url }}/edit">{# INE-17: a dialog, page-dialog.js #}
   <h1>Edit files of {{ entry.title }}</h1>
@@ -19,13 +19,13 @@
     <input name="files" type="file" multiple required hidden>
     <button type="button" data-add-files>Add files</button>
     {% if tidy %}<a class="button" href="{{ entry.url }}/tidy" data-needs-saved data-dialog>Tidy file names</a>{% endif %}
-    {% if member_folders %}<a class="button" href="{{ entry.url }}/member-folders" data-needs-saved data-dialog>Move own model files into member folders</a>{% endif %}{# SPEC-043 OWN-01, OWN-06 #}
+    {% if member_folders %}<a class="button" href="{{ entry.url }}/member-folders" data-needs-saved data-dialog>Move own model files into member folders</a>{% endif %}{# GRP-32, GRP-35 #}
   </form>
   <form method="post" action="{{ entry.url }}/edit" class="form" data-unsaved-warning{% if error and typed %} data-dirty{% endif %}>{# INE-19 #}
     <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
 
     {% if single and files %}
-    <fieldset class="file-names" id="files">{# SPEC-029 D-1: single-part models have no part names list #}
+    <fieldset class="file-names" id="files">{# PRT-11: single-part models have no part names list #}
       <legend>Files</legend>
       <table class="part-table">
         <tbody>
@@ -39,7 +39,7 @@
     <fieldset class="part-names" id="part-names" data-title="{{ entry.title }}" data-noun="{{ noun }}">
       <legend>Part names</legend>
       {% if rule_zero %}<p class="{{ "single-part" if "<extension>" in rule_zero else "rule-zero" }} hint" role="status">{{ rule_zero }}</p>{% endif %}
-      {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SPEC-059 #}
+      {% if sub_folders %}<p class="hint">Files in sub-folders keep their names. Their part name is the name of the sub-folder until you change it.</p>{% endif %}{# SUB-03 #}
       <table class="part-table">
         <thead><tr><th>File</th><th>Part name</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>

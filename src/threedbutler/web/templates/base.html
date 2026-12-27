@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ appearance or 'system' }}"{% if system_cursor %} data-system-cursor{% endif %}>{# SPEC-063 INE-15 #}
+<html lang="en" data-theme="{{ appearance or 'system' }}"{% if system_cursor %} data-system-cursor{% endif %}>{# INE-15 #}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
   <script src="{{ static('shortcuts.js') }}" defer></script>
   <script src="{{ static('panel.js') }}" defer></script>
   <script src="{{ static('confirm.js') }}" defer></script>
-  <script src="{{ static('page-dialog.js') }}" defer></script>{# SPEC-061 #}
+  <script src="{{ static('page-dialog.js') }}" defer></script>{# DLG-01 #}
   <script src="{{ static('picker.js') }}" defer></script>
   <script src="{{ static('move.js') }}" defer></script>
   <script src="{{ static('path-field.js') }}" defer></script>
@@ -24,38 +24,38 @@
   <script type="importmap">{"imports": {"three": "{{ static('vendor/three/build/three.module.js') }}", "three/addons/": "/static/vendor/three/examples/jsm/", "viewer": "{{ static('viewer.js') }}"}}</script>
   {% block scripts %}{% endblock %}
 </head>
-<body data-instance="{{ instance }}" data-liveness-interval="{{ liveness_interval }}">{# SPEC-016 LCH-14 #}
+<body data-instance="{{ instance }}" data-liveness-interval="{{ liveness_interval }}">{# LCH-14 #}
   <header class="topbar">
     <nav class="site" aria-label="Main">
       <a class="brand" href="/">3D Butler</a>
       <a class="nav-link" href="/"{% if request.url.path == "/" %} aria-current="page"{% endif %}>Overview</a>{# OVR-16 #}
     </nav>
-    {% block trail %}{% endblock %}{# SPEC-062 TRL-01 #}
+    {% block trail %}{% endblock %}{# TRL-01 #}
     <nav class="actions">
       {% block actions %}{% endblock %}
       {# OVR-15: the icons from left to right by how much they interrupt #}
-      <a class="icon-link open-in-browser" href="{{ request.url }}" target="_blank" hidden aria-label="Open in browser" title="Open in browser"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.5 3.5h5v5M16.5 3.5 9.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 11.5v4.5h-11v-11h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{# SPEC-039 WIN-06, Q-214: only in the window #}
+      <a class="icon-link open-in-browser" href="{{ request.url }}" target="_blank" hidden aria-label="Open in browser" title="Open in browser"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M11.5 3.5h5v5M16.5 3.5 9.5 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 11.5v4.5h-11v-11h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{# WIN-06, Q-214: only in the window #}
       <form method="post" action="/rescan" class="inline">{# OVR-11 #}
         <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
         <button type="submit" class="icon-link" aria-label="Rescan library" title="Rescan library"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15.5 8A6 6 0 0 0 4.6 6.2M4.5 12a6 6 0 0 0 10.9 1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.9 3.6 15.6 8l-4.3-.6M4.1 16.4l.3-4.4 4.3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </form>
       <a class="icon-link" href="/settings" aria-label="Settings" title="Settings" data-dialog><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.6 2.2h2.8l.4 2.1 1.5.9 2-.8 1.4 2.4-1.6 1.4v1.6l1.6 1.4-1.4 2.4-2-.8-1.5.9-.4 2.1H8.6l-.4-2.1-1.5-.9-2 .8-1.4-2.4 1.6-1.4V9.2L3.3 7.8l1.4-2.4 2 .8 1.5-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>{# OVR-15 #}
-      <form method="post" action="/quit" class="inline" data-confirm="Quit 3D Butler?" data-confirm-from="/quit/question" data-confirm-action="Quit">{# SPEC-016 LCH-08; during an import, the server gives another question #}
+      <form method="post" action="/quit" class="inline" data-confirm="Quit 3D Butler?" data-confirm-from="/quit/question" data-confirm-action="Quit">{# LCH-08; during an import, the server gives another question #}
         <button type="submit" class="icon-link" aria-label="Quit 3D Butler" title="Quit 3D Butler"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 2.8v6.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6.3 5.2a6.2 6.2 0 1 0 7.4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
       </form>
     </nav>
   </header>
-  {% if rescan and rescan.anything %}{# SPEC-004 ADD-07, ADD-09; SPEC-014 GRP-25, GRP-26 #}
+  {% if rescan and rescan.anything %}{# ADD-07, ADD-09, GRP-26 #}
   {% set models_adopted = rescan.adopted|length %}
   <div class="rescan-report">
     {% if models_adopted %}<p class="notice" role="status">{{ models_adopted|plural("model") }} {{ "was" if models_adopted == 1 else "were" }} adopted and labelled &ldquo;auto-adopted&rdquo;. <a href="/?adopted=last">Show them</a></p>{% endif %}
-    {% if rescan.gained %}<p class="notice" role="status">{{ rescan.gained|length|plural("model") }} gained the files of {{ "its" if rescan.gained|length == 1 else "their" }} sub-folders: {{ rescan.gained[:10]|join(", ") }}{% if rescan.gained|length > 10 %} and {{ rescan.gained|length - 10 }} more{% endif %}.</p>{% endif %}{# SPEC-059 SUB-09 #}
+    {% if rescan.gained %}<p class="notice" role="status">{{ rescan.gained|length|plural("model") }} gained the files of {{ "its" if rescan.gained|length == 1 else "their" }} sub-folders: {{ rescan.gained[:10]|join(", ") }}{% if rescan.gained|length > 10 %} and {{ rescan.gained|length - 10 }} more{% endif %}.</p>{% endif %}{# SUB-09 #}
     {% if rescan.removed_groups %}<p class="notice" role="status">{{ rescan.removed_groups|length|plural("empty group") }} {{ "was" if rescan.removed_groups|length == 1 else "were" }} removed: {{ rescan.removed_groups|join(", ") }}.</p>{% endif %}
-    {% if rescan.questions and request.url.path != "/" %}<p class="warning" role="status">3D Butler is not sure about {{ rescan.questions|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if rescan.questions == 1 else "they are" }}</a></p>{% endif %}{# SPEC-050 CLN-01; the overview has its own #}
+    {% if rescan.questions and request.url.path != "/" %}<p class="warning" role="status">3D Butler is not sure about {{ rescan.questions|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if rescan.questions == 1 else "they are" }}</a></p>{% endif %}{# CLN-01; the overview has its own #}
     {% if rescan.not_adopted %}<p class="warning" role="status">{{ rescan.not_adopted|plural("folder") }} could not be adopted. {% if request.url.path == "/" %}See the list below.{% else %}<a href="/?rescanned=1#problems">See the list in the overview</a>{% endif %}</p>{% endif %}
   </div>
   {% endif %}
-  {% if whats_new %}{% from "_release.html" import release_text %}{# SPEC-055 NEW-01, NEW-04 #}
+  {% if whats_new %}{% from "_release.html" import release_text %}{# NEW-01 #}
   <dialog class="whats-new" open aria-labelledby="whats-new-title">
     <h2 id="whats-new-title">What's new in 3D Butler {{ version }}</h2>
     {% for release in whats_new %}
@@ -72,6 +72,6 @@
   <script src="{{ static('whats-new.js') }}" defer></script>
   {% endif %}
   <main>{% block content %}{% endblock %}</main>
-  <footer>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a>{% block page_help %}{% endblock %}</footer>{# SPEC-055 NEW-06, SPEC-052 GDE-02 #}
+  <footer>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a>{% block page_help %}{% endblock %}</footer>{# NEW-06, GDE-02 #}
 </body>
 </html>

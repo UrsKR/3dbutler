@@ -1,4 +1,4 @@
-# SPEC-039 (WIN-08, Q-175): 3D Butler's pages in a pywebview window on Windows and Linux.
+# WIN-01 (Q-175): 3D Butler's pages in a pywebview window on Windows and Linux.
 # Started by hand; the results are printed in the log of each step.
 name: Window check
 

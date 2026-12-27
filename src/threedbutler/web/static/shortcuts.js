@@ -1,5 +1,5 @@
 /*
- * The same keys everywhere (SPEC-061 DLG-05 to DLG-09): Cmd+Enter on macOS, Ctrl+Enter elsewhere, presses the main
+ * The same keys everywhere (DLG-05 to DLG-08): Cmd+Enter on macOS, Ctrl+Enter elsewhere, presses the main
  * button (class "primary") of the topmost dialog, or of a page marked with data-keys; Escape presses what is marked
  * with data-cancel. Dialogs get Escape from the browser, always for the topmost one only.
  * threedbutler.showKeys(container) writes the keys on the buttons; code that builds a dialog calls it.

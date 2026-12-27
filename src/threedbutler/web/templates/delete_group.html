@@ -4,7 +4,7 @@
 {% block content %}
 <section class="narrow" data-keys>
   <h1>Delete {{ group.record.title }}</h1>
-  {# SPEC-014 GRP-18; SPEC-061 DLG-10 #}
+  {# TRS-02, DLG-10 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p class="folder-line">Folder: <code>{{ group.directory }}</code></p>
   <p>Deletes the group folder for good, with {{ group.member_models|length|plural("member") }}, {{ group.all_files|length|plural("file") }} of the group and its members{{ and_other_files(not_shown) }}. Deleted files cannot be restored.</p>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- AppStream metadata for the Linux application (SPEC-038, findings of the check of 8f): the name,
+<!-- AppStream metadata for the Linux application (specs/areas/distribution.md): the name,
      summary and version a software centre shows. Each release adds a <release> entry at the top.
-     SPEC-055: its <description> is also what 3D Butler shows under "What's new"; write it for users
+     NEW-07: its <description> is also what 3D Butler shows under "What's new"; write it for users
      (NEW-07), as <p> and <ul><li> only. -->
 <component type="desktop-application">
   <id>io.github.urskr.threedbutler-app</id>

@@ -1,4 +1,4 @@
-"""3D Butler's own window (SPEC-039; platform layer, WIN-10; ADR-0004).
+"""3D Butler's own window (specs/areas/settings.md; platform layer, NFR-04; ADR-0004).
 
 The window shows the pages of the local server with pywebview. pywebview is passed in, so that tests use a
 fake and never open a window. On macOS, pywebview's application loop serves the Dock as well: 3D Butler's
@@ -34,7 +34,7 @@ def load_webview():
 
 
 def icon_path(platform: str = sys.platform) -> Path:
-    """WIN-01: the application icon (LCH-11) in the format the system's window expects."""
+    """WIN-01: the application icon (LCH-01) in the format the system's window expects."""
     if platform == "darwin":
         return ICONS / "3dbutler.icns"
     if platform == "win32":
@@ -60,7 +60,7 @@ class AppWindow:
         self._quitting = False
 
     def run(self) -> None:
-        """Shows the window and blocks until it is closed for good (WIN-04) or 3D Butler quits (WIN-05)."""
+        """Shows the window and blocks until it is closed for good (WIN-04) or 3D Butler quits (LCH-08)."""
         webview = self._webview
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True  # WIN-03: target="_blank" opens outside
         self._window = webview.create_window(TITLE, self.url, width=1280, height=860, min_size=(640, 480))
@@ -75,7 +75,7 @@ class AppWindow:
             except Exception as error:  # noqa: BLE001 - the window works; only the Dock click is missing
                 print(f"The Dock click is not available: {error}", file=sys.stderr, flush=True)
         try:
-            webview.start(private_mode=False, storage_path=str(self._storage_path),  # SPEC-044 COL-05
+            webview.start(private_mode=False, storage_path=str(self._storage_path),  # COL-05
                           menu=menu, icon=str(icon_path(self._platform)))
         except KeyboardInterrupt:  # Ctrl+C in the terminal (RUN-06)
             self._quit_server()
@@ -91,7 +91,7 @@ class AppWindow:
         return False
 
     def quit(self) -> None:
-        """WIN-05 and "Quit" from the Dock: the server stops in order, the window closes."""
+        """LCH-08 and "Quit" from the Dock: the server stops in order, the window closes."""
         self._quitting = True
         self._quit_server()
         if self._window is not None:
@@ -102,7 +102,7 @@ class AppWindow:
 
     def bring_to_front(self) -> bool:
         """WIN-02: restored if minimised, shown if hidden, and to the front. True once the window has loaded its
-        first page (SPEC-039 decisions for 10b); before that, or if the web view failed, False and nothing
+        first page; before that, or if the web view failed, False and nothing
         happens, so that a second start opens the browser instead."""
         if self._window is None or not self._loaded:
             return False

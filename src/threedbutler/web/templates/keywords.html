@@ -13,7 +13,7 @@
     <tbody>
     {% for e in entries %}
       <tr>
-        <td class="keyword-name">{# SPEC-063 INE-25: keyword-names.js opens the panel #}
+        <td class="keyword-name">{# INE-25: keyword-names.js opens the panel #}
           <button type="button" aria-label="Rename {{ e.name }}" aria-haspopup="dialog" aria-expanded="false"><span class="chip keyword">{{ e.name }}</span><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg></button>
           <form method="post" action="/keywords/rename" class="field-panel" role="dialog" aria-label="Rename {{ e.name }}" hidden>
             <input type="hidden" name="old" value="{{ e.name }}">
@@ -26,7 +26,7 @@
         </td>
         <td><a href="/?{{ e.query|urlencode }}">{{ e.count|plural("model") }}</a></td>
         <td>
-          {# SPEC-007 KEY-10 #}
+          {# KEY-10 #}
           <form method="post" action="/keywords/remove" class="inline" data-confirm-action="Remove" data-confirm="Remove “{{ e.name }}” from {{ e.count|plural('model') }}? The models themselves stay.">
             <input type="hidden" name="name" value="{{ e.name }}">
             <button type="submit" class="icon-link delete-file" aria-label="Remove {{ e.name }} from all models" title="Remove {{ e.name }} from all models"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

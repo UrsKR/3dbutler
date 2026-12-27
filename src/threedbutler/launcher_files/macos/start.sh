@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start file of the 3D Butler launcher (SPEC-016 LCH-01, LCH-07), written by "Create launcher".
+# Start file of the 3D Butler launcher (LCH-01, LCH-07), written by "Create launcher".
 # It starts 3D Butler with the Python environment that created the launcher.
 PYTHON=@PYTHON@
 if [ ! -x "$PYTHON" ]; then

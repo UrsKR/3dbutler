@@ -1,9 +1,9 @@
-{# The preview on the page of a model or group (SPEC-009 PRV-01 to PRV-03, PRV-06 to PRV-08, PRV-11; SPEC-006 DET-03;
-   SPEC-014 GRP-14). entry: the model or group; shown_label and picture_label: the name of the shown file, for a
-   part-named file its part name (SPEC-045 PNF-05). #}
+{# The preview on the page of a model or group (PRV-01, PRV-03, PRV-06, PRV-07, PRV-11, DET-03,
+   GRP-14). entry: the model or group; shown_label and picture_label: the name of the shown file, for a
+   part-named file its part name (PNF-05). #}
 {% from "_icons.html" import reset_view_icon %}
 {% from "_files.html" import use_as_thumbnail with context %}
-  {% if shown and is_image(shown.name) %}{# SPEC-046 IMG-05, IMG-06 #}
+  {% if shown and is_image(shown.name) %}{# IMG-05, IMG-06 #}
   <section class="viewer picture-view image-view" aria-label="Preview image">
     <img src="{{ entry.url }}/files/{{ shown.name|urlencode }}" alt="{{ shown_label }}">
     <p class="viewer-status" role="status" hidden>{{ shown_label }} could not be shown: it is not a readable image.</p>
@@ -22,14 +22,14 @@
     <div class="viewer-bar">
       <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
       <span class="dimensions"></span>
-      {# DET-09, SPEC-009 D-7: offered for the shown file; the markers are in the file list #}
+      {# DET-09: offered for the shown file; the markers are in the file list #}
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       {{ use_as_thumbnail(entry, shown, shown_label) }}
       {% endif %}
       <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view">{{ reset_view_icon() }}</button>
     </div>
   </section>
-  {% elif shown_picture %}{# SPEC-012 FCP-02, SPEC-023 FUS-04, SPEC-025 GCO-03, GCO-08 #}
+  {% elif shown_picture %}{# FCP-02, FCP-03, PRV-11 #}
   <section class="viewer picture-view" aria-label="Preview picture">
     <img src="{{ picture_url(entry, shown_picture) }}" alt="Picture of {{ picture_label }}">
     <div class="viewer-bar">

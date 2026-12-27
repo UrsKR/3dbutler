@@ -1,4 +1,4 @@
-"""Importing a folder as a group (SPEC-014 GRP-28, GRP-30; SPEC-050 CLN-10). The source folder is only read."""
+"""Importing a folder as a group (GRP-28, CLN-10). The source folder is only read."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,8 +20,8 @@ from .text import one_line
 @dataclass
 class GroupMember:
     source: Path
-    name: str  # its title: the folder name (GRP-30), or that of its record (SPEC-050 CLN-17)
-    files: int  # with those in its sub-folders (SPEC-059 SUB-08)
+    name: str  # its title: the folder name, or that of its record (CLN-17)
+    files: int  # with those in its sub-folders (SUB-08)
     details: Details = field(default_factory=Details)
 
 
@@ -47,14 +47,14 @@ def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
 
 def import_group(root: Path, source: Path, title: str, category: str | None, subcategory: str | None, *,
                  label: str, members: list[GroupMember] | None = None, details: Details | None = None) -> Path:
-    """GRP-30: copy the group's own files and each member's files; write the group record and a sidecar per
+    """CLN-10: copy the group's own files and each member's files; write the group record and a sidecar per
     member, labelled. All or nothing (ADD-45). members: the member folders (GRP-28), else those of find_members.
-    details: what the group itself takes over (SPEC-050 CLN-17). Returns the group folder."""
+    details: what the group itself takes over (CLN-17). Returns the group folder."""
     check_root(root)
-    if _is_inside(source, root) or _is_inside(root, source):  # ADD-25, ADD-46 b
+    if _is_inside(source, root) or _is_inside(root, source):  # ADD-46
         raise ImportRejected(f"The folder {source} cannot be imported into the library it belongs to.")
     record = GroupRecord.new(one_line(title))  # raises ValueError for an empty title
-    path = levels_of(category, subcategory)  # SPEC-048 DEP-06, DEP-07
+    path = levels_of(category, subcategory)  # DEP-06, CAT-09
     found = find_members(source)[0] if members is None else sorted(members, key=lambda m: m.source)
     if not found:
         raise ImportRejected(f"The folder {source} has no folder with model files to import as member.")
@@ -63,7 +63,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
         group_dir.mkdir()
         names: set[str] = set()
         copied: dict[str, str] = {}  # file in the source folder -> file in the group folder
-        for entry in list_files(source):  # the group's own files (ADD-43)
+        for entry in list_files(source):  # the group's own files (ADD-13)
             name = unique_name(names, sanitize_name(entry.name))
             names.add(name)
             UploadedFile.from_model(source, entry.name).copy_to(group_dir / name)
@@ -72,7 +72,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, sub
             member_record = ModelRecord.new(one_line(member.name))
             member_dir = group_dir / unique_dir_name(group_dir, sanitize_name(member_record.title))
             uploads = [UploadedFile.from_model(member.source, f.name) for f in all_model_files(member.source)]
-            new = write_model(member_dir, member_record, uploads, [], keywords=[label],  # ADD-06, ADD-27
+            new = write_model(member_dir, member_record, uploads, [], keywords=[label],  # ADD-06, ADD-08
                               details=member.details)
             copied |= {f"{member.source.name}/{old}": f"{member_dir.name}/{name}" for old, name in new.items()}
         if details:

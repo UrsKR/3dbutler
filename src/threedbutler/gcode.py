@@ -1,8 +1,8 @@
-"""G-code files (SPEC-025): what the slicer wrote into its comments, and the picture it embedded.
+"""G-code files: what the slicer wrote into its comments, and the picture it embedded.
 
 Checked against Creality Print 7.3 (2026-12-23): the slicer name and the pictures sit at the start of the file,
-print time, filament and the settings at its end. Only those two parts are read (GCO-02, GCO-03).
-`.bgcode` (binary) is not read (GCO-05, Q-276).
+print time, filament and the settings at its end. Only those two parts are read (GCO-02, FCP-03).
+`.bgcode` (binary) is not read (FIL-02, Q-276).
 """
 
 import base64
@@ -110,7 +110,7 @@ def print_details(path: Path) -> PrintDetails | None:
 
 
 def gcode_picture(path: Path) -> bytes | None:
-    """GCO-03: the largest PNG picture embedded in a `.gcode` file, or None (none, broken, too large)."""
+    """FCP-03: the largest PNG picture embedded in a `.gcode` file, or None (none, broken, too large)."""
     if not _is_text_gcode(path):
         return None
     parts = _read_parts(path)

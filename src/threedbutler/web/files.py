@@ -48,13 +48,13 @@ async def file_action(request: Request, web: WebDep, library: LibraryDep, entry:
 @router.post("/models/{entry_id}/thumbnail-file")
 @router.post("/groups/{entry_id}/thumbnail-file")
 async def choose_thumbnail_file(request: Request, web: WebDep, library: LibraryDep, entry: EntryDep):
-    """DET-09, GRP-14: an STL, 3MF or OBJ or an image (SPEC-046 IMG-02) of the model, or of the group or a member;
-    empty for the automatic choice. Saved at once; only this field is written, read fresh from the record (D-7)."""
+    """DET-09, GRP-14: an STL, 3MF or OBJ or an image of the model, or of the group or a member;
+    empty for the automatic choice. Saved at once; only this field is written, read fresh from the record (DET-09, MOD-09)."""
     form = await request.form()
     name = str(form.get("name", ""))
     shown = str(form.get("shown", "")) or name
     grouping = str(form.get("group", "type"))  # DET-18: how the files of a model are grouped
-    gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(entry.directory / name)  # GCO-10, GCO-11
+    gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(entry.directory / name)  # DET-09
     if name and not ((can_be_thumbnail(name) or gcode_picture_file) and name in {f.name for f in entry.all_files}):
         return entry_page(web, request, library, entry, 400, f"{name} is not an {preview_types_text()} file or an "
                                                              f"image of this {entry.record.NOUN}.", grouping=grouping)

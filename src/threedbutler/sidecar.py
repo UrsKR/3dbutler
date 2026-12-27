@@ -1,4 +1,4 @@
-"""The sidecar file `3dbutler.json` (LIB-04, SPEC-002)."""
+"""The sidecar file `3dbutler.json` (LIB-04; specs/areas/library.md)."""
 
 import json
 import os
@@ -91,7 +91,7 @@ class Record:
 
     @classmethod
     def read(cls, path: Path, strict: bool = True) -> Self:
-        """strict=False only for records from outside, whose wrong values the caller leaves out (SPEC-050 CLN-17)."""
+        """strict=False only for records from outside, whose wrong values the caller leaves out (CLN-17)."""
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -104,7 +104,7 @@ class Record:
 @dataclass
 class ModelRecord(Record):
     # Without original_title, dropped on 2026-12-15 (Q-104), and metadata_fetched_at, dropped on 2026-12-17
-    # (SPEC-002 MOD-10, Q-137).
+    # (MOD-07, Q-137).
     KNOWN = ("id", "title", "description", "keywords", "source_urls", "creator_name",
              "license", "preview_file", "file_info", "created_at", "updated_at")
     NOUN = "model"

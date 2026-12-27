@@ -1,5 +1,4 @@
-# SPEC-038: downloadable applications (APP-01, APP-02, APP-05; ADR-0003): macOS (8d), Windows (8e),
-# Linux as a Flatpak (8f).
+# Downloadable applications (APP-01, APP-02, APP-05; ADR-0003): macOS, Windows, Linux as a Flatpak.
 # Built only when the user publishes a release (Q-141). Started by hand (workflow_dispatch), it builds
 # and checks without attaching anything.
 name: Release applications
@@ -99,7 +98,7 @@ jobs:
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --
           "build/threedbutler-app/windows/app/src/3D Butler.exe" --no-browser
 
-      # SPEC-039 (Q-217): the built application shows its own window (Edge WebView2 of the build machine)
+      # APP-05 (Q-217): the built application shows its own window (Edge WebView2 of the build machine)
       - name: Window check
         run: >
           uv run --no-project --python 3.13 python .github/scripts/smoke_test_app.py --window --
@@ -126,20 +125,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # xvfb: a virtual display for the window check (SPEC-039); desktop-file-utils: the menu entry check
+      # xvfb: a virtual display for the window check; desktop-file-utils: the menu entry check
       - name: Install Flatpak, its builder, the AppStream checker, a virtual display and the menu entry checker
         run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder appstream xvfb desktop-file-utils
 
-      # The software centre's name and version for 3D Butler (SPEC-038, check of 8f)
+      # The software centre's name and version for 3D Butler
       - name: Check the AppStream metadata
         run: appstreamcli validate --no-net src/threedbutler/io.github.urskr.threedbutler-app.metainfo.xml
 
-      # SPEC-055 Q-265: the file lives in the package; the Flatpak module (pyproject.toml) takes it from
+      # Q-265: the file lives in the package; the Flatpak module (pyproject.toml) takes it from
       # Briefcase's copy of the application's sources
       - name: Put the AppStream metadata next to the application's sources
         run: cp src/threedbutler/io.github.urskr.threedbutler-app.metainfo.xml src/threedbutler_app/
 
-      # Briefcase wants the icons as PNG files named by size (SPEC-038 decisions for 8f)
+      # Briefcase wants the icons as PNG files named by size
       - name: Prepare the icons
         run: |
           mkdir -p build/flatpak-icons
@@ -185,7 +184,7 @@ jobs:
           grep -qx 'Categories=Graphics;Viewer;Engineering;' "$entry"
           desktop-file-validate "$entry"
 
-      # SPEC-039 decisions for 10c: which libraries the bundled packages (Qt) need and the runtime lacks;
+      # Which libraries the bundled packages (Qt) need and the runtime lacks;
       # a report only, it never fails the job
       - name: Report missing libraries
         run: >
@@ -205,7 +204,7 @@ jobs:
           sh -c 'exec flatpak run --env=THREEDBUTLER_CONFIG_DIR="$THREEDBUTLER_CONFIG_DIR"
           --env=THREEDBUTLER_CACHE_DIR="$THREEDBUTLER_CACHE_DIR" io.github.urskr.threedbutler-app --no-browser'
 
-      # SPEC-039 (Q-217, decisions for 10c): the installed application shows its own window (Qt) on a
+      # APP-05 (Q-217): the installed application shows its own window (Qt) on a
       # virtual display; the build machine has no GPU, which the window check does not need
       - name: Window check
         env:

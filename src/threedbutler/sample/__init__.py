@@ -1,4 +1,4 @@
-"""The sample model of a new library (SPEC-052 GDE-07 to GDE-11).
+"""The sample model of a new library (GDE-07 to GDE-09, GDE-11).
 
 3DBenchy.3mf is the publisher's file, unchanged: https://github.com/CreativeTools/3DBenchy, Single-part/3DBenchy.3mf,
 CC0 1.0 (https://www.3dbenchy.com/license/).

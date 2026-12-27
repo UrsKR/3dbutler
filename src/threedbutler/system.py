@@ -1,8 +1,8 @@
-"""Platform layer: handing files to the operating system (SPEC-003 FIL-09, FIL-10, FIL-11; NFR-04) and
-system dialogs (SPEC-016 LCH-09).
+"""Platform layer: handing files to the operating system (FIL-09, FIL-10, FIL-11; NFR-04) and
+system dialogs (LCH-09).
 
 macOS commands are verified; the Windows and Linux commands are tested only with
-simulated platforms until SPEC-028 (to verify, P-03).
+simulated platforms (to verify, P-03).
 """
 
 import html
@@ -82,7 +82,7 @@ class SystemOpener:
 
 
 def error_dialog_command(message: str, platform: str = sys.platform) -> list[str] | None:
-    """SPEC-016 LCH-09: command showing a failed start in a system dialog.
+    """LCH-09: command showing a failed start in a system dialog.
 
     None on Windows (a message box through the system library, see show_error_dialog) and where no dialog
     program is installed.
@@ -91,7 +91,7 @@ def error_dialog_command(message: str, platform: str = sys.platform) -> list[str
         text = message.replace("\\", "\\\\").replace('"', '\\"')
         script = f'display dialog "{text}" with title "3D Butler" buttons {{"OK"}} default button "OK" with icon stop'
         return ["osascript", "-e", script]
-    if platform == "linux":  # decision 8c: KDE's dialog program, else GNOME's; none means the log file only
+    if platform == "linux":  # KDE's dialog program, else GNOME's; none means the log file only
         if shutil.which("kdialog"):
             return ["kdialog", "--title", "3D Butler", "--error", message]
         if shutil.which("zenity"):

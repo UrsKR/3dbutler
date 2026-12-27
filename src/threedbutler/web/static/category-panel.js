@@ -1,5 +1,5 @@
 /*
- * SPEC-048 DEP-14 to DEP-16, DEP-19: change a category path in a panel: a field with the whole path, the
+ * DEP-14 to DEP-16, DEP-19: change a category path in a panel: a field with the whole path, the
  * existing paths as suggestions (DEP-06), a line that says in a word what saving will do or, in red, why it would
  * be refused, and "Save" and "Cancel". Enter saves; Escape and "Cancel" close without saving and return the focus to
  * the button that opened the panel. A click outside closes it only while nothing was changed (INE-33, Q-441). The
@@ -8,11 +8,11 @@
  * Three places open it:
  *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
  *    the level at its new place;
- *  - the category on a model's or a group's details page moves it (DEP-16, SPEC-062 TRL-05); the page is then
+ *  - the category on a model's or a group's details page moves it (DEP-16, TRL-05); the page is then
  *    shown again;
  *  - the category on a card or list row of the overview moves the model or group (DEP-19); the card then shows
- *    its new path and stays until the overview is reloaded or filtered again (Q-306, as SPEC-051 KWO-05).
- * Without this script the categories stay plain text (as KWO-06).
+ *    its new path and stays until the overview is reloaded or filtered again (Q-306, INE-07).
+ * Without this script the categories stay plain text (INE-13).
  */
 (function () {
   "use strict";
@@ -164,7 +164,7 @@
   document.addEventListener("keydown", (event) => {
     if (!open) return;
     if (event.key === "Escape") { event.preventDefault(); close(true); return; }
-    if (event.key === "Enter" && (event.target === open.input || event.metaKey || event.ctrlKey)) {  // SPEC-061 DLG-09
+    if (event.key === "Enter" && (event.target === open.input || event.metaKey || event.ctrlKey)) {  // INE-05
       event.preventDefault();
       save(open);
     }

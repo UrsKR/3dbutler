@@ -1,4 +1,4 @@
-"""Fixing the folder problems that the overview lists (specs/areas/library.md)."""
+"""Fixing the folder problems that the overview lists (specs/areas/sorting.md)."""
 
 from pathlib import Path
 
@@ -101,7 +101,7 @@ def is_noted(library, key: str, name: str, separate: bool) -> bool:
 
 
 async def forget_note(library, key: str, name: str, separate: bool) -> tuple[Messages, list[Path]]:
-    """SPEC-060 SPL-11, SPEC-050 CLN-06, CLN-12; also the folders in which new models are adopted."""
+    """CLN-29; also the folders in which new models are adopted."""
     folder = library.root / key
     try:
         await run_in_threadpool(ask_again, folder, name, separate)

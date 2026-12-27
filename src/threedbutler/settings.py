@@ -1,4 +1,4 @@
-"""Settings (SPEC-011): stored as JSON in the OS-specific user configuration directory."""
+"""Settings (specs/areas/settings.md): stored as JSON in the OS-specific user configuration directory."""
 
 import json
 import os
@@ -16,8 +16,8 @@ DAMAGED_FILE = "settings-damaged.json"  # SET-21
 DEFAULT_PORT = 8765
 CONFIG_DIR_ENV = "THREEDBUTLER_CONFIG_DIR"
 CACHE_DIR_ENV = "THREEDBUTLER_CACHE_DIR"
-APPEARANCES = ("light", "dark", "system")  # SPEC-032 APP-01; "system" is the default (APP-02)
-VERSION_BEFORE_WHATS_NEW = "1.0.0"  # SPEC-055 Q-270: settings without a last seen version
+APPEARANCES = ("light", "dark", "system")  # APR-01; "system" is the default
+VERSION_BEFORE_WHATS_NEW = "1.0.0"  # Q-270: settings without a last seen version
 
 
 class SettingsError(Exception):
@@ -29,11 +29,11 @@ class Settings:
     library_root: Path | None
     port: int = DEFAULT_PORT
     appearance: str = "system"
-    system_cursor: bool = False  # SPEC-063 INE-15: the hand of the system in place of the pen
-    # SPEC-055 NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
+    system_cursor: bool = False  # INE-15: the hand of the system in place of the pen
+    # NEW-02, NEW-05: new settings have seen the running version (no "What's new" on first start)
     last_seen_version: str = __version__
-    guide_seen: bool = True  # SPEC-052 GDE-01, GDE-06: False only from the first start until the dialog is closed
-    page_guide_seen: bool = True  # GDE-15: the same for the box on a model's page
+    guide_seen: bool = True  # GDE-01: False only from the first start until the dialog is closed
+    page_guide_seen: bool = True  # GDE-01: the same for the box on a model's page
 
 
 def default_config_dir() -> Path:
@@ -177,7 +177,7 @@ def validate_library_root(path: Path | None) -> str | None:
 
 
 def library_root_notice(path: Path | None) -> str | None:
-    """SET-16: which directories will be created on save, or None."""
+    """SET-15: which directories will be created on save, or None."""
     if not path or path.exists() or _creation_problem(path):
         return None
     names = ", ".join(str(d) for d in missing_directories(path))

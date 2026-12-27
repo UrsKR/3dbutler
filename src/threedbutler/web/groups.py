@@ -35,7 +35,7 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
     members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                for m in group.member_models]
-    # SPEC-045 PNF-02: per member, and the group's own files like a member (Q-284)
+    # PNF-02: per member, and the group's own files like a member (Q-284)
     labels = shown_part_names(group.files, group.record.file_info)
     for m in group.member_models:
         labels |= {f"{m.directory.name}/{name}": part
@@ -45,7 +45,7 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
                       tidy=tidy_names(group.directory, group.record), tidied_along=tidied_along(group.directory),  # GRP-16
                       status_code=status_code, group=group, members=members, error=error,
                       category_paths=path_choices(library),  # DEP-16
-                      group_removed=request.query_params.get("group_removed"),  # SPEC-035 MEM-01 (Q-135)
+                      group_removed=request.query_params.get("group_removed"),  # MEM-01 (Q-135)
                       shown=None if shows_picture else shown, shown_picture=shown if shows_picture else None,
                       thumbnail_file=source or picture, thumbnail_chosen=chosen,  # PRV-14, PRV-15
                       gcode_pictures=gcode_pictures, picture_program=picture_program,
@@ -60,7 +60,7 @@ def group_details(request: Request, web: WebDep, library: LibraryDep, group: Gro
 
 @router.get("/groups/{group_id}/member-folders")
 def group_member_folders_preview(request: Request, web: WebDep, group: GroupDep):
-    """SPEC-043 OWN-06, SPEC-063 INE-17: the members to be created, and what stays with the group."""
+    """GRP-35, INE-17: the members to be created, and what stays with the group."""
     plan = plan_member_folders(group.directory)
     if not plan:
         return edit_page(web, request, group, 400, "The group has no model files of its own.")
@@ -70,12 +70,12 @@ def group_member_folders_preview(request: Request, web: WebDep, group: GroupDep)
 
 @router.post("/groups/{group_id}/member-folders")
 async def group_member_folders(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
-    """SPEC-043: the group's own model files into new member folders; after the preview (OWN-06)."""
+    """GRP-32: the group's own model files into new member folders; after the preview (GRP-35)."""
     if not plan_member_folders(group.directory):
         return edit_page(web, request, group, 400, "The group has no model files of its own.")
     try:
         await run_in_threadpool(create_member_folders, group.directory)
-    except FixError as exc:  # OWN-07: the page shows the state on disk
+    except FixError as exc:  # GRP-36: the page shows the state on disk
         web.state.add(group.directory)
         return edit_page(web, request, library.get_group(group.id), 500, str(exc))
     web.state.add(group.directory)

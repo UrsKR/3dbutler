@@ -1,4 +1,4 @@
-{# SPEC-004 ADD-24, ADD-28: polled every second while the import runs #}
+{# ADD-24, ADD-28: polled every second while the import runs #}
 <div id="bulk-status"{% if not finished %} hx-get="/models/bulk-import/progress" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
   {% if not finished %}
   <p role="status">Importing: {{ job.done }} of {{ job.total|plural("folder") }} done.</p>
@@ -8,14 +8,14 @@
   {% else %}
   <h2>Import {{ "stopped" if job.stopped else "finished" }}</h2>
   {% if job.stopped %}<p class="error" role="alert">The library folder {{ job.root }} cannot be reached any more. {{ job.not_tried|plural("folder") }} {{ "was" if job.not_tried == 1 else "were" }} not imported; as soon as the library is there again, you can import {{ "it" if job.not_tried == 1 else "them" }} with &ldquo;Add folder&rdquo;.</p>{% endif %}
-  <p role="status">{% if job.imported_groups %}{# SPEC-014 GRP-31 #}{{ job.imported_groups|length|plural("group") }} {{ "was" if job.imported_groups|length == 1 else "were" }} imported: {% for rel, directory, members in job.imported_groups %}{{ directory.name }} ({{ members|plural("member") }}){{ ", " if not loop.last }}{% endfor %}. {% set total = job.imported_groups|sum(attribute=2) %}{% if not job.member_details %}Their members are labelled &ldquo;auto-adopted&rdquo;.{% elif job.member_details == total %}The members kept their details.{% else %}{{ job.member_details|plural("member") }} kept {{ "its" if job.member_details == 1 else "their" }} details; the others are labelled &ldquo;auto-adopted&rdquo;.{% endif %}{% endif %}
+  <p role="status">{% if job.imported_groups %}{# ADD-24 #}{{ job.imported_groups|length|plural("group") }} {{ "was" if job.imported_groups|length == 1 else "were" }} imported: {% for rel, directory, members in job.imported_groups %}{{ directory.name }} ({{ members|plural("member") }}){{ ", " if not loop.last }}{% endfor %}. {% set total = job.imported_groups|sum(attribute=2) %}{% if not job.member_details %}Their members are labelled &ldquo;auto-adopted&rdquo;.{% elif job.member_details == total %}The members kept their details.{% else %}{{ job.member_details|plural("member") }} kept {{ "its" if job.member_details == 1 else "their" }} details; the others are labelled &ldquo;auto-adopted&rdquo;.{% endif %}{% endif %}
     {% if job.imported or not job.imported_groups %}{{ job.imported|length|plural("model") }} {{ "was" if job.imported|length == 1 else "were" }} imported{% if job.imported and not job.with_details %} and labelled &ldquo;auto-adopted&rdquo;{% elif job.with_details and job.with_details == job.imported|length %} with {{ "its" if job.with_details == 1 else "their" }} details{% elif job.with_details %}: {{ job.with_details }} with {{ "its" if job.with_details == 1 else "their" }} details, {{ job.imported|length - job.with_details }} labelled &ldquo;auto-adopted&rdquo;{% endif %}.{% endif %}
     {% if job.not_selected %}{{ job.not_selected|plural("folder") }} {{ "was" if job.not_selected == 1 else "were" }} not selected.{% endif %}</p>
   {% if job.errors %}
   <div class="error" role="alert"><p>{{ job.errors|length|plural("folder") }} could not be imported:</p>
     <ul>{% for rel, reason in job.errors %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul></div>
   {% endif %}
-  {% if job.not_taken_over %}{# SPEC-050 CLN-17 #}
+  {% if job.not_taken_over %}{# CLN-17 #}
   <p>Details that were not taken over:</p>
   <ul>{% for rel, text in job.not_taken_over %}<li><code>{{ rel }}</code>: {{ text }}</li>{% endfor %}</ul>
   {% endif %}

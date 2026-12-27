@@ -1,7 +1,7 @@
 """Reading the library from disk and the in-memory index.
 
-SPEC-001 (reading part), SPEC-017 (categories derived from location),
-SPEC-005 (search, filters, sorting). Reading never writes anything (LIB-12).
+specs/areas/library.md, categories.md (from the location), folder-kinds.md (models, groups, unclear folders) and
+overview.md (search, filters, sorting). Reading never writes anything (LIB-12).
 """
 
 import os
@@ -46,32 +46,32 @@ class LibraryNotFound(Exception):
         self.reason = reason
 
 
-# SPEC-004 D-16: why a folder without a record is not adopted; also the reasons in the list of "Add folder"
+# ADD-50: why a folder without a record is not adopted; also the reasons in the list of "Add folder"
 HOLDS_MODELS = "has model files of its own and models in its sub-folders"
 INSIDE_FOLDER = "inside a folder that has model files of its own"
 
 
 class ProblemKind(Enum):
-    """In display order (SPEC-004 D-12). The first ones keep folders out of the library: nested ones (LIB-13, D-16),
-    ADOPTION_FAILED (ADD-07). ("Needs sorting", CAT-08, was withdrawn with SPEC-048 DEP-01.)"""
+    """In display order (ADD-07). The first ones keep folders out of the library: nested ones (LIB-13),
+    ADOPTION_FAILED (ADD-50)."""
 
     NESTED = f"Not adopted: {HOLDS_MODELS}"
     INSIDE_NESTED = f"Not adopted: {INSIDE_FOLDER}"
     INNER_MODEL = "Not shown: a model inside another model"
-    NESTED_GROUP = "Group folder inside a group or model folder"  # SPEC-014 GRP-10, Q-115
+    NESTED_GROUP = "Group folder inside a group or model folder"  # GRP-10, Q-115
     ADOPTION_FAILED = "Could not be adopted"
     UNREADABLE = "Cannot be read"  # Q-433
     INVALID_SIDECAR = "Details cannot be read"  # Q-439
     DUPLICATE_ID = "Not shown: a copy with the same ID as another model"
-    GROUP_WITHOUT_MEMBERS = "Group without members"  # SPEC-014 GRP-26
+    GROUP_WITHOUT_MEMBERS = "Group without members"  # GRP-26
     LOOSE_FILES = "Files outside any model folder"
     ONLY_OTHER_FILES = f"Folder with only other files, no {model_types_text()}"
     EMPTY_FOLDER = "Empty folder"
     ODD_NAME = "Folder name with leading or trailing spaces, or characters not allowed on other systems"
 
 
-CREATE_MODELS = "create-models"  # SPEC-041 FIX-01
-DELETE_FOLDER = "delete-folder"  # SPEC-041 FIX-02
+CREATE_MODELS = "create-models"  # FIX-01
+DELETE_FOLDER = "delete-folder"  # FIX-02
 
 
 @dataclass
@@ -79,7 +79,7 @@ class Problem:
     kind: ProblemKind
     path: Path
     detail: str = ""
-    fix: str = ""  # SPEC-041: the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
+    fix: str = ""  # the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
 
     @property
     def folder_exists(self) -> bool:
@@ -88,17 +88,17 @@ class Problem:
 
 
 class Reason(Enum):
-    """Why a folder is unclear (SPEC-050)."""
+    """Why a folder is unclear (CLN-25)."""
 
-    OWN_FILES = "own files"  # U1: model files of its own and sub-folders with model files
-    KINDS = "kinds"  # U2: its sub-folders are named after kinds of files
-    INNER_MODEL = "inner model"  # U3: a model with other models in it
-    MODELS = "models"  # U4: like U2, but its sub-folders are models already; they stay in the library meanwhile
+    OWN_FILES = "own files"  # model files of its own and sub-folders with model files
+    KINDS = "kinds"  # its sub-folders are named after kinds of files
+    INNER_MODEL = "inner model"  # a model with other models in it
+    MODELS = "models"  # like KINDS, but its sub-folders are models already; they stay in the library meanwhile
 
 
 @dataclass
 class Question:
-    """SPEC-050 CLN-01: a folder the user is asked about before anything is done with it."""
+    """CLN-01: a folder the user is asked about before anything is done with it."""
 
     path: Path
     reason: Reason
@@ -124,7 +124,7 @@ def filter_keys(files: list[FileEntry]) -> set[str]:
 
 
 class Entry:
-    """What a model and a group in the index have in common: what the overview shows and searches (SPEC-014 GRP-04)."""
+    """What a model and a group in the index have in common: what the overview shows and searches (GRP-04)."""
 
     record: ModelRecord | GroupRecord
     path: tuple[str, ...]
@@ -175,9 +175,9 @@ class Entry:
 class ModelEntry(Entry):
     record: ModelRecord
     directory: Path
-    path: tuple[str, ...]  # the category path: the folders above (SPEC-048 DEP-01; a member: its group's)
+    path: tuple[str, ...]  # the category path: the folders above (CAT-01; a member: its group's)
     files: list[FileEntry]
-    group: str | None = None  # id of the group the model is a member of (SPEC-014 GRP-10)
+    group: str | None = None  # id of the group the model is a member of (GRP-10)
     is_group = False
 
     @property
@@ -200,18 +200,18 @@ class ModelEntry(Entry):
 
     @property
     def is_own_creation(self) -> bool:
-        """SPEC-031 OWN-01: the creator is the reserved value."""
+        """OWN-01: the creator is the reserved value."""
         return is_own_creation(self.record.creator_name)
 
 
 @dataclass
 class GroupEntry(Entry):
-    """A group folder (SPEC-014 GRP-01); its members are models (Q-127). Search and filters see the group and its
+    """A group folder (GRP-01); its members are models (Q-127). Search and filters see the group and its
     members together."""
 
     record: GroupRecord
     directory: Path
-    path: tuple[str, ...]  # the category path (SPEC-048 DEP-01)
+    path: tuple[str, ...]  # the category path (CAT-01)
     files: list[FileEntry]  # the group's own files
     members: list[str] = field(default_factory=list)  # model ids
     member_models: list["ModelEntry"] = field(default_factory=list)  # in title order, kept by the Library
@@ -243,7 +243,7 @@ class GroupEntry(Entry):
 
     @property
     def is_own_creation(self) -> bool:
-        """SPEC-031 OWN-09, Q-150: at least one member is an own creation."""
+        """OWN-05, Q-150: at least one member is an own creation."""
         return any(m.is_own_creation for m in self.member_models)
 
     @property
@@ -256,13 +256,13 @@ class GroupEntry(Entry):
 class ScanResult:
     models: list[ModelEntry] = field(default_factory=list)
     problems: list[Problem] = field(default_factory=list)
-    candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts (SPEC-004 ADD-02)
+    candidates: list[Path] = field(default_factory=list)  # folders a rescan adopts (ADD-02)
     not_adoptable: int = 0  # candidates reported as nested (ADD-07 a)
     groups: list[GroupEntry] = field(default_factory=list)
     empty_groups: list[GroupEntry] = field(default_factory=list)  # a rescan removes them (GRP-26)
-    ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), SPEC-060 SPL-11;
-    # without a name, the folder itself (SPEC-050 CLN-06)
-    questions: list[Question] = field(default_factory=list)  # in path order (SPEC-050 CLN-01)
+    ignored: list[tuple[Path, str]] = field(default_factory=list)  # (folder, file name), CLN-06;
+    # without a name, the folder itself (CLN-06)
+    questions: list[Question] = field(default_factory=list)  # in path order (CLN-01)
     separate: list[Path] = field(default_factory=list)  # folders whose models are kept separate (CLN-12)
     unreadable: list[tuple[Path, str]] = field(default_factory=list)  # folders that may not be read, with the reason
 
@@ -277,9 +277,9 @@ def check_root(root: Path) -> None:
 
 
 def list_files(directory: Path) -> list[FileEntry]:
-    """Files directly in a folder, without records, hidden and ignored files (FIL-03, SPEC-060 SPL-11)."""
+    """Files directly in a folder, without records, hidden and ignored files (LIB-18, CLN-06)."""
     entries = []
-    ignored = ignored_files(directory)  # SPEC-060 SPL-11
+    ignored = ignored_files(directory)  # CLN-06
     for entry in os.scandir(directory):
         if not entry.is_file() or entry.name in RECORD_NAMES or is_ignored(entry.name) or entry.name in ignored:
             continue
@@ -294,7 +294,7 @@ def list_files(directory: Path) -> list[FileEntry]:
 
 
 def model_folders(directory: Path) -> tuple[list[str], list[str]]:
-    """SPEC-059 SUB-01: the sub-folders of a model at any depth, and those left out because they have a record of
+    """SUB-01: the sub-folders of a model at any depth, and those left out because they have a record of
     their own; as paths in the model folder with "/"."""
     own, left_out = [], []
     for current, dirs, _ in os.walk(directory):
@@ -302,7 +302,7 @@ def model_folders(directory: Path) -> tuple[list[str], list[str]]:
         kept = []
         for name in sorted((d for d in dirs if not is_ignored(d)), key=str.casefold):
             path = (inside / name).as_posix()
-            if folder_ignored(directory / path):  # SPEC-050 CLN-06
+            if folder_ignored(directory / path):  # CLN-06
                 continue
             if any(os.path.isfile(directory / path / record) for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
                 left_out.append(path)
@@ -314,7 +314,7 @@ def model_folders(directory: Path) -> tuple[list[str], list[str]]:
 
 
 def model_files(directory: Path, strict: bool = True) -> list[FileEntry]:
-    """SPEC-059 SUB-01, SUB-07: the files of a model: those directly in its folder, then those in its sub-folders,
+    """SUB-01: the files of a model: those directly in its folder, then those in its sub-folders,
     named by their path in the model folder ("Base/base.stl"). Raises OSError if a sub-folder cannot be read; without
     strict, it is left out: the library is shown nevertheless and reports it (Q-433)."""
     files = list_files(directory)
@@ -330,7 +330,7 @@ def model_files(directory: Path, strict: bool = True) -> list[FileEntry]:
 
 
 def all_model_files(directory: Path) -> list[FileEntry]:
-    """As model_files, with the files of the models and groups inside: the folder as one model (SPEC-050 CLN-10)."""
+    """As model_files, with the files of the models and groups inside: the folder as one model (CLN-10)."""
     files = model_files(directory)
     for folder in model_folders(directory)[1]:
         files.extend(FileEntry(f"{folder}/{f.name}", f.category, f.size, f.modified)
@@ -351,11 +351,11 @@ def is_record_name(name: str) -> bool:
 class _Folder:
     path: Path
     sidecar: bool
-    group: bool  # has a group record (SPEC-014 GRP-09)
+    group: bool  # has a group record (GRP-09)
     model_files: int
     other_files: int
     subfolders: int
-    ignored: list[str]  # files the user told 3D Butler to ignore (SPEC-060 SPL-11)
+    ignored: list[str]  # files the user told 3D Butler to ignore (CLN-06)
 
 
 def _odd_name(name: str) -> bool:
@@ -370,7 +370,7 @@ def _path_order(path: Path) -> list[str]:
     return [part.casefold() for part in path.parts]
 
 
-# SPEC-050 U2: the file formats and words that name a kind of file rather than a model, as whole words
+# CLN-25: the file formats and words that name a kind of file rather than a model, as whole words
 _KINDS = re.compile(r"(?<![^\W_])(?:" + "|".join(sorted(
     {re.escape(key) for ext, (_, _, label) in FILE_TYPES.items() for key in (ext[1:], label.lower())}
     | {"supported", "unsupported", "presupported"})) + r")s?(?![^\W_])", re.IGNORECASE)
@@ -387,8 +387,8 @@ class _Folders:
     def __init__(self, root: Path, top: Path | None):
         self.root = root
         self.all: list[_Folder] = []
-        self.left_out: list[tuple[Path, str]] = []  # ignored folders (SPEC-050 CLN-06)
-        self.separate: set[Path] = set()  # SPEC-050 CLN-12
+        self.left_out: list[tuple[Path, str]] = []  # ignored folders (CLN-06)
+        self.separate: set[Path] = set()  # CLN-12
         self.unreadable: list[tuple[Path, str]] = []  # Q-433
         for current, dirs, files in os.walk(top or root, onerror=self._not_read):
             dirs[:] = sorted(d for d in dirs if not is_ignored(d))
@@ -402,7 +402,7 @@ class _Folders:
         """False if the folder is ignored, with everything in it."""
         noted: set[str] = set()
         if IGNORE_NAME in files:
-            if path != self.root and folder_ignored(path):  # SPEC-050 CLN-06
+            if path != self.root and folder_ignored(path):  # CLN-06
                 self.left_out.append((path, ""))
                 return False
             noted = ignored_files(path)
@@ -416,7 +416,7 @@ class _Folders:
 
     @property
     def ignored(self) -> list[tuple[Path, str]]:
-        """SPEC-060 SPL-11, SPEC-050 CLN-06: ignored folders and files."""
+        """CLN-29: ignored folders and files."""
         return sorted([*self.left_out, *((f.path, name) for f in self.all for name in f.ignored)],
                       key=lambda entry: (_path_order(entry[0]), entry[1].casefold()))
 
@@ -431,9 +431,9 @@ class _Layout:
         self.models = {f.path for f in below if f.sidecar}
         self.records = {f.path for f in below if f.group and not f.sidecar}  # a sidecar wins
         with_files = {f.path for f in below if f.model_files}
-        # Models and candidates; the files of a group folder do not make it one (GRP-09, G-3)
+        # Models and candidates; the files of a group folder do not make it one (GRP-09)
         first = self.models | (with_files - self.records)
-        self.groups = {p for p in self.records  # GRP-08, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
+        self.groups = {p for p in self.records  # GRP-01, GRP-10, Q-115; at any depth (DEP-04); no guessing (Q-291)
                        if not self.inside(p, first) and not self.inside(p, self.records)}
         self.units = self.models | (with_files - self.groups)
         self.over_units = _above(root, self.units)
@@ -448,7 +448,7 @@ class _Layout:
         return any(p in outer for p in path.parents if p.is_relative_to(self.root) and p != self.root)
 
     def by_kind(self, path: Path) -> Reason | None:
-        """SPEC-050 U2, U4: sub-folders named after kinds of files, without records or with models among them."""
+        """CLN-25: sub-folders named after kinds of files, without records or with models among them."""
         found = self.parts.get(path, [])
         if len(found) < 2 or not all(_KINDS.search(p.name) for p in found) or path in self.separate:
             return None
@@ -468,7 +468,7 @@ class _Scan:
         self.folders = _Folders(root, top)
         self.layout = _Layout(self.folders)
         self.asked: set[Path] = set()  # nothing in these is looked at until the user has answered
-        self.undecided: set[Path] = set()  # U4
+        self.undecided: set[Path] = set()  # Reason.MODELS
         self.seen_ids: dict[str, Path] = {}
         self.result = ScanResult(unreadable=self.folders.unreadable, ignored=self.folders.ignored,
                                  separate=sorted(self.folders.separate, key=_path_order))
@@ -480,7 +480,7 @@ class _Scan:
             if folder.path == self.root:
                 self._library_folder(folder)
             elif self.layout.inside(folder.path, self.asked):
-                continue  # only the highest folder is asked about (SPEC-050 CLN-01, CLN-09)
+                continue  # only the highest folder is asked about (CLN-01, ADD-50)
             elif folder.path in self.layout.records:
                 self._group(folder)
             elif not self._part_of_another(folder):
@@ -537,7 +537,7 @@ class _Scan:
 
     def _part_of_another(self, folder: _Folder) -> bool:
         """LIB-13: a model counts as nested only inside another model, a candidate inside another candidate; a folder
-        without a record inside a model belongs to it (SPEC-059 SUB-01)."""
+        without a record inside a model belongs to it (SUB-01)."""
         path, layout = folder.path, self.layout
         if folder.sidecar:
             if layout.inside(path, layout.models):
@@ -559,7 +559,7 @@ class _Scan:
         record = self._read(path, read_sidecar)
         if record is None:
             return
-        group = path.parent if path.parent in self.layout.groups else None  # a member (GRP-08, GRP-10)
+        group = path.parent if path.parent in self.layout.groups else None  # a member (GRP-01, GRP-10)
         self.result.models.append(make_entry(self.root, path, record, group))
         if path in self.layout.over_models:
             self._ask(path, Reason.INNER_MODEL)
@@ -575,7 +575,7 @@ class _Scan:
                 self.result.candidates.append(path)
             elif path not in layout.over_records:
                 self._ask(path, Reason.OWN_FILES)
-            else:  # LIB-13; SPEC-041 Q-190: a category; its loose files can get model folders
+            else:  # LIB-13; Q-190: a category; its loose files can get model folders
                 self._report(ProblemKind.NESTED, path, fix=CREATE_MODELS)
                 self.result.not_adoptable += 1
         elif kind:
@@ -598,16 +598,16 @@ class _Scan:
 
 
 def scan_library(root: Path, top: Path | None = None) -> ScanResult:
-    """Read the library: models (directories with a sidecar), groups (folders with a group record, SPEC-014),
-    candidates for adoption (directories with model files but no sidecar, SPEC-004 ADD-01, ADD-02) and
-    everything to report (ADD-07), at any depth (SPEC-048 DEP-01, DEP-04). Only reads. With top, a folder below root,
+    """Read the library: models (directories with a sidecar), groups (folders with a group record),
+    candidates for adoption (directories with model files but no sidecar, ADD-01, ADD-02) and
+    everything to report (ADD-07), at any depth (CAT-01, DEP-04). Only reads. With top, a folder below root,
     only that folder and what is in it."""
     check_root(root)
     return _Scan(root, top).run()
 
 
 def category_path(root: Path, directory: Path) -> tuple[str, ...]:
-    """The category path of a model or group folder: the folders above it (CAT-01, SPEC-048 DEP-01)."""
+    """The category path of a model or group folder: the folders above it (CAT-01)."""
     return tuple(p.strip() for p in directory.relative_to(root).parts[:-1])
 
 
@@ -617,7 +617,7 @@ def make_group_entry(root: Path, directory: Path, record: GroupRecord) -> GroupE
 
 def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path | None = None) -> ModelEntry:
     """Index entry for a model directory; its category path from its location (CAT-01), for a member from its
-    group's (SPEC-014 GRP-08)."""
+    group's (GRP-01)."""
     return ModelEntry(record=record, directory=directory, path=category_path(root, group_dir or directory),
                       files=model_files(directory, strict=False))
 
@@ -626,7 +626,7 @@ def make_entry(root: Path, directory: Path, record: ModelRecord, group_dir: Path
 
 @dataclass
 class CategoryLevel:
-    """A level of the category tree (SPEC-048 DEP-02): its path, the cards at and below it, and those directly
+    """A level of the category tree (DEP-02): its path, the cards at and below it, and those directly
     in it (DEP-03)."""
 
     name: str
@@ -691,7 +691,7 @@ class Library:
         self.refresh()
 
     def refresh(self, adopt: bool = False, within: list[Path] | None = None) -> AdoptionReport:
-        """Read the library again. With adopt (only the rescan button, SPEC-004 ADD-01), new model folders
+        """Read the library again. With adopt (only the rescan button, ADD-01), new model folders
         that can be adopted get a sidecar first (ADD-03); after an answer or a fix, only those in the folders within
         (Q-438). What an interrupted import left is removed (ADD-45)."""
         if adopt:
@@ -702,7 +702,7 @@ class Library:
         report = AdoptionReport(not_adoptable=result.not_adoptable)
         spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
         self.adoption_label = label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
-        if adopt and (result.candidates or result.empty_groups):  # no groups adopted (GRP-11 withdrawn, Q-291)
+        if adopt and (result.candidates or result.empty_groups):  # no groups adopted (Q-291)
             for directory in result.candidates:
                 try:
                     report.adopted.append(discovery.adopt(directory, label).id)
@@ -732,7 +732,7 @@ class Library:
 
     @staticmethod
     def _name_sub_folder_parts(models: list[ModelEntry], adopted: set[str]) -> list[str]:
-        """SPEC-059 SUB-03: files in sub-folders get their part name once, also in existing records; the date of
+        """SUB-03: files in sub-folders get their part name once, also in existing records; the date of
         change stays. Returns the titles of the existing models that gained model files this way (SUB-09)."""
         gained = []
         for model in models:
@@ -760,7 +760,7 @@ class Library:
         return sorted([*(m for m in self.models if not m.group), *self.groups], key=lambda e: _sort_key(e.title))
 
     def problem_groups(self) -> list[tuple[ProblemKind, list[Problem]]]:
-        """D-12: problems grouped by reason, in the order of ProblemKind."""
+        """ADD-07: problems grouped by reason, in the order of ProblemKind."""
         groups: dict[ProblemKind, list[Problem]] = {}
         for problem in self.problems:
             groups.setdefault(problem.kind, []).append(problem)
@@ -777,7 +777,7 @@ class Library:
             entry.group = group.record.id
             if entry.record.id not in group.members:
                 group.members.append(entry.record.id)
-        for other in self.groups:  # SPEC-035 MEM-03: it left its former group
+        for other in self.groups:  # MEM-03: it left its former group
             if other is not group and entry.record.id in other.members:
                 other.members.remove(entry.record.id)
         others = [m for m in self.models if m.record.id != entry.record.id]
@@ -787,7 +787,7 @@ class Library:
         return entry
 
     def add_group(self, directory: Path) -> GroupEntry:
-        """A group imported by 3D Butler, with its members, joins the index without a scan (SPEC-014 GRP-31)."""
+        """A group imported by 3D Butler, with its members, joins the index without a scan (ADD-28)."""
         entry = make_group_entry(self.root, directory, read_group_record(directory))
         self.groups = sorted([*(g for g in self.groups if g.record.id != entry.record.id), entry],
                              key=lambda g: _sort_key(g.record.title))
@@ -797,7 +797,7 @@ class Library:
         return entry
 
     def remove(self, model_id: str) -> None:
-        """A model deleted by 3D Butler leaves the index without a scan (SPEC-029 TRS-02)."""
+        """A model deleted by 3D Butler leaves the index without a scan (TRS-02)."""
         self.models = [m for m in self.models if m.record.id != model_id]
         self._by_id.pop(model_id, None)
         for group in self.groups:
@@ -806,7 +806,7 @@ class Library:
         self._link_groups()
 
     def remove_group(self, group_id: str) -> None:
-        """A group deleted or removed by 3D Butler leaves the index with its members (SPEC-014 GRP-18, GRP-26)."""
+        """A group deleted or removed by 3D Butler leaves the index with its members (TRS-02, GRP-26)."""
         group = self._groups_by_id.pop(group_id, None)
         if group is None:
             return
@@ -832,7 +832,7 @@ class Library:
                ids: set[str] | None = None, own: bool = False, path: list[str] | None = None,
                direct: bool = False) -> list:
         """The overview's cards (GRP-04): models that are no member, and groups, which match with what they and
-        their members have. path is a category path (SPEC-048 DEP-02), direct its "Uncategorized" (DEP-03);
+        their members have. path is a category path (DEP-02), direct its "Uncategorized" (DEP-03);
         category, subcategory and the "without" flags are the first two levels of it, as before."""
         if path is None:
             path = [name for name in (category, subcategory) if name and name.strip()] if not without_category else []
@@ -843,12 +843,12 @@ class Library:
         types = {t.strip().casefold() for t in file_types or [] if t.strip()}
         found = []
         for entry in self.cards:
-            if ids is not None and entry.id not in ids and not (  # SPEC-004 ADD-09
+            if ids is not None and entry.id not in ids and not (  # ADD-09
                     entry.is_group and any(m.id in ids for m in entry.member_models)):
                 continue
             if (wanted or direct) and not _within(entry.path, wanted, direct):
                 continue
-            if own and not entry.is_own_creation:  # SPEC-031 OWN-04
+            if own and not entry.is_own_creation:  # OWN-04
                 continue
             if types and not types & entry.filter_keys:  # one of the selected types (Q-058)
                 continue
@@ -895,7 +895,7 @@ class Library:
         return [(key, label, sum(1 for m in self.cards if key in m.filter_keys)) for key, label in offered]
 
     def own_creation_count(self) -> int:
-        """Cards of own creations for the filter (SPEC-031 OWN-04; a group counts once, Q-130)."""
+        """Cards of own creations for the filter (OWN-04; a group counts once, Q-130)."""
         return sum(1 for card in self.cards if card.is_own_creation)
 
     def keyword_counts(self, cards: bool = False) -> list[tuple[str, int]]:

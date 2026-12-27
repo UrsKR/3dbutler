@@ -1,4 +1,4 @@
-"""The group record `3dbutler-group.json` and the writes a rescan makes for groups (SPEC-014 GRP-09, GRP-11,
+"""The group record `3dbutler-group.json` and the writes a rescan makes for groups (GRP-09,
 GRP-26). Members are ordinary models (Q-127); the group record holds nothing about them."""
 
 from dataclasses import dataclass, field

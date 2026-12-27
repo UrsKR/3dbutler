@@ -17,14 +17,14 @@ router = APIRouter()
 
 
 def group_choices(library: Library, exclude: str | None = None) -> list[tuple[str, str]]:
-    """SPEC-035 MEM-02, MEM-04: the groups to choose from, e.g. ("<id>", "Shelf (Home / Slatwall)")."""
+    """MEM-02, DLG-23: the groups to choose from, e.g. ("<id>", "Shelf (Home / Slatwall)")."""
     return [(g.record.id, f"{g.record.title} ({g.location or 'Uncategorized'})")
             for g in library.groups if g.record.id != exclude]
 
 
 def grouping_page(web: Web, request: Request, library: Library, model, values: dict, status_code: int = 200,
                   error: str | None = None):
-    """SPEC-048 DEP-17: the group targets of a model (SPEC-035 MEM-01 to MEM-03, MEM-08); its category is
+    """MEM-08: the group targets of a model (MEM-01 to MEM-03); its category is
     changed in place (DEP-16)."""
     values = {"target": "", "group": "", "group_title": model.title, **values}
     return web.render(request, "group_model.html", status_code=status_code, model=model, values=values, error=error,
@@ -61,7 +61,7 @@ async def grouping_post(request: Request, web: WebDep, library: LibraryDep, mode
     old_group = library.group_of(model)
     try:
         new_group = None
-        if values["target"] == "new-group":  # SPEC-035 MEM-01; for a member next to its group (Q-135)
+        if values["target"] == "new-group":  # MEM-01; for a member next to its group (Q-135)
             new_group = await run_in_threadpool(start_group, library.root, model.directory, values["group_title"])
             target = new_group / model.directory.name
         elif values["target"] == "group":  # MEM-02, MEM-03

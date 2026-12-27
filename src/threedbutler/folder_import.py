@@ -1,6 +1,6 @@
 """Add folder: copy a single model folder from anywhere on the disk into the library.
 
-SPEC-004 ADD-40 to ADD-47. The source folder is only read, never changed.
+ADD-11, ADD-13, ADD-40, ADD-45 to ADD-47, DEP-12. The source folder is only read, never changed.
 """
 
 import os
@@ -18,16 +18,16 @@ from .text import one_line
 
 @dataclass
 class FolderPreview(WithPath):
-    """What an import would create (ADD-41); its category path (SPEC-048 DEP-06) and levels (DEP-13)."""
+    """What an import would create (DLG-31); its category path (DEP-06) and levels (DEP-13)."""
 
     source: Path
     title: str
     path: tuple[str, ...]
     files: list[FileEntry]
-    skipped_directories: list[str]  # with a record of their own (SPEC-059 SUB-01)
+    skipped_directories: list[str]  # with a record of their own (SUB-01)
     target: Path
     levels: list[Level]
-    details: Details  # what it brings along (SPEC-050 CLN-17)
+    details: Details  # what it brings along (CLN-17)
 
 
 def typed_folder(text: str) -> str:
@@ -64,8 +64,8 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
 
 def values_of(source: Path, title, category, subcategory) -> tuple[str, tuple[str, ...]]:
     """The title and the category path. None for both category and subcategory means "use the proposal"
-    (ADD-42, SPEC-048 DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
-    title = title_of(source) if title is None else one_line(title)  # SPEC-050 CLN-17
+    (DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
+    title = title_of(source) if title is None else one_line(title)  # CLN-17
     if category is None and subcategory is None:
         return title, propose_path(source)
     return title, levels_of(category, subcategory)
@@ -73,13 +73,13 @@ def values_of(source: Path, title, category, subcategory) -> tuple[str, tuple[st
 
 def preview_folder(root: Path, source: Path, title: str | None = None, category: str | None = None,
                    subcategory: str | None = None, group_dir: Path | None = None) -> FolderPreview:
-    """ADD-41, ADD-42: the proposal (or the user's values) and the resulting model directory."""
+    """DLG-31, DEP-12: the proposal (or the user's values) and the resulting model directory."""
     check_root(root)
     check_source(root, source)
     title, path = values_of(source, title, category, subcategory)
     if not title:
         raise ValueError("Please enter a title.")
-    target, _ = plan_target(root, title, path, group_dir)  # SPEC-035 MEM-04
+    target, _ = plan_target(root, title, path, group_dir)  # DLG-23
     return FolderPreview(
         source=source, title=title, path=path, files=model_files(source),
         skipped_directories=model_folders(source)[1],
@@ -92,8 +92,8 @@ def import_folder(root: Path, source: Path, title: str | None = None, category: 
                   subcategory: str | None = None, keywords: list[str] | None = None,
                   group_dir: Path | None = None, whole: bool = False,
                   details: Details | None = None) -> Path:
-    """ADD-43 to ADD-45, SPEC-059 SUB-08: copy the files of source and its sub-folders into a new model directory.
-    whole: with the models inside; the folder needs no model file of its own (SPEC-050 "One model").
+    """ADD-06, ADD-11, ADD-13, ADD-45, SUB-08: copy the files of source and its sub-folders into a new model directory.
+    whole: with the models inside; the folder needs no model file of its own ("One model", CLN-10).
     details: what it brings along, otherwise read here (CLN-17); keywords are for a model without any."""
     check_root(root)
     check_source(root, source, whole)

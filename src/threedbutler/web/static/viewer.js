@@ -1,6 +1,5 @@
 /*
- * 3D view and thumbnails (SPEC-009 PRV-01, PRV-02, PRV-04, PRV-06, PRV-08, PRV-12; decisions D-2, D-4, D-5;
- * SPEC-020 OBJ-02).
+ * 3D view and thumbnails (PRV-01, PRV-04, PRV-06, PRV-12).
  * Shared by the details page (preview.js) and the overview (thumbnails.js).
  */
 import * as THREE from "three";
@@ -11,14 +10,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { unzipSync } from "three/addons/libs/fflate.module.js";
 
 const VIEW_DIRECTION = new THREE.Vector3(1, -1.3, 0.9).normalize();  // front right, from above
-const MODEL_COLOR = 0x8fa3ba;  // colours from 3MF files are deferred (PRV-09)
-export const THUMBNAIL_WIDTH = 400;  // D-2
+const MODEL_COLOR = 0x8fa3ba;  // colours from 3MF files are out of scope (PRV-12)
+export const THUMBNAIL_WIDTH = 400;
 export const THUMBNAIL_HEIGHT = 300;
 
 // PRV-12: values of <model unit> (3MF Core Specification 3.4), in millimetres
 const MM_PER_UNIT = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
 
-/** Millimetres per unit of the 3MF's main model part (D-5); 1 if missing, unknown or unreadable. */
+/** Millimetres per unit of the 3MF's main model part (PRV-12); 1 if missing, unknown or unreadable. */
 function threeMfScale(data) {
   try {
     const bytes = new Uint8Array(data);
@@ -62,7 +61,7 @@ function newRenderer(options) {
   return inPlainWords("this browser cannot show 3D views", () => new THREE.WebGLRenderer(options));
 }
 
-/** Fetch and parse an STL, 3MF or OBJ file; resolves to a group of meshes in millimetres, Z up (D-4, D-5). */
+/** Fetch and parse an STL, 3MF or OBJ file; resolves to a group of meshes in millimetres, Z up (PRV-12). */
 export async function loadModel(url, format) {
   const noAnswer = () => { throw new Error("3D Butler did not answer"); };
   const response = await fetch(url).catch(noAnswer);
@@ -74,7 +73,7 @@ export async function loadModel(url, format) {
     geometry.computeVertexNormals();  // normals stored in STL files are often missing or wrong
     group.add(new THREE.Mesh(geometry, material()));
   } else if (format === "obj") {
-    // OBJ-02, Q-194: millimetres and Z up like STL; materials (.mtl) are ignored, lines and points left out
+    // PRV-12, Q-194: millimetres and Z up like STL; materials (.mtl) are ignored, lines and points left out
     const parsed = inPlainWords("it is not a readable OBJ file",
                                 () => new OBJLoader().parse(new TextDecoder().decode(data)));
     parsed.traverse((node) => {
@@ -114,7 +113,7 @@ export function dispose(object) {
   });
 }
 
-/** Bounding box size as "20 × 20 × 12.5 mm" (PRV-06, D-4). */
+/** Bounding box size as "20 × 20 × 12.5 mm" (PRV-06). */
 export function dimensions(object) {
   const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
   const mm = (value) => String(Math.round(value * 10) / 10);
@@ -144,7 +143,7 @@ function stage(object, aspect) {
   return { scene, camera, center: sphere.center };
 }
 
-/** Interactive view in canvas: rotate, zoom, pan (PRV-01) and reset (PRV-08). */
+/** Interactive view in canvas: rotate, zoom, pan and reset (PRV-01). */
 export function showModel(canvas, object) {
   const renderer = newRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -172,7 +171,7 @@ export function showModel(canvas, object) {
 
 let thumbnailRenderer = null;
 
-/** A PNG of the model in the initial view direction (PRV-04, D-2); disposes the object. */
+/** A PNG of the model in the initial view direction (PRV-04); disposes the object. */
 export async function thumbnailBlob(object) {
   if (!thumbnailRenderer) {
     thumbnailRenderer = newRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -188,7 +187,7 @@ export async function thumbnailBlob(object) {
   });
 }
 
-/** A PNG of an image file, scaled to fit without cropping (SPEC-046 IMG-04); the file is not changed. */
+/** A PNG of an image file, scaled to fit without cropping (IMG-04); the file is not changed. */
 export async function imageThumbnailBlob(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

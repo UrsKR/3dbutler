@@ -88,7 +88,7 @@ async def settings_post(request: Request, web: WebDep):
         current = web.state.settings()
     except SettingsError:
         current = Settings(None)
-    chosen = str(form.get("appearance") or current.appearance)  # APP-07: absent on first start
+    chosen = str(form.get("appearance") or current.appearance)  # APR-01: absent on first start
     forced = "on" in form.getlist("system_cursor") if "system_cursor" in form else current.system_cursor  # INE-15
 
     def refused(error: str):
@@ -108,7 +108,7 @@ async def settings_post(request: Request, web: WebDep):
             created = create_library_root(root)  # SET-15
         except OSError as exc:  # SET-17
             return refused(f"The folder {root} cannot be created: {exc.strerror or exc}")
-    first = not (web.state.config_dir / SETTINGS_FILE).exists() and not web.state.library_override  # SPEC-052 GDE-01
+    first = not (web.state.config_dir / SETTINGS_FILE).exists() and not web.state.library_override  # GDE-01
     try:
         save_settings(web.state.config_dir, replace(
             current, library_root=root, appearance=chosen, system_cursor=forced,
@@ -124,14 +124,14 @@ async def settings_post(request: Request, web: WebDep):
             web.state.fix_messages = [("warning", f"The sample model could not be added: {exc.strerror or exc}")]
     if not web.state.library_override:
         web.app.state.library_root = root
-    target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # SPEC-061 DLG-04
+    target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # DLG-04
     return RedirectResponse(target, status_code=303)
 
 
 @router.post("/settings/launcher")
 async def settings_launcher(request: Request, web: WebDep):
-    """SPEC-016 LCH-06, AC-1: create or remove the launcher of this system; not in the downloaded
-    application (SPEC-038 APP-03)."""
+    """LCH-06: create or remove the launcher of this system; not in the downloaded
+    application."""
     if web.packaged:
         return PlainTextResponse("Not found", status_code=404)
     action = str((await request.form()).get("action", ""))

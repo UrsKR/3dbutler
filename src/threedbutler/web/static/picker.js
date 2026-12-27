@@ -1,5 +1,5 @@
 /*
- * Path picker (SPEC-011 SET-09 to SET-14, ADR-0002).
+ * Path picker (SET-09, SET-11, SET-14, ADR-0002).
  *
  * Path fields only ever call window.pickPath({kind, start}), which resolves to
  * the chosen path or null. This file implements option B, the built-in folder
@@ -38,7 +38,7 @@
       const choose = element("button", { type: "button", class: "primary" }, "Choose this folder");
       footer.append(newFolder, cancel, choose);
       dialog.append(heading, roots, nav, hiddenLabel, list, error, footer);
-      window.threedbutler.showKeys(dialog);  // SPEC-061 DLG-08
+      window.threedbutler.showKeys(dialog);  // DLG-08
       document.body.append(dialog);
 
       let state = { path: null, parent: null };
@@ -130,7 +130,7 @@
 
   window.pickPath = pickPath;
 
-  // --- field bindings and immediate validation (SET-07, SET-09, SET-12) -----------------
+  // --- field bindings and immediate validation (SET-07, SET-09) -----------------
 
   async function validate(input) {
     const output = document.querySelector('.field-error[data-for="' + input.id + '"]');
@@ -139,10 +139,10 @@
     const params = new URLSearchParams({ field: input.dataset.validate, path: input.value });
     const result = await (await fetch("/api/validate?" + params.toString())).json();
     output.textContent = result.error || "";
-    if (notice) notice.textContent = result.notice || "";  // SET-16
+    if (notice) notice.textContent = result.notice || "";  // SET-15
   }
 
-  // On the document, so that fields in a dialog work too (SPEC-061).
+  // On the document, so that fields in a dialog work too.
   document.addEventListener("change", (event) => {
     if (event.target.matches("input[data-validate]")) validate(event.target);
   });
@@ -155,7 +155,7 @@
     if (chosen) {
       input.value = chosen;
       validate(input);
-      input.dispatchEvent(new CustomEvent("picked", { bubbles: true }));  // SPEC-061 DLG-30
+      input.dispatchEvent(new CustomEvent("picked", { bubbles: true }));  // ADD-40
     }
   });
 })();

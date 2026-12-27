@@ -12,7 +12,7 @@ router = APIRouter()
 
 @router.post("/quit")
 def quit_app(request: Request, web: WebDep):
-    """SPEC-016 LCH-08, AC-8: the page is sent first, then the server stops (RUN-06)."""
+    """LCH-08: the page is sent first, then the server stops (RUN-06)."""
     stop = web.app.state.quit
     return web.templates.TemplateResponse(request, "stopped.html", {"appearance": web.appearance()},
                                           background=BackgroundTask(stop) if stop else None)
@@ -27,8 +27,8 @@ def quit_question(web: WebDep):
 
 @router.post("/api/window/front")
 def window_front(web: WebDep):
-    """SPEC-039 WIN-02: a second start asks this instance to bring its window to the front. The answer says
-    whether there is a window that has loaded its page (decisions for 10b)."""
+    """WIN-02: a second start asks this instance to bring its window to the front. The answer says
+    whether there is a window that has loaded its page."""
     front = web.app.state.window_front
     shown = bool(front()) if front is not None else False
     return JSONResponse({"window": shown}, headers={"Cache-Control": "no-store"})

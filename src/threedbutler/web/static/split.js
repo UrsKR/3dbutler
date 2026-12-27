@@ -1,4 +1,4 @@
-// Splitting a model (SPEC-060 SPL-02 to SPL-06, SPL-10, SPL-12, SPL-13): files move between the proposed models on the page, so that it
+// Splitting a model (SPL-02 to SPL-05, SPL-08, SPL-10): files move between the proposed models on the page, so that it
 // always shows what "Split" will do. Nothing is saved before that.
 (() => {
   const { element } = window.threedbutler;

@@ -1,4 +1,4 @@
-"""Files in a model's sub-folders (SPEC-059): they are named by their path in the model folder, with "/" on every
+"""Files in a model's sub-folders (SUB-01 to SUB-03): they are named by their path in the model folder, with "/" on every
 platform ("Base/base.stl"), and get the sub-folder's name as part name once."""
 
 from collections.abc import Iterable
@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 
 from .sidecar import ModelRecord
 
-PART_NAME = "part_name"  # the key in file_info (SPEC-027)
+PART_NAME = "part_name"  # the key in file_info (PRT-02)
 
 
 def in_sub_folder(name: str) -> bool:
@@ -19,7 +19,7 @@ def folder_part(name: str) -> str:
 
 
 def moved_info(record: ModelRecord, folder: str) -> dict[str, dict]:
-    """What a record says about its files, when they become files of the model around it (SPEC-050 Q-339): part names
+    """What a record says about its files, when they become files of the model around it (CLN-07, Q-339): part names
     the user gave stay; those taken from a sub-folder are left out, since the path is longer now."""
     found = {}
     for name, info in record.file_info.items():

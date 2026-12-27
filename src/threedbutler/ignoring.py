@@ -1,5 +1,5 @@
 """What the user told 3D Butler about a folder without a record: a small file in it names the files to ignore
-(SPEC-060 SPL-11), says that the whole folder is ignored (SPEC-050 CLN-06), or that its sub-folders are separate
+or says that the whole folder is ignored (CLN-06), or that its sub-folders are separate
 models (CLN-03, CLN-12). So the note moves with the folder and holds on another computer. What is ignored is read as if it
 were not there."""
 

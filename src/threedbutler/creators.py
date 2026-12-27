@@ -1,8 +1,8 @@
-"""Own creations: the reserved creator value (SPEC-031 OWN-01, Q-084)."""
+"""Own creations: the reserved creator value (OWN-01, Q-084)."""
 
 from .text import loose_key
 
-OWN_CREATION = "Own creation"  # shown and suggested in this spelling (OWN-02, OWN-03)
+OWN_CREATION = "Own creation"  # shown and suggested in this spelling (INE-06, OWN-03)
 _OWN_KEY = loose_key(OWN_CREATION)
 
 

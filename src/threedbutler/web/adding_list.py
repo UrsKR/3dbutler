@@ -26,7 +26,7 @@ def file_type(name: str) -> str:
 
 
 def list_values(data, path: str) -> dict:
-    """The list's settings (Q-119 B), or the one group's values (GRP-28; None: proposed as in ADD-42)."""
+    """The list's settings (Q-119 B), or the one group's values (GRP-28; None: proposed as in DEP-12)."""
     if data.get("as_group") == "1":
         if data.get("grouped") == path and "title" in data:
             return {"as_group": True, **{k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}}
@@ -49,7 +49,7 @@ def answers_of(form) -> dict[str, str]:
 def list_context(web: Web, path: str, values: dict, listing) -> dict:
     category = " / ".join(p for p in (values.get("category"), values.get("subcategory")) if p and p.strip())
     return {"path": path, "category": category, "listing": listing,
-            "category_paths": path_choices(web.state.library())}  # SPEC-048 DEP-06
+            "category_paths": path_choices(web.state.library())}  # DEP-06
 
 
 def bulk_page(web: Web, request: Request, path: str, values: dict, status_code: int = 200, error: str | None = None,
@@ -75,10 +75,10 @@ def bulk_page(web: Web, request: Request, path: str, values: dict, status_code: 
 
 
 def start_import(web: Web, library: Library, items: list, skipped: list, not_selected: int, progress: Progress):
-    """ADD-28, GRP-31: one import at a time, in the background."""
+    """ADD-28: one import at a time, in the background."""
     web.state.import_progress = progress
     spelling = {k.casefold(): k for k, _ in library.keyword_counts()}
-    job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-27, KEY-04a
+    job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-08, KEY-04a
                   on_imported=web.state.add, skipped=skipped, not_selected=not_selected, progress=progress, spelling=spelling)
     web.state.bulk_job = job
     threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
@@ -104,7 +104,7 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
     selected = {str(v) for v in form.getlist("selected")}
     source = Path(path).expanduser()
     progress = progress_of(web, path) or Progress(source)
-    try:  # computed again: only folders the user saw and selected are imported (ADD-22)
+    try:  # computed again: only folders the user saw and selected are imported (ADD-21)
         listing = await run_in_threadpool(preview_bulk, library.root, source, **values, answers=answers_of(form),
                                           selected=selected, progress=progress)
     except ValueError as exc:
@@ -140,7 +140,7 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
 @router.get("/models/bulk-import/progress")
 def bulk_progress(request: Request, web: WebDep):
     """ADD-28; the status part is fetched again every second while the import runs (htmx). When it is finished,
-    the page also lists the folders that are left (SPEC-050 CLN-14)."""
+    the page also lists the folders that are left (CLN-14)."""
     job = web.state.bulk_job
     if job is None:
         return RedirectResponse("/models/bulk-import", status_code=303)

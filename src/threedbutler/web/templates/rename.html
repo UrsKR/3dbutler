@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Rename {{ entry.title }} - 3D Butler{% endblock %}
 {% block content %}
-<section class="narrow" data-keys>{# SPEC-063 INE-08; SPEC-001 LIB-14a, D-1 #}
+<section class="narrow" data-keys>{# INE-08, LIB-14a #}
   <h1>Rename {{ entry.title }}</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if plan %}

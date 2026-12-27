@@ -1,4 +1,4 @@
-"""File type registry (FIL-02, FIL-08, LIB-18)."""
+"""File type registry (FIL-02, LIB-18)."""
 
 from enum import Enum
 from pathlib import PurePath
@@ -10,29 +10,29 @@ class FileCategory(Enum):
     OTHER = "Other"
 
 
-# Extension (lowercase, with dot) -> (category, format name, short label). Extensible (FIL-08).
+# Extension (lowercase, with dot) -> (category, format name, short label). Extensible.
 # The order is the display order, e.g. in the file type filter (OVR-08).
 FILE_TYPES: dict[str, tuple[FileCategory, str, str]] = {
     ".fcstd": (FileCategory.CAD, "FreeCAD document", "FCStd"),
     ".3mf": (FileCategory.PRINTABLE, "3D Manufacturing Format", "3MF"),
     ".stl": (FileCategory.PRINTABLE, "Stereolithography", "STL"),
-    ".obj": (FileCategory.PRINTABLE, "Wavefront OBJ", "OBJ"),  # SPEC-020 OBJ-01
-    ".scad": (FileCategory.CAD, "OpenSCAD source", "SCAD"),  # SPEC-022 OPE-01
-    ".f3d": (FileCategory.CAD, "Autodesk Fusion archive", "F3D"),  # SPEC-023 FUS-01
-    ".f3z": (FileCategory.CAD, "Autodesk Fusion archive with references", "F3Z"),  # SPEC-023 FUS-05
-    ".step": (FileCategory.CAD, "STEP CAD exchange", "STEP"),  # SPEC-021 STE-01
+    ".obj": (FileCategory.PRINTABLE, "Wavefront OBJ", "OBJ"),
+    ".scad": (FileCategory.CAD, "OpenSCAD source", "SCAD"),
+    ".f3d": (FileCategory.CAD, "Autodesk Fusion archive", "F3D"),
+    ".f3z": (FileCategory.CAD, "Autodesk Fusion archive with references", "F3Z"),
+    ".step": (FileCategory.CAD, "STEP CAD exchange", "STEP"),
     ".stp": (FileCategory.CAD, "STEP CAD exchange", "STEP"),  # Q-271: the same type as .step
-    ".gcode": (FileCategory.PRINTABLE, "G-code", "G-code"),  # SPEC-025 GCO-01, Q-273
-    ".bgcode": (FileCategory.PRINTABLE, "Binary G-code", "G-code"),  # GCO-05: the same type as .gcode
+    ".gcode": (FileCategory.PRINTABLE, "G-code", "G-code"),  # Q-273
+    ".bgcode": (FileCategory.PRINTABLE, "Binary G-code", "G-code"),  # the same type as .gcode
 }
 
-# Extensions that share the type (key, filter entry, label) of another extension (Q-271, GCO-04).
+# Extensions that share the type (key, filter entry, label) of another extension (Q-271).
 _SAME_TYPE_AS = {".stp": "step", ".bgcode": "gcode"}
 
 _OS_FILES = {"thumbs.db", "desktop.ini"}
 
-# SPEC-046 IMG-01 (Q-231): images that can be a thumbnail. They stay "other files" for everything else (they
-# do not make a folder a model, OTH-06); the file list shows them in a group of their own (IMG-07).
+# FIL-02 (Q-231): images that can be a thumbnail. They stay "other files" for everything else (they
+# do not make a folder a model, OTH-05); the file list shows them in a group of their own (DET-04).
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
 
@@ -77,7 +77,7 @@ def or_list(items: list[str]) -> str:
 
 
 def model_types_text() -> str:
-    """The model file types for texts, e.g. 'FCStd, 3MF, STL or OBJ' (OVR-08, FIX-01 as changed by SPEC-020)."""
+    """The model file types for texts, e.g. 'FCStd, 3MF, STL or OBJ' (OVR-08, FIX-01)."""
     return or_list([label for _, label in filter_types()])
 
 

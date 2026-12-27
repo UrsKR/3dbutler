@@ -1,10 +1,10 @@
-"""Fixing folder problems from the problems list (SPEC-041).
+"""Fixing folder problems from the problems list (specs/areas/sorting.md).
 
 FIX-01 "Create model folder": loose model files of a folder are grouped by their names (Q-435); each group moves
 into a new folder named by LIB-05, which the following rescan adopts as a model (FIX-05). FIX-02 "Delete folder": only a folder holding nothing but
 ignored files, never a subfolder, hidden ones included (Q-188).
 
-SPEC-043: a group's own model files are moved into new member folders (OWN-01 to OWN-08).
+A group's own model files are moved into new member folders (GRP-32 to GRP-36).
 """
 
 import shutil
@@ -30,7 +30,7 @@ def _stem(name: str) -> str:
 
 
 def _visible_files(folder: Path) -> list[str]:
-    skipped = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME, *ignored_files(folder)}  # SPEC-060 SPL-11
+    skipped = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME, *ignored_files(folder)}  # CLN-06
     return sorted(p.name for p in folder.iterdir()
                   if p.is_file() and not is_ignored(p.name) and p.name not in skipped)
 
@@ -62,7 +62,7 @@ def _by_exact_name(folder: Path) -> list[tuple[str, list[str]]]:
     for name in files:  # sorted, so the first model file of a group gives its name
         if is_model_file(name):
             groups.setdefault(Path(name).stem.casefold(), []).append(name)
-    for name in files:  # other files of the same name move along (AC-3)
+    for name in files:  # other files of the same name move along (FIX-01)
         key = Path(name).stem.casefold()
         if not is_model_file(name) and key in groups:
             groups[key].append(name)
@@ -106,7 +106,7 @@ def create_model_folders(folder: Path) -> list[Path]:
 
 
 def plan_member_folders(group_dir: Path) -> list[tuple[str, list[str]]]:
-    """SPEC-043 OWN-02, OWN-03: the member folders to create from the group's own model files, as FIX-01;
+    """GRP-32, GRP-33: the member folders to create from the group's own model files, as FIX-01;
     with exactly one, the group's link files go along too. Named without the title of the group (GRP-32)."""
     title = read_group_record(group_dir).title
     plan = _with_folder_names(group_dir, [(without_group_title(stem, title), files)
@@ -119,7 +119,7 @@ def plan_member_folders(group_dir: Path) -> list[tuple[str, list[str]]]:
 
 
 def staying_files(group_dir: Path, plan: list[tuple[str, list[str]]]) -> list[str]:
-    """OWN-06: the group's own files that stay with the group."""
+    """GRP-35: the group's own files that stay with the group."""
     moving = {f for _, files in plan for f in files}
     return [f for f in _visible_files(group_dir) if f not in moving]
 

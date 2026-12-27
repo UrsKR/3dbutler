@@ -16,36 +16,36 @@
 <script src="{{ static('page-guide.js') }}" defer></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% block trail %}{{ trail(model, member_of) }}{% endblock %}
-{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
+{% block page_help %} &middot; <a href="?explain=page" data-explain>How this page works</a>{% endblock %}{# GDE-02 #}
 {% block content %}
 {% set r = model.record %}
 {% set keep_view = "&preview=" ~ asked_for|urlencode if asked_for else "" %}
-<article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# SPEC-063 #}
+<article class="details" data-url="/models/{{ r.id }}" data-title="{{ r.title }}">{# DET-05 #}
   <div class="details-head">
   <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1>
-    {% set grouping = "Change group" if member_of else "Add to a group" %}{# SPEC-048 DEP-17, Q-303; SPEC-062 TRL-07 #}
+    {% set grouping = "Change group" if member_of else "Add to a group" %}{# MEM-08, Q-303; TRL-07 #}
     <a class="icon-link" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
-    {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPEC-060 SPL-01, SPL-15 #}
+    {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPL-01 #}
     {{ delete_link(model, "model") }}
   </div>
 
-  {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
+  {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <div class="model-keywords">{# SPEC-051 KWO-08: keyword-panel.js makes the keywords a button #}
-    {{ category_path(model, "model") }}{# SPEC-062 #}
+  <div class="model-keywords">{# INE-12: keyword-panel.js makes the keywords a button #}
+    {{ category_path(model, "model") }}{# TRL-05 #}
     <div class="card-keywords" data-edit-keywords="/models/{{ r.id }}/keywords" data-title="{{ r.title }}">
     {%- if r.keywords %}<ul class="chips">{% for k in r.keywords %}<li class="chip keyword" title="keyword">{{ k }}</li>{% endfor %}</ul>{% endif -%}
     </div>
   </div>
 
   <section class="record-info" aria-label="Information">
-    {% set license = r.license|license_info %}{# SPEC-036 LCS-01, LCS-07 to LCS-09 #}
+    {% set license = r.license|license_info %}{# LCS-01, LCS-07, LCS-08 #}
     {% if license and license.button %}{% set button_src = "/static/vendor/" ~ license.button %}{% elif license and license.foundry_button %}{% set initial = r.source_urls|foundry_initial %}{% set button_src = "/license-buttons/standard-license/" ~ initial ~ ".svg" if initial else "/static/standard-license.svg" %}{% else %}{% set button_src = none %}{% endif %}
     <dl class="fields{% if button_src %} with-badge{% endif %}">
-      <dt>Creator</dt><dd class="beside-badge" data-field="creator_name">{% if r.creator_name is own_creation %}{{ own_icon(decorative=True) }} {{ own_creation }}{% else %}{{ value(r.creator_name) }}{% endif %}</dd>{# SPEC-031 OWN-03 #}
-      {% if button_src %}{% set img %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endset %}{# SPEC-036 LCS-10 to LCS-14: to the right of Creator and License; the name is the accessible link #}
+      <dt>Creator</dt><dd class="beside-badge" data-field="creator_name">{% if r.creator_name is own_creation %}{{ own_icon(decorative=True) }} {{ own_creation }}{% else %}{{ value(r.creator_name) }}{% endif %}</dd>{# OWN-03 #}
+      {% if button_src %}{% set img %}<img class="license-button" src="{{ button_src }}" alt="" width="88" height="31">{% endset %}{# LCS-10, LCS-12, LCS-14: to the right of Creator and License; the name is the accessible link #}
       <dd class="license-badge" aria-hidden="true">{% if license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer" tabindex="-1">{{ img }}</a>{% else %}{{ img }}{% endif %}</dd>
       {% endif %}
       <dt>License</dt><dd class="beside-badge" data-field="license">{% if license and license.link %}<a href="{{ license.link }}" target="_blank" rel="noopener noreferrer">{{ r.license }}</a>{% else %}{{ value(r.license) }}{% endif %}</dd>
@@ -55,7 +55,7 @@
             <div>{% if is_web_url(url) %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>{% else %}{{ url }}{% endif %}</div>
           {% else %}{{ value(none) }}{% endfor %}</dd>
     </dl>
-    {{ description_block(r) }}{# SPEC-063 INE-21 #}
+    {{ description_block(r) }}{# INE-21 #}
   </section>
   </div>
 
@@ -79,7 +79,7 @@
     </div>
     {% set columns = 6 if part_column else 5 %}
     {% if sections %}
-    <table class="files" data-collapse-key="model:{{ r.id }}:{{ group }}">{# SPEC-044 COL-07, COL-08 #}
+    <table class="files" data-collapse-key="model:{{ r.id }}:{{ group }}">{# COL-01, COL-05 #}
       <colgroup><col class="col-name">{% if part_column %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
       <thead><tr><th>Name</th>{% if part_column %}<th>Part</th>{% endif %}<th>Format</th><th>Size</th><th>Modified</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
       {% for css, heading, files in sections %}
@@ -102,8 +102,8 @@
   {{ more_information(model) }}
 </article>
 {{ page_guide(r.id, "model", page_guide_due) }}
-<datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# SPEC-031 OWN-02 #}
-<datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# SPEC-036 LCS-06 #}
-<datalist id="keyword-suggestions">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>{# SPEC-051 KWO-08, KEY-04 #}
-{{ path_choices(category_paths) }}{# SPEC-048 DEP-16 with DEP-06 #}
+<datalist id="creator-list"><option value="{{ own_creation }}"></datalist>{# INE-06 #}
+<datalist id="license-list">{% for l in license_suggestions %}<option value="{{ l }}">{% endfor %}</datalist>{# INE-06 #}
+<datalist id="keyword-suggestions">{% for k in suggestions %}<option value="{{ k }}">{% endfor %}</datalist>{# INE-12, KEY-04 #}
+{{ path_choices(category_paths) }}{# DEP-16 with DEP-06 #}
 {% endblock %}

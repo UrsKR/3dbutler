@@ -27,14 +27,14 @@ router = APIRouter()
 
 
 def not_into_group(path: str) -> str:
-    """SPEC-035 MEM-04: only a single model can be imported into a group (no nested groups, Q-115)."""
+    """DLG-23: only a single model can be imported into a group (no nested groups, Q-115)."""
     return (f"The folder {path} cannot be imported into a group: only a folder that becomes one model can. "
             "Groups are not nested, and a list of folders is imported without a group.")
 
 
 def chosen_folder(library: Library, path: str, values: dict | None, answer: str | None,
                   group: str) -> BulkCandidate | None:
-    """SPEC-050 CLN-18: the folder entered at the top of the page, if the user is asked what it is, with the
+    """CLN-18: the folder entered at the top of the page, if the user is asked what it is, with the
     user's values or the proposal; None for a clear one. Raises ImportRejected, ValueError or OSError."""
     source = Path(path).expanduser()
     check_bulk_source(library.root, source)
@@ -49,7 +49,7 @@ def chosen_folder(library: Library, path: str, values: dict | None, answer: str 
     if row is None:
         return None
     row.title, row.path = title, category
-    row.answers = [ONE] if group else [a for a in row.answers if a != IGNORE]  # MEM-04; "Cancel" is on the page
+    row.answers = [ONE] if group else [a for a in row.answers if a != IGNORE]  # DLG-23; "Cancel" is on the page
     if answer is not None or row.answer not in row.answers:
         row.answer = answer if answer in row.answers else ""
     if not title:
@@ -69,8 +69,8 @@ def folder_target(library: Library, title: str, levels: tuple[str, ...], answer:
 def import_folder_page(web: Web, request: Request, library: Library, path: str, values: dict | None,
                        status_code: int = 200, error: str | None = None, group: str = "",
                        answer: str | None = None):
-    """Without a path: only the folder field. With a path: the preview (ADD-41), the question what the folder is
-    (SPEC-050 CLN-18), or the refusal. group: the group to import into (SPEC-035 MEM-04)."""
+    """Without a path: only the folder field. With a path: the preview (DLG-31), the question what the folder is
+    (CLN-18), or the refusal. group: the group to import into (DLG-23)."""
     def read(values: dict | None, group: str):
         row = chosen_folder(library, path, values, answer, group)
         return row, row or preview_folder(library.root, Path(path).expanduser(), **(values or {}),
@@ -83,7 +83,7 @@ def import_folder_page(web: Web, request: Request, library: Library, path: str, 
             target = entry.target if row is None or row.answer else None
         except ImportRejected as exc:  # ADD-46
             shown, status_code = error or str(exc), 400
-        except ValueError as exc:  # e.g. empty title: the same page again, with the user's values (DLG-36)
+        except ValueError as exc:  # e.g. empty title: the same page again, with the user's values (DLG-24)
             shown, status_code = error or str(exc), 400
             usable = values and {"title": values["title"].strip() or "-", "subcategory": None,
                                  "category": None if values["category"] is None else ""}
@@ -102,15 +102,15 @@ def import_folder_page(web: Web, request: Request, library: Library, path: str, 
                       title=title, category=category,
                       name_hint=name_hint(library, title, category, row and row.answer, group) if target else "",
                       last=web.state.bulk_job, group=group, group_label=group_label,
-                      category_paths=path_choices(library))  # SPEC-048 DEP-06
+                      category_paths=path_choices(library))  # DEP-06
 
 
 def folder_values(data) -> dict | None:
-    """The user's values for the previewed folder; None asks for the proposal (ADD-42)."""
+    """The user's values for the previewed folder; None asks for the proposal (DEP-12)."""
     if "title" not in data or typed_folder(str(data.get("previewed", ""))) != typed_folder(str(data.get("path", ""))):
         return None
-    # A disabled category field (a group was chosen, SPEC-035 MEM-04) is not sent: the proposal stays.
-    # One field holds the whole path (SPEC-048 DEP-06); "subcategory" is still read from older forms.
+    # A disabled category field (a group was chosen, DLG-23) is not sent: the proposal stays.
+    # One field holds the whole path (DEP-06); "subcategory" is still read from older forms.
     return {"title": str(data.get("title", "")),
             **{k: str(data[k]) if k in data else None for k in ("category", "subcategory")}}
 
@@ -124,7 +124,7 @@ def has_model_files(path: str) -> bool:
 
 
 def shows_list(web: Web, library: Library, path: str) -> bool:
-    """ADD-48, SPEC-050 CLN-18: the folder is neither a model nor unclear itself, or is being worked through."""
+    """ADD-48, CLN-18: the folder is neither a model nor unclear itself, or is being worked through."""
     if progress_of(web, path):
         return True
     try:
@@ -145,10 +145,10 @@ def import_folder_get(request: Request, web: WebDep, library: LibraryDep):
     if group or params.get("all"):  # "Show all folders again"
         web.state.import_progress = None
     if path and shows_list(web, library, path):
-        if group:  # SPEC-035 MEM-04
+        if group:  # DLG-23
             return import_folder_page(web, request, library, path, None, 400, not_into_group(path), group)
         page = bulk_page(web, request, path, list_values(params, path))
-        if request.headers.get("x-dialog") and page.status_code == 200:  # SPEC-061 DLG-34: a page of its own
+        if request.headers.get("x-dialog") and page.status_code == 200:  # ADD-48: a page of its own
             return Response(status_code=204, headers={"X-Location": f"{request.url.path}?{request.url.query}"})
         return page
     return import_folder_page(web, request, library, path, folder_values(params), group=group,
@@ -164,16 +164,16 @@ async def import_folder_post(request: Request, web: WebDep, library: LibraryDep)
     if not path:
         return import_folder_page(web, request, library, path, None, 400, "Please choose a folder.", group)
     values = folder_values(form)
-    if values is None:  # ADD-41: nothing is written for a folder whose preview was not shown
+    if values is None:  # ADD-40: nothing is written for a folder whose preview was not shown
         return import_folder_page(web, request, library, path, None, group=group)
     source = Path(path).expanduser()
     try:
         row = await run_in_threadpool(chosen_folder, library, path, values, answer, group)
-        if group and (answer not in (None, ONE) or row is None and not has_model_files(path)):  # MEM-04
+        if group and (answer not in (None, ONE) or row is None and not has_model_files(path)):  # DLG-23
             return import_folder_page(web, request, library, path, values, 400, not_into_group(path), group, answer)
-        if row and not row.answer:  # SPEC-050 CLN-18
+        if row and not row.answer:  # CLN-18
             return import_folder_page(web, request, library, path, values, 400, "Please choose what the folder is.", group)
-        if row and row.answer != ONE:  # runs as the list import does (GRP-31)
+        if row and row.answer != ONE:  # runs as the list import does (ADD-28)
             if web.state.import_running():
                 return RedirectResponse("/models/bulk-import/progress", status_code=303)
             return start_import(web, library, [row], [], 0, Progress(source, base=(*row.path, row.title)))

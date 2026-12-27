@@ -1,6 +1,6 @@
-// SPEC-048 DEP-13: below a category path field, say while typing what saving will use and create; a path that
+// DEP-13: below a category path field, say while typing what saving will use and create; a path that
 // would be refused shows the reason and disables the form's main button. The server checks again when saving.
-// It listens on the document, because a field can come with a dialog (SPEC-061 DLG-20).
+// It listens on the document, because a field can come with a dialog (DLG-20).
 (function () {
   "use strict";
   const timers = new WeakMap();

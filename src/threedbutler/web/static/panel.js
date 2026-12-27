@@ -3,7 +3,7 @@
  *  - element(tag, attributes, text): a new element; attributes that are undefined are left out;
  *  - panelButton(className, label): a button that opens a panel; label is its name for screen readers;
  *  - editPanel(name, button, caption, attributes, rows): the panel to edit one text, with "Save" and "Cancel"
- *    (SPEC-048 DEP-14, SPEC-063 INE-01), not yet on the page: {button, panel, input, status, save};
+ *    (DEP-14, INE-05), not yet on the page: {button, panel, input, status, save};
  *  - removePanel(state, returnFocus): takes a panel off the page; the focus may return to its button;
  *  - sayProblem(status, text): a problem in red in the line of a panel, or nothing;
  *  - CHANGED, NOT_SAVED: what every panel says.

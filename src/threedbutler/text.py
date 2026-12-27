@@ -26,5 +26,5 @@ def inner_path(path: PurePath, root: PurePath) -> str:
 
 
 def loose_key(value: str) -> str:
-    """A typed value for comparison: case, spaces and hyphens ignored (SPEC-036 LCS-05, SPEC-031 OWN-01)."""
+    """A typed value for comparison: case, spaces and hyphens ignored (LCS-05, OWN-01)."""
     return re.sub(r"[\s-]+", "", value).casefold()

@@ -9,7 +9,7 @@
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script src="{{ static('page-guide.js') }}" defer></script>{% endblock %}
 {% block actions %}
-  <details class="menu">{# SPEC-005 OVR-17 #}
+  <details class="menu">{# OVR-17 #}
     <summary class="button primary">Add</summary>
     <ul class="menu-items">
       <li><a href="/models/new" data-dialog>Add model</a></li>
@@ -17,13 +17,13 @@
     </ul>
   </details>
 {% endblock %}
-{% block page_help %} &middot; <a href="/?explain=library" data-explain>How this page works</a>{% endblock %}{# SPEC-052 GDE-02 #}
+{% block page_help %} &middot; <a href="/?explain=library" data-explain>How this page works</a>{% endblock %}{# GDE-02 #}
 {% block content %}
 <div class="overview">
   <aside class="sidebar">
     <nav class="categories" aria-label="Categories">
       <h2>Categories</h2>
-      {% macro level_item(level, depth) %}{# SPEC-048 DEP-02, DEP-03 #}
+      {% macro level_item(level, depth) %}{# DEP-02, DEP-03 #}
         <li>
           <a href="{{ link(cat=level.key, direct=None) }}"{% if is_selected(level) and not direct %} aria-current="page"{% endif %}>{{ level.name }} <span class="count">{{ level.count }}</span></a>
           {% if level.children and (depth == 1 or on_path(level)) %}{# Q-287: below the second level only when open #}
@@ -44,7 +44,7 @@
         {% endif %}
       </ul>
     </nav>
-    {# SPEC-005 OVR-19 #}
+    {# OVR-19 #}
     {% if keyword_counts or keywords_gone %}
     <nav class="keyword-filter" aria-label="Keywords">
       <h2>Keywords</h2>
@@ -58,7 +58,7 @@
       <p class="more"><a href="/keywords">All keywords</a></p>
     </nav>
     {% endif %}
-    {% if own_count or own %}{# SPEC-031 OWN-04 #}
+    {% if own_count or own %}{# OWN-04 #}
     <nav class="own-filter" aria-label="Creator">
       <h2>Creator</h2>
       <ul class="chips">
@@ -99,13 +99,13 @@
       <noscript><button type="submit">Search</button></noscript>
     </form>
 
-    {% if deleted %}<p class="notice" role="status">&ldquo;{{ deleted }}&rdquo; was deleted with its files.</p>{% endif %}{# SPEC-029 TRS-02b #}
-    {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# SPEC-014 GRP-26 #}
-    {% if forgotten %}<p class="notice" role="status">{{ forgotten }} is ignored now. Its files and details are still in its folder; you can bring it back in the settings.</p>{% endif %}{# SPEC-061 DLG-13 #}
-    {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# SPEC-004 ADD-09 #}
-    {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# SPEC-041 #}
-    {% if library.questions %}{% set open = library.questions|length %}<p class="warning sort-notice" role="status">3D Butler is not sure about {{ open|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if open == 1 else "they are" }}</a></p>{% endif %}{# SPEC-050 CLN-01, CLN-22 #}
-    {% if library.problems %}{# SPEC-004 ADD-07, D-12: grouped by reason, open right after a rescan; SPEC-041 fixes #}
+    {% if deleted %}<p class="notice" role="status">&ldquo;{{ deleted }}&rdquo; was deleted with its files.</p>{% endif %}{# TRS-02b #}
+    {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
+    {% if forgotten %}<p class="notice" role="status">{{ forgotten }} is ignored now. Its files and details are still in its folder; you can bring it back in the settings.</p>{% endif %}{# TRS-05 #}
+    {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# ADD-09 #}
+    {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# FIX-05 #}
+    {% if library.questions %}{% set open = library.questions|length %}<p class="warning sort-notice" role="status">3D Butler is not sure about {{ open|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if open == 1 else "they are" }}</a></p>{% endif %}{# CLN-01, CLN-01 #}
+    {% if library.problems %}{# ADD-07: grouped by reason, open right after a rescan; FIX-01 to FIX-03, FIX-06 #}
     <details class="problems" id="problems"{% if rescan or problems_open %} open{% endif %}>
       <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>
       {% set empties = empty_folders(library) %}
@@ -140,7 +140,7 @@
     {% include "_results.html" %}
   </section>
 </div>
-<datalist id="keyword-suggestions">{% for name, _ in keyword_counts %}<option value="{{ name }}">{% endfor %}</datalist>{# SPEC-051 KWO-01, KEY-04 #}
-{{ path_choices(category_paths) }}{# SPEC-048 DEP-14 #}
+<datalist id="keyword-suggestions">{% for name, _ in keyword_counts %}<option value="{{ name }}">{% endfor %}</datalist>{# KWO-01, KEY-04 #}
+{{ path_choices(category_paths) }}{# DEP-14 #}
 {{ library_guide(sample_there, example, example_label, guide_due) }}
 {% endblock %}

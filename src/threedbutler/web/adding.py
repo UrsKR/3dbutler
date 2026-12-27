@@ -21,7 +21,7 @@ router = APIRouter()
 
 
 def name_hint(library: Library, title: str, category: str | None, answer: str | None, group: str) -> str:
-    """SPEC-061 DLG-33: says so if the folder of a new model or group gets another name than the title. Empty for
+    """DLG-33: says so if the folder of a new model or group gets another name than the title. Empty for
     what would be refused, and for "Several unrelated models", where the title becomes a category."""
     title = one_line(title)
     if not title or answer == SEVERAL:
@@ -54,12 +54,12 @@ def new_model_page(web: Web, request: Request, library: Library, status_code: in
 
 
 def known_group(library: Library, group_id: str) -> tuple[str, str]:
-    """SPEC-061 DLG-23, DLG-35: the group a form was opened from, with its label; empty if there is none."""
+    """DLG-23: the group a form was opened from, with its label; empty if there is none."""
     return next((choice for choice in group_choices(library) if choice[0] == group_id), ("", ""))
 
 
 def chosen_group(library: Library, group_id: str):
-    """MEM-04: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
+    """DLG-23: the group folder to create a model in, None for none; raises ValueError for an unknown id."""
     if not group_id:
         return None
     group = library.get_group(group_id)
@@ -77,7 +77,7 @@ def new_model(request: Request, web: WebDep, library: LibraryDep):
 async def create_model(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "group")}
-    values["category"] = typed_path(form)  # SPEC-048 DEP-06
+    values["category"] = typed_path(form)  # DEP-06
     uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
     try:
         refuse_records([f.filename for f in uploads])  # DLG-26, Q-427

@@ -1,6 +1,6 @@
 /*
- * SPEC-063 INE-01 to INE-08, INE-12: creator, license, source links and description are edited in place on the
- * details pages. The label of a field becomes a button that opens it; the value never does (INE-03).
+ * DET-05, INE-02, INE-04 to INE-08, INE-12: creator, license, source links and description are edited in place on the
+ * details pages. The label of a field becomes a button that opens it; the value never does (INE-02).
  * A panel at the field holds the stored value, "Save" and "Cancel"; Enter saves in a field of one line, Cmd+Enter or
  * Ctrl+Enter in every field, Escape closes. A click outside closes the panel only while nothing was changed. After
  * saving, the parts of the page that show the fields are replaced, so that the 3D view stays as it is.
@@ -29,7 +29,7 @@
     const button = panelButton("field-label", `${action} ${details.dataset.title}`);
     button.dataset.edits = field;
     button.append(content);
-    if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-04: shown on hover
+    if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-02: shown on hover
     return button;
   }
 

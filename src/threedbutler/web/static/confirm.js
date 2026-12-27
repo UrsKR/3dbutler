@@ -1,7 +1,7 @@
 /*
  * Confirmation before actions that change files (NFR-06): a form or its submit button
  * carries data-confirm with the question and data-confirm-action with the label of the
- * confirming button (SPEC-029 D-1, SPEC-034 D-3). The dialog is part of the page, titled
+ * confirming button (DLG-14). The dialog is part of the page, titled
  * with the application name, not the browser's own dialog, which shows the server address.
  * With data-confirm-from, the server is asked for the question first ({"question": ...}).
  * Without JavaScript the action runs without the question; the server repeats every check.
@@ -21,11 +21,11 @@
         return b;
       };
       const cancel = action ? button("Cancel", "no", false) : null;
-      const confirm = button(action || "OK", "yes", true);  // last, as everywhere (SPEC-061)
+      const confirm = button(action || "OK", "yes", true);  // last, as everywhere (DLG-10)
       (cancel || confirm).dataset.cancel = "";  // Escape does the same
       box.append(element("h2", { id: "app-dialog-title" }, "3D Butler"), element("p", {}, message), buttons);
       box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });
-      window.threedbutler.showKeys(box);  // SPEC-061 DLG-08
+      window.threedbutler.showKeys(box);  // DLG-08
       document.body.append(box);
       box.showModal();
       (cancel || confirm).focus();  // Cancel by default

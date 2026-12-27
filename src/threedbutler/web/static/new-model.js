@@ -1,5 +1,5 @@
 /*
- * "Add model" (SPEC-061 DLG-21, DLG-25, DLG-26), as a dialog and as a page: the first model file proposes the title until the
+ * "Add model" (DLG-21, DLG-25, DLG-26), as a dialog and as a page: the first model file proposes the title until the
  * user types one, and files can be dropped on the form. Everything listens on the document, because the form comes and
  * goes with its dialog.
  */

@@ -34,7 +34,7 @@ def group_delete_get(request: Request, web: WebDep, group: GroupDep):
 
 @router.post("/groups/{group_id}/delete")
 async def group_delete_post(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
-    """GRP-18: the group folder with all members, after confirmation."""
+    """TRS-02: the group folder with all members, after confirmation."""
     form = await request.form()
     if str(form.get("confirm", "")) != "yes":
         return group_delete_page(web, request, group, 400, "Please confirm the deletion.")
@@ -66,7 +66,7 @@ async def delete_post(request: Request, web: WebDep, library: LibraryDep, model:
     if choice not in ("all", "forget"):
         return delete_page(web, request, model, 400, "Please choose what to delete.")
     try:
-        if choice == "forget":  # SPEC-061 DLG-13
+        if choice == "forget":  # TRS-05
             await run_in_threadpool(forget_model, model.directory)
         else:
             await run_in_threadpool(delete_model, library.root, model.directory)
@@ -86,7 +86,7 @@ async def delete_post(request: Request, web: WebDep, library: LibraryDep, model:
     key = "deleted" if choice == "all" else "forgotten"
     params = {key: model.record.title}
     group = library.group_of(model)
-    if group and not group.members:  # SPEC-014 GRP-26: the last member is gone
+    if group and not group.members:  # GRP-26: the last member is gone
         if remove_if_empty(library.root, group.directory):
             web.state.remove_group(group.record.id)
             params["group_removed"] = group.record.title

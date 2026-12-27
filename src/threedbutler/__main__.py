@@ -1,4 +1,4 @@
-"""`python -m threedbutler`, as the launchers start it (SPEC-016 AC-3)."""
+"""`python -m threedbutler`, as the launchers start it (LCH-07)."""
 
 import sys
 

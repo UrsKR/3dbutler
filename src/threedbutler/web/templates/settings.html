@@ -6,7 +6,7 @@
   {% if first_start %}
   <h1>Welcome to 3D Butler</h1>
   <p>Choose the folder that holds your models. 3D Butler reads it and only writes there when you
-     create or change a model. A new or empty folder gets a sample model to look at.</p>{# SPEC-052 GDE-07 #}
+     create or change a model. A new or empty folder gets a sample model to look at.</p>{# GDE-07 #}
   {% else %}
   <h1>Settings</h1>
   {% endif %}
@@ -30,7 +30,7 @@
       {% for value, label in [("light", "Light"), ("dark", "Dark"), ("system", "Follow system")] %}
       <label class="radio"><input type="radio" name="appearance" value="{{ value }}"{% if chosen == value %} checked{% endif %}> {{ label }}</label>
       {% endfor %}
-      <input type="hidden" name="system_cursor" value="off">{# SPEC-063 INE-15: an empty checkbox sends nothing #}
+      <input type="hidden" name="system_cursor" value="off">{# INE-15: an empty checkbox sends nothing #}
       <label class="radio cursor-choice" title="Shows the usual hand instead of a pen where a click starts editing"><input type="checkbox" name="system_cursor" value="on"{% if cursor_choice %} checked{% endif %}> Force system cursor</label>
     </fieldset>
     {% endif %}
@@ -40,7 +40,7 @@
   {% if library %}{{ ignored_section(library) }}{% endif %}
 
   {% if not first_start and not packaged %}
-  <section class="launcher">{# SPEC-016 LCH-06 #}
+  <section class="launcher">{# LCH-06 #}
     <h2>Launcher</h2>
     {% if launcher_error %}<p class="error" role="alert">{{ launcher_error }}</p>
     {% elif request.query_params.get("launcher") == "created" %}<p class="notice" role="status">The launcher was created.</p>

@@ -82,9 +82,9 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     app.state.web = web
     app.state.butler = state
     app.state.templates = web.templates
-    app.state.launchers = launchers or Launchers()  # SPEC-016 LCH-06, LCH-12: platform layer, replaceable in tests
+    app.state.launchers = launchers or Launchers()  # LCH-06, NFR-04: platform layer, replaceable in tests
     app.state.quit = None  # LCH-08: set by the server that runs this app (cli.AppServer)
-    app.state.window_front = None  # SPEC-039 WIN-02: set while the app is shown in its own window (cli.run_window)
+    app.state.window_front = None  # WIN-02: set while the app is shown in its own window (cli.run_window)
     app.state.packaged = packaged
     try:
         app.state.library_root = state.library_root()
@@ -108,23 +108,23 @@ def _fill_templates(web: Web) -> None:
         "filesize": filesize, "timestamp": timestamp, "day": day,
         "plural": plural,  # NFR-11
         "inner_path": inner_path,  # NFR-13
-        "path_query": path_query,  # SPEC-048 DEP-05
-        "license_info": recognise_license,  # SPEC-036 LCS-01
-        "foundry_initial": foundry_initial,  # SPEC-036 LCS-12
+        "path_query": path_query,  # DEP-05
+        "license_info": recognise_license,  # LCS-01
+        "foundry_initial": foundry_initial,  # LCS-12
     })
-    env.tests["own_creation"] = is_own_creation  # SPEC-031 OWN-01
+    env.tests["own_creation"] = is_own_creation  # OWN-01
     env.globals.update({
         "version": __version__, "instance": web.instance, "static": static_url,
         "describe_path": lambda text: describe_path(web.state.library().root, text),  # DEP-13
         "thumbnail": lambda entry: previews.thumbnail(web, entry),
         "picture_url": lambda entry, file: previews.picture_url(web, entry, file),
         "card_count": card_count,
-        "own_creation": OWN_CREATION,  # SPEC-031 OWN-02, OWN-03
-        "license_suggestions": LICENSE_SUGGESTIONS,  # SPEC-036 LCS-06
+        "own_creation": OWN_CREATION,  # INE-06, OWN-03
+        "license_suggestions": LICENSE_SUGGESTIONS,  # INE-06
         "model_types": model_types_text(), "preview_types": preview_types_text(),
-        "automatic_order": automatic_order_text(),  # SPEC-020: texts follow the registry
+        "automatic_order": automatic_order_text(),  # PRV-05: texts follow the registry
         "answer_names": {ONE: "One model", SEVERAL: "Several unrelated models",
-                         GROUP: "A group of related models"},  # SPEC-050 CLN-03, SPEC-061 DLG-39: the same everywhere
+                         GROUP: "A group of related models"},  # CLN-03, DLG-39: the same everywhere
         "liveness_interval": 5000,  # LCH-14: milliseconds between checks
         "problem_label": folder_problems.problem_label, "create_label": folder_problems.create_label,
         "create_confirmation": folder_problems.create_confirmation, "empty_folders": folder_problems.empty_folders,
@@ -156,7 +156,7 @@ async def _local_only(request: Request, call_next):
             return PlainTextResponse("Cross-site request refused.", status_code=403)
     response = await call_next(request)
     if response.status_code == 303 and request.method not in SAFE_METHODS and request.headers.get("x-dialog"):
-        # SPEC-061: page-dialog.js decides; following the redirect would use up the messages of the next page
+        # DLG-03: page-dialog.js decides; following the redirect would use up the messages of the next page
         return Response(status_code=204, headers={"X-Location": response.headers["location"]})
     return response
 

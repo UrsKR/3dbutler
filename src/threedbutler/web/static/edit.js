@@ -1,11 +1,11 @@
 /*
- * "Edit files", as a dialog (page-dialog.js) or as a page: part names and files (SPEC-063 INE-09, INE-17 to INE-19).
+ * "Edit files", as a dialog (page-dialog.js) or as a page: part names and files (INE-09, INE-17 to INE-19).
  * All handlers are on the document, since the dialog comes and goes after this script has run.
  * DET-13: the page warns before it is left with changed part names; browsers show their own wording. In the dialog, the
  * first Escape says that something was changed, the second one discards it; messages appear next to the buttons.
  * "Add files" opens the file dialog of the system; confirming it adds the files (INE-26).
  * Deleting a file asks in its row. Without JavaScript it is deleted without a question; the server repeats every check.
- * SPEC-027 PRT-08, PRT-09 (D-3, D-4): while part names are typed, the rule-0 note
+ * PRT-08, PRT-09: while part names are typed, the note on how the files will be named
  * and duplicate marks follow the input. The server repeats every check on saving;
  * the wording matches threedbutler.parts.
  */
@@ -31,7 +31,7 @@
     form.querySelector(".form-status").textContent = text;
   }
 
-  // Tidying, moving and deleting leave the form; what was typed is saved first (SPEC-029 D-1, SPEC-034 D-2).
+  // Tidying, moving and deleting leave the form; what was typed is saved first (INE-19).
   function refused(event) {
     const form = currentForm();
     if (!form || !changed(form)) return false;
@@ -132,7 +132,7 @@
     const rows = Array.from(fieldset.querySelectorAll("tr[data-file]"));
     const note = fieldset.querySelector(".rule-zero");
     const title = fieldset.dataset.title;
-    const noun = fieldset.dataset.noun || "model"; // SPEC-014 GRP-16: "group" on a group's page "Edit files"
+    const noun = fieldset.dataset.noun || "model"; // GRP-16: "group" on a group's page "Edit files"
     const normalize = (text) => text.replace(/\s+/g, " ").trim();
     // LIB-05 naming rule, as in threedbutler.naming.sanitize_name.
     const fileNamePart = (text) => text.replace(/[\/\\:*?"<>|\x00-\x1f\x7f]/g, "-").replace(/^[ .]+|[ .]+$/g, "");
@@ -144,7 +144,7 @@
     rows.forEach((row) => {
       const file = row.dataset.file;
       const part = normalize(row.querySelector('input[name="part_name"]').value);
-      if (file.includes("/")) return; // SPEC-059 SUB-04, SUB-06: never renamed, may share a part name
+      if (file.includes("/")) return; // PRT-09, LIB-14: never renamed, may share a part name
       if (row.dataset.category === "cad" || row.dataset.category === "printable") {
         total += 1;
         if (!part) missing += 1;

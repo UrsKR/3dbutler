@@ -1,10 +1,10 @@
 /*
- * SPEC-051: keywords from the overview.
+ * Changing keywords in place (specs/areas/keywords.md).
  * KWO-01: a model's keywords on a card or list row become one button; it opens a small panel with the
  * keywords as chips and an input with the library's keywords as suggestions (KEY-04).
  * KWO-02: every change is saved at once; the server refuses a change based on an outdated version (MOD-09)
- * and answers with the current keywords. KWO-03: Escape closes the panel and returns the focus.
- * KWO-06: without this script the keywords stay plain text. KWO-08: the same on a model's details page.
+ * and answers with the current keywords. INE-05: Escape closes the panel and returns the focus.
+ * INE-13: without this script the keywords stay plain text. INE-12: the same on a model's details page.
  */
 (function () {
   "use strict";
@@ -123,7 +123,7 @@
       state.keywords = data.keywords;
       state.fingerprint = data.fingerprint;  // also when closed meanwhile: typed text is still saved
       render(state);
-      if (changed && open === state) say("The keywords were changed elsewhere; they are shown as they are now.");  // AC-4
+      if (changed && open === state) say("The keywords were changed elsewhere; they are shown as they are now.");  // KWO-02
     } catch (error) {
       say("The keywords could not be read: 3D Butler did not answer.");
     }

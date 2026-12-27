@@ -1,5 +1,5 @@
 /*
- * Pages as dialogs (SPEC-061 DLG-01 to DLG-05, DLG-10, DLG-12): a link with data-dialog shows the <section> of its
+ * Pages as dialogs (DLG-01 to DLG-05, DLG-10, DLG-12): a link with data-dialog shows the <section> of its
  * page in a dialog over the present page. Its forms are sent in the background with the header X-Dialog; instead of
  * redirecting, the server then names the next page in X-Location. If that is the dialog's own page, the dialog stays
  * open; any other answer than that is shown in it, e.g. a refusal. Links with data-dialog in a dialog, and its forms
@@ -47,7 +47,7 @@
   function closed(state) {
     if (open === state) open = null;
     state.dialog.remove();
-    if (document.querySelector(".liveness-notice")) return;  // 3D Butler has stopped (SPEC-016 LCH-14)
+    if (document.querySelector(".liveness-notice")) return;  // 3D Butler has stopped (LCH-14)
     if (state.next || state.changed) document.dispatchEvent(new Event("threedbutler:saved"));  // the page is left
     if (state.next) location.assign(state.next);
     else if (state.changed) location.reload();  // DLG-03
@@ -90,7 +90,7 @@
     else if (!state.dialog.contains(document.activeElement)) state.dialog.focus();
   }
 
-  async function load(state, address) {  // another page in the same dialog (DLG-30, DLG-37)
+  async function load(state, address) {  // another page in the same dialog (ADD-40, DLG-37)
     const url = new URL(address, location.href);
     setBusy(state, true);
     try {
@@ -144,7 +144,7 @@
           if (url.pathname + url.search !== here()) state.next = url.href;
           else if (theme) {  // the settings: the page stays, with what was typed in it
             document.documentElement.dataset.theme = theme;
-            document.documentElement.toggleAttribute("data-system-cursor", body.getAll("system_cursor").includes("on"));  // SPEC-063 INE-15
+            document.documentElement.toggleAttribute("data-system-cursor", body.getAll("system_cursor").includes("on"));  // INE-15
           }
           else state.changed = true;
           close(state);
@@ -173,7 +173,7 @@
     }
   }
 
-  // SPEC-063 INE-17: "Cancel" with data-back leads back to the page in the dialog it was opened from
+  // INE-17: "Cancel" with data-back leads back to the page in the dialog it was opened from
   const wayBack = () => (active() && open.inside ? open.dialog.querySelector("[data-cancel][data-back]") : null);
 
   document.addEventListener("keydown", (event) => {
@@ -209,7 +209,7 @@
 
   document.addEventListener("submit", (event) => {  // after confirm.js, which may ask first
     const first = !active() && !event.defaultPrevented && event.target.querySelector("input:checked[data-dialog-first]");
-    if (first) {  // an answer that is asked about in a dialog before the form is sent (SPEC-050 CLN-07)
+    if (first) {  // an answer that is asked about in a dialog before the form is sent (CLN-07)
       event.preventDefault();
       if (!opening) show(first.dataset.dialogFirst, event.submitter || document.activeElement);
       return;

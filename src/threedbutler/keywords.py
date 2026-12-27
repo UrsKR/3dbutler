@@ -29,7 +29,7 @@ class KeywordEntry:
 
 
 def keyword_list(library: Library) -> list[KeywordEntry]:
-    """KEY-05: all keywords in use; categories are not listed (SPEC-062 TRL-12)."""
+    """KEY-05: all keywords in use; categories are not listed (TRL-12)."""
     entries = [KeywordEntry(name, count, {"kw": name}) for name, count in library.keyword_counts()]
     return sorted(entries, key=lambda e: e.name.casefold())
 

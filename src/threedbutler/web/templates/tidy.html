@@ -3,7 +3,7 @@
 {% block content %}
 <section class="narrow" data-keys>
   <h1>Tidy file names of {{ model.record.title }}</h1>
-  {# SPEC-034 TDY-02, TDY-03, D-3 #}
+  {# TDY-02, TDY-03 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   {% if plan.conflicts %}
   <div class="error" role="alert">

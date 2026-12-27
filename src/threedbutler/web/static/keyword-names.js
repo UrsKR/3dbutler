@@ -1,5 +1,5 @@
 /*
- * The Keywords page (SPEC-063 INE-25): a click on a keyword opens the panel "Rename" in its row, a form of the page.
+ * The Keywords page (INE-25): a click on a keyword opens the panel "Rename" in its row, a form of the page.
  * Enter, Cmd+Enter or Ctrl+Enter saves, Escape closes; a click outside closes it only while nothing was changed.
  * If the name is refused, the panel stays open with the reason (INE-34, Q-442); otherwise the new list is shown.
  */

@@ -1,4 +1,4 @@
-/* Appearance (SPEC-032): light is the default; dark by choice or, with "system", by the OS (APP-03). */
+/* Appearance (specs/areas/guidance.md): light is the default; dark by choice or, with "system", by the OS (APR-02). */
 :root {
   --bg: #f6f7f9;
   --panel: #ffffff;
@@ -15,7 +15,7 @@
   --warn-line: #f0d9a8;
   --warn-text: #8a5a00;
   --success-bg: #e8f4ea;
-  --ok: #1e8a3c;  /* checkmark of the current thumbnail (SPEC-009 D-7) */
+  --ok: #1e8a3c;  /* checkmark of the current thumbnail (PRV-15) */
   --category-bg: #fff3d6;
   --glow-line: #8a929c;
   --thumb-bg: #eef0f3;
@@ -82,10 +82,10 @@ footer { padding: .75rem 1.5rem; color: var(--muted); font-size: .8rem; }
 a { color: var(--accent); }
 h1 { margin: 0 0 .5rem; font-size: 1.6rem; }
 h2 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
-.launcher { margin-top: 2rem; border-top: 1px solid var(--line); }  /* SPEC-016 LCH-06 */
+.launcher { margin-top: 2rem; border-top: 1px solid var(--line); }  /* LCH-06 */
 code { font-size: .85em; }
-/* SPEC-050 CLN-21: names of files and folders read like the text around them */
-.ignored code, #bulk-status code, .bulk-skipped code, .split-page code, .folder-line code, .details .more-info code {  /* SPEC-063 INE-22 */
+/* names of files and folders read like the text around them */
+.ignored code, #bulk-status code, .bulk-skipped code, .split-page code, .folder-line code, .details .more-info code {  /* DET-02a */
   font-family: ui-monospace, monospace;  /* browsers shrink text whose only font is "monospace" */
   font-size: 1em;
 }
@@ -93,7 +93,7 @@ code { font-size: .85em; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: .6rem 1.5rem; background: var(--panel); border-bottom: 1px solid var(--line);
-  position: sticky; top: 0; z-index: 30;  /* SPEC-005 OVR-18: stays visible; above the page's own menus */
+  position: sticky; top: 0; z-index: 30;  /* OVR-18: stays visible; above the page's own menus */
 }
 /* OVR-18: jumps and focus keep their target below the bar (one line high: the bar does not wrap) */
 html { scroll-padding-top: 4.75rem; }
@@ -146,29 +146,29 @@ input, select, textarea {
   color: var(--text); font-size: .85rem; text-decoration: none;
 }
 .chips.small .chip { font-size: .75rem; }
-/* SPEC-051 KWO-01: a model's keywords as one button that opens the keyword panel */
+/* KWO-01: a model's keywords as one button that opens the keyword panel */
 .card-keywords { position: relative; }
 .keywords-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; }
-.keywords-button:hover { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }  /* SPEC-062 TRL-09 */
-.group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* SPEC-051 KWO-09 */
-.group-keywords:hover { background: var(--error-bg); outline: 1px dashed var(--glow-line); }  /* TRL-09: dashed, not to be clicked */
+.keywords-button:hover { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }  /* INE-04 */
+.group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* KWO-09 */
+.group-keywords:hover { background: var(--error-bg); outline: 1px dashed var(--glow-line); }  /* KWO-09: dashed, not to be clicked */
 .keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
-/* SPEC-048 DEP-19: a card's category as one button that opens the category panel */
+/* DEP-19: a card's category as one button that opens the category panel */
 .card-category { position: relative; }
 .category-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.2rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; overflow-wrap: anywhere; }
-.category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }  /* SPEC-062 TRL-09 */
+.category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }  /* INE-04 */
 .category-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-308 */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
 .keywords-button:focus-visible .add-hint, .category-button:focus-visible .add-hint,
 .category-path-button:focus-visible .add-hint { visibility: visible; }
-/* SPEC-062 TRL-05: the category of a details page, one button like the keywords next to it */
+/* TRL-05: the category of a details page, one button like the keywords next to it */
 .category-path-button { all: unset; box-sizing: border-box; display: inline-block; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .15rem .25rem; margin: -.1rem; font-size: .9rem; overflow-wrap: anywhere; }
 .category-path-button:hover, .category-path-button[aria-expanded="true"] { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }
 .category-path-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-path-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
-/* KWO-08: on the details page, the category and the keywords button side by side */
+/* INE-12: on the details page, the category and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
 .model-keywords .card-keywords { flex: 1 1 auto; min-width: 8rem; max-width: 100%; }
 .model-keywords .group-keywords { flex: 0 1 auto; min-width: 0; }
@@ -204,7 +204,7 @@ input, select, textarea {
   .overview { grid-template-columns: 1fr; }
 }
 
-/* --- step 1b: view toggle, list view, sidebar extras -------------------------------- */
+/* --- view toggle, list view, sidebar extras ----------------------------------------- */
 .result-bar { display: flex; justify-content: space-between; align-items: center; }
 .view-toggle { display: flex; gap: .25rem; }
 .view-toggle a { padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel); font-size: .85rem; }
@@ -220,7 +220,7 @@ input, select, textarea {
 .model-list .thumb-link { display: block; line-height: 0; }  /* OVR-07: the thumbnail opens the model */
 .types .type { display: inline-block; margin-right: .3rem; font-size: .75rem; padding: .05rem .4rem; border: 1px solid var(--line); border-radius: 4px; }
 
-/* --- pages as dialogs, keys on buttons (SPEC-061) ------------------------------------- */
+/* --- pages as dialogs, keys on buttons (DLG-05 to DLG-08) ---------------------------------- */
 .page-dialog { width: min(42rem, 92vw); max-height: 88vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem 0; background: var(--panel); color: var(--text); }
 .page-dialog::backdrop { background: var(--backdrop); }
 .page-dialog > .narrow { max-width: none; }
@@ -266,7 +266,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .form > button { align-self: flex-start; }
 .field-notice { color: var(--warn-text); font-size: .85rem; margin: 0; }
 .field-notice:empty, .field-error:empty { display: none; }
-.path-status { min-height: 1.2em; }  /* SPEC-048 DEP-13 */
+.path-status { min-height: 1.2em; }  /* DEP-13 */
 .path-status.path-error { color: var(--error); }
 button[disabled] { opacity: .55; cursor: not-allowed; }
 .picker-new-folder { margin-right: auto; }
@@ -274,7 +274,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .picker-new input { width: 100%; box-sizing: border-box; }
 .picker-buttons[hidden] { display: none; }
 
-/* Add folder (ADD-41) */
+/* Add folder (ADD-40) */
 .import-files { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .import-files th, .import-files td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--line); }
 .chosen-path { align-items: baseline; justify-content: space-between; }
@@ -282,11 +282,11 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .chosen-path code, .import-target code { font-family: ui-monospace, monospace; font-size: .9rem; overflow-wrap: anywhere; }
 .import-target { margin: 0; }
 
-/* Details page (SPEC-006, step 2b) */
+/* Details page (specs/areas/details.md) */
 .details .fields { display: grid; grid-template-columns: 9.5rem 1fr; gap: .3rem 1.5rem; margin: 1rem 0; }
 .details .fields dt { color: var(--muted); }
 .details .fields dd { margin: 0; overflow-wrap: anywhere; }
-.details .more-info { margin: 1.5rem 0 1rem; font-size: .85rem; }  /* SPEC-063 INE-28 */
+.details .more-info { margin: 1.5rem 0 1rem; font-size: .85rem; }  /* DET-02a */
 .details .more-info summary { color: var(--muted); cursor: pointer; width: max-content; }
 .details .more-info summary:hover, .details .more-info summary:focus-visible { color: var(--text); }
 .details .more-info .fields { margin: .5rem 0 0; }
@@ -304,7 +304,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .details .title-row h1 { margin: 0; min-width: 0; }
 .details .title-row .icon-link { flex: none; }
 
-/* Keywords (SPEC-007, steps 2d and 2e) */
+/* Keywords (specs/areas/keywords.md) */
 .chip-remove { border: none; background: none; padding: 0 0 0 .2rem; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--muted); }
 .chip-remove:hover { color: var(--error); }
 .keyword-table { border-collapse: collapse; }
@@ -314,7 +314,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .keyword-name > button { all: unset; cursor: pointer; }
 .keyword-name > button:is(:hover, :focus-visible, [aria-expanded="true"]) .chip { box-shadow: 0 0 0 1px var(--glow-line), 0 0 0 4px var(--accent-soft); }
 .keyword-name > button:focus-visible .chip { outline: 2px solid var(--accent); outline-offset: 1px; }
-.keyword-name > button svg { margin-left: .5rem; vertical-align: -2px; color: var(--accent); visibility: hidden; }  /* SPEC-063 INE-30 */
+.keyword-name > button svg { margin-left: .5rem; vertical-align: -2px; color: var(--accent); visibility: hidden; }  /* INE-30 */
 .keyword-table tr:hover .keyword-name > button svg, .keyword-name > button:is(:focus-visible, [aria-expanded="true"]) svg { visibility: visible; }
 .keyword-table a { color: inherit; }
 .keywords-page .hint { margin: 0 0 .8rem; }
@@ -323,28 +323,28 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .notice { background: var(--success-bg); padding: .5rem .75rem; border-radius: var(--radius); }
 .sidebar .more { margin: .4rem 0 0; font-size: .85rem; }
 
-/* File actions (step 2f) */
+/* File actions */
 button.small { padding: .15rem .5rem; font-size: .8rem; }
 .file-actions { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Single file list with group rows (DET-04, DET-11; step 2f++) */
+/* Single file list with group rows (DET-04, DET-11) */
 .files-header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0 .5rem; }
 .files-header h2 { margin: 0; }
 .files-header .files-tools { display: flex; align-items: center; gap: .15rem; margin: 0 auto 0 -.6rem; }
 .icon-link.prominent { color: var(--text); border: 1px solid var(--line); background: var(--panel); padding: .3rem; }
 .details .files tr.group-row th { background: var(--accent-soft); color: var(--text); font-size: .85rem; padding-top: .35rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
-/* SPEC-044 COL-07: a file section's heading row as its toggle; collapsed sections show only that row */
+/* COL-01: a file section's heading row as its toggle; collapsed sections show only that row */
 .files .section-toggle { all: unset; max-width: 100%; overflow-wrap: anywhere; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
 .files .section-toggle::before { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .15rem .15rem 0; transition: transform .15s; }
 .files .section-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin: 0 .15rem 0 0; }
 .files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .files tbody.collapsed tr:not(.group-row) { display: none; }
-/* SPEC-045 PNF-03: a part name in place of a file name; the file name is its tooltip */
+/* PNF-03: a part name in place of a file name; the file name is its tooltip */
 .files .part-label { text-decoration: underline dotted var(--muted); text-underline-offset: .2em; }
 
-/* Appearance choice (SPEC-032 APP-01) */
+/* Appearance choice (APR-01) */
 fieldset.appearance { border: 1px solid var(--line); border-radius: var(--radius); margin: .8rem 0 0; padding: .4rem .9rem .7rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 fieldset.appearance legend { font-weight: 600; padding: 0 .3rem; }
 .form fieldset.appearance label.cursor-choice { flex-basis: 100%; }
@@ -352,7 +352,7 @@ fieldset.appearance legend { font-weight: 600; padding: 0 .3rem; }
 .form fieldset.appearance label.radio { font-weight: normal; margin: 0; display: inline-flex; align-items: center; gap: .4rem; }
 input[type=radio] { width: auto; margin: 0; }
 
-/* Part names (SPEC-027, step 2g) */
+/* Part names (PRT-01, PRT-03) */
 fieldset.part-names, fieldset.file-names { border: 1px solid var(--line); border-radius: var(--radius); margin: 1rem 0 0; padding: .4rem .9rem .8rem; }
 fieldset.part-names legend, fieldset.file-names legend { font-weight: 600; padding: 0 .3rem; }
 fieldset.part-names h3 { font-size: .95rem; margin: 1rem 0 .2rem; }
@@ -367,7 +367,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .group-choice a { padding: .15rem .55rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel); }
 .group-choice a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-/* Splitting a model (SPEC-060) */
+/* Splitting a model (SPL-02) */
 .sort-folder { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin: .5rem 0; }
 .sort-folder code { overflow-wrap: anywhere; font-size: 1.15rem; font-weight: 600; }
 .sort-page .fields { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.25rem; }
@@ -400,26 +400,26 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .split-form .split-file select, .split-form [data-all] { width: 13rem; max-width: 45%; flex: none; font-size: .85rem; }
 .split-form [hidden] { display: none; }
 
-/* Move (SPEC-017 CAT-04, step 2h) */
+/* Move (CAT-04) */
 .button.small { padding: .1rem .5rem; font-size: .8rem; }
 
-/* Rename preview (SPEC-001 LIB-14a, step 2i) */
+/* Rename preview (LIB-14a) */
 .warning { background: var(--warn-bg); border: 1px solid var(--warn-line); padding: .5rem .75rem; border-radius: var(--radius); }
 .rename-table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .rename-table th, .rename-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .rename-table th { color: var(--muted); font-size: .85rem; }
-.rename-files { margin: .6rem 0 0; }  /* SPEC-063 INE-16 */
+.rename-files { margin: .6rem 0 0; }  /* INE-16 */
 .rename-files > summary { cursor: pointer; width: max-content; padding: .2rem .5rem .2rem 0; color: var(--muted); }
 .rename-scroll { max-height: 40vh; overflow-y: auto; }
 .rename-table .folder td { font-weight: 600; }
 .rename-table .unchanged { color: var(--muted); font-style: italic; font-weight: normal; }
 
-/* Rename category (SPEC-017 CAT-06, step 2j) */
+/* Rename category (DEP-08) */
 .result-count .rename-category { display: inline-flex; vertical-align: -1px; margin-left: .35rem; padding: .15rem; border-radius: 4px; color: var(--muted); }
 .result-count .rename-category:hover, .result-count .rename-category:focus-visible { color: var(--accent); background: var(--accent-soft); }
 .result-count button.rename-category { border: 0; background: none; cursor: pointer; font: inherit; }
 .result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
-/* SPEC-048 DEP-14: the panel below the result heading */
+/* DEP-14: the panel below the result heading */
 .result-count, .category-path { position: relative; }
 .category-panel, .field-panel { scroll-margin: 1rem; position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
   gap: .4rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; margin: 0; padding: .5rem;
@@ -432,7 +432,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .category-panel .buttons, .field-panel .buttons { justify-content: flex-end; gap: .5rem; margin-top: .1rem; }
 .card-category .category-panel { width: max(100%, 18rem); }  /* DEP-19: at the card */
 
-/* SPEC-063: fields edited in place; only the label is clicked (INE-03, INE-04) */
+/* Fields edited in place; only the label is clicked (INE-02) */
 .details .fields dt, .description-block, .title-row { position: relative; }
 .field-label { all: unset; cursor: pointer; border-radius: 6px; }
 .fields .field-label { display: inline-block; padding: .1rem .25rem; margin: -.1rem -.25rem; }
@@ -463,7 +463,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
 .icon-link { display: inline-flex; align-items: center; padding: .2rem; border-radius: 6px; color: var(--muted); }
-.icon-link[hidden] { display: none; }  /* SPEC-039 WIN-06: "Open in browser" only in the window */
+.icon-link[hidden] { display: none; }  /* WIN-06: "Open in browser" only in the window */
 .icon-link:hover, .icon-link:focus-visible { color: var(--accent); background: var(--accent-soft); }
 button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; }
 .topbar .actions .icon-link { padding: .3rem; }
@@ -472,20 +472,20 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 /* Main navigation next to the app name (OVR-16) */
 .topbar .site { display: flex; align-items: baseline; gap: 1.25rem; }
 .topbar .nav-link { color: var(--muted); text-decoration: none; }
-.topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); text-decoration: underline; }  /* SPEC-062 TRL-10 */
+.topbar .nav-link:hover, .topbar .nav-link:focus-visible { color: var(--accent); text-decoration: underline; }  /* TRL-10 */
 .topbar .nav-link[aria-current] { color: var(--text); font-weight: 600; }
 .topbar .site, .topbar .actions { flex: none; }
-/* SPEC-062 TRL-01 to TRL-04: the category continues "Overview"; one line, long levels are shortened */
+/* TRL-01 to TRL-04: the category continues "Overview"; one line, long levels are shortened */
 .trail { flex: 1 1 0; min-width: 0; margin: 0 1rem 0 0; }
 .trail ol { display: flex; list-style: none; margin: 0; padding: 0; }
 .trail li { display: flex; flex: 0 1 auto; min-width: 0; }
 .trail li::before { content: "/"; content: "/" / ""; flex: none; margin: 0 .5rem; color: var(--muted); }
-@media (max-width: 600px) { .trail li::before { margin: 0 .2rem; } }  /* SPEC-062 TRL-03: room for deep paths, also with wide fonts */
+@media (max-width: 600px) { .trail li::before { margin: 0 .2rem; } }  /* TRL-03: room for deep paths, also with wide fonts */
 .trail a { min-width: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 4px; color: var(--muted); text-decoration: none; }
 .trail a:hover, .trail a:focus-visible { color: var(--accent); text-decoration: underline; }
 .trail a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-/* Step 3: 3D view at the top right of the details page (SPEC-009 PRV-11) */
+/* 3D view at the top right of the details page (PRV-11) */
 .details-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 440px); gap: 0 2rem; align-items: start; }
 @media (max-width: 760px) { .details-head { grid-template-columns: minmax(0, 1fr); } }
 .viewer { position: relative; margin-top: .4rem; border: 1px solid var(--line); border-radius: 8px; background: var(--thumb-bg); overflow: hidden; }
@@ -516,10 +516,10 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .file-actions .thumb-badge { vertical-align: middle; }
 .picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 .picture-note { margin-left: auto; white-space: nowrap; }
-.image-view .viewer-status { position: static; min-height: 12rem; color: var(--error); }  /* SPEC-046 IMG-06 */
-.thumbnail[src*="/picture/"] { object-fit: contain; }  /* square pictures, shown whole (SPEC-012, FUS-04) */
+.image-view .viewer-status { position: static; min-height: 12rem; color: var(--error); }  /* IMG-06 */
+.thumbnail[src*="/picture/"] { object-fit: contain; }  /* square pictures, shown whole (FCP-03) */
 
-/* Step 3++: deleting (SPEC-029 D-1, D-2) and tidying (SPEC-034 D-2) */
+/* Deleting (INE-11, INE-18) and tidying (TDY-01, TDY-04) */
 button.danger, .button.danger { color: var(--error); border-color: var(--error); background: var(--panel); }
 button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 button.primary.danger { background: var(--error); color: var(--on-accent); }
@@ -532,14 +532,14 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .app-dialog p { margin: 0 0 1rem; overflow-wrap: anywhere; }
 .app-dialog .buttons { display: flex; gap: .5rem; justify-content: flex-end; }
-.app-dialog .buttons[hidden] { display: none; }  /* SPEC-016 LCH-14: no "Reload" while 3D Butler is stopped */
+.app-dialog .buttons[hidden] { display: none; }  /* LCH-14: no "Reload" while 3D Butler is stopped */
 
-/* Step 4a: rescan report (SPEC-004 ADD-07, ADD-09, D-12) */
+/* Rescan report (ADD-07, ADD-09) */
 .rescan-report { padding: 1rem 1.5rem 0; display: grid; gap: .5rem; }
 .rescan-report p { margin: 0; }
 .problems h3 { font-size: .9rem; margin: .75rem 0 .25rem; }
 .problems ul { margin: 0; padding-left: 1.25rem; font-size: .9rem; }
-/* SPEC-041: fix actions in the problems list */
+/* FIX-01 to FIX-03: fix actions in the problems list */
 .problems li { margin: .2rem 0; }
 .problem-actions { margin-left: .5rem; white-space: nowrap; }
 .problem-actions form + form { margin-left: .25rem; }
@@ -547,7 +547,7 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .narrow.keywords-page { max-width: 54rem; }
 .keyword-table .chip, .keyword-table button { white-space: nowrap; }
 
-/* Step 4b: bulk import (SPEC-004 ADD-20 to ADD-28) */
+/* Several folders at once (ADD-21, ADD-24, ADD-28) */
 .bulk-target { border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .9rem .8rem; margin: .5rem 0 1rem; }
 .bulk-target legend { font-weight: 600; padding: 0 .3rem; }
 .bulk-list { width: 100%; border-collapse: collapse; font-size: .9rem; }
@@ -558,7 +558,7 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .bulk-list select { width: auto; max-width: 100%; margin: 0; }
 .bulk-list .hint { font-size: .85rem; }
 .bulk-list .becomes { display: block; margin-top: .25rem; }
-/* SPEC-050 CLN-15: only the chosen answer is explained; all of them where :has is not supported */
+/* CLN-15: only the chosen answer is explained; all of them where :has is not supported */
 @supports selector(:has(*)) {
   .bulk-list td:not(:has(option[value=one]:checked)) .becomes-one,
   .bulk-list td:not(:has(option[value=several]:checked)) .becomes-several,
@@ -577,7 +577,7 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .bulk-result summary { cursor: pointer; font-weight: 600; margin: .75rem 0 .25rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
 
-/* Step 4c: "Add" menu (SPEC-005 OVR-17) and the merged import page (SPEC-004 ADD-48) */
+/* "Add" menu (OVR-17) and the page "Add folder" (ADD-48) */
 details.menu { position: relative; }
 details.menu > summary { list-style: none; cursor: pointer; }
 details.menu > summary::-webkit-details-marker { display: none; }
@@ -590,7 +590,7 @@ details.menu .menu-items a { display: block; padding: .45rem .7rem; border-radiu
 details.menu .menu-items a:hover, details.menu .menu-items a:focus-visible { background: var(--accent-soft); color: var(--accent); }
 .narrow.import-page.wide { max-width: 60rem; }
 
-/* SPEC-014 GRP-04, GRP-13, GRP-15: groups */
+/* GRP-04, GRP-13, GRP-15: groups */
 .group-mark { display: inline-block; color: var(--accent); background: var(--accent-soft); border-radius: 999px;
   padding: .05rem .55rem; font-size: .8rem; font-weight: 600; }
 a.group-mark { text-decoration: none; }
@@ -601,7 +601,7 @@ a.group-mark { text-decoration: none; }
 .members h3 { min-width: 0; }  /* DET-17 */
 .members .member-count { flex: none; }
 .members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
-/* SPEC-044 COL-01, COL-02: each member a disclosure; the title stays a link */
+/* COL-01: each member a disclosure; the title stays a link */
 .members .member > summary { display: flex; align-items: baseline; gap: .6rem; cursor: pointer; margin-bottom: .3rem; }
 .members .member > summary::marker, .members .member > summary::-webkit-details-marker { display: none; }
 .members .member > summary::before { content: ""; align-self: center; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .1rem .2rem 0; transition: transform .15s; }
@@ -611,7 +611,7 @@ a.group-mark { text-decoration: none; }
 .members .member .member-count { color: var(--muted); font-size: .85rem; }
 .members .member .fields { margin: 0 0 .5rem; }
 
-/* SPEC-035 Q-133: the targets of the move page */
+/* MEM-08, Q-133: the targets of the move page */
 .move-target { margin-bottom: 1.25rem; }
 .move-target .choice-label { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 .4rem; }
 .folder-line { margin: .2rem 0 1rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -619,11 +619,11 @@ a.group-mark { text-decoration: none; }
 .move-target .choice-label input { margin: 0; }
 .move-target.unavailable .choice-label { color: var(--muted, #6b7280); }
 
-/* SPEC-035 MEM-04: fields not used while a group is chosen are greyed out, with their headers */
+/* DLG-23: fields not used while a group is chosen are greyed out, with their headers */
 .form input:disabled, .form select:disabled { color: var(--muted); background: var(--bg); border-style: dashed; cursor: not-allowed; }
 .form div:has(> input:disabled) > label, .form label:has(+ input:disabled) { color: var(--muted); font-weight: 400; }
 
-/* SPEC-036 LCS-14: license button to the right of Creator and License, spanning both rows */
+/* LCS-14: license button to the right of Creator and License, spanning both rows */
 .details .fields.with-badge { grid-template-columns: 9.5rem minmax(0, max-content) auto 1fr; }
 .details .fields.with-badge dt { grid-column: 1; }
 .details .fields.with-badge dd { grid-column: 2 / -1; }
@@ -632,13 +632,13 @@ a.group-mark { text-decoration: none; }
 .license-badge a, .license-badge img { display: block; }
 .license-button { width: 88px; height: 31px; }
 
-/* SPEC-031 OWN-05: the own-creation icon (hammer); about cap height, standing on the baseline */
+/* OWN-05: the own-creation icon (hammer); about cap height, standing on the baseline */
 .own-icon { width: .8em; height: .8em; vertical-align: baseline; color: var(--muted); }
 .chip .own-icon { margin-right: .3em; }
 .details .fields .own-icon { margin-right: .15em; }
 .model-card .card-title .own-icon, .model-list .own-icon { margin-left: .3em; }
 
-/* SPEC-055: what's new */
+/* NEW-01: what's new */
 dialog.whats-new { width: min(36rem, 92vw); max-height: 85vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; background: var(--panel); color: var(--text); z-index: 40; }  /* above the top bar without JavaScript (OVR-18) */
 dialog.whats-new:not(:modal) { position: fixed; inset: 2rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); }  /* without JavaScript */
 dialog.whats-new::backdrop { background: var(--backdrop); }
@@ -649,7 +649,7 @@ dialog.whats-new li, .whats-new-history li { margin-bottom: .35rem; }
 dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; justify-content: flex-end; margin: 1rem 0 -1rem; padding: .75rem 0; background: var(--panel); border-top: 1px solid var(--line); }  /* DLG-16 */
 .whats-new-history h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
 
-/* SPEC-025 GCO-02: print details of G-code files */
+/* GCO-02: print details of G-code files */
 .print-details { margin: 1rem 0; }
 .print-details h3 { font-size: 1rem; margin: 0 0 .4rem; }
 .print-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem; margin: 0; }
@@ -657,7 +657,7 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .print-details dd { margin: 0; }
 .print-details:target h3 { color: var(--accent); }
 
-/* SPEC-063 INE-17 to INE-19, INE-23: "Edit files" as a dialog; the headings of the members' files */
+/* INE-17 to INE-19, INE-23: "Edit files" as a dialog; the headings of the members' files */
 .page-dialog:focus { outline: none; }
 .form-status { margin: 0 auto 0 0; align-self: center; flex: 1 1 12rem; color: var(--error); font-size: .9rem; }
 .file-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
@@ -672,7 +672,7 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .member-headings.files { margin-top: .8rem; }
 .member-headings + .member { border-top: 0; margin-top: 0; }
 
-/* SPEC-052 GDE-03: the example folders */
+/* GDE-03: the example folders */
 .folder-tree { --step: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); padding: .5rem .8rem; font-size: .85rem; }
 .page-guide .folder-tree li { margin: 0; padding: .12rem 0 0; }
 .folder-tree span { display: inline-block; width: 13rem; box-sizing: border-box; padding-left: calc(var(--depth, 0) * var(--step)); }

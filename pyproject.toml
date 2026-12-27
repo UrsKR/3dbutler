@@ -14,8 +14,8 @@ dependencies = [
     "python-multipart",
     "platformdirs",
     "pyobjc-framework-cocoa>=13.1 ; sys_platform == 'darwin'",
-    "pywebview>=6.2.1",  # SPEC-039, ADR-0004: the own window
-    "pywebview[qt]>=6.2.1 ; sys_platform == 'linux'",  # SPEC-039 decisions for 10c (Q-220, Q-222): Qt on Linux
+    "pywebview>=6.2.1",  # ADR-0004: the own window
+    "pywebview[qt]>=6.2.1 ; sys_platform == 'linux'",  # Q-220, Q-222: Qt on Linux
 ]
 
 [project.scripts]
@@ -36,7 +36,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/threedbutler"]
 
-# SPEC-038, ADR-0003: the downloadable applications, built by .github/workflows/release.yml
+# specs/areas/distribution.md, ADR-0003: the downloadable applications, built by .github/workflows/release.yml
 [tool.briefcase]
 project_name = "3D Butler"
 bundle = "io.github.urskr"
@@ -45,18 +45,18 @@ url = "https://github.com/UrsKR/3dbutler"
 [tool.briefcase.app.threedbutler-app]
 formal_name = "3D Butler"
 sources = ["src/threedbutler_app"]
-requires = ["./"]  # a path separator, so Briefcase treats it as a local path (Flatpak, 8f)
+requires = ["./"]  # a path separator, so Briefcase treats it as a local path (Flatpak)
 # ADR-0004: pywebview needs proxy_tools, published as source only, while Briefcase installs ready-built
 # packages ("wheels") only; the release workflow builds its wheel into build/wheels first.
 # The constraints are the versions of uv.lock, written there by the workflow as well (APP-09, Q-478).
 requirement_installer_args = ["--find-links", "build/wheels", "--constraint", "build/constraints.txt"]
 icon = "src/threedbutler/icons/3dbutler"
 
-# SPEC-038 decision 8e: the installer installs for the current user only
+# APP-03: the installer installs for the current user only
 [tool.briefcase.app.threedbutler-app.windows]
 system_installer = false
 
-# SPEC-038 decisions for 8f: the Linux application is a Flatpak (Q-180). Briefcase wants the icons as
+# APP-01: the Linux application is a Flatpak (Q-180). Briefcase wants the icons as
 # PNG files named by size; the release workflow copies them there from the hicolor icons.
 [tool.briefcase.app.threedbutler-app.linux]
 icon = "build/flatpak-icons/3dbutler"
@@ -68,7 +68,7 @@ flatpak_sdk = "org.freedesktop.Sdk"
 # Q-181: the whole system's files (a library on a NAS wherever it is mounted); share=network stays, so
 # the browser reaches the server in the sandbox. No sound or session bus.
 finish_arg."filesystem=host" = true
-# SPEC-039 decisions for 10c (Q-221): the own window on Wayland, X11 only where Wayland is missing; IPC for
+# Q-221: the own window on Wayland, X11 only where Wayland is missing; IPC for
 # X11; the GPU for the 3D preview (WebGL).
 finish_arg."socket=wayland" = true
 finish_arg."socket=fallback-x11" = true
@@ -80,8 +80,8 @@ finish_arg."socket=session-bus" = false
 # Python's webbrowser looks for a graphical browser only with DISPLAY or WAYLAND_DISPLAY, which the
 # sandbox lacks; BROWSER is always honoured, and xdg-open asks the system through its portal.
 finish_arg."env=BROWSER=xdg-open" = true
-# AppStream metadata, so that the software centre shows name and version (check of 8f).
-# MIT Kerberos: Qt's network module needs libgssapi_krb5, which the runtime lacks (SPEC-039, Q-224); built
+# AppStream metadata, so that the software centre shows name and version.
+# MIT Kerberos: Qt's network module needs libgssapi_krb5, which the runtime lacks (Q-224); built
 # from MIT's source, pinned by its checksum; MIT's second address in case the first does not answer.
 modules_extra_content = """
   - name: krb5
