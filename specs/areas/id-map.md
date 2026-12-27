@@ -671,11 +671,11 @@ APR replaces APP, which SPEC-038 also uses.
 | LCH-05 | withdrawn |
 | LCH-10 | RUN-05, WIN-02 |
 | LCH-12, WIN-10 | not a requirement for the user; the platform layer is NFR-04 |
-| LCH-13 | area "Distribution and test systems" |
+| LCH-13 | LCH-13 (area "Distribution and test systems") |
 | WIN-05 | LCH-08 |
 | WIN-07 | RUN-01 |
 | WIN-08 | WIN-01 |
-| WIN-11 | area "Distribution and test systems" |
+| WIN-11 | APP-01 (area "Distribution and test systems") |
 
 New IDs for parts of old ones: RUN-10 (from RUN-05), LCH-15 (from LCH-06). SET-20 and SET-21 are new.
 
@@ -706,3 +706,25 @@ New IDs for parts of old ones: RUN-10 (from RUN-05), LCH-15 (from LCH-06). SET-2
 | SPEC-039 AC-4 | AC-SET-22 |
 | SPEC-039 AC-5 | AC-SET-23 |
 | SPEC-039 AC-8 | AC-SET-20 |
+
+## Distribution and test systems (SPEC-028, SPEC-038, SPEC-040)
+
+| Old | New |
+|-----|-----|
+| XPT-04, XPT-05 | XPT-01 |
+| XPT-07 | done with step 6a; no requirement any more |
+| APP-03 (SPEC-038, no "Create launcher") | LCH-06 |
+| APP-07 (SPEC-038, no internet access) | APP-07; NFR-01 |
+| BRW-03 | BRW-01; section "Decisions" |
+| BRW-04 | BRW-01 |
+
+`APP` now only means the requirements of SPEC-038; those of SPEC-032 are called `APR`. APP-08 to APP-10 and XPT-09 are new.
+
+| Old acceptance criteria | New |
+|-----|-----|
+| SPEC-028 AC-1, AC-2 | AC-DIS-09 |
+| SPEC-028 AC-3 | done with step 6a |
+| SPEC-038 AC-1 | AC-DIS-01 |
+| SPEC-038 AC-2 | AC-DIS-04 |
+| SPEC-038 AC-3 | AC-DIS-05 |
+| SPEC-040 AC-1, AC-2 | AC-DIS-07 |
