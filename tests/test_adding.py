@@ -6,10 +6,9 @@ import json
 import os
 import re
 import shutil
-import time
 
 import pytest
-from conftest import STL_BYTES, make_group, make_model, put, sidecar, tree
+from conftest import STL_BYTES, import_page, make_group, make_model, put, sidecar, tree
 
 from threedbutler import group_import, importer, placing
 
@@ -32,12 +31,7 @@ def import_list(web, path, names, **data):
 
 def result(web):
     """The page after the import, as plain text."""
-    for _ in range(200):
-        page = web.get("/models/bulk-import/progress").text
-        if "Importing:" not in page:
-            return html.unescape(page)
-        time.sleep(0.02)
-    pytest.fail("the import does not end")
+    return html.unescape(import_page(web, end="<h2>Import "))  # finished or stopped
 
 
 def alert(response):

@@ -2,10 +2,9 @@
 
 import json
 import re
-import time
 
 import pytest
-from conftest import NEEDS_RESERVED_CHARACTERS, SIDECAR, make_model, put, snapshot
+from conftest import NEEDS_RESERVED_CHARACTERS, SIDECAR, import_page, make_model, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.folder_import import import_folder, preview_folder
@@ -39,15 +38,6 @@ def run(library, source, name, answer="one", spelling=None):
     job.run()
     assert job.errors == []
     return job
-
-
-def finished(client):
-    for _ in range(300):
-        page = client.get("/models/bulk-import/progress").text
-        if "Import finished" in page:
-            return page
-        time.sleep(0.02)
-    raise AssertionError("import did not finish")
 
 
 # --- one folder with a record -----------------------------------------------------------------------------
@@ -243,7 +233,7 @@ def test_the_list_and_the_result(client, library, source):
     assert page.count("Brings 3D Butler details along") == 2
     assert "Not taken over: the creator, which differs between the models" in page
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp", "Clip", "Dragon"]})
-    page = re.sub(r"\s+", " ", finished(client))
+    page = re.sub(r"\s+", " ", import_page(client))
     assert "3 models were imported: 2 with their details, 1 labelled “auto-adopted”." in page.replace(
         "&ldquo;", "“").replace("&rdquo;", "”")
     assert "<code>Dragon</code>: the creator, which differs between the models" in page
@@ -251,7 +241,7 @@ def test_the_list_and_the_result(client, library, source):
 
 def test_the_result_when_all_have_details(client, source):
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
-    page = finished(client)
+    page = import_page(client)
     assert "1 model was imported with its details." in page and "auto-adopted" not in page.split("<h1>")[1]
 
 

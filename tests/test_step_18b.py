@@ -1,11 +1,10 @@
 """Step 18b: adding with category paths of any depth (DEP-06, DEP-11, DEP-12)."""
 
 import re
-import time
 from pathlib import Path
 
 import pytest
-from conftest import client_for, make_model, put
+from conftest import client_for, import_page, make_model, put
 
 from threedbutler.bulk_import import preview_bulk
 from threedbutler.category_paths import propose_path
@@ -110,10 +109,7 @@ def test_list_import_creates_deep_paths(http, kitchen, tmp_path):
     source = tmp_path / "source"
     put(source / "A/B/C/D/Deep", "deep.stl")
     http.post("/models/bulk-import", data={"path": str(source), "selected": "A/B/C/D/Deep"})
-    for _ in range(200):
-        if "Import finished" in http.get("/models/bulk-import/progress").text:
-            break
-        time.sleep(0.05)
+    import_page(http)
     assert (kitchen / "A" / "B" / "C" / "D" / "Deep" / "deep.stl").is_file()
 
 

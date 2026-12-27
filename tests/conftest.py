@@ -236,6 +236,18 @@ def opener() -> FakeOpener:
     return FakeOpener()
 
 
+def import_page(client, end: str = "Import finished") -> str:
+    """The page after an import in the background (ADD-28). The limit is far above what an import takes: on a busy
+    computer a single write to the disk can take seconds."""
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        page = client.get("/models/bulk-import/progress").text
+        if end in page:
+            return page
+        time.sleep(0.02)
+    pytest.fail("the import does not end")
+
+
 def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))

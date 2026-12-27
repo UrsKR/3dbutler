@@ -1,9 +1,7 @@
 """Step 4b: bulk import below a source directory (SPEC-004 ADD-20 to ADD-25, ADD-27, ADD-28; Q-119 B)."""
 
-import time
-
 import pytest
-from conftest import STL_BYTES, make_model, put, sidecar, snapshot
+from conftest import STL_BYTES, import_page, make_model, put, sidecar, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.importer import ImportRejected
@@ -159,15 +157,6 @@ def test_progress_is_counted(library, source):
 
 # --- web (ADD-20, ADD-22, ADD-24, ADD-28) ---------------------------------------------------------
 
-def wait_until_finished(client):
-    for _ in range(200):
-        page = client.get("/models/bulk-import/progress").text
-        if "Import finished" in page:
-            return page
-        time.sleep(0.02)
-    raise AssertionError("bulk import did not finish")
-
-
 def test_preview_lists_candidates_with_checkboxes(client, source):
     """ADD-21, ADD-22."""
     put(source / "Home/clip", "model.stl")
@@ -185,7 +174,7 @@ def test_import_only_selected_and_report(client, library, source):
     response = client.post("/models/bulk-import", data={"path": str(source), "selected": ["a"]},
                            follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/models/bulk-import/progress"
-    page = wait_until_finished(client)
+    page = import_page(client)
     assert "1 model was imported" in page and "1 folder was not selected" in page
     assert (library / "a" / "3dbutler.json").exists() and not (library / "b").exists()
     assert ">a<" in client.get("/").text  # in the index without a rescan
@@ -196,7 +185,7 @@ def test_import_with_setting_for_all(client, library, source):
     put(source / "Home/clip", "model.stl")
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Home/clip"],
                                              "category": "Imports"})
-    wait_until_finished(client)
+    import_page(client)
     assert (library / "Imports" / "clip" / "3dbutler.json").exists()
 
 

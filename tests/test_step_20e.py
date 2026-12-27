@@ -2,11 +2,10 @@
 AC-10 to AC-13)."""
 
 import re
-import time
 from html import unescape
 
 import pytest
-from conftest import SIDECAR, make_model, put, snapshot
+from conftest import SIDECAR, import_page, make_model, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, Progress, preview_bulk
 from threedbutler.groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
@@ -45,15 +44,6 @@ def run(library, source, answers, selected=None, progress=None, **values):
     job = BulkJob(library, [r for r in preview.rows if r.selected and r.imports], "auto-adopted", progress=progress)
     job.run()
     return job
-
-
-def finished(client):
-    for _ in range(300):
-        page = client.get("/models/bulk-import/progress").text
-        if "Import finished" in page:
-            return page
-        time.sleep(0.02)
-    raise AssertionError("import did not finish")
 
 
 def options(page, relative):
@@ -246,7 +236,7 @@ def test_piece_by_piece(client, library, source):
     data = {"path": str(source), "selected": ["Box", "Dragon", "Bundle"], "answer:Box": "", "answer:Dragon": "ignore",
             "answer:Bundle": "several"}
     client.post("/models/bulk-import", data=data)
-    page = finished(client)
+    page = import_page(client)
     assert models(library) == ["Bundle/cat", "Bundle/dog"]
     assert "2 folders left" in page
     assert re.search(r'value="Box" checked', page) and re.search(r'value="Lamp"(?! checked)', page)
@@ -254,7 +244,7 @@ def test_piece_by_piece(client, library, source):
     again = client.get("/models/import-folder", params={"path": str(source)}).text  # left and opened again
     assert "2 folders left" in again and "Show all folders again" in again
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Box", "Lamp"], "answer:Box": "group"})
-    page = finished(client)
+    page = import_page(client)
     assert models(library) == ["Box/Lid", "Bundle/cat", "Bundle/dog", "Lamp"]
     assert "left" not in page.split("<h1>")[1] and "<select" not in page
     assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source)}).text
@@ -262,7 +252,7 @@ def test_piece_by_piece(client, library, source):
 
 def test_show_all_again_and_another_folder(client, source, tmp_path):
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Lamp"]})
-    finished(client)
+    import_page(client)
     assert "3 folders left" in client.get("/models/import-folder", params={"path": str(source)}).text
     assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source), "all": "1"}).text
     assert "4 folders found" in client.get("/models/import-folder", params={"path": str(source)}).text
@@ -306,7 +296,7 @@ def test_names_are_escaped(client, tmp_path):
     assert "R&amp;D" in page and "R&D" not in page
     name = unescape(re.search(r'<select name="(answer:[^"]*)"', page).group(1))
     client.post("/models/bulk-import", data={"path": str(tmp_path / "new"), "selected": [name[7:]], name: "group"})
-    assert "1 group was imported" in finished(client)
+    assert "1 group was imported" in import_page(client)
 
 
 # --- the chosen folder itself (CLN-18) ------------------------------------------------------------------------
@@ -345,7 +335,7 @@ def test_the_chosen_folder_as_one_model(client, library, source):
 
 def test_the_chosen_folder_as_a_group(client, library, source):
     chosen(client, source / "Box", answer="group")
-    assert "1 group was imported: Box (1 member)" in finished(client)
+    assert "1 group was imported: Box (1 member)" in import_page(client)
     assert models(library) == ["Home/Box/Lid"] and (library / "Home/Box" / GROUP_RECORD_NAME).is_file()
 
 
@@ -353,11 +343,11 @@ def test_the_chosen_folder_as_several_models(client, library, source):
     """Its title becomes the last level of the category; unclear sub-folders are asked about afterwards."""
     put(source, "Box/Feet/STL/f.stl", "Box/Feet/3MF/f.3mf")
     chosen(client, source / "Box", title="Boxes", answer="several")
-    page = finished(client)
+    page = import_page(client)
     assert models(library) == ["Home/Boxes/Lid", "Home/Boxes/box"]
     assert "1 folder left" in page and options(page, "Feet") == (["one", "several", "group", "ignore"], "one")
     client.post("/models/bulk-import", data={"path": str(source / "Box"), "selected": ["Feet"], "answer:Feet": "one"})
-    assert "left" not in finished(client).split("<h1>")[1]
+    assert "left" not in import_page(client).split("<h1>")[1]
     assert models(library) == ["Home/Boxes/Feet", "Home/Boxes/Lid", "Home/Boxes/box"]
     assert "What is this folder?" in client.get("/models/import-folder", params={"path": str(source / "Box")}).text
 

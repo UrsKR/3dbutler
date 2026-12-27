@@ -3,10 +3,9 @@ Q-129)."""
 
 import json
 import plistlib
-import time
 
 import pytest
-from conftest import GROUP_FILE, STL_BYTES, put, snapshot
+from conftest import GROUP_FILE, STL_BYTES, import_page, put, snapshot
 
 from threedbutler.bulk_import import BulkJob, preview_bulk
 from threedbutler.group_import import find_members, import_group
@@ -170,15 +169,6 @@ def test_job_with_groups_and_models(library, outside, unreadable):
 
 # --- web (GRP-27, GRP-28, GRP-29, GRP-31) -------------------------------------------------------
 
-def wait_until_finished(client):
-    for _ in range(200):
-        page = client.get("/models/bulk-import/progress").text
-        if "Import finished" in page:
-            return page
-        time.sleep(0.02)
-    raise AssertionError("import did not finish")
-
-
 def test_group_preview_page(client, outside):
     """GRP-27 on the page, as an answer to "What is this folder?" (SPEC-050 CLN-18)."""
     source = droid7(outside)
@@ -194,7 +184,7 @@ def test_group_import_from_the_page(client, library, outside):
         "path": str(source), "previewed": str(source), "title": "Droid7",
         "category": "Toys & Gaming / Miniatures", "answer": "group"}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/models/bulk-import/progress"
-    page = wait_until_finished(client)
+    page = import_page(client)
     assert "1 group was imported: Droid7 (3 members)" in page
     assert (library / "Toys & Gaming" / "Miniatures" / "Droid7" / GROUP_FILE).exists()
     lib = client.app.state.butler.library()
@@ -219,7 +209,7 @@ def test_list_page_imports_models_with_their_path(client, library, outside):
     assert 'name="selected" value="Home/Slatwall/Shelf/Cloud" checked' in page
     assert "Group with" not in page
     client.post("/models/bulk-import", data={"path": str(outside), "selected": ["Home/Slatwall/Shelf/Cloud"]})
-    page = wait_until_finished(client)
+    page = import_page(client)
     assert "1 model was imported" in page
     assert (library / "Home" / "Slatwall" / "Shelf" / "Cloud" / "3dbutler.json").exists()
     assert not (library / "Home" / "Slatwall" / "Shelf" / GROUP_FILE).exists()
@@ -236,7 +226,7 @@ def test_import_as_one_group_on_the_page(client, library, outside):
     client.post("/models/bulk-import", data={
         "path": str(source), "as_group": "1", "grouped": str(source), "title": "Shelf", "category": "Home / Slatwall",
         "selected": ["Cloud", "4mm Hooks Spacer"]})
-    page = wait_until_finished(client)
+    page = import_page(client)
     assert "1 group was imported: Shelf (2 members)" in page and "1 folder was not selected" in page
     group = library / "Home" / "Slatwall" / "Shelf"
     assert sorted(p.name for p in group.iterdir() if p.is_dir()) == ["4mm Hooks Spacer", "Cloud"]
@@ -247,6 +237,6 @@ def test_without_one_group_three_models(client, library, outside):
     source = shelf(outside)
     client.post("/models/bulk-import", data={"path": str(source), "selected": [
         "4mm Hooks Spacer", "5mm Hooks Spacer", "Cloud"]})
-    page = wait_until_finished(client)
+    page = import_page(client)
     assert "3 models were imported" in page
     assert not any(library.rglob(GROUP_FILE))
