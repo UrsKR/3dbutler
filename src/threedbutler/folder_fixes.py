@@ -1,6 +1,6 @@
 """Fixing folder problems from the problems list (SPEC-041).
 
-FIX-01 "Create model folder(s)": loose model files of a folder are grouped by their names (Q-435); each group moves
+FIX-01 "Create model folder": loose model files of a folder are grouped by their names (Q-435); each group moves
 into a new folder named by LIB-05, which the following rescan adopts as a model (FIX-05). FIX-02 "Delete folder": only a folder holding nothing but
 ignored files, never a subfolder, hidden ones included (Q-188).
 

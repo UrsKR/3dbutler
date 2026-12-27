@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.11" date="2026-12-27">
+      <description>
+        <ul>
+          <li>In the list of folder problems, the button for new model folders says how many there will be</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.10" date="2026-12-26">
       <description>
         <ul>

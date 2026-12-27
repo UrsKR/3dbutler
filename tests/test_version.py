@@ -25,9 +25,10 @@ def test_version_after_1_0_0():
     those for the overview (specs/areas/overview.md) 1.4.6, those for details pages (specs/areas/details.md) 1.4.7,
     those for previews and thumbnails (specs/areas/previews.md) 1.4.8,
     those for dialogs and guidance (specs/areas/guidance.md) 1.4.9,
-    those for settings, start and window (specs/areas/settings.md) 1.4.10."""
+    those for settings, start and window (specs/areas/settings.md) 1.4.10,
+    that of vision and constraints (specs/areas/vision.md) 1.4.11."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "1.4.10" == threedbutler.__version__
+    assert project["project"]["version"] == "1.4.11" == threedbutler.__version__
     metainfo = ROOT / "src" / "threedbutler" / "io.github.urskr.threedbutler-app.metainfo.xml"
     releases = [release.get("version") for release in ET.parse(metainfo).getroot().iter("release")]
-    assert releases[:3] == ["1.4.10", "1.4.9", "1.4.8"]
+    assert releases[:3] == ["1.4.11", "1.4.10", "1.4.9"]

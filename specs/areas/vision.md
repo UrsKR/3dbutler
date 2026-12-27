@@ -1,6 +1,6 @@
 # Vision and constraints
 
-- Status: Draft (2026-12-27); for review by the user
+- Status: Implemented (approved by the user 2026-12-27; Q-484 and Q-486 are in version 1.4.11)
 - Replaces: SPEC-000 (see `id-map.md`)
 - Based on: `docs/adr/ADR-0001-technology-stack.md`
 - Related: all other areas. They are not repeated here; this spec says what holds for all of them.
@@ -72,7 +72,7 @@ Words with the same meaning in all areas. What only one area needs is explained 
 - **The files are the truth, not a database,** so that nothing is lost if 3D Butler is no longer used (NFR-05, LIB-04).
 - **3D Butler consists of web pages in a window of its own.** So it looks and works the same on all systems, and the 3D view
   is possible with little effort (ADR-0001, ADR-0004).
-- **English only.** There are no translations.
+- **English only for now.** Further languages are deferred (SPEC-042).
 - **No minimum version of the systems is promised.** Tested are the versions that GitHub offers (XPT-01). Older ones may
   work.
 
@@ -96,10 +96,4 @@ Words with the same meaning in all areas. What only one area needs is explained 
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-484 | That 3D Butler stays fast with 1,000 models (NFR-08) has never been tested; "responsive" says nothing that could be tested. Measured now, it is far below a second. | The spec names a second, and a test with 1,000 generated models guards it. The test allows more time, since GitHub's computers are slow at times, but notices if something becomes many times slower. Large files (NFR-09) are still measured by hand. |
-| Q-485 | That the library can be used without 3D Butler (NFR-05) only is a "Should", although the user named it as a hard constraint. | "Must". Nothing changes in 3D Butler. |
-| Q-486 | A button in the list of folder problems is called "Create model folder(s)", although 3D Butler knows how many there will be: the question that follows names them. This does not fit NFR-11. | "Create model folder" for one, "Create 2 model folders" for several. FIX-01 is worded accordingly. |
+None. Q-484 to Q-486 were answered by the user (2026-12-27); see `specs/open-questions.md`.

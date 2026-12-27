@@ -71,7 +71,7 @@ def test_empty_folder_offers_delete(library):
     assert problem(library, ProblemKind.EMPTY_FOLDER, library / "Figures" / "Old").fix == "delete-folder"
 
 
-# --- Create model folder(s) (FIX-01) ------------------------------------------------------------------
+# --- Create model folder (FIX-01) ------------------------------------------------------------------
 
 def test_plan_groups_by_name_ignoring_case(library):
     """AC-3: model files grouped by name without extension; other files of the same name move along."""
@@ -218,7 +218,7 @@ def test_list_offers_actions(client, library):
     html = problems_html(client)
     assert html.count(">Show folder<") == 3
     assert 'data-confirm="Create the model folder Dragon with Dragon.3mf, Dragon.stl in the library folder?"' in html
-    assert ">Create model folder(s)<" in html
+    assert ">Create model folder<" in html
     assert 'data-confirm="Delete the empty folder Figures/Old for good? It cannot be restored."' in html
     assert ">Delete folder<" in html
     assert ">Delete all empty folders<" in html

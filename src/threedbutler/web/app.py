@@ -664,6 +664,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
     def problem_label(library, problem) -> str:
         return "the library folder" if problem.path == library.root else inner_path(problem.path, library.root)
 
+    def create_label(problem) -> str:
+        """FIX-01, NFR-11: the button fits the number of model folders."""
+        count = len(plan_model_folders(problem.path))
+        return "Create model folder" if count == 1 else f"Create {plural(count, 'model folder')}"
+
     def create_confirmation(library, problem) -> str:
         """FIX-04: the models to create, with their files."""
         plan = plan_model_folders(problem.path)
@@ -681,7 +686,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
         names = ", ".join(inner_path(p.path, library.root) for p in folders)
         return f"Delete {plural(len(folders), 'empty folder')} for good? {names}. It cannot be restored."
 
-    templates.env.globals.update(problem_label=problem_label, create_confirmation=create_confirmation,
+    templates.env.globals.update(problem_label=problem_label, create_label=create_label,
+                                 create_confirmation=create_confirmation,
                                  empty_folders=empty_folders, delete_all_confirmation=delete_all_confirmation)
 
     @app.post("/problems/fix")

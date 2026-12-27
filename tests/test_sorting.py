@@ -91,7 +91,7 @@ def test_a_model_with_such_a_folder_is_not_dissolved(web, library, locked_folder
     assert page.status_code == 200 and "cannot be dissolved" in page.text and "Sub" in page.text
 
 
-# --- "Create model folder(s)" (Q-435) ---------------------------------------------------------------------------
+# --- "Create model folder" (Q-435) ---------------------------------------------------------------------------
 
 def test_model_folders_follow_the_rule_of_splitting(library):
     """AC-SRT-26; the member folders of a group do not (GRP-32)."""
