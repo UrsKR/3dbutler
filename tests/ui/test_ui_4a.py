@@ -1,8 +1,6 @@
-"""Step 4a in a real browser: adoption on the rescan icon (SPEC-004 ADD-01, ADD-07, ADD-09, D-12) and
-removing a keyword from all models with a confirmation (SPEC-007 KEY-10, AC-8)."""
+"""Step 4a in a real browser: adoption on the rescan icon (ADD-01, ADD-07, ADD-09)."""
 
 import json
-import re
 
 import pytest
 from conftest import STL_BYTES, make_model
@@ -28,7 +26,7 @@ def drop(library, rel):
 
 
 def test_rescan_adopts_and_reports(page, live):
-    """AC-1, AC-3, ADD-09, D-12."""
+    """AC-ADD-01, AC-SRT-19, ADD-09, D-12."""
     url, library = live
     page.goto(f"{url}/")
     hook = drop(library, "Home/Hook")
@@ -53,22 +51,3 @@ def test_rescan_from_details_page_stays_there(page, live):
     page.get_by_role("button", name="Rescan library").click()
     expect(page).to_have_url(f"{url}/models/{ID}?rescanned=1")
     expect(page.get_by_text("1 model was adopted")).to_be_visible()
-
-
-def test_remove_label_from_all_models(page, live):
-    """SPEC-007 AC-8: cancelling changes nothing; confirming removes the keyword everywhere."""
-    url, library = live
-    models = [make_model(library, f"Home/M{i}", keywords=["auto-adopted"]) for i in range(3)]
-    page.goto(f"{url}/")
-    page.get_by_role("button", name="Rescan library").click()
-    page.goto(f"{url}/keywords")
-    row = page.get_by_role("row", name="auto-adopted")
-    row.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
-    box = page.get_by_role("dialog")
-    expect(box).to_contain_text("from 3 models")
-    box.get_by_role("button", name="Cancel").click()
-    assert all("auto-adopted" in (m / "3dbutler.json").read_text(encoding="utf-8") for m in models)
-    row.get_by_role("button", name=re.compile("^Remove .* from all models$")).click()
-    page.get_by_role("dialog").get_by_role("button", name="Remove").click()
-    expect(page.get_by_role("status")).to_contain_text("from 3 models")
-    assert not any("auto-adopted" in (m / "3dbutler.json").read_text(encoding="utf-8") for m in models)

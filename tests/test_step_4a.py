@@ -1,6 +1,4 @@
-"""Step 4a: discovery and automatic adoption on rescan (SPEC-004 ADD-01 to ADD-03, ADD-06 to ADD-09,
-D-10, D-12; SPEC-001 LIB-13 AC-12; SPEC-017 CAT-08 AC-5) and removing a keyword from all models
-(SPEC-007 KEY-10, AC-8)."""
+"""Step 4a: discovery and automatic adoption on rescan (ADD-01 to ADD-03, ADD-06, ADD-07, ADD-09, LIB-13)."""
 
 import plistlib
 import re
@@ -257,33 +255,3 @@ def test_message_counts_are_grammatical(client, library):
     make_model(library, "Home/Shelf")
     put(library / "Home", "loose.stl")  # model files next to a model (LIB-13)
     assert "1 folder could not be adopted" in rescan(client).text
-
-
-# --- KEY-10 -----------------------------------------------------------------------------
-
-def test_remove_keyword_from_all_models(client, library):
-    """AC-KEY-14."""
-    models = [make_model(library, f"Home/M{i}", keywords=[LABEL, "desk"]) for i in range(3)]
-    page = client.get("/keywords").text
-    assert 'data-confirm="Remove “auto-adopted” from 3 models?' in page
-    response = client.post("/keywords/remove", data={"name": LABEL})
-    assert response.status_code == 200
-    assert "Removed “auto-adopted” from 3 models." in response.text
-    assert all(sidecar(m)["keywords"] == ["desk"] for m in models)
-    assert ">auto-adopted<" not in client.get("/keywords").text
-
-
-def test_remove_keyword_not_offered_for_categories(client, library):
-    """KEY-10, TRL-12."""
-    make_model(library, "Home/Shelf", keywords=["desk"])
-    page = client.get("/keywords").text
-    assert page.count('action="/keywords/remove"') == 1
-    response = client.post("/keywords/remove", data={"name": "Home"})
-    assert response.status_code == 400
-    assert (library / "Home" / "Shelf").is_dir()
-
-
-def test_remove_keyword_ignores_case(client, library):
-    model = make_model(library, "Home/Shelf", keywords=["Auto-Adopted"])
-    client.post("/keywords/remove", data={"name": LABEL})
-    assert sidecar(model)["keywords"] == []

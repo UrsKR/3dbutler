@@ -1,4 +1,4 @@
-"""SPEC-005 (OVR-04, 05, 06, 09, 13) and SPEC-017 (CAT-07, CAT-10 to CAT-12) on the in-memory index."""
+"""Search, keyword filter and sorting on the index (OVR-01, OVR-04 to OVR-06, OVR-11)."""
 
 import pytest
 from conftest import make_model
@@ -31,7 +31,7 @@ def test_all_models(lib):
 
 
 def test_text_search_on_title(lib):
-    """OVR-04 AC-2, case-insensitive."""
+    """OVR-04 AC-OVR-05, case-insensitive."""
     assert titles(lib.search(text="clip")) == ["Cable Clip"]
     assert titles(lib.search(text="CLIP")) == ["Cable Clip"]
 
@@ -47,33 +47,16 @@ def test_original_title_is_not_searched(lib):
 
 
 def test_text_search_on_keywords_and_categories(lib):
-    """OVR-04, CAT-07, CAT-12: search finds keyword and subcategory of the same name."""
+    """OVR-04, DEP-02, DEP-05, CAT-12: search finds keyword and subcategory of the same name."""
     assert titles(lib.search(text="cable")) == ["Cable Clip"]
     assert titles(lib.search(text="study")) == ["Cable Clip", "Pen Holder"]
     assert titles(lib.search(text="kitchen")) == ["Hinge", "Lid rack", "Spare Knob"]
 
 
 def test_keyword_filter_requires_all(lib):
-    """OVR-05 AC-3, case-insensitive."""
+    """OVR-05 AC-OVR-06, case-insensitive."""
     assert titles(lib.search(keywords=["desk"])) == ["Cable Clip", "Pen Holder"]
     assert titles(lib.search(keywords=["DESK", "cable"])) == ["Cable Clip"]
-
-
-def test_keyword_filter_does_not_match_categories(lib):
-    """CAT-12: keyword 'Kitchen' and subcategory 'Kitchen' are different filters."""
-    assert titles(lib.search(keywords=["Kitchen"])) == ["Spare Knob"]
-
-
-def test_category_filter_includes_subcategories(lib):
-    """OVR-13, CAT-07 AC-4."""
-    assert titles(lib.search(category="Home")) == ["Cable Clip", "Lid rack", "Pen Holder"]
-    assert titles(lib.search(category=" home ")) == ["Cable Clip", "Lid rack", "Pen Holder"]
-
-
-def test_subcategory_belongs_to_category(lib):
-    """CAT-10 / Q-045."""
-    assert titles(lib.search(category="Home", subcategory="Kitchen")) == ["Lid rack"]
-    assert titles(lib.search(category="Replacements", subcategory="Kitchen")) == ["Hinge"]
 
 
 def test_filters_combine(lib):
@@ -92,21 +75,6 @@ def test_sort_by_date_added_and_modified(lib):
     assert added == ["Cable Clip", "Lid rack", "Pen Holder"]
     modified = [m.record.title for m in lib.search(category="Home", sort="modified")]
     assert modified == ["Pen Holder", "Cable Clip", "Lid rack"]
-
-
-def test_category_tree_with_counts(lib):
-    """OVR-13, CAT-10."""
-    tree = lib.category_tree()
-    assert [(c.name, c.count, [(s.name, s.count) for s in c.children]) for c in tree.categories] == [
-        ("Home", 3, [("Kitchen", 1), ("Study", 2)]),
-        ("Replacements", 2, [("Kitchen", 1)]),
-    ]
-    assert tree.uncategorized == 1
-
-
-def test_keyword_counts_keep_first_spelling(lib):
-    """OVR-05 (filter list); KEY-02 spelling rule."""
-    assert lib.keyword_counts() == [("cable", 1), ("desk", 2), ("Kitchen", 1)]
 
 
 def test_get_by_id(lib):

@@ -7,6 +7,7 @@ import pytest
 from conftest import STL_BYTES, client_for, make_group, make_model, put, put_model
 from meshes import PNG, f3d, fcstd, gcode, png_image
 
+from threedbutler.groups import read_group_record
 from threedbutler.library import Library, list_files, model_files
 from threedbutler.preview import (
     ThumbnailCache,
@@ -24,6 +25,11 @@ PICTURE = png_image()
 GROUP = "9a1e0c6e-0000-4000-8000-00000000d014"
 MEMBER = "9a1e0c6e-0000-4000-8000-00000000e014"
 OTHER = "5d0e9a2b-7c41-4b8e-a6f3-1e2d3c4b5a69"
+G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
+G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
+CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
+GYM = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
+CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
 
 
 def source(library, files, **fields):
@@ -90,6 +96,50 @@ def gcode_group_client(config_dir, library):
     write(group, "tray.gcode", gcode())
     write(member, "bare.gcode", "G28\n")
     return client_for(config_dir, library)
+
+
+@pytest.fixture
+def collection(library):
+    """G-3 and G-1 as adopted groups, and two ordinary models."""
+    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, description="Print the 3MF.")
+    (dummy / "droid7.3mf").write_bytes(b"3mf")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("parts, frame.stl",),
+               keywords=["auto-adopted"], updated_at="2026-03-01T00:00:00+00:00")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Fitted Torso", files=("frame.stl", "guide.pdf"),
+               keywords=["auto-adopted"], creator_name="Lucky")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", id=GYM, files=("gear setup.stl",),
+               keywords=["auto-adopted"], creator_name="Polish guy", license="CC BY",
+               source_urls=["https://www.printables.com/model/2"])
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    for name in ("Cloud", "4mm Hooks Spacer", "5mm Hooks Spacer"):
+        make_model(library, f"Home/Slatwall/Shelf/{name}", files=(f"{name} 80 x 80.stl",))
+    make_model(library, "Home/Slatwall/Hook", files=("hook.stl",))
+    make_model(library, "Home/Kitchen/Lid rack", files=("lid.3mf",), updated_at="2026-02-01T00:00:00+00:00")
+    return library
+
+
+@pytest.fixture
+def collection_client(config_dir, collection, opener):
+    return client_for(config_dir, collection, opener=opener)
+
+
+@pytest.fixture
+def edit_collection(library):
+    """G-3 (Droid7 with an own file) and G-1 (Shelf, members only)."""
+    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, description="Print the 3MF.")
+    (dummy / "droid7_v2.3mf").write_bytes(b"3mf")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("frame.stl",))
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", id=GYM, files=("gear setup.stl",))
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=("Cloud 80 x 80.stl",))
+    make_model(library, "Home/Slatwall/Shelf/Hooks", files=("hooks.stl",))
+    make_model(library, "Home/Slatwall/Hook", files=("hook.stl",))
+    return library
+
+
+@pytest.fixture
+def edit_client(config_dir, edit_collection):
+    return client_for(config_dir, edit_collection)
 
 
 # --- the automatic choice (PRV-05) --------------------------------------------------------------------------
@@ -335,3 +385,62 @@ def test_rescan_removes_thumbnails_of_deleted_models(cached_client, library, cac
     cached_client.post("/rescan", data={"next": "/"})
     remaining = list(cache_dir.rglob("*.png"))
     assert len(remaining) == 1 and remaining[0].name.startswith(ThumbnailCache._prefix(ID))
+
+
+# --- groups (GRP-14) ----------------------------------------------------------------------------------------
+
+def test_group_thumbnail_source(collection):
+    """AC-PRV-16."""
+    from threedbutler.preview import group_thumbnail_source
+
+    lib = Library(collection)
+    dummy, shelf = lib.get_group(G_DUMMY), lib.get_group(G_SHELF)
+    assert group_thumbnail_source(dummy).name == "droid7.3mf"
+    assert group_thumbnail_source(shelf).name == "4mm Hooks Spacer/4mm Hooks Spacer 80 x 80.stl"
+
+
+def test_chosen_thumbnail_in_a_member(collection):
+    """GRP-14: the chosen file may be a member's; a file that no longer exists falls back."""
+    from threedbutler.preview import group_thumbnail_source
+
+    make_group(collection, "Home/Slatwall/Shelf", G_SHELF, preview_file="Cloud/Cloud 80 x 80.stl")
+    assert group_thumbnail_source(Library(collection).get_group(G_SHELF)).name == "Cloud/Cloud 80 x 80.stl"
+    make_group(collection, "Home/Slatwall/Shelf", G_SHELF, preview_file="Gone/x.stl")
+    assert group_thumbnail_source(Library(collection).get_group(G_SHELF)).name.startswith("4mm")
+
+
+def test_card_renders_the_group_thumbnail(collection_client):
+    """PRV-04 for groups: the card asks for the member file through the group."""
+    page = collection_client.get("/").text
+    card = page[page.index(f'data-model-id="{G_SHELF}"'):]
+    assert f'data-thumb-source="/groups/{G_SHELF}/files/4mm%20Hooks%20Spacer/' in card[:card.index("</article>")]
+    response = collection_client.get(f"/groups/{G_SHELF}/files/4mm Hooks Spacer/4mm Hooks Spacer 80 x 80.stl")
+    assert response.status_code == 200
+    assert collection_client.post(f"/thumbnails/{G_SHELF}/0123456789abcdef0123456789abcdef", content=b"x").status_code == 409
+
+
+def test_group_files_only_its_own(collection_client, collection):
+    """Only previewable files of the group and its members are served."""
+    assert collection_client.get(f"/groups/{G_SHELF}/files/../Hook/hook.stl").status_code == 404
+    assert collection_client.get(f"/groups/{G_DUMMY}/files/Fitted Torso/guide.pdf").status_code == 404
+    assert collection_client.get(f"/groups/{G_DUMMY}/files/droid7.3mf").status_code == 200
+    assert collection_client.get("/groups/no-such-group").status_code == 404
+
+
+def test_choose_member_file_as_thumbnail(edit_client, edit_collection):
+    page = edit_client.get(f"/groups/{G_DUMMY}?preview=Core/frame.stl").text
+    assert 'aria-label="Use Core/frame.stl as thumbnail"' in page
+    response = edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": "Core/frame.stl"},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    assert read_group_record(edit_collection / "Toys & Gaming/Miniatures/Droid7").preview_file == "Core/frame.stl"
+    page = edit_client.get(f"/groups/{G_DUMMY}").text
+    assert 'data-name="Core/frame.stl"' in page  # the 3D view starts with it (GRP-14)
+    assert "Choose the thumbnail automatically" in page
+    edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": ""})
+    assert read_group_record(edit_collection / "Toys & Gaming/Miniatures/Droid7").preview_file is None
+
+
+def test_thumbnail_must_be_a_previewable_file_of_the_group(edit_client):
+    for name in ("elsewhere.stl", "../Hook/hook.stl", "Core/missing.stl"):
+        assert edit_client.post(f"/groups/{G_DUMMY}/thumbnail-file", data={"name": name}).status_code == 400

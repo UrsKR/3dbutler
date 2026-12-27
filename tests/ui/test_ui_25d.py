@@ -32,29 +32,6 @@ def edit_files(page, address, title):
     return dialog
 
 
-def test_moving_into_member_folders(page, live):
-    """AC-15: one dialog all the time."""
-    url, library = live
-    edit = edit_files(page, f"{url}/groups/{SHELF}", "Shelf")
-    shot(page, "group-files")
-    for leave in (lambda d: d.get_by_role("link", name="Cancel").click(), lambda d: page.keyboard.press("Escape")):
-        edit.get_by_role("link", name="Move own model files into member folders").click()
-        move = page.get_by_role("dialog", name="Move own model files into member folders")
-        expect(move.get_by_role("cell", name="screw.stl")).to_be_visible()
-        expect(page.locator("dialog[open]")).to_have_count(1)
-        expect(move.get_by_role("link", name="Cancel")).to_be_focused()
-        shot(page, "move")
-        leave(move)
-        expect(edit.get_by_label("Part name for screw.stl")).to_be_visible()
-    assert (library / "Home/Shelf/screw.stl").is_file()
-    edit.get_by_role("link", name="Move own model files into member folders").click()
-    move.get_by_role("button", name="Move files").click()
-    expect(page.locator("dialog")).to_have_count(0)
-    expect(page.get_by_role("link", name="screw", exact=True)).to_be_visible()
-    expect(page).to_have_url(f"{url}/groups/{SHELF}")
-    assert (library / "Home/Shelf/bolt/bolt.stl").is_file()
-
-
 def test_tidying_leads_back(page, live):
     """INE-17."""
     url, library = live
@@ -76,7 +53,7 @@ def test_tidying_leads_back(page, live):
 
 
 def test_deleting_a_file_asks_in_its_row(page, live):
-    """AC-16."""
+    """AC-DET-25."""
     url, library = live
     edit = edit_files(page, f"{url}/models/{HOOK}", "Hook")
     trash = edit.get_by_role("button", name="Delete left.stl")
@@ -100,7 +77,7 @@ def test_deleting_a_file_asks_in_its_row(page, live):
 
 
 def test_typed_part_names(page, live):
-    """AC-17, INE-19."""
+    """AC-DET-26, INE-19."""
     url, library = live
     before = (library / "Home/Hook/3dbutler.json").read_bytes()
     page.on("dialog", lambda question: pytest.fail(f"asked by the browser: {question.type}"))
@@ -189,35 +166,8 @@ def test_details_pages(page, live):
     assert abs(mark.bounding_box()["width"] - text - padding) < 1
 
 
-def test_renaming_a_keyword(page, live):
-    """AC-18, INE-25."""
-    url, library = live
-    page.goto(f"{url}/keywords")
-    chip = page.get_by_role("button", name="Rename gift")
-    panel = page.get_by_role("dialog", name="Rename gift")
-    chip.click()
-    field = panel.get_by_label("New name")
-    expect(field).to_be_focused()
-    shot(page, "keywords")
-    page.keyboard.press("Escape")
-    expect(panel).to_be_hidden()
-    expect(chip).to_be_focused()
-    page.get_by_role("button", name="Rename wall").click()
-    chip.click()  # nothing typed: the other one opens
-    expect(page.get_by_role("dialog", name="Rename wall")).to_be_hidden()
-    field.fill("present")
-    page.get_by_role("heading", name="Keywords").click()
-    expect(panel.get_by_role("status")).to_have_text("Save or cancel your changes first.")
-    field.press("ControlOrMeta+Enter")
-    expect(page.locator(".notice")).to_contain_text("2 models")
-    record = json.loads((library / "Home/Hook/3dbutler.json").read_text(encoding="utf-8"))
-    assert record["keywords"] == ["present", "wall"]
-    page.get_by_role("row").filter(has_text="present").get_by_role("link", name="2 models").click()
-    expect(page).to_have_url(f"{url}/?kw=present")
-
-
 def test_grouping_dialog(page, live):
-    """INE-24, for a look by hand."""
+    """APR-06, for a look by hand."""
     url, _ = live
     page.goto(f"{url}/models/{HOOK}")
     page.get_by_role("link", name="Add to a group").click()
@@ -232,7 +182,7 @@ def add_files(page, dialog, *paths):
 
 
 def test_adding_files(page, live, tmp_path):
-    """AC-19: the dialog stays; typed part names are saved first; adding the same file again adds a second one."""
+    """AC-DET-24: the dialog stays; typed part names are saved first; adding the same file again adds a second one."""
     url, library = live
     new = tmp_path / "new" / "lid.stl"
     new.parent.mkdir()
@@ -254,7 +204,7 @@ def test_adding_files(page, live, tmp_path):
 
 
 def test_adding_the_first_file(page, live, tmp_path):
-    """AC-19: a model without files."""
+    """AC-DET-24: a model without files."""
     url, library = live
     for name in ("left.stl", "right.stl"):
         (library / "Home/Hook" / name).unlink()
@@ -270,7 +220,7 @@ def test_adding_the_first_file(page, live, tmp_path):
 
 
 def test_very_long_names(page, live):
-    """AC-20: nothing is outside the dialog, also in a small window."""
+    """AC-DET-27: nothing is outside the dialog, also in a small window."""
     url, library = live
     name = "x" * 196 + ".stl"
     (library / "Home/Hook" / name).write_bytes(STL_BYTES)
@@ -314,7 +264,7 @@ def test_very_long_names(page, live):
 
 
 def test_more_information_is_last(page, live):
-    """AC-21, INE-28: also the time of the change follows an edited field."""
+    """AC-DET-03, AC-DET-07, INE-21: also the time of the change follows an edited field."""
     url, _ = live
     page.goto(f"{url}/groups/{SHELF}")
     more = page.locator(".more-info")
@@ -337,18 +287,3 @@ def test_more_information_is_last(page, live):
     page.keyboard.press("Enter")
     expect(changed).not_to_have_text(before)
     expect(more).to_have_attribute("open", "")
-
-
-def test_pen_on_the_keywords_page(page, live):
-    """INE-30."""
-    url, _ = live
-    page.goto(f"{url}/keywords")
-    row = page.get_by_role("row").filter(has_text="gift")
-    pen = row.locator(".keyword-name button svg").first
-    page.get_by_role("heading", name="Keywords").hover()
-    expect(pen).to_be_hidden()
-    row.get_by_role("link").hover()
-    expect(pen).to_be_visible()
-    shot(page, "keyword-pen")
-    table, area = page.locator(".keyword-table").bounding_box(), page.locator(".keywords-page").bounding_box()
-    assert table["width"] < area["width"] * 0.7

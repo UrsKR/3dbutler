@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from conftest import client_for, make_group, make_model, put_model, sidecar
+from conftest import GROUP_FILE, client_for, make_group, make_model, put_model, sidecar
 
 from threedbutler import deleting
 from threedbutler.deleting import DeleteFailed, delete_file, delete_model
@@ -15,6 +15,11 @@ HOOK = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e01"
 INNER = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e02"
 KIT = "7a1d2c3e-13ab-4c0d-9e2f-3a1b0c9d8e03"
 DIALOG = {"X-Dialog": "1"}
+G_DUMMY = "9a1e0c6e-0000-4000-8000-00000000d013"
+G_SHELF = "9a1e0c6e-0000-4000-8000-0000000005e1"
+CORE = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
+GYM = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e72"
+CLOUD = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e73"
 
 
 def parts(info):
@@ -48,6 +53,29 @@ def plain(html):
 def vase_web(config_dir, library):
     make_model(library, "Vase", id=ID)
     return client_for(config_dir, library, follow_redirects=False)
+
+
+@pytest.fixture
+def collection(library):
+    """G-3 (Droid7 with an own file) and G-1 (Shelf, members only)."""
+    dummy = make_group(library, "Toys & Gaming/Miniatures/Droid7", G_DUMMY, description="Print the 3MF.")
+    (dummy / "droid7_v2.3mf").write_bytes(b"3mf")
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Core", id=CORE, files=("frame.stl",))
+    make_model(library, "Toys & Gaming/Miniatures/Droid7/Gear Set", id=GYM, files=("gear setup.stl",))
+    make_group(library, "Home/Slatwall/Shelf", G_SHELF)
+    make_model(library, "Home/Slatwall/Shelf/Cloud", id=CLOUD, files=("Cloud 80 x 80.stl",))
+    make_model(library, "Home/Slatwall/Shelf/Hooks", files=("hooks.stl",))
+    make_model(library, "Home/Slatwall/Hook", files=("hook.stl",))
+    return library
+
+
+@pytest.fixture
+def client(config_dir, collection):
+    return client_for(config_dir, collection)
+
+
+def cards(page):
+    return re.findall(r'<span class="title">([^<]*)</span>', page)
 
 
 # --- a file (TRS-01) ----------------------------------------------------------------------------------------
@@ -261,3 +289,27 @@ def test_a_folder_that_cannot_be_ignored(vase_web, library, monkeypatch):
     response = vase_web.post(f"/models/{ID}/delete", data={"choice": "forget"})
     assert response.status_code == 500 and "Permission denied. Nothing was changed." in response.text
     assert vase_web.get(f"/models/{ID}").status_code == 200
+
+
+# --- a group (TRS-02) ---------------------------------------------------------------------------------------
+
+def test_delete_group_confirmation_names_members_and_files(client):
+    page = client.get(f"/groups/{G_DUMMY}/delete").text
+    assert "Delete Droid7" in page
+    assert "2 members" in page and "3 files" in page
+    assert f'href="/groups/{G_DUMMY}/delete"' in client.get(f"/groups/{G_DUMMY}").text
+
+
+def test_delete_group(client, collection):
+    """TRS-02: the group folder with all members is gone."""
+    response = client.post(f"/groups/{G_DUMMY}/delete", data={"confirm": "yes"}, follow_redirects=False)
+    assert response.status_code == 303 and "deleted=Droid7" in response.headers["location"]
+    assert not (collection / "Toys & Gaming").exists()  # empty category folders go too (LIB-19)
+    assert cards(client.get("/").text) == ["Hook", "Shelf"]
+    assert client.get(f"/groups/{G_DUMMY}").status_code == 404
+    assert client.get(f"/models/{CORE}").status_code == 404
+
+
+def test_delete_group_needs_confirmation(client, collection):
+    assert client.post(f"/groups/{G_DUMMY}/delete", data={}).status_code == 400
+    assert (collection / "Toys & Gaming/Miniatures/Droid7" / GROUP_FILE).is_file()

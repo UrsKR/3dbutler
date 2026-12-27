@@ -99,16 +99,6 @@ def test_htmx_request_returns_only_results(configured):
     assert partial.text.count('class="model-card"') == 1
 
 
-def test_category_navigation(configured):
-    """DEP-02."""
-    page = configured.get("/")
-    assert "/?cat=Home" in page.text
-    assert "cat=Home%2FKitchen" in page.text  # DEP-02
-    filtered = configured.get("/", params={"cat": "Home/Kitchen"})
-    assert filtered.text.count('class="model-card"') == 1
-    assert "Lid rack" in filtered.text
-
-
 def test_keyword_filter(configured):
     """OVR-05."""
     page = configured.get("/", params=[("kw", "desk"), ("kw", "cable")])

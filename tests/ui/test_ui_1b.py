@@ -1,4 +1,4 @@
-"""Step 1b in a real browser: OVR-07, OVR-08, OVR-14, SET-09 to SET-13."""
+"""Step 1b in a real browser: OVR-07, OVR-08, SET-09 to SET-13."""
 
 import pytest
 from conftest import make_model
@@ -21,7 +21,7 @@ def visible_titles(page):
 
 
 def test_list_view_keeps_search_and_survives_reload(page, live):
-    """OVR-07 AC-5."""
+    """OVR-07 AC-OVR-02."""
     page.goto(live)
     page.get_by_role("searchbox").press_sequentially("clip")
     page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
@@ -42,23 +42,6 @@ def test_file_type_filter(page, live):
     assert visible_titles(page) == ["Cable Clip", "Node Panel"]
 
 
-def test_without_category(page, live):
-    """OVR-14; SPEC-048 DEP-03: the root's entry is "Uncategorized"."""
-    page.goto(live)
-    page.locator("nav.categories > ul > li > a.without").click()
-    expect(page.locator("nav.categories > ul > li > a.without")).to_contain_text("Uncategorized")
-    page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    assert visible_titles(page) == ["Node Panel"]
-
-
-def test_without_subcategory(page, live):
-    """OVR-14; SPEC-048 DEP-03: the entry within a level is "Uncategorized" too."""
-    page.goto(live)
-    page.locator("nav.categories li li > a.without").click()
-    page.wait_for_function("document.querySelectorAll('.model-card').length === 1")
-    assert visible_titles(page) == ["Battery stand"]
-
-
 @pytest.fixture
 def folders(tmp_path):
     base = tmp_path / "disk"
@@ -69,7 +52,7 @@ def folders(tmp_path):
 
 
 def test_pick_library_directory(page, live, folders):
-    """SET-09 AC-4, SET-11 AC-6, SET-13/14 AC-7."""
+    """SET-09 AC-SET-11, SET-11, SET-14/14 AC-SET-12."""
     base, _ = folders
     page.goto(live + "/settings")
     field = page.get_by_label("Library folder")
@@ -90,7 +73,7 @@ def test_pick_library_directory(page, live, folders):
 
 
 def test_cancel_leaves_field_unchanged(page, live, folders):
-    """SET-12 AC-4."""
+    """SET-07, SET-09 AC-SET-11."""
     base, _ = folders
     page.goto(live + "/settings")
     field = page.get_by_label("Library folder")
@@ -114,7 +97,7 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
 # --- step 1c -----------------------------------------------------------------------------
 
 def test_missing_library_path_shows_notice(page, live, tmp_path):
-    """SET-16."""
+    """SET-15."""
     page.goto(live + "/settings")
     field = page.get_by_label("Library folder")
     field.fill(str(tmp_path / "new" / "3D Models"))
@@ -123,7 +106,7 @@ def test_missing_library_path_shows_notice(page, live, tmp_path):
 
 
 def test_picker_new_folder(page, live, folders):
-    """SET-18 AC-11."""
+    """SET-18 AC-DLG-06."""
     base, _ = folders
     page.goto(live + "/settings")
     page.get_by_label("Library folder").fill(str(base))

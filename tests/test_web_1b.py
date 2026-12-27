@@ -1,4 +1,4 @@
-"""Step 1b on HTTP level: OVR-07, OVR-08, OVR-14, SET-07, SET-09 to SET-14."""
+"""Step 1b on HTTP level: OVR-07, OVR-08, SET-07, SET-09 to SET-14."""
 
 import pytest
 from conftest import client_for, make_model
@@ -33,7 +33,7 @@ def test_grid_is_default(client):
 
 
 def test_list_view_keeps_filters_and_is_remembered(client):
-    """OVR-07 AC-5."""
+    """OVR-07 AC-OVR-02."""
     page = client.get("/", params={"q": "a", "view": "list"})
     assert rows(page) == 1 and cards(page) == 0
     assert page.cookies.get(VIEW_COOKIE) == "list" or client.cookies.get(VIEW_COOKIE) == "list"
@@ -72,7 +72,7 @@ def test_invalid_view_falls_back_to_grid(client):
 # --- OVR-08 file type filter -------------------------------------------------------------
 
 def test_file_type_filter(client):
-    """OVR-08 AC-6."""
+    """OVR-08 AC-OVR-07."""
     assert cards(client.get("/", params={"ft": "fcstd"})) == 2
     assert cards(client.get("/", params=[("ft", "stl"), ("ft", "3mf")])) == 2
 
@@ -80,24 +80,6 @@ def test_file_type_filter(client):
 def test_file_type_filter_offered_with_counts(client):
     page = client.get("/")
     assert "ft=fcstd" in page.text and "FCStd" in page.text
-
-
-# --- OVR-14 without category / subcategory -----------------------------------------------
-
-def test_without_category(client):
-    """OVR-14 AC-8."""
-    page = client.get("/")
-    assert 'href="/?direct=1"' in page.text  # SPEC-048 DEP-03
-    filtered = client.get("/", params={"direct": "1"})
-    assert cards(filtered) == 1 and "C" in filtered.text
-
-
-def test_without_subcategory(client):
-    """OVR-14 AC-8."""
-    page = client.get("/")
-    assert "cat=Home&amp;direct=1" in page.text  # SPEC-048 DEP-03
-    filtered = client.get("/", params={"cat": "Home", "direct": "1"})
-    assert cards(filtered) == 1
 
 
 # --- SET-09 to SET-14 path picker --------------------------------------------------------

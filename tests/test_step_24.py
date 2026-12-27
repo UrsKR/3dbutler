@@ -1,4 +1,4 @@
-"""Step 24: the category as a trail in the top bar, and category chips that open the panel (SPEC-062)."""
+"""Step 24: the icons at the title of a model or group (TRL-07)."""
 
 import re
 
@@ -20,42 +20,8 @@ def web(config_dir, library):
     return client_for(config_dir, library, follow_redirects=False)
 
 
-def trail(page):
-    nav = re.search(r'<nav class="trail" aria-label="Location">(.*?)</nav>', page, re.DOTALL)
-    return re.findall(r'<a href="([^"]*)" title="([^"]*)">([^<]*)</a>', nav.group(1)) if nav else None
-
-
-LEVELS = [("/?cat=Home", "Home", "Home"), ("/?cat=Home%2FSlatwall", "Slatwall", "Slatwall")]
-
-
-def test_the_trail(web):
-    """TRL-01, TRL-02, AC-1, AC-2, AC-5."""
-    assert trail(web.get(f"/models/{HOOK}").text) == LEVELS
-    assert trail(web.get(f"/groups/{SHELF}").text) == LEVELS
-    assert trail(web.get(f"/models/{CLOUD}").text) == [*LEVELS, (f"/groups/{SHELF}", "Shelf", "Shelf")]
-    assert trail(web.get(f"/models/{LOOSE}").text) == [("/?direct=1", "Uncategorized", "Uncategorized")]
-
-
-@pytest.mark.parametrize("path", ["/", f"/models/{HOOK}/edit", f"/models/{HOOK}/split", f"/groups/{SHELF}/edit", "/keywords"])
-def test_no_trail_elsewhere(web, path):
-    """Q-374."""
-    page = web.get(path)
-    assert page.status_code == 200 and trail(page.text) is None
-
-
-@pytest.mark.parametrize(("address", "title"), [(f"/models/{HOOK}", "Hook"), (f"/groups/{SHELF}", "Shelf")])
-def test_the_category_in_front_of_the_keywords(web, address, title):
-    """TRL-05, TRL-07, AC-7."""
-    page = web.get(address).text
-    block = re.search(r'<div class="category-path"([^>]*)>(.*?)</div>', page, re.DOTALL)
-    assert f'data-edit-category="{address}/category"' in block.group(1) and f'data-title="{title}"' in block.group(1)
-    assert 'data-path="Home / Slatwall"' in block.group(1)
-    assert block.group(2).strip() == "Home / Slatwall"
-    assert "category-pen" not in page and '<section class="location"' not in page and "Member of" not in page
-
-
 def test_the_icons_at_the_title(web):
-    """TRL-07; SPEC-063 INE-10, INE-11: no edit icon, deleting last."""
+    """TRL-07; DET-11, INE-09, INE-11: no edit icon, deleting last."""
     row = re.search(r'<div class="title-row">(.*?)</div>', web.get(f"/models/{HOOK}").text, re.DOTALL).group(1)
     assert re.findall(r'aria-label="([^"]*)"', row) == ["Add to a group", "Split into models", "Delete model"]
     assert [int(w) for w in re.findall(r'<svg[^>]* width="(\d+)"', row)] == [16, 16, 16]

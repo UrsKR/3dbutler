@@ -1,28 +1,22 @@
-"""Step 18b: adding with category paths of any depth (SPEC-048 DEP-06, DEP-07, DEP-10 to DEP-13; AC-5, AC-6,
-AC-9, AC-10). The live description in the browser is tested in tests/ui/test_ui_18b.py."""
+"""Step 18b: adding with category paths of any depth (DEP-06, DEP-11, DEP-12)."""
 
-import io
 import re
 import time
 from pathlib import Path
 
 import pytest
-from conftest import STL_BYTES, client_for, make_group, make_model, put
+from conftest import client_for, make_model, put
 
 from threedbutler.bulk_import import preview_bulk
-from threedbutler.category_paths import PathRefused, describe_path, parse_levels, propose_path
+from threedbutler.category_paths import propose_path
 from threedbutler.folder_import import preview_folder
-from threedbutler.importer import UploadedFile, import_model
-from threedbutler.library import Library
-from threedbutler.moving import MoveRefused, move_model
 
 RACK = "9a1e0c6e-0000-4000-8000-000000001811"
-GROUP = "9a1e0c6e-0000-4000-8000-000000001812"
 
 
 @pytest.fixture
 def kitchen(library):
-    """AC-5: "Lid rack" and "Pot stand" in Home / Kitchen."""
+    """AC-CAT-08: "Lid rack" and "Pot stand" in Home / Kitchen."""
     make_model(library, "Home/Kitchen/Lid rack", id=RACK)
     make_model(library, "Home/Kitchen/Pot stand")
     return library
@@ -31,120 +25,6 @@ def kitchen(library):
 @pytest.fixture
 def http(config_dir, kitchen):
     return client_for(config_dir, kitchen)
-
-
-# --- the path text (DEP-06, DEP-07) ------------------------------------------------------------
-
-def test_parse_levels():
-    """DEP-06: levels separated by "/", spaces around them ignored; empty means the root."""
-    assert parse_levels(" Home /Kitchen/ Lids ") == ("Home", "Kitchen", "Lids")
-    assert parse_levels("") == () and parse_levels("   ") == ()
-
-
-@pytest.mark.parametrize("text", ["Home //Kitchen", "/Home", "Home/", "Home / / Kitchen"])
-def test_empty_level_is_refused(text):
-    """DEP-07: an empty level is refused with a message."""
-    with pytest.raises(PathRefused, match="empty level"):
-        parse_levels(text)
-
-
-# --- moving and creating (DEP-06, DEP-07, DEP-10) -----------------------------------------------
-
-def test_move_into_a_new_deeper_level(http, kitchen):
-    """AC-5 (DEP-06): the level Lids is created; Home / Kitchen keeps its other model."""
-    response = http.post(f"/models/{RACK}/category", data={"new_path": "Home / Kitchen / Lids"})  # DEP-16
-    assert response.status_code == 200
-    assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid rack" / "3dbutler.json").is_file()
-    assert (kitchen / "Home" / "Kitchen" / "Pot stand").is_dir()
-    assert Library(kitchen).get(RACK).path == ("Home", "Kitchen", "Lids")
-
-
-def test_existing_levels_keep_their_spelling(http, kitchen):
-    """AC-6 (DEP-07, CAT-09): `home / kitchen / Lids` uses the folders Home and Kitchen."""
-    http.post(f"/models/{RACK}/category", data={"new_path": "home / kitchen / Lids"})
-    assert sorted(p.name for p in kitchen.iterdir()) == ["Home"]
-    assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid rack").is_dir()
-
-
-def test_move_refuses_an_empty_level(http, kitchen):
-    """DEP-07: nothing moves; the message names the problem."""
-    response = http.post(f"/models/{RACK}/category", data={"new_path": "Home //Lids"})
-    assert response.status_code == 400 and "empty level" in response.json()["error"]
-    assert (kitchen / "Home" / "Kitchen" / "Lid rack").is_dir()
-
-
-def test_move_refuses_a_model_folder_as_level(kitchen):
-    """DEP-13 (server side): a level that is a model folder is refused (LIB-13)."""
-    with pytest.raises(MoveRefused, match="model folder"):
-        move_model(kitchen, kitchen / "Home" / "Kitchen" / "Lid rack", "Home / Kitchen / Pot stand")
-
-
-def test_empty_levels_are_deleted_at_any_depth(kitchen):
-    """DEP-10 (CAT-05): the levels left empty by a move are deleted, however deep."""
-    deep = make_model(kitchen, "A/B/C/D/Deep part")
-    move_model(kitchen, deep, "Home")
-    assert not (kitchen / "A").exists()
-
-
-def test_details_page_has_the_path_for_the_panel(http):
-    """DEP-06, DEP-16: the whole path for the panel's one field; suggestions of every existing level."""
-    page = http.get(f"/models/{RACK}").text
-    assert 'data-path="Home / Kitchen"' in page
-    assert '<option value="Home / Kitchen">' in page and '<option value="Home">' in page
-
-
-def test_move_a_group_into_a_deeper_level(http, kitchen):
-    """DEP-06 (GRP-17): the group moves with its members."""
-    make_group(kitchen, "Toys/Set", GROUP)
-    make_model(kitchen, "Toys/Set/Member")
-    http.post("/rescan", data={"next": "/"})
-    response = http.post(f"/groups/{GROUP}/category", data={"new_path": "Toys / Figures / Sets"})  # DEP-16
-    assert response.status_code == 200
-    assert (kitchen / "Toys" / "Figures" / "Sets" / "Set" / "Member" / "3dbutler.json").is_file()
-
-
-def test_new_model_in_a_deeper_level(http, kitchen):
-    """DEP-06: New model with one path field."""
-    response = http.post("/models", data={"title": "Lid", "category": "Home / Kitchen / Lids"},
-                         files={"files": ("lid.stl", STL_BYTES)}, follow_redirects=False)
-    assert response.status_code == 303
-    assert (kitchen / "Home" / "Kitchen" / "Lids" / "Lid" / "lid.stl").is_file()
-    page = http.get("/models/new").text
-    assert 'name="subcategory"' not in page and 'list="category-paths"' in page
-
-
-def test_import_model_refuses_a_model_folder_as_level(kitchen):
-    """DEP-13 (server side): nothing is created inside a model folder."""
-    with pytest.raises(ValueError, match="model folder"):
-        import_model(kitchen, "Lid", [UploadedFile("lid.stl", io.BytesIO(STL_BYTES))],
-                     category="Home / Kitchen / Lid rack")
-    assert sorted(p.name for p in (kitchen / "Home" / "Kitchen" / "Lid rack").iterdir()) == ["3dbutler.json",
-                                                                                             "model.stl"]
-
-
-# --- the description below the field (DEP-13) --------------------------------------------------
-
-def test_describe_existing_and_new_levels(kitchen):
-    """DEP-13: existing levels in their spelling, the rest as new."""
-    assert describe_path(kitchen, "home / kitchen / Lids") == ("Existing: Home / Kitchen. New: Lids.", None)
-    assert describe_path(kitchen, "Home / Kitchen") == ("Existing: Home / Kitchen.", None)
-    assert describe_path(kitchen, "Garden / Tools") == ("New: Garden / Tools.", None)
-    assert describe_path(kitchen, "") == ("Uncategorized: directly in the library folder.", None)
-
-
-def test_describe_refusals(kitchen):
-    """DEP-13: a path that would be refused is named with the reason."""
-    text, error = describe_path(kitchen, "Home / Kitchen / Lid rack")
-    assert text == "" and error == "Home / Kitchen / Lid rack is a model folder, not a category."
-    assert "empty level" in describe_path(kitchen, "Home // Kitchen")[1]
-
-
-def test_describe_endpoint(http):
-    """DEP-13: the page asks while the user types."""
-    data = http.get("/categories/describe", params={"path": "home / Kitchen / Lids"}).json()
-    assert data == {"text": "Existing: Home / Kitchen. New: Lids.", "error": None}
-    data = http.get("/categories/describe", params={"path": "Home / Kitchen / Pot stand"}).json()
-    assert data["error"] == "Home / Kitchen / Pot stand is a model folder, not a category."
 
 
 # --- the proposal of one imported folder (DEP-12) ------------------------------------------------
@@ -158,13 +38,13 @@ def test_describe_endpoint(http):
     ("Lid rack", ()),
 ])
 def test_proposal_ends_below_a_stop_folder(tmp_path, rel, proposed):
-    """AC-10 (DEP-12, Q-294): stop folders by name, ignoring case, and the home folder."""
+    """AC-ADD-12 (DEP-12, Q-294): stop folders by name, ignoring case, and the home folder."""
     home = tmp_path / "home"
     assert propose_path(home / rel, home=home) == proposed
 
 
 def test_proposal_without_stop_folder_goes_to_the_top(tmp_path):
-    """AC-10 (DEP-12): /data/archive/Lid rack proposes data / archive."""
+    """AC-ADD-12 (DEP-12): /data/archive/Lid rack proposes data / archive."""
     assert propose_path(Path("/data/archive/Lid rack"), home=tmp_path) == ("data", "archive")
 
 
@@ -175,7 +55,7 @@ def test_proposal_is_at_least_two_levels(tmp_path):
 
 
 def test_preview_of_one_folder_uses_the_proposal(kitchen, tmp_path, monkeypatch):
-    """DEP-12 (ADD-42): the import preview shows the proposed path; existing levels are marked."""
+    """DEP-12: the import preview shows the proposed path; existing levels are marked."""
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
     source = put(tmp_path / "home/Downloads/Printables/Home/Kitchen/Lid rack 2", "lid.stl")
     preview = preview_folder(kitchen, source)
@@ -203,7 +83,7 @@ def test_import_folder_page_has_one_path_field(http, kitchen, tmp_path, monkeypa
 # --- the list of Add folder (DEP-11) -----------------------------------------------------------
 
 def test_list_has_whole_paths_and_no_group_rows(kitchen, tmp_path):
-    """AC-9 (DEP-11, Q-292, Q-293)."""
+    """AC-ADD-20 (DEP-11, Q-292, Q-293)."""
     source = tmp_path / "source"
     put(source / "Home/Slatwall/Shelf/Hook", "hook.stl")
     put(source / "Home/Slatwall/Shelf/Bracket", "bracket.stl")

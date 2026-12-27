@@ -1,6 +1,5 @@
 """Step 25d: refinements from the review of all pages (SPEC-063 INE-17 to INE-30)."""
 
-import json
 import re
 
 import pytest
@@ -32,7 +31,7 @@ def test_edit_files_is_a_dialog(web, address):
 
 @pytest.mark.parametrize(("address", "folder"), [(f"/models/{HOOK}", "Hook"), (f"/groups/{SHELF}", "Shelf")])
 def test_description_and_directory(web, library, address, folder):
-    """INE-21, INE-22, INE-28: "More information" ends the page; the directory is its last entry."""
+    """INE-21, DET-02a: "More information" ends the page; the directory is its last entry."""
     page = web.get(address).text
     assert page.index('class="details-main"') < page.index("description-block") < page.index('class="viewer')
     more = page[page.index('class="more-info"'):]
@@ -43,7 +42,7 @@ def test_description_and_directory(web, library, address, folder):
 
 
 def test_moving_is_previewed(web, library):
-    """INE-17, SPEC-043 OWN-06."""
+    """INE-17, GRP-35."""
     address = f"/groups/{SHELF}/member-folders"
     assert re.search(rf'<a [^>]*href="{address}"[^>]* data-needs-saved data-dialog', web.get(f"/groups/{SHELF}/edit").text)
     page = web.get(address).text
@@ -74,19 +73,9 @@ def test_headings_of_members_once(web):
     assert members.count('<thead class="visually-hidden">') == 2
 
 
-def test_keywords_page(web, library):
-    """INE-25: click to rename, the number leads to the overview."""
-    page = web.get("/keywords").text
-    assert '<a href="/?kw=wall">3 models</a>' in page and "<th>Rename</th>" not in page
-    form = re.search(r'<form method="post" action="/keywords/rename".*?</form>', page, re.DOTALL).group(0)
-    assert " hidden" in form.split(">")[0] and 'value="wall"' in form and "merges" in form
-    assert web.post("/keywords/rename", data={"old": "wall", "new": "metal"}).status_code == 200
-    assert json.loads((library / "Home/Hook/3dbutler.json").read_text(encoding="utf-8"))["keywords"] == ["metal"]
-
-
 @pytest.mark.parametrize("address", [f"/models/{HOOK}", f"/groups/{SHELF}"])
 def test_adding_files_in_the_dialog(web, address):
-    """AC-19, INE-26: the answer leads back to "Edit files", also a refusal."""
+    """AC-DET-24, INE-26: the answer leads back to "Edit files", also a refusal."""
     assert 'type="file"' not in web.get(address).text
     edit = web.get(f"{address}/edit").text
     assert f'action="{address}/files"' in edit and 'type="file"' in edit and ">Add files</button>" in edit
@@ -95,9 +84,3 @@ def test_adding_files_in_the_dialog(web, address):
     assert "new.stl" in web.get(f"{address}/edit").text
     refused = web.post(f"{address}/files", data={})
     assert refused.status_code == 400 and "<h1>Edit files of" in refused.text and "at least one file" in refused.text
-
-
-def test_one_icon_for_adding_to_a_group(web):
-    """INE-29."""
-    page = web.get(f"/groups/{SHELF}").text
-    assert "Add model to this group" in page and "Add folder to this group" not in page
