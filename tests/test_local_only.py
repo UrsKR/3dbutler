@@ -25,7 +25,7 @@ def configured(config_dir, library):
 # --- other websites and computers (RUN-02) ------------------------------------------------------------------
 
 def test_foreign_origin_is_rejected(client):
-    """ADR-0001: other web pages must not be able to trigger actions (CSRF)."""
+    """AC-SET-19, ADR-0001: other web pages must not be able to trigger actions (CSRF)."""
     response = client.post("/rescan", headers={"Origin": "https://evil.example"})
     assert response.status_code == 403
 
@@ -36,7 +36,7 @@ def test_same_origin_is_accepted(client):
 
 
 def test_foreign_host_is_rejected(config_dir):
-    """ADR-0001: DNS rebinding protection."""
+    """AC-SET-19, ADR-0001: DNS rebinding protection."""
     client = TestClient(create_app(config_dir), base_url="http://evil.example")
     assert client.get("/api/health").status_code == 400
 

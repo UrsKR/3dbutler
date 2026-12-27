@@ -51,8 +51,15 @@ def test_a_library_with_1000_models_stays_fast(client, library):
     assert time.perf_counter() - start < 15
 
 
+def test_a_model_with_100_files_lists_all(client, library):
+    """AC-VIS-04."""
+    names = [f"part {number:03}.stl" for number in range(100)]
+    make_model(library, "Kit", id=ID, files=names)
+    assert re.findall(r"<td>(part \d+\.stl)</td>", client.get(f"/models/{ID}").text) == names
+
+
 def test_static_files_are_versioned(rack_client, library):
-    """NFR-12: the address changes with the content."""
+    """AC-VIS-07, NFR-12: the address changes with the content."""
     page = rack_client.get("/").text
     css = re.search(r'href="(/static/app\.css\?v=[0-9a-f]+)"', page)
     assert css and re.search(r'src="/static/vendor/htmx\.min\.js\?v=[0-9a-f]+"', page)

@@ -15,11 +15,13 @@ def live(tmp_path, serve):
 
 
 def test_hidden_in_the_browser(page, live):
+    """AC-SET-21."""
     page.goto(f"{live}/settings")
     expect(page.get_by_role("link", name="Open in browser")).to_be_hidden()
 
 
 def test_shown_in_the_window(page, live):
+    """AC-SET-21."""
     page.add_init_script("window.pywebview = {};")
     page.goto(f"{live}/settings")
     link = page.get_by_role("link", name="Open in browser")

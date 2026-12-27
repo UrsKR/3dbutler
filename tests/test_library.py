@@ -1,10 +1,11 @@
 """The library folder: what belongs to it, how it is read, names of folders (specs/areas/library.md)."""
 
+import html
 import re
 import shutil
 
 import pytest
-from conftest import client_for, make_group, make_model, put, put_model, snapshot
+from conftest import STL_BYTES, client_for, make_group, make_model, put, put_model, snapshot
 
 from threedbutler.filetypes import FileCategory, is_ignored
 from threedbutler.ignoring import ignore_files
@@ -101,7 +102,7 @@ def test_duplicate_id_is_reported(library):
 
 
 def test_moved_directory_keeps_identity(library):
-    """LIB-10 AC-LIB-04."""
+    """AC-VIS-02, AC-DET-01, LIB-10 AC-LIB-04."""
     make_model(library, "Home/Kitchen/Lid rack", keywords=["pots"])
     model_id = scan_library(library).models[0].record.id
     (library / "Home" / "Storage").mkdir()
@@ -118,6 +119,39 @@ def test_umlauts_and_special_characters(library):
     make_model(library, "Toys & Gaming/Board Games/Woodland Game + 2 Expansions")
     titles = {m.record.title for m in scan_library(library).models}
     assert titles == {"Kräuterregal", "Woodland Game + 2 Expansions"}
+
+
+def test_special_characters_from_end_to_end(web, library):
+    """AC-VIS-05: read, previewed, renamed and moved."""
+    name = "Max' clip + holder"
+    make_model(library, f"Home/Küche & Bad/{name}", id=HOOK, files=(f"{name}.stl",))
+    page = html.unescape(web.get(f"/models/{HOOK}").text)
+    assert f"{name}.stl" in page and "Küche & Bad" in page
+    source = re.search(r'data-src="([^"]*)"', web.get(f"/models/{HOOK}").text)[1]
+    assert web.get(html.unescape(source)).content == STL_BYTES
+    stamp = web.get(f"/models/{HOOK}/fields/title").json()["fingerprint"]
+    answer = web.post(f"/models/{HOOK}/fields/title", data={"value": "Büro + Max' #1", "fingerprint": stamp})
+    form = re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)">', web.get(answer.json()["preview"]).text)
+    assert web.post(f"/models/{HOOK}/rename", data={k: html.unescape(v) for k, v in form}).status_code == 303
+    assert (library / "Home/Küche & Bad/Büro + Max' #1/Büro + Max' #1.stl").is_file()
+    assert web.post(f"/models/{HOOK}/category", data={"new_path": "Straße / A+B's"}).status_code == 200
+    assert (library / "Straße/A+B's/Büro + Max' #1/Büro + Max' #1.stl").is_file()
+    page = html.unescape(web.get("/").text)
+    assert "Büro + Max' #1" in page and "Straße / A+B's" in page
+
+
+def test_a_copy_of_the_library_elsewhere(web, library, tmp_path):
+    """AC-LIB-03."""
+    make_model(library, "Home/Hook", id=HOOK, keywords=["gift"], description="Holds a coat.", creator_name="Ann")
+    make_group(library, "Home/Shelf")
+    make_model(library, "Home/Shelf/Cloud")
+    copy = shutil.copytree(library, tmp_path / "elsewhere" / "Models")
+    assert titles(web.get("/").text) == ["Hook", "Shelf"]
+    assert web.post("/settings", data={"library_root": str(copy)}).status_code == 303
+    assert titles(web.get("/").text) == ["Hook", "Shelf"]
+    page = plain(web.get(f"/models/{HOOK}").text)
+    assert all(text in page for text in ("gift", "Holds a coat.", "Ann", str(copy / "Home" / "Hook")))
+    assert str(library / "Home") not in page
 
 
 def test_scanning_changes_nothing(library):
@@ -144,6 +178,7 @@ def test_normal_files_are_not_ignored(name):
 # --- files in sub-folders (SUB-01) --------------------------------------------------------------------------
 
 def test_files_at_any_depth(library):
+    """AC-LIB-08."""
     directory = put_model(library, "Knight", "knight.stl", "Base/b.stl", "Base/Large/a.stl", "images/x.png",
                       ".hidden/h.stl", "Base/.DS_Store")
     assert names_of(model_files(directory)) == ["knight.stl", "Base/b.stl", "Base/Large/a.stl", "images/x.png"]
@@ -190,11 +225,21 @@ def test_missing_library_at_start_is_not_created(config_dir, tmp_path):
     page = client.get("/")
     assert not target.exists()
     assert "Create it" in page.text
-    assert str(tmp_path / "drive") in page.text
+    assert re.findall(r"<li><code>([^<]*)</code>", page.text) == [str(tmp_path / "drive"), str(target)]
     response = client.post("/library/create", follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
     assert "There are no models yet." in client.get("/").text  # AC-OVR-20
+
+
+def test_a_missing_library_for_this_run_is_not_created(config_dir, library, tmp_path):
+    """AC-SET-10: with --library, nothing is offered."""
+    target = tmp_path / "drive" / "3D Models"
+    client = client_for(config_dir, library, follow_redirects=False, library_override=target)
+    page = client.get("/")
+    assert str(target) in page.text and "Create it" not in page.text
+    client.post("/library/create")
+    assert not target.exists()
 
 
 def test_missing_library_root_is_explained(config_dir, tmp_path):

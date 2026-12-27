@@ -22,3 +22,23 @@ def open_viewer(page, url):
     viewer = page.locator(".viewer")
     expect(viewer).to_have_attribute("data-state", "ready", timeout=15000)
     return viewer
+
+
+def every_dialog(page, base, addresses):
+    """Opens every dialog and every question that these pages offer, one after the other, and closes it again."""
+    seen = set()
+    for address in addresses:
+        page.goto(base + address)
+        for offers, box in (("a[data-dialog]", "page-dialog"), ("form[data-confirm] [type=submit]", "app-dialog")):
+            for index in range(page.locator(offers).count()):
+                offer = page.locator(offers).nth(index)
+                name = offer.evaluate("n => n.getAttribute('href') || n.form.getAttribute('action') + n.textContent")
+                if name in seen:
+                    continue
+                seen.add(name)
+                offer.evaluate("n => n.click()")  # also those in closed menus
+                dialog = page.locator(f"dialog.{box}[open]")
+                expect(dialog).to_have_count(1)
+                yield name, dialog
+                page.keyboard.press("Escape")
+                expect(dialog).to_have_count(0)

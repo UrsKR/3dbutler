@@ -4,7 +4,7 @@ import re
 
 import pytest
 from browser import shot
-from conftest import make_model, put
+from conftest import SIDECAR, make_model, put, tree
 from playwright.sync_api import expect
 
 from threedbutler.sidecar import read_sidecar
@@ -12,6 +12,7 @@ from threedbutler.sidecar import read_sidecar
 pytestmark = pytest.mark.ui
 
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e21"
+CONFIRM = "ControlOrMeta+Enter"
 FILES = ("goblin.stl", "goblin_supported.stl", "orc_body.stl", "orc_arm.stl", "knight.stl", "wizard.stl",
          "license.txt", "notes.txt")
 DISSOLVE = "Dissolve it: Move the models to “Minis” and delete it afterwards"
@@ -120,6 +121,67 @@ def test_sort_folders(page, live_questions):
     expect(page.locator(".sort-folder code")).to_have_text("Crate")
 
 
+def test_later_and_stop(page, live_questions):
+    """AC-SRT-03."""
+    base, library = live_questions
+    before = tree(library)
+    page.goto(f"{base}/sort")
+    expect(page.get_by_text("Folder 1 of 6")).to_be_visible()
+    page.get_by_role("link", name="Later").click()
+    expect(page.get_by_text("Folder 2 of 6")).to_be_visible()
+    page.get_by_role("link", name="Stop").click()
+    expect(page.get_by_text("not sure about 6 folders.")).to_be_visible()
+    assert tree(library) == before
+    page.get_by_role("link", name="Tell it what").click()
+    expect(page.get_by_text("Folder 1 of 6")).to_be_visible()
+    expect(page.locator(".sort-folder code")).to_have_text("Box")
+
+
+def test_sorting_with_the_keys(page, live_questions):
+    """AC-DLG-13: "Continue" and "Split"; holding the key does nothing more."""
+    base, library = live_questions
+    page.goto(f"{base}/sort?at=Crate")
+    page.get_by_role("radio", name="One model").check()
+    page.keyboard.down("ControlOrMeta")
+    page.keyboard.down("Enter")
+    expect(page.get_by_text("Crate is one model now.")).to_be_visible()
+    expect(page.locator(".sort-folder code")).to_have_text("Dragon")
+    expect(page.get_by_role("radio", name="One model")).to_be_checked()  # so the key would answer this one, too
+    page.keyboard.down("Enter")  # held
+    page.wait_for_timeout(500)
+    expect(page.locator(".sort-folder code")).to_have_text("Dragon")
+    page.keyboard.up("Enter")
+    page.keyboard.up("ControlOrMeta")
+    page.goto(f"{base}/sort?at=Set")
+    page.get_by_role("radio", name="Several unrelated models").check()
+    page.keyboard.press(CONFIRM)
+    expect(page.locator(".split-model")).to_have_count(2)
+    page.keyboard.press(CONFIRM)
+    expect(page.locator(".split-model")).to_have_count(0)
+    assert (library / "Set" / "a" / "a.stl").is_file()
+
+
+# --- problems with folders (FIX-04) -------------------------------------------------------------------------
+
+def test_a_cancelled_question_changes_nothing(page, tmp_path, serve):
+    """AC-SRT-23."""
+    library = tmp_path / "library"
+    make_model(library, "Hook")
+    put(library, "loose.stl")
+    for name in ("Empty", "Old"):
+        (library / name).mkdir()
+    before = tree(library)
+    page.goto(serve(library))
+    page.locator("details.problems summary").click()
+    for name in ("Create model folder", "Delete all empty folders", "Delete folder"):
+        page.get_by_role("button", name=name, exact=True).first.click()
+        box = page.locator("dialog.app-dialog")
+        box.get_by_role("button", name="Cancel").click()
+        expect(box).to_have_count(0)
+    page.reload()
+    assert tree(library) == before
+
+
 # --- combining (CLN-13, CLN-28) -----------------------------------------------------------------------------
 
 def test_combine_and_keep_separate(page, live_kinds):
@@ -164,6 +226,15 @@ def test_combine_a_level(page, live_kinds):
     expect(page.get_by_role("heading", name="Robot", exact=True)).to_be_visible()
     shot(page, "model")
     assert (library / "Robot" / "Left arm" / "model.stl").is_file()
+
+
+def test_combining_with_the_keys(page, live_kinds):
+    """AC-DLG-13."""
+    base, library = live_kinds
+    page.goto(f"{base}/combine?path=Robot")
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("heading", name="Robot", exact=True)).to_be_visible()
+    assert (library / "Robot" / SIDECAR).is_file()
 
 
 # --- splitting (SPL-02 to SPL-10) ---------------------------------------------------------------------------

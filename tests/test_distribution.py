@@ -8,11 +8,11 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import platformdirs
 import pytest
 from project_files import METAINFO, ROOT, WORKFLOW, pyproject
 
 import threedbutler
+from threedbutler.settings import CONFIG_DIR_ENV, default_config_dir
 
 METAINFO_NAME = "io.github.urskr.threedbutler-app.metainfo.xml"
 KRB5_SHA256 = "b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d"
@@ -123,10 +123,11 @@ def test_the_readme_says_where_the_log_is():
 
 
 def test_the_readme_names_the_place_of_this_system(monkeypatch):
+    """The places of the test above are the ones 3D Butler uses."""
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    place = platformdirs.user_config_dir("3DButler", appauthor=False)
+    monkeypatch.delenv(CONFIG_DIR_ENV, raising=False)
     shown = {"darwin": "~/Library/Application Support/3DButler", "win32": "~/AppData/Local/3DButler"}
-    assert Path(place) == Path(shown.get(sys.platform, "~/.config/3DButler")).expanduser()
+    assert default_config_dir() == Path(shown.get(sys.platform, "~/.config/3DButler")).expanduser()
 
 
 # --- records of decisions -----------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 """Adding files to a model or group (specs/areas/file-types.md, FIL-05, FIL-05a)."""
 
 import html
+import shutil
 from pathlib import Path
 
 import pytest
@@ -110,6 +111,22 @@ def test_add_files_via_page(rack_client, model):
     assert (model / "lid (2).stl").read_bytes() == b"other"
     page = rack_client.get(f"/models/{ID}").text
     assert "lid (2).stl" in page and "notes.txt" in page
+
+
+def test_the_page_says_why_adding_failed(rack_client, model, monkeypatch):
+    """AC-TYP-09: nothing is added if the second file fails."""
+    before, copy, calls = snapshot(model), shutil.copyfileobj, []
+
+    def failing(*args, **kwargs):
+        calls.append(args)
+        if len(calls) == 2:
+            raise OSError(28, "No space left on device")
+        return copy(*args, **kwargs)
+
+    monkeypatch.setattr(shutil, "copyfileobj", failing)
+    answer = rack_client.post(f"/models/{ID}/files", files=[("files", ("b.stl", b"b")), ("files", ("c.stl", b"c"))])
+    assert answer.status_code == 500 and "The files could not be added: No space left on device" in answer.text
+    assert snapshot(model) == before
 
 
 def test_add_without_files(rack_client, model):

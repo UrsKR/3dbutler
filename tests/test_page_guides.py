@@ -125,7 +125,7 @@ def test_no_box_of_a_model_for_existing_users(config_dir, library):
 
 @pytest.mark.parametrize("with_sample", [True, False])
 def test_show_me_a_model(config_dir, library, with_sample):
-    """GDE-14: 3DBenchy under any name, otherwise the first model by title."""
+    """AC-DLG-24, GDE-14: 3DBenchy under any name, otherwise the first model by title."""
     make_model(library, "Home/Hook", id=HOOK)
     make_model(library, "Home/arch", id=ARCH)
     if with_sample:
@@ -139,7 +139,7 @@ def test_show_me_a_model(config_dir, library, with_sample):
 
 
 def test_no_model_to_show(config_dir, library):
-    """GDE-14."""
+    """AC-DLG-24, GDE-14."""
     library.mkdir(exist_ok=True)
     save_settings(config_dir, Settings(library, guide_seen=False))
     client = client_for(config_dir, follow_redirects=False)
@@ -243,7 +243,7 @@ def test_no_sample_when_the_folder_is_changed(config_dir, library, tmp_path):
 
 
 def test_sample_cannot_be_written(config_dir, tmp_path, monkeypatch):
-    """GDE-11: the library opens, a message says why, nothing is left behind."""
+    """AC-DLG-27, GDE-11: the library opens, a message says why, nothing is left behind."""
     root = tmp_path / "Models"
     monkeypatch.setattr(sample, "FILE", tmp_path / "missing.3mf")
     page = start(client_for(config_dir), root)

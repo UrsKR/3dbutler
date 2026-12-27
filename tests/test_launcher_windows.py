@@ -179,6 +179,7 @@ def test_win_create_launcher_option(win, start_menu, monkeypatch, capsys):
 # --- launchers with the earlier name (LCH-06, LCH-15) -------------------------------------------------------
 
 def test_win_create_replaces_old_shortcut(old_win):
+    """AC-SET-26."""
     old = old_win.start_menu / "3DButler.lnk"
     fake_shortcut(old, old_win.python, ARGUMENTS, Path("i"), Path("w"))
     assert old_win.existing() == old

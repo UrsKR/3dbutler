@@ -127,7 +127,7 @@ def samples_client(config_dir, library, samples, dummy):
 # --- editing them (GRP-16) ----------------------------------------------------------------------------------
 
 def test_edit_page_shows_own_files(client):
-    """GRP-16: own files with part names, even with a single 3MF (no single-part setting for groups)."""
+    """AC-GRP-21, GRP-16: own files with part names, even with a single 3MF (no single-part setting for groups)."""
     page = client.get(f"/groups/{G_DUMMY}/edit").text
     assert 'aria-label="Part name for droid7_v2.3mf"' in page
     assert "frame.stl" not in page  # member files are edited on the members' pages
@@ -227,6 +227,7 @@ def test_member_files_cannot_be_deleted_from_the_group(client, collection):
 
 
 def test_add_own_files(client, collection):
+    """AC-GRP-21."""
     response = client.post(f"/groups/{G_SHELF}/files", files={"files": ("Assembly.pdf", b"pdf")},
                            follow_redirects=False)
     assert response.status_code == 303

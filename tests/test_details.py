@@ -1,6 +1,7 @@
 """The details page of a model and of a group (specs/areas/details.md)."""
 
 import html
+import os
 import re
 import struct
 import zlib
@@ -229,13 +230,13 @@ def test_an_automatic_thumbnail_is_called_so(client, library, name):
 
 @pytest.mark.parametrize(("address", "folder"), [(f"/models/{HOOK}", "Hook"), (f"/groups/{SHELF}", "Shelf")])
 def test_description_and_directory(members_web, library, address, folder):
-    """INE-21, DET-02a: "More information" ends the page; the directory is its last entry."""
+    """AC-VIS-08, INE-21, DET-02a: "More information" ends the page; the directory is its last entry."""
     page = members_web.get(address).text
     assert page.index('class="details-main"') < page.index("description-block") < page.index('class="viewer')
     more = page[page.index('class="more-info"'):]
     assert "<section" not in more and "<table" not in more
     last = re.findall(r"<dt>([^<]*)</dt><dd>(.*?)</dd>", more, re.DOTALL)[-1]
-    assert last == ("Folder", f"<code>{library / 'Home' / folder}</code>")
+    assert last == ("Folder", f"<code>{library}{os.sep}Home{os.sep}{folder}</code>")  # with \\ on Windows
     assert "Directory" not in page and "Added files are copied" not in page
 
 

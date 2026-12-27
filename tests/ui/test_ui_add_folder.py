@@ -351,6 +351,16 @@ def test_bulk_import(page, live_downloads):
     expect(page.locator(".model-card")).to_have_count(2)
 
 
+def test_bulk_import_with_the_keys(page, live_downloads):
+    """AC-DLG-13."""
+    url, library, source = live_downloads
+    page.goto(f"{url}/models/import-folder?path={source}")
+    expect(page.get_by_role("button", name="Import selected folders")).to_be_visible()
+    page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
+    assert (library / "Home" / "Kitchen" / "Lid rack" / SIDECAR).is_file()
+
+
 def test_import_a_list_piece_by_piece(page, live_unclear):
     """AC-ADD-21 (CLN-14)."""
     base, library, source = live_unclear

@@ -176,7 +176,7 @@ def test_preview_only_reads(library, downloads):
 
 
 def test_loose_file_next_to_models_is_asked_about(library, downloads):
-    """CLN-10: in the library this stays a problem (ADD-50); an import would leave everything out."""
+    """AC-FLD-03, CLN-10: in the library this stays a problem (ADD-50); an import would leave everything out."""
     make_model(downloads, "Minis/Orc")
     put(downloads, "Minis/dice.stl")
     row = rows_by_name(preview_bulk(library, downloads))["Minis"]
@@ -240,6 +240,18 @@ def test_several_models_from_one_row(library, downloads):
     result = scan_library(library)
     assert result.questions == [] and result.problems == []
     assert snapshot(downloads) == before
+
+
+def test_what_belongs_to_no_model_is_named(client, library, tmp_path):
+    """AC-ADD-19: before and after the import."""
+    put(tmp_path / "Downloads", "Set/a.stl", "Set/b.stl", "Set/notes.txt", "Set/Base/base.stl")
+    page = client.get(PAGE, params={"path": str(tmp_path / "Downloads" / "Set")}).text
+    assert "notes.txt" in page
+    client.post("/models/bulk-import", data={"path": str(tmp_path / "Downloads"), "selected": ["Set"],
+                                             "answer:Set": "several"})
+    page = import_page(client)
+    assert models(library) == ["Set/Base", "Set/a", "Set/b"]
+    assert re.search(r"Set/notes\.txt.*belongs to none of the models", page, re.DOTALL)
 
 
 def test_a_group(library, downloads):

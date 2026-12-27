@@ -94,7 +94,7 @@ def test_storage_kept_between_starts():
 
 
 def test_external_links_open_in_the_browser():
-    """WIN-03: links with target="_blank" go to the default browser (pywebview's setting, kept on)."""
+    """AC-SET-21, WIN-03: links with target="_blank" go to the default browser (pywebview's setting, kept on)."""
     webview = FakeWebview()
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     app_window(webview)[0].run()

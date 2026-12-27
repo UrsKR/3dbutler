@@ -3,6 +3,7 @@
 import errno
 import http.server
 import json
+import re
 import socket
 import sys
 import threading
@@ -144,12 +145,12 @@ def test_version(capsys):
 
 
 def test_help(capsys):
-    """RUN-08."""
+    """RUN-08, AC-SET-13."""
     with pytest.raises(SystemExit):
         cli.main(["--help"])
     out = capsys.readouterr().out
-    for option in ("--port", "--no-browser", "--library"):
-        assert option in out
+    for option in ("--port", "--browser", "--no-browser", "--library", "--version", "--create-launcher", "--remove-launcher"):
+        assert re.search(rf"^  {option}\b", out, re.MULTILINE), option
 
 
 # --- another library for this run (RUN-07) ------------------------------------------------------------------

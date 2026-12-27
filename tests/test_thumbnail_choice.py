@@ -262,7 +262,7 @@ def test_no_previewable_file(library):
 
 
 def test_files_in_the_model_folder_come_first(library):
-    """PRV-05: files directly in the model folder come first, whatever their type."""
+    """AC-PRV-14, PRV-05: files directly in the model folder come first, whatever their type."""
     directory = put_model(library, "Dragon", "dragon.stl", "A/plate.3mf", "A/a.png")
     index = Library(library)
     assert [m.title for m in index.search(file_types=["3mf"])] == ["Dragon"]

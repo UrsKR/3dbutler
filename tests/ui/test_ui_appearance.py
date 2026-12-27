@@ -1,12 +1,14 @@
 """Light and dark in a real browser (specs/areas/guidance.md, APR-01 to APR-04)."""
 
 import pytest
-from conftest import make_model
+from browser import every_dialog
+from conftest import make_group, make_model, put
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
+SHELF = "9a1e0c6e-0000-4000-8000-000000000a01"
 # Collects text whose contrast against its effective background is below 4.5:1 (WCAG AA).
 CONTRAST_CHECK = """
 () => {
@@ -116,3 +118,22 @@ def test_contrast(page, live, scheme):
     if found:
         failures["picker"] = found
     assert failures == {}
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_contrast_of_every_dialog(page, live, scheme):
+    """AC-DLG-17."""
+    url, _, library = live
+    make_group(library, "Home/Shelf", id=SHELF)
+    make_model(library, "Home/Shelf/Cloud")
+    put(library, "Home/Shelf/screw.stl", "loose.stl")
+    page.emulate_media(color_scheme=scheme)
+    page.goto(url)
+    page.get_by_role("button", name="Rescan library").click()
+    failures, count = {}, 0
+    for name, _dialog in every_dialog(page, url, ("/", f"/models/{ID}", f"/groups/{SHELF}", f"/models/{ID}/edit",
+                                                 f"/groups/{SHELF}/edit", "/keywords")):
+        count += 1
+        if found := page.evaluate(CONTRAST_CHECK):
+            failures[name] = found
+    assert failures == {} and count >= 14

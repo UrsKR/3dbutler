@@ -135,6 +135,7 @@ def test_the_notice_about_unclear_folders(library, client):
 # --- completely or not at all (CLN-08) ----------------------------------------------------------------------
 
 def test_a_changed_folder_is_not_answered(box, library, client):
+    """AC-SRT-10."""
     stamp = look(library, question(library, "Box")).stamp
     put(library, "Box/Cover/cover.stl")
     before = tree(library)
@@ -145,6 +146,7 @@ def test_a_changed_folder_is_not_answered(box, library, client):
 @pytest.mark.parametrize("what", [ONE, GROUP])
 @pytest.mark.parametrize("fails", ["write", "remove"])
 def test_a_failed_answer_leaves_everything_as_it_was(library, monkeypatch, what, fails):
+    """AC-SRT-10."""
     make_model(library, "Box", id=ID)
     make_model(library, "Box/Lid", id=INNER)
     make_model(library, "Box/Pin")

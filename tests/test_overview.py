@@ -5,7 +5,7 @@ import re
 import time
 
 import pytest
-from conftest import client_for, make_model
+from conftest import client_for, make_group, make_model
 
 from threedbutler.settings import Settings, save_settings
 from threedbutler.web.app import VIEW_COOKIE
@@ -47,6 +47,16 @@ def test_overview_lists_cards_with_placeholder(configured):
     assert "placeholder.svg" in page.text
     assert "Home / Study" in page.text
     assert "desk" in page.text
+
+
+def test_many_models_without_thumbnails(client, library):
+    """AC-OVR-04: all cards are in the page as sent, with the neutral picture and what the thumbnail is made from."""
+    for number in range(200):
+        make_model(library, f"Model {number:03}")
+    page = client.get("/")
+    assert cards(page) == 200
+    pictures = re.findall(r'<img[^>]*placeholder\.svg[^>]*>', page.text)
+    assert len(pictures) == 200 and all("data-thumb-source" in picture for picture in pictures)
 
 
 def test_card_links_to_details(configured):
@@ -131,3 +141,15 @@ def test_an_empty_library(client, library):
     page = client.get("/?q=zzz").text
     assert "No models match." in page and "There are no models yet." not in page
     assert "<h2>Keywords</h2>" not in page and "<h2>File types</h2>" in page
+
+
+def test_the_number_of_entries(client, library):
+    """AC-OVR-10."""
+    make_model(library, "Home/Hook")
+    make_group(library, "Home/Shelf")
+    make_model(library, "Home/Shelf/Cloud")
+    make_model(library, "Garden/Pot")
+    text = " ".join(re.sub(r"<[^>]*>", "", client.get("/?cat=Home").text).split())
+    assert "1 model and 1 group in Home " in text
+    page = client.get("/?cat=Home&q=zzz").text
+    assert "No models match." in page and "1 model" not in page

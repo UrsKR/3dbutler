@@ -1,8 +1,9 @@
 """File types: kinds of files, folders that become models, the filter (specs/areas/file-types.md, FIL-02, OTH-05)."""
 
+import zipfile
 
 import pytest
-from conftest import client_for, make_group, make_model, put
+from conftest import client_for, make_group, make_model, put, rename_entry, save_field
 from meshes import gcode
 
 from threedbutler.filetypes import (
@@ -270,6 +271,21 @@ def test_image_files_in_the_sidebar(client, library):
 def test_other_files_filter(lib):
     """FIL-02, OVR-08: models with at least one other file; link files are other files."""
     assert titles(lib.search(file_types=["other"])) == ["A", "C"]
+
+
+def test_an_archive_is_left_as_it_is(client, library):
+    """AC-TYP-04: neither changed nor unpacked when the model is edited."""
+    folder = make_model(library, "Kit", id=ID, files=("kit.stl",))
+    with zipfile.ZipFile(folder / "parts.zip", "w") as archive:
+        archive.writestr("inner.stl", "solid x\nendsolid x\n")
+    before = (folder / "parts.zip").read_bytes()
+    assert save_field(client, f"/models/{ID}", "description", "New").status_code == 200
+    client.post(f"/models/{ID}/files", files=[("files", ("more.stl", b"x"))])
+    assert sorted(p.name for p in folder.iterdir()) == ["3dbutler.json", "kit.stl", "more.stl", "parts.zip"]
+    assert (folder / "parts.zip").read_bytes() == before
+    assert rename_entry(client, f"/models/{ID}", "Set").status_code == 303
+    assert [p.read_bytes() for p in (library / "Set").rglob("*.zip")] == [before]
+    assert not list(library.rglob("inner.stl"))
 
 
 def test_other_files_combines_with_or(lib):

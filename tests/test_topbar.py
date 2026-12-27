@@ -47,7 +47,7 @@ def test_icons_on_every_page(rack_client, path):
 
 @pytest.mark.parametrize("path", PAGES)
 def test_icons_ordered_by_how_much_they_interrupt(rack_client, path):
-    """OVR-15: Open in browser, Rescan library, Settings, Quit 3D Butler, from left to right."""
+    """AC-OVR-14, OVR-15: Open in browser, Rescan library, Settings, Quit 3D Butler, from left to right."""
     bar = topbar(rack_client.get(path).text)
     labels = re.findall(r'aria-label="(Open in browser|Rescan library|Settings|Quit 3D Butler)"', bar)
     assert labels == ["Open in browser", "Rescan library", "Settings", "Quit 3D Butler"]
@@ -75,6 +75,12 @@ def test_import_menu_on_the_overview(client):
     assert 'href="/models/new"' in menu and ">Add model<" in menu
     assert 'href="/models/import-folder"' in menu and ">Add folder<" in menu
     assert "Bulk import" not in page
+
+
+def test_add_is_only_on_the_overview(rack_client):
+    """AC-OVR-14."""
+    assert ">Add</summary>" in rack_client.get("/").text
+    assert ">Add</summary>" not in rack_client.get(f"/models/{ID}").text
 
 
 # --- "Rescan library" (OVR-11) ------------------------------------------------------------------------------

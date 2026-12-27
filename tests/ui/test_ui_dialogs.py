@@ -3,8 +3,8 @@
 import re
 
 import pytest
-from browser import shot
-from conftest import make_model
+from browser import every_dialog, shot
+from conftest import make_group, make_model, put
 from playwright.sync_api import expect
 
 from threedbutler.ignoring import ignore_folder
@@ -104,6 +104,31 @@ def test_unsaved_input_below_stays(page, live):
     expect(page.get_by_label("Part name for foot.stl")).to_have_value("Half")
 
 
+def test_typed_text_and_the_settings(page, live):
+    """AC-DLG-03: a panel with typed text comes first; the search text stays."""
+    base, _, _ = live
+    page.goto(f"{base}/models/{ID}")
+    page.get_by_role("button", name="Edit license of Vase").click()
+    panel = page.get_by_role("dialog", name="Edit license of Vase")
+    panel.get_by_role("combobox").fill("CC0")
+    page.get_by_role("link", name="Settings").click()
+    expect(panel.get_by_role("status")).to_have_text("Save or cancel your changes first.")
+    expect(page.get_by_role("dialog", name="Settings")).to_have_count(0)
+    page.keyboard.press("Escape")
+    open_settings(page)
+
+    page.goto(base)
+    search = page.get_by_role("searchbox")
+    search.fill("vas")
+    expect(page.locator(".model-card")).to_have_count(1)
+    dialog = open_settings(page)
+    dialog.get_by_label("Dark").check()
+    page.keyboard.press(CONFIRM)
+    expect(dialog).to_have_count(0)
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    expect(search).to_have_value("vas")
+
+
 def test_another_library(page, live, tmp_path):
     """AC-DLG-04."""
     base, _, _ = live
@@ -132,7 +157,7 @@ def test_a_refusal_stays_in_the_dialog(page, live, tmp_path):
 
 
 def test_ask_again_stays_open(page, live):
-    """DLG-04; the page below shows the new state afterwards (DLG-03)."""
+    """AC-DLG-05, DLG-04; the page below shows the new state afterwards (DLG-03)."""
     base, _, _ = live
     page.goto(base)
     expect(page.get_by_role("link", name="Old")).to_have_count(0)
@@ -392,6 +417,28 @@ def test_a_question_starts_at_its_beginning(page, serve, chosen_library):
     expect(dialog.get_by_role("link", name="Cancel")).to_be_focused()
     expect(dialog.get_by_role("heading", level=1)).to_be_in_viewport(ratio=1)
     expect(dialog.get_by_role("link", name="Cancel")).to_be_in_viewport(ratio=1)
+
+
+def test_every_dialog_fits_into_a_narrow_window(page, live):
+    """AC-DLG-10."""
+    base, library, _ = live
+    make_group(library, "Home/Shelf", id=HOOK)
+    make_model(library, "Home/Shelf/Cloud")
+    put(library, "Home/Shelf/screw.stl", "loose.stl")
+    (library / "Empty").mkdir()
+    page.set_viewport_size({"width": 420, "height": 700})
+    page.goto(base)
+    page.get_by_role("button", name="Rescan library").click()
+    names = []
+    for name, dialog in every_dialog(page, base, ("/", f"/models/{ID}", f"/groups/{HOOK}", f"/models/{LAMP}/edit",
+                                                  f"/groups/{HOOK}/edit", "/keywords")):
+        names.append(name)
+        assert dialog.evaluate("d => d.scrollWidth <= d.clientWidth"), name
+        box = dialog.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 420, name
+        for main in dialog.locator("button.primary:visible").all():
+            expect(main).to_be_in_viewport(ratio=1)
+    assert len(names) >= 18
 
 
 # --- the folder browser (DLG-14, AC-DLG-06) -----------------------------------------------------------------

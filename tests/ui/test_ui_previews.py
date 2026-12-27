@@ -84,6 +84,22 @@ def test_binary_stl(page, live_cube):
     assert canvas.screenshot() == before
 
 
+def test_the_page_does_not_wait_for_a_large_file(page, live_cube):
+    """AC-VIS-04 (Q-503): the delivery is held back, in place of a file of 250 MB."""
+    url, directory, _ = live_cube
+    binary_stl(directory / "cube.stl")
+    held = []
+    page.route("**/files/cube.stl*", held.append)
+    page.goto(f"{url}/models/{ID}")
+    expect(page.get_by_role("cell", name="cube.stl", exact=True)).to_be_visible()
+    viewer = page.locator(".viewer")
+    page.wait_for_timeout(300)
+    assert held and viewer.get_attribute("data-state") != "ready"
+    for route in held:
+        route.continue_()
+    expect(viewer).to_have_attribute("data-state", "ready", timeout=15000)
+
+
 def test_ascii_stl(page, live_cube):
     """AC-PRV-01."""
     url, directory, _ = live_cube

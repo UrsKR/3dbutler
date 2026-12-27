@@ -124,7 +124,7 @@ def test_one_folder_is_grammatical_and_shown_on_other_pages(box, library, client
     (("G-code", "step files"), True), (("Doorstep", "Step stool"), False), (("STL", "Wings"), False),
     (("STL",), False)])
 def test_split_by_kind(library, names, unclear):
-    """U2: the names count as whole words."""
+    """AC-FLD-02, U2: the names count as whole words."""
     put(library, *(f"Dragon/{name}/a.stl" for name in names))
     assert [r for _, r in asked(library)] == ([Reason.KINDS] if unclear else [])
 
@@ -141,7 +141,7 @@ def test_sub_folders_at_any_depth_count(library):
 
 @pytest.mark.parametrize("record", [SIDECAR, GROUP_RECORD_NAME])
 def test_a_category_with_records_is_not_asked_about(library, record):
-    """A loose file must not put a sorted category in question; the list of problems keeps its fix."""
+    """AC-FLD-03: A loose file must not put a sorted category in question; the list of problems keeps its fix."""
     put(library, "Minis/dice.stl", "Minis/Humans/Elf/elf.stl")
     make_model(library, "Minis/Humans/Orc")
     if record == GROUP_RECORD_NAME:
@@ -231,6 +231,15 @@ def test_notes_do_not_disturb_each_other(library):
     assert ignored_files(library / "Box") == {"a.stl"} and folder_ignored(library / "Box")
     ignore_files(library / "Box", ["b.stl"])
     assert folder_ignored(library / "Box")
+
+
+def test_an_ignored_file_makes_the_folder_clear(box, library):
+    """AC-FLD-09."""
+    assert asked(library) == [("Box", Reason.OWN_FILES)]
+    ignore_files(box, ["box.3mf"])
+    lib = Library(library)
+    lib.refresh(adopt=True)
+    assert lib.questions == [] and lib.problems == [] and [m.directory for m in lib.models] == [box / "Lid"]
 
 
 def test_an_ignored_folder_in_a_model_and_in_a_level(library):
@@ -325,12 +334,12 @@ def test_combine_from_the_question(dragon, library, client):
 # --- a group (CLN-07, CLN-10, CLN-26, CLN-30) ---------------------------------------------------------------
 
 def test_a_folder_becomes_a_group(box, library):
-    """AC-FLD-04, AC-SRT-04."""
+    """AC-FLD-04, AC-FLD-08, AC-SRT-04."""
     before = files(library)
     give(library, "Box", GROUP)
     lib = Library(library)
     assert [g.title for g in lib.groups] == ["Box"] and [f.name for f in lib.groups[0].files] == ["box.3mf"]
-    assert [m.title for m in lib.groups[0].member_models] == ["Lid"]
+    assert [(m.title, m.record.keywords) for m in lib.groups[0].member_models] == [("Lid", ["auto-adopted"])]
     assert files(library) == before and lib.questions == [] and lib.problems == []
 
 

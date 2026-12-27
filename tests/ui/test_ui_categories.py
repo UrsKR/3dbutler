@@ -1,5 +1,6 @@
 """Categories in a real browser (specs/areas/categories.md)."""
 
+import re
 
 import pytest
 from browser import card, shot
@@ -445,6 +446,22 @@ def test_card_changes_the_category_and_stays(page, live_slatwall):
     assert (library / "Workshop" / "Wall" / "Hook").is_dir()
     page.goto(f"{url}/?view=grid&cat=Home%2FSlatwall")
     expect(card(page, "Hook")).to_have_count(0)
+
+
+def test_category_without_javascript(browser, live_slatwall):
+    """AC-EDT-08: plain text on the card, links on the page of the model."""
+    url, _ = live_slatwall
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    try:
+        page.goto(url)
+        expect(card(page, "Hook")).to_contain_text("Home / Slatwall")
+        expect(page.get_by_role("button", name=re.compile("category"))).to_have_count(0)
+        page.goto(f"{url}/models/{HOOK}")
+        expect(page.get_by_role("link", name="Slatwall", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name=re.compile("category|^Change"))).to_have_count(0)
+    finally:
+        context.close()
 
 
 def test_group_card_and_escape(page, live_slatwall):

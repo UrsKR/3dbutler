@@ -70,7 +70,7 @@ def rack_client(config_dir, library, model):
 # --- the new model ------------------------------------------------------------------------------------------
 
 def test_add_model_copies_files_and_creates_sidecar(library, tmp_path):
-    """DLG-20, ADD-11 AC-ADD-05: the source file stays unchanged."""
+    """AC-LIB-01, DLG-20, ADD-11 AC-ADD-05: the source file stays unchanged."""
     source = tmp_path / "Downloads"
     source.mkdir()
     (source / "clip.stl").write_bytes(STL_BYTES)
@@ -324,7 +324,7 @@ def test_a_name_that_is_too_long_is_refused(web, library, values):
 # --- source links (DET-05b) ---------------------------------------------------------------------------------
 
 def test_import_refuses_typed_non_web_link(library, tmp_path):
-    """ADD-12: refused with a message naming the entry; nothing is created."""
+    """AC-ADD-09, ADD-12: refused with a message naming the entry; nothing is created."""
     stl = tmp_path / "a.stl"
     stl.write_bytes(STL_BYTES)
     with stl.open("rb") as stream, pytest.raises(ImportRejected, match="ftp://example.org/x"):

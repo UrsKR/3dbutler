@@ -210,6 +210,29 @@ def test_a_changed_category_is_not_lost(page, live_keywords, address, opener):
     assert (library / "Workshop/Wall/Hook").is_dir()
 
 
+def test_a_category_on_a_card_keeps_filter_and_scroll(page, tmp_path, serve):
+    """AC-EDT-06."""
+    library = tmp_path / "library"
+    for number in range(24):  # enough cards to scroll
+        make_model(library, f"Home/Slatwall/Hook {number:02}")
+    url = serve(library)
+    address = f"{url}/?cat=Home%2FSlatwall"
+    page.set_viewport_size({"width": 1000, "height": 600})
+    page.goto(address)
+    button = page.get_by_role("button", name="Change category of Hook 15")
+    button.scroll_into_view_if_needed()
+    before = page.evaluate("scrollY")
+    assert before > 0
+    button.click()
+    panel = page.get_by_role("dialog", name="Change category of Hook 15")
+    panel.get_by_role("combobox", name="Path").fill("Garden")
+    panel.get_by_role("button", name="Save").click()
+    expect(button).to_have_text("Garden")
+    expect(page.locator(".model-card")).to_have_count(24)
+    expect(page).to_have_url(address)
+    assert page.evaluate("scrollY") == before
+
+
 def test_another_place_waits(page, live_keywords):
     """AC-EDT-04: the click opens nothing else."""
     url, _ = live_keywords

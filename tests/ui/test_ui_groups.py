@@ -161,6 +161,18 @@ def test_the_group_mark_leads_to_the_group(page, live_trail, view):
     expect(page).to_have_url(f"{url}/groups/{SHELF}")
 
 
+def test_the_group_chip_is_as_wide_as_its_text(page, live_shelf):
+    """AC-DLG-18."""
+    page.goto(live_shelf)
+    chip = page.locator(".model-card .group-mark")
+    text, room = chip.evaluate("""n => {
+        const range = document.createRange(); range.selectNodeContents(n);
+        const style = getComputedStyle(n), edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"];
+        const around = edges.reduce((sum, edge) => sum + parseFloat(style[edge]), 0);
+        return [range.getBoundingClientRect().width, n.getBoundingClientRect().width - around]; }""")
+    assert abs(room - text) < 2
+
+
 # --- forming and changing groups (MEM-01 to MEM-08) ---------------------------------------------------------
 
 def test_grouping_page(page, live_slatwall):

@@ -202,6 +202,14 @@ def test_add_uses_the_library_spelling(rack_and_client):
     assert response.json()["keywords"] == ["Kitchen"]
 
 
+def test_a_keyword_the_model_has_is_not_added_again(web, library):
+    """AC-KEY-01: spaces around it and its case do not matter."""
+    hook = make_model(library, "Hook", id=HOOK, keywords=["Desk"])
+    answer = web.post(f"/models/{HOOK}/keywords", data={"fingerprint": fingerprint(hook), "add": "desk "})
+    assert answer.status_code == 200 and answer.json()["keywords"] == ["Desk"]
+    assert read_sidecar(hook).keywords == ["Desk"]
+
+
 def test_remove_ignores_case(rack_and_client):
     """AC-KEY-05."""
     http, rack = rack_and_client
@@ -342,6 +350,10 @@ def test_the_side_bar_counts_a_group_once(web, library):
     make_group(library, "Home/Kit", "9a1e0c6e-0000-4000-8000-000000000c01")
     assert [(name, count) for _, _, name, count in side_bar(web.get("/"))] == [("wall", "2")]
     assert listed(web.get("/keywords")) == {"wall": "3 models"}
+    assert 'href="/?kw=wall">3 models</a>' in web.get("/keywords").text
+    page = web.get("/?kw=wall")
+    assert re.findall(r'class="title"[^>]*>([^<]*)<', page.text) == ["Kit", "Z"]
+    assert [(name, count) for _, _, name, count in side_bar(page)] == [("wall", "2")]
 
 
 @pytest.mark.parametrize("asked", ["Straße", "STRASSE"])

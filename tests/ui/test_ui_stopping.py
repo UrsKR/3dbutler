@@ -104,6 +104,22 @@ def test_other_tab_notices(context, live):
     expect(second.locator(".liveness-notice")).to_contain_text(AGAIN)
 
 
+def test_typed_text_survives_a_restart(context, live):
+    """AC-SET-23: both pages offer "Reload"."""
+    first, second = context.new_page(), context.new_page()
+    first.goto(live.url)
+    second.goto(f"{live.url}/settings")
+    second.get_by_label("Library folder").fill("/typed before")
+    quit_from(first)
+    for page in (first, second):
+        expect(page.locator(".liveness-notice")).to_contain_text(STOPPED, timeout=5000)
+    live.thread.join(timeout=10)
+    live.start()
+    for page in (first, second):
+        expect(page.locator(".liveness-notice").get_by_role("button", name="Reload")).to_be_visible()
+    expect(second.get_by_label("Library folder")).to_have_value("/typed before")
+
+
 def test_brief_outage_hides_notice(page, live):
     """LCH-14: the same instance answering again (e.g. after sleep) needs no reload."""
     page.goto(live.url)

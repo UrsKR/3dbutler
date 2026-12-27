@@ -255,6 +255,7 @@ def test_mac_old_launcher_counts_as_existing(old_mac):
 
 
 def test_mac_create_replaces_old_launcher(old_mac):
+    """AC-SET-26."""
     bundle = old_bundle(old_mac)
     assert old_mac.create() == old_mac.home / "Applications" / "3D Butler.app"
     assert not bundle.exists()

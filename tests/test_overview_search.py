@@ -215,13 +215,13 @@ def test_links_and_forms_keep_the_new_models(client, library):
 # --- the order (OVR-06) -------------------------------------------------------------------------------------
 
 def test_sort_by_title_is_default_and_case_insensitive(lib):
-    """OVR-06."""
+    """AC-OVR-09, OVR-06."""
     assert [m.record.title for m in lib.search()] == [
         "Cable Clip", "Hinge", "Lid rack", "Node Panel", "Pen Holder", "Spare Knob"]
 
 
 def test_sort_by_date_added_and_modified(lib):
-    """OVR-06: newest first."""
+    """AC-OVR-09, OVR-06: newest first."""
     added = [m.record.title for m in lib.search(category="Home", sort="added")]
     assert added == ["Cable Clip", "Lid rack", "Pen Holder"]
     modified = [m.record.title for m in lib.search(category="Home", sort="modified")]

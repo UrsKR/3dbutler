@@ -528,7 +528,7 @@ def test_filters_on_groups(collection_client):
 
 
 def test_sorting_by_latest_change(collection_client):
-    """GRP-04: the group's date is the latest change of the group or any member."""
+    """AC-GRP-03, GRP-04: the group's date is the latest change of the group or any member."""
     assert cards(collection_client.get("/", params={"sort": "modified"}).text)[:2] == ["Droid7", "Lid rack"]
 
 

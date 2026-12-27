@@ -144,6 +144,7 @@ def test_delete_file_on_edit_page_of_multi_part_model(config_dir, library):
 
 
 def test_deleting_a_file_in_a_sub_folder(library):
+    """AC-LIB-09."""
     directory = put_model(library, "Knight", "knight.stl", "Base/Deep/a.stl", "Base/b.stl",
                       file_info={"Base/Deep/a.stl": {"part_name": "Base / Deep"}})
     delete_file(directory, "Base/Deep/a.stl")
@@ -173,7 +174,7 @@ def test_delete_model_refuses_paths_outside_the_library(library, tmp_path):
 
 
 def test_delete_model_failure_names_what_is_left(library, monkeypatch):
-    """TRS-04."""
+    """AC-LIB-19."""
     model = make_model(library, "Home/Lid rack", files=("lid.stl", "locked.stl"))
     real = deleting._unlink
 
@@ -183,8 +184,9 @@ def test_delete_model_failure_names_what_is_left(library, monkeypatch):
         return real(path, *args, **kwargs)
 
     monkeypatch.setattr(deleting, "_unlink", unlink)
-    with pytest.raises(DeleteFailed, match="locked.stl"):
+    with pytest.raises(DeleteFailed) as failure:
         delete_model(library, model)
+    assert "locked.stl" in str(failure.value) and str(model.resolve()) in str(failure.value)
     assert (model / "locked.stl").exists()
 
 

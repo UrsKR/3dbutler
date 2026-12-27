@@ -50,12 +50,21 @@ def test_combine_by_hand(library, client):
 
 @pytest.mark.parametrize("extra", ["Robot/loose.stl", "Robot/notes.txt", "Robot/New/n.stl", "Robot/Set/Leg/l.stl"])
 def test_only_levels_with_nothing_but_models(library, client, extra):
+    """AC-SRT-09."""
     make_model(library, "Robot/A")
     make_model(library, "Robot/B")
     assert combinable(library / "Robot")
     put(library, extra)
     assert not combinable(library / "Robot") and "/combine" not in client.get("/?cat=Robot").text
     assert client.get("/combine?path=Robot").status_code == 404
+
+
+def test_a_level_with_a_chosen_keyword_is_not_combined(library, client):
+    """AC-SRT-09."""
+    make_model(library, "Robot/A", keywords=["red"])
+    make_model(library, "Robot/B", keywords=["red"])
+    assert "/combine" in client.get("/?cat=Robot").text
+    assert "/combine" not in client.get("/?cat=Robot&kw=red").text
 
 
 def test_what_cannot_be_combined(library, client):

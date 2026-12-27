@@ -251,7 +251,7 @@ def test_start_group_gets_a_number_on_name_clash(client, collection):
 
 
 def test_member_starts_a_group_next_to_its_group(client, collection):
-    """MEM-01 (Q-135): the new group is created next to the current group; the model leaves Shelf."""
+    """AC-GRP-15, MEM-01 (Q-135): the new group is created next to the current group; the model leaves Shelf."""
     response = move(client, CLOUD, target="new-group", group_title="Cloud set")
     assert response.status_code == 303
     group_dir = collection / "Home/Slatwall/Cloud set"
@@ -423,11 +423,14 @@ def test_move_group_with_members(edit_client, edit_collection):
     assert {m.record.title for m in library.get_group(G_SHELF).member_models} == {"Cloud", "Hooks"}
 
 
-def test_move_of_a_group_refused_on_name_clash(edit_client, edit_collection):
-    (edit_collection / "Workshop/Shelf").mkdir(parents=True)
+@pytest.mark.parametrize("taken", ["Shelf", "shelf"])
+def test_move_of_a_group_refused_on_name_clash(edit_client, edit_collection, taken):
+    """AC-GRP-13: also if only the case differs."""
+    (edit_collection / "Workshop" / taken).mkdir(parents=True)
+    before = tree(edit_collection)
     response = edit_client.post(f"/groups/{G_SHELF}/category", data={"new_path": "Workshop"})
     assert response.status_code == 400 and "already exists" in response.json()["error"]
-    assert (edit_collection / "Home/Slatwall/Shelf" / GROUP_FILE).is_file()
+    assert tree(edit_collection) == before
 
 
 def test_model_cannot_be_moved_into_a_group_folder(edit_client, edit_collection):
