@@ -1,6 +1,6 @@
 # Distribution and test systems
 
-- Status: Draft (2026-12-27); for review by the user
+- Status: Implemented (approved by the user 2026-12-27; the corrections of Q-478 to Q-483 take effect with the next release)
 - Replaces: SPEC-028, SPEC-038, SPEC-040; of SPEC-016 and SPEC-039 the requirements LCH-13 and WIN-11 (see `id-map.md`)
 - Based on: `docs/adr/ADR-0003-packaging-tool.md` (Briefcase, Flatpak), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: settings, start, window (LCH-01, LCH-06, LCH-08, LCH-09, WIN-01, WIN-09); dialogs, appearance, guidance
@@ -42,6 +42,7 @@ on all three systems, so that it works there, too, although it is developed on m
 | APP-02 | The maintainer publishes a release by hand. Then the applications are built from its source code and attached to it. They can also be built as a trial, without a release; then nothing is attached. | Must |
 | APP-10 | If the release's tag does not fit the version in the source code, e.g. `v1.5.0` for version 1.4.10, nothing is built, and the reason is shown. | Must |
 | APP-09 | The applications contain the locked versions, i.e. those that 3D Butler was tested with. | Must |
+| APP-11 | Before each release that changes the first or second number of the version, e.g. from 1.4.10 to 1.5.0 or from 2.0.4 to 3.0.0, the libraries are updated to their newest versions, and all tests run with them. | Must |
 | APP-05 | Every application is started on its build machine before it is attached: it must answer, show its window and stop when told to. Otherwise, it is not attached. | Must |
 | BRW-02 | After a release, the maintainer enters its version and the checksum of the disk image in the cask by hand. The steps are described in the tap. | Must |
 
@@ -63,6 +64,7 @@ on all three systems, so that it works there, too, although it is developed on m
 | AC-DIS-01 | APP-01, APP-02 | When the maintainer publishes the release `v1.5.0`, then it gets the files `3D-Butler-1.5.0.dmg`, `3D-Butler-1.5.0.msi` and `3D-Butler-1.5.0-x86_64.flatpak`. When the build is started by hand, then the applications are built and checked, and no release changes. |
 | AC-DIS-02 | APP-10 | Given the source code has version 1.4.10, when the release `v1.5.0` is published, then no file is attached, and the run on GitHub fails and names both versions. |
 | AC-DIS-03 | APP-09 | Given `uv.lock` names a version of a library, and a newer one exists, when the applications are built, then they contain the one from `uv.lock`. |
+| AC-DIS-11 | APP-11 | Given a library with a newer version, when version 1.5.0 or 2.0.0 is prepared, then `uv.lock` names the newer one, and all tests have passed with it. If they fail because of it, the maintainer decides whether 3D Butler is adapted or the library stays as it is. |
 | AC-DIS-04 | APP-05 | Given an application that does not start, does not show its window or does not stop, then it is not attached, and the run on GitHub fails. |
 | AC-DIS-05 | APP-03, APP-04 | Given a computer without Python and uv, when the application is installed as the README says, then "3D Butler" is found where the system lists its programs, starts without a terminal and shows its window. The settings offer no launcher (LCH-06). |
 | AC-DIS-06 | APP-08 | Given an installed version with a library, when a newer one is installed, then 3D Butler is there once, in the new version, and shows the same library with the same settings. |
@@ -94,6 +96,7 @@ on all three systems, so that it works there, too, although it is developed on m
 - The check of APP-05 is `.github/scripts/smoke_test_app.py`. It uses a library and settings of its own.
 - The application is built with Briefcase, with a fixed version; its configuration is in `pyproject.toml`. It is called
   `io.github.urskr.threedbutler-app` and starts 3D Butler with `--launched --packaged`.
+- For APP-11: `uv lock --upgrade`, then all tests. The version of `proxy_tools` is also in the workflow; a test compares both.
 - `proxy_tools` is only published as source code, while Briefcase takes ready-made packages only; the workflow therefore
   builds it first.
 - The Flatpak is on the branch `stable`; otherwise, each version would be installed beside the others. Its name, version
@@ -117,13 +120,4 @@ on all three systems, so that it works there, too, although it is developed on m
 
 ## Open questions
 
-The requirements above are already worded as proposed here.
-
-| ID | Found | Proposal |
-|----|-------|----------|
-| Q-478 | The applications contain the newest versions of the libraries at the time of the build, not those that 3D Butler was tested with. An installation from today has e.g. FastAPI 0.168.5, tested was 0.168.0. A faulty new version of a library would get into a release unnoticed, and building the same release again can give another result. | The build uses the versions from `uv.lock` (APP-09). Newer ones then come in only on purpose, by updating `uv.lock`, after which the tests run with them. The installation from source stays as it is. |
-| Q-479 | Nothing checks whether the tag of a release fits the version in the source code. A release `v1.5.0` made too early would get files named 1.4.10. | The build checks this first and stops if they differ (APP-10). |
-| Q-480 | The applications are also built and attached if the tests failed for this source code. | Leave it as it is: the maintainer sees on GitHub whether the tests have passed before publishing the release. Running them again for each release would take longer and seldom help. |
-| Q-481 | Whether the window appears is checked for the applications for Windows and Linux, but not for macOS. | For macOS as well (APP-05). Whether the build machine can show a window there is to verify; if not, macOS is named as an exception. |
-| Q-482 | The project allows Python 3.12 and newer. It is developed, tested and built with 3.13 only. A trial with 3.15 passed all backend tests; 3.12 has never been tested. | Require 3.13 or newer (XPT-09). uv fetches a suitable Python by itself, so that nobody has to do anything. |
-| Q-483 | The README says that the log file is "in the configuration directory", but not where that is. Nobody can find it with this. | The README names the place for each system in a small list (APP-06), and nothing else changes there. |
+None. Q-478 to Q-483 were answered by the user (2026-12-27); see `specs/open-questions.md`.

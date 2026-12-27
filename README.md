@@ -62,7 +62,10 @@ Run `uv tool install --reinstall .` in the folder with the new version.
 Run `3dbutler --remove-launcher`, then `uv tool uninstall threedbutler`.
 
 ## Troubleshooting
-Logs are kept in `3dbutler.log` in the configuration directory.
+Logs are kept in `3dbutler.log`:
+- macOS: `~/Library/Application Support/3DButler`
+- Windows: `%LOCALAPPDATA%\3DButler`
+- Linux: `~/.var/app/io.github.urskr.threedbutler-app/config/3DButler`, or `~/.config/3DButler` when installed from source
 
 ## Tests
 

@@ -19,7 +19,7 @@ user's browser on `127.0.0.1`.
 
 | Concern | Choice |
 |---------|--------|
-| Language | Python 3.12+ |
+| Language | Python 3.13+ (until 2026-12-27: 3.12+; Q-482) |
 | Web framework | FastAPI, served by Uvicorn, bound to 127.0.0.1 |
 | UI | Server-rendered HTML (Jinja2 templates) with htmx for interactivity; plain CSS |
 | 3D preview | three.js with its STL, 3MF and OBJ loaders, bundled in the repository (no CDN); the OBJ loader added 2026-12-19 for SPEC-020, from the same release (r187) |

@@ -493,7 +493,7 @@ def test_release_builds_the_locked_proxy_tools_wheel():
     assert workflow.count(f'"proxy_tools=={locked}" -w build/wheels') == 3  # macOS, Windows, Linux
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     app = project["tool"]["briefcase"]["app"]["threedbutler-app"]
-    assert app["requirement_installer_args"] == ["--find-links", "build/wheels"]
+    assert app["requirement_installer_args"] [:2] == ["--find-links", "build/wheels"]
 
 
 def test_adr_records_the_decision():

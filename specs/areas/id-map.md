@@ -718,7 +718,7 @@ New IDs for parts of old ones: RUN-10 (from RUN-05), LCH-15 (from LCH-06). SET-2
 | BRW-03 | BRW-01; section "Decisions" |
 | BRW-04 | BRW-01 |
 
-`APP` now only means the requirements of SPEC-038; those of SPEC-032 are called `APR`. APP-08 to APP-10 and XPT-09 are new.
+`APP` now only means the requirements of SPEC-038; those of SPEC-032 are called `APR`. APP-08 to APP-11 and XPT-09 are new.
 
 | Old acceptance criteria | New |
 |-----|-----|

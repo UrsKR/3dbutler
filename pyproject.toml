@@ -3,7 +3,7 @@ name = "threedbutler"
 version = "1.4.10"
 description = "A locally run manager for 3D printing models"  # also the menu entry's explanation (Flatpak)
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE.md"]
 authors = [{ name = "Urs Reupke" }]
@@ -48,7 +48,8 @@ sources = ["src/threedbutler_app"]
 requires = ["./"]  # a path separator, so Briefcase treats it as a local path (Flatpak, 8f)
 # ADR-0004: pywebview needs proxy_tools, published as source only, while Briefcase installs ready-built
 # packages ("wheels") only; the release workflow builds its wheel into build/wheels first.
-requirement_installer_args = ["--find-links", "build/wheels"]
+# The constraints are the versions of uv.lock, written there by the workflow as well (APP-09, Q-478).
+requirement_installer_args = ["--find-links", "build/wheels", "--constraint", "build/constraints.txt"]
 icon = "src/threedbutler/icons/3dbutler"
 
 # SPEC-038 decision 8e: the installer installs for the current user only
@@ -122,4 +123,4 @@ markers = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
