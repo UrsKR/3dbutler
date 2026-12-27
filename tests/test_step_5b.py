@@ -211,7 +211,7 @@ def test_group_import_from_the_page(client, library, outside):
     source = droid7(outside)
     response = client.post("/models/import-folder", data={
         "path": str(source), "previewed": str(source), "title": "Droid7",
-        "category": "Toys & Gaming", "subcategory": "Miniatures", "answer": "group"}, follow_redirects=False)
+        "category": "Toys & Gaming / Miniatures", "answer": "group"}, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/models/bulk-import/progress"
     page = wait_until_finished(client)
     assert "1 group was imported: Droid7 (3 members)" in page
@@ -225,7 +225,7 @@ def test_single_model_import_unchanged(client, library, outside):
     """ADD-48: a folder without model folders still becomes one model, shown at once."""
     source = folder(outside, "Clip", "clip.stl")
     response = client.post("/models/import-folder", data={
-        "path": str(source), "previewed": str(source), "title": "Clip", "category": "", "subcategory": ""},
+        "path": str(source), "previewed": str(source), "title": "Clip", "category": ""},
         follow_redirects=False)
     assert response.headers["location"].startswith("/models/")
 
@@ -253,8 +253,8 @@ def test_import_as_one_group_on_the_page(client, library, outside):
     assert 'id="title"' in page and 'value="Shelf"' in page and 'value="Home / Slatwall"' in page  # SPEC-048 DEP-06
     assert "Category for all" not in page
     client.post("/models/bulk-import", data={
-        "path": str(source), "as_group": "1", "grouped": str(source), "title": "Shelf", "category": "Home",
-        "subcategory": "Slatwall", "selected": ["Cloud", "4mm Hooks Spacer"]})
+        "path": str(source), "as_group": "1", "grouped": str(source), "title": "Shelf", "category": "Home / Slatwall",
+        "selected": ["Cloud", "4mm Hooks Spacer"]})
     page = wait_until_finished(client)
     assert "1 group was imported: Shelf (2 members)" in page and "1 folder was not selected" in page
     group = library / "Home" / "Slatwall" / "Shelf"

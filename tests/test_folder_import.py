@@ -270,7 +270,7 @@ def test_preview_page(client, source):
 
 def test_preview_page_with_changed_values(client, source, library):
     page = client.get("/models/import-folder", params={"path": str(source), "previewed": str(source), "title": "Pot lid",
-                                                       "category": "Kitchenware", "subcategory": ""})
+                                                       "category": "Kitchenware"})
     assert 'value="Pot lid"' in page.text
     assert 'value="Kitchenware"' in page.text and "New: Kitchenware." in page.text
 
@@ -286,7 +286,7 @@ def test_import_post(client, source, library):
     """ADD-45, ADD-47, AC-9."""
     client.get("/")  # build the index
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
-                                                          "category": "Home", "subcategory": "Kitchen"},
+                                                          "category": "Home / Kitchen"},
                            follow_redirects=False)
     assert response.status_code == 303
     model_dir = library / "Home" / "Kitchen" / "Lid rack"
@@ -301,7 +301,7 @@ def test_import_post_does_not_rescan(client, source, monkeypatch):
     client.get("/")
     monkeypatch.setattr(library_module, "scan_library", lambda root: pytest.fail("full rescan"))
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
-                                                          "category": "Home", "subcategory": "Kitchen"},
+                                                          "category": "Home / Kitchen"},
                            follow_redirects=False)
     assert response.status_code == 303
 
@@ -328,7 +328,7 @@ def test_import_post_copy_error_is_shown(client, source, library, monkeypatch):
     """AC-15: the error is shown, nothing remains."""
     monkeypatch.setattr(importer.shutil, "copyfileobj", lambda *a, **k: (_ for _ in ()).throw(OSError("disk full")))
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Lid rack",
-                                                          "category": "Home", "subcategory": "Kitchen"})
+                                                          "category": "Home / Kitchen"})
     assert response.status_code == 400
     assert "disk full" in response.text
     assert not (library / "Home").exists()
@@ -337,7 +337,7 @@ def test_import_post_copy_error_is_shown(client, source, library, monkeypatch):
 def test_changed_path_gives_new_proposal_not_import(client, source, library, tmp_path):
     """ADD-41: a folder that was not previewed is previewed first, never imported directly."""
     response = client.post("/models/import-folder", data={"path": str(source), "previewed": str(tmp_path),
-                                                          "title": "Old title", "category": "", "subcategory": ""})
+                                                          "title": "Old title", "category": ""})
     assert response.status_code == 200
     assert 'value="Lid rack"' in response.text and 'value="Home / Kitchen"' in response.text
     assert not any(library.iterdir())

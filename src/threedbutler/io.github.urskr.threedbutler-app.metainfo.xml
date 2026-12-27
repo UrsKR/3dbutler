@@ -28,6 +28,15 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.12" date="2026-12-27">
+      <description>
+        <ul>
+          <li>Members collapsed on the page of a group stay so, even if the page is left at once</li>
+          <li>A folder with the records of both a model and a group is always treated as a model; it no longer appears twice after an edit</li>
+          <li>Bookmarks of a subcategory from before version 1.1.0 no longer select it; open the category and set them again</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.11" date="2026-12-27">
       <description>
         <ul>

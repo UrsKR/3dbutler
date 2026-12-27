@@ -42,7 +42,7 @@ def chosen_folder(library: Library, path: str, values: dict | None, answer: str 
     if len(found) != 1 or found[0].folder != source or not (
             found[0].reason or found[0].group or not has_model_files(path)):
         return None
-    title, category = values_of(source, **(values or {"title": None, "category": None, "subcategory": None}))
+    title, category = values_of(source, **(values or {"title": None, "category": None}))
     if values is None and found[0].reason is Reason.MODELS:
         title = one_line(source.name)  # Q-341
     row = next(rows(library.root, source, found, (), (*category, title)), None)
@@ -85,7 +85,7 @@ def import_folder_page(web: Web, request: Request, library: Library, path: str, 
             shown, status_code = error or str(exc), 400
         except ValueError as exc:  # e.g. empty title: the same page again, with the user's values (DLG-24)
             shown, status_code = error or str(exc), 400
-            usable = values and {"title": values["title"].strip() or "-", "subcategory": None,
+            usable = values and {"title": values["title"].strip() or "-",
                                  "category": None if values["category"] is None else ""}
             with contextlib.suppress(ValueError, OSError):
                 row, entry = read(usable, "")
@@ -110,9 +110,7 @@ def folder_values(data) -> dict | None:
     if "title" not in data or typed_folder(str(data.get("previewed", ""))) != typed_folder(str(data.get("path", ""))):
         return None
     # A disabled category field (a group was chosen, DLG-23) is not sent: the proposal stays.
-    # One field holds the whole path (DEP-06); "subcategory" is still read from older forms.
-    return {"title": str(data.get("title", "")),
-            **{k: str(data[k]) if k in data else None for k in ("category", "subcategory")}}
+    return {"title": str(data.get("title", "")), "category": str(data["category"]) if "category" in data else None}
 
 
 def has_model_files(path: str) -> bool:

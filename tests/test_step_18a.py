@@ -170,13 +170,6 @@ def test_uncategorized_at_the_root(http):
     assert re.search(r'<a class="without" href="/\?direct=1"[^>]*>Uncategorized <span class="count">1</span>', page)
 
 
-def test_old_addresses_keep_working(http):
-    """SPEC-048 Considerations: bookmarks with cat, sub, nosub and nocat."""
-    assert sorted(titles(http.get("/?cat=Home&sub=Kitchen").text)) == ["Handle", "Lid rack"]
-    assert titles(http.get("/?cat=Home&nosub=1").text) == ["Battery stand"]
-    assert titles(http.get("/?nocat=1").text) == ["Loose cube"]
-
-
 def test_level_is_compared_ignoring_case(http):
     """CAT-09 at every level."""
     assert titles(http.get("/?cat=" + quote(" home / KITCHEN /drawers")).text) == ["Handle"]

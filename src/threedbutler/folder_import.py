@@ -62,7 +62,7 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
     return entries
 
 
-def values_of(source: Path, title, category, subcategory) -> tuple[str, tuple[str, ...]]:
+def values_of(source: Path, title, category, subcategory=None) -> tuple[str, tuple[str, ...]]:
     """The title and the category path. None for both category and subcategory means "use the proposal"
     (DEP-12); an empty string means "cleared by the user". category may hold the whole path."""
     title = title_of(source) if title is None else one_line(title)  # CLN-17

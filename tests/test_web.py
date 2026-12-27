@@ -119,7 +119,7 @@ def test_category_navigation(configured):
     page = configured.get("/")
     assert "/?cat=Home" in page.text
     assert "cat=Home%2FKitchen" in page.text  # SPEC-048 DEP-02
-    filtered = configured.get("/", params={"cat": "Home", "sub": "Kitchen"})
+    filtered = configured.get("/", params={"cat": "Home/Kitchen"})
     assert filtered.text.count('class="model-card"') == 1
     assert "Lid rack" in filtered.text
 
@@ -169,7 +169,7 @@ def test_import_via_form(configured, library):
     """ADD-10, ADD-11, ADD-12."""
     response = configured.post(
         "/models",
-        data={"title": "Cable Tidy", "category": "Home", "subcategory": "Study",
+        data={"title": "Cable Tidy", "category": "Home / Study",
               "keywords": "desk, cable", "description": "", "source_urls": "https://www.printables.com/model/2\n"},
         files=[("files", ("tidy.stl", STL_BYTES, "model/stl"))],
         follow_redirects=False)

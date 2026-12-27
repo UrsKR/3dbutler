@@ -110,7 +110,7 @@ def test_search_by_member(client):
 
 def test_filters_on_groups(client):
     """GRP-04: category, file type and keyword filters treat a group like a model."""
-    assert cards(client.get("/", params={"cat": "Home", "sub": "Slatwall"}).text) == ["Hook", "Shelf"]
+    assert cards(client.get("/", params={"cat": "Home/Slatwall"}).text) == ["Hook", "Shelf"]
     assert cards(client.get("/", params={"ft": "3mf"}).text) == ["Droid7", "Lid rack"]
     assert cards(client.get("/", params={"ft": "other"}).text) == ["Droid7"]  # guide.pdf of a member
     assert cards(client.get("/", params={"kw": "auto-adopted"}).text) == ["Droid7"]

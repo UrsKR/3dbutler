@@ -13,7 +13,7 @@ from ..naming import sanitize_name
 from ..sidecar import read_sidecar
 from ..sorting import SEVERAL
 from ..text import one_line
-from .addresses import path_choices, typed_path
+from .addresses import path_choices
 from .context import LibraryDep, Web, WebDep
 from .grouping import group_choices
 
@@ -77,7 +77,7 @@ def new_model(request: Request, web: WebDep, library: LibraryDep):
 async def create_model(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "group")}
-    values["category"] = typed_path(form)  # DEP-06
+    values["category"] = str(form.get("category", "")).strip()  # DEP-06
     uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
     try:
         refuse_records([f.filename for f in uploads])  # DLG-26, Q-427

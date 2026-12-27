@@ -29,9 +29,9 @@ def list_values(data, path: str) -> dict:
     """The list's settings (Q-119 B), or the one group's values (GRP-28; None: proposed as in DEP-12)."""
     if data.get("as_group") == "1":
         if data.get("grouped") == path and "title" in data:
-            return {"as_group": True, **{k: str(data.get(k, "")) for k in ("title", "category", "subcategory")}}
+            return {"as_group": True, **{k: str(data.get(k, "")) for k in ("title", "category")}}
         return {"as_group": True}
-    return {"category": str(data.get("category", "")), "subcategory": str(data.get("subcategory", ""))}
+    return {"category": str(data.get("category", ""))}
 
 
 def progress_of(web: Web, path: str) -> Progress | None:
@@ -47,8 +47,7 @@ def answers_of(form) -> dict[str, str]:
 
 
 def list_context(web: Web, path: str, values: dict, listing) -> dict:
-    category = " / ".join(p for p in (values.get("category"), values.get("subcategory")) if p and p.strip())
-    return {"path": path, "category": category, "listing": listing,
+    return {"path": path, "category": values.get("category", "").strip(), "listing": listing,
             "category_paths": path_choices(web.state.library())}  # DEP-06
 
 

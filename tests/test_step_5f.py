@@ -255,7 +255,7 @@ def test_other_member_leaving_keeps_chosen_thumbnail(client, collection):
 
 def test_grouping_page_needs_a_target(client, collection):
     """SPEC-048 DEP-17: the grouping page no longer moves to a category."""
-    assert move(client, HOOK, category="Workshop", subcategory="Wall").status_code == 400
+    assert move(client, HOOK, category="Workshop / Wall").status_code == 400
     assert (collection / "Home/Slatwall/Hook").is_dir()
 
 
@@ -313,7 +313,7 @@ def test_import_folder_into_group(client, collection, source):
     assert f'name="group" value="{G_SHELF}"' in page and "<select" not in page  # SPEC-061 DLG-35: fixed
     assert 'name="category"' not in page
     response = client.post("/models/import-folder", data={
-        "path": str(source), "previewed": str(source), "title": "Wall bin", "category": "", "subcategory": "",
+        "path": str(source), "previewed": str(source), "title": "Wall bin", "category": "",
         "group": G_SHELF}, follow_redirects=False)
     assert response.status_code == 303
     assert (collection / "Home/Slatwall/Shelf/Wall bin/bin.stl").is_file()

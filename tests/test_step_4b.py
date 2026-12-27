@@ -219,7 +219,7 @@ def test_import_with_setting_for_all(client, library, source):
     """Q-119 B."""
     folder(source, "Home/clip")
     client.post("/models/bulk-import", data={"path": str(source), "selected": ["Home/clip"],
-                                             "category": "Imports", "subcategory": ""})
+                                             "category": "Imports"})
     wait_until_finished(client)
     assert (library / "Imports" / "clip" / "3dbutler.json").exists()
 

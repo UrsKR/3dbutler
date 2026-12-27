@@ -30,8 +30,7 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
     path = category_filter(params)  # DEP-02
     fold = lambda names: tuple(n.casefold() for n in names)  # CAT-09
     selected = fold(path)
-    direct = params.get("direct") == "1" or params.get("nocat") == "1" or (  # DEP-03; old addresses
-        bool(path) and params.get("nosub") == "1")
+    direct = params.get("direct") == "1"  # DEP-03
     own = params.get("own") == "1"  # OWN-04
     sort = params.get("sort", "title")
     requested_view = params.get("view")
