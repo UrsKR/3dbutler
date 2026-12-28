@@ -3,48 +3,9 @@
 Every step goes the same way: spec approved, tests written, built until all tests pass, checked by the user. Claude asks before
 starting a step.
 
-## Now: maintenance
-
-Finished 2026-12-28. The next step is 27.
-
-| Part | Content | Status |
-|------|---------|--------|
-| M1 Specs | One spec per area that says how 3D Butler works today, in place of one per step; the errors found on the way corrected | Done, versions 1.4.0 to 1.4.11 |
-| M2 Code | Split `web/app.py` by area, remove duplication, drop the old addresses (Q-397). Tests and behaviour stay as they are, except for the old addresses | Done, version 1.4.12 |
-| M3 Tests | Sort the tests by area instead of by step, with shared helpers | Done, without a version of its own |
-
-For M3, every refactoring of a test follows this order (user, 2026-12-26):
-
-1. Make a small change to the production code so that the test must fail.
-2. See it fail.
-3. Refactor the test, without touching the production code.
-4. See it fail again.
-5. Revert the change of point 1.
-6. See it pass.
-
-If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. Tests with the same name
-that check different things get different names.
-
-This applies to every test, including those that are only moved or renamed, except where only comments or docstrings change
-(Q-497). The changes of point 1 are made in a copy outside the repository, and a test has to fail at the same check in 2 and 4.
-
-| Step of M3 | Content | Status |
-|------------|---------|--------|
-| 1 | Shared helpers for the browser tests | Done |
-| 2 | Shared helpers for the other tests | Done |
-| 3 | Library, file types, file names, folder kinds | Done |
-| 4 | Categories, keywords, groups | Done |
-| 5 | Adding and importing, sorting out folders | Done |
-| 6 | Overview, details, editing in place, previews | Done |
-| 7 | Settings, guidance, distribution, vision | Done |
-| 8 | Acceptance criteria without a test: the list first, then the missing tests | Done |
-| 9 | Clean-up: code that only tests use, the name `rule_zero`, the table of old IDs | Done |
-
-File names and deleted duplicates: Q-498, Q-499.
-
 ## Next
 
-The order can still change.
+Step 27 comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
@@ -85,7 +46,27 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 23 | Dialogs instead of pages, and keys for them | 1.2.0 |
 | 24 | The category as a trail in the top bar | 1.3.0 |
 | 25 | Editing the details where they are shown | 1.3.0 |
+| M1 | Maintenance: one spec per area in place of one per step, with corrections of the errors found on the way | 1.4.0 to 1.4.11 |
+| M2 | Maintenance: the code of the web interface sorted by area, the old addresses dropped | 1.4.12 |
+| M3 | Maintenance: the tests sorted by area, with shared helpers, and the missing ones added | |
 | 26 | Warning when a model that is added seems to be in the library already; many folders at once in less time | 1.4.16 |
 | 26a | Adding a model from the library on the page of a group | 1.4.17 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
+
+## Refactoring tests
+
+Every refactoring of a test follows this order (user, 2026-12-26, for M3):
+
+1. Make a small change to the production code so that the test must fail.
+2. See it fail.
+3. Refactor the test, without touching the production code.
+4. See it fail again.
+5. Revert the change of point 1.
+6. See it pass.
+
+If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. Tests with the same name
+that check different things get different names.
+
+This applies to every test, including those that are only moved or renamed, except where only comments or docstrings change
+(Q-497). The changes of point 1 are made in a copy outside the repository, and a test has to fail at the same check in 2 and 4.
