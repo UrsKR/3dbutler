@@ -1,37 +1,30 @@
 /*
- * The Keywords page (INE-25): a click on a keyword opens the panel "Rename" in its row, a form of the page.
- * Enter, Cmd+Enter or Ctrl+Enter saves, Escape closes; a click outside closes it only while nothing was changed.
- * If the name is refused, the panel stays open with the reason (INE-34, Q-442); otherwise the new list is shown.
+ * The Keywords page (INE-25): a click on a keyword opens the panel for renaming in its row. If the name is refused, the
+ * panel stays open with the reason (INE-34, Q-442); otherwise the new list is shown with what was done (KEY-11).
  */
 (function () {
   "use strict";
 
-  const { sayProblem, showKeys, CHANGED, NOT_SAVED } = window.threedbutler;
-  let open = null;  // {button, form, input}
-  const changed = () => open.input.value !== open.input.defaultValue;
-  const say = (text) => sayProblem(open.form.querySelector(".panel-status"), text);
+  const { element, editPanel, removePanel, panelEvents, sayProblem, NOT_SAVED } = window.threedbutler;
+  let open = null;  // {button, panel, input, status, save, stored, saving}
 
   function close(returnFocus) {
-    const { button, form } = open;
-    say("");
-    form.reset();
-    form.hidden = true;
-    button.setAttribute("aria-expanded", "false");
+    const state = open;
     open = null;
-    if (returnFocus) button.focus();
+    removePanel(state, returnFocus);
   }
 
-  function show(button) {
-    const form = button.nextElementSibling;
-    open = { button, form, input: form.elements.new };
-    form.hidden = false;
+  function openPanel(button) {
+    const { name } = button.dataset;
+    open = { ...editPanel("field-panel", button, "New name"), stored: name, saving: false };
+    open.status.before(element("p", { class: "hint" }, "The name of another keyword merges the two."));  // KEY-07
+    open.input.value = name;
+    button.parentElement.append(open.panel);
     button.setAttribute("aria-expanded", "true");
     open.input.focus();
     open.input.select();
-    form.scrollIntoView({ block: "nearest" });
+    open.panel.scrollIntoView({ block: "nearest" });
   }
-
-  const setUp = () => document.querySelectorAll(".keyword-name form").forEach((form) => showKeys(form));
 
   async function save(state) {
     if (state.saving) return;
@@ -39,8 +32,9 @@
     let page;
     let refused;
     try {
-      const response = await fetch(state.form.action, { method: "POST", body: new URLSearchParams(new FormData(state.form)) });
-      page = new DOMParser().parseFromString(await response.text(), "text/html").querySelector(".keywords-page");
+      const body = new URLSearchParams({ old: state.stored, new: state.input.value });
+      const response = await fetch("/keywords/rename", { method: "POST", body });
+      page = new DOMParser().parseFromString(await response.text(), "text/html").querySelector(".manage-page");
       refused = response.status === 400;
     } catch {
       refused = true;
@@ -49,53 +43,15 @@
     if (refused) {
       if (open !== state) return;
       const reason = page && page.querySelector(".error");
-      say(reason ? reason.textContent : NOT_SAVED);
+      sayProblem(state.status, reason ? reason.textContent : NOT_SAVED);
       state.input.focus();
       return;
     }
     if (!page) { window.location.assign("/keywords"); return; }  // e.g. the library is gone
     open = null;
-    document.querySelector(".keywords-page").replaceWith(page);
-    setUp();
+    document.querySelector(".manage-page").replaceWith(page);
     window.scrollTo(0, 0);  // the message is at the top
   }
 
-  setUp();
-
-  document.addEventListener("click", (event) => {
-    if (event.target.closest("dialog")) return;
-    if (open && open.form.contains(event.target)) {
-      if (event.target.closest("[data-cancel]")) close(true);
-      return;
-    }
-    const button = event.target.closest(".keyword-name > button");
-    if (open && changed() && !event.target.closest("a[href]:not([data-dialog])")) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      say(CHANGED);
-      open.input.focus();
-      return;
-    }
-    const same = open && open.button === button;
-    if (open) close(same);
-    if (button && !same) show(button);
-  }, true);
-
-  document.addEventListener("submit", (event) => {
-    if (!open || event.target !== open.form) return;
-    event.preventDefault();
-    if (changed()) save(open);
-    else close(true);  // nothing to rename
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (!open || event.isComposing || document.querySelector("dialog[open]")) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close(true);
-    } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      open.form.requestSubmit();
-    }
-  });
+  panelEvents({ triggers: ".rename-keyword", current: () => open, open: openPanel, close, save });
 })();

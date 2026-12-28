@@ -1,0 +1,16 @@
+{% extends "managing.html" %}{# DEP-23 to DEP-26 #}
+{% from "_path_field.html" import path_choices %}
+{% from "_manage_name.html" import manage_name %}
+{% set heading = "Categories" %}
+{% set hint = "Click a category to rename or move it. The number leads to its models." %}
+{% block scripts %}<script src="{{ static('category-panel.js') }}" defer></script>{% endblock %}
+{% block columns %}<th>Category</th><th>Models</th>{% endblock %}
+{% block rows %}
+    {% for level in entries %}
+      <tr>
+        {% call manage_name("Rename or move " ~ level.label, "rename-category", {"data-level": level.key, "data-path": level.label}, level.path|length - 1) %}{{ level.name }}{% endcall %}
+        <td><a href="{{ level.path|path_query }}">{{ number_of(level.count - level.groups, level.groups) }}</a></td>
+      </tr>
+    {% endfor %}
+{% endblock %}
+{% block suggestions %}{{ path_choices(category_paths) }}{% endblock %}{# DEP-06 #}

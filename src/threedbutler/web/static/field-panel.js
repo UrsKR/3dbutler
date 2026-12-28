@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const { element, icon, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED } = window.threedbutler;
+  const { element, icon, panelButton, editPanel, removePanel, focusPlace, panelEvents, sayProblem, NOT_SAVED } = window.threedbutler;
   const details = document.querySelector(".details[data-url]");
   if (!details) return;
   const FIELDS = {
@@ -52,8 +52,6 @@
     heading.setAttribute("aria-label", title);  // the heading keeps its name
     heading.replaceChildren(labelButton("title", title));
   }
-
-  const changed = () => open && open.input.value !== open.stored;
 
   const say = (text) => sayProblem(open.status, text);
 
@@ -101,12 +99,11 @@
     PARTS.forEach((part) => details.querySelector(part).replaceWith(page.querySelector(part)));
     if (expanded) details.querySelector(".more-info").open = true;
     setUp();
-    details.querySelector(`.field-label[data-edits="${field}"]`).focus({ preventScroll: true });
+    focusPlace(details.querySelector(`.field-label[data-edits="${field}"]`), { preventScroll: true });
   }
 
   async function saveField(state) {
     if (state.saving || state.save.disabled) return;
-    if (!changed()) { close(true); return; }
     state.saving = true;
     state.save.disabled = true;
     say("");
@@ -138,45 +135,10 @@
 
   document.addEventListener("threedbutler:saved", () => close(false));  // renamed in the dialog
 
-  // Before every other handler: with changed text, a click outside must not open or start anything else (INE-05).
-  // Links may leave the page; the browser then asks (DET-13).
-  document.addEventListener("click", (event) => {
-    if (!open || open.panel.contains(event.target) || event.target.closest("dialog")) return;
-    if (!changed()) {
-      const again = event.target.closest(`[data-edits="${open.field}"]`);
-      close(Boolean(again));
-      if (again) event.stopImmediatePropagation();
-      return;
-    }
-    if (event.target.closest("a[href]:not([data-dialog])")) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    say(CHANGED);
-    open.input.focus();
-  }, true);
-
-  document.addEventListener("click", (event) => {
-    if (open && open.panel.contains(event.target)) {
-      if (event.target.closest(".cancel")) close(true);
-      else if (event.target.closest(".primary")) saveField(open);
-      return;
-    }
-    const trigger = event.target.closest("[data-edits]");
-    if (trigger) openPanel(trigger.dataset.edits);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (!open || event.isComposing || document.querySelector("dialog[open]")) return;
-    if (event.key === "Escape") { event.preventDefault(); close(true); return; }
-    const line = event.target === open.input && open.input.tagName === "INPUT";
-    if (event.key === "Enter" && (line || event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      saveField(open);
-    }
-  });
+  panelEvents({ triggers: "[data-edits]", current: () => open, open: (button) => openPanel(button.dataset.edits), close, save: saveField });
 
   window.addEventListener("beforeunload", (event) => {
-    if (!changed()) return;
+    if (!open || open.input.value === open.stored) return;
     event.preventDefault();
     event.returnValue = "";
   });

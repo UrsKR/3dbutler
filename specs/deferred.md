@@ -31,7 +31,7 @@ Organizing many models at once also includes SPEC-057 and SPEC-058, and further 
 
 | ID | Idea | Area |
 |----|------|------|
-| OVR-20 | A long list of keywords in the side bar is shortened to the most used ones; "All keywords" leads to the rest. Only when a library has so many that the filters below move out of view. | Overview |
+| OVR-20 | A long list of keywords in the side bar is shortened to the most used ones; the Keywords page has them all. Only when a library has so many that the filters below move out of view. | Overview |
 | PRV-09 | Colors and materials of 3MF files in the 3D view. | Previews and thumbnails |
 | PRV-10 | A gallery of the images of a model. | Previews and thumbnails |
 | STE-05 | 3D view of STEP files, with a CAD library that comes with 3D Butler, e.g. occt-import-js (to verify; Q-272). | Previews and thumbnails |

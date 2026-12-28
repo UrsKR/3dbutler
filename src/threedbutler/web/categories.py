@@ -9,11 +9,19 @@ from starlette.concurrency import run_in_threadpool
 from ..categories import RenameRefused, level_folder, relocate_level, relocation_status
 from ..category_paths import PathRefused, describe_path, parse_levels
 from ..moving import LEAVE_GROUP, MoveRefused, move_model, move_status, stays
-from .addresses import category_filter, path_query
-from .context import LibraryForScriptDep, Web, WebDep
+from .addresses import category_filter, path_choices
+from .context import LibraryDep, LibraryForScriptDep, Web, WebDep
 from .grouping import after_leaving
 
 router = APIRouter()
+
+
+@router.get("/categories")
+def categories_page(request: Request, web: WebDep, library: LibraryDep, was: str = "", now: str = ""):
+    """DEP-23, DEP-24; DEP-26: with the change that was just saved, both paths joined with "/"."""
+    old, new = (" / ".join(category_filter({"cat": path})) for path in (was, now))
+    return web.render(request, "categories.html", library=library, entries=library.category_tree().levels(),
+                      category_paths=path_choices(library), message=f"“{old}” is now “{new}”." if old and new else None)
 
 
 async def change_category(web: Web, request: Request, entry, old_group=None):
@@ -76,8 +84,8 @@ def category_describe(request: Request, web: WebDep, path: str = "", level: str 
 
 @router.post("/categories/rename")
 async def category_rename_post(request: Request, web: WebDep, library: LibraryForScriptDep):
-    """DEP-14: saving the panel below the result heading (DEP-08, DEP-09, CAT-05); the answer names
-    the overview of the level at its new place, or the reason it was refused."""
+    """DEP-14: saving the panel of the Categories page (DEP-08, DEP-09, CAT-05); the answer names the page
+    with the old and the new path (DEP-26), or the reason it was refused."""
     form = await request.form()
     old_levels = category_filter(form)
     new_path = str(form.get("new_path", ""))
@@ -89,8 +97,10 @@ async def category_rename_post(request: Request, web: WebDep, library: LibraryFo
         target = await run_in_threadpool(relocate_level, library.root, old_levels, parse_levels(new_path))
     except (RenameRefused, PathRefused) as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
-    if target != old:
-        for card in list(library.cards):  # the index is updated without a full rescan; a group with its members
-            if card.directory.is_relative_to(old):
-                web.state.add(target / card.directory.relative_to(old))
-    return JSONResponse({"url": path_query(target.relative_to(library.root).parts)})  # DEP-02
+    if target == old:
+        return JSONResponse({"url": "/categories"})
+    for card in list(library.cards):  # the index is updated without a full rescan; a group with its members
+        if card.directory.is_relative_to(old):
+            web.state.add(target / card.directory.relative_to(old))
+    was, now = ("/".join(folder.relative_to(library.root).parts) for folder in (old, target))
+    return JSONResponse({"url": "/categories?" + urlencode({"was": was, "now": now})})

@@ -47,8 +47,6 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-070](SPEC-070-filter-in-the-top-bar.md) | The filter in the top bar of the overview | Step 26d |
-| [SPEC-071](SPEC-071-managing-categories-and-keywords.md) | Managing categories and keywords in the same way | Step 26e |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27a |
 | [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27b |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
@@ -73,7 +71,7 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067 to SPEC-069 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067 to SPEC-071 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -128,6 +126,8 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067
 | SPEC-067 | [Groups](areas/groups.md) |
 | SPEC-068 | [Overview](areas/overview.md) |
 | SPEC-069 | [Settings, start, window](areas/settings.md) |
+| SPEC-070 | [Overview](areas/overview.md) |
+| SPEC-071 | [Categories](areas/categories.md); [Keywords](areas/keywords.md); [Overview](areas/overview.md) |
 
 Withdrawn, never built or removed again:
 

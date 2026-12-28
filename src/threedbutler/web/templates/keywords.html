@@ -1,29 +1,13 @@
-{% extends "base.html" %}
-{% block title %}Keywords - 3D Butler{% endblock %}
+{% extends "managing.html" %}
+{% from "_manage_name.html" import manage_name %}
+{% set heading = "Keywords" %}
+{% set hint = "Click a keyword to rename it. The number leads to its models." %}
 {% block scripts %}<script src="{{ static('keyword-names.js') }}" defer></script>{% endblock %}
-{% block content %}
-<section class="narrow keywords-page">
-  <h1>Keywords</h1>
-  <p class="hint">Click a keyword to rename it. The number leads to its models.</p>
-  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
-  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-
-  <table class="keyword-table">
-    <thead><tr><th>Keyword</th><th>Models</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
-    <tbody>
+{% block columns %}<th>Keyword</th><th>Models</th><th><span class="visually-hidden">Remove</span></th>{% endblock %}
+{% block rows %}
     {% for e in entries %}
       <tr>
-        <td class="keyword-name">{# INE-25: keyword-names.js opens the panel #}
-          <button type="button" aria-label="Rename {{ e.name }}" aria-haspopup="dialog" aria-expanded="false"><span class="chip keyword">{{ e.name }}</span>{{ icon("pencil", 13) }}</button>
-          <form method="post" action="/keywords/rename" class="field-panel" role="dialog" aria-label="Rename {{ e.name }}" hidden>
-            <input type="hidden" name="old" value="{{ e.name }}">
-            <label for="new-{{ loop.index }}">New name</label>
-            <input id="new-{{ loop.index }}" name="new" value="{{ e.name }}" autocomplete="off" required>
-            <p class="hint">The name of another keyword merges the two.</p>
-            <p class="panel-status" role="status"></p>
-            <div class="buttons"><button type="button" data-cancel>Cancel</button><button type="submit" class="primary">Save</button></div>
-          </form>
-        </td>
+        {% call manage_name("Rename " ~ e.name, "rename-keyword", {"data-name": e.name}) %}<span class="chip keyword">{{ e.name }}</span>{% endcall %}
         <td><a href="/?{{ e.query|urlencode }}">{{ e.count|plural("model") }}</a></td>
         <td>
           {# KEY-10 #}
@@ -33,10 +17,5 @@
           </form>
         </td>
       </tr>
-    {% else %}
-      <tr><td colspan="3">No keywords yet.</td></tr>
     {% endfor %}
-    </tbody>
-  </table>
-</section>
 {% endblock %}

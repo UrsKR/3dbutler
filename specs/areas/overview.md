@@ -1,8 +1,8 @@
 # Overview
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-443 to Q-448 are in version 1.4.6; the way
-  back to the results in 1.4.18)
-- Replaces: SPEC-005, SPEC-068 and the overview's part of SPEC-018, SPEC-031 and SPEC-059
+  back to the results in 1.4.18, the selection in the top bar in 1.4.20, the pens in the side bar in 1.4.21)
+- Replaces: SPEC-005, SPEC-068, SPEC-070, the pens in the side bar of SPEC-071 and the overview's part of SPEC-018, SPEC-031 and SPEC-059
 - Based on: editing in place (`editing-in-place.md`)
 - Related: categories (DEP-02, DEP-03, DEP-05, TRL-01 to TRL-10); keywords; groups (GRP-04); file types (FIL-02); adding and importing (ADD-09);
   sorting out folders (ADD-07, CLN-01, CLN-13); previews and thumbnails
@@ -35,6 +35,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 |----|-------------|----------|
 | OVR-04 | The search finds text in title, creator, description, keywords and category (DEP-05), also in the middle of a word and ignoring case. Several words are searched for as typed, not one by one. The result changes while typing. | Must |
 | OVR-19 | The side bar offers the filters in this order: categories (DEP-02), keywords, creator, file types. Behind each is the number of its entries in the whole library, whatever is selected. | Must |
+| OVR-40 | In the side bar, a pen icon behind the heading "Categories" leads to the Categories page (DEP-23) and one behind "Keywords" to the Keywords page (KEY-05), with the tooltips "Manage categories" and "Manage keywords". Each is only there if there is something to manage. | Must |
 | OVR-05 | Several keywords can be selected; an entry must have all of them. | Must |
 | OVR-08 | Several file types can be selected; an entry must have a file of at least one of them, also in a sub-folder. Offered are the types of FIL-02 that occur in the library. | Must |
 | OWN-04 | "Creator" offers only "Own creations", and only if there are any. | Must |
@@ -42,7 +43,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 | OVR-23 | A selected keyword, file type or "Own creations" stays in the side bar until it is taken back, also if no entry has it any more; its number is then 0. | Must |
 | OVR-24 | "Show them" in the message after a rescan (ADD-09) shows only the new models. This stays while the user searches, filters, sorts or changes the view, until "Show all models" is chosen. | Must |
 | OVR-06 | The entries are sorted by title, by the date added or by the date of the last change of their details, the latest first. At first, it is the title. | Should |
-| OVR-09 | Above the entries, the page says how many there are, and in which category, e.g. "12 models and 1 group in Home / Kitchen". If none matches, it says "No models match.". | Should |
+| OVR-09 | Above the entries, the page says how many there are, e.g. "12 models and 1 group". If none matches, it says "No models match.". | Should |
 | OVR-25 | If the library has no models, the page says "There are no models yet." and names "Add", or offers to adopt the models that are there (SET-40). The side bar has no headings for keywords and file types that do not exist. | Should |
 | OVR-22 | Search, filters, sorting and view are in the address of the page, so that a bookmark or "Back" shows the same again. | Should |
 
@@ -51,10 +52,20 @@ a model quickly, without digging through folders. The top bar, which is on every
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | OVR-18 | The top bar is on every page and stays visible while the page scrolls. What is jumped to or gets the focus is not hidden below it. | Must |
-| OVR-16 | On its left are "3D Butler" and "Overview", which lead to the overview without search and filters. On the overview, "Overview" is marked as the present page. | Must |
+| OVR-16 | On its left are "3D Butler" and "Overview", which lead to the overview without search and filters. On the overview, "Overview" is marked as the present page as long as nothing is selected (OVR-36). | Must |
 | OVR-15 | On its right are icons, ordered by how much they interrupt: "Open in browser", only in the window of 3D Butler, "Rescan library", "Settings" and "Quit 3D Butler". Each has its name as tooltip and for screen readers. | Must |
 | OVR-17 | On the overview, "Add" is in front of them. It opens a menu with "Add model" and "Add folder". The menu works with the keyboard and closes with Esc or a click outside. | Must |
 | OVR-11 | "Rescan library" reads the whole library again (ADD-01) and then shows the same page, on the overview with the same search, filters and sorting. | Should |
+
+### What is selected, in the top bar
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| OVR-34 | If the overview is shown with a search or filter, its top bar continues "Overview" with the same entry as on a details page opened from there: "Overview / Own creations", with the same icons, chips and tags, "+ 2 more" and the tooltip (OVR-27, OVR-28, OVR-33). | Must |
+| OVR-35 | If only a category is selected, the top bar shows its path: "Overview / Home / Kitchen", or "Overview / Uncategorized" (TRL-01). If nothing is selected, it shows only "Overview". | Must |
+| OVR-36 | The last entry is what is shown now. It is therefore no link, and screen readers are told that it is the present page. The other levels of a category and "Overview" are links; "Overview" leads to all models. | Must |
+| OVR-37 | While the user types a search, the top bar follows along with the results. | Must |
+| OVR-38 | The rules of the trail apply here, too: one line, shortened entries, usable icons (TRL-03). If there is too little room for the levels of a category, only the last one is shown; the side bar has them all. | Must |
 
 ### Back to the results
 
@@ -83,7 +94,7 @@ A **pure category path** is a trail with nothing but levels of the category and,
 | AC-OVR-07 | OVR-08 | Given model A with `a.FCStd` and `Parts/a.stl`, B with `b.3mf` and C with `c.FCStd`, then FCStd shows A and C, and STL together with 3MF shows A and B. OBJ is not offered. |
 | AC-OVR-08 | OVR-21, OVR-19 | Given "clip" is typed and the entries are sorted by date added, when the category "Home" is selected, then only entries in Home that match "clip" are shown, search text and sorting are the same, and the numbers in the side bar have not changed. |
 | AC-OVR-09 | OVR-06 | Given "Hook", added first and changed last, and "Pot", then sorting by title or by the last change shows "Hook" first, by the date added "Pot". |
-| AC-OVR-10 | OVR-09 | Given a model and a group in Home, then the overview filtered by Home says "1 model and 1 group in Home". With the search "zzz", it says "No models match.". |
+| AC-OVR-10 | OVR-09 | Given a model and a group in Home, then the overview filtered by Home says "1 model and 1 group". With the search "zzz", it says "No models match.". |
 | AC-OVR-11 | OVR-11 | Given the page of a model, when "Rescan library" is chosen, then the same page is shown with the present files. Given the overview is filtered by Home, "hook" is typed and the entries are sorted by date added, then all three are the same afterwards. |
 | AC-OVR-12 | OVR-18 | Given a page longer than the window, when it is scrolled to the end, then the top bar is visible and works. When the link "Print details" is followed, the heading is visible below the bar. |
 | AC-OVR-13 | OVR-17 | When "Add" is chosen, then the menu offers "Add model" and "Add folder". Esc and a click outside close it. |
@@ -102,8 +113,14 @@ A **pure category path** is a trail with nothing but levels of the category and,
 | AC-OVR-26 | OVR-31 | Given 200 results, when the last one is opened and the entry is followed, then its card is visible. |
 | AC-OVR-27 | OVR-32 | Given a keyword of 80 characters and a narrow window, then the top bar stays on one line, and its icons can be used. |
 | AC-OVR-28 | OVR-28 | When "Hook" is opened from the overview filtered by "wall", by STL, by "Own creations" or by the search "hook", then the trail shows a blue chip "wall", an outlined tag "STL", "Own creations" with the hammer, or "hook" with the looking glass. Given a category "wall", then its entry in a pure category path has neither chip nor icon. |
+| AC-OVR-29 | OVR-34 | Given the overview filtered by "Own creations", then the top bar reads "Overview / Own creations" with the hammer. When "Hook" is opened, then the top bar reads the same. |
+| AC-OVR-30 | OVR-34, OVR-37 | Given the keyword "wall" is selected, when "hook" is typed, then the top bar changes from the blue chip "wall" to "hook + 1 more" with the looking glass. When the text is deleted, then it shows "wall" again. |
+| AC-OVR-31 | OVR-35, OVR-36 | Given the overview filtered by Home / Kitchen, then the top bar reads "Overview / Home / Kitchen"; "Home" leads to the overview filtered by Home, and "Kitchen" is no link. |
+| AC-OVR-32 | OVR-35, OVR-36 | Given a search and a keyword are selected, when "Overview" is chosen in the top bar, then all models are shown, and the top bar has no further entry. |
+| AC-OVR-33 | OVR-38 | Given a keyword of 80 characters and a narrow window, then the top bar stays on one line, and "Add" and the icons can be used. |
+| AC-OVR-34 | OVR-40 | Given a library with categories and keywords, then the pen behind "Categories" leads to the Categories page and the one behind "Keywords" to the Keywords page. Given a library without keywords, then there is no pen for them. |
 
-For AC-OVR-21 to AC-OVR-28, the library has "Hook" in Home / Kitchen, an own creation with the keyword "wall", and the group "Shelf"
+For AC-OVR-21 to AC-OVR-33, the library has "Hook" in Home / Kitchen, an own creation with the keyword "wall", and the group "Shelf"
 in Home with the member "Peg", an own creation, too.
 
 ## Decisions
@@ -114,6 +131,8 @@ in Home with the member "Peg", an own creation, too.
 - **No filter by other creators:** the search finds them.
 - **The search finds neither file names nor part names.**
 - **The filter is an entry of the trail, not a link of its own or a general "Back"** (user, 2026-12-28). It says where it leads.
+- **The top bar of the overview reads like that of a model opened from there** (user, 2026-12-28), also if only a category is
+  selected (Q-517). So the line above the entries does not repeat the category.
 - **It takes the place of the category** instead of standing in front of it. "Overview / Own creations / Home / Kitchen" would look as
   if "Home" led to the own creations in Home. The category itself is still on the page (TRL-05).
 - **What is not a category shows its kind** (user, 2026-12-28), since "Overview / wall" alone could be a category, a keyword or a search.
@@ -123,7 +142,7 @@ in Home with the member "Peg", an own creation, too.
 
 ## Out of scope
 
-- The filter in the top bar of the filtered overview itself: planned (SPEC-070).
+- Taking back a single filter in the top bar: this stays in the side bar (OVR-21).
 - A link back to the results on other pages, e.g. "Keywords", splitting or the list of folders to import.
 - Opening the next or previous result directly from a details page.
 - A shorter list of keywords in the side bar (OVR-20): only when a library has so many that the filters below move out of view.
@@ -131,4 +150,4 @@ in Home with the member "Peg", an own creation, too.
 
 ## Open questions
 
-None. Q-443 to Q-448, Q-512 and Q-513 were answered by the user (2026-12-26, 2026-12-28); see `specs/open-questions.md`.
+None. Q-443 to Q-448, Q-512, Q-513 and Q-517 were answered by the user (2026-12-26, 2026-12-28); see `specs/open-questions.md`.

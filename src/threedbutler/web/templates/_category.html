@@ -30,3 +30,5 @@
 {% macro delete_link(entry, noun) -%}
 <a class="icon-link delete" href="{{ entry.url }}/delete" aria-label="Delete {{ noun }}" title="Delete {{ noun }}" data-dialog>{{ icon("trash-2") }}</a>
 {%- endmacro %}
+{# OVR-40: a heading of the side bar with a pen that leads to the page for managing what is below it #}
+{% macro managed_heading(name, address) %}<div class="managed"><h2>{{ name }}</h2><a class="icon-link manage" href="{{ address }}" aria-label="Manage {{ name|lower }}" title="Manage {{ name|lower }}">{{ icon("pencil", 14) }}</a></div>{% endmacro %}

@@ -32,7 +32,8 @@ the same wherever this is possible. The areas say what can be changed, which rul
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | INE-32 | A click on a place opens its panel over the page; nothing on the page moves. The panel shows the present value, and its field has the focus. A second click on the place closes it. Only one panel is open at a time. | Must |
-| INE-05 | A panel has "Save" and "Cancel". Enter saves in a field of one line, Cmd+Enter or Ctrl+Enter in every field. Esc and "Cancel" close the panel without saving, and the place has the focus again. | Must |
+| INE-05 | A panel has "Save" and "Cancel". Enter saves in a field of one line, Cmd+Enter or Ctrl+Enter in every field. Esc and "Cancel" close the panel without saving, and the place has the focus again. If nothing was changed, saving does the same. | Must |
+| INE-35 | If the panel was opened with the mouse, the place is not marked after closing, although it has the focus. As soon as a key is pressed, it is marked as usual. | Must |
 | INE-33 | A click outside closes the panel if nothing was changed. Otherwise it stays open, says "Save or cancel your changes first.", and the click does nothing else, except on a link to another page. | Must |
 | INE-34 | If saving is refused or fails, nothing is changed. The panel stays open with the reason and with what was typed. | Must |
 | INE-07 | Only what was edited is saved. On the overview, and for the fields and keywords on a details page, the page is not loaded again: filters, search, scroll position and the 3D view stay. A card that no longer matches the filter stays until the overview is loaded or filtered again. | Must |
@@ -50,6 +51,7 @@ the same wherever this is possible. The areas say what can be changed, which rul
 | AC-EDT-07 | INE-14, INE-15 | Given a license that is a link, then the pointer is a pen over "License" and a hand over the link. With "Force system cursor", it is a hand over both. |
 | AC-EDT-08 | INE-13 | Given JavaScript is off, then category, keywords and fields are shown as plain text and links. |
 | AC-EDT-09 | INE-34 | Given the new name "gift, wall" for a keyword, when it is saved, then the panel says that a keyword cannot contain a comma and keeps the text. |
+| AC-EDT-10 | INE-35 | Given the Categories page, when "Home" is clicked and Esc is pressed, then "Home" looks as before. When the pointer is then over "Garden", only "Garden" has a pen. When "Home" was opened with Enter instead, it is marked after Esc. |
 
 ## Decisions
 

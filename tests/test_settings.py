@@ -82,7 +82,7 @@ def test_first_start_redirects_to_setup(config_dir):
 def test_before_the_first_start_is_done(config_dir, library):
     """AC-SET-04, Q-476."""
     hook_web = client_for(config_dir, follow_redirects=False)
-    for address in ("/", "/keywords", "/settings"):
+    for address in ("/", "/keywords", "/categories", "/settings"):
         assert hook_web.get(address).headers.get("location") == "/setup", address
     assert "Welcome to 3D Butler" in hook_web.get("/setup").text
     assert hook_web.post("/settings", data={"kind": "new", "library_root": str(library)}).headers["location"] == "/?start=import"

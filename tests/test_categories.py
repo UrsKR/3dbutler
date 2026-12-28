@@ -400,7 +400,7 @@ def test_the_trail(trail_web):
     ("?direct=1", [], "Uncategorized"),
 ])
 def test_the_category_in_the_top_bar_of_the_overview(trail_web, query, links, current):
-    """AC-3 of SPEC-070 (OVR-35, OVR-36): the last level is the present page and no link."""
+    """AC-OVR-31 (OVR-35, OVR-36): the last level is the present page and no link."""
     page = trail_web.get(f"/{query}").text
     nav = re.search(r'<nav class="trail".*?</nav>', page, re.DOTALL).group(0)
     assert trail(page) == links

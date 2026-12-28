@@ -2,7 +2,7 @@
 {% from "_icons.html" import own_icon %}
 {% from "_path_field.html" import path_choices %}
 {% from "_page_guide.html" import library_guide %}
-{% from "_category.html" import overview_trail %}
+{% from "_category.html" import managed_heading, overview_trail %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
 <script src="{{ static('menu.js') }}" defer></script>
 <script type="module" src="{{ static('thumbnails.js') }}"></script>
@@ -31,7 +31,7 @@
 <div class="overview">
   <aside class="sidebar">
     <nav class="categories" aria-label="Categories">
-      <h2>Categories</h2>
+      {% if tree.categories %}{{ managed_heading("Categories", "/categories") }}{% else %}<h2>Categories</h2>{% endif %}
       {% macro level_item(level, depth) %}{# DEP-02, DEP-03 #}
         <li>
           <a href="{{ link(cat=level.key, direct=None) }}"{% if is_selected(level) and not direct %} aria-current="page"{% endif %}>{{ level.name }} <span class="count">{{ level.count }}</span></a>
@@ -56,7 +56,7 @@
     {# OVR-19 #}
     {% if keyword_counts or keywords_gone %}
     <nav class="keyword-filter" aria-label="Keywords">
-      <h2>Keywords</h2>
+      {% if keyword_counts %}{{ managed_heading("Keywords", "/keywords") }}{% else %}<h2>Keywords</h2>{% endif %}
       <ul class="chips">
         {% for name, count in keyword_counts + keywords_gone %}{# OVR-23 #}
           {% set selected = name.casefold() in selected_keywords %}
@@ -64,7 +64,6 @@
                  href="{{ link(kw=without_keyword(name) if selected else keywords + [name]) }}">{{ name }} <span class="count">{{ count }}</span></a></li>
         {% endfor %}
       </ul>
-      <p class="more"><a href="/keywords">All keywords</a></p>
     </nav>
     {% endif %}
     {% if own_count or own %}{# OWN-04 #}

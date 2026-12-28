@@ -190,7 +190,7 @@ def test_one_panel_at_a_time(page, live_wall):
 
 
 @pytest.mark.parametrize(("address", "opener"), [("/", "Change category of Hook"), (f"/models/{HOOK}", "Change category of Hook"),
-                                                 ("/?cat=Home", "Rename or move Home")])
+                                                 ("/categories", "Rename or move Home")])
 def test_a_changed_category_is_not_lost(page, live_keywords, address, opener):
     """AC-EDT-04: on a card, on a details page and for a level."""
     url, library = live_keywords
@@ -216,6 +216,116 @@ def test_a_changed_category_is_not_lost(page, live_keywords, address, opener):
     expect(panel).to_have_count(0)
     page.wait_for_load_state()
     assert (library / "Workshop/Wall/Hook").is_dir()
+
+
+SIGNS = """button => [button, ...button.querySelectorAll("*")].map((node) => {
+    const style = getComputedStyle(node);
+    return [style.outlineStyle, style.boxShadow, style.backgroundColor, style.visibility].join();
+}).join("|")"""
+PLACES = [("/categories", "Rename or move Home"), ("/keywords", "Rename gift"), ("/", "Change category of Hook"),
+          ("/", "Edit keywords of Hook"), (f"/models/{HOOK}", "Change category of Hook"),
+          (f"/models/{HOOK}", "Edit keywords of Hook"), (f"/models/{HOOK}", "Edit creator of Hook")]
+
+
+@pytest.mark.parametrize(("address", "opener"), PLACES)
+def test_a_place_opened_with_the_mouse_is_not_marked_afterwards(page, live_keywords, address, opener):
+    """AC-EDT-10 (INE-35): it has the focus, but only the keyboard shows it."""
+    page.goto(live_keywords[0] + address)
+    place = page.get_by_role("button", name=opener, exact=True)
+    opener = opener.replace("Edit keywords", "Keywords")  # the name of its panel
+    page.mouse.move(5, 5)
+    before = place.evaluate(SIGNS)
+    for leave in ("Escape", "Cancel", "Escape"):
+        place.click()
+        expect(page.get_by_role("dialog", name=opener)).to_be_visible()
+        cancel = page.get_by_role("button", name="Cancel")
+        if leave == "Cancel" and cancel.count():  # the panel for keywords has none
+            cancel.click()
+        else:
+            page.keyboard.press("Escape")
+        page.mouse.move(5, 5)
+        expect(page.get_by_role("dialog", name=opener)).to_have_count(0)
+        expect(place).to_be_focused()
+        assert place.evaluate(SIGNS) == before
+    page.keyboard.press("Shift")  # from now on with the keyboard
+    marked = place.evaluate(SIGNS)
+    assert marked != before
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("dialog", name=opener)).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(place).to_be_focused()
+    assert place.evaluate(SIGNS) == marked
+
+
+@pytest.mark.parametrize(("address", "opener"), PLACES[:2])
+def test_the_pen_of_a_row(page, live_keywords, address, opener):
+    """INE-30, DEP-25: on the pages for managing categories and keywords; the table is no wider than needed."""
+    page.goto(live_keywords[0] + address)
+    row = page.get_by_role("row").filter(has=page.get_by_role("button", name=opener))
+    pen = row.get_by_role("button", name=opener).locator("svg")
+    page.locator("h1").hover()
+    expect(pen).to_be_hidden()
+    row.get_by_role("link").hover()
+    expect(pen).to_be_visible()
+    shot(page, f"pen-{address[1:]}")
+    table, area = page.locator(".manage-table").bounding_box(), page.locator(".manage-page").bounding_box()
+    assert table["width"] < area["width"] * 0.7
+
+
+@pytest.mark.parametrize(("address", "opener"), [place for place in PLACES if "keywords" not in place[1]])
+def test_a_panel_without_changes_only_closes(page, live_keywords, address, opener):
+    """INE-32, INE-05: with a second click on its place, and also with Enter; nothing is saved."""
+    page.goto(live_keywords[0] + address)
+    sent = []
+    page.on("request", lambda request: sent.append(request.url) if request.method == "POST" else None)
+    place = page.get_by_role("button", name=opener, exact=True)
+    panel = page.get_by_role("dialog", name=opener)
+    for leave in (place.click, lambda: page.keyboard.press("Enter")):
+        place.click()
+        expect(panel.get_by_role("button", name="Save")).to_be_enabled()
+        leave()
+        expect(panel).to_have_count(0)
+        expect(place).to_be_focused()
+    page.wait_for_load_state("networkidle")
+    assert sent == []
+
+
+@pytest.mark.parametrize(("address", "last"), [("/categories", "Rename or move Shelf 39"), ("/keywords", "Rename word 39")])
+def test_the_panel_of_the_last_row_is_in_view(page, tmp_path, serve, address, last):
+    """DEP-25, INE-25: with its buttons, at the end of a long list."""
+    library = tmp_path / "library"
+    for number in range(40):
+        make_model(library, f"Shelf {number:02}/Hook", keywords=[f"word {number:02}"])
+    page.goto(serve(library) + address)
+    page.get_by_role("button", name=last).click()
+    expect(page.get_by_role("dialog", name=last)).to_be_in_viewport(ratio=0.99)  # parts of a pixel
+
+
+def test_an_empty_name_of_a_keyword_is_refused(page, live_keywords):
+    """KEY-06, KEY-07, INE-34: the panel also says beforehand that keywords can be merged."""
+    url, library = live_keywords
+    page.goto(f"{url}/keywords")
+    page.get_by_role("button", name="Rename gift").click()
+    panel = page.get_by_role("dialog", name="Rename gift")
+    expect(panel).to_contain_text("The name of another keyword merges the two.")
+    panel.get_by_label("New name").fill(" ")
+    page.keyboard.press("Enter")
+    expect(panel.get_by_role("status")).to_have_text("Please enter the new name of the keyword.")
+    assert keywords(library, "Home/Hook") == ["gift"]
+
+
+@pytest.mark.parametrize(("address", "first", "second"), [
+    ("/categories", "Rename or move Home", "Rename or move Garden"), ("/keywords", "Rename gift", "Rename wall")])
+def test_only_one_pen_is_shown(page, tmp_path, serve, address, first, second):
+    """AC-EDT-10 (INE-35), INE-30."""
+    library = tmp_path / "library"
+    make_model(library, "Home/Hook", keywords=["gift"])
+    make_model(library, "Garden/Pot", keywords=["wall"])
+    page.goto(serve(library) + address)
+    page.get_by_role("button", name=first).click()
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name=second).hover()
+    expect(page.locator(".manage-table button svg[data-icon=pencil]").filter(visible=True)).to_have_count(1)
 
 
 def test_a_category_on_a_card_keeps_filter_and_scroll(page, tmp_path, serve):

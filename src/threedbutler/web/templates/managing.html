@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# DEP-23, KEY-05: what the pages for managing categories and keywords share. A page sets heading and hint, and fills the
+   blocks "columns" and "rows" from entries. #}
+{% block title %}{{ heading }} - 3D Butler{% endblock %}
+{% block content %}
+<section class="narrow manage-page">
+  <h1>{{ heading }}</h1>
+  <p class="hint">{{ hint }}</p>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <table class="manage-table">
+    <thead><tr>{% block columns %}{% endblock %}</tr></thead>
+    <tbody>
+    {% block rows %}{% endblock %}
+    {% if not entries %}<tr><td colspan="3">No {{ heading|lower }} yet.</td></tr>{% endif %}
+    </tbody>
+  </table>
+</section>
+{% block suggestions %}{% endblock %}
+{% endblock %}

@@ -623,6 +623,7 @@ class CategoryLevel:
     name: str
     path: tuple[str, ...]
     count: int = 0
+    groups: int = 0  # of them
     direct: int = 0
     children: list["CategoryLevel"] = field(default_factory=list)
 
@@ -865,6 +866,7 @@ class Library:
                     child = index[key] = CategoryLevel(name, level.path + (name,))
                     level.children.append(child)
                 child.count += 1
+                child.groups += card.is_group
                 level = child
             level.direct += 1
 

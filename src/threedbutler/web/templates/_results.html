@@ -18,11 +18,7 @@
   {% endif %}
   {% else %}
   <div class="result-bar">
-    <p class="result-count"><span id="model-count">{{ card_count(models) }}</span>
-      {% if path and not direct %}{# DEP-08, DEP-14: every level; category-panel.js opens the panel #}
-        {% set label = "Rename or move " ~ path|join(" / ") %}
-        <button type="button" class="rename-category" data-level="{{ path|join('/') }}" data-path="{{ path|join(' / ') }}" aria-label="{{ label }}" title="{{ label }}" aria-haspopup="dialog" aria-expanded="false">{{ icon("pencil", 14) }}</button>
-      {% endif %}{% if combine_url %} <a class="combine-link" href="{{ combine_url }}">Combine into one model</a>{% endif %}{# CLN-13 #}</p>
+    <p class="result-count"><span id="model-count">{{ card_count(models) }}</span>{% if combine_url %} <a class="combine-link" href="{{ combine_url }}">Combine into one model</a>{% endif %}{# CLN-13 #}</p>
     <nav class="view-toggle" aria-label="View">
       <a href="{{ link(view='grid') }}" {% if view == 'grid' %}aria-current="true"{% endif %}>Grid</a>
       <a href="{{ link(view='list') }}" {% if view == 'list' %}aria-current="true"{% endif %}>List</a>

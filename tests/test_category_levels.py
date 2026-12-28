@@ -1,8 +1,10 @@
 """Renaming, moving, inserting and merging levels (specs/areas/categories.md, DEP-08, DEP-09, DEP-14, DEP-20, DEP-22)."""
 
+import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 from conftest import client_for, make_group, make_model, snapshot, tree
@@ -427,23 +429,63 @@ def test_failed_merge_changes_nothing(inner, monkeypatch, failing_call):
 
 # --- the panel on the overview (DEP-08, DEP-14) -------------------------------------------------------------
 
-def test_overview_offers_rename(client):
-    """DEP-08, DEP-14: a pen icon for every level, which opens the panel."""
-    assert 'data-level="Home"' in client.get("/?cat=Home").text
-    page = client.get("/?cat=Home/Kitchen").text
-    assert 'data-level="Home/Kitchen"' in page
-    # DEP-08: a pen icon, named for screen readers and as tooltip, no visible text
-    assert 'aria-label="Rename or move Home / Kitchen" title="Rename or move Home / Kitchen"' in page and "<svg" in page
-    assert ">Rename or move Home / Kitchen<" not in page
-    assert 'class="rename-category"' not in client.get("/").text
-    assert 'class="rename-category"' not in client.get("/?direct=1").text
-    assert 'class="rename-category"' not in client.get("/?cat=Home&direct=1").text
+def rows(page):
+    """The Categories page: (level, path in the button, address and text of the number)."""
+    return re.findall(r'<td class="manage-name" style="--level: (\d+)">.*?data-path="([^"]*)".*?<td><a href="([^"]*)">([^<]*)</a>', page, re.DOTALL)
+
+
+def test_the_categories_page(config_dir, library):
+    """AC-CAT-23 (DEP-23, DEP-24): every level, in the order and with the numbers of the side bar."""
+    make_model(library, "Home/Kitchen/Drawers/Handle")
+    make_model(library, "Home/Kitchen/Lid rack")
+    make_group(library, "Garden/Shelf", GROUP)
+    make_model(library, "Garden/Shelf/Pot")
+    make_model(library, "Garden/Hose clip")
+    make_model(library, "Loose")
+    page = client_for(config_dir, library).get("/categories").text
+    assert rows(page) == [("0", "Garden", "/?cat=Garden", "1 model and 1 group"), ("0", "Home", "/?cat=Home", "2 models"),
+                          ("1", "Home / Kitchen", "/?cat=Home%2FKitchen", "2 models"),
+                          ("2", "Home / Kitchen / Drawers", "/?cat=Home%2FKitchen%2FDrawers", "1 model")]
+    assert "Uncategorized" not in page and "<h1>Categories</h1>" in page
+
+
+def test_the_categories_page_of_an_empty_library(config_dir, library):
+    """DEP-23."""
+    page = client_for(config_dir, library).get("/categories")
+    assert page.status_code == 200 and "No categories yet." in page.text
+
+
+def test_the_side_bar_leads_to_the_pages_for_managing(config_dir, library):
+    """AC-OVR-34 (OVR-40): only what is there can be managed."""
+    make_model(library, "Loose")
+    client = client_for(config_dir, library)
+    links = lambda query="": re.findall(r'<a class="icon-link manage" href="([^"]*)" aria-label="([^"]*)" title="([^"]*)">', client.get(f"/{query}").text)
+    assert links() == []
+    make_model(library, "Home/Hook")
+    client.post("/rescan")
+    for query in ("", "?kw=gone"):  # OVR-23: a selected keyword that nothing has any more
+        assert links(query) == [("/categories", "Manage categories", "Manage categories")]
+    make_model(library, "Home/Peg", keywords=["wall"])
+    client.post("/rescan")
+    both = [("/categories", "Manage categories", "Manage categories"), ("/keywords", "Manage keywords", "Manage keywords")]
+    for query in ("", "?cat=Home", "?cat=Home&kw=wall"):
+        page = client.get(f"/{query}").text
+        assert links(query) == both
+        assert "All keywords" not in page and "Rename or move" not in page
+
+
+def place(old, new):
+    """DEP-26: the page that the panel shows after saving."""
+    return {"url": "/categories?" + urlencode({"was": old, "now": new})}
 
 
 def test_rename_a_level_via_panel(client, shelf):
-    """AC-CAT-17, DEP-08, CAT-12: same model addresses, index updated without a rescan."""
+    """AC-CAT-17, AC-CAT-24, DEP-08, DEP-26, CAT-12: same model addresses, index updated without a rescan."""
     response = client.post("/categories/rename", data={"cat": "Home/Kitchen", "new_path": "Home / Cooking"})
-    assert response.json() == {"url": "/?cat=Home%2FCooking"}  # DEP-02, DEP-14
+    assert response.json() == place("Home/Kitchen", "Home/Cooking")
+    page = html.unescape(client.get(response.json()["url"]).text)
+    assert "“Home / Kitchen” is now “Home / Cooking”." in page
+    assert ("1", "Home / Cooking") in [row[:2] for row in rows(page)] and "Home / Kitchen" not in [row[1] for row in rows(page)]
     overview = client.get("/?cat=Home/Cooking").text
     assert "Lid rack" in overview
     sidebar = client.get("/").text.split('class="categories"')[1].split("</nav>")[0]
@@ -461,21 +503,19 @@ def test_refusal_when_renaming_a_level_via_panel(client, shelf):
     assert (shelf / "Home").is_dir()
 
 
-def test_pen_icon_is_a_button(http):
-    """DEP-14: a button that opens the panel, for every selected level, not for "Uncategorized"."""
-    page = http.get("/?cat=Home%2FKitchen%2FDrawers").text
-    button = re.search(r'<button type="button" class="rename-category"[^>]*>', page).group(0)
-    assert 'data-level="Home/Kitchen/Drawers"' in button
-    assert 'data-path="Home / Kitchen / Drawers"' in button
-    assert 'aria-label="Rename or move Home / Kitchen / Drawers"' in button
+def test_a_category_is_a_button(http):
+    """DEP-14, DEP-25: it opens the panel; the row shows the name, the button names the whole path."""
+    page = http.get("/categories").text
+    button, text = re.search(r'<button type="button" class="rename-category" data-level="Home/Kitchen/Drawers"([^>]*)>([^<]*)<svg data-icon="pencil"', page).groups()
+    assert text == "Drawers" and 'data-path="Home / Kitchen / Drawers"' in button
+    assert 'aria-label="Rename or move Home / Kitchen / Drawers" title="Rename or move Home / Kitchen / Drawers"' in button
     assert 'aria-haspopup="dialog"' in button and 'aria-expanded="false"' in button
-    assert 'class="rename-category"' not in http.get("/?cat=Home%2FKitchen&direct=1").text
-    assert 'class="rename-category"' not in http.get("/").text
 
 
-def test_overview_offers_the_suggestions_and_the_script(http):
+@pytest.mark.parametrize("address", ["/?cat=Home", "/categories"])
+def test_the_suggestions_and_the_script(http, address):
     """DEP-14 with DEP-06: the existing paths as suggestions; the panel's script."""
-    page = http.get("/?cat=Home").text
+    page = http.get(address).text
     assert '<datalist id="category-paths">' in page and '<option value="Home / Kitchen / Drawers">' in page
     assert "category-panel.js" in page
 
@@ -487,11 +527,11 @@ def test_no_page_for_renaming_a_level(http):
 
 
 def test_save_renames_and_names_the_new_place(http, deep_with_group):
-    """AC-CAT-17: the answer names the overview of the level at its new place; the index follows without a rescan."""
+    """AC-CAT-17: the answer names the page with both paths; the index follows without a rescan."""
     response = http.post("/categories/rename", data={"cat": "Home/Kitchen/Drawers",
                                                      "new_path": "Home / Kitchen / Drawer parts"})
     assert response.status_code == 200
-    assert response.json() == {"url": "/?cat=Home%2FKitchen%2FDrawer+parts"}
+    assert response.json() == place("Home/Kitchen/Drawers", "Home/Kitchen/Drawer parts")
     lib = http.app.state.butler.library()
     assert lib.get(HANDLE).path == ("Home", "Kitchen", "Drawer parts")
     assert (deep_with_group / "Home" / "Kitchen" / "Drawer parts" / "Handle").is_dir()
@@ -500,7 +540,7 @@ def test_save_renames_and_names_the_new_place(http, deep_with_group):
 def test_save_moves_with_groups(http, deep_with_group):
     """DEP-09: a group in the level moves along and stays in the index."""
     response = http.post("/categories/rename", data={"cat": "Home", "new_path": "Archive / Home"})
-    assert response.json() == {"url": "/?cat=Archive%2FHome"}
+    assert response.json() == place("Home", "Archive/Home")
     lib = http.app.state.butler.library()
     assert lib.get_group(GROUP).path == ("Archive", "Home")
     assert len(lib.get_group(GROUP).member_models) == 1
@@ -510,7 +550,7 @@ def test_save_moves_with_groups(http, deep_with_group):
 def test_unchanged_path_saves_nothing(http, deep_with_group):
     response = http.post("/categories/rename", data={"cat": "Home/Kitchen/Drawers",
                                                      "new_path": "Home / Kitchen / Drawers"})
-    assert response.json() == {"url": "/?cat=Home%2FKitchen%2FDrawers"}
+    assert response.json() == {"url": "/categories"}  # DEP-26: nothing to report
     assert (deep_with_group / "Home" / "Kitchen" / "Drawers" / "Handle").is_dir()
 
 
@@ -528,13 +568,13 @@ def test_level_missing_when_saving(http):
 
 
 def test_insert_through_the_panel(insert_http, one_kitchen):
-    """The overview then shows the new level; the index follows without a rescan, groups included."""
+    """The page then names the new level; the index follows without a rescan, groups included."""
     status = insert_http.get("/categories/describe", params={"path": "Home / Kitchen / Drawers / Inner",
                                                       "level": "Home/Kitchen/Drawers"}).json()
     assert status == {"text": "Move", "error": None}
     response = insert_http.post("/categories/rename", data={"cat": "Home/Kitchen/Drawers",
                                                      "new_path": "Home / Kitchen / Drawers / Inner"})
-    assert response.json() == {"url": "/?cat=Home%2FKitchen%2FDrawers%2FInner"}
+    assert response.json() == place("Home/Kitchen/Drawers", "Home/Kitchen/Drawers/Inner")
     lib = insert_http.app.state.butler.library()
     assert lib.get(HANDLE).path == (*DRAWERS, "Inner")
     assert lib.get_group(GROUP).path == (*DRAWERS, "Inner") and len(lib.get_group(GROUP).member_models) == 1
@@ -542,14 +582,14 @@ def test_insert_through_the_panel(insert_http, one_kitchen):
 
 
 def test_merge_through_the_panel(config_dir, two):
-    """The overview then shows the merged level; the index follows without a rescan, groups included."""
+    """The page then names the merged level; the index follows without a rescan, groups included."""
     make_group(two, "Kitchen/Drawers/Knob set", GROUP)
     make_model(two, "Kitchen/Drawers/Knob set/Round")
     http = client_for(config_dir, two)
     status = http.get("/categories/describe", params={"path": "Home / Kitchen / Drawers", "level": "Kitchen/Drawers"})
     assert status.json() == {"text": "Merge", "error": None}
     response = http.post("/categories/rename", data={"cat": "Kitchen/Drawers", "new_path": "Home / Kitchen / Drawers"})
-    assert response.json() == {"url": "/?cat=Home%2FKitchen%2FDrawers"}
+    assert response.json() == place("Kitchen/Drawers", "Home/Kitchen/Drawers")
     lib = http.app.state.butler.library()
     assert lib.get(OLD).path == DRAWERS and lib.get(HANDLE).path == DRAWERS
     assert lib.get_group(GROUP).path == DRAWERS and len(lib.get_group(GROUP).member_models) == 1

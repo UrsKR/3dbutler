@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.21" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Categories have a page of their own for renaming and moving them, like keywords; the pens in the side bar of the overview lead to both</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.20" date="2026-12-28">
       <description>
         <ul>

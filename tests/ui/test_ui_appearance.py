@@ -43,7 +43,7 @@ CONTRAST_CHECK = """
   return failures;
 }
 """
-PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/settings", "/models/new",
+PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/categories", "/settings", "/models/new",
          "/models/import-folder", "/models/unknown", "/?cat=Home"]
 
 

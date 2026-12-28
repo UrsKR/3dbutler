@@ -6,8 +6,7 @@
  * server checks again when saving.
  *
  * Three places open it:
- *  - the pen icon in the result heading renames or moves the selected level (DEP-14); the overview then shows
- *    the level at its new place;
+ *  - a level on the Categories page is renamed or moved (DEP-25); the page then shows it at its new place (DEP-26);
  *  - the category on a model's or a group's details page moves it (DEP-16, TRL-05); the page is then
  *    shown again;
  *  - the category on a card or list row of the overview moves the model or group (DEP-19); the card then shows
@@ -17,7 +16,7 @@
 (function () {
   "use strict";
 
-  const { element, panelButton, editPanel, removePanel, CHANGED, NOT_SAVED } = window.threedbutler;
+  const { element, panelButton, editPanel, removePanel, panelEvents, CHANGED, NOT_SAVED } = window.threedbutler;
   const TRIGGERS = ".rename-category, .category-path-button, .category-button";
   let open = null;  // {button, panel, input, status, save, timer, asked, problem, saving, stored, waiting}
 
@@ -113,7 +112,7 @@
 
   function place(button, panel) {  // an overlay below what opened it, as the keyword panel (user, 2026-12-23)
     if (button.dataset.level) {
-      button.closest(".result-count").append(panel);  // DEP-14: below the result heading
+      button.closest(".manage-name").append(panel);  // DEP-25: in its row
     } else if (button.classList.contains("category-button")) {
       button.parentElement.append(panel);  // DEP-19: at the card
     } else {
@@ -133,42 +132,11 @@
     open = state;
     state.input.focus();
     state.input.select();
+    if (button.dataset.level) state.panel.scrollIntoView({ block: "nearest" });  // at the end of a long list
     ask(state);
   }
 
-  // Before every other handler: with a changed path, a click outside starts nothing else, except a link (INE-33).
-  document.addEventListener("click", (event) => {
-    if (!open || open.input.value === open.stored || open.panel.contains(event.target)) return;
-    if (event.target.closest("dialog, a[href]:not([data-dialog])")) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    open.waiting = true;
-    open.status.textContent = CHANGED;
-    open.status.classList.add("path-error");
-    open.input.focus();
-  }, true);
-
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest(TRIGGERS);
-    if (button) {
-      if (open && open.button === button) close(true);
-      else openPanel(button);
-      return;
-    }
-    if (!open) return;
-    if (event.target.closest(".category-panel .cancel")) { close(true); return; }
-    if (event.target.closest(".category-panel .primary")) { save(open); return; }
-    if (!open.panel.contains(event.target)) close(false);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (!open) return;
-    if (event.key === "Escape") { event.preventDefault(); close(true); return; }
-    if (event.key === "Enter" && (event.target === open.input || event.metaKey || event.ctrlKey)) {  // INE-05
-      event.preventDefault();
-      save(open);
-    }
-  });
+  panelEvents({ triggers: TRIGGERS, current: () => open, open: openPanel, close, save, warned: (state) => { state.waiting = true; } });
 
   document.addEventListener("input", (event) => {
     if (!open || event.target !== open.input) return;

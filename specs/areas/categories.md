@@ -1,7 +1,8 @@
 # Categories
 
-- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0)
-- Replaces: SPEC-017, SPEC-048, SPEC-062, except what other areas took over
+- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.0; the Categories
+  page in 1.4.21)
+- Replaces: SPEC-017, SPEC-048, SPEC-062, SPEC-071, except what other areas took over
 - Based on: editing in place (`editing-in-place.md`)
 - Related: library (folders, safe moves), groups, keywords, adding and importing, overview, details pages
 
@@ -44,7 +45,7 @@ main navigation. Changing a category moves folders, so the library stays usable 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | DEP-02 | The side bar of the overview shows the levels as a tree with the number of models and groups at and below each of them. Selecting a level shows everything at and below it. The third level and deeper ones appear when the level above them is selected. | Must |
-| DEP-03 | "Uncategorized" shows what lies directly in the library folder or, within a level that has levels below it, directly in that level. The heading then reads e.g. "Home / Kitchen · Uncategorized". The entry is left out when it would be empty. | Must |
+| DEP-03 | "Uncategorized" shows what lies directly in the library folder or, within a level that has levels below it, directly in that level. The top bar of the overview then reads e.g. "Overview / Home / Kitchen / Uncategorized" (OVR-35). The entry is left out when it would be empty. | Must |
 | DEP-05 | The text search finds models and groups by their category path as it is shown, e.g. "kitchen" or "Home / Kitchen". | Must |
 | TRL-01 | On the details page of a model or group, the top bar continues "Overview" with a link for each level: "Overview / Home / Kitchen". A link leads to the overview, filtered to that level. Without a category it reads "Overview / Uncategorized". If the page was opened from a search or filter, that takes the place of the category (OVR-27). | Must |
 | TRL-02 | For a member, its group is the last entry of this trail and leads to the group's page. | Must |
@@ -78,10 +79,14 @@ main navigation. Changing a category moves folders, so the library stays usable 
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DEP-08 | While the overview is filtered to a level, a pen icon in the result heading opens the category panel for that level, with the tooltip "Rename or move <path>". Changing the last part of the path renames the level. Everything in it keeps its place below it; afterwards the overview shows the level under its new path. A change of case only is a rename as well. | Must |
+| DEP-23 | The Categories page looks and works like the Keywords page (KEY-05, INE-30): a table with one row per level and the number of its models and groups, which leads to the overview, filtered by the level. The side bar leads to it (OVR-40). | Must |
+| DEP-24 | It lists the levels as a tree, in the order and with the numbers of the side bar (DEP-02), but always completely open. "Uncategorized" is not in it, since it cannot be renamed. | Must |
+| DEP-25 | A click on a level opens the category panel (DEP-14) for it. | Must |
+| DEP-08 | Changing the last part of the path renames the level. Everything in it keeps its place below it. A change of case only is a rename as well. | Must |
 | DEP-09 | Any other new path moves the level there with everything in it. | Must |
 | DEP-20 | A path that continues the level's own path inserts levels: from `Home / Drawers` to `Home / Drawers / Inner`, everything in Drawers moves into the new level Inner, even if Drawers already has a level of that name. | Must |
 | DEP-22 | The path of another existing level merges the two: everything directly in the level moves there, and the emptied level is removed. If a name exists in both, nothing is changed, and the line says "Name clash: <name>" ("... and <n> more"). Levels are not merged further down. | Must |
+| DEP-26 | After saving, the page is shown with the new tree and a message that names the old and the new path. | Must |
 
 ## Acceptance criteria
 
@@ -89,7 +94,7 @@ main navigation. Changing a category moves folders, so the library stays usable 
 |----|-----|---------------------|
 | AC-CAT-01 | CAT-01, CAT-02 | Given models in `Home/Kitchen/Drawers/Handle/`, `Home/Battery stand/` and `Loose/`, then their categories are "Home / Kitchen / Drawers", "Home" and none. |
 | AC-CAT-02 | DEP-04 | Given `Home/Kitchen/Drawers/Handle/handle.stl`, when the library is rescanned, then "Handle" is a model and "Drawers" is a level, not a group. A folder with a group record at the fourth level is a group. |
-| AC-CAT-03 | DEP-02, DEP-03 | Given "Handle" in Home / Kitchen / Drawers and "Lid rack" in Home / Kitchen, then Home / Kitchen shows both, Drawers only "Handle", and "Uncategorized" within Kitchen only "Lid rack", headed "Home / Kitchen · Uncategorized". |
+| AC-CAT-03 | DEP-02, DEP-03 | Given "Handle" in Home / Kitchen / Drawers and "Lid rack" in Home / Kitchen, then Home / Kitchen shows both, Drawers only "Handle", and "Uncategorized" within Kitchen only "Lid rack", with "Overview / Home / Kitchen / Uncategorized" in the top bar. |
 | AC-CAT-04 | DEP-05 | Given AC-CAT-03, when the user searches "drawers" or "Kitchen / Drawers", then "Handle" is found. |
 | AC-CAT-05 | TRL-01, TRL-02 | Given member "Cloud" of group "Shelf" in `Home/Slatwall/`, then its page shows "Overview / Home / Slatwall / Shelf"; "Home" leads to the overview filtered to Home, "Shelf" to the group. For a model directly in the library folder: "Overview / Uncategorized". |
 | AC-CAT-06 | TRL-03 | Given a path of six long levels in a narrow window, then the top bar keeps its height and all its icons, and nothing overlaps. |
@@ -108,9 +113,15 @@ main navigation. Changing a category moves folders, so the library stays usable 
 | AC-CAT-19 | DEP-20 | Given Home / Drawers with "Handle" and the level Small, when its path is changed to `Home / Drawers / Inner`, then both are in `Home/Drawers/Inner/`, which is all `Home/Drawers/` holds. If the move fails, everything is as before. |
 | AC-CAT-20 | DEP-22 | Given Home / Drawers holding only the level Inner with "Handle", when the path of Inner is changed to `Home / Drawers`, then the line says "Merge", "Handle" is directly in Drawers, and Inner is gone. |
 | AC-CAT-21 | DEP-22 | Given "Handle" in both Kitchen / Drawers and Home / Drawers, when the first is changed to `Home / Drawers`, then the line says "Name clash: Handle" in red and nothing can be saved. |
+| AC-CAT-23 | DEP-23, DEP-24 | Given "Handle" in Home / Kitchen / Drawers, "Lid rack" in Home / Kitchen and a model without category, then the Categories page shows Home with "2 models", Kitchen below it with "2 models" and Drawers below that with "1 model", and no "Uncategorized". The number of Kitchen leads to the overview, filtered by Home / Kitchen. |
+| AC-CAT-24 | DEP-25, DEP-26 | Given the Categories page, when "Kitchen" is clicked, then the panel has the path "Home / Kitchen". When it is changed to "Home / Cooking" and saved, then the page shows Cooking in place of Kitchen, and the message names both paths. |
+| AC-CAT-25 | DEP-25, CAT-13 | Given the path of a level is changed to one that is refused, then the panel gives the reason in red, and nothing can be saved. |
 
 ## Decisions
 
+- **Categories and keywords are managed on a page each, not in the side bar** (user, 2026-12-28), and in the same way, so that who knows
+  one page knows the other. Every level can be renamed without selecting it first.
+- **Categories have no trash icon** (user, 2026-12-28), since it could be taken for deleting the models in them.
 - **Any depth instead of category and subcategory:** deep folder structures are common; reporting them as problems made
   long lists for existing libraries.
 - **No empty levels:** a level is only a folder, and empty folders are removed. A level is added by moving or adding a

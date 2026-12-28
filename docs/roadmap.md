@@ -5,12 +5,10 @@ starting a step.
 
 ## Next
 
-Step 26d is built in 1.4.20 and waits for the user's check. The order can still change.
+Step 27 comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 26d | The filter in the top bar of the overview, as on the page of a model | SPEC-070 |
-| 26e | Managing categories and keywords in the same way, each on a page of its own | SPEC-071 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
@@ -55,5 +53,7 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 26a | Adding a model from the library on the page of a group | 1.4.17 |
 | 26b | A way back from a model to the search results or filter | 1.4.18 |
 | 26c | The first start as a dialog, followed by importing or adopting models | 1.4.19 |
+| 26d | The filter in the top bar of the overview, as on the page of a model | 1.4.20 |
+| 26e | Managing categories and keywords in the same way, each on a page of its own | 1.4.21 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.

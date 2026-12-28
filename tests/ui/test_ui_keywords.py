@@ -319,7 +319,7 @@ def test_rename_on_keywords_page(page, live_rack):
     """KEY-06."""
     url, library = live_rack
     page.goto(url)
-    page.get_by_role("link", name="All keywords").click()
+    page.get_by_role("link", name="Manage keywords").click()
     page.get_by_role("button", name="Rename gift").click()
     page.get_by_role("dialog", name="Rename gift").get_by_label("New name").fill("present")
     page.get_by_role("button", name="Save").click()
@@ -352,21 +352,6 @@ def test_renaming_a_keyword(page, live_own_files):
     assert record["keywords"] == ["present", "wall"]
     page.get_by_role("row").filter(has_text="present").get_by_role("link", name="2 models").click()
     expect(page).to_have_url(f"{url}/?kw=present")
-
-
-def test_pen_on_the_keywords_page(page, live_own_files):
-    """INE-30."""
-    url, _ = live_own_files
-    page.goto(f"{url}/keywords")
-    row = page.get_by_role("row").filter(has_text="gift")
-    pen = row.locator(".keyword-name button svg").first
-    page.get_by_role("heading", name="Keywords").hover()
-    expect(pen).to_be_hidden()
-    row.get_by_role("link").hover()
-    expect(pen).to_be_visible()
-    shot(page, "keyword-pen")
-    table, area = page.locator(".keyword-table").bounding_box(), page.locator(".keywords-page").bounding_box()
-    assert table["width"] < area["width"] * 0.7
 
 
 def test_the_keywords_page_has_icons(page, live_trail):

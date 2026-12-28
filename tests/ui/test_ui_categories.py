@@ -120,10 +120,21 @@ def live_levels(tmp_path, serve):
 
 
 def open_panel(page, url):
-    page.goto(f"{url}/?view=grid&cat=Home%2FKitchen%2FDrawers")
+    page.goto(f"{url}/categories")
     pen = page.get_by_role("button", name="Rename or move Home / Kitchen / Drawers")
     pen.click()
     return pen, page.get_by_role("dialog", name="Rename or move Home / Kitchen / Drawers")
+
+
+def expect_moved(page, old, new):
+    """DEP-26."""
+    expect(page.get_by_role("status").filter(has_text="is now")).to_have_text(f"“{old}” is now “{new}”.")
+    expect(page.get_by_role("button", name=f"Rename or move {new}", exact=True)).to_be_visible()
+
+
+def number(page, path):
+    row = page.get_by_role("row").filter(has=page.get_by_role("button", name=f"Rename or move {path}", exact=True))
+    return row.get_by_role("link")
 
 
 # --- the side bar (DEP-02, DEP-03) --------------------------------------------------------------------------
@@ -507,15 +518,21 @@ def test_list_view_and_live_search(page, live_slatwall):
 # --- levels (DEP-08, DEP-14, DEP-20, DEP-22) ----------------------------------------------------------------
 
 def test_rename_a_level(page, live_garden):
-    """AC-CAT-17."""
+    """AC-CAT-17, AC-CAT-24 (DEP-08, DEP-25, DEP-26): from the side bar and back to it."""
     url, library = live_garden
     page.goto(url)
-    categories = page.locator("nav.categories")
-    categories.get_by_role("link", name="Kitchen").click()
-    page.get_by_role("button", name="Rename or move Home / Kitchen").click()  # DEP-08, DEP-14
+    page.get_by_role("link", name="Manage categories").click()
+    shot(page, "manage")
+    page.get_by_role("button", name="Rename or move Home / Kitchen").click()
+    expect(page.get_by_label("Path")).to_have_value("Home / Kitchen")
+    shot(page, "manage-panel")
     page.get_by_label("Path").fill("Home / Cooking")
     page.get_by_role("button", name="Save").click()
+    expect_moved(page, "Home / Kitchen", "Home / Cooking")
+    shot(page, "manage-done")
+    number(page, "Home / Cooking").click()
     expect_category(page, "Home / Cooking")
+    categories = page.locator("nav.categories")
     expect(categories).to_contain_text("Cooking")
     expect(categories).not_to_contain_text("Kitchen")
     assert (library / "Home" / "Cooking" / "Lid rack").is_dir()
@@ -524,8 +541,8 @@ def test_rename_a_level(page, live_garden):
 def test_refused_name_of_a_level(page, live_garden):
     """AC-CAT-20, AC-CAT-21."""
     url, library = live_garden
-    page.goto(url + "/?cat=Home")
-    page.get_by_role("button", name="Rename or move Home").click()
+    page.goto(url + "/categories")
+    page.get_by_role("button", name="Rename or move Home", exact=True).click()
     make_model(library, "Garden/Kitchen/Rake")  # DEP-22: a merge is refused on a name clash
     page.get_by_label("Path").fill("garden")
     expect(page.locator(".category-panel .panel-status")).to_have_text("Name clash: Kitchen")
@@ -534,7 +551,7 @@ def test_refused_name_of_a_level(page, live_garden):
 
 
 def test_rename_with_enter(page, live_levels):
-    """AC-CAT-17: the panel holds the whole path; Enter saves; the overview shows the level at its new place."""
+    """AC-CAT-17: the panel holds the whole path; Enter saves; the page shows the level at its new place."""
     url, library = live_levels
     _pen, panel = open_panel(page, url)
     field = panel.get_by_role("combobox", name="Path")
@@ -544,8 +561,8 @@ def test_rename_with_enter(page, live_levels):
     field.fill("Home / Kitchen / Drawer parts")
     expect(panel.get_by_role("status")).to_have_text("Rename")
     field.press("Enter")
-    expect_category(page, "Home / Kitchen / Drawer parts")
-    expect(page.locator("#model-count")).to_have_text("2 models")
+    expect_moved(page, "Home / Kitchen / Drawers", "Home / Kitchen / Drawer parts")
+    expect(number(page, "Home / Kitchen / Drawer parts")).to_have_text("2 models")
     assert (library / "Home" / "Kitchen" / "Drawer parts" / "Handle").is_dir()
 
 
@@ -569,8 +586,7 @@ def test_status_and_refusal_before_saving(page, live_levels):
     field.fill("Home / Drawers")
     expect(status).to_have_text("Move")
     save.click()  # DEP-09: with everything in it
-    expect_category(page, "Home / Drawers")
-    expect(page.locator("#model-count")).to_have_text("2 models")
+    expect_moved(page, "Home / Kitchen / Drawers", "Home / Drawers")
     assert (library / "Home" / "Drawers" / "Handle").is_dir()
     assert not (library / "Home" / "Kitchen" / "Drawers").exists()
 
@@ -590,21 +606,20 @@ def test_escape_cancel_and_click_outside(page, live_levels):
     expect(panel).to_have_count(0)
     expect(pen).to_be_focused()
     pen.click()
-    page.locator("h1, .result-count").first.click(position={"x": 2, "y": 2})
+    page.locator("h1").click(position={"x": 2, "y": 2})
     expect(panel).to_have_count(0)
     assert (library / "Home" / "Kitchen" / "Drawers").is_dir()
 
 
 def test_insert_a_level(page, live_levels):
-    """AC-CAT-19 (DEP-20): a path below the level's own inserts a level; the overview shows it."""
+    """AC-CAT-19 (DEP-20): a path below the level's own inserts a level; the page shows it."""
     url, library = live_levels
     _pen, panel = open_panel(page, url)
     field = panel.get_by_role("combobox", name="Path")
     field.fill("Home / Kitchen / Drawers / Inner")
     expect(panel.get_by_role("status")).to_have_text("Move")
     field.press("Enter")
-    expect_category(page, "Home / Kitchen / Drawers / Inner")
-    expect(page.locator("#model-count")).to_have_text("2 models")
+    expect_moved(page, "Home / Kitchen / Drawers", "Home / Kitchen / Drawers / Inner")
     assert [p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()] == ["Inner"]
     assert (library / "Home" / "Kitchen" / "Drawers" / "Inner" / "Handle").is_dir()
 
@@ -616,12 +631,59 @@ def test_merge_a_level_back(page, live_levels):
     field = panel.get_by_role("combobox", name="Path")
     field.fill("Home / Kitchen / Drawers / Inner")
     field.press("Enter")
-    expect_category(page, "Home / Kitchen / Drawers / Inner")
+    expect_moved(page, "Home / Kitchen / Drawers", "Home / Kitchen / Drawers / Inner")
     page.get_by_role("button", name="Rename or move Home / Kitchen / Drawers / Inner").click()
     field = page.get_by_role("combobox", name="Path")
     field.fill("Home / Kitchen / Drawers")
     expect(page.locator("#category-panel-status")).to_have_text("Merge")
     field.press("Enter")
-    expect(page).to_have_url(f"{url}/?cat=Home%2FKitchen%2FDrawers")
-    expect_category(page, "Home / Kitchen / Drawers")
+    expect_moved(page, "Home / Kitchen / Drawers / Inner", "Home / Kitchen / Drawers")
+    expect(page.get_by_role("button", name="Inner")).to_have_count(0)
     assert sorted(p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()) == ["Handle", "Knob"]
+
+
+# --- the Categories page (DEP-23 to DEP-26) -----------------------------------------------------------------
+
+def test_the_tree_on_the_categories_page(page, live_levels):
+    """AC-CAT-23, DEP-24, DEP-25: deeper levels are indented; also with the keyboard."""
+    url, _ = live_levels
+    page.goto(f"{url}/categories")
+    names = [page.get_by_role("button", name=f"Rename or move {path}", exact=True)
+             for path in ("Home", "Home / Kitchen", "Home / Kitchen / Drawers")]
+    starts = [name.bounding_box()["x"] for name in names]
+    assert starts[0] + 10 < starts[1] < starts[2] - 10
+    names[1].focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("dialog", name="Rename or move Home / Kitchen")).to_be_visible()
+
+
+def test_a_refused_path_on_the_categories_page(page, live_levels):
+    """AC-CAT-25 (DEP-25): in red, and nothing can be saved; also in the last row of a small window."""
+    url, library = live_levels
+    make_model(library, "Zoo/Kitchen/Lion")
+    page.set_viewport_size({"width": 640, "height": 480})
+    page.goto(url)
+    page.get_by_role("button", name="Rescan library").click()
+    page.goto(f"{url}/categories")
+    page.get_by_role("button", name="Rename or move Zoo", exact=True).click()
+    panel = page.get_by_role("dialog", name="Rename or move Zoo")
+    panel.get_by_role("combobox", name="Path").fill("Home")
+    expect(panel.get_by_role("status")).to_have_text("Name clash: Kitchen")
+    expect(panel.get_by_role("status")).to_have_class("panel-status path-error")
+    expect(panel.get_by_role("button", name="Save")).to_be_disabled()
+    expect(panel).to_be_in_viewport(ratio=1)
+    shot(page, "manage-refused")
+
+
+def test_the_pens_in_the_side_bar(page, live_slatwall):
+    """AC-OVR-34 (OVR-40): next to their headings, which keep their names, and in the same place."""
+    url, _ = live_slatwall
+    page.goto(url)
+    shot(page, "side-bar")
+    places = []
+    for name in ("Categories", "Keywords"):
+        heading = page.locator(".sidebar").get_by_role("heading", name=name, exact=True).bounding_box()
+        pen = page.get_by_role("link", name=f"Manage {name.lower()}").bounding_box()
+        assert abs(heading["y"] + heading["height"] / 2 - pen["y"] - pen["height"] / 2) < 2
+        places.append(pen["x"] - heading["x"] - heading["width"])
+    assert places[0] == pytest.approx(places[1], abs=1) and 0 <= places[0] < 12

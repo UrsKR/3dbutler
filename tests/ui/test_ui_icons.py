@@ -54,7 +54,7 @@ def test_every_icon_stands_out(page, live, scheme):
     """AC-DLG-34 (ICO-03): at least 3:1."""
     page.emulate_media(color_scheme=scheme)
     for name, path, least in (("overview", "/?cat=Home", 5), ("list", "/?view=list", 5), ("model", f"/models/{MODEL}", 15),
-                              ("group", f"/groups/{SHELF}", 8), ("edit", f"/models/{MODEL}/edit", 5), ("keywords", "/keywords", 4)):
+                              ("group", f"/groups/{SHELF}", 8), ("edit", f"/models/{MODEL}/edit", 5), ("keywords", "/keywords", 4), ("categories", "/categories", 4)):
         page.goto(live + path)
         found = page.evaluate(WEAK_ICONS)
         assert found["weak"] == [] and found["count"] >= least, name

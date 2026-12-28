@@ -1,0 +1,6 @@
+{# INE-25, DEP-25, INE-30: the name in a row, a button that opens the panel; the pen appears with the pointer or the focus #}
+{% macro manage_name(label, kind, data, level=0) %}
+<td class="manage-name" style="--level: {{ level }}">
+          <button type="button" class="{{ kind }}"{{ data|xmlattr }} aria-label="{{ label }}" title="{{ label }}" aria-haspopup="dialog" aria-expanded="false">{{ caller() }}{{ icon("pencil", 13) }}</button>
+        </td>
+{%- endmacro %}

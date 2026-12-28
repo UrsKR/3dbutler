@@ -53,7 +53,10 @@ def static_url(path: str) -> str:
 def card_count(entries) -> str:
     """Q-130: the result count names models and groups."""
     groups = sum(1 for e in entries if e.is_group)
-    models = len(entries) - groups
+    return number_of(len(entries) - groups, groups)
+
+
+def number_of(models: int, groups: int) -> str:
     if not groups:
         return plural(models, "model")
     return plural(groups, "group") if not models else f"{plural(models, 'model')} and {plural(groups, 'group')}"

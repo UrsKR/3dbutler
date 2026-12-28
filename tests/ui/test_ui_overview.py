@@ -538,7 +538,7 @@ LOOK = """entry => [...entry.querySelectorAll("*")].filter((e) => !e.closest(".v
     ("q=hook&kw=wall&own=1&cat=Home", "hook + 2 more", "Search: hook + 2 more"),
 ])
 def test_the_top_bar_reads_as_on_a_model(page, live_results, query, text, spoken):
-    """AC-1 of SPEC-070 (OVR-34, OVR-36): the same words, icon, chip or tag, and tooltip, but no link."""
+    """AC-OVR-29 (OVR-34, OVR-36): the same words, icon, chip or tag, and tooltip, but no link."""
     page.goto(live_results)
     height = page.locator(".topbar").bounding_box()["height"]
     page.goto(f"{live_results}/?{query}")
@@ -559,7 +559,7 @@ def test_the_top_bar_reads_as_on_a_model(page, live_results, query, text, spoken
 
 
 def test_the_top_bar_follows_the_search(page, live_results):
-    """AC-2 of SPEC-070 (OVR-34, OVR-37)."""
+    """AC-OVR-30 (OVR-34, OVR-37)."""
     page.goto(f"{live_results}/?kw=wall")
     expect(place(page).locator(".chip")).to_have_text("wall")
     page.get_by_role("searchbox").press_sequentially("hook")
@@ -591,7 +591,7 @@ def test_a_search_takes_the_place_of_the_category(page, live_results):
 
 
 def test_a_category_in_the_top_bar_of_the_overview(page, live_results):
-    """AC-3 of SPEC-070 (OVR-35, OVR-36); the sorting stays, as in the side bar (OVR-21)."""
+    """AC-OVR-31 (OVR-35, OVR-36); the sorting stays, as in the side bar (OVR-21)."""
     page.goto(f"{live_results}/?cat=Home/Kitchen")
     expect(place(page)).to_have_text(["Home", "Kitchen"])
     expect(trail(page)).to_have_text(["Home"])
@@ -604,7 +604,7 @@ def test_a_category_in_the_top_bar_of_the_overview(page, live_results):
 
 
 def test_overview_in_the_top_bar_takes_everything_back(page, live_results):
-    """AC-4 of SPEC-070 (OVR-35, OVR-36)."""
+    """AC-OVR-32 (OVR-35, OVR-36)."""
     page.goto(f"{live_results}/?q=hook&kw=wall")
     expect(page.locator(".model-card")).to_have_count(1)
     main_link(page).click()
@@ -616,7 +616,7 @@ def test_overview_in_the_top_bar_takes_everything_back(page, live_results):
 @pytest.mark.parametrize("width", [1280, 760, 480])
 @pytest.mark.parametrize("query", [f"own=1&kw={LONG_KEYWORD}", f"cat=Home/{LONG_KEYWORD}"])
 def test_a_long_entry_in_the_top_bar_of_the_overview(page, live_results, width, query):
-    """AC-5 of SPEC-070 (OVR-38)."""
+    """AC-OVR-33 (OVR-38)."""
     page.set_viewport_size({"width": width, "height": 700})
     page.goto(live_results)
     height = page.locator(".topbar").bounding_box()["height"]

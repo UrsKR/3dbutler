@@ -35,7 +35,7 @@ def test_the_icons_of_the_top_bar_and_the_overview(http):
     """AC-DLG-32 (ICO-01, ICO-04)."""
     page = http.get("/?cat=Home").text
     assert icons_by_name(page) == {"Open in browser": ["globe"], "Rescan library": ["refresh-cw"], "Settings": ["settings"],
-                                   "Quit 3D Butler": ["power"], "Rename or move Home": ["pencil"]}
+                                   "Quit 3D Butler": ["power"], "Manage categories": ["pencil"], "Manage keywords": ["pencil"]}
     assert re.search(r'<svg data-icon="hammer" class="own-icon"[^>]*><title>Own creation</title>', page)
 
 

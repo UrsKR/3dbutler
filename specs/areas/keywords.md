@@ -1,7 +1,7 @@
 # Keywords
 
 - Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.2)
-- Replaces: SPEC-007, SPEC-051, and the Keywords page of SPEC-063
+- Replaces: SPEC-007, SPEC-051, SPEC-071 (except the Categories page), and the Keywords page of SPEC-063
 - Based on: editing in place (`editing-in-place.md`)
 - Related: library, records and deleting (MOD-09); categories; groups (GRP-04, GRP-13); adding and importing; overview
   (filter and search); details pages and editing
@@ -35,7 +35,7 @@ A category says where a model is stored. Keywords say what else there is to know
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| KEY-05 | The Keywords page, linked from the overview as "All keywords", lists all keywords in alphabetical order with the number of their models. The members of a group count one by one. The number leads to the overview, filtered by the keyword. | Should |
+| KEY-05 | The Keywords page, which the side bar leads to (OVR-40), lists all keywords in alphabetical order with the number of their models. The members of a group count one by one. The number leads to the overview, filtered by the keyword. | Should |
 | KEY-06 | A keyword can be renamed for all models. This can also change only its spelling, e.g. from "desk" to "Desk". An empty name and a name with a comma are refused. | Should |
 | KEY-07 | If the new name is that of another keyword, the two are merged, in the spelling of that keyword; the panel for renaming says so beforehand. | Could |
 | INE-25 | A click on a keyword opens a panel for renaming (area "Editing in place"). After saving, the new list is shown with the message of KEY-11. | Must |

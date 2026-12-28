@@ -8,7 +8,7 @@ from conftest import client_for, make_model
 from threedbutler.settings import Settings, save_settings
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
-PAGES = ("/", f"/models/{ID}", f"/models/{ID}/edit", "/keywords", "/settings", "/models/new")
+PAGES = ("/", f"/models/{ID}", f"/models/{ID}/edit", "/keywords", "/categories", "/settings", "/models/new")
 
 
 @pytest.fixture

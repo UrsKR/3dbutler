@@ -54,7 +54,7 @@ from . import (
 )
 from .addresses import path_query
 from .context import PageInstead, Web
-from .formats import WEB_DIR, card_count, day, filesize, static_url, timestamp
+from .formats import WEB_DIR, card_count, day, filesize, number_of, static_url, timestamp
 from .icons import FOR_SCRIPTS, icon, picture_icon
 from .overview import VIEW_COOKIE  # noqa: F401 (tests import it from here)
 from .state import AppState
@@ -122,7 +122,7 @@ def _fill_templates(web: Web) -> None:
         "describe_path": lambda text: describe_path(web.state.library().root, text),  # DEP-13
         "thumbnail": lambda entry: previews.thumbnail(web, entry),
         "picture_url": lambda entry, file: previews.picture_url(web, entry, file),
-        "card_count": card_count,
+        "card_count": card_count, "number_of": number_of,
         "first_import": lambda: overview.sample_due(web),  # SET-38
         "own_creation": OWN_CREATION,  # INE-06, OWN-03
         "license_suggestions": LICENSE_SUGGESTIONS,  # INE-06

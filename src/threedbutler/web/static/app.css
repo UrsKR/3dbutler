@@ -112,12 +112,15 @@ button.primary, .button.primary { background: var(--accent); border-color: var(-
 
 .overview { display: grid; grid-template-columns: 240px 1fr; gap: 1.5rem; }
 .sidebar h2 { margin-top: 0; text-transform: uppercase; font-size: .75rem; color: var(--muted); letter-spacing: .04em; }
+.sidebar .managed { display: flex; align-items: center; gap: .3rem; margin-bottom: .62rem; }  /* OVR-40 */
+.sidebar .managed h2 { margin: 0; }
+.sidebar .managed .manage { margin: -.2rem 0; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .categories > ul > li { margin-bottom: .2rem; }
 .categories ul ul { padding-left: .9rem; }
-.categories a { display: block; padding: .2rem .4rem; border-radius: 6px; color: var(--text); text-decoration: none; }
-.categories a:hover { background: var(--accent-soft); }
-.categories a[aria-current] { background: var(--accent-soft); font-weight: 600; }
+.categories li a { display: block; padding: .2rem .4rem; border-radius: 6px; color: var(--text); text-decoration: none; }
+.categories li a:hover { background: var(--accent-soft); }
+.categories li a[aria-current] { background: var(--accent-soft); font-weight: 600; }
 .count { color: var(--muted); font-size: .8em; font-weight: normal; }
 .keyword-filter { margin-top: 1.5rem; }
 
@@ -154,21 +157,21 @@ input, select, textarea {
 .keywords-button:hover { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }  /* INE-04 */
 .group-keywords { border-radius: 6px; padding: .1rem; margin: -.1rem; cursor: not-allowed; }  /* KWO-09 */
 .group-keywords:hover { background: var(--error-bg); outline: 1px dashed var(--glow-line); }  /* KWO-09: dashed, not to be clicked */
-.keywords-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.keywords-button:focus-visible:not(.unmarked) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .keywords-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-252 (b) */
 /* DEP-19: a card's category as one button that opens the category panel */
 .card-category { position: relative; }
 .category-button { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 1.2rem; cursor: pointer; border-radius: 6px; padding: .1rem; margin: -.1rem; overflow-wrap: anywhere; }
 .category-button:hover { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }  /* INE-04 */
-.category-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.category-button:focus-visible:not(.unmarked) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-button .add-hint { color: var(--muted); font-size: .8rem; visibility: hidden; }  /* Q-308 */
 .model-card:hover .add-hint, .model-row:hover .add-hint, .details-main:hover .add-hint,
-.keywords-button:focus-visible .add-hint, .category-button:focus-visible .add-hint,
-.category-path-button:focus-visible .add-hint { visibility: visible; }
+.keywords-button:focus-visible:not(.unmarked) .add-hint, .category-button:focus-visible:not(.unmarked) .add-hint,
+.category-path-button:focus-visible:not(.unmarked) .add-hint { visibility: visible; }
 /* TRL-05: the category of a details page, one button like the keywords next to it */
 .category-path-button { all: unset; box-sizing: border-box; display: inline-block; min-height: 1.4rem; cursor: pointer; border-radius: 6px; padding: .15rem .25rem; margin: -.1rem; font-size: .9rem; overflow-wrap: anywhere; }
-.category-path-button:hover, .category-path-button[aria-expanded="true"] { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }
-.category-path-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:is(.category-path-button, .rename-category):is(:hover, [aria-expanded="true"]) { background: var(--category-bg); box-shadow: 0 0 0 1px var(--glow-line); }
+:is(.category-path-button, .rename-category):focus-visible:not(.unmarked) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .category-path-button .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }
 /* INE-12: on the details page, the category and the keywords button side by side */
 .model-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .4rem 0; }
@@ -211,7 +214,7 @@ input, select, textarea {
 .view-toggle { display: flex; gap: .25rem; }
 .view-toggle a { padding: .2rem .6rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; color: var(--text); background: var(--panel); font-size: .85rem; }
 .view-toggle a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.categories a.without { font-style: italic; color: var(--muted); }
+.categories li a.without { font-style: italic; color: var(--muted); }
 .filetype-filter, .own-filter { margin-top: 1.5rem; }
 .model-list { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .model-list th, .model-list td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -329,21 +332,21 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 /* Keywords (specs/areas/keywords.md) */
 .chip-remove { border: none; background: none; padding: 0 0 0 .2rem; cursor: pointer; font-size: 1rem; line-height: 1; color: var(--muted); }
 .chip-remove:hover { color: var(--error); }
-.keyword-table { border-collapse: collapse; }
-.keyword-table th, .keyword-table td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--line); }
-.keyword-table :is(th, td):not(:first-child) { padding-left: 1.2rem; }
-.keyword-name { position: relative; }
-.keyword-name > button { all: unset; cursor: pointer; }
-.keyword-name > button:is(:hover, :focus-visible, [aria-expanded="true"]) .chip { box-shadow: 0 0 0 1px var(--glow-line), 0 0 0 4px var(--accent-soft); }
-.keyword-name > button:focus-visible .chip { outline: 2px solid var(--accent); outline-offset: 1px; }
-.keyword-name > button svg { margin-left: .5rem; vertical-align: -2px; color: var(--accent); visibility: hidden; }  /* INE-30 */
-.keyword-table tr:hover .keyword-name > button svg, .keyword-name > button:is(:focus-visible, [aria-expanded="true"]) svg { visibility: visible; }
-.keyword-table a { color: inherit; }
-.keywords-page .hint { margin: 0 0 .8rem; }
-.keywords-page .field-panel .hint { margin: 0; }
-.field-panel[hidden] { display: none; }
+/* The pages for managing categories and keywords */
+.manage-table { border-collapse: collapse; }
+.manage-table th, .manage-table td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--line); }
+.manage-table :is(th, td):not(:first-child) { padding-left: 1.2rem; }
+.manage-table a { color: inherit; }
+.manage-table .manage-name { position: relative; padding-left: calc(.5rem + var(--level) * 1.4rem); }  /* DEP-24 */
+.manage-name > button { all: unset; cursor: pointer; }
+.manage-name > button svg { margin-left: .5rem; vertical-align: -2px; color: var(--accent); visibility: hidden; }  /* INE-30 */
+.manage-table tr:hover .manage-name > button svg, .manage-name > button:is(:focus-visible:not(.unmarked), [aria-expanded="true"]) svg { visibility: visible; }
+.rename-keyword:is(:hover, :focus-visible:not(.unmarked), [aria-expanded="true"]) .chip { box-shadow: 0 0 0 1px var(--glow-line), 0 0 0 4px var(--accent-soft); }
+.rename-keyword:focus-visible:not(.unmarked) .chip { outline: 2px solid var(--accent); outline-offset: 1px; }
+.manage-name > .rename-category { padding: .1rem .3rem; margin-left: -.3rem; border-radius: 6px; }
+.manage-page > .hint { margin: 0 0 .8rem; }
+.field-panel .hint { margin: 0; }
 .notice { background: var(--success-bg); padding: .5rem .75rem; border-radius: var(--radius); }
-.sidebar .more { margin: .4rem 0 0; font-size: .85rem; }
 
 /* File actions */
 button.small { padding: .15rem .5rem; font-size: .8rem; }
@@ -446,13 +449,8 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .rename-table .folder td { font-weight: 600; }
 .rename-table .unchanged { color: var(--muted); font-style: italic; font-weight: normal; }
 
-/* Rename category (DEP-08) */
-.result-count .rename-category { display: inline-flex; vertical-align: -1px; margin-left: .35rem; padding: .15rem; border-radius: 4px; color: var(--muted); }
-.result-count .rename-category:hover, .result-count .rename-category:focus-visible { color: var(--accent); background: var(--accent-soft); }
-.result-count button.rename-category { border: 0; background: none; cursor: pointer; font: inherit; }
-.result-count button.rename-category[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
-/* DEP-14: the panel below the result heading */
-.result-count, .category-path { position: relative; }
+/* DEP-14: the category panel */
+.category-path { position: relative; }
 .category-panel, .field-panel { scroll-margin: 1rem; position: absolute; left: 0; top: calc(100% + .3rem); z-index: 25; display: flex; flex-direction: column;
   gap: .4rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; margin: 0; padding: .5rem;
   color: var(--text); font-size: 1rem; font-weight: normal; background: var(--panel); border: 1px solid var(--line);
@@ -472,22 +470,22 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .title-row .field-label { margin-right: 0; max-width: calc(100% + .4rem); box-sizing: border-box; }  /* its highlight keeps clear of the icons */
 .field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
 .field-label svg { margin-left: .35rem; vertical-align: -1px; visibility: hidden; }  /* a hint that the field can be changed */
-.fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible svg,
+.fields dt:hover .field-label svg, .description-block:hover .field-label svg, .field-label:focus-visible:not(.unmarked) svg,
 .field-label[aria-expanded="true"] svg { visibility: visible; }
 .title-row .field-label svg { visibility: visible; width: 16px; height: 16px; margin-left: .5rem; vertical-align: 2px; color: var(--muted); }  /* INE-20 */
-.title-row .field-label:is(:hover, :focus-visible, [aria-expanded="true"]) svg { color: var(--accent); }
+.title-row .field-label:is(:hover, :focus-visible:not(.unmarked), [aria-expanded="true"]) svg { color: var(--accent); }
 .fields dt:has(+ dd:hover) .field-label svg { visibility: visible; }
-.field-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field-label:focus-visible:not(.unmarked) { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field-label .add-hint { color: var(--muted); font-size: .85rem; visibility: hidden; }  /* INE-12 */
 .details-head:hover .description-block .add-hint,
-.field-label:focus-visible .add-hint { visibility: visible; }
+.field-label:focus-visible:not(.unmarked) .add-hint { visibility: visible; }
 .field-panel textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .description-block { margin: .8rem 0; }
 .description-block h2 { margin: 0 0 .3rem; }
 .details .description-block .description { margin-top: 0; margin-bottom: 0; }
 .description-block .field-panel { top: -.2rem; left: -.5rem; width: min(44rem, 100%); }  /* over the text it changes */
 /* INE-14, INE-15: a pen where a click starts editing in place, unless the system's cursor is wanted */
-:root:not([data-system-cursor]) :is(.field-label, .keyword-name > button, .keywords-button, .category-button, .category-path-button) {
+:root:not([data-system-cursor]) :is(.field-label, .manage-name > button, .keywords-button, .category-button, .category-path-button) {
   cursor: url("pen.png") 2 22, pointer;
   cursor: -webkit-image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 2 22, pointer;
   cursor: image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 2 22, pointer;
@@ -597,8 +595,8 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .problem-actions { margin-left: .5rem; white-space: nowrap; }
 .problem-actions form + form { margin-left: .25rem; }
 .problems-all { margin: .5rem 0 0; }
-.narrow.keywords-page { max-width: 54rem; }
-.keyword-table .chip, .keyword-table button { white-space: nowrap; }
+.narrow.manage-page { max-width: 54rem; }
+.manage-table .chip, .manage-table button { white-space: nowrap; }
 
 /* Several folders at once (ADD-21, ADD-24, ADD-28) */
 .bulk-target { border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem .9rem .8rem; margin: .5rem 0 1rem; }

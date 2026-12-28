@@ -322,7 +322,7 @@ def test_keywords_page(rack_client):
     assert page.status_code == 200
     assert "Home" not in page.text and "/?cat=" not in page.text  # TRL-12
     assert 'href="/?kw=gift"' in page.text
-    assert page.text.count('name="old"') == 4  # rename forms for desk, gift, gridfinity, gridfnity only
+    assert page.text.count('class="rename-keyword"') == 4  # places to rename for desk, gift, gridfinity, gridfnity only
 
 
 def test_overview_links_to_keywords_page(rack_client):
@@ -369,8 +369,7 @@ def test_keywords_page_renames_in_place(hook_web, library):
     """INE-25: click to rename, the number leads to the overview."""
     page = hook_web.get("/keywords").text
     assert '<a href="/?kw=wall">3 models</a>' in page and "<th>Rename</th>" not in page
-    form = re.search(r'<form method="post" action="/keywords/rename".*?</form>', page, re.DOTALL).group(0)
-    assert " hidden" in form.split(">")[0] and 'value="wall"' in form and "merges" in form
+    assert 'aria-label="Rename wall"' in page
     assert hook_web.post("/keywords/rename", data={"old": "wall", "new": "metal"}).status_code == 200
     assert json.loads((library / "Home/Hook/3dbutler.json").read_text(encoding="utf-8"))["keywords"] == ["metal"]
 
