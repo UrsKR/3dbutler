@@ -5,7 +5,7 @@ starting a step.
 
 ## Next
 
-Step 26c is built in 1.4.19 and waits for the user's check. The order can still change.
+Step 26c is partly built (1.4.19); the choice of the kind of folder and what follows it wait for approval. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|

@@ -181,6 +181,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-515 | SPEC-069 | Can the dialog of the first start be closed without choosing a folder, to look around first? | No. Without a library, nothing behind it works. "Quit 3D Butler" is in the dialog. | OK (user, 2026-12-28). SET-31 |
 | Q-516 | SPEC-070 | Does the filtered overview itself also show "Overview / Own creations" in its top bar? | No, only the details pages. On the overview, the side bar marks what is selected, and "Overview" already leads back to all models. | Yes, so that the top bar reads the same before and after a model is opened (user, 2026-12-28). OVR-34 |
 | Q-517 | SPEC-070 | Does the top bar of the overview also show the category if only a category is selected? | Yes, since a model opened from there shows it, too. | |
+| Q-518 | SPEC-069 | Is one of the two choices of the first start preselected? | No, since a wrong one would only lead to a refusal. | OK (user, 2026-12-28). SET-35 |
+| Q-519 | SPEC-069 | What about a folder on the first start that has other files but no models, e.g. only photos or ZIP archives? | Refuse it and suggest a new folder in it. | OK (user, 2026-12-28). SET-37 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |
