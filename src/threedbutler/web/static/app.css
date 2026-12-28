@@ -252,6 +252,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .picker-roots { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
 .picker-roots button { font-size: .8rem; padding: .15rem .5rem; }
 .picker-nav { display: flex; gap: .6rem; align-items: center; margin-bottom: .4rem; }
+.picker-up { display: inline-flex; flex: none; padding: .3rem .45rem; }
 .picker-path { font-family: ui-monospace, monospace; font-size: .85rem; overflow-wrap: anywhere; }
 .picker-hidden-label { font-size: .85rem; color: var(--muted); }
 .picker-list { list-style: none; margin: .5rem 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
@@ -435,7 +436,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 /* Fields edited in place; only the label is clicked (INE-02) */
 .details .fields dt, .description-block, .title-row { position: relative; }
 .field-label { all: unset; cursor: pointer; border-radius: 6px; }
-.fields .field-label { display: inline-block; padding: .1rem .25rem; margin: -.1rem -.25rem; }
+.fields .field-label { display: inline-block; box-sizing: border-box; width: calc(100% + .5rem); padding: .1rem .25rem; margin: -.1rem -.25rem; }  /* INE-02: equally wide */
 .title-row .field-label, .description-block .field-label { padding: .1rem .4rem; margin: -.1rem -.4rem; }
 .title-row .field-label { margin-right: 0; max-width: calc(100% + .4rem); box-sizing: border-box; }  /* its highlight keeps clear of the icons */
 .field-label:hover, .field-label[aria-expanded="true"] { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }

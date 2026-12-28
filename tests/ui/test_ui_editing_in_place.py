@@ -116,6 +116,14 @@ def test_a_link_stays_a_link(page, live_wall):
     expect(page.get_by_text("My own terms")).to_be_visible()
 
 
+def test_the_labels_are_equally_wide(page, live_wall):
+    """INE-02: creator, license and source links; the width is that of the highlight."""
+    url, _ = live_wall
+    page.goto(f"{url}/models/{HOOK}")
+    boxes = [label(page, field).bounding_box() for field in ("creator", "license", "source links")]
+    assert len({(box["x"], box["width"]) for box in boxes}) == 1
+
+
 def test_only_the_label_edits(page, live_wall):
     """INE-02, AC-DET-15: the same for every field, with a link, a text or nothing in it."""
     url, library = live_wall

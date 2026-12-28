@@ -55,7 +55,7 @@ Clicking, keys, saving and refusing are the same as everywhere: area "Editing in
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | DET-05 | On the page of a model, title, creator, license, source links and description are edited in place; on that of a group, title and description. Spaces at the start and end are left out; for title and creator, MOD-02 says more. | Must |
-| INE-02 | A field is opened by its label only. A click on the value does nothing, or opens the link. A pen icon appears next to the label while the pointer is on the row or the label has the focus. What has no label is clicked itself: title, category and keywords. | Must |
+| INE-02 | A field is opened by its label only. A click on the value does nothing, or opens the link. A pen icon appears next to the label while the pointer is on the row or the label has the focus. What has no label is clicked itself: title, category and keywords. The labels of creator, license and source links are equally wide, also when they are highlighted. | Must |
 | INE-20 | At the title, the pen icon is always shown. | Must |
 | INE-06 | While typing, "Own creation" is suggested for the creator, and the licenses below for the license. Any other text is possible. | Should |
 | DET-05b | Source links are entered one per line. Empty lines are left out, and a link given twice is kept once. If one is no complete `http` or `https` address, nothing is saved and the message names it. | Must |

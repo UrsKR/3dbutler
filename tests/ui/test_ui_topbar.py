@@ -125,6 +125,14 @@ def test_import_menu_keyboard(page, live_empty):
     expect(page.get_by_role("dialog", name="Add model")).to_be_visible()  # DLG-20
 
 
+def test_the_gear_is_even(page, live_rack):
+    """OVR-15: as wide as high, and in the middle of its icon."""
+    page.goto(live_rack[0])
+    gear = page.get_by_role("link", name="Settings").locator("svg path")
+    x, y, width, height = gear.evaluate("(n) => { const b = n.getBBox(); return [b.x, b.y, b.width, b.height]; }")
+    assert [width, x + width / 2, y + height / 2] == pytest.approx([height, 10, 10], abs=0.05)
+
+
 # --- "Rescan library" (OVR-11) ------------------------------------------------------------------------------
 
 def test_rescan_from_details_page(page, live_rack):

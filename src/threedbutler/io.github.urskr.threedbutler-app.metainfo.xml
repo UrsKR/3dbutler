@@ -28,6 +28,14 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.14" date="2026-12-28">
+      <description>
+        <ul>
+          <li>The labels of creator, license and source links are equally wide</li>
+          <li>An even gear for the settings, and an arrow for "Up" in the folder browser</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.13" date="2026-12-28">
       <description>
         <ul>

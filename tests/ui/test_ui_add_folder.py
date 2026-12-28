@@ -188,7 +188,10 @@ def test_choosing_continues_at_once(page, live_shelf_and_downloads):
     expect(dialog.get_by_label("Title")).to_have_value("Pot")
     dialog.get_by_label("Title").fill("My pot")
     dialog.get_by_role("button", name="Choose another ...").click()
-    picker.get_by_role("button", name="Up", exact=True).click()
+    up = picker.get_by_role("button", name="Up", exact=True)  # SET-11: an arrow
+    expect(up.locator("svg")).to_be_visible()
+    expect(up).to_have_text("")
+    up.click()
     picker.get_by_role("button", name="Lid rack").click()
     expect(picker.locator(".picker-path")).to_have_text(str(source / "Kitchen/Lid rack"))
     page.keyboard.press(CONFIRM)

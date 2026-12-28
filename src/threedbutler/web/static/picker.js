@@ -10,6 +10,7 @@
   "use strict";
 
   const { element } = window.threedbutler;
+  const ARROW_UP = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 13.5V2.5M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const NO_ANSWER = "3D Butler did not answer.";
 
   async function fetchListing(kind, path, hidden) {
@@ -24,7 +25,8 @@
       const heading = element("h2", {}, "Choose a folder");
       const roots = element("div", { class: "picker-roots" });
       const nav = element("div", { class: "picker-nav" });
-      const up = element("button", { type: "button", class: "picker-up" }, "Up");
+      const up = element("button", { type: "button", class: "picker-up", "aria-label": "Up", title: "Up" });
+      up.innerHTML = ARROW_UP;
       const current = element("span", { class: "picker-path" });
       nav.append(up, current);
       const hiddenLabel = element("label", { class: "picker-hidden-label" });
