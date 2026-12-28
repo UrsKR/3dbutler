@@ -1,11 +1,12 @@
 # Settings, start, window
 
-- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10)
-- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10,
+  the first start as a dialog is in 1.4.19)
+- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039, SPEC-069
 - Based on: `docs/adr/ADR-0002-path-picker.md` (folder browser), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-29); adding and importing
-  (ADD-28, ADD-45); editing in place (INE-15); dialogs, appearance, guidance (DLG-01 to DLG-17, APR-01, GDE-01, GDE-07,
-  NEW-02)
+  (ADD-01, ADD-28, ADD-40, ADD-45, ADD-51 to ADD-53); groups (MEM-09, MEM-16); overview (OVR-25); editing in place (INE-15);
+  dialogs, appearance, guidance (DLG-01 to DLG-17, APR-01, GDE-01, GDE-07, NEW-02)
 
 ## Purpose
 
@@ -32,11 +33,74 @@ and can change this and a few other things in the settings.
 | SET-20 | If the settings cannot be saved, nothing is changed, and the reason is shown. | Must |
 | SET-21 | If the settings file is damaged, 3D Butler starts all the same, says so and asks for the library folder. When it is saved, the damaged file is kept as `settings-damaged.json`. | Must |
 
+### The first start
+
+The first start has three screens: the welcome with the choice how to begin, the folder, and importing models or adopting those that
+are there.
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| SET-05 | As long as no library folder is chosen, every page that needs the library and the settings lead to the first start; afterwards its address leads to the overview. | Must |
+| SET-29 | On first start, the welcome is a dialog in front of the overview. Its first screen has the text below and the choice (SET-35), its second one the folder (SET-45). | Must |
+| SET-30 | The overview behind it looks as it does after a start with an empty folder: 3DBenchy with its picture, its category and its keywords in the side bar, without the box "How your library is organized". It is only a picture and cannot be used. There is no library behind it: no folder is created and nothing is written before the user saves. | Must |
+| SET-31 | The first two screens cannot be closed without choosing a folder; Esc does nothing in them. The first one has "Quit 3D Butler" on the left, which quits after the usual question (LCH-08). | Must |
+| SET-35 | The first screen offers "A new or empty folder" and "The folder with your current collection". Choosing one leads straight to the second screen, without another button, as in "Add model to this group" (MEM-09). Neither has the focus at first, so that none looks selected (Q-518). | Must |
+| SET-45 | The second screen asks for the folder, with a title and a text that fit the choice (below). On the left, it has "Back", which leads to the first screen; what was entered is lost (as in MEM-16). "Continue" saves the folder. | Must |
+| SET-36 | **A new or empty folder** must not exist yet or be empty; hidden files and system files do not count (GDE-07). Any other folder is refused. | Must |
+| SET-37 | **The current collection** must be a folder with at least one printable file or CAD file in it or in its sub-folders, at any depth. Any other folder is refused. If it has other files but no models, the message suggests a new folder in it. | Must |
+| SET-41 | A refusal says what is wrong and, if the folder fits the other choice, says that "Back" leads to it. This is said below the field as soon as it is left (SET-07). | Must |
+| SET-33 | If the folder is refused or the settings cannot be saved, the second screen stays with the reason and what was entered. | Must |
+| SET-32 | After the second screen, the folder is saved, and the third one follows from the choice (SET-38, SET-39). It has no "Back", since the library exists by then. The box "How your library is organized" appears once no dialog is open any more (GDE-01). | Must |
+| SET-38 | After a new or empty folder, the third screen is "Add folder" (ADD-40) in front of the overview, which is still empty. Only here, its title is "Import your models", and its button "Cancel" is called "Not now" and leads to the overview. | Must |
+| SET-44 | After "Not now" in "Add folder", or Esc, a hint at the top right points to "Add": "You can import your models here at any time." It does not block the page. It goes away with its button "Close", with Esc or when "Add" is opened, and does not come back. | Must |
+| SET-42 | The sample model is added last: when the overview is opened and no import is running, so after the import or after "Add folder" was left without importing. This also applies if 3D Butler was quit before that. | Must |
+| SET-43 | If the library then has a 3DBenchy of the user, the sample model is not added, so that theirs is the only one, also if they changed it. It counts as one if it has the same file, the same source link or the same title as the sample model (ADD-51 to ADD-53), also as a member of a group. The user is not asked. | Must |
+| SET-39 | After the current collection, a dialog asks, e.g., "Adopt the 42 models in this folder?" and says that each gets a small file with its details and that nothing is moved or renamed. "Adopt" does what "Rescan library" does (ADD-01), with the same report afterwards, including the unclear folders (CLN-01). "Not now" changes nothing. | Must |
+| SET-40 | If there is nothing to adopt, because all models have been managed with 3D Butler before or all folders are unclear, there is no question, and the overview is shown. After "Not now", the overview offers the same again in place of "There are no models yet.", as long as no model is shown and there is something to adopt. | Must |
+| SET-34 | The first start also works without JavaScript. | Must |
+
+First screen:
+
+> **Welcome to 3D Butler!**
+>
+> 3D Butler helps you organize your 3D models: the files for printing, the CAD files and the documents that go with them.
+>
+> Where do you want to keep your models?
+>
+> - [ **A new or empty folder:** you get a sample model to look at and can import your existing models next. ]
+> - [ **The folder with your current collection:** 3D Butler adopts the models in it and suggests changes that make it more
+>   manageable. ]
+>
+> 3D Butler changes nothing in your collection without your consent.
+>
+> [ Quit 3D Butler ]
+
+Second screen after "A new or empty folder":
+
+> **Choose a new or empty folder**
+>
+> 3D Butler will keep your models in this folder. If it does not exist yet, it is created.
+>
+> Library folder: [ ... ] [ Choose ... ]
+>
+> [ Back ] [ Continue ]
+
+Second screen after "The folder with your current collection":
+
+> **Choose the folder with your current collection**
+>
+> Choose the folder that has all your models in it or in its sub-folders. Nothing in it is changed yet.
+>
+> Library folder: [ ... ] [ Choose ... ]
+>
+> [ Back ] [ Continue ]
+
+The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models in this folder?" (SET-39).
+
 ### The library folder
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| SET-05 | On first start, a welcome page asks for the library folder. As long as none is chosen, every page that needs the library and the settings lead there; afterwards the welcome page leads to the overview. | Must |
 | SET-07 | The path can be typed, pasted or chosen with "Choose ...". Once the field is left, a message below it says at once if the path cannot be used. "~" stands for the home folder. Any other path must be complete. | Must |
 | SET-15 | A folder that does not exist is created when saving, with all folders above it. Before that, a message below the field names all folders that will be created. | Must |
 | SET-17 | The path is refused with the reason if it is not a folder, cannot be read or cannot be created. The setting then stays as it was, and no folder is left behind. | Must |
@@ -99,7 +163,7 @@ and can change this and a few other things in the settings.
 | AC-SET-01 | SET-01, SET-04 | Given a chosen library folder and "Dark", when 3D Butler is started again, then both are still in effect, and `settings.json` shows them as text. |
 | AC-SET-02 | SET-20 | Given the settings file cannot be written, when a new library folder that does not exist is saved, then the settings stay open with the reason and everything that was entered, and the folder does not exist. The same goes for the first start. |
 | AC-SET-03 | SET-21 | Given `settings.json` breaks off in the middle, when 3D Butler is started, then the settings page says that the file is damaged. After choosing the library folder, the models are shown, and `settings-damaged.json` has the old content. |
-| AC-SET-04 | SET-05 | Given a first start, then the overview, the keywords page and the settings lead to the welcome page. When a library folder is chosen there, the overview is shown; the welcome page now leads to it, too. |
+| AC-SET-04 | SET-05 | Given a first start, then the addresses of the overview, the keywords page and the settings lead to the welcome. After a library folder was chosen, the address of the first start leads to the overview. |
 | AC-SET-05 | SET-07, SET-17 | When the path of a file, `Models` or `../Models` is entered, then the message below the field says that it cannot be used and why. When it is saved, it is refused, and nothing is created. `~/Models` can be used. |
 | AC-SET-06 | SET-15 | Given `new/` does not exist, when `<path>/new/3D Models` is entered, then the message names both folders. After saving, both exist. |
 | AC-SET-07 | SET-17 | Given a folder in which nothing may be created, when a folder in it is saved as library folder, then the reason is shown, the setting is unchanged, and nothing was created. |
@@ -124,9 +188,29 @@ and can change this and a few other things in the settings.
 | AC-SET-26 | LCH-06, LCH-15 | Given a launcher `3DButler.app` or `3DButler.lnk` of an earlier version, then "Create launcher" replaces it. Given a `3D Butler.app` from elsewhere, then it is left alone, and the message says so. |
 | AC-SET-27 | LCH-07 | Given the 3D Butler that has created the launcher was uninstalled, when the launcher is used, then the system or the launcher says that it cannot be started. |
 | AC-SET-28 | LCH-09, RUN-05 | Given 3D Butler is running, when the launcher is used, then the window comes to the front, and the log is unchanged. |
+| AC-SET-29 | SET-29, SET-30 | Given a first start, then the overview is visible with the dialog "Welcome to 3D Butler!" in front of it. Behind it are 3DBenchy with its picture and the category "3D Printing / Benchmarks". The search and the icons of the top bar can be reached neither with the mouse nor with the keyboard. |
+| AC-SET-30 | SET-30 | Given a first start, when 3D Butler is quit without choosing a folder, then there is neither a settings file nor a new folder. |
+| AC-SET-31 | SET-31 | Given either of the first two screens, when Esc is pressed twice, then it is still open. When "Quit 3D Butler" is chosen on the first one and confirmed, then 3D Butler has stopped. |
+| AC-SET-32 | SET-32, SET-38, SET-42 | Given "A new or empty folder" was chosen, when a new folder is entered and "Continue" is chosen, then "Import your models" opens, without "Back", and the library is still empty. After "Not now", the overview shows the sample model and the box "How your library is organized". |
+| AC-SET-33 | SET-33 | Given the path of a file on the second screen, when "Continue" is chosen, then the screen says why it cannot be used, and the path is still there. |
+| AC-SET-34 | SET-45 | Given the second screen, when "Choose ..." is chosen, then the folder browser opens in front of it. Esc there closes only the folder browser. |
+| AC-SET-35 | SET-35, SET-45 | Given the first screen, then it has no field for a folder. When one of the two is chosen, then the second screen has the title and the text that fit it. "Back" leads to the first screen, and nothing is saved or created. |
+| AC-SET-36 | SET-36, SET-41 | Given a folder with `Hook/hook.stl` and the choice "A new or empty folder", then it is refused, and the message names the other choice. After "Back" and the other choice, it is accepted. A folder with only `.DS_Store` counts as empty. |
+| AC-SET-37 | SET-37, SET-41 | Given the choice "The folder with your current collection", then an empty folder, one that does not exist and one with only `notes.txt` are refused, each with its reason. A folder with only `a/b/c/part.FCStd` is accepted. |
+| AC-SET-38 | SET-39 | Given a collection with 3 clear folders and 1 unclear one, when it is saved, then no file is written, and the dialog asks about 3 models. After "Adopt", they are shown, every other file is unchanged, and the overview says that 3D Butler is not sure about 1 folder. |
+| AC-SET-39 | SET-40 | Given the same collection, when "Not now" is chosen, then nothing is written, and the overview offers to adopt the 3 models. Given a collection in which every model has a record, then it is shown at once, without a question. |
+| AC-SET-40 | SET-42 | Given a new folder, when a folder with "Hook" is imported in "Add folder", then the library has "Hook" during the import and no sample model; afterwards it has both. Given 3D Butler is quit while "Add folder" is open, when it is started again and the overview is opened, then the sample model is there. |
+| AC-SET-41 | SET-43 | Given the imported folder holds a model "3dbenchy" with a changed file, or one with another title and the file of the sample model, then the sample model is not added, and the imported model is as it was imported. It is not added later either. |
+| AC-SET-42 | SET-38, SET-44 | Given the third screen after a new folder, then it has "Not now" in place of "Cancel". When it is chosen, then a hint points to "Add". After closing it and loading the page again, there is none. When "Add folder" is opened from the menu, then it has its usual title and "Cancel", and no hint follows. |
 
 ## Decisions
 
+- **The first start asks how to begin** (user, 2026-12-28). So a folder chosen by mistake is noticed at once, and the next step fits
+  what the user wants to do. It has one question per screen, so that the text for the folder can fit the choice.
+- **Behind the first start is only a picture,** no temporary library (user, 2026-12-28). Nobody can add models to a folder that
+  disappears later, and nothing has to be cleaned up. Since nothing works without a library, it cannot be closed.
+- **Nothing in a collection is written before "Adopt".** So the last sentence of the welcome is true.
+- **The sample model comes last, and a 3DBenchy of the user takes priority** (user, 2026-12-28), since they may have changed theirs.
 - **The folder browser is part of 3D Butler,** since a page in a browser never learns the path of a folder that is chosen
   with the dialog of the system (ADR-0002). For files, the dialog of the system is used.
 - **A missing library folder is never created by itself,** since it is mostly on a drive that is not connected.
@@ -152,10 +236,12 @@ and can change this and a few other things in the settings.
 ## Out of scope
 
 - The downloadable applications and their installation: area "Distribution and test systems".
+- Proposing a folder for the library; choosing the appearance on the first start.
 - Several windows; remembering the size and place of the window.
 - A program for opening files, e.g. a slicer: files open in the program that the system has for them (FIL-10).
 - Refining the icon (SPEC-037).
 
 ## Open questions
 
-None. Q-470 to Q-477 were answered by the user (2026-12-26); see `specs/open-questions.md`.
+None. Q-470 to Q-477 were answered by the user (2026-12-26), Q-514, Q-515, Q-518 and Q-519 on 2026-12-28; see
+`specs/open-questions.md`.

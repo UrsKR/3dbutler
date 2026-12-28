@@ -1,4 +1,4 @@
-"""The first start: the kind of folder, and what follows it (specs/SPEC-069-first-start-dialog.md)."""
+"""The first start: the kind of folder, and what follows it (specs/areas/settings.md)."""
 
 import html
 import re
@@ -47,7 +47,7 @@ def add_folder(web, source, title, **more):
 # --- the choice (SET-35 to SET-37, SET-41) ------------------------------------------------------------------
 
 def test_the_first_screen(web):
-    """AC-8 of SPEC-069 (SET-29, SET-35)."""
+    """AC-SET-35 (SET-29, SET-35)."""
     page = dialog(web.get("/setup").text)
     assert re.findall(r'<a class="choice" href="([^"]*)"', page) == ["/setup?kind=new", "/setup?kind=collection"]
     assert EMPTY in page and COLLECTION in page and "Quit 3D Butler" in page
@@ -58,7 +58,7 @@ def test_the_first_screen(web):
 @pytest.mark.parametrize(("kind", "title"), [("new", "Choose a new or empty folder"),
                                              ("collection", "Choose the folder with your current collection")])
 def test_the_second_screen(web, library, config_dir, kind, title):
-    """AC-8 of SPEC-069 (SET-45); it is the same after a refusal (SET-33)."""
+    """AC-SET-35 (SET-45); it is the same after a refusal (SET-33)."""
     for page in (web.get(f"/setup?kind={kind}").text, save(web, "Models", kind).text):
         page = dialog(page)
         assert re.search(r'<h1 id="first-start-title">(.*?)</h1>', page).group(1) == title
@@ -70,14 +70,14 @@ def test_the_second_screen(web, library, config_dir, kind, title):
 
 @pytest.mark.parametrize("kind", ["", "other"])
 def test_without_a_choice(web, library, config_dir, kind):
-    """AC-8 of SPEC-069 (SET-35)."""
+    """AC-SET-35 (SET-35)."""
     answer = save(web, library, kind)
     assert answer.status_code == 400 and refusal(answer.text) == "Please choose what kind of folder it is."
     assert 'class="choice"' in answer.text and not library.exists() and not (config_dir / "settings.json").exists()
 
 
 def test_a_folder_with_models_is_not_empty(web, library, config_dir):
-    """AC-9 of SPEC-069 (SET-36, SET-41): already below the field, and when it is saved."""
+    """AC-SET-36 (SET-36, SET-41): already below the field, and when it is saved."""
     put(library, "Hook/hook.stl")
     answer = save(web, library, "new")
     assert answer.status_code == 400 and not (config_dir / "settings.json").exists()
@@ -88,13 +88,13 @@ def test_a_folder_with_models_is_not_empty(web, library, config_dir):
 
 
 def test_hidden_files_do_not_count(web, library):
-    """AC-9 of SPEC-069 (SET-36)."""
+    """AC-SET-36 (SET-36)."""
     put(library, ".DS_Store")
     assert message(web, library, "new") is None and save(web, library, "new").status_code == 303
 
 
 def test_what_is_no_collection(web, library, tmp_path):
-    """AC-10 of SPEC-069 (SET-37, SET-41, Q-519)."""
+    """AC-SET-37 (SET-37, SET-41, Q-519)."""
     empty, notes = tmp_path / "empty", tmp_path / "notes"
     empty.mkdir()
     put(notes, "notes.txt")
@@ -111,7 +111,7 @@ def test_what_is_no_collection(web, library, tmp_path):
 
 
 def test_a_collection_with_one_file_far_below(web, library):
-    """AC-10 of SPEC-069 (SET-37)."""
+    """AC-SET-37 (SET-37)."""
     put(library, "a/b/c/part.FCStd")
     assert save(web, library, "collection").status_code == 303
 
@@ -128,7 +128,7 @@ def test_the_settings_need_no_choice(web, library, tmp_path):
 # --- a new folder: "Add folder", then the sample model (SET-38, SET-42 to SET-44) ---------------------------
 
 def test_a_new_folder(web, library, config_dir):
-    """AC-4 of SPEC-069 (SET-32, SET-38, SET-42)."""
+    """AC-SET-32 (SET-32, SET-38, SET-42)."""
     answer = save(web, library, "new")
     assert answer.headers["location"] == "/?start=import"
     page = web.get("/?start=import").text
@@ -142,7 +142,7 @@ def test_a_new_folder(web, library, config_dir):
 
 
 def test_not_now(web, library, tmp_path):
-    """AC-15 of SPEC-069 (SET-38, SET-44): on every page of "Add folder"."""
+    """AC-SET-42 (SET-38, SET-44): on every page of "Add folder"."""
     source = tmp_path / "Downloads"
     put(source, "Hook/hook.stl")
     put(source, "Pot/pot.stl")
@@ -160,7 +160,7 @@ def test_not_now(web, library, tmp_path):
 
 
 def test_the_sample_after_an_import(web, library, tmp_path):
-    """AC-13 of SPEC-069 (SET-42)."""
+    """AC-SET-40 (SET-42)."""
     source = tmp_path / "Hook"
     put(source, "hook.stl")
     save(web, library, "new")
@@ -172,7 +172,7 @@ def test_the_sample_after_an_import(web, library, tmp_path):
 
 
 def test_no_sample_while_an_import_is_running(web, library, monkeypatch):
-    """AC-13 of SPEC-069 (SET-42)."""
+    """AC-SET-40 (SET-42)."""
     save(web, library, "new")
     state = web.app.state.butler
     monkeypatch.setattr(type(state), "import_running", lambda self: True)
@@ -184,7 +184,7 @@ def test_no_sample_while_an_import_is_running(web, library, monkeypatch):
 
 
 def test_the_sample_after_the_next_start(web, library, config_dir):
-    """AC-13 of SPEC-069 (SET-42)."""
+    """AC-SET-40 (SET-42)."""
     save(web, library, "new")
     web.get("/?start=import")
     again = client_for(config_dir)
@@ -199,7 +199,7 @@ def test_the_sample_after_the_next_start(web, library, config_dir):
     ("boat.url", b"[InternetShortcut]\nURL=https://3dbenchy.com\n", "Little boat"),
 ])
 def test_the_users_own_benchy_takes_priority(web, library, tmp_path, name, content, title):
-    """AC-14 of SPEC-069 (SET-43): the same title, file or source link."""
+    """AC-SET-41 (SET-43): the same title, file or source link."""
     source = tmp_path / "Mine"
     source.mkdir()
     (source / name).write_bytes(content)
@@ -257,7 +257,7 @@ def collection(library):
 
 
 def test_adopting_the_collection(web, collection):
-    """AC-11 of SPEC-069 (SET-39)."""
+    """AC-SET-38 (SET-39)."""
     before = snapshot(collection)
     assert save(web, collection, "collection").headers["location"] == "/?start=adopt"
     page = web.get("/?start=adopt").text
@@ -277,7 +277,7 @@ def test_adopting_the_collection(web, collection):
 
 
 def test_not_adopting_the_collection(web, collection):
-    """AC-12 of SPEC-069 (SET-40)."""
+    """AC-SET-39 (SET-40)."""
     before = snapshot(collection)
     save(web, collection, "collection")
     page = web.get("/").text
@@ -296,7 +296,7 @@ def test_one_model_to_adopt(web, library):
 
 
 def test_a_collection_of_3d_butler(web, library):
-    """AC-12 of SPEC-069 (SET-40), GDE-07: shown at once, and without a sample."""
+    """AC-SET-39 (SET-40), GDE-07: shown at once, and without a sample."""
     make_model(library, "Home/Hook")
     before = snapshot(library)
     save(web, library, "collection")

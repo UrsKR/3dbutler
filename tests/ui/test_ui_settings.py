@@ -132,7 +132,7 @@ def hint(page):
 
 
 def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
-    """AC-1 of SPEC-069 (SET-29, SET-30)."""
+    """AC-SET-29 (SET-29, SET-30)."""
     page.goto(serve())
     expect(welcome(page)).to_be_visible()
     expect(page.locator("dialog")).to_be_focused()  # Q-518: neither choice looks selected
@@ -155,7 +155,7 @@ def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
 
 
 def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
-    """AC-3 of SPEC-069 (SET-31): on both screens; what was typed stays, too."""
+    """AC-SET-31 (SET-31): on both screens; what was typed stays, too."""
     page.goto(serve())
     for _ in range(3):
         page.keyboard.press("Escape")
@@ -180,7 +180,7 @@ def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
 
 
 def test_quitting_on_the_first_start(page, serve, tmp_path):
-    """AC-2 and AC-3 of SPEC-069 (SET-30, SET-31): nothing was written."""
+    """AC-SET-30 and AC-SET-31 (SET-30, SET-31): nothing was written."""
     page.goto(serve())
     leave = welcome(page).get_by_role("button", name="Quit 3D Butler")
     assert leave.bounding_box()["x"] - welcome(page).bounding_box()["x"] < 40  # on the left
@@ -213,7 +213,7 @@ def test_the_first_start_after_an_interruption(page, serve):
 
 
 def test_a_folder_with_models_on_the_first_start(page, serve, tmp_path):
-    """AC-12 of SPEC-069 (SET-32, SET-40): managed with 3D Butler before, so nothing is asked."""
+    """AC-SET-39 (SET-32, SET-40): managed with 3D Butler before, so nothing is asked."""
     for name in ("Hook", "Pot"):
         make_model(tmp_path / "Models", f"Home/{name}")
     page.goto(serve())
@@ -225,7 +225,7 @@ def test_a_folder_with_models_on_the_first_start(page, serve, tmp_path):
 
 
 def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
-    """AC-5 of SPEC-069 (SET-33)."""
+    """AC-SET-33 (SET-33)."""
     file = tmp_path / "notes.txt"
     file.write_text("x")
     page.goto(serve())
@@ -238,7 +238,7 @@ def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
 
 
 def test_the_folder_browser_on_the_first_start(page, serve, tmp_path):
-    """AC-6 of SPEC-069 (SET-45)."""
+    """AC-SET-34 (SET-45)."""
     page.goto(serve())
     choose(page, NEW, tmp_path)
     page.get_by_role("button", name="Choose ...").click()
@@ -311,7 +311,7 @@ def test_the_picture_behind_the_first_start(page, serve, tmp_path):
 
 
 def test_one_question_per_screen(page, serve, tmp_path):
-    """AC-8 of SPEC-069 (SET-35, SET-45): the choice leads straight on, "Back" to the choice."""
+    """AC-SET-35 (SET-35, SET-45): the choice leads straight on, "Back" to the choice."""
     page.goto(serve())
     for kind in (NEW, COLLECTION):
         expect(page.get_by_label("Library folder", exact=True)).to_have_count(0)
@@ -327,7 +327,7 @@ def test_one_question_per_screen(page, serve, tmp_path):
 
 
 def test_a_folder_for_the_other_choice(page, serve, tmp_path):
-    """AC-9 of SPEC-069 (SET-41): said below the field, before anything is saved."""
+    """AC-SET-36 (SET-41): said below the field, before anything is saved."""
     put(tmp_path / "Models", "Hook/hook.stl")
     page.goto(serve())
     choose(page, NEW, tmp_path / "Models")
@@ -345,7 +345,7 @@ def test_a_folder_for_the_other_choice(page, serve, tmp_path):
 
 @pytest.mark.parametrize("way", ["button", "Escape"])
 def test_not_now_after_the_first_start(page, serve, tmp_path, way):
-    """AC-4 and AC-15 of SPEC-069 (SET-32, SET-38, SET-42, SET-44)."""
+    """AC-SET-32 and AC-SET-42 (SET-32, SET-38, SET-42, SET-44)."""
     url = serve()
     page.goto(url)
     choose(page, NEW, tmp_path / "Models")
@@ -400,7 +400,7 @@ def test_opening_add_closes_the_hint(page, serve, tmp_path):
 
 @pytest.mark.parametrize("several", [False, True])
 def test_importing_after_the_first_start(page, serve, tmp_path, several):
-    """AC-13 of SPEC-069 (SET-42): a single model, and a list, which has a page of its own."""
+    """AC-SET-40 (SET-42): a single model, and a list, which has a page of its own."""
     source = tmp_path / "Downloads"
     put(source, "Hook/hook.stl", "Pot/pot.stl")
     page.goto(serve())
@@ -428,7 +428,7 @@ def collection(tmp_path):
 
 
 def test_adopting_after_the_first_start(page, serve, collection):
-    """AC-11 of SPEC-069 (SET-39)."""
+    """AC-SET-38 (SET-39)."""
     before = snapshot(collection)
     page.goto(serve())
     choose(page, COLLECTION, collection)
@@ -447,7 +447,7 @@ def test_adopting_after_the_first_start(page, serve, collection):
 
 @pytest.mark.parametrize("way", ["button", "Escape"])
 def test_adopting_later(page, serve, collection, way):
-    """AC-12 of SPEC-069 (SET-40)."""
+    """AC-SET-39 (SET-40)."""
     before = snapshot(collection)
     page.goto(serve())
     choose(page, COLLECTION, collection)

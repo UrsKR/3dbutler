@@ -38,10 +38,10 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-05 | Esc does what "Cancel" does, or "Close", "Back" or "Stop" in its place. A dialog closes at once; what was entered is lost without a question. "Edit files" differs (INE-19). | Must |
+| DLG-05 | Esc does what "Cancel" does, or "Close", "Back" or "Stop" in its place. A dialog closes at once; what was entered is lost without a question. "Edit files" differs (INE-19), and the first two screens of the first start cannot be closed (SET-31). | Must |
 | DLG-06 | Esc only closes what is on top: first a list of suggestions, a panel, a menu or the folder browser, then the dialog, then the box. | Must |
 | DLG-07 | Cmd+Enter on macOS, Ctrl+Enter on Windows and Linux, presses the main button of the dialog on top, also from within a text field and also for deleting. It never does more than the button: if this is disabled, nothing happens, and questions are still asked. | Must |
-| DLG-11 | Both keys also work on the first start page, when splitting and combining, in "What is this folder?" and in the list of folders to import. | Must |
+| DLG-11 | Both keys also work when splitting and combining, in "What is this folder?" and in the list of folders to import. On the first start, Cmd+Enter or Ctrl+Enter also presses "Continue". | Must |
 | DLG-08 | The buttons show their keys as the system writes them: "⌘↩" or "Ctrl+Enter", and "Esc". Screen readers get them as keys, not as part of the name. | Must |
 | DLG-17 | The deciding buttons are at the end on the right, first "Cancel", then the main button. Other actions are on the left; only "Later" in "What is this folder?" is between the two. | Must |
 
@@ -108,7 +108,7 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GDE-07 | If the library folder chosen on first start is new or empty, the sample model is added without asking. The first start page announces it, and the box of the overview mentions it as long as the model exists. Hidden files and system files do not count. If the folder holds anything else, if the library is changed later, or in a run with `--library`, there is no sample. | Must |
+| GDE-07 | If the library folder chosen on first start is new or empty, the sample model is added without asking, once models were imported or "Add folder" was left (SET-42), unless the user has a 3DBenchy (SET-43). The first start announces it, and the box of the overview mentions it as long as the model exists. Hidden files and system files do not count. If the folder holds anything else, if the library is changed later, or in a run with `--library`, there is no sample. | Must |
 | GDE-08 | The sample model has one 3MF file, unchanged from its publisher, and every field is filled (see below). It is part of 3D Butler; adding it needs no internet access. | Must |
 | GDE-09 | It is an ordinary model that can be edited, moved and deleted. 3D Butler never adds it again. | Must |
 | GDE-11 | If it cannot be written, the library is opened all the same, and a message says why. | Must |
@@ -196,19 +196,19 @@ what has changed.
 | AC-DLG-10 | DLG-16 | Given a window 420 pixels wide, then no dialog scrolls sideways, and the main button of each is visible. |
 | AC-DLG-11 | DLG-12 | Given JavaScript is off, when "Settings" is chosen, then the settings are shown as a page and can be saved. |
 | AC-DLG-12 | DLG-06 | Given the folder browser over the settings, when Esc is pressed, then only the folder browser closes. Given a box and an open panel, the first Esc closes the panel and the second the box. |
-| AC-DLG-13 | DLG-07, DLG-11 | Given the first start page with a path, when Cmd+Enter or Ctrl+Enter is pressed, then it is saved. The same goes for "Split", "Combine", "Continue" and "Import selected folders". Holding the key does nothing more. |
+| AC-DLG-13 | DLG-07, DLG-11 | Given the first start with a path, when Cmd+Enter or Ctrl+Enter is pressed, then it is saved. The same goes for "Split", "Combine", "Continue" and "Import selected folders". Holding the key does nothing more. |
 | AC-DLG-14 | DLG-08, DLG-17 | Given the settings, then "Cancel" with "Esc" is to the left of "Save" with "⌘↩" on macOS and "Ctrl+Enter" on Windows and Linux. For a screen reader, the button is called "Save". |
 | AC-DLG-15 | APR-01, APR-02 | Given settings without a choice and a dark system, then every page is dark. When the system becomes light, then the open page does, too. |
 | AC-DLG-16 | APR-01, APR-05 | Given "Dark" was saved and a light system, then every page is dark from the start, also in another browser. |
 | AC-DLG-17 | APR-04 | Given light or dark, when the main pages, the dialogs and the boxes are measured, then the contrast of every text is at least 4.5:1. |
 | AC-DLG-18 | APR-06 | Given a card of a group with three members, then "Group · 3 members" is a chip as wide as its text. |
-| AC-DLG-19 | GDE-01, GDE-03, GDE-07, GDE-08 | Given a first start with a new or empty folder, then the overview shows its box with the sentence about 3DBenchy, and the library holds it in 3D Printing / Benchmarks with all fields. The box does not come back by itself. |
+| AC-DLG-19 | GDE-01, GDE-03, GDE-07, GDE-08 | Given a first start with a new or empty folder, when "Add folder" was left with "Not now", then the overview shows its box with the sentence about 3DBenchy, and the library holds it in 3D Printing / Benchmarks with all fields. The box does not come back by itself. |
 | AC-DLG-20 | GDE-01 | Given a new user has closed the first box, then the first page of a model shows its box, and the next one does not, also after a restart. Given settings of an older version, no box appears by itself. |
 | AC-DLG-21 | GDE-02 | When "How this page works" is chosen on the overview, on the page of "Hook" and on that of the group "Shelf", then each shows its box. The keywords page and the settings have no such link. |
 | AC-DLG-22 | GDE-13, GDE-05 | Given the box of "Hook", then all places that can be edited are highlighted. After editing the creator, the box is still there. After "Close", nothing is highlighted. |
 | AC-DLG-23 | GDE-14 | Given the box of "Hook", when "How your library is organized" and then "Back to the model" are chosen, then the page of "Hook" is shown with its box. The same goes for a group with "Back to the group". |
 | AC-DLG-24 | GDE-14 | Given a library without the sample model, then "Show me a model" opens the first model by title. In an empty library, there is no such link. |
-| AC-DLG-25 | GDE-07 | Given a first start with a folder that holds a model or a text file, then nothing is added. The same goes for a library that is changed to an empty folder later. |
+| AC-DLG-25 | GDE-07 | Given a first start with a folder that holds a model, then no sample model is added. The same goes for a library that is changed to an empty folder later. |
 | AC-DLG-26 | GDE-09 | Given the sample model is deleted, when 3D Butler is started again or the library is rescanned, then it stays gone. |
 | AC-DLG-27 | GDE-11 | Given the sample model cannot be written, then the overview is shown with the reason, and nothing of it is left in the library. |
 | AC-DLG-28 | NEW-01, NEW-02 | Given 1.1.0 was seen last and 1.3.0 is started, then the dialog shows 1.3.0 and then 1.2.0. After closing it, also with Esc, it does not appear again. |

@@ -48,7 +48,7 @@ readable files. So the collection can be used, moved and backed up without 3D Bu
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| LIB-12 | Starting, looking around and closing change nothing in the library. Files are only added, renamed, moved or deleted when the user asks for it. A rescan writes no more than records for new models, part names for files in sub-folders, and removes empty groups. On the first start, an empty library folder gets a sample model (area "Guidance"). | Must |
+| LIB-12 | Starting, looking around and closing change nothing in the library. Files are only added, renamed, moved or deleted when the user asks for it. A rescan writes no more than records for new models, part names for files in sub-folders, and removes empty groups. After the first start with a new or empty folder, a sample model is added (GDE-07). | Must |
 | LIB-04 | In the library, 3D Butler keeps its own data in three kinds of visible, readable files: records, group records and `3dbutler-ignore.json`, which notes what the user wants ignored or kept separate (area "What a folder is"). They are the only source of this data. | Must |
 | LIB-09 | Thumbnails and other data that can be made again are kept outside the library. | Must |
 | LIB-05 | A folder or file named after a title gets the title as typed. Characters that are not allowed on macOS, Windows or Linux (`/ \ : * ? " < > \|` and control characters) become "-", spaces and dots at the start and end are left out, and names reserved on Windows (e.g. `CON`) get a "_" at the end. If the folder for a new model or group exists already, " (2)", " (3)" and so on is added. | Must |
