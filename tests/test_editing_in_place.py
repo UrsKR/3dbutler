@@ -184,6 +184,6 @@ def test_a_malformed_setting_counts_as_off(config_dir, library, value):
 
 def test_the_pen_is_bundled(web):
     """INE-14: local pictures for normal and dense screens."""
-    for name in ("pen.png", "pen-2x.png"):
+    for name in ("pen.png", "pen-2x.png", "pen-off.png", "pen-off-2x.png"):
         answer = web.get(f"/static/{name}")
         assert answer.status_code == 200 and answer.headers["content-type"] == "image/png"

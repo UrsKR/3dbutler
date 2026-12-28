@@ -1,5 +1,4 @@
 {# What the pages of models and groups show of their files. Import with context: the macros use what the page knows. #}
-{% from "_icons.html" import automatic_thumbnail_icon, edit_icon, folder_icon, open_icon, preview_icon, thumbnail_badge_icon, use_as_thumbnail_icon %}
 {% from "_tidy_name.html" import tidy_name %}
 
 {# DET-18: the page of a model keeps its grouping by part; on the page of a group, "group" is the group #}
@@ -10,7 +9,7 @@
 <form method="post" action="{{ entry.url }}/thumbnail-file" class="inline">
         <input type="hidden" name="name" value="{{ file.name }}">
         {{ keep_grouping() }}
-        <button type="submit" class="icon-link" aria-label="Use {{ label }} as thumbnail" title="Use {{ label }} as thumbnail">{{ use_as_thumbnail_icon() }}</button>
+        <button type="submit" class="icon-link" aria-label="Use {{ label }} as thumbnail" title="Use {{ label }} as thumbnail">{{ icon("image") }}</button>
       </form>
 {%- endmacro %}
 
@@ -18,16 +17,16 @@
 {% macro file_tools(entry, order_note="") -%}
 {% set order = automatic_order ~ order_note %}
 <div class="files-tools">
-  <a class="icon-link" href="{{ entry.url }}/edit" aria-label="Edit files" title="Edit files" data-dialog>{{ edit_icon() }}</a>{# DET-11, INE-09 #}
+  <a class="icon-link" href="{{ entry.url }}/edit" aria-label="Edit files" title="Edit files" data-dialog>{{ icon("pencil") }}</a>{# DET-11, INE-09 #}
   {% if thumbnail_file %}{# PRV-15 #}
   {% if thumbnail_chosen %}
   <form method="post" action="{{ entry.url }}/thumbnail-file" class="inline">
     <input type="hidden" name="name" value="">{% if shown or shown_picture %}<input type="hidden" name="shown" value="{{ (shown or shown_picture).name }}">{% endif %}
     {{ keep_grouping() }}
-    <button type="submit" class="icon-link auto-thumbnail" aria-label="Choose the thumbnail automatically ({{ order }})" title="Choose the thumbnail automatically ({{ order }})">{{ automatic_thumbnail_icon() }}</button>
+    <button type="submit" class="icon-link auto-thumbnail" aria-label="Choose the thumbnail automatically ({{ order }})" title="Choose the thumbnail automatically ({{ order }})">{{ picture_icon("bot") }}</button>
   </form>
   {% else %}
-  <span class="auto-thumbnail active" role="img" aria-label="The thumbnail is chosen automatically: {{ order }}" title="The thumbnail is chosen automatically: {{ order }}">{{ automatic_thumbnail_icon() }}</span>
+  <span class="auto-thumbnail active" role="img" aria-label="The thumbnail is chosen automatically: {{ order }}" title="The thumbnail is chosen automatically: {{ order }}">{{ picture_icon("bot") }}</span>
   {% endif %}
   {% endif %}
 </div>
@@ -36,18 +35,18 @@
 {% macro show_folder(entry, what) -%}
 <form method="post" action="{{ entry.url }}/file-action" class="inline reveal">
   <input type="hidden" name="name" value="">
-  <button type="submit" name="action" value="reveal" class="icon-link prominent" aria-label="Show {{ what }} in file manager" title="Show {{ what }} in file manager">{{ folder_icon() }}</button>
+  <button type="submit" name="action" value="reveal" class="icon-link prominent" aria-label="Show {{ what }} in file manager" title="Show {{ what }} in file manager">{{ icon("folder-open", 20) }}</button>
 </form>
 {%- endmacro %}
 
 {# The buttons in the row of a file; display: its name without the folder of a member #}
 {% macro file_actions(entry, f, display, badge) -%}
-{% if thumbnail_file and thumbnail_file.name == f.name %}<span class="thumb-badge" role="img" aria-label="{{ badge }}" title="{{ badge }}">{{ thumbnail_badge_icon() }}</span>{% endif %}
-{% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == f.name) or (shown_picture and shown_picture.name == f.name) %} aria-current="true"{% endif %} aria-label="Preview {{ display }}" title="Preview {{ display }}">{{ preview_icon() }}</a>{% endif %}
+{% if thumbnail_file and thumbnail_file.name == f.name %}<span class="thumb-badge" role="img" aria-label="{{ badge }}" title="{{ badge }}">{{ picture_icon("check", width=5.5) }}</span>{% endif %}
+{% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == f.name) or (shown_picture and shown_picture.name == f.name) %} aria-current="true"{% endif %} aria-label="Preview {{ display }}" title="Preview {{ display }}">{{ icon("box") }}</a>{% endif %}
 {% if f.name in tidy %}{{ tidy_name(entry.url, f, tidy[f.name], tidied_along.get(f.name)) }}{% endif %}{# TDY-04, TDY-05 #}
 <form method="post" action="{{ entry.url }}/file-action" class="inline">
   <input type="hidden" name="name" value="{{ f.name }}">
-  {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="icon-link" aria-label="Open {{ display }}" title="Open {{ display }}">{{ open_icon() }}</button>{% endif %}
+  {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="icon-link" aria-label="Open {{ display }}" title="Open {{ display }}">{{ icon("square-arrow-out-up-right") }}</button>{% endif %}
 </form>
 {%- endmacro %}
 

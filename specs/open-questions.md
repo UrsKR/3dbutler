@@ -170,6 +170,8 @@ affected spec. Answered questions stay here for traceability.
 | Q-504 | SPEC-064 | Which source links count as the same address? | Differences in `http` or `https`, "www.", capital letters in the host, a slash at the end and everything from "#" on are ignored. What follows "?" counts, as some sites name the model there. | OK (user, 2026-12-28). ADD-52 |
 | Q-505 | SPEC-064 | Where does the link to the model that is there open? | In a new tab, or from the window in the default browser. In the same window, the files and texts entered would be lost. | OK, with a short note or an icon next to the link (user, 2026-12-28). ADD-57 |
 | Q-506 | SPEC-064 | Is a folder in the list that seems to be in the library ticked at first? | No. The user ticks it to import it anyway, without a further question. | OK (user, 2026-12-28). ADD-58 |
+| Q-507 | areas/guidance.md | Which icon of Lucide replaces which icon of today? | The table in the spec. | OK, with `folder-up` for the folder above (user, 2026-12-28). ICO-01 |
+| Q-508 | areas/guidance.md | The picture of a model without a thumbnail has too little contrast in light (2.8:1), as it has one fixed gray for both appearances. | It gets a color for each appearance. | OK (user, 2026-12-28). ICO-03 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

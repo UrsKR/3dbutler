@@ -1,7 +1,6 @@
 {# The preview on the page of a model or group (PRV-01, PRV-03, PRV-06, PRV-07, PRV-11, DET-03,
    GRP-14). entry: the model or group; shown_label and picture_label: the name of the shown file, for a
    part-named file its part name (PNF-05). #}
-{% from "_icons.html" import reset_view_icon %}
 {% from "_files.html" import use_as_thumbnail with context %}
   {% if shown and is_image(shown.name) %}{# IMG-05, IMG-06 #}
   <section class="viewer picture-view image-view" aria-label="Preview image">
@@ -26,7 +25,7 @@
       {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
       {{ use_as_thumbnail(entry, shown, shown_label) }}
       {% endif %}
-      <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view">{{ reset_view_icon() }}</button>
+      <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view">{{ icon("rotate-ccw") }}</button>
     </div>
   </section>
   {% elif shown_picture %}{# FCP-02, FCP-03, PRV-11 #}

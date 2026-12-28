@@ -48,7 +48,7 @@ and can change this and a few other things in the settings.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | SET-09 | "Choose ..." opens the folder browser, here and in "Add folder". It takes the chosen folder over into the field; "Cancel" leaves the field as it was. | Must |
-| SET-11 | It starts with the folder in the field, if there is one, otherwise with the home folder. The home folder and "/", on Windows every drive, can be reached with one click. An arrow button with the name "Up" leads to the folder above. | Should |
+| SET-11 | It starts with the folder in the field, if there is one, otherwise with the home folder. The home folder and "/", on Windows every drive, can be reached with one click. A button with an icon and the name "Up" leads to the folder above. | Should |
 | SET-14 | It lists only folders, ignoring case in their order. Hidden ones are listed only with "Show hidden folders". If a folder cannot be read, it says so. | Must |
 | SET-18 | "New folder" creates a folder in the one that is shown, and then shows it (AC-DLG-06). | Should |
 

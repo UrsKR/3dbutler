@@ -24,6 +24,7 @@ The full license text follows below.
 Bundled third-party files keep their own licenses:
 
 - three.js (MIT License): `src/threedbutler/web/static/vendor/three/LICENSE`
+- Lucide icons (ISC License, partly MIT License): `src/threedbutler/web/static/vendor/lucide/LICENSE`
 - htmx (Zero-Clause BSD): `src/threedbutler/web/static/vendor/htmx.LICENSE`
 - The sample model 3DBenchy by Daniel Norée and Paulo Kiefe (CC0 1.0): `src/threedbutler/sample/3DBenchy.3mf`,
   see https://www.3dbenchy.com/license/

@@ -23,6 +23,11 @@
     return node;
   }
 
+  /** ICO-01: an icon that base.html offers. */
+  function icon(name) {
+    return document.getElementById("icons").content.querySelector(`[data-icon="${name}"]`).cloneNode(true);
+  }
+
   function panelButton(className, label) {
     return element("button", { type: "button", class: className, "aria-label": label, "aria-haspopup": "dialog",
                                "aria-expanded": "false" });
@@ -54,5 +59,5 @@
     status.classList.toggle("path-error", Boolean(text));
   }
 
-  Object.assign(window.threedbutler, { element, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED });
+  Object.assign(window.threedbutler, { element, icon, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED });
 })();

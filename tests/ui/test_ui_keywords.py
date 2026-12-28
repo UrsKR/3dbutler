@@ -127,7 +127,7 @@ def test_add_keeps_filter_and_scroll(page, live_cards):
     expect(box).to_be_visible()
     box.get_by_role("combobox", name="Add keywords").fill("kitchen")
     page.keyboard.press("Enter")
-    expect(box.locator(".chip")).to_have_text(["gift×", "kitchen×"])
+    expect(box.locator(".chip")).to_have_text(["gift", "kitchen"])
     expect(card(page, "Lid rack").locator(".keywords-button .chip")).to_have_text(["gift", "kitchen"])
     assert read_sidecar(library / "Home" / "Lid rack").keywords == ["gift", "kitchen"]
     expect(page).to_have_url(f"{url}/?cat=Home")
@@ -167,12 +167,12 @@ def test_change_elsewhere(page, live_cards):
     keywords_button(page, "Lid rack").click()
     box = panel(page, "Lid rack")
     expect(box.get_by_role("status")).to_contain_text("changed elsewhere")
-    expect(box.locator(".chip")).to_have_text(["by hand×"])
+    expect(box.locator(".chip")).to_have_text(["by hand"])
     change_by_hand(library, ["again by hand"])
     box.get_by_role("combobox", name="Add keywords").fill("new")
     page.keyboard.press("Enter")
     expect(box.get_by_role("status")).to_contain_text("Nothing was saved")
-    expect(box.locator(".chip")).to_have_text(["again by hand×"])
+    expect(box.locator(".chip")).to_have_text(["again by hand"])
     assert read_sidecar(library / "Home" / "Lid rack").keywords == ["again by hand"]
 
 
@@ -196,7 +196,7 @@ def test_comma_and_suggestions(page, live_cards):
     field = panel(page, "Battery stand").get_by_role("combobox", name="Add keywords")
     expect(field).to_have_attribute("list", "keyword-suggestions")
     field.press_sequentially("KITCHEN,")
-    expect(panel(page, "Battery stand").locator(".chip")).to_have_text(["kitchen×"])  # the library's spelling
+    expect(panel(page, "Battery stand").locator(".chip")).to_have_text(["kitchen"])  # the library's spelling
     expect(field).to_have_value("")
     assert read_sidecar(library / "Home" / "Battery stand").keywords == ["kitchen"]
 
@@ -217,6 +217,11 @@ def test_group_keywords_react_in_red(page, live_cards):
     url, _ = live_cards
     page.goto(f"{url}/?view=grid")
     keywords = card(page, "Gear Kit").locator(".group-keywords")
+    pointer = "e => getComputedStyle(e).cursor"
+    assert "pen-off.png" in keywords.evaluate(pointer)
+    page.evaluate("document.documentElement.setAttribute('data-system-cursor', '')")  # INE-15
+    assert keywords.evaluate(pointer) == "not-allowed"
+    page.evaluate("document.documentElement.removeAttribute('data-system-cursor')")
     expect(keywords).to_have_attribute("title", "Keywords of a group come from its members; edit them on the members' pages.")
     before = keywords.evaluate("e => getComputedStyle(e).backgroundColor")
     keywords.hover()

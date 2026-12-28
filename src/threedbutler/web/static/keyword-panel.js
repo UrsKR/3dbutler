@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const { element, panelButton, removePanel, NOT_SAVED } = window.threedbutler;
+  const { element, icon, panelButton, removePanel, NOT_SAVED } = window.threedbutler;
   let open = null;  // {container, button, panel, list, input, status, url, title, fingerprint, keywords}
 
   function chipsOf(keywords, small) {
@@ -43,8 +43,10 @@
     const { list, keywords } = state;
     list.replaceChildren(...keywords.map((keyword) => {
       const item = element("li", { class: "chip keyword" }, keyword);
-      item.append(element("button", { type: "button", class: "chip-remove", "data-keyword": keyword,
-                                      "aria-label": `Remove ${keyword}` }, "×"));
+      const remove = element("button", { type: "button", class: "chip-remove", "data-keyword": keyword,
+                                         "aria-label": `Remove ${keyword}` });
+      remove.append(icon("x"));
+      item.append(remove);
       return item;
     }));
     showOnButton(state.button, keywords);

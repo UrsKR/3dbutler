@@ -29,7 +29,7 @@ A category says where a model is stored. Keywords say what else there is to know
 | KWO-01 | On the cards and rows of the overview and on the page of a model, the keywords are edited in place (area "Editing in place"). The panel shows the keywords, each with a button to remove it, and a field to add some. It has no "Save" and "Cancel". | Must |
 | KEY-04 | While typing, the keywords used in the library are suggested. Enter or a comma adds the keyword; several can be added at once, separated by commas. Text left in the field is added when the panel is closed by a click elsewhere; Esc discards it. | Must |
 | KWO-02 | Every change is saved at once; only the keywords are changed. If the record was changed elsewhere meanwhile, nothing is saved, and the panel says so and shows the present keywords (MOD-09). | Must |
-| KWO-09 | The keywords of a group are those of its members and cannot be edited there. A tooltip says so, and the background turns light red under the pointer, not light blue as for a model. | Must |
+| KWO-09 | The keywords of a group are those of its members and cannot be edited there. A tooltip says so, the pointer is a crossed-out pen, with "Force system cursor" (INE-15) the system's sign for "not allowed", and the background turns light red, not light blue as for a model. | Must |
 
 ### The Keywords page
 
@@ -54,7 +54,7 @@ A category says where a model is stored. Keywords say what else there is to know
 | AC-KEY-05 | KWO-01, KWO-02 | Given the overview, when "kitchen" is added on the card "Lid rack", then the card and the record have it. When "gift" is removed there, it is gone from both. |
 | AC-KEY-06 | KWO-01 | Given the page of "Lid rack" with "gift", when the user clicks "gift" and adds "kitchen", then the page shows both without being loaded again. |
 | AC-KEY-07 | KWO-02 | Given the record was changed by hand after the overview was loaded, when the panel is opened, then it shows the present keywords and says that they were changed elsewhere. Given it was changed while the panel is open, when a keyword is added, then nothing is overwritten, and the panel says so. |
-| AC-KEY-10 | KWO-09 | Given the group "Gear Kit", whose member has "gears", when the pointer is over "gears" on its card, then the tooltip says that keywords come from the members, and a click opens nothing. |
+| AC-KEY-10 | KWO-09 | Given the group "Gear Kit", whose member has "gears", when the pointer is over "gears" on its card, then the pointer is a crossed-out pen, the tooltip says that keywords come from the members, and a click opens nothing. |
 | AC-KEY-11 | KEY-05 | Given "wall" on one model and on two members of a group, then the Keywords page shows "3 models". The link leads to the overview with the model and the group, where the side bar says "wall 2". |
 | AC-KEY-12 | KEY-06, KEY-11, INE-25 | Given 5 models with "gridfnity", when the user clicks it, types "gridfinity" and presses Enter, then all 5 records say "gridfinity", and the page says "Renamed “gridfnity” to “gridfinity” in 5 models.". |
 | AC-KEY-13 | KEY-07 | Given model A with "gridfnity" and "gridfinity" and model B with "gridfnity", when "gridfnity" is renamed to "gridfinity", then both have "gridfinity" once. The same happens when it is renamed to "GridFinity". |

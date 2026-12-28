@@ -30,7 +30,7 @@
       <table class="part-table">
         <tbody>
           {% for f in files %}
-          <tr><td>{{ f.name }}</td><td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td></tr>
+          <tr><td>{{ f.name }}</td><td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}">{{ icon("trash-2") }}</button></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -49,7 +49,7 @@
             <td><input name="part_name" value="{{ values.parts.get(f.name) or '' }}" aria-label="Part name for {{ f.name }}"
                        autocomplete="off"{% if loop.first %} autofocus{% endif %}{% if problem %} aria-invalid="true"{% endif %} aria-describedby="part-error-{{ loop.index }}">
               <p class="part-error" id="part-error-{{ loop.index }}">{{ problem or '' }}</p></td>
-            <td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>
+            <td class="file-actions"><button type="submit" form="delete-file" name="name" value="{{ f.name }}" class="icon-link delete-file" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}">{{ icon("trash-2") }}</button></td>
           </tr>
           {% endfor %}
         </tbody>

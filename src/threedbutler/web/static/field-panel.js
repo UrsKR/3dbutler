@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const { element, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED } = window.threedbutler;
+  const { element, icon, panelButton, editPanel, removePanel, sayProblem, CHANGED, NOT_SAVED } = window.threedbutler;
   const details = document.querySelector(".details[data-url]");
   if (!details) return;
   const FIELDS = {
@@ -21,7 +21,6 @@
     description: { label: "Description", rows: 8 },
   };
   const PARTS = [".record-info", ".more-info"];  // what shows the fields and the time of the change
-  const PEN = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M11.3 1.7a1.5 1.5 0 0 1 2.1 0l.9.9a1.5 1.5 0 0 1 0 2.1L5.6 13.4 2 14l.6-3.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10 3l3 3" stroke="currentColor" stroke-width="1.4"/></svg>';
   let open = null;  // {field, button, panel, input, status, save, stored, fingerprint, saving}
 
   function labelButton(field, content) {
@@ -29,7 +28,7 @@
     const button = panelButton("field-label", `${action} ${details.dataset.title}`);
     button.dataset.edits = field;
     button.append(content);
-    if (typeof content === "string") button.insertAdjacentHTML("beforeend", PEN);  // INE-02: shown on hover
+    if (typeof content === "string") button.append(icon("pencil"));  // INE-02: shown on hover
     return button;
   }
 

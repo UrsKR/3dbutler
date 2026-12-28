@@ -46,6 +46,7 @@
   --category-bg: #4a3b16;
   --glow-line: #8a929c;
   --thumb-bg: #2a2e35;
+  --no-picture: url("placeholder-dark.svg");
   --backdrop: rgba(0, 0, 0, .6);
   color-scheme: dark;
 }
@@ -70,6 +71,7 @@
     --category-bg: #4a3b16;
     --glow-line: #8a929c;
     --thumb-bg: #2a2e35;
+    --no-picture: url("placeholder-dark.svg");
     --backdrop: rgba(0, 0, 0, .6);
     color-scheme: dark;
   }
@@ -258,7 +260,7 @@ dialog.picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .picker-list { list-style: none; margin: .5rem 0; padding: 0; max-height: 50vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
 .picker-entry { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); padding: .35rem .6rem; background: none; }
 .picker-entry:hover { background: var(--accent-soft); }
-.picker-entry.directory::before { content: "\25B8  "; color: var(--muted); }
+.picker-entry svg { margin-right: .5rem; vertical-align: -3px; color: var(--muted); }
 .picker-entry[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .picker-error { color: var(--error); font-size: .85rem; min-height: 1em; margin: 0; }
 .picker-buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
@@ -329,6 +331,18 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .file-actions { white-space: nowrap; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+img[src*="/placeholder.svg"] { content: var(--no-picture, normal); }  /* ICO-03 */
+/* ICO-01: the chevron of menus and of what can be collapsed */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before, .section-toggle::before, details.menu > summary::after {
+  content: ""; flex: none; display: inline-block; width: 1rem; height: 1rem; background: currentColor;
+  mask: url("vendor/lucide/chevron-down.svg") center / contain no-repeat; forced-color-adjust: none; }
+summary::before, .section-toggle::before { vertical-align: -.2em; margin: 0 .25rem 0 -.15rem; transition: transform .15s; }
+details:not([open]) > summary::before, .section-toggle[aria-expanded="false"]::before { transform: rotate(-90deg); }
+details.menu > summary::before { content: none; }
+.members .member > summary::before { align-self: center; margin-right: 0; }
+
 /* Single file list with group rows (DET-04, DET-11) */
 .files-header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.5rem 0 .5rem; }
 .files-header h2 { margin: 0; }
@@ -338,8 +352,6 @@ button.small { padding: .15rem .5rem; font-size: .8rem; }
 .details .files tbody + tbody tr.group-row th { border-top: 1px solid var(--line); }
 /* COL-01: a file section's heading row as its toggle; collapsed sections show only that row */
 .files .section-toggle { all: unset; max-width: 100%; overflow-wrap: anywhere; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
-.files .section-toggle::before { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .15rem .15rem 0; transition: transform .15s; }
-.files .section-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); margin: 0 .15rem 0 0; }
 .files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .files tbody.collapsed tr:not(.group-row) { display: none; }
 /* PNF-03: a part name in place of a file name; the file name is its tooltip */
@@ -457,9 +469,14 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .description-block .field-panel { top: -.2rem; left: -.5rem; width: min(44rem, 100%); }  /* over the text it changes */
 /* INE-14, INE-15: a pen where a click starts editing in place, unless the system's cursor is wanted */
 :root:not([data-system-cursor]) :is(.field-label, .keyword-name > button, .keywords-button, .category-button, .category-path-button) {
-  cursor: url("pen.png") 3 21, pointer;
-  cursor: -webkit-image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
-  cursor: image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 3 21, pointer;
+  cursor: url("pen.png") 2 22, pointer;
+  cursor: -webkit-image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 2 22, pointer;
+  cursor: image-set(url("pen.png") 1x, url("pen-2x.png") 2x) 2 22, pointer;
+}
+:root:not([data-system-cursor]) .group-keywords {  /* KWO-09: a crossed-out pen */
+  cursor: url("pen-off.png") 2 22, not-allowed;
+  cursor: -webkit-image-set(url("pen-off.png") 1x, url("pen-off-2x.png") 2x) 2 22, not-allowed;
+  cursor: image-set(url("pen-off.png") 1x, url("pen-off-2x.png") 2x) 2 22, not-allowed;
 }
 
 /* Icon controls (look and feel 2026-12-15): quiet until hovered or focused */
@@ -507,12 +524,12 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .viewer:not([data-state="ready"]) .reset-view { visibility: hidden; }
 .thumb-badge { display: inline-flex; align-items: center; padding: .2rem; color: var(--muted); }
 .thumb-badge .knockout { stroke: var(--panel); }
-.thumb-badge .check { stroke: var(--ok); }
-.auto-thumbnail .knockout { fill: var(--panel); }
-.auto-thumbnail:hover .knockout, .auto-thumbnail:focus-visible .knockout { fill: var(--accent-soft); }
-.auto-thumbnail .bot { color: var(--accent); }
+.thumb-badge .check { color: var(--ok); stroke: currentColor; }
+.auto-thumbnail .knockout { stroke: var(--panel); }
+.auto-thumbnail:hover .knockout, .auto-thumbnail:focus-visible .knockout { stroke: var(--accent-soft); }
+.auto-thumbnail .bot { color: var(--accent); stroke: currentColor; }
 .auto-thumbnail.active { display: inline-flex; padding: .2rem; border-radius: 6px; color: var(--accent); background: var(--accent-soft); }
-.auto-thumbnail.active .knockout { fill: var(--accent-soft); }
+.auto-thumbnail.active .knockout { stroke: var(--accent-soft); }
 .details .files td.file-actions { text-align: right; }
 .file-actions .thumb-badge { vertical-align: middle; }
 .picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
@@ -580,10 +597,8 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 
 /* "Add" menu (OVR-17) and the page "Add folder" (ADD-48) */
 details.menu { position: relative; }
-details.menu > summary { list-style: none; cursor: pointer; }
-details.menu > summary::-webkit-details-marker { display: none; }
-details.menu > summary::after { content: ""; display: inline-block; margin-left: .45rem; vertical-align: .15em;
-  border: .3em solid transparent; border-top-color: currentColor; border-bottom: 0; }
+details.menu > summary { cursor: pointer; }
+details.menu > summary::after { margin-left: .3rem; vertical-align: -.2em; }
 details.menu .menu-items { position: absolute; right: 0; top: calc(100% + .3rem); z-index: 20; min-width: 12rem;
   margin: 0; padding: .3rem; list-style: none; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: 0 6px 20px rgb(0 0 0 / .15); }
@@ -604,9 +619,6 @@ a.group-mark { text-decoration: none; }
 .members .member { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .8rem; }
 /* COL-01: each member a disclosure; the title stays a link */
 .members .member > summary { display: flex; align-items: baseline; gap: .6rem; cursor: pointer; margin-bottom: .3rem; }
-.members .member > summary::marker, .members .member > summary::-webkit-details-marker { display: none; }
-.members .member > summary::before { content: ""; align-self: center; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 .1rem .2rem 0; transition: transform .15s; }
-.members .member:not([open]) > summary::before { transform: rotate(-45deg); margin: 0 .1rem 0 0; }
 .members .member > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .members .member h3 { margin: 0; font-size: 1.05rem; }
 .members .member .member-count { color: var(--muted); font-size: .85rem; }

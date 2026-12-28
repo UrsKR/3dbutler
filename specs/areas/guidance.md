@@ -1,6 +1,6 @@
 # Dialogs, appearance, guidance
 
-- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-463 to Q-468 are in version 1.4.9)
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-463 to Q-468 are in version 1.4.9, the icons in 1.4.15)
 - Replaces: SPEC-032, SPEC-052, SPEC-055, stage 23a of SPEC-061, and INE-24 of SPEC-063
 - Related: editing in place (INE-05, INE-33); details pages and editing (DET-13, INE-17); adding and importing (DLG-20 to
   DLG-39); library, records and deleting (TRS-01, TRS-02); sorting out folders (CLN-07)
@@ -55,6 +55,42 @@ what has changed.
 | APR-04 | Everything can be read in light and dark: the contrast of text is at least 4.5:1. | Must |
 | APR-05 | No page appears in the wrong appearance first. | Should |
 | APR-06 | Chips are as wide as their text, and distances between headings, hints and choices are the same everywhere. | Should |
+
+### Icons
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| ICO-01 | All icons in the pages, the dialogs and the folder browser are those of Lucide in the table below. The application icon and the license buttons stay as they are. | Must |
+| ICO-02 | The icons used are part of 3D Butler, with the license of Lucide (ISC; MIT for the icons that come from Feather). Nothing is loaded from the internet (NFR-02). | Must |
+| ICO-03 | Icons have the color of the text around them and so follow light and dark at once, including highlights and the parts with a color of their own. Their contrast to the background is at least 3:1 in both. The picture of a model without a thumbnail has a color for each appearance. | Must |
+| ICO-04 | Every icon that does something has its name as tooltip and for screen readers. | Must |
+
+| Where | Icon of Lucide |
+|-------|----------------|
+| Open in browser | `globe` |
+| Rescan library | `refresh-cw` |
+| Settings | `settings` |
+| Quit 3D Butler | `power` |
+| Edit, rename (all pens), pointer over what can be edited | `pencil` |
+| Pointer over the keywords of a group, which cannot be edited (KWO-09) | `pencil-off` |
+| Delete, remove from all models | `trash-2` |
+| Add to a group, change group | `group` |
+| Split into models | `split` |
+| Add model to this group | `package-plus` |
+| Own creation | `hammer` |
+| Use as thumbnail | `image` |
+| Is the thumbnail | `image` with a small green `check` |
+| Thumbnail is chosen automatically | `image` with a small blue `bot` |
+| Show in the 3D view, picture of a model without a thumbnail | `box` |
+| Reset view | `rotate-ccw` |
+| Open file | `square-arrow-out-up-right` |
+| Show in file manager | `folder-open` |
+| Tidy name | `broom` |
+| Folder browser: folder above | `folder-up` |
+| Folder browser: folder in the list | `folder` |
+| Menus and sections that can be collapsed | `chevron-down` |
+| Remove a keyword | `x` |
+| Link that opens in a new tab (ADD-57, step 26) | `arrow-up-right` |
 
 ### How this page works
 
@@ -179,6 +215,9 @@ what has changed.
 | AC-DLG-29 | NEW-05 | Given a first start, then no "What's new" appears by itself. |
 | AC-DLG-30 | NEW-06 | When "What's new" is chosen in the footer, then all versions with a description are listed, newest first. |
 | AC-DLG-31 | GDE-18 | Given the address of a deleted group or `/abc`, then a page says "This page does not exist (any more)." and has a link to the overview. |
+| AC-DLG-32 | ICO-01, ICO-04 | Given the overview, the page of a model, the page of a group, "Edit files" and the folder browser, then every icon is the one of the table and has its name. |
+| AC-DLG-33 | ICO-02 | The license of Lucide is part of the download and named in `LICENSE.md`, and no page loads anything from another computer. |
+| AC-DLG-34 | ICO-03 | Given light and dark, then the contrast of every icon to its background is at least 3:1. When the appearance is changed, then the icons change without loading the page again. |
 
 ## Decisions
 
@@ -188,6 +227,10 @@ what has changed.
 - **While something is saved or copied, a dialog cannot be closed,** so that the result is always seen.
 - **The boxes explain what they lie on.** So they are no dialogs, and there is no tour in several steps.
 - **Keywords are a page without these keys,** since every row there is an action of its own.
+- **The icons are those of Lucide, not Font Awesome:** they are thin lines, as in 3D Butler from the start; the free icons of Font
+  Awesome are mostly solid shapes (user, 2026-12-28). Only those used are bundled. Lucide has none for "is the thumbnail" and
+  "chosen automatically"; these are put together from two each.
+- **The pointers are PNG files,** since sources differ on whether SVG pointers are sharp on dense screens.
 - **The sample model is 3DBenchy,** because many know it and its publisher has released it under CC0 1.0
   (`https://www.3dbenchy.com/license/`, checked 2026-12-26). No trademark in its name was found; the registers were only
   searched by the user.

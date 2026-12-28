@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import own_icon %}
-{% from "_category.html" import category_path, delete_link, grouping_icon, split_icon, trail %}
+{% from "_category.html" import category_path, delete_link, trail %}
 {% from "_path_field.html" import path_choices %}
 {% from "_description.html" import description_block %}
 {% from "_page_guide.html" import page_guide %}
@@ -25,8 +25,8 @@
   <div class="details-main">
   <div class="title-row"><h1>{{ r.title }}</h1>
     {% set grouping = "Change group" if member_of else "Add to a group" %}{# MEM-08, Q-303; TRL-07 #}
-    <a class="icon-link" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ grouping_icon() }}</a>
-    {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ split_icon() }}</a>{% endif %}{# SPL-01 #}
+    <a class="icon-link" href="/models/{{ r.id }}/group" aria-label="{{ grouping }}" title="{{ grouping }}" data-dialog>{{ icon("group") }}</a>
+    {% if splittable %}<a class="icon-link" href="/models/{{ r.id }}/split" aria-label="Split into models" title="Split into models">{{ icon("split") }}</a>{% endif %}{# SPL-01 #}
     {{ delete_link(model, "model") }}
   </div>
 

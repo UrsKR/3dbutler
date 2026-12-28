@@ -55,6 +55,7 @@ from . import (
 from .addresses import path_query
 from .context import PageInstead, Web
 from .formats import WEB_DIR, card_count, day, filesize, static_url, timestamp
+from .icons import FOR_SCRIPTS, icon, picture_icon
 from .overview import VIEW_COOKIE  # noqa: F401 (tests import it from here)
 from .state import AppState
 
@@ -114,6 +115,7 @@ def _fill_templates(web: Web) -> None:
     })
     env.tests["own_creation"] = is_own_creation  # OWN-01
     env.globals.update({
+        "icon": icon, "picture_icon": picture_icon, "script_icons": FOR_SCRIPTS,  # ICO-01
         "version": __version__, "instance": web.instance, "static": static_url,
         "describe_path": lambda text: describe_path(web.state.library().root, text),  # DEP-13
         "thumbnail": lambda entry: previews.thumbnail(web, entry),
