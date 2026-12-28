@@ -290,7 +290,7 @@ def open_member(page, title):
 
 
 def test_the_way_back_to_a_filter(page, live_results):
-    """AC-1 of SPEC-068 (OVR-27)."""
+    """AC-OVR-21 (OVR-27)."""
     page.goto(f"{live_results}/?own=1")
     page.get_by_label("Sort").select_option("added")
     expect(page).to_have_url(re.compile("sort=added"))
@@ -304,7 +304,7 @@ def test_the_way_back_to_a_filter(page, live_results):
 
 
 def test_the_way_back_keeps_everything(page, live_results):
-    """AC-1 of SPEC-068 (OVR-27): search, filters, category and view."""
+    """AC-OVR-21 (OVR-27): search, filters, category and view."""
     page.goto(f"{live_results}/?cat=Home&kw=wall&ft=stl&own=1&view=list")
     page.get_by_role("searchbox").fill("hook")
     expect(page).to_have_url(re.compile("q=hook"))
@@ -316,7 +316,7 @@ def test_the_way_back_keeps_everything(page, live_results):
 
 
 def test_several_filters_in_the_trail(page, live_results):
-    """AC-2 of SPEC-068 (OVR-28, OVR-33): also when the model is opened before the results of the search are there."""
+    """AC-OVR-22 (OVR-28, OVR-33): also when the model is opened before the results of the search are there."""
     page.goto(f"{live_results}/?cat=Home&kw=WALL&own=1")
     page.get_by_role("searchbox").fill("hook")
     open_card(page, "Hook")
@@ -330,7 +330,7 @@ def test_several_filters_in_the_trail(page, live_results):
 
 @pytest.mark.parametrize("query", ["", "?cat=Home", "?cat=Home&direct=1", "?q=%20&sort=added"])
 def test_only_a_category_is_no_filter(page, live_results, query):
-    """AC-3 of SPEC-068 (OVR-29); the filter from before is forgotten (OVR-30)."""
+    """AC-OVR-23 (OVR-29); the filter from before is forgotten (OVR-30)."""
     page.goto(f"{live_results}/?own=1")
     page.goto(f"{live_results}/{query}")
     page.goto(f"{live_results}/models/{HOOK}")
@@ -338,7 +338,7 @@ def test_only_a_category_is_no_filter(page, live_results, query):
 
 
 def test_the_entry_stays_from_page_to_page(page, live_results):
-    """AC-4 of SPEC-068 (OVR-27, OVR-30)."""
+    """AC-OVR-24 (OVR-27, OVR-30)."""
     page.goto(f"{live_results}/?own=1")
     open_card(page, "Shelf")
     expect(trail(page)).to_have_text(["Own creations"])
@@ -375,7 +375,7 @@ def test_a_page_kept_by_the_browser_counts_again(page, live_results):
 
 
 def test_every_tab_has_its_own_way_back(page, live_results):
-    """AC-5 of SPEC-068 (OVR-30)."""
+    """AC-OVR-25 (OVR-30)."""
     other = page.context.new_page()
     page.goto(f"{live_results}/?own=1")
     other.goto(live_results)
@@ -387,7 +387,7 @@ def test_every_tab_has_its_own_way_back(page, live_results):
 
 @pytest.mark.parametrize("view", ["grid", "list"])
 def test_the_model_open_last_is_in_view(page, tmp_path, serve, view):
-    """AC-6 of SPEC-068 (OVR-31): only on the way back, not whenever the overview is opened."""
+    """AC-OVR-26 (OVR-31): only on the way back, not whenever the overview is opened."""
     library = tmp_path / "library"
     for number in range(200):
         make_model(library, f"Model {number:03}", keywords=["wall"])
@@ -419,7 +419,7 @@ def test_the_group_of_the_member_open_last_is_in_view(page, tmp_path, serve):
 
 @pytest.mark.parametrize("width", [1280, 760, 480])
 def test_a_long_keyword_in_the_trail(page, live_results, width):
-    """AC-7 of SPEC-068 (OVR-32)."""
+    """AC-OVR-27 (OVR-32)."""
     assert len(LONG_KEYWORD) == 80
     page.set_viewport_size({"width": width, "height": 700})
     page.goto(live_results)
@@ -467,7 +467,7 @@ def test_the_trail_keeps_its_line(page, live_results, query):
     ("adopted=last", "New models", "Rescan: New models", "refresh-cw", None),
 ])
 def test_the_trail_shows_the_kind(page, live_results, query, name, spoken, icon, look):
-    """AC-8 of SPEC-068 (OVR-28)."""
+    """AC-OVR-28 (OVR-28)."""
     page.goto(f"{live_results}/?{query}")
     page.goto(f"{live_results}/models/{HOOK}")
     entry = trail(page)
@@ -495,7 +495,7 @@ def test_nothing_sticks_out_of_the_entry(page, live_results, query):
 
 
 def test_a_category_named_like_a_keyword(page, live_results):
-    """AC-8 of SPEC-068 (OVR-28): a pure category path has neither chip nor icon."""
+    """AC-OVR-28 (OVR-28): a pure category path has neither chip nor icon."""
     page.goto(f"{live_results}/?cat=wall")
     open_card(page, "Lid")
     expect(trail(page)).to_have_text(["wall"])

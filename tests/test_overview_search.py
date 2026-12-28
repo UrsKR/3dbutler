@@ -232,7 +232,7 @@ def test_sort_by_date_added_and_modified(lib):
 # --- the way back to the results (OVR-27, OVR-33) -----------------------------------------------------------
 
 def test_what_the_trail_names(config_dir, lib):
-    """AC-2 of SPEC-068: the filters in their order, keywords in the spelling of the library, and the address."""
+    """AC-OVR-22: the filters in their order, keywords in the spelling of the library, and the address."""
     client = client_for(config_dir, lib.root)
 
     def recorded(query):

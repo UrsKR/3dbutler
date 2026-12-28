@@ -47,7 +47,6 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-068](SPEC-068-back-to-results.md) | Back to the search results or filter | Step 26b |
 | [SPEC-069](SPEC-069-first-start-dialog.md) | The first start as a dialog | Step 26c |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27a |
 | [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27b |
@@ -73,7 +72,7 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-064, SPEC-067 and SPEC-068 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -126,6 +125,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067
 | SPEC-063 | [Editing in place](areas/editing-in-place.md); [Details pages and editing](areas/details.md) |
 | SPEC-064 | [Adding and importing](areas/adding.md) |
 | SPEC-067 | [Groups](areas/groups.md) |
+| SPEC-068 | [Overview](areas/overview.md) |
 
 Withdrawn, never built or removed again:
 

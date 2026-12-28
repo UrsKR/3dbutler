@@ -5,11 +5,10 @@ starting a step.
 
 ## Next
 
-Step 26b is built in 1.4.18 and waits for the user's check. The order can still change.
+Step 26c comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 26b | A way back from a model to the search results or filter | SPEC-068 |
 | 26c | The first start as a dialog in front of an empty overview | SPEC-069 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
@@ -53,5 +52,6 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | M3 | Maintenance: the tests sorted by area, with shared helpers, and the missing ones added | |
 | 26 | Warning when a model that is added seems to be in the library already; many folders at once in less time | 1.4.16 |
 | 26a | Adding a model from the library on the page of a group | 1.4.17 |
+| 26b | A way back from a model to the search results or filter | 1.4.18 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
