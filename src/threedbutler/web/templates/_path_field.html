@@ -15,4 +15,6 @@
 <input type="hidden" name="group" value="{{ id }}">
 <p class="hint">The model is created in the group folder and takes the group's category.</p>
 {%- endmacro %}
+{# MEM-16: from page two of "Add model to this group" to page one #}
+{% macro back_to_choice(group) %}<a class="button aside" href="/groups/{{ group }}/add" data-dialog>Back</a>{% endmacro %}
 {% macro path_choices(paths) %}<datalist id="category-paths">{% for p in paths %}<option value="{{ p }}">{% endfor %}</datalist>{% endmacro %}

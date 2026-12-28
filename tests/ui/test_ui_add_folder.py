@@ -265,6 +265,7 @@ def test_add_folder_dialog_from_a_group(page, live_shelf_and_downloads):
     url, library, source = live_shelf_and_downloads
     page.goto(f"{url}/groups/{SHELF}")
     page.get_by_role("link", name="Add model to this group").click()
+    page.get_by_role("link", name="A new model").click()
     page.get_by_role("dialog", name="Add model").get_by_role("link", name="Add folder").click()
     dialog = page.get_by_role("dialog", name="Add folder")
     expect(dialog.locator("[data-fixed-group]")).to_have_text("Shelf (Home)")
@@ -272,6 +273,7 @@ def test_add_folder_dialog_from_a_group(page, live_shelf_and_downloads):
     expect(dialog).to_have_count(0)
     expect(page).to_have_url(f"{url}/groups/{SHELF}")
     page.get_by_role("link", name="Add model to this group").click()
+    page.get_by_role("link", name="A new model").click()
     page.get_by_role("dialog", name="Add model").get_by_role("link", name="Add folder").click()
     type_path(dialog, source / "Kitchen/Pot")
     expect(dialog.get_by_label("Title")).to_have_value("Pot")

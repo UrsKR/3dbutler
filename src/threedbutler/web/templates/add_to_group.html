@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Add model to {{ group.title }} - 3D Butler{% endblock %}
+{% macro choice(address, name, focus) %}{% if address %}<a class="choice" href="{{ address }}" data-dialog{% if focus %} autofocus{% endif %}>
+      <strong>{{ name }}</strong><span class="hint">{{ caller() }}</span></a>
+    {%- else %}<button class="choice" type="button" disabled>
+      <strong>{{ name }}</strong><span class="hint">{{ caller() }}</span></button>{% endif %}{% endmacro %}
+{% block content %}{# MEM-09: page one, which model #}
+<section class="narrow" data-keys>
+  <h1>Add model to “{{ group.title }}”</h1>
+  <div class="choices">
+    {% call choice(url ~ "/library" if available, "A model from the library", available) %}
+      {%- if available %}It moves into the group.{% else %}Every model in the library is in a group already.{% endif %}{% endcall %}{# MEM-10 #}
+    {% call choice("/models/new?group=" ~ group.id, "A new model", not available) %}Its files are copied from your computer.{% endcall %}
+  </div>
+  <div class="buttons decide"><a class="button" href="{{ group.url }}" data-cancel>Cancel</a></div>
+</section>
+{% endblock %}

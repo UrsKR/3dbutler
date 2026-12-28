@@ -170,7 +170,7 @@ def test_back_to_something_that_is_gone(tour_web):
 def test_the_box_of_a_group(web, library):
     make_model(library, "Shelf/Hook")
     make_group(library, "Shelf", SHELF)
-    assert "adds a new model or a folder. To add" in web.get(f"/groups/{SHELF}").text
+    assert "adds a model from your library, a new one or a folder." in web.get(f"/groups/{SHELF}").text
 
 
 # --- the sample model (GDE-07 to GDE-11) --------------------------------------------------------------------

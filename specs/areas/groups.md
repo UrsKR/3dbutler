@@ -1,7 +1,8 @@
 # Groups
 
-- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.1)
-- Replaces: SPEC-014, SPEC-035, SPEC-043, except what other areas took over
+- Status: Implemented (approved by the user 2026-12-26; its corrections are in version 1.4.1, choosing a model
+  from the library on the page of a group in 1.4.17)
+- Replaces: SPEC-014, SPEC-035, SPEC-043 and SPEC-067, except what other areas took over
 - Related: library, records and deleting; categories; file and part names; adding and importing; previews and thumbnails;
   overview; details pages and editing
 
@@ -50,17 +51,33 @@ Home/Shelf system/               group folder
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| MEM-08 | The page of a model has "Add to a group", for a member "Change group". Both ways, MEM-01 and MEM-02, are always shown there; if there is no other group, MEM-02 is disabled and the reason is given. The page of a group has no such action. | Must |
+| MEM-08 | The page of a model has "Add to a group", for a member "Change group". Both ways, MEM-01 and MEM-02, are always shown there; if there is no other group, MEM-02 is disabled and the reason is given. | Must |
 | MEM-01 | A model can start a new group, for which the user gives a title, proposed is that of the model. The group folder takes the place of the model folder, and the model is its first member, otherwise unchanged. If the model is a member, the new group is created next to its present one, which it leaves. There are no new groups without members. | Must |
 | MEM-02 | A model can be moved into an existing group. Its folder is moved unchanged. | Must |
 | MEM-03 | A member can be moved into another group or out of its group. It leaves the group when a category is chosen for it on its page (area "Categories"). | Must |
-| MEM-05 | The page of a group has "Add model to this group". New models and imported folders are then created as members (area "Adding and importing"). | Must |
+| MEM-05 | The page of a group has "Add model to this group". It offers a model from the library or a new one (MEM-09). New models and imported folders are created as members (area "Adding and importing"). | Must |
 | MEM-06 | If the target has something of the same name (ignoring case), the move is refused and nothing is changed. The folder of a new group gets a number instead (LIB-05). | Must |
 | GRP-17 | When the category of a group is changed, its folder is moved with all members. The addresses of all pages stay the same. | Must |
 | GRP-24 | If the chosen thumbnail of a group is a file of a member, it follows when the member or the file is renamed. | Must |
 | MEM-07 | If this file is deleted, or if the member leaves the group, is deleted or is forgotten (TRS-05), the thumbnail is automatic again. | Should |
 
 Renaming a group: LIB-14. Deleting a group: TRS-02.
+
+### "Add model to this group"
+
+The dialog has two pages. Page one (MEM-09, MEM-10) asks which model, page two is for a model from the library (MEM-11 to MEM-14)
+or a new one (MEM-15).
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| MEM-09 | "Add model to this group" opens a dialog that names the group and offers two choices: "A model from the library" and "A new model". Each says in a few words what it does. Choosing one leads straight to page two, without another button. | Must |
+| MEM-10 | If every model of the library is in a group, "A model from the library" is disabled, and the reason is given. | Must |
+| MEM-11 | A list shows all models that are not in a group, sorted by title, each with thumbnail, title and category. A search field above it has the focus and finds the same as the search of the overview (OVR-04). If nothing matches, the list says so. | Must |
+| MEM-12 | The user selects one model. The main button "Add to group" is disabled until one is selected. A model that is selected but no longer matches the search is not selected any more. | Must |
+| MEM-13 | "Add to group" moves the model into the group as in MEM-02: its folder is moved unchanged, and its details and the address of its page stay. The dialog says beforehand that the folder moves and that the model then has the category of the group. A folder of the same name in the group is refused as in MEM-06, with the reason in the dialog. | Must |
+| MEM-14 | Afterwards, the page of the group is shown with the new member (DLG-03). | Must |
+| MEM-15 | "A new model" leads to "Add model" (DLG-20), with the group in place of the category (DLG-23) and the link to "Add folder" (DLG-37). | Must |
+| MEM-16 | Page two has "Back" on the left, which leads to page one; what was entered is lost. This also applies to "Add folder" when it was opened from the page of a group. "Cancel" and Esc close the dialog. | Must |
 
 ### Own files
 
@@ -105,6 +122,21 @@ Renaming a group: LIB-14. Deleting a group: TRS-02.
 | AC-GRP-26 | GRP-36 | Given a group with `a.stl` and `b.stl`, when `b.stl` cannot be moved, then both are still in the group folder, there are no new folders, the record of the group is unchanged, and the reason is shown. |
 | AC-GRP-27 | GRP-16 | Given the group "Kit" with `x1.stl` ("frame"), then its row offers "Tidy name", which renames it to `Kit - frame.stl`; the part name is kept. The rows of the members' files on this page do not offer it. |
 
+In the following, the library has the group "Shelf" in Home with the member "Hook", and the models "Lid rack" in Home / Kitchen and
+"Cable Clip" in Workshop, which are not in a group.
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-GRP-28 | MEM-09 | Given the page of "Shelf", when "Add model to this group" is chosen, then the dialog names "Shelf" and offers the two choices. Choosing either shows its page two in the same dialog. |
+| AC-GRP-29 | MEM-11 | Given page two for the library, then it lists "Cable Clip" and "Lid rack" with their categories, but not "Hook". When "kitchen" is typed, only "Lid rack" is left; with "zzz", the list says that no model matches. |
+| AC-GRP-30 | MEM-13, MEM-14 | Given "Lid rack" is selected, when "Add to group" is chosen, then its folder is `Home/Shelf/Lid rack/` with unchanged files and record, the address of its page is the same, and the page of "Shelf" shows it as a member. `Home/Kitchen/`, now empty, is gone (LIB-19). |
+| AC-GRP-31 | MEM-13 | Given `Home/Shelf/lid rack/` exists already, when "Lid rack" is to be added, then nothing is moved, and the dialog stays open and names the folder. |
+| AC-GRP-32 | MEM-12 | Given no model is selected, then "Add to group" is disabled. Given "Lid rack" is selected, when "clip" is typed, then nothing is selected, and the button is disabled again. |
+| AC-GRP-33 | MEM-10 | Given all models are in groups, then "A model from the library" is disabled with the reason, and "A new model" can be chosen. |
+| AC-GRP-34 | MEM-15 | Given "A new model", when "Bin" is added there, then it is a member of "Shelf", and its page is shown, as before. |
+| AC-GRP-35 | MEM-16 | Given either page two, when "Back" is chosen, then page one is shown. When Esc is pressed, then the dialog is closed and nothing is changed. |
+| AC-GRP-36 | MEM-11, NFR-08 | Given 1,000 models that are not in a group, then the list and each search result are there within a second. |
+
 ## Decisions
 
 - **The place decides,** not a note in a record: so groups can be formed with the file manager, and nothing can contradict
@@ -114,13 +146,19 @@ Renaming a group: LIB-14. Deleting a group: TRS-02.
 - **No group in a group:** one level is enough and keeps the pages simple.
 - **Groups have no keywords, creator, license or links of their own,** since members often come from different sources.
 - **Every group starts with a member,** because empty groups are removed.
+- **From the page of a group, one model is added at a time, and members of other groups are not offered** (user, 2026-12-28); see
+  MEM-17 and MEM-18 in `specs/deferred.md`. Members of other groups are moved with "Change group" on their own page.
+- **The page of the group follows after adding a model from the library** (user, 2026-12-28), since the user was working on it and
+  the model has its details already. After adding a new model, it is the page of the model (ADD-47).
+- **The two choices are buttons, not a selection with "Next",** so that adding a new model takes only one click more.
 
 ## Out of scope
 
-- Moving several models into a group at once.
+- Moving several models into a group at once (MEM-17, see `specs/deferred.md`).
+- Offering in the question of ADD-55 to move the model that is there into the group instead of adding it again.
 - Making one model of a group again: area "Sorting out folders".
 - Marking a folder as a group by hand.
 
 ## Open questions
 
-None. Q-410 to Q-415 were answered by the user (2026-12-26); see `specs/open-questions.md`.
+None. Q-410 to Q-415 (2026-12-26) and Q-509 to Q-511 (2026-12-28) were answered by the user; see `specs/open-questions.md`.

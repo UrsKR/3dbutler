@@ -176,8 +176,7 @@ what has changed.
 > - Click what is highlighted to change it: name, category and description. The keywords come from the members.
 > - The pen at "Files of the group" adds, names and deletes the group's own files.
 > - Every member is a model. Click its name to open its page.
-> - The icon at "Members" adds a new model or a folder. To add a model from your library, open its page and choose
->   "Add to a group".
+> - The icon at "Members" adds a model from your library, a new one or a folder.
 > - Turn the 3D view with the mouse, zoom with the wheel.
 
 ## Acceptance criteria

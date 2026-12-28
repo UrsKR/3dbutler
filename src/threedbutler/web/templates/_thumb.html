@@ -1,0 +1,4 @@
+{% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04 #}
+{%- if t.url %}<img class="thumbnail{{ ' small' if small }}" src="{{ t.url }}" alt="" loading="lazy">
+{%- else %}<img class="thumbnail{{ ' small' if small }} placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"{% if t.source %} data-thumb-source="{{ t.source }}" data-thumb-format="{{ t.format }}" data-thumb-key="{{ t.key }}"{% endif %}>
+{%- endif %}{% endmacro %}

@@ -1,5 +1,5 @@
 /*
- * Overview: thumbnails for the cards on screen are rendered in the background, one after
+ * Overview and the list of models to add to a group (MEM-11): thumbnails for what is on screen are rendered in the background, one after
  * another, stored by the server and shown at once (PRV-04, Q-106).
  * Without JavaScript or WebGL the placeholder stays.
  */
@@ -59,4 +59,4 @@ async function work() {
 }
 
 watch();
-document.body.addEventListener("htmx:afterSwap", watch);  // filters replace the results
+new MutationObserver(watch).observe(document.body, { childList: true, subtree: true });  // new results, or a dialog with a list

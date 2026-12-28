@@ -243,7 +243,7 @@ def test_add_model_for_a_group_that_is_gone(shelf_web):
 def test_add_model_opens_as_a_dialog(shelf_web):
     """DLG-20."""
     assert re.search(r'<a href="/models/new" data-dialog', shelf_web.get("/").text)
-    assert re.search(rf'<a [^>]*href="/models/new\?group={SHELF}" data-dialog', shelf_web.get(f"/groups/{SHELF}").text)
+    assert re.search(rf'<a [^>]*href="/models/new\?group={SHELF}" data-dialog', shelf_web.get(f"/groups/{SHELF}/add").text)
 
 
 def test_new_model_form(configured):

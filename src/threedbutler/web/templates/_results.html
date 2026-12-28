@@ -8,10 +8,7 @@
 {%- set kind = "group" if m.is_group else "model" -%}
 <{{ tag }} class="location card-category" data-edit-category="/{{ kind }}s/{{ m.id }}/category" data-describe="{{ kind }}={{ m.id }}" data-title="{{ m.title }}">{{ m.location }}</{{ tag }}>
 {%- endmacro %}
-{% macro thumb_img(m, small=False) %}{% set t = thumbnail(m) %}{# PRV-03, PRV-04 #}
-{%- if t.url %}<img class="thumbnail{{ ' small' if small }}" src="{{ t.url }}" alt="" loading="lazy">
-{%- else %}<img class="thumbnail{{ ' small' if small }} placeholder" src="{{ static('placeholder.svg') }}" alt="" loading="lazy"{% if t.source %} data-thumb-source="{{ t.source }}" data-thumb-format="{{ t.format }}" data-thumb-key="{{ t.key }}"{% endif %}>
-{%- endif %}{% endmacro %}
+{% from "_thumb.html" import thumb_img %}
 <div id="results">
   {% if not library.cards %}{# OVR-25 #}
   <p class="empty">There are no models yet. Choose &ldquo;Add&rdquo; at the top to add the first one.</p>

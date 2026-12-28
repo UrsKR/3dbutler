@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Add model - 3D Butler{% endblock %}
-{% from "_path_field.html" import fixed_group, path_field, path_choices %}
+{% from "_path_field.html" import back_to_choice, fixed_group, path_field, path_choices %}
 {% block content %}
 <section class="narrow" data-keys>{# DLG-20: shown as a dialog, see page-dialog.js and new-model.js #}
   <h1>Add model</h1>
@@ -42,6 +42,7 @@
     </details>
 
     <div class="buttons decide">
+      {% if group %}{{ back_to_choice(group) }}{% endif %}
       <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>
       <button type="submit" class="primary">Add model</button>
     </div>

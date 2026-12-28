@@ -212,6 +212,7 @@ def test_move_targets_and_new_model_in_group(page, live_group, tmp_path):
 
     page.goto(f"{url}/groups/{GROUP}")
     page.get_by_role("link", name="Add model to this group").click()
+    page.get_by_role("link", name="A new model").click()
     dialog = page.get_by_role("dialog", name="Add model")  # DLG-20
     expect(dialog.locator("[data-fixed-group]")).to_contain_text("Shelf")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)  # DLG-23
@@ -222,6 +223,121 @@ def test_move_targets_and_new_model_in_group(page, live_group, tmp_path):
     dialog.get_by_role("button", name="Add model").click()
     expect(page.get_by_role("navigation", name="Location").get_by_role("link", name="Shelf")).to_be_visible()
     assert (library / "Home/Slatwall/Shelf/Bin/bin.stl").is_file()
+
+
+# --- a model of the library (MEM-09 to MEM-16) --------------------------------------------------------------
+
+def open_add(page, address):
+    page.goto(address)
+    page.get_by_role("link", name="Add model to this group").click()
+    dialog = page.locator("dialog.page-dialog")
+    expect(dialog.get_by_role("heading", name="Add model to “Shelf”")).to_be_visible()
+    return dialog
+
+
+def from_library(page, address):
+    dialog = open_add(page, address)
+    dialog.get_by_role("link", name="A model from the library").click()
+    expect(dialog.get_by_role("searchbox")).to_be_focused()
+    return dialog
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_choose_a_model_of_the_library(page, live_slatwall, scheme):
+    """AC-GRP-28, AC-GRP-29, AC-GRP-30, AC-GRP-32 (MEM-09, MEM-11 to MEM-14)."""
+    page.emulate_media(color_scheme=scheme)
+    url, library = live_slatwall
+    dialog = open_add(page, f"{url}/groups/{G_SHELF}")
+    shot(page, f"add-choice-{scheme}")
+    page.keyboard.press("Enter")  # the first choice has the focus
+    add = dialog.get_by_role("button", name="Add to group")
+    expect(dialog.get_by_role("radio")).to_have_count(3)
+    expect(add).to_be_disabled()
+    dialog.get_by_text("Hook", exact=True).click()
+    expect(add).to_be_enabled()
+    shot(page, f"add-library-{scheme}")
+    dialog.get_by_role("searchbox").fill("garden")
+    expect(dialog.get_by_role("radio")).to_have_count(1)
+    expect(dialog.get_by_role("radio", name="Hose clip")).not_to_be_checked()
+    expect(add).to_be_disabled()
+    dialog.get_by_role("searchbox").fill("zzz")
+    expect(dialog.get_by_text("No models match.")).to_be_visible()
+    dialog.get_by_role("searchbox").fill("ho")
+    dialog.get_by_role("radio", name="Hook").check()
+    dialog.get_by_role("searchbox").fill("hook")
+    expect(dialog.get_by_role("radio")).to_have_count(1)
+    expect(dialog.get_by_role("radio", name="Hook")).to_be_checked()  # it still matches
+    page.keyboard.press("ControlOrMeta+Enter")
+    expect(page.locator(".member", has_text="Hook")).to_be_visible()
+    expect(page).to_have_url(f"{url}/groups/{G_SHELF}")
+    expect(dialog).to_have_count(0)
+    assert (library / "Home/Slatwall/Shelf/Hook/model.stl").is_file()
+
+
+def test_enter_in_the_search_keeps_the_choice(page, live_slatwall):
+    """MEM-12: Enter does no more than typing."""
+    dialog = from_library(page, f"{live_slatwall[0]}/groups/{G_SHELF}")
+    dialog.get_by_role("radio", name="Loose").check()
+    dialog.get_by_role("searchbox").press("Enter")
+    page.wait_for_timeout(300)
+    expect(dialog.get_by_role("radio", name="Loose")).to_be_checked()
+    expect(dialog.get_by_role("radio")).to_have_count(3)
+
+
+def test_a_refusal_stays_in_the_dialog(page, live_slatwall):
+    """AC-GRP-31 (MEM-13)."""
+    url, library = live_slatwall
+    put(library, "Home/Slatwall/Shelf/hook/note.txt")
+    dialog = from_library(page, f"{url}/groups/{G_SHELF}")
+    dialog.get_by_role("radio", name="Hook").check()
+    dialog.get_by_role("button", name="Add to group").click()
+    expect(dialog.get_by_role("alert")).to_contain_text("already exists. Nothing was moved.")
+    expect(dialog.get_by_role("radio", name="Hook")).to_be_checked()
+    expect(dialog.get_by_role("button", name="Add to group")).to_be_enabled()
+    assert (library / "Home/Slatwall/Hook/model.stl").is_file()
+
+
+def test_back_and_escape(page, live_slatwall):
+    """AC-GRP-35 (MEM-16)."""
+    url, library = live_slatwall
+    before = snapshot(library)
+    dialog = from_library(page, f"{url}/groups/{G_SHELF}")
+    dialog.get_by_role("link", name="Back").click()
+    dialog.get_by_role("link", name="A new model").click()
+    expect(dialog.get_by_role("heading", name="Add model", exact=True)).to_be_visible()
+    shot(page, "add-new")
+    dialog.get_by_role("link", name="Add folder").click()
+    expect(dialog.get_by_role("heading", name="Add folder", exact=True)).to_be_visible()
+    dialog.get_by_role("link", name="Back").click()
+    expect(dialog.get_by_role("link", name="A model from the library")).to_be_visible()
+    dialog.get_by_role("link", name="A model from the library").click()
+    expect(dialog.get_by_role("searchbox")).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(page).to_have_url(f"{url}/groups/{G_SHELF}")
+    assert snapshot(library) == before
+
+
+def test_missing_thumbnails_are_made_in_the_list(page, tmp_path, serve):
+    """MEM-11, PRV-04."""
+    library = tmp_path / "library"
+    make_group(library, "Shelf", id=G_SHELF)
+    make_model(library, "Shelf/Peg")
+    binary_stl(make_model(library, "Cube", files=()) / "cube.stl")
+    dialog = from_library(page, f"{serve(library)}/groups/{G_SHELF}")
+    expect(dialog.locator("img.thumbnail")).to_have_attribute("src", re.compile(r"^/thumbnails/.*\.png"), timeout=15000)
+
+
+def test_the_list_as_a_page(page, live_slatwall):
+    """DLG-12."""
+    url, library = live_slatwall
+    page.goto(f"{url}/groups/{G_SHELF}/add/library")
+    page.get_by_role("searchbox").fill("loose")
+    expect(page.get_by_role("radio")).to_have_count(1)
+    page.get_by_role("radio", name="Loose").check()
+    page.get_by_role("button", name="Add to group").click()
+    expect(page.locator(".member", has_text="Loose")).to_be_visible()
+    assert (library / "Home/Slatwall/Shelf/Loose/model.stl").is_file()
 
 
 # --- own files (GRP-16, GRP-32 to GRP-36) -------------------------------------------------------------------

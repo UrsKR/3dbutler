@@ -11,7 +11,7 @@ from ..deleting import remove_if_empty
 from ..groups import forget_member, read_group_record
 from ..library import Library
 from ..moving import MoveRefused, move_into_group, start_group
-from .context import LibraryDep, ModelDep, Web, WebDep
+from .context import GroupDep, LibraryDep, ModelDep, Web, WebDep
 
 router = APIRouter()
 
@@ -47,6 +47,45 @@ def after_leaving(web: Web, library: Library, old_group, target: Path) -> dict:
         else:
             web.state.add(old_group.directory)
     return params
+
+
+def outside_groups(library: Library, text: str = "") -> list:
+    """MEM-11: the models that are in no group, found as on the overview."""
+    return [entry for entry in library.search(text) if not entry.is_group]
+
+
+def library_page(web: Web, request: Request, library: Library, group, text: str, chosen: str = "",
+                 status_code: int = 200, error: str | None = None):
+    return web.render(request, "add_from_library.html", status_code=status_code, group=group, url=f"{group.url}/add",
+                      models=outside_groups(library, text), text=text, chosen=chosen, error=error)
+
+
+@router.get("/groups/{group_id}/add")
+def add_to_group(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
+    """MEM-09: a model of the library or a new one."""
+    return web.render(request, "add_to_group.html", group=group, url=f"{group.url}/add",
+                      available=bool(outside_groups(library)))
+
+
+@router.get("/groups/{group_id}/add/library")
+def add_from_library(request: Request, web: WebDep, library: LibraryDep, group: GroupDep, q: str = ""):
+    return library_page(web, request, library, group, q)
+
+
+@router.post("/groups/{group_id}/add/library")
+async def add_from_library_post(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
+    """MEM-13."""
+    form = await request.form()
+    text, chosen = str(form.get("q", "")), str(form.get("model", ""))
+    model = library.get(chosen)
+    try:
+        if model is None or model.group:
+            raise MoveRefused("Please choose one of the models.")
+        target = await run_in_threadpool(move_into_group, library.root, model.directory, group.directory)
+    except MoveRefused as exc:
+        return library_page(web, request, library, group, text, chosen, 400, str(exc))
+    web.state.add(target)
+    return RedirectResponse(group.url, status_code=303)  # MEM-14
 
 
 @router.get("/models/{model_id}/group")

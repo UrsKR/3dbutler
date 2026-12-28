@@ -1,7 +1,8 @@
-"""Forming and changing groups (specs/areas/groups.md, MEM-01 to MEM-08, GRP-17, GRP-24)."""
+"""Forming and changing groups (specs/areas/groups.md, MEM-01 to MEM-16, GRP-17, GRP-24)."""
 
 import html
 import re
+import time
 
 import pytest
 from conftest import (
@@ -366,9 +367,124 @@ def test_move_between_groups(client, collection):
 def test_group_page_links_to_new_model_and_import(client):
     """AC-GRP-18, MEM-05."""
     page = client.get(f"/groups/{G_SHELF}").text
-    assert (f'href="/models/new?group={G_SHELF}" data-dialog aria-label="Add model to this group" '
+    assert (f'href="/groups/{G_SHELF}/add" data-dialog aria-label="Add model to this group" '
             'title="Add model to this group"><svg') in page  # icons like "Add files" (2026-12-17)
     assert "/models/import-folder" not in page  # by way of "Add model" (MEM-05, DLG-37)
+
+
+def choices(page):
+    """The two choices of page one, with their addresses; None for a disabled one."""
+    found = {}
+    for tag, attributes, name in re.findall(r'<(a|button) class="choice"([^>]*)>\s*<strong>(.*?)</strong>', page):
+        address = re.search(r'href="([^"]*)"', attributes)
+        assert ("disabled" in attributes) == (tag == "button")
+        found[name] = address[1] if address else None
+    return found
+
+
+def titles(page):
+    return re.findall(r'<span class="title">(.*?)</span>', page)
+
+
+ADD = f"/groups/{G_SHELF}/add"
+
+
+def test_the_two_choices(client):
+    """AC-GRP-28 (MEM-09, MEM-15)."""
+    page = text(client.get(ADD))
+    assert "“Shelf”" in page
+    assert choices(page) == {"A model from the library": f"{ADD}/library", "A new model": f"/models/new?group={G_SHELF}"}
+
+
+def test_no_model_outside_a_group(config_dir, library):
+    """AC-GRP-33 (MEM-10)."""
+    make_group(library, "Home/Shelf", G_SHELF)
+    make_model(library, "Home/Shelf/Hook")
+    page = text(client_for(config_dir, library).get(ADD))
+    assert choices(page) == {"A model from the library": None, "A new model": f"/models/new?group={G_SHELF}"}
+    assert "Every model in the library is in a group already." in page
+
+
+def test_the_list_has_the_models_outside_groups(http):
+    """AC-GRP-29 (MEM-11, MEM-12): sorted by title, with the category; no groups and no members."""
+    page = text(http.get(f"{ADD}/library"))
+    assert titles(page) == ["hook", "Hook", "Loose"]
+    assert re.findall(r'<span class="hint">(.*?)</span>', page) == ["Garden", "Home / Slatwall", "Uncategorized"]
+    assert "checked" not in page and re.search(r'<button type="submit" class="primary" disabled', page)
+    assert "Its folder moves" in page and "Home / Slatwall" in page  # MEM-13
+
+
+@pytest.mark.parametrize(("words", "found"), [("KITCH", ["Lid rack"]), ("maker", ["Lid rack"]), ("cloud", []),
+                                              ("droid", []), ("oo", ["Hook"])])
+def test_the_search_is_that_of_the_overview(client, words, found):
+    """AC-GRP-29 (MEM-11)."""
+    page = text(client.get(f"{ADD}/library", params={"q": words}))
+    assert titles(page) == found
+    assert ("No models match." in page) == (not found)
+
+
+def test_a_model_of_the_library_becomes_a_member(client, collection):
+    """AC-GRP-30 (MEM-13, MEM-14)."""
+    before = {p.name: p.read_bytes() for p in (collection / "Home/Kitchen/Lid rack").iterdir()}
+    response = client.post(f"{ADD}/library", data={"model": LID}, follow_redirects=False)
+    assert (response.status_code, response.headers["location"]) == (303, f"/groups/{G_SHELF}")
+    assert {p.name: p.read_bytes() for p in (collection / "Home/Slatwall/Shelf/Lid rack").iterdir()} == before
+    assert not (collection / "Home/Kitchen").exists()  # LIB-19
+    assert f'data-member="{LID}"' in client.get(f"/groups/{G_SHELF}").text
+    assert client.get(f"/models/{LID}").status_code == 200
+    assert "Lid rack" not in titles(client.get(f"{ADD}/library").text)
+
+
+def test_a_folder_of_the_same_name_is_refused(client, collection):
+    """AC-GRP-31 (MEM-13, MEM-06): the choice and the search text stay."""
+    put(collection, "Home/Slatwall/Shelf/lid rack/note.txt")
+    before = tree(collection)
+    response = client.post(f"{ADD}/library", data={"model": LID, "q": "kitchen"})
+    page = text(response)
+    assert response.status_code == 400 and tree(collection) == before
+    assert "lid rack already exists. Nothing was moved." in page
+    assert titles(page) == ["Lid rack"] and re.search(rf'value="{LID}" checked', page)
+    assert 'name="q" value="kitchen"' in page and '<button type="submit" class="primary">' in page
+
+
+@pytest.mark.parametrize("chosen", ["", "gone", CLOUD, CORE, G_DUMMY])
+def test_only_models_outside_groups_can_be_chosen(client, collection, chosen):
+    """MEM-12, MEM-13: e.g. if it was added to a group elsewhere in the meantime."""
+    before = tree(collection)
+    response = client.post(f"{ADD}/library", data={"model": chosen})
+    assert response.status_code == 400 and "Please choose one of the models." in response.text
+    assert tree(collection) == before
+
+
+def test_back_leads_to_the_choice(client, tmp_path):
+    """AC-GRP-35 (MEM-16)."""
+    source = put(tmp_path / "Pot", "pot.stl")
+    back = f'<a class="button aside" href="{ADD}" data-dialog>Back</a>'
+    for address in (f"{ADD}/library", f"/models/new?group={G_SHELF}", f"/models/import-folder?group={G_SHELF}",
+                    f"/models/import-folder?group={G_SHELF}&path={source}"):
+        assert back in client.get(address).text, address
+    for address in ("/models/new", "/models/import-folder", f"/models/import-folder?path={source}"):
+        assert ">Back</a>" not in client.get(address).text, address
+
+
+def test_a_group_that_is_gone(client):
+    """MEM-09."""
+    for address in ("/groups/gone/add", "/groups/gone/add/library"):
+        assert client.get(address).status_code == 404
+
+
+def test_the_list_of_1000_models_is_fast(config_dir, library):
+    """AC-GRP-36 (MEM-11, NFR-08). The spec says one second; the limit is higher, since the computers of GitHub are slow."""
+    make_group(library, "Home/Shelf", G_SHELF)
+    for number in range(1000):
+        make_model(library, f"Category {number % 20}/Model {number:04}")
+    client = client_for(config_dir, library)
+    client.get("/")  # reads the library
+    for words, count in (("", 1000), ("Model 05", 100)):
+        start = time.perf_counter()
+        page = client.get(f"{ADD}/library", params={"q": words}).text
+        assert time.perf_counter() - start < 4
+        assert len(titles(page)) == count
 
 
 def test_new_model_page_with_group_chosen(client):

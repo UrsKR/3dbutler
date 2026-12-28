@@ -234,6 +234,24 @@ input, select, textarea {
 .decide { justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
 .decide .aside { order: -1; margin-right: auto; }
 .page-dialog[aria-busy="true"] button.primary { opacity: .55; cursor: progress; }
+/* MEM-09: "Add model to this group" */
+.choices { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.choice { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); text-decoration: none; }
+.choice .hint { display: block; margin: .15rem 0 0; }
+a.choice:hover, a.choice:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.choice:disabled strong { color: var(--muted); }
+/* MEM-11: the models to choose from; the list scrolls, the search above it stays */
+.library-search { margin-bottom: .6rem; }
+.library-search input { width: 100%; box-sizing: border-box; }
+.library-list { max-height: min(45vh, 26rem); overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.library-list ul { list-style: none; margin: 0; padding: 0; }
+.library-list li + li { border-top: 1px solid var(--line); }
+.library-list label { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .4rem .7rem; font-weight: normal; cursor: pointer; overflow-wrap: anywhere; }
+.library-list label:hover, .library-list label:has(input:checked) { background: var(--accent-soft); }
+.library-list :is(input, img) { flex: none; margin: 0; }
+.library-list .title { font-weight: 600; }
+.library-list .hint { display: block; margin: 0; }
+.library-list .empty { margin: 0; padding: .8rem 1rem; }
 .drop-target { outline: 3px dashed var(--accent); outline-offset: -3px; }
 .fixed-label { font-weight: 600; margin: .6rem 0 0; }
 .fixed-value { margin: 0; }

@@ -155,12 +155,13 @@ def test_a_typed_title_stays(page, live_shelf, downloads):
 
 
 def test_add_model_dialog_from_a_group(page, live_shelf, downloads):
-    """AC-ADD-16."""
+    """AC-ADD-16, AC-GRP-34 (MEM-15)."""
     url, library = live_shelf
     page.goto(f"{url}/groups/{SHELF}")
     link = page.get_by_role("link", name="Add model to this group")
     link.click()
-    dialog = page.get_by_role("dialog", name="Add model")
+    page.get_by_role("link", name="A new model").click()
+    dialog = page.get_by_role("dialog", name="Add model", exact=True)
     expect(dialog.locator("[data-fixed-group]")).to_have_text("Shelf (Home)")
     expect(dialog.get_by_label("Category", exact=True)).to_have_count(0)
     shot(page, "group")
@@ -168,6 +169,7 @@ def test_add_model_dialog_from_a_group(page, live_shelf, downloads):
     expect(dialog).to_have_count(0)
     expect(page).to_have_url(f"{url}/groups/{SHELF}")
     link.click()
+    page.get_by_role("link", name="A new model").click()
     dialog.get_by_label("Files", exact=True).set_input_files(downloads / "cable_clip.stl")
     page.keyboard.press(CONFIRM)
     page.wait_for_url("**/models/*")

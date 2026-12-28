@@ -11,6 +11,8 @@
 <script src="{{ static('field-panel.js') }}" defer></script>
 <script src="{{ static('edit.js') }}" defer></script>
 <script src="{{ static('page-guide.js') }}" defer></script>
+<script src="{{ static('library-list.js') }}" defer></script>{# MEM-11: in the dialog, like the thumbnails #}
+<script type="module" src="{{ static('thumbnails.js') }}"></script>
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[-1] %}
@@ -71,10 +73,9 @@
     <div class="files-header">
       <h2>Members · {{ members|length }}</h2>
       <div class="files-tools add-member">{# MEM-05 #}
-        <a class="icon-link" href="/models/new?group={{ r.id }}" data-dialog aria-label="Add model to this group" title="Add model to this group">{{ icon("package-plus", 20) }}</a>
+        <a class="icon-link" href="/groups/{{ r.id }}/add" data-dialog aria-label="Add model to this group" title="Add model to this group">{{ icon("package-plus", 20) }}</a>
       </div>
     </div>
-    <p class="hint">To add an existing model, open its page and move it into this group.</p>
     {% if members %}
     <table class="files member-headings" aria-hidden="true">{# INE-23: the tables of the members have their own, not shown #}
       <colgroup><col class="col-name"><col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>

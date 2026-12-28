@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_path_field.html" import back_to_choice %}
+{% from "_thumb.html" import thumb_img with context %}
+{% block title %}Add model to {{ group.title }} - 3D Butler{% endblock %}
+{% block scripts %}<script src="{{ static('library-list.js') }}" defer></script>
+<script type="module" src="{{ static('thumbnails.js') }}"></script>{% endblock %}
+{% block content %}{# MEM-11 to MEM-13: page two, a model from the library; library-list.js updates the list #}
+{% set selected = models|selectattr("id", "equalto", chosen)|list %}
+<section class="narrow" data-keys>
+  <h1>Add model from the library</h1>
+  <p>The model becomes a member of “{{ group.title }}”. Its folder moves into that of the group, so
+    {% if group.location %}its category is then {{ group.location }}{% else %}it is then uncategorized, like the group{% endif %}.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="get" action="{{ url }}/library" class="library-search" data-library-search>
+    <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search" autocomplete="off" autofocus>
+  </form>
+  <form method="post" action="{{ url }}/library" class="form" data-library-choice>
+    <input type="hidden" name="q" value="{{ text }}">
+    <div class="library-list" data-library-list>
+      {% if models %}
+      <ul aria-label="Models">
+        {% for m in models %}
+        <li data-model-id="{{ m.id }}"><label><input type="radio" name="model" value="{{ m.id }}"{% if m.id == chosen %} checked{% endif %}>
+          {{ thumb_img(m, small=True) }} <span><span class="title">{{ m.title }}</span> <span class="hint">{{ m.location or "Uncategorized" }}</span></span></label></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty">No models match.</p>{% endif %}
+    </div>
+    <noscript><button type="submit">Add to group</button></noscript>
+    <div class="buttons decide">
+      {{ back_to_choice(group.id) }}
+      <a class="button" href="{{ group.url }}" data-cancel>Cancel</a>
+      <button type="submit" class="primary"{% if not selected %} disabled{% endif %}>Add to group</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
