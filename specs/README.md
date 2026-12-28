@@ -47,6 +47,7 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
+| [SPEC-067](SPEC-067-library-model-into-group.md) | Adding a model from the library to a group | Step 26a |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27a |
 | [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27b |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |

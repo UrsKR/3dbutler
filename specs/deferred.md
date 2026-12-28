@@ -20,6 +20,8 @@ features have a spec, see `README.md`.
 | Q-314 | Moving all uncategorized models and groups into a category at once. | Categories |
 | ADD-30 | Dropping files anywhere on the window. | Adding and importing |
 | ADD-59 | The warning about models that are there already (ADD-51) also finds a file that was renamed: of the files with the same size, the contents are compared. | Adding and importing |
+| MEM-17 | On the page of a group, several models of the library can be added at once (Q-510). | Groups |
+| MEM-18 | On the page of a group, members of other groups can be chosen, too, marked with their group (Q-511). | Groups |
 
 Organizing many models at once also includes SPEC-057 and SPEC-058, and further file types SPEC-024.
 

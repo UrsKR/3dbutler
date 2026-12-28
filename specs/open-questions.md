@@ -172,6 +172,9 @@ affected spec. Answered questions stay here for traceability.
 | Q-506 | SPEC-064 | Is a folder in the list that seems to be in the library ticked at first? | No. The user ticks it to import it anyway, without a further question. | OK (user, 2026-12-28). ADD-58 |
 | Q-507 | areas/guidance.md | Which icon of Lucide replaces which icon of today? | The table in the spec. | OK, with `folder-up` for the folder above (user, 2026-12-28). ICO-01 |
 | Q-508 | areas/guidance.md | The picture of a model without a thumbnail has too little contrast in light (2.8:1), as it has one fixed gray for both appearances. | It gets a color for each appearance. | OK (user, 2026-12-28). ICO-03 |
+| Q-509 | SPEC-067 | Which page follows after a model of the library was added on the page of a group: that of the group or that of the model? After adding a new model, it is that of the model (ADD-47), where its details can be completed. | That of the group: the user was working on it, and the model has its details already. | The page of the group (user, 2026-12-28). MEM-14 |
+| Q-510 | SPEC-067 | Can several models of the library be added to a group at once? | Yes, with checkboxes. | One for now (user, 2026-12-28). MEM-12 |
+| Q-511 | SPEC-067 | Are members of other groups offered as well? | Yes, marked with their group. | Not now (user, 2026-12-28). MEM-11 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

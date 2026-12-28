@@ -5,7 +5,7 @@ starting a step.
 
 ## Now: maintenance
 
-Finished 2026-12-28. The next step is 27.
+Finished 2026-12-28. The next step is 26a.
 
 | Part | Content | Status |
 |------|---------|--------|
@@ -48,6 +48,7 @@ The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
+| 26a | Adding a model from the library on the page of a group | SPEC-067 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
