@@ -6,7 +6,8 @@
   "use strict";
 
   const dialog = document.querySelector("dialog.first-start");
-  const field = dialog.querySelector("[autofocus]");
+  // DLG-10: the first field; after a refusal the path
+  const field = dialog.querySelector(dialog.querySelector("[role=alert]") ? "[autofocus]" : "input");
 
   function show() {
     dialog.showModal();

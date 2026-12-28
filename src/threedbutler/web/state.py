@@ -18,6 +18,7 @@ class AppState:
         self.library_override = library_override
         self._library: Library | None = None
         self._lock = threading.Lock()
+        self.sample_lock = threading.Lock()  # SET-42: two pages may be opened at once
         self.last_rescan: AdoptionReport | None = None  # ADD-09
         self.fix_messages: list[tuple[str, str]] = []  # FIX-05: ("notice" or "warning", text), shown once
         self.bulk_job: BulkJob | None = None  # ADD-28: one at a time, kept until the next

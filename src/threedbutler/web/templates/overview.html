@@ -7,7 +7,8 @@
 <script type="module" src="{{ static('thumbnails.js') }}"></script>
 <script src="{{ static('keyword-panel.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
-<script src="{{ static('page-guide.js') }}" defer></script>{% endblock %}
+<script src="{{ static('page-guide.js') }}" defer></script>
+{% if points_to_add %}<script src="{{ static('points-to-add.js') }}" defer></script>{% endif %}{% endblock %}
 {% block actions %}
   <details class="menu">{# OVR-17 #}
     <summary class="button primary">Add</summary>
@@ -16,9 +17,15 @@
       <li><a href="/models/import-folder" data-dialog>Add folder</a></li>
     </ul>
   </details>
+  {% if points_to_add %}<aside class="points-to-add" aria-label="Adding models"><p>You can import your models here at any time.</p>
+    <a class="button small" href="/">Close</a></aside>{% endif %}{# SET-44 #}
 {% endblock %}
 {% block page_help %} &middot; <a href="/?explain=library" data-explain>How this page works</a>{% endblock %}{# GDE-02 #}
 {% block content %}
+{% if at_once %}{# SET-38, SET-39: page-dialog.js opens it #}
+<a href="{{ at_once }}" data-dialog data-at-once hidden>Continue</a>
+<noscript><p class="notice"><a href="{{ at_once }}">Continue</a></p></noscript>
+{% endif %}
 <div class="overview">
   <aside class="sidebar">
     <nav class="categories" aria-label="Categories">

@@ -85,20 +85,20 @@ def test_before_the_first_start_is_done(config_dir, library):
     for address in ("/", "/keywords", "/settings"):
         assert hook_web.get(address).headers.get("location") == "/setup", address
     assert "Welcome to 3D Butler" in hook_web.get("/setup").text
-    assert hook_web.post("/settings", data={"library_root": str(library)}).headers["location"] == "/"
+    assert hook_web.post("/settings", data={"kind": "new", "library_root": str(library)}).headers["location"] == "/?start=import"
     assert hook_web.get("/setup").headers.get("location") == "/"
     assert "<h1>Settings</h1>" in hook_web.get("/settings").text
 
 
 def test_a_refused_path_on_the_first_start_stays_on_the_welcome_page(config_dir, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # if the path were accepted, the folder would be created here
-    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"library_root": "Models"})
+    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"kind": "new", "library_root": "Models"})
     assert answer.status_code == 400 and "Welcome to 3D Butler" in answer.text and COMPLETE in answer.text
 
 
 def test_the_first_settings_cannot_be_saved(config_dir, tmp_path, not_writable):
     """AC-SET-02: the welcome page stays."""
-    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"library_root": str(tmp_path / "Models")})
+    answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"kind": "new", "library_root": str(tmp_path / "Models")})
     assert answer.status_code == 400
     assert "Welcome to 3D Butler" in answer.text and "The settings could not be saved: Permission denied" in answer.text
     assert not (tmp_path / "Models").exists()
@@ -115,7 +115,7 @@ def test_settings_page_shows_fields(configured):
 def test_saving_settings(config_dir, library):
     """SET-01, LIB-01, SET-04."""
     response = client_for(config_dir).post(
-        "/settings", data={"library_root": str(library)}, follow_redirects=False)
+        "/settings", data={"kind": "new", "library_root": str(library)}, follow_redirects=False)
     assert response.status_code == 303
     assert load_settings(config_dir).library_root == library
 
@@ -158,7 +158,7 @@ def test_validate_library_root(tmp_path):
 def test_invalid_library_root_is_refused(config_dir, tmp_path):
     """SET-07, SET-17: a path below a file can never be created."""
     (tmp_path / "file.txt").write_text("x")
-    response = client_for(config_dir).post("/settings", data={"library_root": str(tmp_path / "file.txt" / "lib")})
+    response = client_for(config_dir).post("/settings", data={"kind": "new", "library_root": str(tmp_path / "file.txt" / "lib")})
     assert response.status_code == 400
     assert "cannot be created" in response.text
     assert load_settings(config_dir).library_root is None
@@ -280,7 +280,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
     """SET-15 AC-SET-06."""
     target = tmp_path / "new" / "3D Models"
     client = client_for(config_dir)
-    response = client.post("/settings", data={"library_root": str(target)}, follow_redirects=False)
+    response = client.post("/settings", data={"kind": "new", "library_root": str(target)}, follow_redirects=False)
     assert response.status_code == 303
     assert target.is_dir()
     assert load_settings(config_dir).library_root == target
@@ -290,7 +290,7 @@ def test_saving_missing_directory_creates_it(config_dir, tmp_path):
 def test_saving_uncreatable_directory_is_refused(config_dir, readonly_dir):
     """SET-17 AC-SET-07."""
     client = client_for(config_dir)
-    response = client.post("/settings", data={"library_root": str(readonly_dir / "lib")})
+    response = client.post("/settings", data={"kind": "new", "library_root": str(readonly_dir / "lib")})
     assert response.status_code == 400
     assert "cannot be created" in response.text
     assert load_settings(config_dir).library_root is None

@@ -13,7 +13,10 @@ from ..sidecar import ModelRecord
 
 FILE = Path(__file__).parent / "3DBenchy.3mf"
 ID = "3d8e9c14-6b0f-4a57-9f7e-5b2c1d0a6e33"  # the same in every library, so that it is found under any name (GDE-14)
+TITLE = "3DBenchy"
 CATEGORY = ["3D Printing", "Benchmarks"]
+KEYWORDS = ["benchmark", "calibration", "sample"]
+LINK = "https://www.3dbenchy.com/"
 DESCRIPTION = ("A small boat for testing and calibrating 3D printers. Probably the most printed 3D model of all. "
                "(This is an example, edit or delete it as you like.)")
 
@@ -26,11 +29,10 @@ def is_empty(root: Path) -> bool:
         return False
 
 
-def add_sample(root: Path) -> None:
-    """GDE-08; raises OSError and leaves nothing behind if it cannot be written (GDE-11)."""
-    record = ModelRecord.new("3DBenchy")
+def add_sample(root: Path) -> Path:
+    """GDE-08; returns its folder; raises OSError and leaves nothing behind if it cannot be written (GDE-11)."""
+    record = ModelRecord.new(TITLE)
     record.id = ID
     record.creator_name, record.license = "Daniel Norée, Paulo Kiefe", "CC0 1.0"
-    add_complete(root, lambda: plan_target(root, record.title, CATEGORY), lambda folder: write_model(
-        folder, record, [UploadedFile(FILE.name, source=FILE)], ["https://www.3dbenchy.com/"],
-        ["benchmark", "calibration", "sample"], DESCRIPTION))
+    return add_complete(root, lambda: plan_target(root, record.title, CATEGORY), lambda folder: write_model(
+        folder, record, [UploadedFile(FILE.name, source=FILE)], [LINK], KEYWORDS, DESCRIPTION))

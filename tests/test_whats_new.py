@@ -83,7 +83,8 @@ def test_saving_the_settings_page_keeps_the_last_seen_version(config_dir, librar
 def test_first_settings_saved_count_as_seen(config_dir, library):
     """NEW-05: after the first start's settings are saved, no dialog for the current version."""
     client = client_for(config_dir)
-    client.post("/settings", data={"library_root": str(library)})
+    client.post("/settings", data={"library_root": str(library), "kind": "new"})
+    assert load_settings(config_dir).library_root == library
     assert load_settings(config_dir).last_seen_version == threedbutler.__version__
     assert dialog(client.get("/").text) is None
 

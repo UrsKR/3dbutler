@@ -1,21 +1,46 @@
 {% extends "base.html" %}
-{# SET-29 to SET-34: the first start. The overview behind the dialog is only a picture: there is no library yet. #}
+{# SET-29 to SET-34: the first start. The overview behind the dialog is only a picture of the one with the
+   sample model: there is no library yet. #}
 {% set picture = true %}
 {% block title %}Welcome to 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('first-start.js') }}" defer></script>{% endblock %}
 {% block actions %}<details class="menu"><summary class="button primary">Add</summary></details>{% endblock %}
 {% block content %}
 <div class="overview">
+  {% macro counted(name) %}{{ name }} <span class="count">1</span>{% endmacro %}
   <aside class="sidebar">
     <nav class="categories" aria-label="Categories">
       <h2>Categories</h2>
-      <ul><li><a aria-current="page">All models <span class="count">0</span></a></li></ul>
+      <ul>
+        <li><a aria-current="page">{{ counted("All models") }}</a></li>
+        <li><a>{{ counted(sample.CATEGORY[0]) }}</a><ul><li><a>{{ counted(sample.CATEGORY[1]) }}</a></li></ul></li>
+      </ul>
+    </nav>
+    <nav class="keyword-filter" aria-label="Keywords">
+      <h2>Keywords</h2>
+      <ul class="chips">{% for name in sample.KEYWORDS %}<li><a class="chip">{{ counted(name) }}</a></li>{% endfor %}</ul>
+      <p class="more"><a href="/keywords">All keywords</a></p>
+    </nav>
+    <nav class="filetype-filter" aria-label="File types">
+      <h2>File types</h2>
+      <ul class="chips"><li><a class="chip">{{ counted("3MF") }}</a></li></ul>
     </nav>
   </aside>
   <section class="content">
     <div class="filters">
       <input type="search" placeholder="Search title, creator, keywords ..." aria-label="Search">
-      <label>Sort <select><option>Title</option></select></label>
+      <label>Sort <select><option>Title</option><option>Date modified</option></select></label>
+    </div>
+    <div class="result-bar">
+      <p class="result-count">1 model</p>
+      <nav class="view-toggle" aria-label="View"><a href="/" aria-current="true">Grid</a> <a href="/">List</a></nav>
+    </div>
+    <div class="cards">
+      <article class="model-card">
+        <a><img class="thumbnail" src="{{ static('3dbenchy.png') }}" alt=""><span class="card-title"><span class="title">{{ sample.TITLE }}</span></span></a>
+        <div class="location card-category"><button type="button" class="category-button">{{ sample.CATEGORY|join(" / ") }}</button></div>
+        <div class="card-keywords small"><button type="button" class="keywords-button"><span class="chips small">{% for name in sample.KEYWORDS %}<span class="chip">{{ name }}</span>{% endfor %}</span></button></div>
+      </article>
     </div>
   </section>
 </div>
@@ -23,12 +48,20 @@
 {% block in_front %}
 <dialog class="page-dialog first-start" open aria-labelledby="first-start-title">
   <section>
-    <h1 id="first-start-title">Welcome to 3D Butler</h1>
-    <p>Choose the folder that holds your models. 3D Butler reads it and only writes there when you
-       create or change a model. A new or empty folder gets a sample model to look at.</p>{# GDE-07 #}
+    <h1 id="first-start-title">Welcome to 3D Butler!</h1>
+    <p>3D Butler helps you organize your 3D models: the files for printing, the CAD files and the documents that go with them.</p>
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     <form method="post" action="/settings" class="form" id="settings-form">
+      <fieldset class="chosen-folder">{# SET-35 #}
+        <legend>Choose a folder for your models:</legend>
+        {% for value, name in choices.items() %}
+        <label class="sort-choice"><input type="radio" name="kind" value="{{ value }}" required{% if kind == value %} checked{% endif %}>
+          <span><strong>{{ name }}</strong><span class="hint">{% if value == "new" %}You get a sample model to look at and can import your existing models next.
+            {%- else %}3D Butler adopts the models in it and suggests changes that make it more manageable.{% endif %}</span></span></label>
+        {% endfor %}
+      </fieldset>
     {% include "_library_field.html" %}
+      <p>3D Butler changes nothing in your collection without your consent.</p>
     </form>
     <form method="post" action="/quit" id="quit-form" data-confirm="Quit 3D Butler?" data-confirm-from="/quit/question" data-confirm-action="Quit"></form>{# LCH-08 #}
     <div class="buttons decide"><button type="submit" form="quit-form" class="aside">Quit 3D Butler</button> <button type="submit" form="settings-form" class="primary">Save</button></div>

@@ -31,7 +31,8 @@
     <release version="1.4.19" date="2026-12-28">
       <description>
         <ul>
-          <li>On the first start, a dialog in front of the overview asks for the folder of your models</li>
+          <li>On the first start, a dialog in front of the overview asks whether you begin with a new folder or with the one of your current collection</li>
+          <li>Right after that, you can import your models or adopt those in the folder</li>
         </ul>
       </description>
     </release>

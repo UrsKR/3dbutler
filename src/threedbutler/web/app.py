@@ -123,6 +123,7 @@ def _fill_templates(web: Web) -> None:
         "thumbnail": lambda entry: previews.thumbnail(web, entry),
         "picture_url": lambda entry, file: previews.picture_url(web, entry, file),
         "card_count": card_count,
+        "first_import": lambda: overview.sample_due(web),  # SET-38
         "own_creation": OWN_CREATION,  # INE-06, OWN-03
         "license_suggestions": LICENSE_SUGGESTIONS,  # INE-06
         "model_types": model_types_text(), "preview_types": preview_types_text(),

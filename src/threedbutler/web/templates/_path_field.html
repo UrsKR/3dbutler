@@ -18,3 +18,8 @@
 {# MEM-16: from page two of "Add model to this group" to page one #}
 {% macro back_to_choice(group) %}<a class="button aside" href="/groups/{{ group }}/add" data-dialog>Back</a>{% endmacro %}
 {% macro path_choices(paths) %}<datalist id="category-paths">{% for p in paths %}<option value="{{ p }}">{% endfor %}</datalist>{% endmacro %}
+{# SET-38: right after the first start, "Add folder" was not chosen by the user #}
+{% macro cancel_import(group="") -%}
+{% if first_import() and not group %}<a class="button" href="/?hint=add" data-cancel data-leave>Not now</a>
+{%- else %}<a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>{% endif %}
+{%- endmacro %}

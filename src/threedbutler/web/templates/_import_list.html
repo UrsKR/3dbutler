@@ -3,7 +3,7 @@
    CLN-10, CLN-14, CLN-15: unclear folders, worked through piece by piece #}
 {% set answer_names = dict(answer_names, ignore="Do not import") %}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
-{% from "_path_field.html" import path_field, path_choices %}
+{% from "_path_field.html" import cancel_import, path_field, path_choices %}
 {% from "_known.html" import known_model with context %}
 {% macro known_note(known) %}<span class="hint known">Seems to be in the library already: {% for each in known[:5] %}{{ known_model(each) }}{{ "; " if not loop.last }}{% endfor %}{% if known|length > 5 %} and {{ known|length - 5 }} more{% endif %}</span>{% endmacro %}
   {% if listing %}
@@ -74,7 +74,7 @@
     <h3>Not imported</h3>
     <ul class="bulk-skipped">{% for rel, reason in listing.skipped %}<li><code>{{ rel }}</code>: {{ reason }}</li>{% endfor %}</ul>
     {% endif %}
-    {% if listing.rows %}<div class="buttons decide"><a class="button" href="/" data-cancel>{{ "To the overview" if listing.started else "Cancel" }}</a> <button type="submit" class="primary">Import selected folders</button></div>
+    {% if listing.rows %}<div class="buttons decide">{% if listing.started %}<a class="button" href="/" data-cancel>To the overview</a>{% else %}{{ cancel_import() }}{% endif %} <button type="submit" class="primary">Import selected folders</button></div>
     {% if listing.has_choice %}<p class="hint">Folders you do not select, or that have no answer yet, are listed again afterwards.</p>{% endif %}{% endif %}
   </form>
   {% endif %}

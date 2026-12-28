@@ -24,9 +24,10 @@ def guide(page: str) -> str | None:
     return found.group(0) if found else None
 
 
-def start(client, root):
-    answer = client.post("/settings", data={"library_root": str(root)}, follow_redirects=False)
-    assert answer.status_code == 303 and answer.headers["location"] == "/"
+def start(client, root, kind="collection"):
+    """The first start, up to the overview; the settings, on which there is no such choice, ignore the kind."""
+    answer = client.post("/settings", data={"library_root": str(root), "kind": kind}, follow_redirects=False)
+    assert answer.status_code == 303 and answer.headers["location"].split("?")[0] == "/"
     return client.get("/").text
 
 
@@ -102,7 +103,7 @@ def test_the_box_of_a_model_once(config_dir, library):
     """AC-DLG-20 (GDE-01)."""
     make_model(library, "Home/Hook", id=HOOK)
     client = client_for(config_dir, follow_redirects=False)
-    client.post("/settings", data={"library_root": str(library)})
+    client.post("/settings", data={"library_root": str(library), "kind": "collection"})
     text = box(client.get(f"/models/{HOOK}").text)
     assert "How this page works" in text and " hidden" in text.split(">")[0]  # shown by page-guide.js
     assert due(client) and due(client_for(config_dir, follow_redirects=False))
@@ -184,7 +185,7 @@ def test_sample_in_an_empty_library(config_dir, tmp_path, existing):
         for name in (".DS_Store", "desktop.ini"):  # nothing the user put there
             (root / name).write_bytes(b"x")
     client = client_for(config_dir)
-    page = start(client, root)
+    page = start(client, root, "new")
     assert "3DBenchy" in guide(page) and 'id="model-count">1 model<' in page
     assert (root / FOLDER / "3DBenchy.3mf").read_bytes() == sample.FILE.read_bytes()
     record = json.loads((root / FOLDER / "3dbutler.json").read_text(encoding="utf-8"))
@@ -202,16 +203,9 @@ def test_the_file_is_the_publishers():
     assert digest == "74ec6ee3dba54a4973bad319c13e4d7df20a860ef82209912adceedeb8e8e643"
 
 
-@pytest.mark.parametrize("content", ["model", "folder", "file"])
-def test_no_sample_beside_anything_visible(config_dir, library, content):
+def test_no_sample_beside_models(config_dir, library):
     """AC-DLG-25."""
-    library.mkdir(exist_ok=True)
-    if content == "model":
-        make_model(library, "Home/Hook")
-    elif content == "folder":
-        (library / "Later").mkdir()
-    else:
-        (library / "notes.txt").write_text("x", encoding="utf-8")
+    make_model(library, "Home/Hook")
     page = start(client_for(config_dir), library)
     assert guide(page) and "3DBenchy" not in page
     assert not (library / "3D Printing").exists()
@@ -221,7 +215,7 @@ def test_deleted_sample_stays_gone(config_dir, tmp_path):
     """AC-DLG-26, GDE-09."""
     root = tmp_path / "Models"
     client = client_for(config_dir)
-    start(client, root)
+    start(client, root, "new")
     answer = client.post(f"/models/{sample.ID}/delete", data={"choice": "all"}, follow_redirects=False)
     assert answer.status_code == 303
     assert not (root / FOLDER).exists()
@@ -229,7 +223,7 @@ def test_deleted_sample_stays_gone(config_dir, tmp_path):
     client = client_for(config_dir)
     page = client.get("/").text
     assert guide(page) and "3DBenchy" not in guide(page)
-    start(client, root)
+    start(client, root, "new")
     assert not (root / FOLDER).exists()
 
 
@@ -246,6 +240,6 @@ def test_sample_cannot_be_written(config_dir, tmp_path, monkeypatch):
     """AC-DLG-27, GDE-11: the library opens, a message says why, nothing is left behind."""
     root = tmp_path / "Models"
     monkeypatch.setattr(sample, "FILE", tmp_path / "missing.3mf")
-    page = start(client_for(config_dir), root)
+    page = start(client_for(config_dir), root, "new")
     assert "The sample model could not be added: " in page and guide(page) and "3DBenchy" not in guide(page)
     assert load_settings(config_dir).library_root == root and list(root.iterdir()) == []

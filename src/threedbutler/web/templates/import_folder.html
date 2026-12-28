@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Add folder - 3D Butler{% endblock %}
-{% from "_path_field.html" import back_to_choice, fixed_group, path_field, path_choices %}
+{% from "_path_field.html" import back_to_choice, cancel_import, fixed_group, path_field, path_choices %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}" data-keys>
   <h1>Add folder</h1>
@@ -18,7 +18,7 @@
       <input id="path" name="path" value="{{ path }}" required>
       <button type="button" data-pick="directory" data-target="path">Choose ...</button>
     </div>
-    <div class="buttons decide">{% if not listing.rows %}<a class="button" href="/" data-cancel>Cancel</a> {% endif %}<button type="submit">Show preview</button></div>
+    <div class="buttons decide">{% if not listing.rows %}{{ cancel_import() }} {% endif %}<button type="submit">Show preview</button></div>
   </form>
   {% include "_import_list.html" %}
   {% elif not entry %}{# ADD-40: first only the folder; choosing one continues at once, see add-folder.js #}
@@ -31,7 +31,7 @@
     {% if group %}{{ fixed_group(group, group_label) }}{% endif %}
     <div class="buttons decide">
       {% if group %}{{ back_to_choice(group) }}{% endif %}
-      <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>
+      {{ cancel_import(group) }}
       <button type="submit" class="primary">Continue</button>
     </div>
   </form>
@@ -103,7 +103,7 @@
 
     <div class="buttons decide">
       {% if group %}{{ back_to_choice(group) }}{% endif %}
-      <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>
+      {{ cancel_import(group) }}
       <button type="submit" class="primary">Add folder</button>
     </div>
   </form>

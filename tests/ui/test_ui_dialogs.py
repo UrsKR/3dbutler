@@ -403,9 +403,10 @@ def test_keys_on_first_start(page, serve, tmp_path):
     page.goto(serve())
     save = page.get_by_role("button", name="Save")
     expect(save.locator("kbd")).to_have_count(1)
-    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
+    page.get_by_role("radio", name="A new or empty folder").check()
+    page.get_by_label("Library folder", exact=True).fill(str(tmp_path / "Models"))
     page.keyboard.press(CONFIRM)
-    expect(page.get_by_role("heading", name="How your library is organized")).to_be_visible()
+    expect(page.get_by_role("dialog", name="Add folder")).to_be_visible()
 
 
 def test_a_question_starts_at_its_beginning(page, serve, chosen_library):

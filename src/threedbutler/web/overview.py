@@ -1,17 +1,20 @@
 """The overview and the rescan (specs/areas/overview.md)."""
 
+from dataclasses import replace
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 
+from .. import sample
 from ..filetypes import type_label
-from ..library import LibraryNotFound
-from ..settings import SettingsError
+from ..first_start import has_benchy
+from ..library import Library, LibraryNotFound
+from ..settings import SettingsError, save_settings
 from ..text import inner_path
 from .addresses import category_filter, local_target, path_choices
 from .combining import level_to_combine
-from .context import LibraryDep, WebDep
+from .context import LibraryDep, Web, WebDep
 from .guidance import guide_context
 
 router = APIRouter()
@@ -21,9 +24,37 @@ VIEW_COOKIE = "3dbutler_view"
 SORT_OPTIONS = [("title", "Title"), ("added", "Date added"), ("modified", "Date modified")]
 
 
+def sample_due(web: Web) -> bool:
+    """SET-42: the first start with a new folder is not over yet; not for another library (RUN-07)."""
+    try:
+        return web.state.settings().sample_due and not web.state.library_override
+    except SettingsError:
+        return False
+
+
+def add_sample_last(web: Web, library: Library) -> None:
+    """SET-42, SET-43: the sample model of a new library, unless the user has a 3DBenchy by now."""
+    try:
+        save_settings(web.state.config_dir, replace(web.state.settings(), sample_due=False))  # GDE-09: only once
+    except (SettingsError, OSError):
+        return  # tried again the next time
+    try:
+        if not has_benchy(library):
+            web.state.add(sample.add_sample(library.root))
+    except OSError as error:  # GDE-11
+        web.state.fix_messages.append(("warning", f"The sample model could not be added: {error.strerror or error}"))
+
+
 @router.get("/")
 def overview(request: Request, web: WebDep, library: LibraryDep):
     params = request.query_params
+    start = params.get("start")
+    first_import = start == "import" and sample_due(web)  # SET-38
+    if not first_import and not web.state.import_running() and sample_due(web):
+        with web.state.sample_lock:
+            if sample_due(web):
+                add_sample_last(web, library)
+    at_once = "/models/import-folder" if first_import else "/adopt" if start == "adopt" and library.adoptable else None
     text = params.get("q", "")
     keywords = [k for k in params.getlist("kw") if k.strip()]
     file_types = [t.casefold() for t in params.getlist("ft") if t.strip()]
@@ -83,7 +114,9 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
         "own": own, "own_count": library.own_creation_count(),  # OWN-04
         "selected_keywords": {k.casefold() for k in keywords},
         "fix_messages": web.state.fix_messages, "problems_open": params.get("problems") == "1",  # FIX-05
-        "guide_due": web.guide_due("guide_seen"), **guide_context(library, params.get("from", "")),  # GDE-01
+        "guide_due": web.guide_due("guide_seen") and not at_once,  # SET-32
+        "at_once": at_once, "points_to_add": params.get("hint") == "add",  # SET-38, SET-39, SET-44
+        **guide_context(library, params.get("from", "")),  # GDE-01
     }
     web.state.fix_messages = []
     # OVR-22: only a search gets the results alone; the browser must not take them for the page (Q-443)
@@ -96,6 +129,14 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
     if requested_view in VIEWS:
         response.set_cookie(VIEW_COOKIE, requested_view, max_age=10 * 365 * 24 * 3600, samesite="strict")
     return response
+
+
+@router.get("/adopt")
+def adopt_question(request: Request, web: WebDep, library: LibraryDep):
+    """SET-39: "Adopt" is a rescan."""
+    if not library.adoptable:
+        return RedirectResponse("/", status_code=303)
+    return web.render(request, "adopt.html", library=library)
 
 
 @router.post("/rescan")

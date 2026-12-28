@@ -34,6 +34,7 @@ class Settings:
     last_seen_version: str = __version__
     guide_seen: bool = True  # GDE-01: False only from the first start until the dialog is closed
     page_guide_seen: bool = True  # GDE-01: the same for the box on a model's page
+    sample_due: bool = False  # SET-42: from the first start with a new folder until the sample model is added
 
 
 def default_config_dir() -> Path:
@@ -77,6 +78,7 @@ def load_settings(config_dir: Path) -> Settings:
             last_seen_version=_version(data.get("last_seen_version")),
             guide_seen=data.get("guide_seen") is not False,
             page_guide_seen=data.get("page_guide_seen") is not False,
+            sample_due=data.get("sample_due") is True,
         )
     except OSError as error:
         raise SettingsError(f"The settings file {path} cannot be read: {error.strerror or error}.") from error
@@ -104,6 +106,8 @@ def save_settings(config_dir: Path, settings: Settings) -> None:
         "guide_seen": settings.guide_seen,
         "page_guide_seen": settings.page_guide_seen,
     }
+    if settings.sample_due:
+        data["sample_due"] = True
     handle, temp_name = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=config_dir)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as stream:

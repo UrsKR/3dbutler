@@ -679,6 +679,7 @@ class Library:
         self.questions: list[Question] = []
         self.separate: list[Path] = []
         self.adoption_label = LABEL
+        self.adoptable = 0  # new folders that a rescan would adopt (SET-39)
         self.refresh()
 
     def refresh(self, adopt: bool = False, within: list[Path] | None = None) -> AdoptionReport:
@@ -715,6 +716,7 @@ class Library:
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self.ignored = result.ignored
         self.questions = result.questions
+        self.adoptable = len(result.candidates)
         self.separate = result.separate
         report.questions = len(result.questions)
         self._by_id = {m.record.id: m for m in self.models}

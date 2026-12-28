@@ -45,6 +45,8 @@
   }
 
   function closed(state) {
+    const leave = state.dialog.querySelector("[data-cancel][data-leave]");  // SET-38, SET-39: it leads to a page
+    if (leave && !state.next) state.next = leave.href;
     if (open === state) open = null;
     state.dialog.remove();
     if (document.querySelector(".liveness-notice")) return;  // 3D Butler has stopped (LCH-14)
@@ -116,6 +118,11 @@
       setBusy(state, false);
     }
   }
+
+  document.addEventListener("DOMContentLoaded", () => {  // SET-38, SET-39: a dialog that opens with the page
+    const link = document.querySelector("a[data-at-once]");
+    if (link) show(link.href, link);
+  });
 
   function goTo(address) {  // in the open dialog, or as a page
     if (!active()) location.assign(address);

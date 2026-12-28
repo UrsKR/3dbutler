@@ -1,7 +1,6 @@
 # SPEC-069: The first start as a dialog
 
-- Status: In Review; roadmap step 26c. The dialog itself (SET-31, SET-33, SET-34) was approved by the user on 2026-12-28 and is
-  built in 1.4.19; the picture, the choice and what follows it (SET-29, SET-30, SET-32, SET-35 to SET-43) are new
+- Status: Approved (user, 2026-12-28); roadmap step 26c. Built in 1.4.19, waits for the user's check
 - Owner: (user)
 - Related: areas "Settings, start, window" (SET-05, SET-07, SET-09, SET-15, SET-17, SET-20, SET-21, LCH-08), "Dialogs, appearance,
   guidance" (DLG-02, DLG-05 to DLG-08, DLG-11, DLG-12, GDE-01, GDE-07, GDE-11), "Overview" (OVR-25)
@@ -30,7 +29,8 @@ As a new user, I want to see at once what kind of program I have started, so tha
 | SET-36 | **A new or empty folder** must not exist yet or be empty; hidden files and system files do not count (GDE-07). Any other folder is refused. | Must |
 | SET-37 | **The current collection** must be a folder with at least one printable file or CAD file in it or in its sub-folders, at any depth. Any other folder is refused. If it has other files but no models, the message suggests a new folder in it. | Must |
 | SET-41 | A refusal says what is wrong and, if the folder fits the other choice, names that one. As with every path, this is said below the field as soon as it is left, and again if the choice changes (SET-07). | Must |
-| SET-38 | After a new or empty folder, "Add folder" opens in front of the overview, which is still empty (ADD-40). "Cancel" leads to the overview. | Must |
+| SET-38 | After a new or empty folder, "Add folder" opens in front of the overview, which is still empty (ADD-40). Here, its button "Cancel" is called "Not now" and leads to the overview; everywhere else it stays "Cancel". | Must |
+| SET-44 | After "Not now" in "Add folder", or Esc, a hint at the top right points to "Add": "You can import your models here at any time." It does not block the page. It goes away with its button "Close", with Esc or when "Add" is opened, and does not come back. | Must |
 | SET-42 | The sample model is added last: when the import has ended, or at once if "Add folder" is left without importing. If 3D Butler was quit before that, it is added when the overview is opened the next time. | Must |
 | SET-43 | If the library then has a 3DBenchy of the user, the sample model is not added, so that theirs is the only one, also if they changed it. It counts as one if it has the same file, the same source link or the same title as the sample model (ADD-51 to ADD-53), also as a member of a group. The user is not asked. | Must |
 | SET-39 | After the current collection, a dialog asks, e.g., "Adopt the 42 models in this folder?" and says that each gets a small file with its details and that nothing is moved or renamed. "Adopt" does what "Rescan library" does (ADD-01), with the same report afterwards, including the unclear folders (CLN-01). "Not now" changes nothing. | Must |
@@ -52,7 +52,7 @@ As a new user, I want to see at once what kind of program I have started, so tha
 
 ## Changes to the areas
 
-When this is built, SET-05 speaks of the dialog in place of the welcome page, and SET-29 to SET-43 are added to the area. DLG-05
+When this is built, SET-05 speaks of the dialog in place of the welcome page, and SET-29 to SET-44 are added to the area. DLG-05
 gets the exception of SET-31, GDE-07 the time of SET-42 and the exception of SET-43, and LIB-12 names the sample model accordingly.
 Unchanged are the page for a missing library folder (SET-19) and the settings page for a damaged settings file (SET-21).
 
@@ -66,7 +66,7 @@ Unchanged are the page for a missing library folder (SET-19) and the settings pa
 - **AC-3** (SET-31): Given the dialog, when Esc is pressed twice, then it is still open. When "Quit 3D Butler" is chosen and
   confirmed, then 3D Butler has stopped.
 - **AC-4** (SET-32, SET-38, SET-42): Given a new folder is chosen as such, when it is saved, then "Add folder" opens, and the library is
-  still empty. After "Cancel", the overview shows the sample model and the box "How your library is organized".
+  still empty. After "Not now", the overview shows the sample model and the box "How your library is organized".
 - **AC-5** (SET-33): Given the path of a file, when it is saved, then the dialog says why it cannot be used, and the path is still
   there.
 - **AC-6** (SET-29): Given the dialog, when "Choose ..." is chosen, then the folder browser opens in front of it. Esc there closes only
@@ -89,6 +89,9 @@ Unchanged are the page for a missing library folder (SET-19) and the settings pa
   and the overview is opened, then the sample model is there.
 - **AC-14** (SET-43): Given the imported folder holds a model "3dbenchy" with a changed file, or one with another title and the file of
   the sample model, then the sample model is not added, and the imported model is as it was imported. It is not added later either.
+- **AC-15** (SET-38, SET-44): Given "Add folder" after the first start, then it has "Not now" in place of "Cancel". When it is chosen,
+  then a hint points to "Add". After closing it and loading the page again, there is none. When "Add folder" is opened from the menu,
+  then it has "Cancel", and no hint follows.
 
 ## Decisions
 

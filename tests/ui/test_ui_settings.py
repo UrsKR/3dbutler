@@ -2,7 +2,7 @@
 
 import pytest
 from browser import shot
-from conftest import make_model
+from conftest import make_model, put, snapshot
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
@@ -31,7 +31,7 @@ def test_pick_library_directory(page, live, folders):
     """AC-SET-11, AC-SET-12 (SET-09, SET-11, SET-14)."""
     base, _ = folders
     page.goto(live + "/settings")
-    field = page.get_by_label("Library folder")
+    field = page.get_by_label("Library folder", exact=True)
     field.fill(str(base))
     page.locator('[data-pick="directory"]').click()
     dialog = page.locator("dialog.picker")
@@ -52,7 +52,7 @@ def test_cancel_leaves_field_unchanged(page, live, folders):
     """AC-SET-11 (SET-09)."""
     base, _ = folders
     page.goto(live + "/settings")
-    field = page.get_by_label("Library folder")
+    field = page.get_by_label("Library folder", exact=True)
     field.fill(str(base))
     page.locator('[data-pick="directory"]').click()
     page.locator("dialog.picker").get_by_role("button", name="Cancel").click()
@@ -64,7 +64,7 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
     """SET-07."""
     (tmp_path / "file.txt").write_text("x")
     page.goto(live + "/settings")
-    field = page.get_by_label("Library folder")
+    field = page.get_by_label("Library folder", exact=True)
     field.fill(str(tmp_path / "file.txt"))
     field.blur()
     page.locator(".field-error", has_text="not a folder").wait_for()
@@ -75,7 +75,7 @@ def test_typed_path_is_validated_immediately(page, live, tmp_path):
 def test_missing_library_path_shows_notice(page, live, tmp_path):
     """SET-15."""
     page.goto(live + "/settings")
-    field = page.get_by_label("Library folder")
+    field = page.get_by_label("Library folder", exact=True)
     field.fill(str(tmp_path / "new" / "3D Models"))
     field.blur()
     page.locator(".field-notice", has_text="will be created").wait_for()
@@ -85,7 +85,7 @@ def test_a_folder_created_while_choosing(page, live, folders):
     """SET-18."""
     base, _ = folders
     page.goto(live + "/settings")
-    page.get_by_label("Library folder").fill(str(base))
+    page.get_by_label("Library folder", exact=True).fill(str(base))
     page.locator('[data-pick="directory"]').click()
     dialog = page.locator("dialog.picker")
     dialog.wait_for()
@@ -102,14 +102,34 @@ def welcome(page):
     return page.get_by_role("dialog", name="Welcome to 3D Butler")
 
 
+NEW, COLLECTION = "A new or empty folder", "The folder with your current collection"
+
+
+def choose(page, kind, folder):
+    welcome(page).get_by_role("radio", name=kind).check()
+    page.get_by_label("Library folder", exact=True).fill(str(folder))
+
+
+def add_folder(page):
+    return page.get_by_role("dialog", name="Add folder")
+
+
+def library_guide(page):
+    return page.get_by_role("complementary", name="How your library is organized")
+
+
+def hint(page):
+    return page.get_by_role("complementary", name="Adding models")
+
+
 def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
     """AC-1 of SPEC-069 (SET-29, SET-30)."""
     page.goto(serve())
     expect(welcome(page)).to_be_visible()
-    expect(page.get_by_label("Library folder")).to_be_focused()
+    expect(page.get_by_role("radio", name=NEW)).to_be_focused()
     for behind in (".topbar", ".categories", "input[type=search]"):
         expect(page.locator(behind)).to_be_visible()
-    assert "There are no models yet" not in page.locator("body").inner_text()
+    assert page.locator(".thumbnail").evaluate("image => image.complete && image.naturalWidth > 100")
     shot(page, "first-start")
     seen = set()
     for _ in range(12):
@@ -126,7 +146,7 @@ def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
 def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
     """AC-3 of SPEC-069 (SET-31): what was typed stays, too."""
     page.goto(serve())
-    page.get_by_label("Library folder").press_sequentially("/Mod")
+    page.get_by_label("Library folder", exact=True).press_sequentially("/Mod")
     page.evaluate("""() => {
         window.timesClosed = 0;
         document.querySelector('dialog').addEventListener('close', () => window.timesClosed++);
@@ -139,7 +159,7 @@ def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
     assert page.evaluate("window.timesClosed") == 0  # it does not flicker
     page.evaluate("document.querySelector('dialog').close()")  # as a browser does that ignores this
     expect(welcome(page)).to_be_visible()
-    expect(page.get_by_label("Library folder")).to_have_value("/Mod")
+    expect(page.get_by_label("Library folder", exact=True)).to_have_value("/Mod")
 
 
 def test_quitting_on_the_first_start(page, serve, tmp_path):
@@ -176,15 +196,15 @@ def test_the_first_start_after_an_interruption(page, serve):
 
 
 def test_a_folder_with_models_on_the_first_start(page, serve, tmp_path):
-    """AC-4 of SPEC-069 (SET-32); the other half, a new folder, is AC-DLG-19."""
+    """AC-12 of SPEC-069 (SET-32, SET-40): managed with 3D Butler before, so nothing is asked."""
     for name in ("Hook", "Pot"):
         make_model(tmp_path / "Models", f"Home/{name}")
     page.goto(serve())
-    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
+    choose(page, COLLECTION, tmp_path / "Models")
     page.get_by_role("button", name="Save").click()
     expect(page.locator(".model-card .title")).to_have_text(["Hook", "Pot"])
-    expect(welcome(page)).to_have_count(0)
-    expect(page.get_by_role("heading", name="How your library is organized")).to_be_visible()
+    expect(page.locator("dialog")).to_have_count(0)
+    expect(library_guide(page)).to_be_visible()
 
 
 def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
@@ -192,10 +212,10 @@ def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
     file = tmp_path / "notes.txt"
     file.write_text("x")
     page.goto(serve())
-    page.get_by_label("Library folder").fill(str(file))
-    page.get_by_label("Library folder").press("Enter")
+    choose(page, NEW, file)
+    page.get_by_label("Library folder", exact=True).press("Enter")
     expect(welcome(page).get_by_role("alert")).to_contain_text("not a folder")
-    expect(page.get_by_label("Library folder")).to_have_value(str(file))
+    expect(page.get_by_label("Library folder", exact=True)).to_have_value(str(file))
     assert page.evaluate("document.querySelector('dialog').matches(':modal')")
     shot(page, "first-start-refused")
 
@@ -203,7 +223,7 @@ def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
 def test_the_folder_browser_on_the_first_start(page, serve, tmp_path):
     """AC-6 of SPEC-069 (SET-29)."""
     page.goto(serve())
-    page.get_by_label("Library folder").fill(str(tmp_path))
+    page.get_by_label("Library folder", exact=True).fill(str(tmp_path))
     page.get_by_role("button", name="Choose ...").click()
     browser = page.get_by_role("dialog", name="Choose a folder")
     expect(browser.locator(".picker-path")).to_have_text(str(tmp_path))
@@ -213,7 +233,7 @@ def test_the_folder_browser_on_the_first_start(page, serve, tmp_path):
     expect(welcome(page)).to_be_visible()
     page.get_by_role("button", name="Choose ...").click()
     browser.get_by_role("button", name="Choose this folder").click()
-    expect(page.get_by_label("Library folder")).to_have_value(str(tmp_path))
+    expect(page.get_by_label("Library folder", exact=True)).to_have_value(str(tmp_path))
 
 
 @pytest.mark.parametrize("size", [(480, 700), (900, 300)])
@@ -237,9 +257,182 @@ def test_the_first_start_without_javascript(browser, serve, tmp_path):
     shot(page, "first-start-no-js")
     for behind in ("header", "main", "footer"):
         expect(page.locator(behind)).to_have_attribute("inert", "")
-    page.get_by_label("Library folder").fill(str(tmp_path / "Models"))
+    choose(page, NEW, tmp_path / "Models")
     page.get_by_role("button", name="Save").click()
-    expect(page).to_have_url(f"{url}/")
+    page.get_by_role("link", name="Continue").click()
+    page.get_by_role("link", name="Not now").click()
     expect(page.locator(".model-card")).to_have_count(1)
+    expect(hint(page)).to_be_visible()
+    hint(page).get_by_role("link", name="Close").click()
+    expect(page).to_have_url(f"{url}/")
+    expect(hint(page)).to_have_count(0)
     context.close()
+
+
+def test_the_picture_behind_the_first_start(page, serve, tmp_path):
+    """SET-30: it shows what the overview shows with nothing but the sample model."""
+    texts = """() => ['.sidebar', '.result-bar', '.cards'].map(
+        (part) => document.querySelector(part).innerText.split(/\\s+/).filter(Boolean).join(' '))"""
+    boxes = """() => ['.sidebar', '.filters', '.cards .model-card', '.thumbnail', '.keyword-filter', '.keywords-button'].map((part) => {
+        const box = document.querySelector(part).getBoundingClientRect();
+        return [box.x, box.y, box.width, box.height].map(Math.round);
+    })"""
+    url = serve()
+    page.goto(url)
+    picture = page.evaluate(texts), page.evaluate(boxes)
+    choose(page, NEW, tmp_path / "Models")
+    page.get_by_role("button", name="Save").click()
+    add_folder(page).get_by_role("link", name="Not now").click()
+    expect(page.locator(".keywords-button")).to_be_visible()
+    page.goto(url)
+    expect(page.locator(".keywords-button")).to_be_visible()
+    assert (page.evaluate(texts), page.evaluate(boxes)) == picture
+
+
+def test_the_kind_of_folder_must_be_chosen(page, serve, tmp_path):
+    """AC-8 of SPEC-069 (SET-35)."""
+    page.goto(serve())
+    page.get_by_label("Library folder", exact=True).fill(str(tmp_path / "Models"))
+    page.get_by_role("button", name="Save").click()
+    expect(welcome(page)).to_be_visible()
+    assert page.get_by_role("radio", name=NEW).evaluate("radio => !radio.checkValidity() && radio === document.activeElement")
+    assert not (tmp_path / "Models").exists()
+
+
+def test_the_message_follows_the_choice(page, serve, tmp_path):
+    """AC-9 of SPEC-069 (SET-41): below the field, before anything is saved."""
+    put(tmp_path / "Models", "Hook/hook.stl")
+    page.goto(serve())
+    choose(page, NEW, tmp_path / "Models")
+    page.keyboard.press("Tab")
+    problem = page.locator(".field-error")
+    expect(problem).to_contain_text(f"is not empty. If it holds your models, choose “{COLLECTION}”")
+    shot(page, "first-start-wrong-choice")
+    page.get_by_role("radio", name=COLLECTION).check()
+    expect(problem).to_be_empty()
+    page.get_by_role("radio", name=NEW).check()
+    expect(problem).to_contain_text("is not empty")
+
+
+@pytest.mark.parametrize("way", ["button", "Escape"])
+def test_not_now_after_the_first_start(page, serve, tmp_path, way):
+    """AC-4 and AC-15 of SPEC-069 (SET-32, SET-38, SET-42, SET-44)."""
+    url = serve()
+    page.goto(url)
+    choose(page, NEW, tmp_path / "Models")
+    page.get_by_role("button", name="Save").click()
+    expect(add_folder(page)).to_be_visible()
+    expect(library_guide(page)).to_be_hidden()
+    expect(hint(page)).to_have_count(0)
+    expect(add_folder(page).get_by_role("link", name="Cancel")).to_have_count(0)
+    assert not (tmp_path / "Models" / "3D Printing").exists()
+    shot(page, "first-start-add-folder")
+    if way == "button":
+        add_folder(page).get_by_role("link", name="Not now").click()
+    else:
+        page.keyboard.press("Escape")
+    expect(hint(page)).to_contain_text("You can import your models here at any time.")
+    expect(page.locator(".model-card .title")).to_have_text(["3DBenchy"])
+    expect(library_guide(page)).to_be_visible()
+    shot(page, "first-start-hint")
+    add, box = page.locator("details.menu").bounding_box(), hint(page).bounding_box()
+    assert box["y"] >= add["y"] + add["height"] and box["x"] <= add["x"] + add["width"] / 2 <= box["x"] + box["width"]
+    if way == "button":
+        hint(page).get_by_role("link", name="Close").click()
+    else:
+        page.keyboard.press("Escape")
+        expect(library_guide(page)).to_be_visible()  # one after the other
+    expect(hint(page)).to_have_count(0)
+    page.reload()
+    expect(page.locator(".model-card")).to_have_count(1)
+    expect(hint(page)).to_have_count(0)
+    page.locator("details.menu summary").click()
+    page.get_by_role("link", name="Add folder").click()
+    add_folder(page).get_by_role("link", name="Cancel").click()
+    expect(add_folder(page)).to_have_count(0)
+    expect(hint(page)).to_have_count(0)
+
+
+def test_opening_add_closes_the_hint(page, serve, tmp_path):
+    """SET-44; also in a narrow window."""
+    page.set_viewport_size({"width": 480, "height": 700})
+    page.goto(serve())
+    choose(page, NEW, tmp_path / "Models")
+    page.get_by_role("button", name="Save").click()
+    add_folder(page).get_by_role("link", name="Not now").click()
+    expect(hint(page)).to_be_in_viewport(ratio=1)
+    shot(page, "first-start-hint-480")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("details.menu summary").click()
+    expect(hint(page)).to_have_count(0)
+    expect(page.get_by_role("link", name="Add folder")).to_be_visible()
+
+
+@pytest.mark.parametrize("several", [False, True])
+def test_importing_after_the_first_start(page, serve, tmp_path, several):
+    """AC-13 of SPEC-069 (SET-42): a single model, and a list, which has a page of its own."""
+    source = tmp_path / "Downloads"
+    put(source, "Hook/hook.stl", "Pot/pot.stl")
+    page.goto(serve())
+    choose(page, NEW, tmp_path / "Models")
+    page.get_by_role("button", name="Save").click()
+    add_folder(page).get_by_label("Folder", exact=True).fill(str(source if several else source / "Hook"))
+    page.keyboard.press("Enter")
+    if several:
+        expect(page.get_by_role("link", name="Not now")).to_be_visible()
+        page.get_by_role("button", name="Import selected folders").click()
+        expect(page.get_by_role("heading", name="Import finished")).to_be_visible()
+    else:
+        page.get_by_role("button", name="Add folder").click()
+        expect(page.locator("main h1")).to_have_text("Hook")
+    assert not (tmp_path / "Models" / "3D Printing").exists()
+    page.locator(".topbar").get_by_role("link", name="Overview").click()
+    expect(page.locator(".model-card .title")).to_have_text(["3DBenchy", "Hook", "Pot"] if several else ["3DBenchy", "Hook"])
+    expect(library_guide(page)).to_be_visible()
+    expect(hint(page)).to_have_count(0)
+
+
+@pytest.fixture
+def collection(tmp_path):
+    return put(tmp_path / "Models", "Hook/hook.stl", "Kitchen/Pot/pot.3mf", "Box/box.stl", "Box/Lid/lid.stl")
+
+
+def test_adopting_after_the_first_start(page, serve, collection):
+    """AC-11 of SPEC-069 (SET-39)."""
+    before = snapshot(collection)
+    page.goto(serve())
+    choose(page, COLLECTION, collection)
+    page.get_by_role("button", name="Save").click()
+    question = page.get_by_role("dialog", name="Adopt the 2 models in this folder?")
+    expect(question).to_be_visible()
+    expect(library_guide(page)).to_be_hidden()
+    shot(page, "first-start-adopt")
+    assert snapshot(collection) == before
+    question.get_by_role("button", name="Adopt").click()
+    expect(page.locator(".model-card .title")).to_have_text(["Hook", "Pot"])
+    expect(page.locator(".rescan-report")).to_contain_text("2 models were adopted")
+    expect(page.locator(".sort-notice")).to_contain_text("not sure about 1 folder")
+    expect(library_guide(page)).to_be_visible()
+
+
+@pytest.mark.parametrize("way", ["button", "Escape"])
+def test_adopting_later(page, serve, collection, way):
+    """AC-12 of SPEC-069 (SET-40)."""
+    before = snapshot(collection)
+    page.goto(serve())
+    choose(page, COLLECTION, collection)
+    page.get_by_role("button", name="Save").click()
+    question = page.get_by_role("dialog", name="Adopt the 2 models in this folder?")
+    expect(question).to_be_visible()
+    if way == "button":
+        question.get_by_role("link", name="Not now").click()
+    else:
+        page.keyboard.press("Escape")
+    expect(library_guide(page)).to_be_visible()
+    expect(question).to_have_count(0)
+    shot(page, "first-start-adopt-later")
+    assert snapshot(collection) == before
+    page.get_by_role("link", name="Adopt them ...").click()
+    question.get_by_role("button", name="Adopt").click()
+    expect(page.locator(".model-card")).to_have_count(2)
 

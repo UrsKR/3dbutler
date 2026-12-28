@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from .. import sample
+from .. import first_start, sample
 from ..launchers import LauncherError
 from ..library import LibraryNotFound
 from ..naming import sanitize_name
@@ -53,9 +53,11 @@ def settings_page(web: Web, request: Request, status_code: int = 200, **extra):
                       override=web.state.library_override, launcher=web.app.state.launchers, packaged=web.packaged, **values)
 
 
-def first_start_page(web: Web, request: Request, status_code: int = 200, library_root: str = "", error: str | None = None):
-    """SET-29: the welcome in front of the picture of an empty overview."""
-    return web.render(request, "first_start.html", status_code=status_code, library_root=library_root, error=error)
+def first_start_page(web: Web, request: Request, status_code: int = 200, library_root: str = "", kind: str = "",
+                     error: str | None = None):
+    """SET-29: the welcome in front of a picture of the overview."""
+    return web.render(request, "first_start.html", status_code=status_code, library_root=library_root, kind=kind,
+                      choices=first_start.CHOICES, sample=sample, error=error)
 
 
 def nothing_chosen(web: Web) -> bool:
@@ -93,19 +95,24 @@ async def settings_post(request: Request, web: WebDep):
         current = web.state.settings()
     except SettingsError:
         current = Settings(None)
+    choosing, kind = nothing_chosen(web), str(form.get("kind", ""))
     chosen = str(form.get("appearance") or current.appearance)  # APR-01: absent on first start
     forced = "on" in form.getlist("system_cursor") if "system_cursor" in form else current.system_cursor  # INE-15
 
     def refused(error: str):
-        if nothing_chosen(web):  # SET-33
-            return first_start_page(web, request, status_code=400, library_root=root_text, error=error)
+        if choosing:  # SET-33
+            return first_start_page(web, request, status_code=400, library_root=root_text, kind=kind, error=error)
         return settings_page(web, request, status_code=400, error=error, library_root=root_text,
                              chosen=chosen if chosen in APPEARANCES else current.appearance,
                              cursor_choice=forced)
 
     if chosen not in APPEARANCES:
         return refused(f"Unknown appearance {chosen!r}.")
+    if choosing and kind not in first_start.CHOICES:  # SET-35
+        return refused("Please choose what kind of folder it is.")
     error = validate_library_root(root)
+    if not error and choosing:
+        error = await run_in_threadpool(first_start.misfit, root, kind)
     if error:
         return refused(error)
     created = []
@@ -119,17 +126,15 @@ async def settings_post(request: Request, web: WebDep):
         save_settings(web.state.config_dir, replace(
             current, library_root=root, appearance=chosen, system_cursor=forced,
             guide_seen=current.guide_seen and not first,
-            page_guide_seen=current.page_guide_seen and not first))  # NEW-02
+            page_guide_seen=current.page_guide_seen and not first,  # NEW-02
+            sample_due=choosing and kind == first_start.NEW or current.sample_due and root == current.library_root))  # SET-42
     except OSError as exc:  # SET-20
         remove_created(created)
         return refused(f"The settings could not be saved: {exc.strerror or exc}")
-    if first and sample.is_empty(root):  # GDE-07
-        try:
-            await run_in_threadpool(sample.add_sample, root)
-        except OSError as exc:  # GDE-11
-            web.state.fix_messages = [("warning", f"The sample model could not be added: {exc.strerror or exc}")]
     if not web.state.library_override:
         web.app.state.library_root = root
+    if choosing:  # SET-38, SET-39
+        return RedirectResponse(f"/?start={'import' if kind == first_start.NEW else 'adopt'}", status_code=303)
     target = local_target(str(form.get("next", ""))) if root == current.library_root else "/"  # DLG-04
     return RedirectResponse(target, status_code=303)
 
@@ -203,9 +208,11 @@ def library_create(request: Request, web: WebDep):
 
 
 @router.get("/api/validate")
-def validate(field: str, path: str = ""):
+def validate(field: str, path: str = "", kind: str = ""):
     value = folder_path(path)
     if field == "library_root":
         error = validate_library_root(value) if value else None
+        if value and not error and kind in first_start.CHOICES:  # SET-41
+            error = first_start.misfit(value, kind)
         return {"error": error, "notice": None if error else library_root_notice(value)}
     return JSONResponse({"error": f"unknown field {field!r}"}, status_code=400)
