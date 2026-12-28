@@ -39,7 +39,8 @@ know where I am and where the way back leads.
 
 ## Decisions
 
-- **The top bar of the overview reads like that of a model opened from there** (user, 2026-12-28).
+- **The top bar of the overview reads like that of a model opened from there** (user, 2026-12-28), also if only a category is
+  selected (Q-517).
 
 ## Out of scope
 
@@ -47,5 +48,4 @@ know where I am and where the way back leads.
 
 ## Open questions
 
-- **Q-517:** Does the top bar also show the category if only a category is selected (OVR-35)? Proposal: yes, since a model opened from
-  there shows it, too.
+None. Q-517 was answered by the user (2026-12-28); see `specs/open-questions.md`.
