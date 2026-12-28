@@ -64,7 +64,7 @@ def webloc(address):
 
 
 def test_a_file_in_common_is_named(http, library, tmp_path):
-    """AC-1 (ADD-51, ADD-55)."""
+    """AC-ADD-42 (ADD-51, ADD-55)."""
     before = snapshot(library)
     pot = put(tmp_path / "Pot holder", "extra.stl", "lid.stl")
     text = about_folder(http, pot, "Pot holder")
@@ -73,7 +73,7 @@ def test_a_file_in_common_is_named(http, library, tmp_path):
 
 
 def test_another_size_or_only_a_picture_in_common_is_nothing(http, tmp_path):
-    """AC-1 (ADD-51)."""
+    """AC-ADD-42 (ADD-51)."""
     put(tmp_path / "A", "lid.stl", content=STL_BYTES + b"x")
     put(tmp_path / "B", "new.stl", "photo.jpg")
     assert about_folder(http, tmp_path / "A") == about_folder(http, tmp_path / "B") == ""
@@ -81,7 +81,7 @@ def test_another_size_or_only_a_picture_in_common_is_nothing(http, tmp_path):
 
 
 def test_a_model_of_one_file_is_found_by_one_of_many(config_dir, library, tmp_path):
-    """AC-1 (ADD-51): and the other way round."""
+    """AC-ADD-42 (ADD-51): and the other way round."""
     make_model(library, "Hook", files=("hook.stl",))
     make_model(library, "Set", files=("a1.stl", "a2.stl", "a3.stl"))
     http = client_for(config_dir, library)
@@ -120,7 +120,7 @@ def test_composed_and_decomposed_letters_are_the_same(config_dir, library):
 
 
 def test_a_link_file_or_a_typed_link_is_named(http):
-    """AC-2 (ADD-52)."""
+    """AC-ADD-43 (ADD-52)."""
     expected = "“Lid rack” in Home / Kitchen (same source link)"
     assert expected in about_model(http, ("new.stl", 5), links=[("page.webloc", webloc(ADDRESS))])
     assert expected in about_model(http, ("new.stl", 5), source_urls=f"https://example.org/x\n{ADDRESS}")
@@ -129,14 +129,14 @@ def test_a_link_file_or_a_typed_link_is_named(http):
 @pytest.mark.parametrize("address", ["http://printables.com/model/1/#files", "https://WWW.Printables.com/model/1",
                                      "https://www.printables.com:443/model/1"])
 def test_other_spellings_of_an_address(http, address):
-    """AC-2 (ADD-52)."""
+    """AC-ADD-43 (ADD-52)."""
     assert "same source link" in about_model(http, source_urls=address)
 
 
 @pytest.mark.parametrize("address", [f"{ADDRESS}?x=2", "https://www.printables.com/model/12", "https://[x", "no link",
                                      "https://www.printables.com:99999/model/1", "https://www.printables.com/MODEL/1"])
 def test_other_addresses(http, address):
-    """AC-2 (ADD-52)."""
+    """AC-ADD-43 (ADD-52)."""
     assert about_model(http, source_urls=address) == ""
 
 
@@ -150,7 +150,7 @@ def test_the_links_of_a_folder(http, tmp_path):
 
 
 def test_the_same_title_in_any_category(http):
-    """AC-3 (ADD-53)."""
+    """AC-ADD-44 (ADD-53)."""
     for category in ("Workshop", "Home / Kitchen"):
         assert "“Lid rack” in Home / Kitchen (same title)" in about_model(http, title=" lid  RACK ", category=category)
 
@@ -162,7 +162,7 @@ def test_all_that_is_the_same_is_named(http):
 
 
 def test_nothing_in_common(http, tmp_path):
-    """AC-9 (ADD-26)."""
+    """AC-ADD-50 (ADD-26)."""
     assert about_model(http, ("new.stl", 5), source_urls="https://example.org") == ""
     assert about_folder(http, put(tmp_path / "Hook", "hook.stl"), "Hook") == ""
 
@@ -171,7 +171,7 @@ def test_nothing_in_common(http, tmp_path):
 
 
 def test_a_member_of_a_group_is_found(config_dir, library):
-    """AC-7 (ADD-26)."""
+    """AC-ADD-48 (ADD-26)."""
     make_group(library, "Home/Shelf", id=SHELF)
     make_rack(library, "Home/Shelf/Lid rack")
     text = about_model(client_for(config_dir, library), title="Lid rack")
@@ -179,7 +179,7 @@ def test_a_member_of_a_group_is_found(config_dir, library):
 
 
 def test_the_members_and_the_title_of_a_new_group(config_dir, library, rack, tmp_path):
-    """AC-7 (ADD-54)."""
+    """AC-ADD-48 (ADD-54)."""
     make_group(library, "Home/Shelf", id=SHELF)
     make_model(library, "Home/Shelf/Hook")
     http = client_for(config_dir, library)
@@ -220,7 +220,7 @@ def test_a_folder_that_becomes_several_models(http, tmp_path):
 
 
 def test_five_are_named_those_with_the_same_file_first(config_dir, library):
-    """AC-8 (ADD-55)."""
+    """AC-ADD-49 (ADD-55)."""
     for number in range(1, 7):
         make_model(library, f"Model {number}", source_urls=[ADDRESS])
     make_model(library, "Zebra", files=("lid.stl",), source_urls=[ADDRESS])
@@ -231,7 +231,7 @@ def test_five_are_named_those_with_the_same_file_first(config_dir, library):
 
 
 def test_the_link_says_that_it_opens_in_a_new_tab(http):
-    """AC-5 (ADD-57)."""
+    """AC-ADD-46 (ADD-57)."""
     page = http.post(MODEL_ASKS, data={"title": "Lid rack"}).text
     link = re.search(rf'<a href="/models/{RACK}" target="_blank".*?</a>', page, re.DOTALL)[0]
     assert re.search('data-icon="arrow-up-right"[^>]* aria-label="opens in a new tab"', link)
@@ -282,7 +282,7 @@ def downloads(tmp_path):
 
 
 def test_the_list_says_it_and_does_not_tick_the_row(http, downloads):
-    """AC-6 (ADD-58)."""
+    """AC-ADD-47 (ADD-58)."""
     page = http.get("/models/import-folder", params={"path": str(downloads)}).text
     assert not ticked(page, "Lid rack") and ticked(page, "Hook")
     assert "Seems to be in the library already: “Lid rack” in Home / Kitchen (same title)" in words(row(page, "Lid rack"))

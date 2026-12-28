@@ -42,7 +42,7 @@ def question(page):
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_cancel_keeps_everything_and_add_anyway_adds(page, live, tmp_path, scheme):
-    """AC-4 (ADD-55, ADD-56)."""
+    """AC-ADD-45 (ADD-55, ADD-56)."""
     page.emulate_media(color_scheme=scheme)
     base, library = live
     folder = put(tmp_path / "new", "extra.stl", "lid.stl")
@@ -65,7 +65,7 @@ def test_cancel_keeps_everything_and_add_anyway_adds(page, live, tmp_path, schem
 
 
 def test_the_address_in_a_link_file(page, live, tmp_path):
-    """AC-2 (ADD-52)."""
+    """AC-ADD-43 (ADD-52)."""
     folder = put(tmp_path / "new", "new.stl")
     (folder / "page.webloc").write_bytes(plistlib.dumps({"URL": ADDRESS}))
     dialog = add_model(page, live[0], folder / "new.stl", folder / "page.webloc")
@@ -74,7 +74,7 @@ def test_the_address_in_a_link_file(page, live, tmp_path):
 
 
 def test_the_link_opens_in_a_new_tab(page, live, tmp_path):
-    """AC-5 (ADD-57)."""
+    """AC-ADD-46 (ADD-57)."""
     dialog = add_model(page, live[0], put(tmp_path / "new", "new.stl") / "new.stl", title="lid RACK")
     dialog.get_by_role("button", name="Add model").click()
     with page.context.expect_page() as opened:
@@ -86,7 +86,7 @@ def test_the_link_opens_in_a_new_tab(page, live, tmp_path):
 
 
 def test_nothing_in_common_is_added_at_once(page, live, tmp_path):
-    """AC-9 (ADD-26)."""
+    """AC-ADD-50 (ADD-26)."""
     base, library = live
     dialog = add_model(page, base, put(tmp_path / "new", "new.stl") / "new.stl")
     dialog.get_by_role("button", name="Add model").click()
@@ -105,7 +105,7 @@ def test_several_presses_ask_once(page, live, tmp_path):
 
 @pytest.mark.parametrize("as_page", [True, False])
 def test_add_folder_asks(page, live, tmp_path, as_page):
-    """AC-1, AC-4 (ADD-55, ADD-56), as a page and as a dialog."""
+    """AC-ADD-42, AC-ADD-45 (ADD-55, ADD-56), as a page and as a dialog."""
     base, library = live
     folder = put(tmp_path / "Workshop" / "Pot holder", "extra.stl", "lid.stl")
     if as_page:
@@ -130,7 +130,7 @@ def test_add_folder_asks(page, live, tmp_path, as_page):
 
 
 def test_the_list_of_folders(page, live, tmp_path):
-    """AC-6 (ADD-58)."""
+    """AC-ADD-47 (ADD-58)."""
     base, library = live
     source = put(tmp_path / "Downloads", "Lid rack/rack.stl", "Hook/hook.stl", "Pin/pin.stl")
     page.goto(f"{base}/models/import-folder?path={source}")
@@ -147,7 +147,7 @@ def test_the_list_of_folders(page, live, tmp_path):
 
 
 def test_seven_models(page, tmp_path, serve):
-    """AC-8 (ADD-55)."""
+    """AC-ADD-49 (ADD-55)."""
     library = tmp_path / "library"
     for number in range(7):
         make_model(library, f"Home/Kitchen/Model {number}", source_urls=[ADDRESS])

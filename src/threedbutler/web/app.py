@@ -8,7 +8,7 @@ import secrets
 from pathlib import Path
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -61,6 +61,7 @@ from .state import AppState
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+FORM_ENTRIES = 20_000  # files or folders (ADD-61)
 
 # The first route that fits an address answers it: "/models/new" (adding) comes before "/models/{model_id}" (details).
 AREAS = (overview, folder_problems, settings, guidance, application, categories, grouping, keywords,
@@ -72,7 +73,8 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                picker: PathPicker | None = None, opener: Opener | None = None,
                cache_dir: Path | None = None, launchers: Launchers | None = None,
                packaged: bool = False) -> FastAPI:
-    app = FastAPI(title="3D Butler", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="3D Butler", docs_url=None, redoc_url=None, openapi_url=None,
+                  dependencies=[Depends(_large_forms)])
     state = AppState(config_dir, library_override)
     web = Web(
         app=app, state=state, templates=Jinja2Templates(directory=WEB_DIR / "templates"),
@@ -132,6 +134,13 @@ def _fill_templates(web: Web) -> None:
         "create_confirmation": folder_problems.create_confirmation, "empty_folders": folder_problems.empty_folders,
         "delete_all_confirmation": folder_problems.delete_all_confirmation,
     })
+
+
+async def _large_forms(request: Request) -> None:
+    """ADD-61: reads a form for the route, which gets it with request.form(). By itself, the framework refuses more than
+    1,000 entries. A folder in a list has two fields, and there are some others."""
+    if request.method not in SAFE_METHODS:
+        await request.form(max_files=FORM_ENTRIES, max_fields=2 * FORM_ENTRIES + 100)
 
 
 async def _unknown_address(request: Request, exc):

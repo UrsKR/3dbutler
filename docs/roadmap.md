@@ -5,7 +5,7 @@ starting a step.
 
 ## Now: maintenance
 
-Finished 2026-12-28. Step 26 is built and waits for the user's check.
+Finished 2026-12-28. The next step is 27.
 
 | Part | Content | Status |
 |------|---------|--------|
@@ -48,7 +48,6 @@ The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 26 | Warning when a model that is added seems to be in the library already | SPEC-064 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
@@ -86,5 +85,6 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 23 | Dialogs instead of pages, and keys for them | 1.2.0 |
 | 24 | The category as a trail in the top bar | 1.3.0 |
 | 25 | Editing the details where they are shown | 1.3.0 |
+| 26 | Warning when a model that is added seems to be in the library already; many folders at once in less time | 1.4.16 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.

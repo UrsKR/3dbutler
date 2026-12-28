@@ -137,8 +137,8 @@ class BulkCandidate(WithPath):
         return any(UNREADABLE in plan.details.left_out for plan in self.plans.values())
 
 
-def _inside(path: Path, others) -> bool:
-    return any(other in path.parents for other in others)
+def _inside(path: Path, others: dict[Path, "Found"]) -> bool:
+    return any(parent in others for parent in path.parents)
 
 
 def sub_folders(folder: Path) -> list[Path]:

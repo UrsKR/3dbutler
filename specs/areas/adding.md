@@ -1,8 +1,9 @@
 # Adding and importing
 
-- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3)
+- Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3, the warning about
+  models that are there already in 1.4.16)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063
+  SPEC-059 and SPEC-063; SPEC-064
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05); keywords (KEY-04a); file types;
   sorting out folders (SPL-02, the list of problems)
@@ -39,6 +40,7 @@ folder is"; its terms are used here.
 | DLG-23 | Opened from the page of a group, both add a member of this group. The group is shown in place of the category and cannot be changed. What would not become a single model is refused. | Must |
 | DLG-24 | If something is refused or fails, the reason is shown and everything that was entered stays, the chosen files included. | Must |
 | ADD-47 | Afterwards, the page of the new model is shown. | Must |
+| ADD-61 | Up to 20,000 files can be chosen in "Add model", and up to 20,000 folders in a list, if the system lets 3D Butler open that many files at once. | Must |
 
 ### Add model
 
@@ -81,6 +83,21 @@ folder is"; its terms are used here.
 | GRP-28 | If all listed folders lie directly in the chosen one, they can be imported as one group instead. Its title and category are proposed as in DEP-12, and files directly in the chosen folder belong to the group. | Must |
 | ADD-28 | The folders are copied one after another. A page shows how many are done and which one is being copied. It can be left and opened again. The import cannot be cancelled, and there is only one at a time. "Quit 3D Butler" in the top bar asks "An import is running. Quit anyway?" | Must |
 | ADD-24 | If a folder fails, the others are imported nevertheless. If the library cannot be reached any more, the import stops and says how many folders were not imported; they stay in the list. At the end, the page lists what was imported and where, what failed and why, and what was not imported or not taken over. | Must |
+| ADD-60 | With 1,000 models in the library, the list of 500 folders appears within 3 seconds on a usual computer. | Should |
+
+### Models that are there already
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| ADD-26 | A new model seems to be in the library already if at least one of ADD-51 to ADD-53 applies to a model there. Members of groups count, too. | Must |
+| ADD-51 | **Same file:** at least one CAD or printable file has the same name, ignoring case, and the same size in both. Sub-folders do not matter. Other files, e.g. pictures or a license, do not count. It does not matter how many files either of them has: one file in common is enough. | Must |
+| ADD-52 | **Same source link:** at least one source link leads to the same address. Differences in `http` or `https`, "www.", capital letters in the host, a slash at the end and everything from "#" on are ignored; what follows "?" counts. The addresses in the link files that are added count as source links (ADD-06), so the same `.webloc` file is found by its address. | Must |
+| ADD-53 | **Same title,** ignoring case, in any category. | Must |
+| ADD-54 | If the new folder becomes a group, its title is compared with those of the groups in the library, and each of its members and its own files as described above. If it becomes several models, each of them is compared. | Must |
+| ADD-55 | "Add model" and "Add folder" ask before anything is copied. The question names the model that is there, its category and what is the same, e.g. "This model seems to be in the library already: “Lid rack” in Home / Kitchen (same file: lid.stl)." If there are several, the first five are named, those with the same file first, and then how many more there are. If a folder becomes several models or a group, the question says that at least one of them is there. | Must |
+| ADD-56 | The buttons are "Cancel" and "Add anyway". "Cancel" leads back to the dialog with everything that was entered, the chosen files included. "Add anyway" adds the model as usual. | Must |
+| ADD-57 | The name of each model in the question is a link to its page. The link opens in a new tab, or from the window in the default browser, so that nothing entered is lost. A short note or an icon next to it says so, also for screen readers. | Must |
+| ADD-58 | The list of several folders says the same in the row of the folder, with the link. Such a row is not ticked at first. The user ticks it to import it anyway; no further question follows. If the folder can become different things, each of them is compared. | Must |
 
 ### Details in the source
 
@@ -131,6 +148,24 @@ folder is"; its terms are used here.
 | AC-ADD-36 | ADD-49 | Given files from 2001, when they are added with "Add folder", then their copies are from 2001, too. |
 | AC-ADD-37 | ADD-40 | Given the path of a folder in double or single quotes, then the folder is found. |
 | AC-ADD-38 | MOD-02, ADD-03 | Given the folder "Lid  rack" with two spaces, when it is imported, then title and folder of the new model are "Lid rack"; the same goes for a title typed in "Add model", for a list and for a group with its members. If it is in the library already and is adopted, it is called "Lid  rack", and nothing is renamed. |
+| AC-ADD-39 | ADD-60 | Given 1,000 models in the library and 500 folders with models in the source, when the source is chosen in "Add folder", then the list is there within 3 seconds. |
+| AC-ADD-40 | ADD-61 | Given a list of 1,100 ticked folders, when "Import selected folders" is chosen, then all of them are imported. Given 1,100 chosen files in "Add model", then all of them are in the new model. |
+| AC-ADD-41 | ADD-61 | Given a system that lets programs open 256 files at once unless they ask for more, as macOS does, when 300 files of over 1 MB each are added with "Add model", then all of them are in the new model. |
+
+In the following, the library has the model "Lid rack" in Home / Kitchen with `lid.stl`, `lid.FCStd`, `photo.jpg` and the source
+link `https://www.printables.com/model/1`.
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-ADD-42 | ADD-51, ADD-55 | Given a folder "Pot holder" with `extra.stl` and the same `lid.stl`, when it is to be added, then the question names "Lid rack", Home / Kitchen and `lid.stl`, and nothing has been copied. With a `lid.stl` of another size, or with only `photo.jpg` the same, there is no question. Given a model there with the single file `hook.stl`, when a folder with five files, one of them the same `hook.stl`, is to be added, then the question names that model. |
+| AC-ADD-43 | ADD-52 | Given `new.stl` and a `.webloc` file with the address of "Lid rack", when they are chosen in "Add model", then the question names the same source link. The same goes for the address typed under "More details", and for `http://printables.com/model/1/#files`, but not for `https://www.printables.com/model/1?x=2`. |
+| AC-ADD-44 | ADD-53 | Given `new.stl` with the title "lid RACK", when it is to be added in Workshop, then the question names the same title. The same goes for Home / Kitchen. |
+| AC-ADD-45 | ADD-56 | Given the question in "Add model", when "Cancel" is chosen, then the files, the title and the category are still there and the library is unchanged. When "Add anyway" is chosen, then the model is added. |
+| AC-ADD-46 | ADD-57 | When the link in the question is followed, then the page of "Lid rack" opens in a new tab, as the note or icon next to the link says, and the dialog still has everything that was entered. |
+| AC-ADD-47 | ADD-58 | Given a list with the folders "Lid rack" and "Hook", then the row of "Lid rack" says that it seems to be in the library and is not ticked, and "Hook" is ticked. When "Import selected folders" is chosen, then only "Hook" is imported. When "Lid rack" is ticked, it is imported without a question. |
+| AC-ADD-48 | ADD-26, ADD-54 | Given "Lid rack" is a member of the group "Shelf", then it is found all the same. Given a folder that becomes a group with a member "Lid rack", then the question names "Lid rack". |
+| AC-ADD-49 | ADD-55 | Given seven models with the same source link, then the question names five and says "and 2 more". |
+| AC-ADD-50 | ADD-26 | Given a new model that shares nothing with those in the library, then it is added without a question. |
 
 ## Decisions
 
@@ -141,14 +176,21 @@ folder is"; its terms are used here.
 - **Quitting from the Dock and closing the window do not ask** during an import, as they never do; no half-copied model
   stays in the library.
 - **No folder can be dropped on "Add folder":** the browser hands over the files, but not the path.
+- **One file in common is enough for the warning,** and so is a link or a title (user, 2026-12-28). A question too many costs a
+  click; a missed duplicate costs tidying up later.
+- **The contents of files are not compared.** That would take long with large files. A model with other file names, another
+  title and no link is therefore not found (ADD-59, see `specs/deferred.md`).
+- **The hint about the name of the folder (DLG-33) stays beside the warning.** It appears while typing; the question comes
+  afterwards.
 
 ## Out of scope
 
-- Warning about models that are in the library already (SPEC-064, roadmap step 26).
+- A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
+  the models of the library or the folders of one list, and when files are added to a model.
 - ZIP files (SPEC-047 and SPEC-065, roadmap step 27).
 - Dropping files elsewhere on the window (ADD-30, see `specs/deferred.md`).
 - Moving instead of copying, watching folders, importing from the internet.
 
 ## Open questions
 
-None. Q-424 to Q-432 were answered by the user (2026-12-26); see `specs/open-questions.md`.
+None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28) were answered by the user; see `specs/open-questions.md`.

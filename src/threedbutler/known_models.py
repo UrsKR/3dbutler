@@ -78,24 +78,39 @@ class Known:
 
 
 class KnownModels:
-    """The models and groups of a library, to compare new ones with."""
+    """The models and groups of a library, to compare new ones with. What they have in common is looked up, since a list
+    compares hundreds of folders with the whole library (ADD-60)."""
 
     def __init__(self, library: Library):
-        self.models = [(m, {file_key(f.name, f.size): PurePosixPath(f.name).name for f in m.files},
-                        {link_key(url) for url in m.record.source_urls}, _plain(m.title)) for m in library.models]
-        self.groups = [(g, _plain(g.title)) for g in library.groups]
+        self.entries = [*library.models, *library.groups]
+        self._files: dict[tuple, dict[int, tuple[int, str]]] = {}  # key -> entry -> place among its files, and name
+        self._links: dict[tuple, set[int]] = {}
+        self._titles: dict[tuple[bool, str], set[int]] = {}  # of groups or of models
+        for number, entry in enumerate(self.entries):
+            self._titles.setdefault((entry.is_group, _plain(entry.title)), set()).add(number)
+            if entry.is_group:
+                continue
+            for place, file in enumerate(entry.files):
+                self._files.setdefault(file_key(file.name, file.size), {})[number] = place, PurePosixPath(file.name).name
+            for url in entry.record.source_urls:
+                self._links.setdefault(link_key(url), set()).add(number)
 
     def like(self, new: Iterable[New]) -> list[Known]:
         """Those that at least one of the new ones seems to be; those with the same file first, else by title."""
         new = list(new)
-        files = {file_key(*f) for each in new for f in each.files} - {None}
-        links = {link_key(url) for each in new for url in each.links} - {None}
-        titles, group_titles = ({_plain(one_line(each.title)) for each in new if each.group is group} - {""}
-                                for group in (False, True))
-        found = [Known(model, [name for key, name in own.items() if key in files], bool(urls & links), title in titles)
-                 for model, own, urls, title in self.models]
-        found += [Known(group, [], False, title in group_titles) for group, title in self.groups]
-        return sorted((k for k in found if k.files or k.link or k.title), key=lambda k: not k.files)
+        files: dict[int, list[tuple[int, str]]] = {}
+        for key in {file_key(*f) for each in new for f in each.files} - {None}:
+            for number, file in self._files.get(key, {}).items():
+                files.setdefault(number, []).append(file)
+        links = _all(self._links, {link_key(url) for each in new for url in each.links} - {None})
+        titles = _all(self._titles, {(each.group, _plain(one_line(each.title))) for each in new})
+        found = [Known(self.entries[n], [name for _, name in sorted(files.get(n, []))], n in links, n in titles)
+                 for n in sorted(files.keys() | links | titles)]
+        return sorted(found, key=lambda known: not known.files)
+
+
+def _all(index: dict[tuple, set[int]], keys: set[tuple]) -> set[int]:
+    return set().union(*(index.get(key, ()) for key in keys))
 
 
 def new_model(title: str, folder: Path, names: Iterable[str], details: Details, links: Iterable[str] = ()) -> New:

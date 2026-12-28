@@ -27,7 +27,7 @@ from .settings import (
     default_config_dir,
     load_settings,
 )
-from .system import show_error_dialog
+from .system import allow_many_files, show_error_dialog
 
 HOST = "127.0.0.1"  # RUN-02: loopback only
 LOG_NAME = "3dbutler.log"  # LCH-09
@@ -317,6 +317,7 @@ def window_for(args):
 
 def run(app, args, port: int, url: str, launched: bool) -> None:
     """Runs 3D Butler in its window or for the browser until it is stopped, after saying how to stop it (RUN-01)."""
+    allow_many_files()
     webview = window_for(args)
     if webview is not None:
         print(window_stop_hint(sys.platform, launched=launched), flush=True)

@@ -5,6 +5,7 @@ macOS commands are verified; the Windows and Linux commands are tested only with
 simulated platforms (to verify, P-03).
 """
 
+import contextlib
 import html
 import os
 import shutil
@@ -26,6 +27,22 @@ PROGRAM_EXTENSIONS = {
     ".bash", ".csh", ".fish", ".jar", ".jnlp", ".ksh", ".pl", ".py", ".pyc", ".pyw", ".rb", ".sh", ".zsh",
 }
 OPEN_TIMEOUT = 1  # seconds to wait for the answer of the system (Q-408)
+OPEN_FILES = 24_000  # for 20,000 chosen files (ADD-61), each of which is a temporary file until it is copied
+
+
+def allow_many_files() -> None:
+    """ADD-61: macOS and Linux let a program open 256 or 1,024 files at once unless it asks for more. Windows has no
+    such setting."""
+    try:
+        import resource
+    except ImportError:
+        return
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    unlimited = resource.RLIM_INFINITY
+    wanted = OPEN_FILES if hard == unlimited else min(OPEN_FILES, hard)
+    if soft != unlimited and soft < wanted:
+        with contextlib.suppress(OSError, ValueError):  # refused: as it was
+            resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, hard))
 
 
 def is_program_file(name: str) -> bool:

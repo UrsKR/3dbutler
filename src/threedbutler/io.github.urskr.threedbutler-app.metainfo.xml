@@ -33,6 +33,8 @@
         <ul>
           <li>"Add model" and "Add folder" ask first if a model seems to be in the library already: with the same file, source link or title</li>
           <li>In a list of several folders, such folders are marked and not ticked at first</li>
+          <li>The list of many folders appears several times faster</li>
+          <li>More than 1,000 files or folders can be added at once</li>
         </ul>
       </description>
     </release>
