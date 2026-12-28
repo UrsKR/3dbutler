@@ -2,6 +2,7 @@
  * The search and the sorting only replace the results and the address, not the rest of the page. So what else leads on
  * from here takes them from the form (OVR-21, OVR-11): the filters in the side bar, and "Rescan library".
  * Without JavaScript the links work as rendered.
+ * It also records search and filters for the trail of the details pages (trail.js), for this tab only (OVR-27, OVR-30).
  */
 (function () {
   "use strict";
@@ -30,4 +31,25 @@
     const { next } = event.target.elements;
     next.value = now(next.value);
   }, true);
+
+  function record() {
+    const text = form.elements.q.value.trim();
+    const parts = [...(text ? [{ kind: "search", name: text }] : []), ...JSON.parse(form.dataset.parts)];
+    if (!parts.length) sessionStorage.removeItem("results");  // OVR-29
+    else sessionStorage.setItem("results", JSON.stringify(
+      { address: now(form.dataset.address), parts, category: form.dataset.category }));
+  }
+
+  record();
+  form.addEventListener("input", record);  // also the sorting
+  window.addEventListener("pageshow", record);  // "Back" of the browser can show the page without loading it
+
+  const last = sessionStorage.getItem("open-last");  // OVR-31
+  if (last) {
+    sessionStorage.removeItem("open-last");
+    form.elements.q.focus({ preventScroll: true });  // before "autofocus", which would scroll back to the top
+    document.addEventListener("DOMContentLoaded", () => {  // the other scripts change the height of the entries
+      document.querySelector(`#results [data-model-id="${CSS.escape(last)}"]`)?.scrollIntoView({ block: "center" });
+    });
+  }
 })();

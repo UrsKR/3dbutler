@@ -1,6 +1,6 @@
 # SPEC-068: Back to the search results or filter
 
-- Status: In Review; roadmap step 26b
+- Status: Approved (user, 2026-12-28); roadmap step 26b, built in 1.4.18, waits for the user's check
 - Owner: (user)
 - Related: areas "Overview" (OVR-16, OVR-21, OVR-22, OVR-24), "Categories" (TRL-01 to TRL-04, TRL-08), "Settings, start, window"
   (the window has no "Back")

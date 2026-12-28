@@ -78,6 +78,7 @@ what has changed.
 | Split into models | `split` |
 | Add model to this group | `package-plus` |
 | Own creation | `hammer` |
+| Top bar of a details page, for the results it was opened from (OVR-28): a search, "Own creations", "New models" | `search`, `hammer`, `refresh-cw` |
 | Use as thumbnail | `image` |
 | Is the thumbnail | `image` with a small green `check` |
 | Thumbnail is chosen automatically | `image` with a small blue `bot` |

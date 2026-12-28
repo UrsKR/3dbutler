@@ -115,7 +115,7 @@ def trail_web(config_dir, library):
 
 
 def trail(page):
-    nav = re.search(r'<nav class="trail" aria-label="Location">(.*?)</nav>', page, re.DOTALL)
+    nav = re.search(r'<nav class="trail" aria-label="Location"[^>]*>(.*?)</nav>', page, re.DOTALL)
     return re.findall(r'<a href="([^"]*)" title="([^"]*)">([^<]*)</a>', nav.group(1)) if nav else None
 
 

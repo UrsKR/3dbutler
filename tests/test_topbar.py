@@ -41,7 +41,8 @@ def test_icons_on_every_page(rack_client, path):
     assert 'aria-label="Rescan library" title="Rescan library"' in bar
     assert 'aria-label="Quit 3D Butler" title="Quit 3D Butler"' in bar
     assert 'hidden aria-label="Open in browser" title="Open in browser"' in bar  # WIN-06: only in the window
-    assert bar.count("<svg") == 4
+    shown = re.sub(r"<template.*?</template>", "", bar, flags=re.DOTALL)  # OVR-28: those for the trail are not shown here
+    assert shown.count("<svg") == 4
     assert ">Settings<" not in bar and ">Rescan library<" not in bar and ">Quit 3D Butler<" not in bar
 
 

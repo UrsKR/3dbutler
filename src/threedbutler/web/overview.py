@@ -51,8 +51,16 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
         return "/?" + urlencode(pairs) if pairs else "/"
 
     counts = library.keyword_counts(cards=True)  # KEY-05 (Q-420)
-    known = {name.casefold() for name, _ in counts}
+    known = {name.casefold(): name for name, _ in counts}
     gone = {k.casefold(): k for k in keywords if k.casefold() not in known}  # OVR-23: selected, but not in use any more
+    type_counts = library.file_type_counts()
+    type_names = {key: label for key, label, _ in type_counts}  # also "Image files" and "Other files" (FIL-02)
+    filter_parts = [  # OVR-27, OVR-33: what the trail of a details page names, in this order; the search is in the form
+        *({"kind": "keyword", "name": known.get(k.casefold(), k)} for k in keywords),
+        *([{"kind": "creator", "name": "Own creations"}] if own else []),
+        *({"kind": "type", "name": type_names.get(t, t)} for t in file_types),
+        *([{"kind": "adopted", "name": "New models"}] if adopted else []),
+    ]
     combine_url = None  # CLN-13: only for the whole level
     if path and not (text or keywords or file_types or own or adopted or direct) and (
             level := level_to_combine(library, path)):
@@ -62,7 +70,7 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
         "path": path, "direct": direct, "sort": sort,
         "on_path": lambda level: selected[:len(level.path)] == fold(level.path),  # DEP-02: open (Q-287)
         "is_selected": lambda level: selected == fold(level.path),
-        "file_types": file_types, "file_type_counts": library.file_type_counts(),
+        "file_types": file_types, "file_type_counts": type_counts,
         "type_label": type_label, "view": view,
         "sort_options": SORT_OPTIONS, "link": link, "tree": library.category_tree(),
         "keyword_counts": counts, "keywords_gone": [(name, 0) for name in gone.values()],
@@ -71,7 +79,7 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
         "deleted": params.get("deleted"), "forgotten": params.get("forgotten"),  # TRS-02b
         "group_removed": params.get("group_removed"),  # GRP-26
         "adopted_filter": adopted,
-        "combine_url": combine_url,
+        "combine_url": combine_url, "filter_parts": filter_parts,
         "own": own, "own_count": library.own_creation_count(),  # OWN-04
         "selected_keywords": {k.casefold() for k in keywords},
         "fix_messages": web.state.fix_messages, "problems_open": params.get("problems") == "1",  # FIX-05

@@ -1,6 +1,7 @@
 """Search, filters and sorting on the overview (specs/areas/overview.md, OVR-04 to OVR-08, OVR-19 to OVR-24)."""
 
 import html
+import json
 import re
 
 import pytest
@@ -226,3 +227,24 @@ def test_sort_by_date_added_and_modified(lib):
     assert added == ["Cable Clip", "Lid rack", "Pen Holder"]
     modified = [m.record.title for m in lib.search(path=["Home"], sort="modified")]
     assert modified == ["Pen Holder", "Cable Clip", "Lid rack"]
+
+
+# --- the way back to the results (OVR-27, OVR-33) -----------------------------------------------------------
+
+def test_what_the_trail_names(config_dir, lib):
+    """AC-2 of SPEC-068: the filters in their order, keywords in the spelling of the library, and the address."""
+    client = client_for(config_dir, lib.root)
+
+    def recorded(query):
+        form = re.search(r'<form id="filters"[^>]*>', client.get(query).text).group(0)
+        found = {name: html.unescape(value) for name, value in re.findall(r'data-(\w+)="([^"]*)"', form)}
+        return found["address"], [(p["kind"], p["name"]) for p in json.loads(found["parts"])], found["category"]
+
+    assert recorded("/?adopted=last&ft=stl&own=1&kw=CABLE&kw=%22gone%22&cat=Home/Study&sort=added&deleted=Lid") == (
+        "/?cat=Home%2FStudy&kw=CABLE&kw=%22gone%22&ft=stl&sort=added&own=1&adopted=last",
+        [("keyword", "cable"), ("keyword", '"gone"'), ("creator", "Own creations"), ("type", "STL"), ("adopted", "New models")],
+        "Home / Study")
+    assert recorded("/?cat=Home&direct=1") == ("/?cat=Home&direct=1", [], "Home / Uncategorized")
+    assert recorded("/") == ("/", [], "")
+    others = recorded("/?ft=image&ft=other&ft=unknown")[1]  # FIL-02; the last one only in an address typed by hand
+    assert others == [("type", "Image files"), ("type", "Other files"), ("type", "unknown")]

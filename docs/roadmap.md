@@ -5,7 +5,7 @@ starting a step.
 
 ## Next
 
-Step 26b comes next. The order can still change.
+Step 26b is built in 1.4.18 and waits for the user's check. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|

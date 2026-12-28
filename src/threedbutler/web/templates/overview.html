@@ -81,7 +81,8 @@
   </aside>
 
   <section class="content">
-    <form id="filters" class="filters" method="get" action="/" autocomplete="off">
+    <form id="filters" class="filters" method="get" action="/" autocomplete="off"{# OVR-27: for overview.js #}
+          data-address="{{ link() }}" data-parts="{{ filter_parts|tojson|forceescape }}" data-category="{{ (path + ["Uncategorized"] if direct else path)|join(" / ") }}">
       <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search"
              hx-get="/" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML"
              hx-include="#filters" hx-push-url="true" autofocus>

@@ -3,7 +3,8 @@
 import re
 
 import pytest
-from conftest import make_model
+from browser import card, shot
+from conftest import make_group, make_model
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
@@ -254,3 +255,258 @@ def test_back_shows_the_overview_as_it_was(page, live_gifts):
     expect(page.get_by_label("Sort")).to_have_value("added")
     page.get_by_role("button", name="Edit keywords of Hook").click()  # the page works as before
     expect(page.get_by_role("dialog", name="Keywords of Hook")).to_be_visible()
+
+
+# --- the way back to the results (OVR-27 to OVR-33) ---------------------------------------------------------
+
+HOOK = "9a1e0c6e-0000-4000-8000-000000002681"
+SHELF = "9a1e0c6e-0000-4000-8000-000000002682"
+PEG = "9a1e0c6e-0000-4000-8000-000000002683"
+LONG_KEYWORD = "a rather long keyword " * 3 + "has 80 letters"
+
+
+@pytest.fixture
+def live_results(tmp_path, serve):
+    library = tmp_path / "library"
+    make_model(library, "Home/Kitchen/Hook", id=HOOK, keywords=["wall", LONG_KEYWORD], creator_name="Own creation")
+    make_group(library, "Home/Shelf", id=SHELF)
+    make_model(library, "Home/Shelf/Peg", id=PEG, creator_name="Own creation")
+    make_model(library, "wall/Lid")
+    return serve(library)
+
+
+def trail(page):
+    return page.get_by_role("navigation", name="Location").get_by_role("link")
+
+
+def open_card(page, title):
+    card(page, title).get_by_role("link", name=title).first.click()
+    expect(page.locator("h1")).to_have_text(title)
+
+
+def open_member(page, title):
+    page.locator("main").get_by_role("link", name=title, exact=True).first.click()
+    expect(page.locator("h1")).to_have_text(title)
+
+
+def test_the_way_back_to_a_filter(page, live_results):
+    """AC-1 of SPEC-068 (OVR-27)."""
+    page.goto(f"{live_results}/?own=1")
+    page.get_by_label("Sort").select_option("added")
+    expect(page).to_have_url(re.compile("sort=added"))
+    open_card(page, "Hook")
+    expect(trail(page)).to_have_text(["Own creations"])
+    expect(page.locator(".category-path")).to_have_text("Home / Kitchen")
+    trail(page).click()
+    expect(page).to_have_url(f"{live_results}/?own=1&sort=added")
+    expect(page.locator(".model-card")).to_have_count(2)
+    expect(page.get_by_label("Sort")).to_have_value("added")
+
+
+def test_the_way_back_keeps_everything(page, live_results):
+    """AC-1 of SPEC-068 (OVR-27): search, filters, category and view."""
+    page.goto(f"{live_results}/?cat=Home&kw=wall&ft=stl&own=1&view=list")
+    page.get_by_role("searchbox").fill("hook")
+    expect(page).to_have_url(re.compile("q=hook"))
+    page.get_by_role("link", name="Hook", exact=True).first.click()
+    trail(page).click()
+    expect(page.get_by_role("searchbox")).to_have_value("hook")
+    assert {part for part in page.url.split("?")[1].split("&")} == {"q=hook", "cat=Home", "kw=wall", "ft=stl", "own=1"}
+    expect(page.locator(".model-row")).to_have_count(1)
+
+
+def test_several_filters_in_the_trail(page, live_results):
+    """AC-2 of SPEC-068 (OVR-28, OVR-33): also when the model is opened before the results of the search are there."""
+    page.goto(f"{live_results}/?cat=Home&kw=WALL&own=1")
+    page.get_by_role("searchbox").fill("hook")
+    open_card(page, "Hook")
+    expect(trail(page)).to_have_text(["hook + 2 more"])
+    expect(trail(page).locator("svg")).to_have_attribute("data-icon", "search")
+    expect(trail(page)).to_have_attribute(
+        "title", "Search: hook\nKeyword: wall\nCreator: Own creations\nCategory: Home")
+    expect(trail(page)).to_have_accessible_name("Search: hook + 2 more")
+    shot(page, "trail-several")
+
+
+@pytest.mark.parametrize("query", ["", "?cat=Home", "?cat=Home&direct=1", "?q=%20&sort=added"])
+def test_only_a_category_is_no_filter(page, live_results, query):
+    """AC-3 of SPEC-068 (OVR-29); the filter from before is forgotten (OVR-30)."""
+    page.goto(f"{live_results}/?own=1")
+    page.goto(f"{live_results}/{query}")
+    page.goto(f"{live_results}/models/{HOOK}")
+    expect(trail(page)).to_have_text(["Home", "Kitchen"])
+
+
+def test_the_entry_stays_from_page_to_page(page, live_results):
+    """AC-4 of SPEC-068 (OVR-27, OVR-30)."""
+    page.goto(f"{live_results}/?own=1")
+    open_card(page, "Shelf")
+    expect(trail(page)).to_have_text(["Own creations"])
+    open_member(page, "Peg")
+    expect(trail(page)).to_have_text(["Own creations", "Shelf"])
+    page.get_by_role("button", name="Rename Peg").click()
+    page.get_by_role("textbox", name="Title").fill("Round peg")
+    page.keyboard.press("Enter")
+    page.get_by_role("button", name="Rename and save").click()
+    expect(page.locator("main h1")).to_have_text("Round peg")
+    expect(trail(page)).to_have_text(["Own creations", "Shelf"])
+    shot(page, "trail-member")
+    page.locator(".topbar").get_by_role("link", name="Overview").click()
+    open_card(page, "Shelf")
+    open_member(page, "Round peg")
+    expect(trail(page)).to_have_text(["Home", "Shelf"])
+
+
+def test_the_browser_goes_back_to_a_filter(page, live_results):
+    """OVR-30: the overview seen last counts, also after "Back" of the browser."""
+    page.goto(f"{live_results}/?own=1")
+    page.goto(live_results)
+    page.go_back()
+    open_card(page, "Hook")
+    expect(trail(page)).to_have_text(["Own creations"])
+
+
+def test_a_page_kept_by_the_browser_counts_again(page, live_results):
+    """OVR-30: "Back" can show the overview without loading it; the browser then only sends "pageshow"."""
+    page.goto(f"{live_results}/?own=1")
+    page.evaluate("() => { sessionStorage.clear(); window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})) }")
+    open_card(page, "Hook")
+    expect(trail(page)).to_have_text(["Own creations"])
+
+
+def test_every_tab_has_its_own_way_back(page, live_results):
+    """AC-5 of SPEC-068 (OVR-30)."""
+    other = page.context.new_page()
+    page.goto(f"{live_results}/?own=1")
+    other.goto(live_results)
+    open_card(page, "Hook")
+    open_card(other, "Hook")
+    expect(trail(page)).to_have_text(["Own creations"])
+    expect(trail(other)).to_have_text(["Home", "Kitchen"])
+
+
+@pytest.mark.parametrize("view", ["grid", "list"])
+def test_the_model_open_last_is_in_view(page, tmp_path, serve, view):
+    """AC-6 of SPEC-068 (OVR-31): only on the way back, not whenever the overview is opened."""
+    library = tmp_path / "library"
+    for number in range(200):
+        make_model(library, f"Model {number:03}", keywords=["wall"])
+    url = serve(library)
+    page.goto(f"{url}/?kw=wall&view={view}")
+    last = page.locator("[data-model-id]").last
+    last.get_by_role("link", name="Model 199").first.click()
+    trail(page).click()
+    expect(page).to_have_url(f"{url}/?kw=wall")
+    expect(last).to_be_in_viewport()
+    page.goto(url)
+    expect(page.locator("[data-model-id]").first).to_be_in_viewport()
+    expect(last).not_to_be_in_viewport()
+
+
+def test_the_group_of_the_member_open_last_is_in_view(page, tmp_path, serve):
+    """OVR-31: the overview shows the group, not the member."""
+    library = tmp_path / "library"
+    for number in range(100):
+        make_model(library, f"Model {number:03}", keywords=["wall"])
+    make_group(library, "Shelf", id=SHELF)
+    make_model(library, "Shelf/Peg", id=PEG, keywords=["wall"])
+    page.goto(f"{serve(library)}/?kw=wall")
+    open_card(page, "Shelf")
+    open_member(page, "Peg")
+    trail(page).first.click()
+    expect(card(page, "Shelf")).to_be_in_viewport()
+
+
+@pytest.mark.parametrize("width", [1280, 760, 480])
+def test_a_long_keyword_in_the_trail(page, live_results, width):
+    """AC-7 of SPEC-068 (OVR-32)."""
+    assert len(LONG_KEYWORD) == 80
+    page.set_viewport_size({"width": width, "height": 700})
+    page.goto(live_results)
+    height = page.locator(".topbar").bounding_box()["height"]
+    page.goto(f"{live_results}/?own=1&kw={LONG_KEYWORD}")
+    page.goto(f"{live_results}/models/{HOOK}")
+    expect(trail(page)).to_have_text([f"{LONG_KEYWORD} + 1 more"])
+    shot(page, f"trail-long-{width}")
+    assert page.locator(".topbar").bounding_box()["height"] <= height + 1
+    entry, actions = trail(page).bounding_box(), page.locator(".topbar .actions").bounding_box()
+    assert entry["width"] > 10 and entry["x"] + entry["width"] <= actions["x"]
+    assert actions["x"] + actions["width"] <= width
+    page.get_by_role("button", name="Quit 3D Butler").click(trial=True)
+    more = trail(page).locator(".more").bounding_box()  # only the name is shortened
+    assert more["x"] + more["width"] <= entry["x"] + entry["width"] + 1
+    trail(page).hover()
+    assert "underline" in trail(page).evaluate("node => getComputedStyle(node).textDecorationLine")
+
+
+@pytest.mark.parametrize("query", ["q=hook", "kw=wall", "own=1&ft=stl", "ft=stl"])
+def test_the_trail_keeps_its_line(page, live_results, query):
+    """OVR-32: chips, tags and icons do not lift the text; it is on the line of a pure category path."""
+    def lines():
+        page.goto(f"{live_results}/models/{PEG}")
+        return page.locator(".trail li:first-child a > .name, .trail li:first-child a:not(.results), .trail [data-group] a").evaluate_all(
+            """nodes => nodes.map((node) => {
+                const probe = document.createElement('span');
+                probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+                node.prepend(probe);
+                const line = probe.getBoundingClientRect().bottom;
+                probe.remove();
+                return line;
+            })""")
+    pure = lines()
+    page.goto(f"{live_results}/?{query}")
+    found = lines()
+    assert len(pure) == len(found) == 2 and max(pure + found) - min(pure + found) <= .5, (pure, found)
+
+
+@pytest.mark.parametrize(("query", "name", "spoken", "icon", "look"), [
+    ("q=hook", "hook", "Search: hook", "search", None),
+    ("kw=Wall", "wall", "Keyword: wall", None, "chip"),
+    ("own=1", "Own creations", "Creator: Own creations", "hammer", None),
+    ("ft=stl", "STL", "File type: STL", None, "type"),
+    ("adopted=last", "New models", "Rescan: New models", "refresh-cw", None),
+])
+def test_the_trail_shows_the_kind(page, live_results, query, name, spoken, icon, look):
+    """AC-8 of SPEC-068 (OVR-28)."""
+    page.goto(f"{live_results}/?{query}")
+    page.goto(f"{live_results}/models/{HOOK}")
+    entry = trail(page)
+    expect(entry).to_have_text([name])
+    expect(entry).to_have_accessible_name(spoken)
+    expect(entry).to_have_attribute("title", spoken)
+    expect(entry.locator("svg")).to_have_count(1 if icon else 0)
+    if icon:
+        expect(entry.locator("svg")).to_have_attribute("data-icon", icon)
+    looks = entry.locator("span").first.evaluate(
+        "node => { const s = getComputedStyle(node); return [s.backgroundColor, s.borderTopStyle] }")
+    assert (looks[0] != "rgba(0, 0, 0, 0)", looks[1] == "solid") == (look == "chip", look == "type")
+    shot(page, f"trail-{query.split('=')[0]}")
+
+
+@pytest.mark.parametrize("query", ["q=hook&own=1", "kw=wall", "own=1", "ft=stl"])
+def test_nothing_sticks_out_of_the_entry(page, live_results, query):
+    """OVR-32: WebKit, the engine of the window on macOS, cuts off what is higher than the entry."""
+    page.goto(f"{live_results}/?{query}")
+    page.goto(f"{live_results}/models/{HOOK}")
+    entry = trail(page).bounding_box()
+    parts = [part.bounding_box() for part in trail(page).locator("> *").all()]
+    assert parts and all(part["y"] >= entry["y"] - .5 and part["y"] + part["height"] <= entry["y"] + entry["height"] + .5
+                         for part in parts), (entry, parts)
+
+
+def test_a_category_named_like_a_keyword(page, live_results):
+    """AC-8 of SPEC-068 (OVR-28): a pure category path has neither chip nor icon."""
+    page.goto(f"{live_results}/?cat=wall")
+    open_card(page, "Lid")
+    expect(trail(page)).to_have_text(["wall"])
+    expect(trail(page).locator("svg, .chip, .type")).to_have_count(0)
+
+
+def test_the_trail_without_javascript(browser, live_results):
+    """OVR-32."""
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.goto(f"{live_results}/?own=1")
+    page.goto(f"{live_results}/models/{HOOK}")
+    expect(trail(page)).to_have_text(["Home", "Kitchen"])
+    context.close()
