@@ -4,6 +4,8 @@
  * confirming button (DLG-14). The dialog is part of the page, titled
  * with the application name, not the browser's own dialog, which shows the server address.
  * With data-confirm-from, the server is asked for the question first ({"question": ...}).
+ * A form with data-known is that of a new model (ADD-55): the server is asked there first whether it seems to be in the
+ * library already; if not, no question appears. Only the names and sizes of the chosen files are sent, and link files.
  * Without JavaScript the action runs without the question; the server repeats every check.
  */
 (function () {
@@ -23,7 +25,7 @@
       const cancel = action ? button("Cancel", "no", false) : null;
       const confirm = button(action || "OK", "yes", true);  // last, as everywhere (DLG-10)
       (cancel || confirm).dataset.cancel = "";  // Escape does the same
-      box.append(element("h2", { id: "app-dialog-title" }, "3D Butler"), element("p", {}, message), buttons);
+      box.append(element("h2", { id: "app-dialog-title" }, "3D Butler"), ...(typeof message === "string" ? [element("p", {}, message)] : message), buttons);
       box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });
       window.threedbutler.showKeys(box);  // DLG-08
       document.body.append(box);
@@ -47,13 +49,50 @@
     }
   }
 
+  async function knownModels(form) {
+    const body = new FormData();
+    for (const [name, value] of new FormData(form)) {
+      if (!(value instanceof File)) body.append(name, value);
+      else {
+        body.append("file", JSON.stringify([value.name, value.size]));
+        if (/\.(webloc|url|desktop)$/i.test(value.name)) body.append(name, value);  // as linkfiles.py
+      }
+    }
+    try {
+      const answer = await fetch(form.dataset.known, { method: "POST", body });
+      if (answer.status !== 200) return null;
+      const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+      return [...page.body.children].map((node) => document.adoptNode(node));
+    } catch (error) {
+      return null;  // adding it says what is wrong
+    }
+  }
+
+  const waiting = new WeakSet();  // forms whose question is on its way or open
+  async function askAboutKnown(form, submitter) {
+    waiting.add(form);
+    try {
+      const known = await knownModels(form);
+      if (!form.isConnected || (known && !await show(known, "Add anyway")) || !form.isConnected) return;
+      confirmed.add(form);
+      form.requestSubmit(submitter || undefined);
+    } finally {
+      waiting.delete(form);
+    }
+  }
+
   const confirmed = new WeakSet();
   document.addEventListener("submit", (event) => {
     const source = (event.submitter && event.submitter.dataset.confirm) ? event.submitter : event.target;
     const question = source.dataset.confirm;
-    if (!question) return;
+    const known = event.target.dataset.known;
+    if (!question && !known) return;
     if (confirmed.has(event.target)) { confirmed.delete(event.target); return; }
     event.preventDefault();
+    if (known) {
+      if (!waiting.has(event.target)) askAboutKnown(event.target, event.submitter);
+      return;
+    }
     const form = event.target, submitter = event.submitter;
     questionOf(source).then((text) => show(text, source.dataset.confirmAction || "OK")).then((yes) => {
       if (!yes) return;

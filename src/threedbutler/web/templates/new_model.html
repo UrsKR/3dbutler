@@ -8,7 +8,7 @@
      To take over a whole folder, use <a href="/models/import-folder{{ '?group=' ~ group if group }}" data-dialog>Add folder</a>.</p>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-  <form method="post" action="/models" enctype="multipart/form-data" class="form" data-new-model="{{ model_endings }}">
+  <form method="post" action="/models" enctype="multipart/form-data" class="form" data-new-model="{{ model_endings }}" data-known="/models/new/known">
     <label for="files">Files</label>
     <input id="files" name="files" type="file" multiple required autofocus aria-describedby="files-hint">
     <p class="chosen-files" data-chosen-files aria-live="polite"></p>

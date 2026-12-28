@@ -1,0 +1,10 @@
+{# ADD-55: the question of "Add model" and "Add folder", for confirm.js #}
+{% from "_known.html" import known_model with context %}
+{% set start = "At least one of these seems" if several else "This model seems" %}
+{% if known|length == 1 %}
+<p>{{ start }} to be in the library already: {{ known_model(known[0]) }}.</p>
+{% else %}
+<p>{{ start }} to be in the library already:</p>
+<ul>{% for each in known[:5] %}<li>{{ known_model(each) }}</li>{% endfor %}</ul>
+{% if known|length > 5 %}<p>and {{ known|length - 5 }} more</p>{% endif %}
+{% endif %}

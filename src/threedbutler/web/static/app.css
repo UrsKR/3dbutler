@@ -549,6 +549,11 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .app-dialog::backdrop { background: rgb(0 0 0 / .35); }
 .app-dialog h2 { font-size: 1rem; margin: 0 0 .5rem; }
 .app-dialog p { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.app-dialog ul { margin: 0 0 1rem; padding-left: 1.25rem; overflow-wrap: anywhere; }
+/* ADD-57: the line under the link ends before its icon */
+.opens-tab { text-decoration: none; }
+.opens-tab span { text-decoration: underline; }
+.opens-tab svg { vertical-align: -1px; }
 .app-dialog .buttons { display: flex; gap: .5rem; justify-content: flex-end; }
 .app-dialog .buttons[hidden] { display: none; }  /* LCH-14: no "Reload" while 3D Butler is stopped */
 

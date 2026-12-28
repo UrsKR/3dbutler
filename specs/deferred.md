@@ -19,6 +19,7 @@ features have a spec, see `README.md`.
 | KEY-08 | Keywords of a group itself. | Groups; Keywords |
 | Q-314 | Moving all uncategorized models and groups into a category at once. | Categories |
 | ADD-30 | Dropping files anywhere on the window. | Adding and importing |
+| ADD-59 | The warning about models that are there already (ADD-51) also finds a file that was renamed: of the files with the same size, the contents are compared. | Adding and importing |
 
 Organizing many models at once also includes SPEC-057 and SPEC-058, and further file types SPEC-024.
 

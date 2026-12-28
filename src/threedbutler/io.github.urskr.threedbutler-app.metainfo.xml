@@ -28,6 +28,14 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.16" date="2026-12-28">
+      <description>
+        <ul>
+          <li>"Add model" and "Add folder" ask first if a model seems to be in the library already: with the same file, source link or title</li>
+          <li>In a list of several folders, such folders are marked and not ticked at first</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.15" date="2026-12-28">
       <description>
         <ul>

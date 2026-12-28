@@ -14,11 +14,12 @@ from ..folder_import import import_folder, preview_folder, typed_folder, values_
 from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
 from ..importer import ImportRejected, plan_target
+from ..known_models import New, new_model, what_becomes
 from ..library import Library, Reason, list_files
 from ..sidecar import read_sidecar
-from ..sorting import IGNORE, ONE, SEVERAL
+from ..sorting import GROUP, IGNORE, ONE, SEVERAL
 from ..text import one_line
-from .adding import chosen_group, known_group, name_hint
+from .adding import chosen_group, known_group, name_hint, question
 from .adding_list import bulk_page, file_type, list_values, progress_of, start_import
 from .addresses import path_choices
 from .context import LibraryDep, Web, WebDep
@@ -151,6 +152,30 @@ def import_folder_get(request: Request, web: WebDep, library: LibraryDep):
         return page
     return import_folder_page(web, request, library, path, folder_values(params), group=group,
                               answer=params.get("answer"))
+
+
+def new_ones(library: Library, path: str, values: dict, answer: str | None, group: str) -> list[New]:
+    """ADD-54: what the folder becomes. Raises what chosen_folder and preview_folder raise."""
+    row = chosen_folder(library, path, values, answer, group)
+    if row:
+        return what_becomes(row, row.answer)
+    preview = preview_folder(library.root, Path(path).expanduser(), **values, group_dir=chosen_group(library, group))
+    return [new_model(preview.title, preview.source, [f.name for f in preview.files], preview.details)]
+
+
+@router.post("/models/import-folder/known")
+async def known_folder(request: Request, web: WebDep, library: LibraryDep):
+    """ADD-55: the question before the folder is added; none for a folder that will be refused."""
+    form = await request.form()
+    values, answer = folder_values(form), str(form["answer"]) if "answer" in form else None
+    if values is None:
+        return Response(status_code=204)
+    try:
+        new = await run_in_threadpool(new_ones, library, typed_folder(str(form.get("path", ""))), values, answer,
+                                      str(form.get("group", "")))
+    except (ValueError, OSError):  # includes ImportRejected
+        return Response(status_code=204)
+    return question(web, request, library, new, several=answer in (SEVERAL, GROUP))
 
 
 @router.post("/models/import-folder")

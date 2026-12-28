@@ -5,7 +5,7 @@ starting a step.
 
 ## Now: maintenance
 
-Finished 2026-12-28. The next step is 26.
+Finished 2026-12-28. Step 26 is built and waits for the user's check.
 
 | Part | Content | Status |
 |------|---------|--------|

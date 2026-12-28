@@ -1,6 +1,8 @@
 """"Add model" (specs/areas/adding.md)."""
 
-from fastapi import APIRouter, Request
+import json
+
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -8,7 +10,9 @@ from ..category_paths import parse_levels
 from ..filetypes import FILE_TYPES
 from ..importer import UploadedFile, import_model, plan_target, refuse_records
 from ..keywords import apply_spellings
+from ..known_models import KnownModels, New
 from ..library import Library
+from ..linkfiles import is_link_file, link_in
 from ..naming import sanitize_name
 from ..sidecar import read_sidecar
 from ..sorting import SEVERAL
@@ -71,6 +75,35 @@ def chosen_group(library: Library, group_id: str):
 @router.get("/models/new")
 def new_model(request: Request, web: WebDep, library: LibraryDep):
     return new_model_page(web, request, library, values={"group": request.query_params.get("group", "")})
+
+
+def question(web: Web, request: Request, library: Library, new: list[New], several: bool = False) -> Response:
+    """ADD-55: what to ask before the new models are added; no content if there is nothing to ask. For confirm.js."""
+    found = KnownModels(library).like(new)
+    if not found:
+        return Response(status_code=204)
+    return web.render(request, "_known_question.html", known=found, several=several)
+
+
+def named_file(text: str) -> tuple[str, int] | None:
+    """The name and size of a chosen file, as confirm.js sends them."""
+    try:
+        name, size = json.loads(text)
+    except ValueError:
+        return None
+    return (name, size) if isinstance(name, str) and isinstance(size, int) else None
+
+
+@router.post("/models/new/known")
+async def known_model(request: Request, web: WebDep, library: LibraryDep):
+    """ADD-55: only the names and sizes of the files are sent, and the link files themselves."""
+    async with request.form() as form:
+        files = filter(None, (named_file(str(text)) for text in form.getlist("file")))
+        links = str(form.get("source_urls", "")).splitlines()
+        for upload in form.getlist("files"):
+            if hasattr(upload, "filename") and is_link_file(upload.filename or ""):
+                links.append(link_in(upload.filename, await upload.read()) or "")
+        return question(web, request, library, [New(str(form.get("title", "")), files, links)])
 
 
 @router.post("/models")

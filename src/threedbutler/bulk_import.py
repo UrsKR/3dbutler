@@ -13,6 +13,7 @@ from .category_paths import PathRefused, WithPath, parse_levels, propose_path
 from .group_import import GroupMember, import_group
 from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, Plan, carry_out, find, rows
 from .importer import ImportRejected, plan_target
+from .known_models import Known, KnownModels, all_it_can_become, new_group
 from .library import check_root, list_files
 from .sidecar import SidecarError
 from .sorting import GROUP, ONE, SEVERAL
@@ -30,6 +31,7 @@ class BulkGroup(WithPath):
     files: int  # the group's own files
     members: list[GroupMember]
     target: Path
+    known: list[Known] = field(default_factory=list)  # ADD-58
 
 
 @dataclass
@@ -107,11 +109,11 @@ def _files(directory: Path) -> int:
 
 def preview_bulk(root: Path, source: Path, category: str | None = None, as_group: bool = False,
                  title: str | None = None, answers: dict[str, str] | None = None, selected: set[str] | None = None,
-                 progress: Progress | None = None) -> BulkPreview:
+                 progress: Progress | None = None, known: KnownModels | None = None) -> BulkPreview:
     """ADD-21, DEP-11, CLN-10: the folders to import, with the folders between the source and each as category path
     (DEP-11), or the one path for all (category, Q-119 B). GRP-28: with as_group, title and category are the
     group's (None: proposed as in DEP-12). answers and selected are the user's, by relative path; progress says what
-    is done already (CLN-14). Only reads."""
+    is done already (CLN-14). known: the library to compare the folders with (ADD-58). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
     progress = progress or Progress(source)
@@ -131,6 +133,10 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, as_group
                     row.answer = answers[name] if answers[name] in row.answers else ""
                 row.selected = name not in progress.unticked if selected is None else name in selected
                 row.error = progress.errors.get(name, "")
+                if known:
+                    row.known = known.like(all_it_can_become(row))
+                    if row.known and selected is None and not row.error:  # one that failed was ticked by the user
+                        row.selected = False
                 candidates.append(row)
         except PathRefused as refused:  # DEP-13: e.g. a level that is a model folder in the library
             skipped.append((name, str(refused)))
@@ -140,7 +146,9 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, as_group
     skipped.sort(key=lambda s: s[0].casefold())
     preview = BulkPreview(source, candidates, skipped, offered and bool(candidates), started=progress.started)
     if as_group and preview.group_offered:
-        preview.as_group = _as_group(root, source, candidates, title, category)
+        preview.as_group = group = _as_group(root, source, candidates, title, category)
+        if known:
+            group.known = known.like(new_group(group.title, source, []))
     return preview
 
 

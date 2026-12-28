@@ -12,6 +12,7 @@ from ..bulk_import import BulkJob, Progress, preview_bulk
 from ..discovery import LABEL
 from ..filetypes import model_types_text, type_key, type_label
 from ..folder_import import typed_folder
+from ..known_models import KnownModels
 from ..library import Library, LibraryNotFound
 from ..sorting import IGNORE
 from .addresses import path_choices
@@ -56,10 +57,12 @@ def bulk_page(web: Web, request: Request, path: str, values: dict, status_code: 
     if path and not error and listing is None:
         try:
             source = Path(path).expanduser()
-            listing = preview_bulk(web.state.library().root, source, **values, progress=progress_of(web, path))
+            library = web.state.library()
+            known = KnownModels(library)
+            listing = preview_bulk(library.root, source, **values, progress=progress_of(web, path), known=known)
             if progress_of(web, path) and not listing.rows:  # all done: from the start
                 web.state.import_progress = None
-                listing = preview_bulk(web.state.library().root, source, **values)
+                listing = preview_bulk(library.root, source, **values, known=known)
         except ValueError as exc:  # includes ImportRejected
             error, status_code = str(exc), 400
         except OSError as exc:
@@ -105,7 +108,7 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
     progress = progress_of(web, path) or Progress(source)
     try:  # computed again: only folders the user saw and selected are imported (ADD-21)
         listing = await run_in_threadpool(preview_bulk, library.root, source, **values, answers=answers_of(form),
-                                          selected=selected, progress=progress)
+                                          selected=selected, progress=progress, known=KnownModels(library))
     except ValueError as exc:
         return bulk_page(web, request, path, values, 400, str(exc))
     except OSError as exc:
@@ -152,7 +155,9 @@ def bulk_progress(request: Request, web: WebDep):
     listing, progress = None, web.state.import_progress
     if progress and progress is job.progress:
         try:
-            listing = preview_bulk(web.state.library().root, progress.source, **progress.values, progress=progress)
+            library = web.state.library()
+            listing = preview_bulk(library.root, progress.source, **progress.values, progress=progress,
+                                   known=KnownModels(library))
         except (ValueError, OSError, LibraryNotFound):  # e.g. a disk that was taken out; "Add folder" explains it
             listing = None
         if listing and not listing.rows:

@@ -35,7 +35,7 @@
     </div>
   </form>
   {% else %}{# DLG-31 #}
-  <form method="post" action="/models/import-folder" class="form" data-add-folder>
+  <form method="post" action="/models/import-folder" class="form" data-add-folder data-known="/models/import-folder/known">
     <p class="fixed-label">Folder</p>
     <div class="path-field chosen-path">
       <code data-chosen-folder>{{ path }}</code>

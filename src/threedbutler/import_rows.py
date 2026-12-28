@@ -5,6 +5,7 @@ import shutil
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .category_paths import WithPath
 from .discovery import source_links
@@ -32,6 +33,9 @@ from .sorting import GROUP, IGNORE, ONE, SEVERAL, look
 from .splitting import can_split, propose
 from .subfolders import file_inside, info_inside
 from .text import one_line
+
+if TYPE_CHECKING:
+    from .known_models import Known
 
 IGNORED = "ignored"
 NOT_IN_A_MODEL = "belongs to none of the models"
@@ -112,6 +116,7 @@ class BulkCandidate(WithPath):
     folders: list[str] = field(default_factory=list)  # of an unclear folder: its sub-folders with model files
     selected: bool = True
     error: str = ""  # why it was not imported last time (CLN-14)
+    known: "list[Known]" = field(default_factory=list)  # what it seems to be in the library (ADD-58)
 
     @property
     def imports(self) -> bool:

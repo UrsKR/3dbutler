@@ -1,6 +1,6 @@
 # SPEC-064: Warning about models that are already in the library
 
-- Status: Approved (user, 2026-12-28); roadmap step 26
+- Status: Approved (user, 2026-12-28); roadmap step 26, built in 1.4.16, waits for the user's check
 - Owner: (user)
 - Related: areas "Adding and importing" (ADD-06, ADD-21, ADD-46, CLN-14, CLN-15, DLG-23, DLG-24, DLG-33), "Dialogs, appearance,
   guidance" (DLG-05, DLG-10, DLG-14), "Library, records and deleting" (LIB-05)
@@ -21,7 +21,7 @@ have, so that I can look at it first and decide.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ADD-26 | A new model seems to be in the library already if at least one of ADD-51 to ADD-53 applies to a model there. Members of groups count, too. | Must |
-| ADD-51 | **Same file:** at least one CAD or printable file has the same name, ignoring case, and the same size in both. Sub-folders do not matter. Other files, e.g. pictures or a license, do not count. | Must |
+| ADD-51 | **Same file:** at least one CAD or printable file has the same name, ignoring case, and the same size in both. Sub-folders do not matter. Other files, e.g. pictures or a license, do not count. It does not matter how many files either of them has: one file in common is enough. | Must |
 | ADD-52 | **Same source link:** at least one source link leads to the same address. Differences in `http` or `https`, "www.", capital letters in the host, a slash at the end and everything from "#" on are ignored; what follows "?" counts. The addresses in the link files that are added count as source links (ADD-06), so the same `.webloc` file is found by its address. | Must |
 | ADD-53 | **Same title,** ignoring case, in any category. | Must |
 | ADD-54 | If the new folder becomes a group, its title is compared with those of the groups in the library, and each of its members and its own files as described above. If it becomes several models, each of them is compared. | Must |
@@ -30,10 +30,10 @@ have, so that I can look at it first and decide.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-55 | "Add model" and "Add folder" ask before anything is copied. The question names the model that is there, its category and what is the same, e.g. "This model seems to be in the library already: “Lid rack” in Home / Kitchen (same file: lid.stl)." If there are several, the first five are named, those with the same file first, and then how many more there are. | Must |
+| ADD-55 | "Add model" and "Add folder" ask before anything is copied. The question names the model that is there, its category and what is the same, e.g. "This model seems to be in the library already: “Lid rack” in Home / Kitchen (same file: lid.stl)." If there are several, the first five are named, those with the same file first, and then how many more there are. If a folder becomes several models or a group, the question says that at least one of them is there. | Must |
 | ADD-56 | The buttons are "Cancel" and "Add anyway". "Cancel" leads back to the dialog with everything that was entered, the chosen files included. "Add anyway" adds the model as usual. | Must |
 | ADD-57 | The name of each model in the question is a link to its page. The link opens in a new tab, or from the window in the default browser, so that nothing entered is lost. A short note or an icon next to it says so, also for screen readers. | Must |
-| ADD-58 | The list of several folders says the same in the row of the folder, with the link. Such a row is not ticked at first. The user ticks it to import it anyway; no further question follows. | Must |
+| ADD-58 | The list of several folders says the same in the row of the folder, with the link. Such a row is not ticked at first. The user ticks it to import it anyway; no further question follows. If the folder can become different things, each of them is compared. | Must |
 
 ## Acceptance criteria
 
@@ -42,7 +42,8 @@ link `https://www.printables.com/model/1`.
 
 - **AC-1** (ADD-51, ADD-55): Given a folder "Pot holder" with `extra.stl` and the same `lid.stl`, when it is to be added, then the
   question names "Lid rack", Home / Kitchen and `lid.stl`, and nothing has been copied. With a `lid.stl` of another size,
-  or with only `photo.jpg` the same, there is no question.
+  or with only `photo.jpg` the same, there is no question. Given a model there with the single file `hook.stl`, when a folder
+  with five files, one of them the same `hook.stl`, is to be added, then the question names that model.
 - **AC-2** (ADD-52): Given `new.stl` and a `.webloc` file with the address of "Lid rack", when they are chosen in "Add model", then
   the question names the same source link. The same goes for the address typed under "More details", and for
   `http://printables.com/model/1/#files`, but not for `https://www.printables.com/model/1?x=2`.

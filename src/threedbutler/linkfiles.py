@@ -31,14 +31,14 @@ def _ini(text: str) -> configparser.ConfigParser:
     return parser
 
 
-def _read(path: Path) -> str | None:
-    suffix = path.suffix.lower()
+def _read(name: str, data: bytes) -> str | None:
+    suffix = Path(name).suffix.lower()
     if suffix == ".webloc":
-        url = plistlib.loads(path.read_bytes()).get("URL")
+        url = plistlib.loads(data).get("URL")
     elif suffix == ".url":
-        url = _ini(path.read_text(encoding="utf-8", errors="replace")).get("InternetShortcut", "URL", fallback=None)
+        url = _ini(data.decode("utf-8", errors="replace")).get("InternetShortcut", "URL", fallback=None)
     elif suffix == ".desktop":
-        entry = _ini(path.read_text(encoding="utf-8", errors="replace"))
+        entry = _ini(data.decode("utf-8", errors="replace"))
         if entry.get("Desktop Entry", "Type", fallback=None) != "Link":
             return None
         url = entry.get("Desktop Entry", "URL", fallback=None)
@@ -50,8 +50,16 @@ def _read(path: Path) -> str | None:
 def read_link_file(path: Path) -> str | None:
     """Return the http(s) URL stored in a link file, or None."""
     try:
-        url = _read(path)
-    except (OSError, ValueError, plistlib.InvalidFileException, configparser.Error):
+        return link_in(path.name, path.read_bytes()) if is_link_file(path.name) else None
+    except OSError:
+        return None
+
+
+def link_in(name: str, data: bytes) -> str | None:
+    """The same for the contents of a link file with this name."""
+    try:
+        url = _read(name, data)
+    except (ValueError, plistlib.InvalidFileException, configparser.Error):
         return None
     if url and is_web_url(url):
         return url.strip()

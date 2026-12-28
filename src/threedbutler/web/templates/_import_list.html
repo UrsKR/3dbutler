@@ -4,6 +4,8 @@
 {% set answer_names = dict(answer_names, ignore="Do not import") %}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
 {% from "_path_field.html" import path_field, path_choices %}
+{% from "_known.html" import known_model with context %}
+{% macro known_note(known) %}<span class="hint known">Seems to be in the library already: {% for each in known[:5] %}{{ known_model(each) }}{{ "; " if not loop.last }}{% endfor %}{% if known|length > 5 %} and {{ known|length - 5 }} more{% endif %}</span>{% endmacro %}
   {% if listing %}
   <form method="post" action="/models/bulk-import" class="form">
     <input type="hidden" name="path" value="{{ path }}">
@@ -21,6 +23,7 @@
       <input type="hidden" name="grouped" value="{{ path }}">
       <label for="title">Title</label>
       <input id="title" name="title" value="{{ group.title }}" required>
+      {% if group.known %}<p>{{ known_note(group.known) }}</p>{% endif %}
       {{ path_field(group.path_text) }}{{ path_choices(category_paths) }}
       <p class="hint">The selected folders become its members, labelled &ldquo;auto-adopted&rdquo;.</p>
       <p class="import-target"><code>{{ group.target }}</code></p>
@@ -47,6 +50,7 @@
               {%- elif row.reason.name == "INNER_MODEL" %}A model with other models in it
               {%- else %}Sub-folders named after kinds of files{% endif %}: {{ names(row.folders, 5) }}</span>{% endif %}
             {%- if row.brings_details %}<br><span class="hint">Brings 3D Butler details along</span>{% endif %}
+            {%- if row.known %}<br>{{ known_note(row.known) }}{% endif %}
             {%- if row.error %}<br><span class="row-error">Could not be imported: {{ row.error }}</span>{% endif %}</td>
           {% if listing.says_becomes %}<td>
             {%- if row.answers|length > 1 %}<select name="answer:{{ row.relative }}" aria-label="What {{ row.relative }} becomes">

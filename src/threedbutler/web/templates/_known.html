@@ -1,0 +1,5 @@
+{# ADD-55, ADD-57: a model or group that is in the library already, and what is the same #}
+{% macro known_model(known) -%}
+<a href="{{ known.entry.url }}" target="_blank" class="opens-tab"><span>“{{ known.entry.title }}”</span>&nbsp;{{ icon("arrow-up-right", 12, title="opens in a new tab") }}</a>
+{%- if known.entry.location %} in {{ known.entry.location }}{% else %}, uncategorized{% endif %} ({{ known.same }})
+{%- endmacro %}

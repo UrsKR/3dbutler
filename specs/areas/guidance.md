@@ -90,7 +90,7 @@ what has changed.
 | Folder browser: folder in the list | `folder` |
 | Menus and sections that can be collapsed | `chevron-down` |
 | Remove a keyword | `x` |
-| Link that opens in a new tab (ADD-57, step 26) | `arrow-up-right` |
+| Link that opens in a new tab (ADD-57) | `arrow-up-right` |
 
 ### How this page works
 
