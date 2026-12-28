@@ -22,6 +22,8 @@ features have a spec, see `README.md`.
 | ADD-59 | The warning about models that are there already (ADD-51) also finds a file that was renamed: of the files with the same size, the contents are compared. | Adding and importing |
 | MEM-17 | On the page of a group, several models of the library can be added at once (Q-510). | Groups |
 | MEM-18 | On the page of a group, members of other groups can be chosen, too, marked with their group (Q-511). | Groups |
+| CLN-35 | The names that mark a folder as a kind of files (CLN-25), e.g. "supported", are a list in the settings. It is filled in at first and can be changed (user, 2026-12-28). | What a folder is; Settings |
+| OVR-26 | "Creator" in the side bar offers other creators, too, not only "Own creations" (user, 2026-12-28). It would replace the decision "No filter by other creators". | Overview |
 
 Organizing many models at once also includes SPEC-057 and SPEC-058, and further file types SPEC-024.
 
