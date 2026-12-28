@@ -23,9 +23,9 @@ KRB5_SHA256 = "b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d"
 def test_the_version_is_the_newest_in_the_list():
     """The project, the package and the list of changes name the same version (NEW-06)."""
     project = pyproject()
-    assert project["project"]["version"] == "1.4.19" == threedbutler.__version__
+    assert project["project"]["version"] == "1.4.20" == threedbutler.__version__
     releases = [release.get("version") for release in ET.parse(METAINFO).getroot().iter("release")]
-    assert releases[:3] == ["1.4.19", "1.4.18", "1.4.17"]
+    assert releases[:3] == ["1.4.20", "1.4.19", "1.4.18"]
 
 
 # --- the Python version (XPT-09) ----------------------------------------------------------------------------

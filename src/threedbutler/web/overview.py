@@ -86,7 +86,7 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
     gone = {k.casefold(): k for k in keywords if k.casefold() not in known}  # OVR-23: selected, but not in use any more
     type_counts = library.file_type_counts()
     type_names = {key: label for key, label, _ in type_counts}  # also "Image files" and "Other files" (FIL-02)
-    filter_parts = [  # OVR-27, OVR-33: what the trail of a details page names, in this order; the search is in the form
+    filter_parts = [  # OVR-27, OVR-33: OVR-34: what the trail names, in this order, behind the search
         *({"kind": "keyword", "name": known.get(k.casefold(), k)} for k in keywords),
         *([{"kind": "creator", "name": "Own creations"}] if own else []),
         *({"kind": "type", "name": type_names.get(t, t)} for t in file_types),
@@ -111,6 +111,7 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
         "group_removed": params.get("group_removed"),  # GRP-26
         "adopted_filter": adopted,
         "combine_url": combine_url, "filter_parts": filter_parts,
+        "category_levels": [*path, "Uncategorized"] if direct else path,  # OVR-35
         "own": own, "own_count": library.own_creation_count(),  # OWN-04
         "selected_keywords": {k.casefold() for k in keywords},
         "fix_messages": web.state.fix_messages, "problems_open": params.get("problems") == "1",  # FIX-05

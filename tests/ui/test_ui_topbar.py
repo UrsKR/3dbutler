@@ -1,5 +1,7 @@
 """The top bar in a real browser (specs/areas/overview.md, OVR-11, OVR-15 to OVR-18)."""
 
+import re
+
 import pytest
 from conftest import make_model, put
 from playwright.sync_api import expect
@@ -149,4 +151,4 @@ def test_a_rescan_keeps_search_and_sorting(page, live_gifts):
     page.get_by_role("button", name="Rescan library").click()
     expect(titles(page)).to_have_text(["Hook 2", "Hook"])
     expect(page.get_by_role("searchbox", name="Search")).to_have_value("hook")
-    expect(page.locator(".result-count")).to_contain_text("in Home")
+    expect(page).to_have_url(re.compile("cat=Home"))

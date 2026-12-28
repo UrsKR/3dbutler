@@ -149,7 +149,8 @@ def test_the_number_of_entries(client, library):
     make_group(library, "Home/Shelf")
     make_model(library, "Home/Shelf/Cloud")
     make_model(library, "Garden/Pot")
-    text = " ".join(re.sub(r"<[^>]*>", "", client.get("/?cat=Home").text).split())
-    assert "1 model and 1 group in Home " in text
+    for query in ("cat=Home", "cat=Home&direct=1", "cat=Home&sort=added"):  # the category is only in the top bar (OVR-35)
+        line = re.search(r'<p class="result-count">.*?</p>', client.get(f"/?{query}").text, re.DOTALL).group(0)
+        assert " ".join(re.sub(r"<[^>]*>", "", line).split()) == "1 model and 1 group"
     page = client.get("/?cat=Home&q=zzz").text
     assert "No models match." in page and "1 model" not in page

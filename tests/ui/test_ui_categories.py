@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from browser import card, shot
+from browser import card, expect_category, shot
 from conftest import make_group, make_model
 from playwright.sync_api import expect
 
@@ -164,17 +164,18 @@ def test_tree_opens_level_by_level(page, live_drawers):
     nav.get_by_role("link", name="Drawers 1").click()
     expect(page.locator(".model-card .title")).to_have_text(["Handle"])
     expect(nav.get_by_role("link", name="Drawers 1")).to_have_attribute("aria-current", "page")
-    expect(page.locator(".result-count")).to_contain_text("in Home / Kitchen / Drawers")
+    expect_category(page, "Home / Kitchen / Drawers")
 
 
 def test_heading_of_uncategorized_within_a_level(page, live_drawers):
-    """AC-CAT-03 (DEP-03): the entry within Home / Kitchen shows only Lid rack, headed with the path."""
+    """AC-CAT-03 (DEP-03): the entry within Home / Kitchen shows only Lid rack; the path is only in the top bar."""
     page.goto(f"{live_drawers}/?view=grid&cat=Home%2FKitchen")
     kitchen = page.get_by_role("navigation", name="Categories").locator("li", has=page.get_by_role(
         "link", name="Kitchen 2", exact=True)).last  # the innermost: Home's item contains it too
     kitchen.get_by_role("link", name="Uncategorized 1").click()
     expect(page.locator(".model-card .title")).to_have_text(["Lid rack"])
-    expect(page.locator(".result-count")).to_contain_text("Home / Kitchen · Uncategorized")
+    expect_category(page, "Home / Kitchen / Uncategorized")
+    expect(page.locator(".result-count")).to_have_text("1 model")
 
 
 def test_search_keeps_the_level(page, live_drawers):
@@ -514,7 +515,7 @@ def test_rename_a_level(page, live_garden):
     page.get_by_role("button", name="Rename or move Home / Kitchen").click()  # DEP-08, DEP-14
     page.get_by_label("Path").fill("Home / Cooking")
     page.get_by_role("button", name="Save").click()
-    expect(page.locator(".result-count")).to_contain_text("in Home / Cooking")
+    expect_category(page, "Home / Cooking")
     expect(categories).to_contain_text("Cooking")
     expect(categories).not_to_contain_text("Kitchen")
     assert (library / "Home" / "Cooking" / "Lid rack").is_dir()
@@ -543,7 +544,8 @@ def test_rename_with_enter(page, live_levels):
     field.fill("Home / Kitchen / Drawer parts")
     expect(panel.get_by_role("status")).to_have_text("Rename")
     field.press("Enter")
-    expect(page.locator(".result-count")).to_contain_text("2 models in Home / Kitchen / Drawer parts")
+    expect_category(page, "Home / Kitchen / Drawer parts")
+    expect(page.locator("#model-count")).to_have_text("2 models")
     assert (library / "Home" / "Kitchen" / "Drawer parts" / "Handle").is_dir()
 
 
@@ -567,7 +569,8 @@ def test_status_and_refusal_before_saving(page, live_levels):
     field.fill("Home / Drawers")
     expect(status).to_have_text("Move")
     save.click()  # DEP-09: with everything in it
-    expect(page.locator(".result-count")).to_contain_text("2 models in Home / Drawers")
+    expect_category(page, "Home / Drawers")
+    expect(page.locator("#model-count")).to_have_text("2 models")
     assert (library / "Home" / "Drawers" / "Handle").is_dir()
     assert not (library / "Home" / "Kitchen" / "Drawers").exists()
 
@@ -600,7 +603,8 @@ def test_insert_a_level(page, live_levels):
     field.fill("Home / Kitchen / Drawers / Inner")
     expect(panel.get_by_role("status")).to_have_text("Move")
     field.press("Enter")
-    expect(page.locator(".result-count")).to_contain_text("2 models in Home / Kitchen / Drawers / Inner")
+    expect_category(page, "Home / Kitchen / Drawers / Inner")
+    expect(page.locator("#model-count")).to_have_text("2 models")
     assert [p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()] == ["Inner"]
     assert (library / "Home" / "Kitchen" / "Drawers" / "Inner" / "Handle").is_dir()
 
@@ -612,12 +616,12 @@ def test_merge_a_level_back(page, live_levels):
     field = panel.get_by_role("combobox", name="Path")
     field.fill("Home / Kitchen / Drawers / Inner")
     field.press("Enter")
-    expect(page.locator(".result-count")).to_contain_text("in Home / Kitchen / Drawers / Inner")
+    expect_category(page, "Home / Kitchen / Drawers / Inner")
     page.get_by_role("button", name="Rename or move Home / Kitchen / Drawers / Inner").click()
     field = page.get_by_role("combobox", name="Path")
     field.fill("Home / Kitchen / Drawers")
     expect(page.locator("#category-panel-status")).to_have_text("Merge")
     field.press("Enter")
     expect(page).to_have_url(f"{url}/?cat=Home%2FKitchen%2FDrawers")
-    expect(page.locator(".result-count")).not_to_contain_text("Inner")
+    expect_category(page, "Home / Kitchen / Drawers")
     assert sorted(p.name for p in (library / "Home" / "Kitchen" / "Drawers").iterdir()) == ["Handle", "Knob"]

@@ -175,7 +175,7 @@ def test_link_shows_exactly_the_models_adopted_by_the_last_rescan(client, librar
 
 def test_rescan_without_adoption_shows_no_message(client, library):
     make_model(library, "Home/Shelf")
-    assert "adopted" not in rescan(client).text
+    assert " adopted" not in rescan(client).text  # "1 model was adopted"
 
 
 def test_message_counts_are_grammatical(client, library):

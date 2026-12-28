@@ -19,7 +19,6 @@
   {% else %}
   <div class="result-bar">
     <p class="result-count"><span id="model-count">{{ card_count(models) }}</span>
-      {% if path %} in {{ path|join(" / ") }}{% if direct %} · Uncategorized{% endif %}{% elif direct %} · Uncategorized{% endif %}{# DEP-03 #}
       {% if path and not direct %}{# DEP-08, DEP-14: every level; category-panel.js opens the panel #}
         {% set label = "Rename or move " ~ path|join(" / ") %}
         <button type="button" class="rename-category" data-level="{{ path|join('/') }}" data-path="{{ path|join(' / ') }}" aria-label="{{ label }}" title="{{ label }}" aria-haspopup="dialog" aria-expanded="false">{{ icon("pencil", 14) }}</button>

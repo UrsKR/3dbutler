@@ -236,8 +236,8 @@ def test_what_the_trail_names(config_dir, lib):
     client = client_for(config_dir, lib.root)
 
     def recorded(query):
-        form = re.search(r'<form id="filters"[^>]*>', client.get(query).text).group(0)
-        found = {name: html.unescape(value) for name, value in re.findall(r'data-(\w+)="([^"]*)"', form)}
+        nav = re.search(r'<nav class="trail"[^>]*>', client.get(query).text).group(0)
+        found = {name: html.unescape(value) for name, value in re.findall(r'data-(\w+)="([^"]*)"', nav)}
         return found["address"], [(p["kind"], p["name"]) for p in json.loads(found["parts"])], found["category"]
 
     assert recorded("/?adopted=last&ft=stl&own=1&kw=CABLE&kw=%22gone%22&cat=Home/Study&sort=added&deleted=Lid") == (

@@ -1,6 +1,18 @@
 {# TRL-01 to TRL-04: the category of a model or group in the top bar, a link per level (DEP-05,
    GRP-13); for a member, its group last. trail.js puts the search and filters of the overview in place of the category (OVR-27);
    data-card is the entry of the overview that stands for this page (OVR-31). #}
+{% macro trail_script() %}
+    <template id="trail-icons"><i data-kind="search">{{ icon("search") }}</i><i data-kind="creator">{{ icon("hammer") }}</i><i data-kind="adopted">{{ icon("refresh-cw") }}</i></template>{# OVR-28 #}
+    <script src="{{ static('trail.js') }}"></script>
+{%- endmacro %}
+{# OVR-34 to OVR-36: the overview; its last entry is what is shown now. trail.js puts the search and filters in place of the category #}
+{% macro overview_trail(levels, link, address, parts, text) %}
+    <nav class="trail" aria-label="Location" data-address="{{ address }}" data-parts="{{ parts|tojson|forceescape }}" data-text="{{ text }}" data-category="{{ levels|join(" / ") }}"{% if not levels %} hidden{% endif %}><ol>
+      {% for level in levels %}<li>{% if loop.last %}<span aria-current="page" title="{{ level }}">{{ level }}</span>{% else %}<a href="{{ link(cat=levels[:loop.index]|join("/"), direct=None) }}" title="{{ level }}">{{ level }}</a>{% endif %}</li>
+      {% endfor %}
+    </ol></nav>
+{{ trail_script() }}
+{%- endmacro %}
 {% macro trail(entry, group=None) %}
     <nav class="trail" aria-label="Location" data-card="{{ group.record.id if group else entry.id }}"><ol>
       {% for level in entry.path %}<li><a href="{{ entry.path[:loop.index]|path_query }}" title="{{ level }}">{{ level }}</a></li>
@@ -8,8 +20,7 @@
       {% endfor %}
       {% if group %}<li data-group><a href="/groups/{{ group.record.id }}" title="{{ group.record.title }}">{{ group.record.title }}</a></li>{% endif %}
     </ol></nav>
-    <template id="trail-icons"><i data-kind="search">{{ icon("search") }}</i><i data-kind="creator">{{ icon("hammer") }}</i><i data-kind="adopted">{{ icon("refresh-cw") }}</i></template>{# OVR-28 #}
-    <script src="{{ static('trail.js') }}"></script>
+{{ trail_script() }}
 {%- endmacro %}
 {# TRL-05, INE-12: the category in front of the keywords; category-panel.js makes it a button (DEP-16) #}
 {% macro category_path(entry, kind) %}

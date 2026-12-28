@@ -42,3 +42,8 @@ def every_dialog(page, base, addresses):
                 yield name, dialog
                 page.keyboard.press("Escape")
                 expect(dialog).to_have_count(0)
+
+
+def expect_category(page, path):
+    """OVR-35: the category that the overview shows, e.g. "Home / Kitchen", in the top bar."""
+    expect(page.get_by_role("navigation", name="Location").locator("li > *")).to_have_text(path.split(" / "))

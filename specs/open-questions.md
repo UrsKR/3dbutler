@@ -183,6 +183,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-517 | SPEC-070 | Does the top bar of the overview also show the category if only a category is selected? | Yes, since a model opened from there shows it, too. | OK (user, 2026-12-28). OVR-35 |
 | Q-518 | SPEC-069 | Is one of the two choices of the first start preselected? | No, since a wrong one would only lead to a refusal. | OK (user, 2026-12-28). SET-35 |
 | Q-519 | SPEC-069 | What about a folder on the first start that has other files but no models, e.g. only photos or ZIP archives? | Refuse it and suggest a new folder in it. | OK (user, 2026-12-28). SET-37 |
+| Q-520 | SPEC-071 | Do categories get something like the trash icon of the Keywords page? | No. A category below another one can already be dissolved by giving it the path of the level above, and a trash icon could be taken for deleting its models. | |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

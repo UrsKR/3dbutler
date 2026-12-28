@@ -1,6 +1,6 @@
 # SPEC-070: The filter in the top bar of the overview
 
-- Status: In Review; roadmap step 26d
+- Status: Approved (user, 2026-12-28); roadmap step 26d, built in 1.4.20, waits for the user's check
 - Owner: (user)
 - Related: areas "Overview" (OVR-16, OVR-21, OVR-24, OVR-27 to OVR-33), "Categories" (DEP-02, TRL-01 to TRL-04, TRL-10)
 
@@ -22,7 +22,8 @@ know where I am and where the way back leads.
 | OVR-35 | If only a category is selected, the top bar shows its path: "Overview / Home / Kitchen", or "Overview / Uncategorized" (TRL-01). If nothing is selected, it shows only "Overview". | Must |
 | OVR-36 | The last entry is what is shown now. It is therefore no link, and screen readers are told that it is the present page. The other levels of a category and "Overview" are links; "Overview" leads to all models. | Must |
 | OVR-37 | While the user types a search, the top bar follows along with the results. | Must |
-| OVR-38 | The rules of the trail apply here, too: one line, shortened entries, usable icons (TRL-03). | Must |
+| OVR-38 | The rules of the trail apply here, too: one line, shortened entries, usable icons (TRL-03). If there is too little room for the levels of a category, only the last one is shown; the side bar has them all. | Must |
+| OVR-39 | The line above the results only says how many models and groups are shown, also for a category: "2 models". The pen icon for the category (DEP-08) stays there. | Must |
 
 ## Acceptance criteria
 
@@ -36,11 +37,13 @@ know where I am and where the way back leads.
   shown, and the top bar has no further entry.
 - **AC-5** (OVR-38): Given a keyword of 80 characters and a narrow window, then the top bar stays on one line, and "Add" and the icons
   can be used.
+- **AC-6** (OVR-39): Given the overview filtered by Home / Kitchen, then the line above the results reads "2 models" and has the pen
+  icon with the tooltip "Rename or move Home / Kitchen".
 
 ## Decisions
 
 - **The top bar of the overview reads like that of a model opened from there** (user, 2026-12-28), also if only a category is
-  selected (Q-517).
+  selected (Q-517). So the line above the results does not repeat the category (user, 2026-12-28).
 
 ## Out of scope
 

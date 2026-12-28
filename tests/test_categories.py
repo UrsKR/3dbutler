@@ -264,10 +264,10 @@ def test_level_includes_everything_below(http):
 
 
 def test_uncategorized_within_a_level(http):
-    """AC-CAT-03 (DEP-03, Q-286): only the models directly in Home / Kitchen, with the path in the heading."""
+    """AC-CAT-03 (DEP-03, Q-286): only the models directly in Home / Kitchen."""
     page = http.get("/?" + "cat=" + quote("Home/Kitchen") + "&direct=1").text
     assert card_titles(page) == ["Lid rack"]
-    assert "Home / Kitchen · Uncategorized" in page
+    assert trail(page) == [("/?cat=Home", "Home", "Home"), ("/?cat=Home%2FKitchen", "Kitchen", "Kitchen")]
 
 
 def test_uncategorized_at_the_root(http):
@@ -392,9 +392,26 @@ def test_the_trail(trail_web):
     assert trail(trail_web.get(f"/models/{LOOSE}").text) == [("/?direct=1", "Uncategorized", "Uncategorized")]
 
 
-@pytest.mark.parametrize("path", ["/", f"/models/{HOOK}/edit", f"/models/{HOOK}/split", f"/groups/{SHELF}/edit", "/keywords"])
+@pytest.mark.parametrize(("query", "links", "current"), [
+    ("", [], None),
+    ("?cat=Home/Slatwall", [("/?cat=Home", "Home", "Home")], "Slatwall"),
+    ("?cat=Home/Slatwall&sort=added", [("/?cat=Home&amp;sort=added", "Home", "Home")], "Slatwall"),
+    ("?cat=Home&direct=1", [("/?cat=Home", "Home", "Home")], "Uncategorized"),
+    ("?direct=1", [], "Uncategorized"),
+])
+def test_the_category_in_the_top_bar_of_the_overview(trail_web, query, links, current):
+    """AC-3 of SPEC-070 (OVR-35, OVR-36): the last level is the present page and no link."""
+    page = trail_web.get(f"/{query}").text
+    nav = re.search(r'<nav class="trail".*?</nav>', page, re.DOTALL).group(0)
+    assert trail(page) == links
+    assert re.findall(r'<span aria-current="page" title="([^"]*)">([^<]*)</span>', nav) == ([(current, current)] if current else [])
+    assert (" hidden" in nav[:nav.index(">")]) == (current is None)
+    assert ('href="/" aria-current="page">Overview' in page) == (current is None)
+
+
+@pytest.mark.parametrize("path", [f"/models/{HOOK}/edit", f"/models/{HOOK}/split", f"/groups/{SHELF}/edit", "/keywords"])
 def test_no_trail_elsewhere(trail_web, path):
-    """TRL-01 (Q-374): only on the pages of models and groups."""
+    """TRL-01 (Q-374), OVR-34: only on the overview and the pages of models and groups."""
     page = trail_web.get(path)
     assert page.status_code == 200 and trail(page.text) is None
 

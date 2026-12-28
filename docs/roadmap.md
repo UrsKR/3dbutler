@@ -5,11 +5,12 @@ starting a step.
 
 ## Next
 
-Step 26d comes next. The order can still change.
+Step 26d is built in 1.4.20 and waits for the user's check. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
 | 26d | The filter in the top bar of the overview, as on the page of a model | SPEC-070 |
+| 26e | Managing categories and keywords in the same way, each on a page of its own | SPEC-071 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |

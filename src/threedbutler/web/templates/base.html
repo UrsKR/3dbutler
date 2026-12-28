@@ -28,7 +28,7 @@
   <header class="topbar"{% if picture %} inert{% endif %}>{# SET-30 #}
     <nav class="site" aria-label="Main">
       <a class="brand" href="/">3D Butler</a>
-      <a class="nav-link" href="/"{% if request.url.path == "/" or picture %} aria-current="page"{% endif %}>Overview</a>{# OVR-16 #}
+      <a class="nav-link" href="/"{% if request.url.path == "/" and not category_levels or picture %} aria-current="page"{% endif %}>Overview</a>{# OVR-16, OVR-36 #}
     </nav>
     {% block trail %}{% endblock %}{# TRL-01 #}
     <nav class="actions">

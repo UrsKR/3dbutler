@@ -1,8 +1,9 @@
 /*
  * The search and the sorting only replace the results and the address, not the rest of the page. So what else leads on
- * from here takes them from the form (OVR-21, OVR-11): the filters in the side bar, and "Rescan library".
+ * from here takes them from the form (OVR-21, OVR-11): the filters in the side bar, the category in the top bar, and "Rescan library".
  * Without JavaScript the links work as rendered.
- * It also records search and filters for the trail of the details pages (trail.js), for this tab only (OVR-27, OVR-30).
+ * It also has the search shown in the top bar (OVR-37), and records search and filters for the trail of the details pages,
+ * for this tab only (OVR-27, OVR-30); trail.js does both.
  */
 (function () {
   "use strict";
@@ -22,7 +23,7 @@
   }
 
   document.addEventListener("click", (event) => {
-    const link = event.target.closest('.sidebar a[href^="/?"], .sidebar a[href="/"]');
+    const link = event.target.closest('.sidebar a[href^="/?"], .sidebar a[href="/"], .trail a');
     if (link) link.href = now(link.getAttribute("href"));  // the browser then follows the updated link
   });
 
@@ -33,11 +34,11 @@
   }, true);
 
   function record() {
-    const text = form.elements.q.value.trim();
-    const parts = [...(text ? [{ kind: "search", name: text }] : []), ...JSON.parse(form.dataset.parts)];
+    const { address, category } = document.querySelector(".trail").dataset;
+    const parts = window.showSelection(form.elements.q.value);
     if (!parts.length) sessionStorage.removeItem("results");  // OVR-29
     else sessionStorage.setItem("results", JSON.stringify(
-      { address: now(form.dataset.address), parts, category: form.dataset.category }));
+      { address: now(address), parts, category }));
   }
 
   record();

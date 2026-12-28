@@ -2,6 +2,7 @@
 {% from "_icons.html" import own_icon %}
 {% from "_path_field.html" import path_choices %}
 {% from "_page_guide.html" import library_guide %}
+{% from "_category.html" import overview_trail %}
 {% block scripts %}<script src="{{ static('overview.js') }}" defer></script>
 <script src="{{ static('menu.js') }}" defer></script>
 <script type="module" src="{{ static('thumbnails.js') }}"></script>
@@ -9,6 +10,7 @@
 <script src="{{ static('category-panel.js') }}" defer></script>
 <script src="{{ static('page-guide.js') }}" defer></script>
 {% if points_to_add %}<script src="{{ static('points-to-add.js') }}" defer></script>{% endif %}{% endblock %}
+{% block trail %}{{ overview_trail(category_levels, link, link(), filter_parts, text) }}{% endblock %}{# OVR-34 #}
 {% block actions %}
   <details class="menu">{# OVR-17 #}
     <summary class="button primary">Add</summary>
@@ -88,8 +90,7 @@
   </aside>
 
   <section class="content">
-    <form id="filters" class="filters" method="get" action="/" autocomplete="off"{# OVR-27: for overview.js #}
-          data-address="{{ link() }}" data-parts="{{ filter_parts|tojson|forceescape }}" data-category="{{ (path + ["Uncategorized"] if direct else path)|join(" / ") }}">
+    <form id="filters" class="filters" method="get" action="/" autocomplete="off">
       <input type="search" name="q" value="{{ text }}" placeholder="Search title, creator, keywords ..." aria-label="Search"
              hx-get="/" hx-trigger="input changed delay:200ms, search" hx-target="#results" hx-swap="outerHTML"
              hx-include="#filters" hx-push-url="true" autofocus>

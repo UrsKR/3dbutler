@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.20" date="2026-12-28">
+      <description>
+        <ul>
+          <li>The top bar of the overview shows the category, the search or the filters that are selected, as on the page of a model</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.19" date="2026-12-28">
       <description>
         <ul>

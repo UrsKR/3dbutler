@@ -1,6 +1,7 @@
 """The overview in a real browser (specs/areas/overview.md)."""
 
 import re
+from itertools import pairwise
 
 import pytest
 from browser import card, shot
@@ -211,7 +212,7 @@ def test_filters_keep_the_sorting(page, live_gifts):
     page.get_by_label("Sort").select_option("title")  # and back
     expect(titles(page)).to_have_text(["Hook", "Pot"])
     page.get_by_role("navigation", name="Categories").get_by_role("link", name="Home").click()
-    expect(page.locator(".result-count")).to_contain_text("in Home")
+    expect(page).to_have_url(re.compile("cat=Home"))
     expect(page.get_by_label("Sort")).to_have_value("title")
 
 
@@ -509,4 +510,165 @@ def test_the_trail_without_javascript(browser, live_results):
     page.goto(f"{live_results}/?own=1")
     page.goto(f"{live_results}/models/{HOOK}")
     expect(trail(page)).to_have_text(["Home", "Kitchen"])
+    context.close()
+
+
+# --- the filter in the top bar of the overview (OVR-34 to OVR-38) -------------------------------------------
+
+def place(page):
+    """The entries after "Overview": links, and last what is shown now."""
+    return page.get_by_role("navigation", name="Location").locator("li > *")
+
+
+def main_link(page):
+    return page.get_by_role("navigation", name="Main").get_by_role("link", name="Overview")
+
+
+LOOK = """entry => [...entry.querySelectorAll("*")].filter((e) => !e.closest(".visually-hidden") && !e.closest("svg"))
+    .map((e) => [e.className, e.textContent])
+    .concat([...entry.querySelectorAll("svg")].map((e) => ["icon", e.dataset.icon]))"""
+
+
+@pytest.mark.parametrize(("query", "text", "spoken"), [
+    ("q=hook", "hook", "Search: hook"),
+    ("kw=WALL", "wall", "Keyword: wall"),
+    ("own=1", "Own creations", "Creator: Own creations"),
+    ("ft=stl", "STL", "File type: STL"),
+    ("adopted=last", "New models", "Rescan: New models"),
+    ("q=hook&kw=wall&own=1&cat=Home", "hook + 2 more", "Search: hook + 2 more"),
+])
+def test_the_top_bar_reads_as_on_a_model(page, live_results, query, text, spoken):
+    """AC-1 of SPEC-070 (OVR-34, OVR-36): the same words, icon, chip or tag, and tooltip, but no link."""
+    page.goto(live_results)
+    height = page.locator(".topbar").bounding_box()["height"]
+    page.goto(f"{live_results}/?{query}")
+    assert page.locator(".topbar").bounding_box()["height"] == height
+    shot(page, f"overview-bar-{query.split('=')[0]}-{len(query)}")
+    entry = place(page)
+    expect(entry).to_have_count(1)
+    expect(entry).to_have_attribute("aria-current", "page")
+    expect(entry).to_have_text(spoken)  # with the kind, which only screen readers get
+    expect(trail(page)).to_have_count(0)
+    expect(main_link(page)).not_to_have_attribute("aria-current", "page")
+    here = entry.evaluate(LOOK), entry.get_attribute("title")
+    left = entry.bounding_box()["x"]
+    page.goto(f"{live_results}/models/{HOOK}")
+    expect(trail(page)).to_have_text([text])
+    assert here == (trail(page).evaluate(LOOK), trail(page).get_attribute("title"))
+    assert abs(left - trail(page).bounding_box()["x"]) < 8  # "Overview" is bold only where it is the present page
+
+
+def test_the_top_bar_follows_the_search(page, live_results):
+    """AC-2 of SPEC-070 (OVR-34, OVR-37)."""
+    page.goto(f"{live_results}/?kw=wall")
+    expect(place(page).locator(".chip")).to_have_text("wall")
+    page.get_by_role("searchbox").press_sequentially("hook")
+    expect(place(page)).to_have_text(["Search: hook + 1 more"])
+    expect(place(page).locator("svg")).to_have_attribute("data-icon", "search")
+    expect(place(page).locator(".chip")).to_have_count(0)
+    page.get_by_role("searchbox").fill("")
+    expect(place(page)).to_have_text(["Keyword: wall"])
+    expect(place(page).locator(".chip")).to_have_text("wall")
+
+
+def test_a_search_takes_the_place_of_the_category(page, live_results):
+    """OVR-34, OVR-35, OVR-37: and the category comes back; with nothing selected, only "Overview" is left."""
+    page.goto(f"{live_results}/?cat=Home/Kitchen")
+    page.get_by_role("searchbox").fill("hook")
+    expect(place(page)).to_have_text(["Search: hook"])
+    page.get_by_role("searchbox").fill(" ")
+    expect(place(page)).to_have_text(["Home", "Kitchen"])
+    page.goto(live_results)
+    location = page.locator("nav.trail")
+    expect(location).to_be_hidden()
+    expect(main_link(page)).to_have_attribute("aria-current", "page")
+    page.get_by_role("searchbox").fill("hook")
+    expect(place(page)).to_have_text(["Search: hook"])
+    expect(main_link(page)).not_to_have_attribute("aria-current", "page")
+    page.get_by_role("searchbox").fill("")
+    expect(location).to_be_hidden()
+    expect(main_link(page)).to_have_attribute("aria-current", "page")
+
+
+def test_a_category_in_the_top_bar_of_the_overview(page, live_results):
+    """AC-3 of SPEC-070 (OVR-35, OVR-36); the sorting stays, as in the side bar (OVR-21)."""
+    page.goto(f"{live_results}/?cat=Home/Kitchen")
+    expect(place(page)).to_have_text(["Home", "Kitchen"])
+    expect(trail(page)).to_have_text(["Home"])
+    shot(page, "overview-bar-category")
+    page.get_by_label("Sort").select_option("added")
+    expect(page).to_have_url(re.compile("sort=added"))
+    trail(page).click()
+    expect(page).to_have_url(f"{live_results}/?cat=Home&sort=added")
+    expect(place(page)).to_have_text(["Home"])
+
+
+def test_overview_in_the_top_bar_takes_everything_back(page, live_results):
+    """AC-4 of SPEC-070 (OVR-35, OVR-36)."""
+    page.goto(f"{live_results}/?q=hook&kw=wall")
+    expect(page.locator(".model-card")).to_have_count(1)
+    main_link(page).click()
+    expect(page).to_have_url(f"{live_results}/")
+    expect(page.locator(".model-card")).to_have_count(3)
+    expect(place(page)).to_have_count(0)
+
+
+@pytest.mark.parametrize("width", [1280, 760, 480])
+@pytest.mark.parametrize("query", [f"own=1&kw={LONG_KEYWORD}", f"cat=Home/{LONG_KEYWORD}"])
+def test_a_long_entry_in_the_top_bar_of_the_overview(page, live_results, width, query):
+    """AC-5 of SPEC-070 (OVR-38)."""
+    page.set_viewport_size({"width": width, "height": 700})
+    page.goto(live_results)
+    height = page.locator(".topbar").bounding_box()["height"]
+    page.goto(f"{live_results}/?{query}")
+    shot(page, f"overview-bar-long-{width}-{query[:3]}")
+    assert page.locator(".topbar").bounding_box()["height"] <= height + 1
+    entry, actions = place(page).last.bounding_box(), page.locator(".topbar .actions").bounding_box()
+    assert entry["width"] > 10 and entry["x"] + entry["width"] <= actions["x"]
+    assert actions["x"] + actions["width"] <= width
+    page.locator(".topbar").get_by_text("Add", exact=True).click()
+    expect(page.get_by_role("link", name="Add model")).to_be_visible()
+    page.get_by_role("button", name="Quit 3D Butler").click(trial=True)
+
+
+@pytest.mark.parametrize(("width", "shown"), [(1280, 6), (760, 6), (640, 1), (480, 1)])
+def test_a_deep_category_in_the_top_bar_of_the_overview(page, live_results, width, shown):
+    """OVR-38: nothing overlaps, also in the smallest window, 640 wide with "Open in browser"; there, the last level is enough."""
+    page.set_viewport_size({"width": width, "height": 700})
+    page.goto(f"{live_results}/?cat=Household/Kitchen/Drawers/Dividers/Cutlery/Dessert spoons")
+    if width >= 640:
+        page.locator(".open-in-browser").evaluate("link => link.hidden = false")
+    shot(page, f"overview-bar-deep-{width}")
+    entries = [entry for entry in place(page).all() if entry.is_visible()]
+    assert len(entries) == shown
+    boxes = [page.locator(".topbar .site").bounding_box(), *(e.bounding_box() for e in entries),
+             page.locator(".topbar .actions").bounding_box()]
+    assert all(a["x"] + a["width"] <= b["x"] for a, b in pairwise(boxes)), boxes
+    expect(place(page).last).to_have_text("Dessert spoons")
+
+
+def test_the_top_bar_does_not_show_the_category_first(page, live_results):
+    """OVR-34: the entry is drawn with the bar, not only when the other scripts have run."""
+    page.route("**/overview.js*", lambda route: route.abort())
+    page.goto(f"{live_results}/?q=hook&cat=Home")
+    expect(place(page)).to_have_text(["Search: hook"])
+
+
+def test_the_top_bar_after_going_back_in_the_browser(page, live_results):
+    """OVR-37, OVR-22."""
+    page.goto(f"{live_results}/?own=1")
+    page.get_by_role("searchbox").fill("hook")
+    expect(page).to_have_url(re.compile("q=hook"))
+    open_card(page, "Hook")
+    page.go_back()
+    expect(page.get_by_role("searchbox")).to_have_value("hook")
+    expect(place(page)).to_have_text(["Search: hook + 1 more"])
+
+
+def test_the_top_bar_of_the_overview_without_javascript(browser, live_results):
+    """OVR-38 (TRL-08): the category, as on a details page (OVR-32)."""
+    context = browser.new_context(java_script_enabled=False)
+    page = context.new_page()
+    page.goto(f"{live_results}/?cat=Home/Kitchen")
+    expect(place(page)).to_have_text(["Home", "Kitchen"])
     context.close()
