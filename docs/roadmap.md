@@ -5,10 +5,12 @@ starting a step.
 
 ## Next
 
-Step 27 comes next. The order can still change.
+Step 26b comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
+| 26b | A way back from a model to the search results or filter | SPEC-068 |
+| 26c | The first start as a dialog in front of an empty overview | SPEC-069 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
@@ -53,20 +55,3 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 26a | Adding a model from the library on the page of a group | 1.4.17 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
-
-## Refactoring tests
-
-Every refactoring of a test follows this order (user, 2026-12-26, for M3):
-
-1. Make a small change to the production code so that the test must fail.
-2. See it fail.
-3. Refactor the test, without touching the production code.
-4. See it fail again.
-5. Revert the change of point 1.
-6. See it pass.
-
-If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. Tests with the same name
-that check different things get different names.
-
-This applies to every test, including those that are only moved or renamed, except where only comments or docstrings change
-(Q-497). The changes of point 1 are made in a copy outside the repository, and a test has to fail at the same check in 2 and 4.

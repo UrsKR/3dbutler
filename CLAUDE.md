@@ -25,6 +25,18 @@
    requirement counts as implemented while any test fails.
 7. **Simplicity first.** When in doubt, choose the simpler solution and defer
    the rest into a separate spec with status `Deferred`.
+8. **Refactoring tests (mandatory).** Every refactoring of a test follows this order (user, 2026-12-26):
+   1. Make a small change to the production code so that the test must fail.
+   2. See it fail.
+   3. Refactor the test, without touching the production code.
+   4. See it fail again, at the same check.
+   5. Revert the change of point 1.
+   6. See it pass.
+
+   If it does not fail in 4 or does not pass in 6, the refactoring has broken the test and is reverted. The changes of
+   point 1 are made in a copy outside the repository. This applies to every test, including those that are only moved or
+   renamed, except where only comments or docstrings change (Q-497). Tests with the same name that check different things
+   get different names.
 
 Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
 `Withdrawn` when the user drops a spec; it is then deleted and listed with the reason in `specs/README.md`).
