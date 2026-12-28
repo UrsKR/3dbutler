@@ -27,7 +27,7 @@
       reload.addEventListener("click", () => window.location.reload());
       buttons.append(reload);
       notice.append(element("h2", { id: "liveness-title" }, "3D Butler"), element("p", { role: "status" }), buttons);
-      document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+      document.querySelectorAll("dialog[open]:not(.first-start)").forEach((d) => d.close());
       window.threedbutler.showKeys(notice);  // DLG-08
       body.append(notice);
       notice.showModal();

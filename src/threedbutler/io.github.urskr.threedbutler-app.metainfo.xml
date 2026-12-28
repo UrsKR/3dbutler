@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.19" date="2026-12-28">
+      <description>
+        <ul>
+          <li>On the first start, a dialog in front of the overview asks for the folder of your models</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.18" date="2026-12-28">
       <description>
         <ul>

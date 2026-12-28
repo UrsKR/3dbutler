@@ -72,7 +72,7 @@ def test_the_page(lamp_web, tmp_path):
     assert section.index("Launcher") < section.index("data-cancel") < section.index('class="primary"')  # at the end
     assert re.search(r'href="/settings"[^>]* data-dialog', lamp_web.get("/").text)
     first = client_for(tmp_path / "first start")  # SET-05, Q-476
-    assert "data-cancel" not in first.get("/setup").text.split("<main>")[1]  # nothing to go back to yet
+    assert "data-cancel" not in first.get("/setup").text.split("<main")[1]  # nothing to go back to yet
 
 
 def test_the_question_before_details_are_lost_has_an_address(lamp_web, library):

@@ -5,11 +5,12 @@ starting a step.
 
 ## Next
 
-Step 26c comes next. The order can still change.
+Step 26c is built in 1.4.19 and waits for the user's check. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
 | 26c | The first start as a dialog in front of an empty overview | SPEC-069 |
+| 26d | The filter in the top bar of the overview, as on the page of a model | SPEC-070 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |

@@ -1,0 +1,10 @@
+{# SET-07, SET-09: the library folder, in the settings and on the first start #}
+    <label for="library_root">Library folder</label>
+    <div class="path-field">
+      <input id="library_root" name="library_root" value="{{ library_root }}" required
+             autofocus placeholder="/Users/me/3D Library" data-validate="library_root">
+      <button type="button" data-pick="directory" data-target="library_root">Choose ...</button>
+    </div>
+    <p class="field-error" data-for="library_root" role="status"></p>
+    <p class="field-notice" data-for="library_root" role="status"></p>
+    <p class="hint">The path can be typed or pasted.</p>

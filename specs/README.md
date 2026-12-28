@@ -48,6 +48,7 @@
 | Spec | Title | Roadmap |
 |------|-------|---------|
 | [SPEC-069](SPEC-069-first-start-dialog.md) | The first start as a dialog | Step 26c |
+| [SPEC-070](SPEC-070-filter-in-the-top-bar.md) | The filter in the top bar of the overview | Step 26d |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27a |
 | [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27b |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |

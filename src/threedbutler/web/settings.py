@@ -31,7 +31,7 @@ from .context import Web, WebDep
 router = APIRouter()
 
 
-def settings_page(web: Web, request: Request, first_start: bool, status_code: int = 200, **extra):
+def settings_page(web: Web, request: Request, status_code: int = 200, **extra):
     error = None
     try:
         settings = web.state.settings()
@@ -40,7 +40,7 @@ def settings_page(web: Web, request: Request, first_start: bool, status_code: in
         error = (f"{exc} Please choose the library folder again; everything else is reset. When you save, "
                  f"the present file is kept as {DAMAGED_FILE}.")  # SET-21
     library = None
-    if not first_start and not error:
+    if not error:
         try:
             library = web.state.library() if web.state.library_root() else None
         except (LibraryNotFound, SettingsError, OSError):
@@ -49,8 +49,13 @@ def settings_page(web: Web, request: Request, first_start: bool, status_code: in
         extra["messages"], web.state.fix_messages = web.state.fix_messages, []
     values = {"error": error, "library_root": settings.library_root or "", "chosen": settings.appearance,
               "cursor_choice": settings.system_cursor} | extra
-    return web.render(request, "settings.html", status_code=status_code, first_start=first_start, library=library,
+    return web.render(request, "settings.html", status_code=status_code, library=library,
                       override=web.state.library_override, launcher=web.app.state.launchers, packaged=web.packaged, **values)
+
+
+def first_start_page(web: Web, request: Request, status_code: int = 200, library_root: str = "", error: str | None = None):
+    """SET-29: the welcome in front of the picture of an empty overview."""
+    return web.render(request, "first_start.html", status_code=status_code, library_root=library_root, error=error)
 
 
 def nothing_chosen(web: Web) -> bool:
@@ -69,14 +74,14 @@ def setup(request: Request, web: WebDep):
             return RedirectResponse("/", status_code=303)
     except SettingsError:
         return RedirectResponse("/settings", status_code=303)
-    return settings_page(web, request, first_start=True)
+    return first_start_page(web, request)
 
 
 @router.get("/settings")
 def settings_get(request: Request, web: WebDep):
     if nothing_chosen(web):
         return RedirectResponse("/setup", status_code=303)
-    return settings_page(web, request, first_start=False)
+    return settings_page(web, request)
 
 
 @router.post("/settings")
@@ -92,8 +97,9 @@ async def settings_post(request: Request, web: WebDep):
     forced = "on" in form.getlist("system_cursor") if "system_cursor" in form else current.system_cursor  # INE-15
 
     def refused(error: str):
-        return settings_page(web, request, first_start=nothing_chosen(web), status_code=400, error=error,
-                             library_root=root_text,
+        if nothing_chosen(web):  # SET-33
+            return first_start_page(web, request, status_code=400, library_root=root_text, error=error)
+        return settings_page(web, request, status_code=400, error=error, library_root=root_text,
                              chosen=chosen if chosen in APPEARANCES else current.appearance,
                              cursor_choice=forced)
 
@@ -146,7 +152,7 @@ async def settings_launcher(request: Request, web: WebDep):
         error = f"Unknown action {action!r}."
     except LauncherError as exc:
         error = str(exc)
-    return settings_page(web, request, first_start=False, status_code=400, launcher_error=error)
+    return settings_page(web, request, status_code=400, launcher_error=error)
 
 
 @router.get("/api/picker")

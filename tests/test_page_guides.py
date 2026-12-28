@@ -82,7 +82,7 @@ def test_link_in_the_footer(config_dir, library, path):
     if path != "/setup":  # the welcome page is only there on the first start (SET-05, Q-476)
         save_settings(config_dir, Settings(library))
     page = client_for(config_dir).get(path).text
-    footer = page[page.index("<footer>"):]
+    footer = page[page.index("<footer"):]
     assert ('<a href="/?explain=library" data-explain>How this page works</a>' in footer) == (path == "/")
     assert "What's new" in footer and HEADING not in footer
 
@@ -151,7 +151,7 @@ def test_no_model_to_show(config_dir, library):
 def test_to_the_library_and_back(tour_web, address, noun):
     """AC-DLG-21, AC-DLG-23 (GDE-02, GDE-14)."""
     page = tour_web.get(address).text
-    footer = page[page.index("<footer>"):]
+    footer = page[page.index("<footer"):]
     assert '<a href="?explain=page" data-explain>How this page works</a>' in footer
     there = f"/?explain=library&amp;from={address.split('/')[-1]}"
     assert f'href="{there}"' in box(page) and "How your library is organized" in box(page)

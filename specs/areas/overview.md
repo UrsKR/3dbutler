@@ -123,7 +123,7 @@ in Home with the member "Peg", an own creation, too.
 
 ## Out of scope
 
-- The filter in the top bar of the filtered overview itself: still to be discussed (Q-516).
+- The filter in the top bar of the filtered overview itself: planned (SPEC-070).
 - A link back to the results on other pages, e.g. "Keywords", splitting or the list of folders to import.
 - Opening the next or previous result directly from a details page.
 - A shorter list of keywords in the side bar (OVR-20): only when a library has so many that the filters below move out of view.
@@ -131,4 +131,4 @@ in Home with the member "Peg", an own creation, too.
 
 ## Open questions
 
-Q-516 (above). Q-443 to Q-448, Q-512 and Q-513 were answered by the user (2026-12-26, 2026-12-28); see `specs/open-questions.md`.
+None. Q-443 to Q-448, Q-512 and Q-513 were answered by the user (2026-12-26, 2026-12-28); see `specs/open-questions.md`.

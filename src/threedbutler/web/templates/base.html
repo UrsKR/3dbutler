@@ -25,10 +25,10 @@
   {% block scripts %}{% endblock %}
 </head>
 <body data-instance="{{ instance }}" data-liveness-interval="{{ liveness_interval }}">{# LCH-14 #}
-  <header class="topbar">
+  <header class="topbar"{% if picture %} inert{% endif %}>{# SET-30 #}
     <nav class="site" aria-label="Main">
       <a class="brand" href="/">3D Butler</a>
-      <a class="nav-link" href="/"{% if request.url.path == "/" %} aria-current="page"{% endif %}>Overview</a>{# OVR-16 #}
+      <a class="nav-link" href="/"{% if request.url.path == "/" or picture %} aria-current="page"{% endif %}>Overview</a>{# OVR-16 #}
     </nav>
     {% block trail %}{% endblock %}{# TRL-01 #}
     <nav class="actions">
@@ -71,8 +71,9 @@
   </dialog>
   <script src="{{ static('whats-new.js') }}" defer></script>
   {% endif %}
-  <main>{% block content %}{% endblock %}</main>
-  <footer>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a>{% block page_help %}{% endblock %}</footer>{# NEW-06, GDE-02 #}
+  <main{% if picture %} inert{% endif %}>{% block content %}{% endblock %}</main>
+  <footer{% if picture %} inert{% endif %}>3D Butler {{ version }} &middot; <a href="/whats-new" data-dialog>What's new</a>{% block page_help %}{% endblock %}</footer>{# NEW-06, GDE-02 #}
+  {% block in_front %}{% endblock %}{# SET-29 #}
   <template id="icons">{% for name, size in script_icons.items() %}{{ icon(name, size) }}{% endfor %}</template>{# ICO-01: for the scripts #}
 </body>
 </html>

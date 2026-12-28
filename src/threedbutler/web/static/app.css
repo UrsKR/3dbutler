@@ -224,6 +224,7 @@ input, select, textarea {
 
 /* --- pages as dialogs, keys on buttons (DLG-05 to DLG-08) ---------------------------------- */
 .page-dialog { width: min(42rem, 92vw); max-height: 88vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem 0; background: var(--panel); color: var(--text); }
+.page-dialog.first-start:not(:modal) { position: fixed; inset: 6rem 0 auto; margin: 0 auto; box-shadow: 0 .5rem 2rem rgb(0 0 0 / .25); z-index: 40; }  /* SET-34: without JavaScript */
 .page-dialog::backdrop { background: var(--backdrop); }
 .page-dialog > .narrow { max-width: none; }
 .page-dialog h1 { font-size: 1.3rem; }

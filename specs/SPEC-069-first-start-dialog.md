@@ -1,6 +1,6 @@
 # SPEC-069: The first start as a dialog
 
-- Status: In Review; roadmap step 26c
+- Status: Approved (user, 2026-12-28); roadmap step 26c, built in 1.4.19, waits for the user's check
 - Owner: (user)
 - Related: areas "Settings, start, window" (SET-05, SET-07, SET-09, SET-15, SET-17, SET-20, SET-21, LCH-08), "Dialogs, appearance,
   guidance" (DLG-02, DLG-05 to DLG-08, DLG-11, DLG-12, GDE-01, GDE-07, GDE-11), "Overview" (OVR-25)
