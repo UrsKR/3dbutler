@@ -76,7 +76,7 @@ def test_first_start_redirects_to_setup(config_dir):
     assert response.headers["location"] == "/setup"
     page = client_for(config_dir).get("/setup")
     assert page.status_code == 200
-    assert 'name="library_root"' in page.text
+    assert "Welcome to 3D Butler!" in page.text
 
 
 def test_before_the_first_start_is_done(config_dir, library):
@@ -90,17 +90,17 @@ def test_before_the_first_start_is_done(config_dir, library):
     assert "<h1>Settings</h1>" in hook_web.get("/settings").text
 
 
-def test_a_refused_path_on_the_first_start_stays_on_the_welcome_page(config_dir, tmp_path, monkeypatch):
+def test_a_refused_path_on_the_first_start_stays_on_the_first_start(config_dir, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # if the path were accepted, the folder would be created here
     answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"kind": "new", "library_root": "Models"})
-    assert answer.status_code == 400 and "Welcome to 3D Butler" in answer.text and COMPLETE in answer.text
+    assert answer.status_code == 400 and "Choose a new or empty folder" in answer.text and COMPLETE in answer.text
 
 
 def test_the_first_settings_cannot_be_saved(config_dir, tmp_path, not_writable):
-    """AC-SET-02: the welcome page stays."""
+    """AC-SET-02: the screen stays."""
     answer = client_for(config_dir, follow_redirects=False).post("/settings", data={"kind": "new", "library_root": str(tmp_path / "Models")})
     assert answer.status_code == 400
-    assert "Welcome to 3D Butler" in answer.text and "The settings could not be saved: Permission denied" in answer.text
+    assert "Choose a new or empty folder" in answer.text and "The settings could not be saved: Permission denied" in answer.text
     assert not (tmp_path / "Models").exists()
 
 

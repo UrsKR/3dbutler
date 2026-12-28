@@ -55,7 +55,7 @@ def settings_page(web: Web, request: Request, status_code: int = 200, **extra):
 
 def first_start_page(web: Web, request: Request, status_code: int = 200, library_root: str = "", kind: str = "",
                      error: str | None = None):
-    """SET-29: the welcome in front of a picture of the overview."""
+    """SET-29, SET-45: the welcome or, once the kind is chosen, the folder, in front of a picture of the overview."""
     return web.render(request, "first_start.html", status_code=status_code, library_root=library_root, kind=kind,
                       choices=first_start.CHOICES, sample=sample, error=error)
 
@@ -69,14 +69,14 @@ def nothing_chosen(web: Web) -> bool:
 
 
 @router.get("/setup")
-def setup(request: Request, web: WebDep):
+def setup(request: Request, web: WebDep, kind: str = ""):
     """SET-05: only as long as no library folder is chosen."""
     try:
         if web.state.library_root() is not None:
             return RedirectResponse("/", status_code=303)
     except SettingsError:
         return RedirectResponse("/settings", status_code=303)
-    return first_start_page(web, request)
+    return first_start_page(web, request, kind=kind)
 
 
 @router.get("/settings")

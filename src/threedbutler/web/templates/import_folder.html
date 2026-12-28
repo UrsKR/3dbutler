@@ -3,7 +3,7 @@
 {% from "_path_field.html" import back_to_choice, cancel_import, fixed_group, path_field, path_choices %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}" data-keys>
-  <h1>Add folder</h1>
+  <h1>{{ "Import your models" if first_import() and not group else "Add folder" }}</h1>{# SET-38 #}
   {% if not entry %}
   <p>Choose the folder of a model, or a folder with several models in it; if it is unclear what a folder is, you are
      asked. The files are copied into the library, and the chosen folder stays unchanged.</p>

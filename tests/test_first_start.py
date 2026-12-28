@@ -27,6 +27,10 @@ def save(web, root, kind):
     return web.post("/settings", data={"library_root": str(root)} | ({"kind": kind} if kind else {}))
 
 
+def dialog(page):
+    return re.search(r'<dialog class="page-dialog first-start".*?</dialog>', page, re.DOTALL).group(0)
+
+
 def refusal(page):
     return html.unescape(re.search(r'<p class="error" role="alert">(.*?)</p>', page, re.DOTALL).group(1))
 
@@ -42,12 +46,26 @@ def add_folder(web, source, title, **more):
 
 # --- the choice (SET-35 to SET-37, SET-41) ------------------------------------------------------------------
 
-def test_nothing_is_preselected(web):
-    """SET-35, Q-518."""
-    page = web.get("/setup").text
-    assert re.findall(r'<input type="radio" name="kind" value="(\w+)"([^>]*)>', page) == [
-        ("new", " required"), ("collection", " required")]
-    assert EMPTY in page and COLLECTION in page
+def test_the_first_screen(web):
+    """AC-8 of SPEC-069 (SET-29, SET-35)."""
+    page = dialog(web.get("/setup").text)
+    assert re.findall(r'<a class="choice" href="([^"]*)"', page) == ["/setup?kind=new", "/setup?kind=collection"]
+    assert EMPTY in page and COLLECTION in page and "Quit 3D Butler" in page
+    assert 'name="library_root"' not in page
+    assert dialog(web.get("/setup?kind=other").text) == page
+
+
+@pytest.mark.parametrize(("kind", "title"), [("new", "Choose a new or empty folder"),
+                                             ("collection", "Choose the folder with your current collection")])
+def test_the_second_screen(web, library, config_dir, kind, title):
+    """AC-8 of SPEC-069 (SET-45); it is the same after a refusal (SET-33)."""
+    for page in (web.get(f"/setup?kind={kind}").text, save(web, "Models", kind).text):
+        page = dialog(page)
+        assert re.search(r'<h1 id="first-start-title">(.*?)</h1>', page).group(1) == title
+        assert f'<input type="hidden" name="kind" value="{kind}">' in page and 'name="library_root"' in page
+        assert re.search(r'<a class="button aside" href="/setup">Back</a>', page)
+        assert "Quit 3D Butler" not in page and 'class="choice"' not in page
+    assert not config_dir.exists() or not (config_dir / "settings.json").exists()
 
 
 @pytest.mark.parametrize("kind", ["", "other"])
@@ -55,7 +73,7 @@ def test_without_a_choice(web, library, config_dir, kind):
     """AC-8 of SPEC-069 (SET-35)."""
     answer = save(web, library, kind)
     assert answer.status_code == 400 and refusal(answer.text) == "Please choose what kind of folder it is."
-    assert str(library) in answer.text and not library.exists() and not (config_dir / "settings.json").exists()
+    assert 'class="choice"' in answer.text and not library.exists() and not (config_dir / "settings.json").exists()
 
 
 def test_a_folder_with_models_is_not_empty(web, library, config_dir):
@@ -64,8 +82,7 @@ def test_a_folder_with_models_is_not_empty(web, library, config_dir):
     answer = save(web, library, "new")
     assert answer.status_code == 400 and not (config_dir / "settings.json").exists()
     assert refusal(answer.text) == message(web, library, "new")
-    assert "is not empty" in refusal(answer.text) and COLLECTION in refusal(answer.text)
-    assert re.search(r'value="new"[^>]* checked', answer.text)
+    assert "is not empty" in refusal(answer.text) and f"choose “Back” and then “{COLLECTION}”" in refusal(answer.text)
     assert message(web, library, "collection") is None
     assert save(web, library, "collection").status_code == 303
 
@@ -86,7 +103,8 @@ def test_what_is_no_collection(web, library, tmp_path):
         answer = save(web, folder, "collection")
         assert answer.status_code == 400 and reason in refusal(answer.text), folder
         assert refusal(answer.text) == message(web, folder, "collection")
-    assert EMPTY in message(web, library, "collection") and EMPTY in message(web, empty, "collection")
+    for folder in (library, empty, notes):
+        assert f"choose “Back” and then “{EMPTY}”" in message(web, folder, "collection")
     assert "a new folder in it" in message(web, notes, "collection")
     assert "a new folder in it" in message(web, notes, "new")
     assert not library.exists()

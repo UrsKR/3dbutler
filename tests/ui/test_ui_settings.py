@@ -106,8 +106,17 @@ NEW, COLLECTION = "A new or empty folder", "The folder with your current collect
 
 
 def choose(page, kind, folder):
-    welcome(page).get_by_role("radio", name=kind).check()
+    welcome(page).get_by_role("link", name=kind).click()
     page.get_by_label("Library folder", exact=True).fill(str(folder))
+
+
+def folder_screen(page, kind=NEW):
+    return page.get_by_role("dialog", name={NEW: "Choose a new or empty folder",
+                                            COLLECTION: "Choose the folder with your current collection"}[kind])
+
+
+def import_models(page):
+    return page.get_by_role("dialog", name="Import your models")
 
 
 def add_folder(page):
@@ -126,11 +135,13 @@ def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
     """AC-1 of SPEC-069 (SET-29, SET-30)."""
     page.goto(serve())
     expect(welcome(page)).to_be_visible()
-    expect(page.get_by_role("radio", name=NEW)).to_be_focused()
+    expect(page.locator("dialog")).to_be_focused()  # Q-518: neither choice looks selected
     for behind in (".topbar", ".categories", "input[type=search]"):
         expect(page.locator(behind)).to_be_visible()
     assert page.locator(".thumbnail").evaluate("image => image.complete && image.naturalWidth > 100")
     shot(page, "first-start")
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name=NEW)).to_be_focused()
     seen = set()
     for _ in range(12):
         page.keyboard.press("Tab")
@@ -144,9 +155,15 @@ def test_the_first_start_is_a_dialog_in_front_of_the_overview(page, serve):
 
 
 def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
-    """AC-3 of SPEC-069 (SET-31): what was typed stays, too."""
+    """AC-3 of SPEC-069 (SET-31): on both screens; what was typed stays, too."""
     page.goto(serve())
-    page.get_by_label("Library folder", exact=True).press_sequentially("/Mod")
+    for _ in range(3):
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+        expect(welcome(page)).to_be_visible()
+    welcome(page).get_by_role("link", name=NEW).click()
+    expect(page.get_by_label("Library folder", exact=True)).to_be_focused()
+    page.keyboard.type("/Mod")
     page.evaluate("""() => {
         window.timesClosed = 0;
         document.querySelector('dialog').addEventListener('close', () => window.timesClosed++);
@@ -154,11 +171,11 @@ def test_the_first_start_cannot_be_dismissed(page, serve, tmp_path):
     for _ in range(4):
         page.keyboard.press("Escape")
         page.wait_for_timeout(100)
-        expect(welcome(page)).to_be_visible()
+        expect(folder_screen(page)).to_be_visible()
         assert page.evaluate("document.querySelector('dialog').matches(':modal')")
     assert page.evaluate("window.timesClosed") == 0  # it does not flicker
     page.evaluate("document.querySelector('dialog').close()")  # as a browser does that ignores this
-    expect(welcome(page)).to_be_visible()
+    expect(folder_screen(page)).to_be_visible()
     expect(page.get_by_label("Library folder", exact=True)).to_have_value("/Mod")
 
 
@@ -201,7 +218,7 @@ def test_a_folder_with_models_on_the_first_start(page, serve, tmp_path):
         make_model(tmp_path / "Models", f"Home/{name}")
     page.goto(serve())
     choose(page, COLLECTION, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
+    page.get_by_role("button", name="Continue").click()
     expect(page.locator(".model-card .title")).to_have_text(["Hook", "Pot"])
     expect(page.locator("dialog")).to_have_count(0)
     expect(library_guide(page)).to_be_visible()
@@ -214,23 +231,23 @@ def test_a_refused_folder_on_the_first_start(page, serve, tmp_path):
     page.goto(serve())
     choose(page, NEW, file)
     page.get_by_label("Library folder", exact=True).press("Enter")
-    expect(welcome(page).get_by_role("alert")).to_contain_text("not a folder")
+    expect(folder_screen(page).get_by_role("alert")).to_contain_text("not a folder")
     expect(page.get_by_label("Library folder", exact=True)).to_have_value(str(file))
     assert page.evaluate("document.querySelector('dialog').matches(':modal')")
     shot(page, "first-start-refused")
 
 
 def test_the_folder_browser_on_the_first_start(page, serve, tmp_path):
-    """AC-6 of SPEC-069 (SET-29)."""
+    """AC-6 of SPEC-069 (SET-45)."""
     page.goto(serve())
-    page.get_by_label("Library folder", exact=True).fill(str(tmp_path))
+    choose(page, NEW, tmp_path)
     page.get_by_role("button", name="Choose ...").click()
     browser = page.get_by_role("dialog", name="Choose a folder")
     expect(browser.locator(".picker-path")).to_have_text(str(tmp_path))
     shot(page, "first-start-browser")
     page.keyboard.press("Escape")
     expect(browser).to_have_count(0)
-    expect(welcome(page)).to_be_visible()
+    expect(folder_screen(page)).to_be_visible()
     page.get_by_role("button", name="Choose ...").click()
     browser.get_by_role("button", name="Choose this folder").click()
     expect(page.get_by_label("Library folder", exact=True)).to_have_value(str(tmp_path))
@@ -241,10 +258,14 @@ def test_the_first_start_in_a_small_window(page, serve, size):
     """SET-29, DLG-16."""
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.goto(serve())
-    for name in ("Quit 3D Butler", "Save"):
-        expect(welcome(page).get_by_role("button", name=name)).to_be_in_viewport(ratio=1)
+    expect(welcome(page).get_by_role("button", name="Quit 3D Butler")).to_be_in_viewport(ratio=1)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     shot(page, f"first-start-{size[0]}")
+    welcome(page).get_by_role("link", name=COLLECTION).click()
+    for role, name in (("link", "Back"), ("button", "Continue")):
+        expect(folder_screen(page, COLLECTION).get_by_role(role, name=name)).to_be_in_viewport(ratio=1)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    shot(page, f"first-start-folder-{size[0]}")
 
 
 def test_the_first_start_without_javascript(browser, serve, tmp_path):
@@ -258,7 +279,7 @@ def test_the_first_start_without_javascript(browser, serve, tmp_path):
     for behind in ("header", "main", "footer"):
         expect(page.locator(behind)).to_have_attribute("inert", "")
     choose(page, NEW, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
+    page.get_by_role("button", name="Continue").click()
     page.get_by_role("link", name="Continue").click()
     page.get_by_role("link", name="Not now").click()
     expect(page.locator(".model-card")).to_have_count(1)
@@ -281,37 +302,45 @@ def test_the_picture_behind_the_first_start(page, serve, tmp_path):
     page.goto(url)
     picture = page.evaluate(texts), page.evaluate(boxes)
     choose(page, NEW, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
-    add_folder(page).get_by_role("link", name="Not now").click()
+    page.get_by_role("button", name="Continue").click()
+    import_models(page).get_by_role("link", name="Not now").click()
     expect(page.locator(".keywords-button")).to_be_visible()
     page.goto(url)
     expect(page.locator(".keywords-button")).to_be_visible()
     assert (page.evaluate(texts), page.evaluate(boxes)) == picture
 
 
-def test_the_kind_of_folder_must_be_chosen(page, serve, tmp_path):
-    """AC-8 of SPEC-069 (SET-35)."""
+def test_one_question_per_screen(page, serve, tmp_path):
+    """AC-8 of SPEC-069 (SET-35, SET-45): the choice leads straight on, "Back" to the choice."""
     page.goto(serve())
-    page.get_by_label("Library folder", exact=True).fill(str(tmp_path / "Models"))
-    page.get_by_role("button", name="Save").click()
-    expect(welcome(page)).to_be_visible()
-    assert page.get_by_role("radio", name=NEW).evaluate("radio => !radio.checkValidity() && radio === document.activeElement")
+    for kind in (NEW, COLLECTION):
+        expect(page.get_by_label("Library folder", exact=True)).to_have_count(0)
+        choose(page, kind, tmp_path / "Models")
+        expect(folder_screen(page, kind)).to_be_visible()
+        assert page.evaluate("document.querySelector('dialog').matches(':modal')")
+        back = folder_screen(page, kind).get_by_role("link", name="Back")
+        assert back.bounding_box()["x"] - folder_screen(page, kind).bounding_box()["x"] < 40  # on the left
+        shot(page, f"first-start-folder-{'new' if kind == NEW else 'collection'}")
+        back.click()
+        expect(welcome(page)).to_be_visible()
     assert not (tmp_path / "Models").exists()
 
 
-def test_the_message_follows_the_choice(page, serve, tmp_path):
-    """AC-9 of SPEC-069 (SET-41): below the field, before anything is saved."""
+def test_a_folder_for_the_other_choice(page, serve, tmp_path):
+    """AC-9 of SPEC-069 (SET-41): said below the field, before anything is saved."""
     put(tmp_path / "Models", "Hook/hook.stl")
     page.goto(serve())
     choose(page, NEW, tmp_path / "Models")
     page.keyboard.press("Tab")
     problem = page.locator(".field-error")
-    expect(problem).to_contain_text(f"is not empty. If it holds your models, choose “{COLLECTION}”")
+    expect(problem).to_contain_text(f"is not empty. If it holds your models, choose “Back” and then “{COLLECTION}”")
     shot(page, "first-start-wrong-choice")
-    page.get_by_role("radio", name=COLLECTION).check()
+    folder_screen(page).get_by_role("link", name="Back").click()
+    with page.expect_response("**/api/validate*") as answer:
+        choose(page, COLLECTION, tmp_path / "Models")
+        page.keyboard.press("Tab")
+    assert answer.value.json()["error"] is None
     expect(problem).to_be_empty()
-    page.get_by_role("radio", name=NEW).check()
-    expect(problem).to_contain_text("is not empty")
 
 
 @pytest.mark.parametrize("way", ["button", "Escape"])
@@ -320,15 +349,16 @@ def test_not_now_after_the_first_start(page, serve, tmp_path, way):
     url = serve()
     page.goto(url)
     choose(page, NEW, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
-    expect(add_folder(page)).to_be_visible()
+    page.get_by_role("button", name="Continue").click()
+    expect(import_models(page)).to_be_visible()
     expect(library_guide(page)).to_be_hidden()
     expect(hint(page)).to_have_count(0)
-    expect(add_folder(page).get_by_role("link", name="Cancel")).to_have_count(0)
+    for name in ("Cancel", "Back"):
+        expect(import_models(page).get_by_role("link", name=name)).to_have_count(0)
     assert not (tmp_path / "Models" / "3D Printing").exists()
     shot(page, "first-start-add-folder")
     if way == "button":
-        add_folder(page).get_by_role("link", name="Not now").click()
+        import_models(page).get_by_role("link", name="Not now").click()
     else:
         page.keyboard.press("Escape")
     expect(hint(page)).to_contain_text("You can import your models here at any time.")
@@ -358,8 +388,8 @@ def test_opening_add_closes_the_hint(page, serve, tmp_path):
     page.set_viewport_size({"width": 480, "height": 700})
     page.goto(serve())
     choose(page, NEW, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
-    add_folder(page).get_by_role("link", name="Not now").click()
+    page.get_by_role("button", name="Continue").click()
+    import_models(page).get_by_role("link", name="Not now").click()
     expect(hint(page)).to_be_in_viewport(ratio=1)
     shot(page, "first-start-hint-480")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -375,8 +405,8 @@ def test_importing_after_the_first_start(page, serve, tmp_path, several):
     put(source, "Hook/hook.stl", "Pot/pot.stl")
     page.goto(serve())
     choose(page, NEW, tmp_path / "Models")
-    page.get_by_role("button", name="Save").click()
-    add_folder(page).get_by_label("Folder", exact=True).fill(str(source if several else source / "Hook"))
+    page.get_by_role("button", name="Continue").click()
+    import_models(page).get_by_label("Folder", exact=True).fill(str(source if several else source / "Hook"))
     page.keyboard.press("Enter")
     if several:
         expect(page.get_by_role("link", name="Not now")).to_be_visible()
@@ -402,7 +432,7 @@ def test_adopting_after_the_first_start(page, serve, collection):
     before = snapshot(collection)
     page.goto(serve())
     choose(page, COLLECTION, collection)
-    page.get_by_role("button", name="Save").click()
+    page.get_by_role("button", name="Continue").click()
     question = page.get_by_role("dialog", name="Adopt the 2 models in this folder?")
     expect(question).to_be_visible()
     expect(library_guide(page)).to_be_hidden()
@@ -421,7 +451,7 @@ def test_adopting_later(page, serve, collection, way):
     before = snapshot(collection)
     page.goto(serve())
     choose(page, COLLECTION, collection)
-    page.get_by_role("button", name="Save").click()
+    page.get_by_role("button", name="Continue").click()
     question = page.get_by_role("dialog", name="Adopt the 2 models in this folder?")
     expect(question).to_be_visible()
     if way == "button":

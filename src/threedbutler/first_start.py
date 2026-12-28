@@ -24,19 +24,20 @@ def has_model_file(root: Path) -> bool:
 
 def misfit(root: Path, kind: str) -> str | None:
     """SET-36, SET-37, SET-41: why a folder that can be used otherwise does not fit the choice, or None."""
+    the_other = f"choose “Back” and then “{CHOICES[COLLECTION if kind == NEW else NEW]}”"
     a_new_one = f"enter a new folder in it, e.g. {root / '3D Models'}"
     if kind == NEW:
         if not root.exists() or sample.is_empty(root):
             return None
-        return (f"The folder {root} is not empty. If it holds your models, choose “{CHOICES[COLLECTION]}”. "
+        return (f"The folder {root} is not empty. If it holds your models, {the_other}. "
                 f"Otherwise, {a_new_one}.")
     if not root.exists():
-        return f"The folder {root} does not exist. To create it, choose “{CHOICES[NEW]}”."
+        return f"The folder {root} does not exist. To create it, {the_other}."
     if sample.is_empty(root):
-        return f"The folder {root} is empty. To use it, choose “{CHOICES[NEW]}”."
+        return f"The folder {root} is empty. To use it, {the_other}."
     if not has_model_file(root):
         return (f"There is no printable or CAD file in the folder {root} or below it. Choose another folder, or "
-                f"choose “{CHOICES[NEW]}” and {a_new_one}.")
+                f"{the_other} and {a_new_one}.")
     return None
 
 

@@ -124,7 +124,7 @@ def test_settings_page_has_choose_buttons(client):
 
 
 def test_setup_page_has_choose_button(config_dir):
-    page = client_for(config_dir).get("/setup")
+    page = client_for(config_dir).get("/setup?kind=new")
     assert 'data-pick="directory"' in page.text
 
 

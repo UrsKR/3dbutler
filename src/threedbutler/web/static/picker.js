@@ -138,11 +138,9 @@
     const output = document.querySelector('.field-error[data-for="' + input.id + '"]');
     const notice = document.querySelector('.field-notice[data-for="' + input.id + '"]');
     if (!output) return;
-    const kind = () => input.form?.querySelector("[name=kind]:checked")?.value || "";  // SET-41
-    const [path, chosen] = [input.value, kind()];
-    const params = new URLSearchParams({ field: input.dataset.validate, path, kind: chosen });
+    const kind = input.form?.querySelector("[name=kind]")?.value || "";  // SET-41
+    const params = new URLSearchParams({ field: input.dataset.validate, path: input.value, kind });
     const result = await (await fetch("/api/validate?" + params.toString())).json();
-    if (path !== input.value || chosen !== kind()) return;  // an answer to an older question
     output.textContent = result.error || "";
     if (notice) notice.textContent = result.notice || "";  // SET-15
   }
@@ -150,10 +148,6 @@
   // On the document, so that fields in a dialog work too.
   document.addEventListener("change", (event) => {
     if (event.target.matches("input[data-validate]")) validate(event.target);
-    if (event.target.matches("input[name=kind]")) {
-      const input = event.target.form.querySelector("input[data-validate]");
-      if (input.value) validate(input);
-    }
   });
 
   document.addEventListener("click", async (event) => {
