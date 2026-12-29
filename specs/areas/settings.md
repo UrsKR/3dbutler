@@ -1,8 +1,8 @@
 # Settings, start, window
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10,
-  the first start as a dialog is in 1.4.19)
-- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039, SPEC-069
+  the first start as a dialog is in 1.4.19, the refusal of requests from other websites in 1.4.22)
+- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039, SPEC-069, SPEC-072
 - Based on: `docs/adr/ADR-0002-path-picker.md` (folder browser), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-29); adding and importing
   (ADD-01, ADD-28, ADD-40, ADD-45, ADD-51 to ADD-53); groups (MEM-09, MEM-16); overview (OVR-25); editing in place (INE-15);
@@ -122,6 +122,10 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 |----|-------------|----------|
 | RUN-01 | `3dbutler` starts 3D Butler and shows its window. With `--browser` it opens in the default browser instead, with `--no-browser` nothing is opened. It prints its address and how it is stopped. No internet access is needed. | Must |
 | RUN-02 | 3D Butler can only be reached from this computer. Its port is 8765, unless `--port` or the settings file names another one. | Must |
+| RUN-11 | 3D Butler refuses every request that the browser marks as coming from another website, before it looks at anything the request names. Another program with web pages on the same computer counts as another website. | Must |
+| RUN-12 | If the user followed a link on another website, a page says that 3D Butler cannot be opened from other websites, with a link to the overview. It has nothing else to click and does not repeat the address, which the other website chose. | Must |
+| RUN-13 | The pages of 3D Butler forbid being shown inside a page of another website. | Must |
+| RUN-14 | Everything else works as before: the window, "Open in browser", bookmarks, addresses typed into the browser, links in other programs, and a second start (RUN-05). | Must |
 | RUN-05 | There is only one 3D Butler per port. If it is already running, a second start brings its window to the front or, if there is none or with `--browser`, opens it in the browser. | Must |
 | RUN-10 | If the port cannot be used, e.g. because another program has it or it is no valid number, 3D Butler does not start, and a message names the port, the reason and `--port`. Neither window nor browser is opened. | Must |
 | RUN-07 | `--library <path>` uses another library folder for this run only; the settings page says so. If the folder does not exist, 3D Butler does not start, and nothing is created. If 3D Butler is already running on this port, the start is refused, since the running one shows another library. | Should |
@@ -178,7 +182,7 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 | AC-SET-16 | RUN-10, RUN-02 | When `--port 99999` is given, or stands in the settings file, then 3D Butler does not start, and the message says that a port is a number from 1 to 65535. |
 | AC-SET-17 | RUN-07 | When 3D Butler is started with `--library <copy>`, then the models of the copy are shown, the settings say so, and the settings file is unchanged. With a missing folder, the start ends with code 1, and nothing is created. |
 | AC-SET-18 | RUN-07, RUN-05 | Given 3D Butler is running, when it is started with `--library <copy>`, then the start ends with code 1 and the message that 3D Butler is already running, and names `--port`. |
-| AC-SET-19 | RUN-02 | Given a website in the browser, when it tries to read or change something in 3D Butler, then this is refused. The same goes for another computer in the network. |
+| AC-SET-19 | RUN-02 | Given a website in the browser, when it tries to change something in 3D Butler, then this is refused, also if the browser does not mark the request (RUN-11). The same goes for a website whose own name leads to this computer, and for another computer in the network. |
 | AC-SET-20 | WIN-01 | Given a model with an STL file in the window, then the 3D view shows it, files can be added with the file dialog of the system, and a collapsed section is still collapsed after the next start. |
 | AC-SET-21 | WIN-03, WIN-06 | When a source link is clicked in the window, then it opens in the default browser. When "Open in browser" is chosen on the page of "Hook", then this page is in the browser, too. In the browser, there is no such icon. |
 | AC-SET-22 | WIN-04 | When the window is closed on Windows or Linux, then 3D Butler has stopped. On macOS, the Dock icon stays, and a click on it shows the window again. |
@@ -202,6 +206,10 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 | AC-SET-40 | SET-42 | Given a new folder, when a folder with "Hook" is imported in "Add folder", then the library has "Hook" during the import and no sample model; afterwards it has both. Given 3D Butler is quit while "Add folder" is open, when it is started again and the overview is opened, then the sample model is there. |
 | AC-SET-41 | SET-43 | Given the imported folder holds a model "3dbenchy" with a changed file, or one with another title and the file of the sample model, then the sample model is not added, and the imported model is as it was imported. It is not added later either. |
 | AC-SET-42 | SET-38, SET-44 | Given the third screen after a new folder, then it has "Not now" in place of "Cancel". When it is chosen, then a hint points to "Add". After closing it and loading the page again, there is none. When "Add folder" is opened from the menu, then it has its usual title and "Cancel", and no hint follows. |
+| AC-SET-43 | RUN-11 | Given a request marked as coming from another website, when it names a folder to check, to list or to add, then it is refused, and the folder is not looked for. The same goes for every other address of 3D Butler, and for a request from another port of the same computer. |
+| AC-SET-44 | RUN-12 | Given a website with a link to 3D Butler, when the user clicks it, then the page with the explanation is shown. Its link leads to the overview, which works as usual. |
+| AC-SET-45 | RUN-13 | Given a website that embeds the overview, then the overview is not shown there. Every page of 3D Butler carries the ban, so that this does not depend on RUN-11. |
+| AC-SET-46 | RUN-14 | Given a request without such a mark, or marked as entered by the user or as coming from 3D Butler itself, then it is answered as before. |
 
 ## Decisions
 
@@ -216,6 +224,13 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 - **A missing library folder is never created by itself,** since it is mostly on a drive that is not connected.
 - **The port has no field in the settings,** since hardly anybody needs to change it. In the window and in the browser, what
   is remembered there belongs to the port; with another port, it starts anew.
+- **Requests from other websites are refused at all addresses,** not only at those that name a folder. 3D Butler would look for that
+  folder, and if it is on a server of an attacker, Windows may sign in there and so give away the user's name and a form of the
+  password (to verify). One rule without exceptions is simpler, and no new address can be forgotten.
+- **Links on other websites do not open 3D Butler either** (user, 2026-12-29). They are rare, and letting them through would need an
+  exception for each page that takes a folder from its address.
+- **3D Butler cannot be embedded,** since a website could do so invisibly and lead the user to click, e.g., "Delete".
+- **The pages have no password or key:** it would not protect better against websites, and bookmarks would stop working.
 - **On macOS, closing the window does not quit,** as with most programs there. On Windows and Linux, a program without a
   window could not be seen any more.
 - **There is no icon in the menu bar or tray, and no start at login.**
@@ -226,7 +241,11 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 
 - `THREEDBUTLER_CONFIG_DIR` and `THREEDBUTLER_CACHE_DIR` name other folders for the settings and for data that can be made
   again. They are for tests and trial runs.
-- 3D Butler answers only requests for `127.0.0.1` and `localhost`, and accepts changes only from its own pages.
+- 3D Butler answers only requests for `127.0.0.1` and `localhost`, and accepts changes only from its own pages (header `Origin`).
+- The mark of RUN-11 is the header `Sec-Fetch-Site`. Refused are the values `cross-site` and `same-site` (another port of the same
+  computer); `same-origin`, `none` and a missing header are accepted. Browsers that do not send it are protected by the other checks.
+- The ban on embedding is `Content-Security-Policy: frame-ancestors 'none'` and, for older browsers, `X-Frame-Options: DENY`.
+- All these checks are in one place, `_local_only` in `web/app.py`.
 - A launcher starts Python with `-m threedbutler --launched`; by this, 3D Butler recognizes its own launchers, on macOS by
   the identifier `io.github.urskr.3dbutler`. On Windows it is written with PowerShell and starts `pythonw.exe`, on Linux it
   is `3dbutler.desktop` with icons in the theme `hicolor`.
@@ -238,10 +257,11 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 - The downloadable applications and their installation: area "Distribution and test systems".
 - Proposing a folder for the library; choosing the appearance on the first start.
 - Several windows; remembering the size and place of the window.
+- Protection against other programs and other users on the same computer: 3D Butler has no accounts.
 - A program for opening files, e.g. a slicer: files open in the program that the system has for them (FIL-10).
 - Refining the icon (SPEC-037).
 
 ## Open questions
 
-None. Q-470 to Q-477 were answered by the user (2026-12-26), Q-514, Q-515, Q-518 and Q-519 on 2026-12-28; see
-`specs/open-questions.md`.
+None. Q-470 to Q-477 were answered by the user (2026-12-26), Q-514, Q-515, Q-518 and Q-519 on 2026-12-28,
+Q-521 on 2026-12-29; see `specs/open-questions.md`.

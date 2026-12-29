@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4.22" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Better protection while you browse: other websites can no longer send requests to 3D Butler or show its pages inside their own; links on them do not open it any more</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.4.21" date="2026-12-28">
       <description>
         <ul>

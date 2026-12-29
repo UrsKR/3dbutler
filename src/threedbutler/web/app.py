@@ -60,6 +60,8 @@ from .overview import VIEW_COOKIE  # noqa: F401 (tests import it from here)
 from .state import AppState
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
+OTHER_WEBSITES = {"cross-site", "same-site"}  # RUN-11: Sec-Fetch-Site; the second is another port of this computer
+NOT_EMBEDDED = {"Content-Security-Policy": "frame-ancestors 'none'", "X-Frame-Options": "DENY"}  # RUN-13
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 FORM_ENTRIES = 20_000  # files or folders (ADD-61)
 
@@ -156,21 +158,27 @@ async def _page_instead(request: Request, exc: PageInstead):
 
 
 async def _local_only(request: Request, call_next):
-    """Reject foreign Host headers (DNS rebinding) and cross-site writes (CSRF)."""
+    """RUN-02, RUN-11, RUN-13: answers only the user and the pages of 3D Butler; no answer can be embedded elsewhere."""
+    response = _refusal(request) or await call_next(request)
+    if response.status_code == 303 and request.method not in SAFE_METHODS and request.headers.get("x-dialog"):
+        # DLG-03: page-dialog.js decides; following the redirect would use up the messages of the next page
+        response = Response(status_code=204, headers={"X-Location": response.headers["location"]})
+    response.headers.update(NOT_EMBEDDED)
+    return response
+
+
+def _refusal(request: Request) -> Response | None:
+    """Foreign Host headers (DNS rebinding), requests from other websites (RUN-11) and cross-site writes (CSRF)."""
     host = request.headers.get("host", "")
     if _host_name(host) not in LOCAL_HOSTS:
         return PlainTextResponse("3D Butler only answers requests for 127.0.0.1.", status_code=400)
-    if request.method not in SAFE_METHODS:
-        origin = request.headers.get("origin")
-        if origin and urlparse(origin).netloc != host:
-            return PlainTextResponse("Cross-site request refused.", status_code=403)
-        if request.headers.get("sec-fetch-site") == "cross-site":
-            return PlainTextResponse("Cross-site request refused.", status_code=403)
-    response = await call_next(request)
-    if response.status_code == 303 and request.method not in SAFE_METHODS and request.headers.get("x-dialog"):
-        # DLG-03: page-dialog.js decides; following the redirect would use up the messages of the next page
-        return Response(status_code=204, headers={"X-Location": response.headers["location"]})
-    return response
+    if request.headers.get("sec-fetch-site") in OTHER_WEBSITES:
+        web = request.app.state.web
+        return web.templates.TemplateResponse(request, "refused.html", {"appearance": web.appearance()}, status_code=403)
+    origin = request.headers.get("origin")
+    if request.method not in SAFE_METHODS and origin and urlparse(origin).netloc != host:
+        return PlainTextResponse("Cross-site request refused.", status_code=403)
+    return None
 
 
 def _host_name(host_header: str) -> str:

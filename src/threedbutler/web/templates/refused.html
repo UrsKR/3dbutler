@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+{# RUN-12: a page of its own without base.html, which repeats the address in "Rescan library" and "Open in browser". A click
+   there would send what the other website named once more, as a request of 3D Butler itself. #}
+<html lang="en" data-theme="{{ appearance }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not opened - 3D Butler</title>
+  <link rel="stylesheet" href="{{ static('app.css') }}">
+  <link rel="icon" href="{{ static('placeholder.svg') }}">
+</head>
+<body>
+  <main>
+    <section class="narrow">
+      <h1>Not opened</h1>
+      <p>For your safety, 3D Butler cannot be opened from other websites. <a href="/">Go to the overview</a></p>
+    </section>
+  </main>
+</body>
+</html>
