@@ -46,15 +46,7 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 23 | Dialogs instead of pages, and keys for them | 1.2.0 |
 | 24 | The category as a trail in the top bar | 1.3.0 |
 | 25 | Editing the details where they are shown | 1.3.0 |
-| M1 | Maintenance: one spec per area in place of one per step, with corrections of the errors found on the way | 1.4.0 to 1.4.11 |
-| M2 | Maintenance: the code of the web interface sorted by area, the old addresses dropped | 1.4.12 |
-| M3 | Maintenance: the tests sorted by area, with shared helpers, and the missing ones added | |
-| 26 | Warning when a model that is added seems to be in the library already; many folders at once in less time | 1.4.16 |
-| 26a | Adding a model from the library on the page of a group | 1.4.17 |
-| 26b | A way back from a model to the search results or filter | 1.4.18 |
-| 26c | The first start as a dialog, followed by importing or adopting models | 1.4.19 |
-| 26d | The filter in the top bar of the overview, as on the page of a model | 1.4.20 |
-| 26e | Managing categories and keywords in the same way, each on a page of its own | 1.4.21 |
-| 26f | Closing two gaps through which websites could misuse a running 3D Butler | 1.4.22 |
+| M1 to M3 | Maintenance: specs, code of the web interface and tests sorted by area, with corrections of the errors found on the way | 1.4.0 to 1.4.12 |
+| 26 | Warning about models that are in the library already, faster import of many folders, adding models on the page of a group, a way back to the search results, the first start as a dialog, the filter in the top bar, pages for categories and keywords, protection against other websites | 1.4.16 to 1.4.22 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
