@@ -119,7 +119,8 @@ def test_the_applications_are_built_with_the_locked_versions(name):
     export = ("uv export --locked --no-dev --no-emit-project --no-hashes --output-file build/constraints.txt")
     assert export in steps and steps.index(export) < steps.index("briefcase package")
     arguments = briefcase_app()["requirement_installer_args"]
-    assert arguments[arguments.index("--constraint") + 1] == "build/constraints.txt"
+    # "./": only then does Briefcase make the path absolute, as the sandbox of the Flatpak build needs it
+    assert arguments[arguments.index("--constraint") + 1] == "./build/constraints.txt"
 
 
 def test_release_builds_the_locked_proxy_tools_wheel():
@@ -129,7 +130,7 @@ def test_release_builds_the_locked_proxy_tools_wheel():
     workflow = WORKFLOW
     assert workflow.count(f'"proxy_tools=={locked}" -w build/wheels') == 3  # macOS, Windows, Linux
     app = briefcase_app()
-    assert app["requirement_installer_args"] [:2] == ["--find-links", "build/wheels"]
+    assert app["requirement_installer_args"][:2] == ["--find-links", "./build/wheels"]
 
 
 # --- the check before attaching (APP-05) --------------------------------------------------------------------

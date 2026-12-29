@@ -49,7 +49,8 @@ requires = ["./"]  # a path separator, so Briefcase treats it as a local path (F
 # ADR-0004: pywebview needs proxy_tools, published as source only, while Briefcase installs ready-built
 # packages ("wheels") only; the release workflow builds its wheel into build/wheels first.
 # The constraints are the versions of uv.lock, written there by the workflow as well (APP-09, Q-478).
-requirement_installer_args = ["--find-links", "build/wheels", "--constraint", "build/constraints.txt"]
+# The "./" is needed: only then does Briefcase make the paths absolute for the sandbox in which the Flatpak is built.
+requirement_installer_args = ["--find-links", "./build/wheels", "--constraint", "./build/constraints.txt"]
 icon = "src/threedbutler/icons/3dbutler"
 
 # APP-03: the installer installs for the current user only
