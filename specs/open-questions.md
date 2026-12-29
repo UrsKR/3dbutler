@@ -184,6 +184,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-518 | SPEC-069 | Is one of the two choices of the first start preselected? | No, since a wrong one would only lead to a refusal. | OK (user, 2026-12-28). SET-35 |
 | Q-519 | SPEC-069 | What about a folder on the first start that has other files but no models, e.g. only photos or ZIP archives? | Refuse it and suggest a new folder in it. | OK (user, 2026-12-28). SET-37 |
 | Q-520 | SPEC-071 | Do categories get something like the trash icon of the Keywords page? | No. A category below another one can already be dissolved by giving it the path of the level above, and a trash icon could be taken for deleting its models. | OK (user, 2026-12-28). The trash icon of the Keywords page stays (KEY-10). |
+| Q-521 | SPEC-072 | Is it acceptable that links on other websites no longer open 3D Butler, e.g. a link to a model in notes that are kept in the browser? | Yes. Such links are rare, and a page explains what happened (RUN-12). Letting them through needs an exception for each page that takes a folder from its address. | OK (user, 2026-12-29). RUN-11, RUN-12 |
 | Q-234 | SPEC-047 | is a folder with only ZIPs of model files a model (ZIP-04), or does it stay "other files only"? | | |
 | Q-235 | SPEC-047 | should the overview's search and file type filter see entries inside ZIPs (ZIP-03)? Reading many large archives at each rescan costs time (to measure). | | |
 | Q-236 | SPEC-047 | a size limit for previews from ZIPs (ZIP-02), e.g. the limit for large files of the 3D view today? | | |

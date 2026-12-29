@@ -5,10 +5,11 @@ starting a step.
 
 ## Next
 
-Step 27 comes next. The order can still change.
+Step 26f comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
+| 26f | Closing two gaps through which websites could misuse a running 3D Butler | SPEC-072 |
 | 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
