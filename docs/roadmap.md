@@ -9,7 +9,7 @@ Step 27 comes next. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 27 | ZIP archives: 27a showing what is in them, 27b unpacking them when importing | SPEC-047, SPEC-065 |
+| 27 | ZIP archives: 27a unpacking them when importing, 27b showing what is in them, 27c unpacking them in the library | SPEC-065, SPEC-047, SPEC-073 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
 | 30 | Editing files directly in the file table of the details page | to be written (Q-377) |

@@ -47,8 +47,9 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27a |
-| [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27b |
+| [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27a |
+| [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27b |
+| [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking archives in the library | Step 27c |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Step 29 |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements | Step 31 |
