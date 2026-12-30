@@ -1,5 +1,6 @@
-""""Add folder" with a list of models and groups, added in the background (specs/areas/adding.md)."""
+""""Add folder / archive" with a list of models and groups, added in the background (specs/areas/adding.md)."""
 
+import contextlib
 import threading
 from pathlib import Path
 from urllib.parse import urlencode
@@ -17,6 +18,7 @@ from ..library import Library, LibraryNotFound
 from ..sorting import IGNORE
 from .addresses import path_choices
 from .context import LibraryDep, Web, WebDep
+from .state import Source
 
 router = APIRouter()
 
@@ -35,10 +37,15 @@ def list_values(data, path: str) -> dict:
     return {"category": str(data.get("category", ""))}
 
 
-def progress_of(web: Web, path: str) -> Progress | None:
+def progress_of(web: Web, folder: Path) -> Progress | None:
     """CLN-14: what is done of this source, if it is the one worked on."""
     progress = web.state.import_progress
-    return progress if progress and path and progress.source == Path(path).expanduser() else None
+    return progress if progress and progress.source == folder else None
+
+
+def group_values(source: Source, values: dict) -> dict:
+    """ADD-64: the proposed category of a group that is made of an archive."""
+    return {"category": source.category, **values} if values.get("as_group") else values
 
 
 def answers_of(form) -> dict[str, str]:
@@ -48,7 +55,7 @@ def answers_of(form) -> dict[str, str]:
 
 
 def list_context(web: Web, path: str, values: dict, listing) -> dict:
-    return {"path": path, "category": values.get("category", "").strip(), "listing": listing,
+    return {"path": path, "category": (values.get("category") or "").strip(), "listing": listing,
             "category_paths": path_choices(web.state.library())}  # DEP-06
 
 
@@ -56,24 +63,33 @@ def bulk_page(web: Web, request: Request, path: str, values: dict, status_code: 
               listing=None):
     if path and not error and listing is None:
         try:
-            source = Path(path).expanduser()
+            source = web.state.source(path)
+            folder, wanted = source.folder, group_values(source, values)
             library = web.state.library()
             known = KnownModels(library)
-            listing = preview_bulk(library.root, source, **values, progress=progress_of(web, path), known=known)
-            if progress_of(web, path) and not listing.rows:  # all done: from the start
+            listing = preview_bulk(library.root, folder, **wanted, progress=progress_of(web, folder), known=known)
+            if progress_of(web, folder) and not listing.rows:  # all done: from the start
                 web.state.import_progress = None
-                listing = preview_bulk(library.root, source, **values, known=known)
+                listing = preview_bulk(library.root, folder, **wanted, known=known)
         except ValueError as exc:  # includes ImportRejected
             error, status_code = str(exc), 400
         except OSError as exc:
             error, status_code = f"The folder could not be read: {exc.strerror or exc}", 400
         if listing and not listing.rows and not listing.skipped:  # ADD-46 c
             listing, status_code = None, 400
-            error = (f"The folder {path} contains no model file ({model_types_text()}), neither directly in it "
+            error = (f"{path} contains no model file ({model_types_text()}), neither directly in it "
                      "nor in a folder below it.")
     return web.render(request, "import_folder.html", status_code=status_code, error=error, last=web.state.bulk_job,
                       entry=None, group="", file_type=file_type,
                       **list_context(web, path, values, listing))
+
+
+def run_import(web: Web, job: BulkJob) -> None:
+    job.run()
+    progress = job.progress
+    with contextlib.suppress(Exception):  # ADD-66: at the latest, the copy goes with the next folder or start
+        if not preview_bulk(job.root, progress.source, progress=progress).rows:
+            web.state.unpacker.discard()
 
 
 def start_import(web: Web, library: Library, items: list, skipped: list, not_selected: int, progress: Progress):
@@ -83,13 +99,13 @@ def start_import(web: Web, library: Library, items: list, skipped: list, not_sel
     job = BulkJob(library.root, items, label=spelling.get(LABEL.casefold(), LABEL),  # ADD-08, KEY-04a
                   on_imported=web.state.add, skipped=skipped, not_selected=not_selected, progress=progress, spelling=spelling)
     web.state.bulk_job = job
-    threading.Thread(target=job.run, name="3dbutler-bulk-import", daemon=True).start()
+    threading.Thread(target=run_import, args=(web, job), name="3dbutler-bulk-import", daemon=True).start()
     return RedirectResponse("/models/bulk-import/progress", status_code=303)
 
 
 @router.get("/models/bulk-import")
 def bulk_get(request: Request, web: WebDep):
-    """ADD-48: there is one "Add folder" page; this address only forwards to it."""
+    """ADD-48: there is one "Add folder / archive" page; this address only forwards to it."""
     if web.state.import_running():
         return RedirectResponse("/models/bulk-import/progress", status_code=303)
     query = urlencode([(k, v) for k, v in request.query_params.multi_items()])
@@ -104,10 +120,11 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
     path = typed_folder(str(form.get("path", "")))
     values = list_values(form, path)
     selected = {str(v) for v in form.getlist("selected")}
-    source = Path(path).expanduser()
-    progress = progress_of(web, path) or Progress(source)
     try:  # computed again: only folders the user saw and selected are imported (ADD-21)
-        listing = await run_in_threadpool(preview_bulk, library.root, source, **values, answers=answers_of(form),
+        source = await run_in_threadpool(web.state.source, path)
+        folder = source.folder
+        progress = progress_of(web, folder) or Progress(folder)
+        listing = await run_in_threadpool(preview_bulk, library.root, folder, **group_values(source, values), answers=answers_of(form),
                                           selected=selected, progress=progress, known=KnownModels(library))
     except ValueError as exc:
         return bulk_page(web, request, path, values, 400, str(exc))
@@ -128,7 +145,7 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
         web.state.import_progress = progress
         if len(unwanted) == len(listing.rows):
             web.state.import_progress = None
-            web.state.fix_messages = [("notice", f"Nothing is left to import from {source.name}.")]
+            web.state.fix_messages = [("notice", f"Nothing is left to import from {folder.name}.")]
             return RedirectResponse("/", status_code=303)
         return bulk_page(web, request, path, progress.values)
     items = chosen
@@ -158,9 +175,9 @@ def bulk_progress(request: Request, web: WebDep):
             library = web.state.library()
             listing = preview_bulk(library.root, progress.source, **progress.values, progress=progress,
                                    known=KnownModels(library))
-        except (ValueError, OSError, LibraryNotFound):  # e.g. a disk that was taken out; "Add folder" explains it
+        except (ValueError, OSError, LibraryNotFound):  # e.g. a disk that was taken out; "Add folder / archive" explains it
             listing = None
         if listing and not listing.rows:
             listing, web.state.import_progress = None, None
-    context = list_context(web, str(progress.source), progress.values, listing) if listing else {"listing": None}
+    context = list_context(web, web.state.unpacker.shown(progress.source), progress.values, listing) if listing else {"listing": None}
     return web.render(request, "bulk_progress.html", job=job, finished=True, **context)

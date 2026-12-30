@@ -27,7 +27,7 @@ from ..preview import ThumbnailCache, automatic_order_text, preview_types_text
 from ..settings import SettingsError, default_cache_dir
 from ..sorting import GROUP, ONE, SEVERAL
 from ..system import Opener, SystemOpener
-from ..text import inner_path, plural
+from ..text import filesize, inner_path, plural
 from . import (
     adding,
     adding_folder,
@@ -54,7 +54,7 @@ from . import (
 )
 from .addresses import path_query
 from .context import PageInstead, Web
-from .formats import WEB_DIR, card_count, day, filesize, number_of, static_url, timestamp
+from .formats import WEB_DIR, card_count, day, number_of, static_url, timestamp
 from .icons import FOR_SCRIPTS, icon, picture_icon
 from .overview import VIEW_COOKIE  # noqa: F401 (tests import it from here)
 from .state import AppState
@@ -77,10 +77,11 @@ def create_app(config_dir: Path, library_override: Path | None = None,
                packaged: bool = False) -> FastAPI:
     app = FastAPI(title="3D Butler", docs_url=None, redoc_url=None, openapi_url=None,
                   dependencies=[Depends(_large_forms)])
-    state = AppState(config_dir, library_override)
+    cache_dir = cache_dir or default_cache_dir()
+    state = AppState(config_dir, library_override, cache_dir)
     web = Web(
         app=app, state=state, templates=Jinja2Templates(directory=WEB_DIR / "templates"),
-        thumbnails=ThumbnailCache(cache_dir or default_cache_dir()),
+        thumbnails=ThumbnailCache(cache_dir),
         picker=picker or BrowserPicker(),  # ADR-0002: the one place where the picker is chosen
         opener=opener or SystemOpener(),  # replaceable in tests
         packaged=packaged, instance=secrets.token_hex(16))

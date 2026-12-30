@@ -307,7 +307,7 @@ def test_back_and_escape(page, live_slatwall):
     expect(dialog.get_by_role("heading", name="Add model", exact=True)).to_be_visible()
     shot(page, "add-new")
     dialog.get_by_role("link", name="Add folder").click()
-    expect(dialog.get_by_role("heading", name="Add folder", exact=True)).to_be_visible()
+    expect(dialog.get_by_role("heading", name="Add folder / archive", exact=True)).to_be_visible()
     dialog.get_by_role("link", name="Back").click()
     expect(dialog.get_by_role("link", name="A model from the library")).to_be_visible()
     dialog.get_by_role("link", name="A model from the library").click()

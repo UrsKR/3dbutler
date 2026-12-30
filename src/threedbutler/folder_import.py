@@ -46,9 +46,9 @@ def _is_inside(path: Path, root: Path) -> bool:
 def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEntry]:
     """ADD-46: refuse unsuitable folders; returns the entries directly in the folder."""
     if not source.exists():
-        raise ImportRejected(f"The folder {source} does not exist.")
+        raise ImportRejected(f"{source} does not exist.")
     if not source.is_dir():
-        raise ImportRejected(f"{source} is not a folder.")
+        raise ImportRejected(f"{source} is neither a folder nor a ZIP archive.")
     if _is_inside(source, root):
         raise ImportRejected(f"The folder {source} is inside the library. Only folders outside the "
                              "library can be imported.")

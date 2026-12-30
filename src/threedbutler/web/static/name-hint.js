@@ -1,5 +1,5 @@
 /*
- * "Add model" and "Add folder" (DLG-33): below the title, a hint if the new folder gets another name, e.g.
+ * "Add model" and "Add folder / archive" (DLG-33): below the title, a hint if the new folder gets another name, e.g.
  * because the name is taken. It follows title, category and answer, and listens on the document, because the forms come
  * and go with their dialogs. threedbutler.nameHint(form) is for code that sets the title itself.
  */

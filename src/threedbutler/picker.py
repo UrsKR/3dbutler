@@ -14,18 +14,21 @@ from enum import Enum
 from pathlib import Path
 from typing import Protocol
 
+from .unpacking import is_archive
+
 
 class PickerKind(Enum):
-    """What can be picked; only directories since the slicer path was withdrawn (Q-090)."""
+    """What can be picked."""
 
     DIRECTORY = "directory"
+    FOLDER_OR_ARCHIVE = "folder-or-archive"  # ADD-62
 
 
 @dataclass
 class PickerEntry:
     name: str
     path: str
-    type: str  # "directory"
+    type: str  # "directory" or "archive"
 
 
 @dataclass
@@ -92,6 +95,8 @@ class BrowserPicker:
                             continue
                         if entry.is_dir():
                             listing.entries.append(PickerEntry(entry.name, entry.path, "directory"))
+                        elif kind is PickerKind.FOLDER_OR_ARCHIVE and is_archive(Path(entry.path)):
+                            listing.entries.append(PickerEntry(entry.name, entry.path, "archive"))
                     except OSError:
                         continue
         except OSError as error:

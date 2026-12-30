@@ -8,7 +8,7 @@ from pathlib import Path
 from markupsafe import Markup
 
 FOLDER = Path(__file__).resolve().parent / "static" / "vendor" / "lucide"
-FOR_SCRIPTS = {"pencil": 13, "folder-up": 16, "folder": 16, "x": 12}  # base.html offers them to the scripts, with their size
+FOR_SCRIPTS = {"pencil": 13, "folder-up": 16, "folder": 16, "file-archive": 16, "x": 12}  # base.html offers them to the scripts, with their size
 
 
 @cache

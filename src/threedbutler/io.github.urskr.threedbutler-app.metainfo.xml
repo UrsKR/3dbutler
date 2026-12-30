@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.2" date="2026-12-30">
+      <description>
+        <ul>
+          <li>ZIP archives can be added like folders, without unpacking them first</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.1" date="2026-12-29">
       <description>
         <ul>

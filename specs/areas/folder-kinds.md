@@ -7,7 +7,7 @@
 ## Purpose
 
 3D Butler has to decide what a folder is in two situations: when the user has put it into the library, and when the user
-imports it with "Add folder". This spec holds what is the same in both: which folders are clear, what the answers for the
+imports it with "Add folder / archive". This spec holds what is the same in both: which folders are clear, what the answers for the
 others mean, and what happens to the details. The two areas only say how the user is asked and what is moved or copied.
 
 ## Terms
@@ -49,7 +49,7 @@ others mean, and what happens to the details. The two areas only say how the use
 | CLN-31 | If models named after kinds of files become one model, their details are combined. The title is the name of the folder. Keywords and source links are joined. Description, creator and license are taken over if the models do not differ in them. Part names stay; files without one get that of their folder. The first chosen thumbnail is taken over. | Must |
 | SPL-07 | If a folder with a record becomes several models, each new one takes over the description, keywords, creator, license, source links and unknown fields, also one made of a clear sub-folder without a record. Part names and the chosen thumbnail go with their files; a part name that is only the name of the sub-folder is dropped when this becomes a model. | Must |
 | CLN-30 | In the library, the "Added" date stays; combined models get the earliest one. An imported model or group counts as added on the day of the import. | Must |
-| ADD-08 | A model that is made from a folder without a record gets the keyword "auto-adopted", so that models without details can be found and completed. It does not get it if it takes over details (SPL-07), or if the user has just entered its title and category: with "Add model", or with "Add folder" for a folder that is added as a single model. | Must |
+| ADD-08 | A model that is made from a folder without a record gets the keyword "auto-adopted", so that models without details can be found and completed. It does not get it if it takes over details (SPL-07), or if the user has just entered its title and category: with "Add model", or with "Add folder / archive" for a folder that is added as a single model. | Must |
 
 ## Acceptance criteria
 

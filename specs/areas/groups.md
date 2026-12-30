@@ -76,8 +76,8 @@ or a new one (MEM-15).
 | MEM-12 | The user selects one model. The main button "Add to group" is disabled until one is selected. A model that is selected but no longer matches the search is not selected any more. | Must |
 | MEM-13 | "Add to group" moves the model into the group as in MEM-02: its folder is moved unchanged, and its details and the address of its page stay. The dialog says beforehand that the folder moves and that the model then has the category of the group. A folder of the same name in the group is refused as in MEM-06, with the reason in the dialog. | Must |
 | MEM-14 | Afterwards, the page of the group is shown with the new member (DLG-03). | Must |
-| MEM-15 | "A new model" leads to "Add model" (DLG-20), with the group in place of the category (DLG-23) and the link to "Add folder" (DLG-37). | Must |
-| MEM-16 | Page two has "Back" on the left, which leads to page one; what was entered is lost. This also applies to "Add folder" when it was opened from the page of a group. "Cancel" and Esc close the dialog. | Must |
+| MEM-15 | "A new model" leads to "Add model" (DLG-20), with the group in place of the category (DLG-23) and the link to "Add folder / archive" (DLG-37). | Must |
+| MEM-16 | Page two has "Back" on the left, which leads to page one; what was entered is lost. This also applies to "Add folder / archive" when it was opened from the page of a group. "Cancel" and Esc close the dialog. | Must |
 
 ### Own files
 

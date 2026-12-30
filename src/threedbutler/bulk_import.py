@@ -93,9 +93,9 @@ def _inside(path: Path, other: Path) -> bool:
 def check_bulk_source(root: Path, source: Path) -> None:
     """ADD-46, and the reverse: a source containing the library would copy the library into itself."""
     if not source.exists():
-        raise ImportRejected(f"The folder {source} does not exist.")
+        raise ImportRejected(f"{source} does not exist.")
     if not source.is_dir():
-        raise ImportRejected(f"{source} is not a folder.")
+        raise ImportRejected(f"{source} is neither a folder nor a ZIP archive.")
     if _inside(source, root):
         raise ImportRejected(f"The folder {source} is inside the library. Put new folders into the library "
                              "with the file manager and rescan the library instead.")

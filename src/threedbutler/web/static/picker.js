@@ -20,8 +20,9 @@
 
   function pickPath({ kind, start }) {
     return new Promise((resolve) => {
-      const dialog = element("dialog", { class: "picker", "aria-label": "Choose a folder" });
-      const heading = element("h2", {}, "Choose a folder");
+      const title = kind === "directory" ? "Choose a folder" : "Choose a folder or ZIP archive";  // ADD-62
+      const dialog = element("dialog", { class: "picker", "aria-label": title });
+      const heading = element("h2", {}, title);
       const roots = element("div", { class: "picker-roots" });
       const nav = element("div", { class: "picker-nav" });
       const up = element("button", { type: "button", class: "picker-up", "aria-label": "Up", title: "Up" });
@@ -70,8 +71,8 @@
         list.replaceChildren(...listing.entries.map((entry) => {
           const item = element("li");
           const button = element("button", { type: "button", class: "picker-entry " + entry.type, "data-path": entry.path });
-          button.append(icon("folder"), entry.name);
-          button.addEventListener("click", () => show(entry.path));
+          button.append(icon(entry.type === "archive" ? "file-archive" : "folder"), entry.name);
+          button.addEventListener("click", () => (entry.type === "archive" ? finish(entry.path) : show(entry.path)));
           item.append(button);
           return item;
         }));

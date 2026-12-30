@@ -406,7 +406,7 @@ def test_importing_after_the_first_start(page, serve, tmp_path, several):
     page.goto(serve())
     choose(page, NEW, tmp_path / "Models")
     page.get_by_role("button", name="Continue").click()
-    import_models(page).get_by_label("Folder", exact=True).fill(str(source if several else source / "Hook"))
+    import_models(page).get_by_label("Folder or ZIP archive").fill(str(source if several else source / "Hook"))
     page.keyboard.press("Enter")
     if several:
         expect(page.get_by_role("link", name="Not now")).to_be_visible()

@@ -1,21 +1,41 @@
 """The settings and the library index of the running application."""
 
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 from ..bulk_import import BulkJob, Progress
 from ..discovery import AdoptionReport
 from ..groups import is_group_folder
+from ..importer import ImportRejected
 from ..library import Library, check_root
 from ..settings import Settings, load_settings
+from ..unpacking import Unpacker, category_of, is_archive
+
+
+@dataclass
+class Source:
+    """What was chosen in "Add folder / archive"."""
+
+    path: str  # as the user gave it
+    folder: Path  # of an archive: its unpacked copy (ADD-31)
+    category: str | None = None  # of an archive: the proposal (ADD-64)
+
+    def values(self, values: dict | None) -> dict:
+        """The user's title and category; None asks for the proposal (DEP-12), which an archive brings along."""
+        found = {"title": None, "category": None} | (values or {})
+        if found["category"] is None:
+            found["category"] = self.category
+        return found
 
 
 class AppState:
     """Settings and the in-memory library index of the running application."""
 
-    def __init__(self, config_dir: Path, library_override: Path | None):
+    def __init__(self, config_dir: Path, library_override: Path | None, cache_dir: Path):
         self.config_dir = config_dir
         self.library_override = library_override
+        self.unpacker = Unpacker(cache_dir / "unpacked")  # ADD-66
         self._library: Library | None = None
         self._lock = threading.Lock()
         self.sample_lock = threading.Lock()  # SET-42: two pages may be opened at once
@@ -55,6 +75,18 @@ class AppState:
 
     def import_running(self) -> bool:
         return self.bulk_job is not None and not self.bulk_job.finished
+
+    def source(self, path: str) -> Source:
+        """ADD-31: the folder to import for a chosen path; an archive is unpacked if it is not yet. Raises ImportRejected
+        and OSError."""
+        chosen = Path(path).expanduser()
+        if not is_archive(chosen):
+            if not self.import_running():
+                self.unpacker.discard()  # ADD-66
+            return Source(path, chosen)
+        if self.import_running() and not self.unpacker.has(chosen):
+            raise ImportRejected("An import is running. Please wait until it is finished.")
+        return Source(path, self.unpacker.folder_of(chosen, path), category_of(chosen, self.library_root()))
 
     def add(self, directory: Path) -> None:
         """ADD-47: add one new model to the index without a full rescan; a group with its members (ADD-28)."""

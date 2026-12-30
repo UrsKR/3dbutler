@@ -56,7 +56,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 | OVR-18 | The top bar is on every page and stays visible while the page scrolls. What is jumped to or gets the focus is not hidden below it. | Must |
 | OVR-16 | On its left are "3D Butler" and "Overview", which lead to the overview without search and filters. On the overview, "Overview" is marked as the present page as long as nothing is selected (OVR-36). | Must |
 | OVR-15 | On its right are icons, ordered by how much they interrupt: "Open in browser", only in the window of 3D Butler, "Rescan library", "Settings" and "Quit 3D Butler". Each has its name as tooltip and for screen readers. | Must |
-| OVR-17 | On the overview, "Add" is in front of them. It opens a menu with "Add model" and "Add folder". The menu works with the keyboard and closes with Esc or a click outside. | Must |
+| OVR-17 | On the overview, "Add" is in front of them. It opens a menu with "Add model" and "Add folder / archive". The menu works with the keyboard and closes with Esc or a click outside. | Must |
 | OVR-11 | "Rescan library" reads the whole library again (ADD-01) and then shows the same page, on the overview with the same search, filters and sorting. | Should |
 
 ### What is selected, in the top bar
@@ -99,7 +99,7 @@ A **pure category path** is a trail with nothing but levels of the category and,
 | AC-OVR-10 | OVR-09 | Given a model and a group in Home, then the overview filtered by Home says "1 model and 1 group". With the search "zzz", it says "No models match.". |
 | AC-OVR-11 | OVR-11 | Given the page of a model, when "Rescan library" is chosen, then the same page is shown with the present files. Given the overview is filtered by Home, "hook" is typed and the entries are sorted by date added, then all three are the same afterwards. |
 | AC-OVR-12 | OVR-18 | Given a page longer than the window, when it is scrolled to the end, then the top bar is visible and works. When the link "Print details" is followed, the heading is visible below the bar. |
-| AC-OVR-13 | OVR-17 | When "Add" is chosen, then the menu offers "Add model" and "Add folder". Esc and a click outside close it. |
+| AC-OVR-13 | OVR-17 | When "Add" is chosen, then the menu offers "Add model" and "Add folder / archive". Esc and a click outside close it. |
 | AC-OVR-14 | OVR-15, OVR-16 | Given the page of a model, then the top bar has "Overview" and the icons in the order of OVR-15, each with its name; "Add" is not there. |
 | AC-OVR-15 | OVR-22 | Given the overview filtered by Home as a list, when its address is opened again, then the same is shown. Given "hook" was typed and a model opened, when the user goes back in the browser, then the whole overview is shown, with "hook" in the search field and its result. |
 | AC-OVR-16 | OVR-21 | Given the overview is filtered by "Straße", then it is marked in the side bar, and a click on it removes the filter. |

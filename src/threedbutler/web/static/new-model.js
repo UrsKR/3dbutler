@@ -28,6 +28,8 @@
     if (event.detail === "kept") return;  // after a refusal: the title came back with the page
     const endings = input.form.dataset.newModel.split(" ");
     const model = names.find((name) => endings.some((ending) => name.toLowerCase().endsWith(ending)));
+    input.form.querySelector("[data-only-archive]").hidden =  // ADD-70
+      Boolean(model) || !names.some((name) => name.toLowerCase().endsWith(".zip"));
     if (model) propose(input.form, model.replace(/\.[^.]+$/, ""));
   });
 
@@ -84,7 +86,7 @@
     }
   });
 
-  const ELSE = " To take over whole folders, use \u201cAdd folder\u201d.";
+  const ELSE = " To take over whole folders, use \u201cAdd folder / archive\u201d.";
 
   function refuse(target, text) {
     target.querySelector("[data-drop-problem]").textContent = text;

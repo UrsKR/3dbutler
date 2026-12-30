@@ -1,4 +1,4 @@
-""""Add folder" with one model or one group (specs/areas/adding.md)."""
+""""Add folder / archive" with one model or one group (specs/areas/adding.md)."""
 
 import contextlib
 from pathlib import Path
@@ -19,10 +19,12 @@ from ..library import Library, Reason, list_files
 from ..sidecar import read_sidecar
 from ..sorting import GROUP, IGNORE, ONE, SEVERAL
 from ..text import one_line
+from ..unpacking import is_archive
 from .adding import chosen_group, known_group, name_hint, question
 from .adding_list import bulk_page, file_type, list_values, progress_of, start_import
 from .addresses import path_choices
 from .context import LibraryDep, Web, WebDep
+from .state import Source
 
 router = APIRouter()
 
@@ -33,20 +35,20 @@ def not_into_group(path: str) -> str:
             "Groups are not nested, and a list of folders is imported without a group.")
 
 
-def chosen_folder(library: Library, path: str, values: dict | None, answer: str | None,
+def chosen_folder(library: Library, source: Source, values: dict | None, answer: str | None,
                   group: str) -> BulkCandidate | None:
     """CLN-18: the folder entered at the top of the page, if the user is asked what it is, with the
     user's values or the proposal; None for a clear one. Raises ImportRejected, ValueError or OSError."""
-    source = Path(path).expanduser()
-    check_bulk_source(library.root, source)
-    found = find(source)[0]
-    if len(found) != 1 or found[0].folder != source or not (
-            found[0].reason or found[0].group or not has_model_files(path)):
+    folder = source.folder
+    check_bulk_source(library.root, folder)
+    found = find(folder)[0]
+    if len(found) != 1 or found[0].folder != folder or not (
+            found[0].reason or found[0].group or not has_model_files(folder)):
         return None
-    title, category = values_of(source, **(values or {"title": None, "category": None}))
+    title, category = values_of(folder, **source.values(values))
     if values is None and found[0].reason is Reason.MODELS:
-        title = one_line(source.name)  # Q-341
-    row = next(rows(library.root, source, found, (), (*category, title)), None)
+        title = one_line(folder.name)  # Q-341
+    row = next(rows(library.root, folder, found, (), (*category, title)), None)
     if row is None:
         return None
     row.title, row.path = title, category
@@ -69,16 +71,19 @@ def folder_target(library: Library, title: str, levels: tuple[str, ...], answer:
 
 def import_folder_page(web: Web, request: Request, library: Library, path: str, values: dict | None,
                        status_code: int = 200, error: str | None = None, group: str = "",
-                       answer: str | None = None):
+                       answer: str | None = None, refused: bool = False):
     """Without a path: only the folder field. With a path: the preview (DLG-31), the question what the folder is
-    (CLN-18), or the refusal. group: the group to import into (DLG-23)."""
+    (CLN-18), or the refusal. group: the group to import into (DLG-23).
+    refused: the error is about the path itself, which is not looked at again."""
     def read(values: dict | None, group: str):
-        row = chosen_folder(library, path, values, answer, group)
-        return row, row or preview_folder(library.root, Path(path).expanduser(), **(values or {}),
+        source = web.state.source(path)
+        row = chosen_folder(library, source, values, answer, group)
+        return row, row or preview_folder(library.root, source.folder, **source.values(values),
                                           group_dir=chosen_group(library, group))
 
     row, entry, target, shown = None, None, None, error
-    if path:
+    large = archive_to_ask_about(web, path) if path and not error else None
+    if path and not large and not refused:
         try:
             row, entry = read(values, group)
             target = entry.target if row is None or row.answer else None
@@ -103,7 +108,18 @@ def import_folder_page(web: Web, request: Request, library: Library, path: str, 
                       title=title, category=category,
                       name_hint=name_hint(library, title, category, row and row.answer, group) if target else "",
                       last=web.state.bulk_job, group=group, group_label=group_label,
+                      large=large, archive=is_archive(Path(path).expanduser()),
                       category_paths=path_choices(library))  # DEP-06
+
+
+def archive_to_ask_about(web: Web, path: str) -> dict | None:
+    """ADD-71: how much a large archive needs and what is free; None if there is nothing to ask. What is wrong with it is
+    said when it is unpacked."""
+    archive = Path(path).expanduser()
+    try:
+        return web.state.unpacker.question(archive) if is_archive(archive) else None
+    except (ImportRejected, OSError):
+        return None
 
 
 def folder_values(data) -> dict | None:
@@ -114,22 +130,22 @@ def folder_values(data) -> dict | None:
     return {"title": str(data.get("title", "")), "category": str(data["category"]) if "category" in data else None}
 
 
-def has_model_files(path: str) -> bool:
+def has_model_files(folder: Path) -> bool:
     """ADD-48: a folder with model files directly in it becomes one model; otherwise the list."""
     try:
-        return any(is_model_file(f.name) for f in list_files(Path(path).expanduser()))
+        return any(is_model_file(f.name) for f in list_files(folder))
     except OSError:
         return True  # the single-model preview explains why it cannot be read (ADD-46 a)
 
 
-def shows_list(web: Web, library: Library, path: str) -> bool:
+def shows_list(web: Web, library: Library, source: Source) -> bool:
     """ADD-48, CLN-18: the folder is neither a model nor unclear itself, or is being worked through."""
-    if progress_of(web, path):
+    if progress_of(web, source.folder):
         return True
     try:
-        if not Path(path).expanduser().is_dir() or has_model_files(path):
+        if not source.folder.is_dir() or has_model_files(source.folder):
             return False
-        return chosen_folder(library, path, None, None, "") is None
+        return chosen_folder(library, source, None, None, "") is None
     except (ValueError, OSError):
         return True  # the list explains it
 
@@ -143,7 +159,14 @@ def import_folder_get(request: Request, web: WebDep, library: LibraryDep):
         return RedirectResponse("/models/bulk-import/progress", status_code=303)
     if group or params.get("all"):  # "Show all folders again"
         web.state.import_progress = None
-    if path and shows_list(web, library, path):
+    if path and params.get("unpack") != "1" and archive_to_ask_about(web, path):
+        return import_folder_page(web, request, library, path, None, group=group)
+    try:
+        source = web.state.source(path) if path else None
+    except (ImportRejected, OSError) as exc:  # ADD-67
+        return import_folder_page(web, request, library, path, None, 400, getattr(exc, "strerror", None) or str(exc),
+                                  group, refused=True)
+    if source and shows_list(web, library, source):
         if group:  # DLG-23
             return import_folder_page(web, request, library, path, None, 400, not_into_group(path), group)
         page = bulk_page(web, request, path, list_values(params, path))
@@ -154,12 +177,13 @@ def import_folder_get(request: Request, web: WebDep, library: LibraryDep):
                               answer=params.get("answer"))
 
 
-def new_ones(library: Library, path: str, values: dict, answer: str | None, group: str) -> list[New]:
+def new_ones(web: Web, library: Library, path: str, values: dict, answer: str | None, group: str) -> list[New]:
     """ADD-54: what the folder becomes. Raises what chosen_folder and preview_folder raise."""
-    row = chosen_folder(library, path, values, answer, group)
+    source = web.state.source(path)
+    row = chosen_folder(library, source, values, answer, group)
     if row:
         return what_becomes(row, row.answer)
-    preview = preview_folder(library.root, Path(path).expanduser(), **values, group_dir=chosen_group(library, group))
+    preview = preview_folder(library.root, source.folder, **source.values(values), group_dir=chosen_group(library, group))
     return [new_model(preview.title, preview.source, [f.name for f in preview.files], preview.details)]
 
 
@@ -171,7 +195,7 @@ async def known_folder(request: Request, web: WebDep, library: LibraryDep):
     if values is None:
         return Response(status_code=204)
     try:
-        new = await run_in_threadpool(new_ones, library, typed_folder(str(form.get("path", ""))), values, answer,
+        new = await run_in_threadpool(new_ones, web, library, typed_folder(str(form.get("path", ""))), values, answer,
                                       str(form.get("group", "")))
     except (ValueError, OSError):  # includes ImportRejected
         return Response(status_code=204)
@@ -185,24 +209,29 @@ async def import_folder_post(request: Request, web: WebDep, library: LibraryDep)
     group = str(form.get("group", ""))
     answer = str(form["answer"]) if "answer" in form else None
     if not path:
-        return import_folder_page(web, request, library, path, None, 400, "Please choose a folder.", group)
+        return import_folder_page(web, request, library, path, None, 400, "Please choose a folder or a ZIP archive.", group)
     values = folder_values(form)
     if values is None:  # ADD-40: nothing is written for a folder whose preview was not shown
         return import_folder_page(web, request, library, path, None, group=group)
-    source = Path(path).expanduser()
     try:
-        row = await run_in_threadpool(chosen_folder, library, path, values, answer, group)
-        if group and (answer not in (None, ONE) or row is None and not has_model_files(path)):  # DLG-23
+        source = await run_in_threadpool(web.state.source, path)
+    except (ImportRejected, OSError) as exc:  # ADD-67
+        return import_folder_page(web, request, library, path, values, 400, getattr(exc, "strerror", None) or str(exc),
+                                  group, refused=True)
+    folder = source.folder
+    try:
+        row = await run_in_threadpool(chosen_folder, library, source, values, answer, group)
+        if group and (answer not in (None, ONE) or row is None and not has_model_files(folder)):  # DLG-23
             return import_folder_page(web, request, library, path, values, 400, not_into_group(path), group, answer)
         if row and not row.answer:  # CLN-18
             return import_folder_page(web, request, library, path, values, 400, "Please choose what the folder is.", group)
         if row and row.answer != ONE:  # runs as the list import does (ADD-28)
             if web.state.import_running():
                 return RedirectResponse("/models/bulk-import/progress", status_code=303)
-            return start_import(web, library, [row], [], 0, Progress(source, base=(*row.path, row.title)))
-        details = row.plan.details if row else one_model(source)
+            return start_import(web, library, [row], [], 0, Progress(folder, base=(*row.path, row.title)))
+        details = row.plan.details if row else one_model(folder)
         details.spell({k.casefold(): k for k, _ in library.keyword_counts()})  # KEY-04a
-        model_dir = await run_in_threadpool(import_folder, library.root, source, **values, details=details,
+        model_dir = await run_in_threadpool(import_folder, library.root, folder, **source.values(values), details=details,
                                             group_dir=chosen_group(library, group), whole=row is not None)
     except ValueError as exc:  # includes ImportRejected
         return import_folder_page(web, request, library, path, values, 400, str(exc), group, answer)
@@ -210,4 +239,6 @@ async def import_folder_post(request: Request, web: WebDep, library: LibraryDep)
         return import_folder_page(web, request, library, path, values, 400,
                                   f"The folder could not be imported: {exc.strerror or exc}", group, answer)
     web.state.add(model_dir)
+    if not web.state.import_running():
+        web.state.unpacker.discard()  # ADD-66
     return RedirectResponse(f"/models/{read_sidecar(model_dir).id}", status_code=303)

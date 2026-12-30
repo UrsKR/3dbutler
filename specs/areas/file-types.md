@@ -40,7 +40,7 @@ licenses. 3D Butler knows which is which, shows what it can and hands every file
 | FIL-02 | The kind of a file depends only on its extension, ignoring case, as in the table. The filter of the overview offers each short name once, then "Image files" for all types of images together, then "Other files" for the rest. | Must |
 | OTH-05 | A folder becomes a model only if it has a model file. A folder with other files only does not. | Must |
 | FIL-04 | The file list shows name, format, size and date of the last change of every file. | Must |
-| OTH-04 | 3D Butler never changes the content of a file. ZIP files are not unpacked. | Must |
+| OTH-04 | 3D Butler never changes the content of a file. ZIP files in the library are not unpacked; what is in an archive can be added as models of their own (ADD-31). | Must |
 
 ### Opening
 

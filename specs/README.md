@@ -33,7 +33,7 @@
 | [Keywords](areas/keywords.md) | Keywords of models, the Keywords page |
 | [File types](areas/file-types.md) | Which files are recognized, and what can be done with them |
 | [File and part names](areas/file-names.md) | Names of files, part names, tidying |
-| [Adding and importing](areas/adding.md) | "Add model", "Add folder", import of many folders, rescan |
+| [Adding and importing](areas/adding.md) | "Add model", "Add folder / archive", import of many folders, rescan |
 | [Sorting out folders](areas/sorting.md) | Folder problems, unclear folders, splitting and combining |
 | [Overview](areas/overview.md) | Cards, list, search, filters |
 | [Details pages and editing](areas/details.md) | Pages of models and groups, licenses, own creations |
@@ -47,7 +47,6 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-065](SPEC-065-zip-import.md) | Unpacking ZIP archives when importing | Step 27a |
 | [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27b |
 | [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking archives in the library | Step 27c |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
@@ -72,7 +71,7 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067 to SPEC-072 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-064, SPEC-065 and SPEC-067 to SPEC-072 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -124,6 +123,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-064 and SPEC-067
 | SPEC-062 | [Categories](areas/categories.md); [Editing in place](areas/editing-in-place.md) |
 | SPEC-063 | [Editing in place](areas/editing-in-place.md); [Details pages and editing](areas/details.md) |
 | SPEC-064 | [Adding and importing](areas/adding.md) |
+| SPEC-065 | [Adding and importing](areas/adding.md) |
 | SPEC-067 | [Groups](areas/groups.md) |
 | SPEC-068 | [Overview](areas/overview.md) |
 | SPEC-069 | [Settings, start, window](areas/settings.md) |

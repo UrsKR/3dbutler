@@ -74,7 +74,7 @@ def test_import_menu_on_the_overview(client):
     menu = page[page.index('<summary class="button primary">Add</summary>'):]
     menu = menu[:menu.index("</details>")]
     assert 'href="/models/new"' in menu and ">Add model<" in menu
-    assert 'href="/models/import-folder"' in menu and ">Add folder<" in menu
+    assert 'href="/models/import-folder"' in menu and ">Add folder / archive<" in menu
     assert "Bulk import" not in page
 
 

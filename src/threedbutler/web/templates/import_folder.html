@@ -1,34 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Add folder - 3D Butler{% endblock %}
+{% block title %}Add folder / archive - 3D Butler{% endblock %}
 {% from "_path_field.html" import back_to_choice, cancel_import, fixed_group, path_field, path_choices %}
+{# ADD-66: shown by add-folder.js while an archive is unpacked #}
+{% macro unpacking() %}<p class="hint" role="status" data-unpacking></p>{% endmacro %}
 {% block content %}
 <section class="narrow import-page{% if listing %} wide{% endif %}" data-keys>
-  <h1>{{ "Import your models" if first_import() and not group else "Add folder" }}</h1>{# SET-38 #}
-  {% if not entry %}
+  <h1>{{ "Import your models" if first_import() and not group else "Add folder / archive" }}</h1>{# SET-38 #}
+  {% if not entry and not large %}
   <p>Choose the folder of a model, or a folder with several models in it; if it is unclear what a folder is, you are
-     asked. The files are copied into the library, and the chosen folder stays unchanged.</p>
+     asked. A ZIP archive is treated like a folder. The files are copied into the library, and what you chose stays
+     unchanged.</p>
   {% if last and last.finished %}<p class="hint"><a href="/models/bulk-import/progress">Result of the last import of several folders</a></p>{% endif %}
   {% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   {% if listing %}{# ADD-48 #}
   <form method="get" action="/models/import-folder" class="form">
-    <label for="path">Folder</label>
+    <label for="path">Folder or ZIP archive</label>
     <div class="path-field">
       <input id="path" name="path" value="{{ path }}" required>
-      <button type="button" data-pick="directory" data-target="path">Choose ...</button>
+      <button type="button" data-pick="folder-or-archive" data-target="path">Choose ...</button>
     </div>
     <div class="buttons decide">{% if not listing.rows %}{{ cancel_import() }} {% endif %}<button type="submit">Show preview</button></div>
   </form>
   {% include "_import_list.html" %}
+  {% elif large %}{# ADD-71 #}
+  <form method="get" action="/models/import-folder" class="form" data-add-folder>
+    <p class="fixed-label">ZIP archive</p>
+    <p class="chosen-path"><code data-chosen-folder>{{ path }}</code></p>
+    <p>This archive is large: it needs {{ large.needed|filesize }} when unpacked, and {{ large.free|filesize }} are free. The room is
+       needed only until the import is finished. Unpacking can take a while.</p>
+    <input type="hidden" id="path" name="path" value="{{ path }}">
+    <input type="hidden" name="unpack" value="1">
+    {% if group %}<input type="hidden" name="group" value="{{ group }}">{% endif %}
+    {{ unpacking() }}
+    <div class="buttons decide">
+      {{ cancel_import(group) }}
+      <button type="submit" class="primary">Unpack</button>
+    </div>
+  </form>
   {% elif not entry %}{# ADD-40: first only the folder; choosing one continues at once, see add-folder.js #}
   <form method="get" action="/models/import-folder" class="form" data-add-folder>
-    <label for="path">Folder</label>
+    <label for="path">Folder or ZIP archive</label>
     <div class="path-field">
       <input id="path" name="path" value="{{ path }}" required autofocus placeholder="/Users/me/Downloads/Cable Clip">
-      <button type="button" data-pick="directory" data-target="path">Choose ...</button>
+      <button type="button" data-pick="folder-or-archive" data-target="path">Choose ...</button>
     </div>
     {% if group %}{{ fixed_group(group, group_label) }}{% endif %}
+    {{ unpacking() }}
     <div class="buttons decide">
       {% if group %}{{ back_to_choice(group) }}{% endif %}
       {{ cancel_import(group) }}
@@ -37,11 +56,12 @@
   </form>
   {% else %}{# DLG-31 #}
   <form method="post" action="/models/import-folder" class="form" data-add-folder data-known="/models/import-folder/known">
-    <p class="fixed-label">Folder</p>
+    <p class="fixed-label">{{ "ZIP archive" if archive else "Folder" }}</p>
     <div class="path-field chosen-path">
       <code data-chosen-folder>{{ path }}</code>
-      <button type="button" data-pick="directory" data-target="path">Choose another ...</button>
+      <button type="button" data-pick="folder-or-archive" data-target="path">Choose another ...</button>
     </div>
+    {{ unpacking() }}
     <input type="hidden" id="path" name="path" value="{{ path }}">
     <input type="hidden" name="previewed" value="{{ path }}">
     {% if preview and preview.files %}
@@ -104,7 +124,7 @@
     <div class="buttons decide">
       {% if group %}{{ back_to_choice(group) }}{% endif %}
       {{ cancel_import(group) }}
-      <button type="submit" class="primary">Add folder</button>
+      <button type="submit" class="primary">Add {{ "archive" if archive else "folder" }}</button>
     </div>
   </form>
   {% endif %}

@@ -271,7 +271,7 @@ def test_refuses_missing_path(library, tmp_path):
 
 def test_refuses_file(library, tmp_path):
     (tmp_path / "a.stl").write_bytes(STL_BYTES)
-    with pytest.raises(ImportRejected, match="not a folder"):
+    with pytest.raises(ImportRejected, match="neither a folder nor a ZIP archive"):
         check_source(library, tmp_path / "a.stl")
 
 
@@ -447,7 +447,7 @@ def test_page_without_path_offers_picker(client):
     """ADD-40: choose with the path picker or type the path."""
     page = client.get("/models/import-folder")
     assert page.status_code == 200
-    assert 'data-pick="directory"' in page.text
+    assert 'data-pick="folder-or-archive"' in page.text
     assert '/static/picker.js' in page.text
 
 
@@ -610,9 +610,9 @@ def test_a_refused_path_stays_in_the_field(shelf_web, tmp_path):
 
 def test_add_folder_opens_as_a_dialog(shelf_web):
     """ADD-40, DLG-37."""
-    assert '<a href="/models/import-folder" data-dialog>Add folder</a>' in shelf_web.get("/").text
+    assert '<a href="/models/import-folder" data-dialog>Add folder / archive</a>' in shelf_web.get("/").text
     assert f'href="/models/import-folder?group={SHELF}" data-dialog' in shelf_web.get(f"/models/new?group={SHELF}").text
-    assert '<a href="/models/import-folder" data-dialog>Add folder</a>' in shelf_web.get("/models/new").text
+    assert '<a href="/models/import-folder" data-dialog>Add folder / archive</a>' in shelf_web.get("/models/new").text
 
 
 @pytest.mark.parametrize("wrong", [{"title": " "}, {"category": "Home //Lids"}, {"category": "Home / Shelf"}])

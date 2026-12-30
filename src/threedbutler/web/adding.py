@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..category_paths import parse_levels
-from ..filetypes import FILE_TYPES
+from ..filetypes import FILE_TYPES, is_model_file
 from ..importer import UploadedFile, import_model, plan_target, refuse_records
 from ..keywords import apply_spellings
 from ..known_models import KnownModels, New
@@ -49,10 +49,18 @@ def folder_name(request: Request, web: WebDep, title: str = "", category: str = 
     return JSONResponse({"hint": "" if response else name_hint(library, title, category, answer, group)})
 
 
-def new_model_page(web: Web, request: Request, library: Library, status_code: int = 200, error=None, values=None):
+def only_archive(names: list[str]) -> str:
+    """ADD-70: the first archive, if there is no model file with it."""
+    if any(is_model_file(name) for name in names):
+        return ""
+    return next((name for name in names if name.lower().endswith(".zip")), "")
+
+
+def new_model_page(web: Web, request: Request, library: Library, status_code: int = 200, error=None, values=None,
+                   archive: str = ""):
     values = values or {}
     group, group_label = known_group(library, values.get("group", ""))
-    return web.render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group,
+    return web.render(request, "new_model.html", status_code=status_code, error=error, values=values, group=group, archive=archive,
                       category_paths=path_choices(library), group_label=group_label, model_endings=" ".join(FILE_TYPES),
                       name_hint=name_hint(library, values.get("title", ""), values.get("category"), None, group))
 
@@ -114,6 +122,9 @@ async def create_model(request: Request, web: WebDep, library: LibraryDep):
     uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
     try:
         refuse_records([f.filename for f in uploads])  # DLG-26, Q-427
+        archive = only_archive([f.filename for f in uploads])
+        if archive:
+            return new_model_page(web, request, library, 400, values=values, archive=archive)
         model_dir = await run_in_threadpool(
             import_model, library.root, values["title"],
             [UploadedFile(f.filename, f.file) for f in uploads],

@@ -55,7 +55,7 @@ def open_folder(page, url):
 
 
 def type_path(dialog, path):
-    dialog.get_by_label("Folder", exact=True).fill(str(path))
+    dialog.get_by_label("Folder or ZIP archive").fill(str(path))
     dialog.page.keyboard.press(CONFIRM)
 
 
@@ -75,7 +75,7 @@ def live_unclear(tmp_path, serve):
 
 def open_import(page, base, path):
     page.goto(f"{base}/models/import-folder")
-    page.get_by_label("Folder", exact=True).fill(str(path))
+    page.get_by_label("Folder or ZIP archive").fill(str(path))
     page.get_by_role("button", name="Continue").click()
 
 
@@ -94,7 +94,7 @@ def open_from_menu(page, url, path):
     page.goto(f"{url}/")
     page.get_by_text("Add", exact=True).click()  # OVR-17
     page.get_by_role("link", name="Add folder").click()
-    page.get_by_label("Folder", exact=True).fill(str(path))
+    page.get_by_label("Folder or ZIP archive").fill(str(path))
     page.get_by_role("button", name="Continue").click()
 
 
@@ -131,7 +131,7 @@ def test_import_folder_end_to_end(page, live_stand, lid_rack):
     page.get_by_text("Add", exact=True).click()  # OVR-17: in the "Add" menu
     page.get_by_role("link", name="Add folder").click()
     dialog = page.get_by_role("dialog", name="Add folder")  # ADD-40
-    dialog.get_by_label("Folder", exact=True).fill(str(lid_rack))
+    dialog.get_by_label("Folder or ZIP archive").fill(str(lid_rack))
     dialog.get_by_role("button", name="Continue").click()
     expect(dialog.get_by_label("Title")).to_have_value("Lid rack")
     expect(dialog.get_by_label("Category", exact=True)).to_have_value("Home / Kitchen")  # DEP-06
@@ -153,7 +153,7 @@ def test_choose_button_fills_path(page, live_stand, lid_rack):
     """ADD-40: the path picker starts at the typed path and fills the folder field."""
     url, _ = live_stand
     page.goto(url + "/models/import-folder")
-    page.get_by_label("Folder", exact=True).fill(str(lid_rack.parent))
+    page.get_by_label("Folder or ZIP archive").fill(str(lid_rack.parent))
     page.get_by_role("button", name="Choose ...").click()
     dialog = page.locator("dialog.picker")
     expect(dialog.locator(".picker-path")).to_have_text(str(lid_rack.parent))
@@ -169,7 +169,7 @@ def test_refusal_is_shown(page, live_stand, tmp_path):
     """ADD-46, AC-ADD-14."""
     url, library = live_stand
     page.goto(url + "/models/import-folder")
-    page.get_by_label("Folder", exact=True).fill(str(library))
+    page.get_by_label("Folder or ZIP archive").fill(str(library))
     page.get_by_role("button", name="Continue").click()
     expect(page.get_by_role("alert")).to_contain_text("inside the library")
 
@@ -179,7 +179,7 @@ def test_choosing_continues_at_once(page, live_shelf_and_downloads):
     url, library, source = live_shelf_and_downloads
     dialog = open_folder(page, url)
     shot(page, "first")
-    dialog.get_by_label("Folder", exact=True).fill(str(source / "Kitchen"))
+    dialog.get_by_label("Folder or ZIP archive").fill(str(source / "Kitchen"))
     dialog.get_by_role("button", name="Choose ...").click()
     picker = page.locator("dialog.picker")
     picker.get_by_role("button", name="Pot").click()
@@ -290,7 +290,7 @@ def test_a_refused_path_on_the_page(page, live_shelf_and_downloads):
     dialog = open_folder(page, url)
     type_path(dialog, source / "missing")
     expect(dialog.get_by_role("alert").first).to_be_visible()
-    expect(dialog.get_by_label("Folder", exact=True)).to_have_value(str(source / "missing"))
+    expect(dialog.get_by_label("Folder or ZIP archive")).to_have_value(str(source / "missing"))
     shot(page, "refused")
 
 
@@ -298,7 +298,7 @@ def test_add_folder_as_a_page(page, live_shelf_and_downloads):
     """DLG-12."""
     url, _, source = live_shelf_and_downloads
     page.goto(f"{url}/models/import-folder")
-    page.get_by_label("Folder", exact=True).fill(str(source / "Kitchen/Pot"))
+    page.get_by_label("Folder or ZIP archive").fill(str(source / "Kitchen/Pot"))
     page.keyboard.press(CONFIRM)
     page.get_by_label("Title").fill("Stew pot")
     page.keyboard.press(CONFIRM)
@@ -341,7 +341,7 @@ def test_bulk_import(page, live_downloads):
     page.goto(f"{url}/")
     page.get_by_text("Add", exact=True).click()  # OVR-17 menu
     page.get_by_role("link", name="Add folder").click()
-    page.get_by_label("Folder", exact=True).fill(str(source))
+    page.get_by_label("Folder or ZIP archive").fill(str(source))
     page.get_by_role("button", name="Continue").click()  # ADD-48: the list, as there are no files directly in it
     expect(page.get_by_role("heading", name="3 folders found")).to_be_visible()
     page.get_by_label("Import hook").uncheck()  # ADD-21

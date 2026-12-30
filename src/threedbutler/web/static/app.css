@@ -628,7 +628,7 @@ button.primary.danger:hover { background: var(--error); filter: brightness(1.08)
 .bulk-result summary { cursor: pointer; font-weight: 600; margin: .75rem 0 .25rem; }
 #bulk-status progress { width: 100%; max-width: 30rem; }
 
-/* "Add" menu (OVR-17) and the page "Add folder" (ADD-48) */
+/* "Add" menu (OVR-17) and the page "Add folder / archive" (ADD-48) */
 details.menu { position: relative; }
 details.menu > summary { cursor: pointer; }
 details.menu > summary::after { margin-left: .3rem; vertical-align: -.2em; }

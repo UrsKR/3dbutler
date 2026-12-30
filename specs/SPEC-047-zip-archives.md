@@ -1,8 +1,8 @@
 # SPEC-047: ZIP archives in model folders
 
-- Status: In Review; roadmap step 27b, after SPEC-065 (user, 2026-12-30). All questions are answered; the approval is open
+- Status: In Review; roadmap step 27b, after 27a (user, 2026-12-30). All questions are answered; the approval is open
 - Owner: (user)
-- Related: SPEC-065 (unpacking when importing); SPEC-073 (unpacking in the library); areas "File types" (OTH-04, OTH-05, FIL-11), "Details pages and editing" (DET-04),
+- Related: area "Adding and importing" (ADD-31, unpacking when importing); SPEC-073 (unpacking in the library); areas "File types" (OTH-04, OTH-05, FIL-11), "Details pages and editing" (DET-04),
   "Previews and thumbnails" (PRV-07, PRV-11), "Library, records and deleting" (LIB-09)
 
 ## Purpose
@@ -51,14 +51,14 @@ out.
 ## Decisions
 
 - **A folder that only has ZIP files** (Q-234, user, 2026-12-30) is no model yet (OTH-05). SPEC-073 will offer to unpack them there.
-- **An archive with many models stays one model with a list** (Q-238, user, 2026-12-30). Whoever wants single models imports it (SPEC-065).
+- **An archive with many models stays one model with a list** (Q-238, user, 2026-12-30). Whoever wants single models imports it (ADD-31).
 - **Search and filters do not look into archives** (Q-235, user, 2026-12-30). Whoever filters by "STL" wants files that can be opened. The search does not
   find the names of ordinary files either.
 - **Files in archives never become the thumbnail by themselves.**
 
 ## Out of scope
 
-- Unpacking archives: SPEC-065. Changing archives, and opening single files in them with other programs.
+- Unpacking archives: ADD-31 (when importing) and SPEC-073 (in the library). Changing archives, and opening single files in them with other programs.
 - Other formats, e.g. 7z and RAR (Q-237): Python cannot read them without further libraries.
 - Archives inside archives; pictures stored in CAD and G-code files inside an archive.
 

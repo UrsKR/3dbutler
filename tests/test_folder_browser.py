@@ -49,8 +49,9 @@ def test_app_bundles_are_plain_directories(tmp_path):
     assert listed(listing) == ["Creality Print.app", "Utilities"]
 
 
-def test_only_the_directory_kind_exists():
-    assert [kind.value for kind in PickerKind] == ["directory"]
+def test_the_kinds_of_things_to_pick():
+    """SET-14, ADD-62."""
+    assert [kind.value for kind in PickerKind] == ["directory", "folder-or-archive"]
 
 
 def test_files_are_never_listed_in_directory_picker(folders):

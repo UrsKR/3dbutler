@@ -96,7 +96,7 @@ def refuse_records(names: list[str]) -> None:
     if found:
         own = "is a file" if len(found) == 1 else "are files"
         raise ImportRejected(f"{', '.join(found)} {own} of 3D Butler itself. To take over whole folders with their "
-                             "3D Butler details, use “Add folder”.")
+                             "3D Butler details, use “Add folder / archive”.")
 
 
 def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -> tuple[Path, list[Path]]:

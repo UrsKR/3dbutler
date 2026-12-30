@@ -24,7 +24,7 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-01 | A short decision, after which the user goes on where they were, is a dialog over the page: settings, "Add model" and "Add folder", "Edit files", choosing a group, deleting, showing new names, losing details (CLN-07), and the history of "What's new". The page below keeps its place, e.g. filters and scroll position. Work in several steps and long lists are pages: splitting, combining, "What is this folder?", the list of folders to import, and keywords. | Must |
+| DLG-01 | A short decision, after which the user goes on where they were, is a dialog over the page: settings, "Add model" and "Add folder / archive", "Edit files", choosing a group, deleting, showing new names, losing details (CLN-07), and the history of "What's new". The page below keeps its place, e.g. filters and scroll position. Work in several steps and long lists are pages: splitting, combining, "What is this folder?", the list of folders to import, and keywords. | Must |
 | DLG-02 | If something is refused, the dialog stays open with the reason and with everything that was entered. | Must |
 | DLG-03 | After confirming, the dialog closes and the page below shows the new state. If this page no longer exists, or the library is another one, the page that follows is shown, e.g. the overview. | Must |
 | DLG-04 | What is done besides the main button, e.g. "Ask again" in the settings, leaves the dialog open. | Must |
@@ -89,6 +89,7 @@ what has changed.
 | Tidy name | `broom` |
 | Folder browser: folder above | `folder-up` |
 | Folder browser: folder in the list | `folder` |
+| Folder browser: ZIP archive in the list (ADD-62) | `file-archive` |
 | Menus and sections that can be collapsed | `chevron-down` |
 | Remove a keyword | `x` |
 | Link that opens in a new tab (ADD-57) | `arrow-up-right` |
@@ -108,7 +109,7 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GDE-07 | If the library folder chosen on first start is new or empty, the sample model is added without asking, once models were imported or "Add folder" was left (SET-42), unless the user has a 3DBenchy (SET-43). The first start announces it, and the box of the overview mentions it as long as the model exists. Hidden files and system files do not count. If the folder holds anything else, if the library is changed later, or in a run with `--library`, there is no sample. | Must |
+| GDE-07 | If the library folder chosen on first start is new or empty, the sample model is added without asking, once models were imported or "Add folder / archive" was left (SET-42), unless the user has a 3DBenchy (SET-43). The first start announces it, and the box of the overview mentions it as long as the model exists. Hidden files and system files do not count. If the folder holds anything else, if the library is changed later, or in a run with `--library`, there is no sample. | Must |
 | GDE-08 | The sample model has one 3MF file, unchanged from its publisher, and every field is filled (see below). It is part of 3D Butler; adding it needs no internet access. | Must |
 | GDE-09 | It is an ordinary model that can be edited, moved and deleted. 3D Butler never adds it again. | Must |
 | GDE-11 | If it cannot be written, the library is opened all the same, and a message says why. | Must |
@@ -202,7 +203,7 @@ what has changed.
 | AC-DLG-16 | APR-01, APR-05 | Given "Dark" was saved and a light system, then every page is dark from the start, also in another browser. |
 | AC-DLG-17 | APR-04 | Given light or dark, when the main pages, the dialogs and the boxes are measured, then the contrast of every text is at least 4.5:1. |
 | AC-DLG-18 | APR-06 | Given a card of a group with three members, then "Group · 3 members" is a chip as wide as its text. |
-| AC-DLG-19 | GDE-01, GDE-03, GDE-07, GDE-08 | Given a first start with a new or empty folder, when "Add folder" was left with "Not now", then the overview shows its box with the sentence about 3DBenchy, and the library holds it in 3D Printing / Benchmarks with all fields. The box does not come back by itself. |
+| AC-DLG-19 | GDE-01, GDE-03, GDE-07, GDE-08 | Given a first start with a new or empty folder, when "Add folder / archive" was left with "Not now", then the overview shows its box with the sentence about 3DBenchy, and the library holds it in 3D Printing / Benchmarks with all fields. The box does not come back by itself. |
 | AC-DLG-20 | GDE-01 | Given a new user has closed the first box, then the first page of a model shows its box, and the next one does not, also after a restart. Given settings of an older version, no box appears by itself. |
 | AC-DLG-21 | GDE-02 | When "How this page works" is chosen on the overview, on the page of "Hook" and on that of the group "Shelf", then each shows its box. The keywords page and the settings have no such link. |
 | AC-DLG-22 | GDE-13, GDE-05 | Given the box of "Hook", then all places that can be edited are highlighted. After editing the creator, the box is still there. After "Close", nothing is highlighted. |

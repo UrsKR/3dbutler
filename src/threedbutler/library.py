@@ -46,7 +46,7 @@ class LibraryNotFound(Exception):
         self.reason = reason
 
 
-# ADD-50: why a folder without a record is not adopted; also the reasons in the list of "Add folder"
+# ADD-50: why a folder without a record is not adopted; also the reasons in the list of "Add folder / archive"
 HOLDS_MODELS = "has model files of its own and models in its sub-folders"
 INSIDE_FOLDER = "inside a folder that has model files of its own"
 

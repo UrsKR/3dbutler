@@ -1,17 +1,17 @@
 # Adding and importing
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3, the warning about
-  models that are there already in 1.4.16)
+  models that are there already in 1.4.16, ZIP archives in 1.5.2)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063; SPEC-064
+  SPEC-059 and SPEC-063; SPEC-064; SPEC-065
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05); keywords (KEY-04a); file types;
   sorting out folders (SPL-02, the list of problems)
 
 ## Purpose
 
-There are three ways into the library: "Add model" copies single files, "Add folder" copies a folder with one or many
-models, and a rescan takes in folders that the user has put into the library with the file manager.
+There are three ways into the library: "Add model" copies single files, "Add folder / archive" copies a folder or a
+ZIP archive with one or many models, and a rescan takes in folders that the user has put into the library with the file manager.
 
 What a clear and an unclear folder is, what the answers mean and what happens to the details is defined in area "What a
 folder is"; its terms are used here.
@@ -27,14 +27,14 @@ folder is"; its terms are used here.
 | ADD-09 | Afterwards, 3D Butler says how many models were adopted, with a link that shows only these, how many folders could not be adopted, and how many are unclear. If there is nothing to say, no message appears. | Must |
 | SUB-09 | The message also names present models that gained model files in a new sub-folder. This is said once. | Must |
 
-### For "Add model" and "Add folder"
+### For "Add model" and "Add folder / archive"
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ADD-11 | The files are copied; the originals are never changed. The user gives a title and a category, and the new folder is named by LIB-05. Levels of the category that do not exist yet are created. | Must |
 | ADD-45 | A model or group is added completely or not at all. If something fails, nothing of it stays in the library, no new level of a category either. While it is copied, it is in a hidden folder in the library folder, so that a rescan does not see it. If 3D Butler is quit meanwhile, this folder is removed at the next rescan or when the next model or group is added. | Must |
 | DLG-33 | If the folder will get another name than the title, a hint below the title says so and why, while the title and category are typed: "The folder will be called “Lid rack (2)”, because “Lid rack” already exists." | Must |
-| ADD-49 | Files copied by "Add folder" keep their date, so that "Modified" says when a file was made. With "Add model", it is the date of adding, since the browser does not send the other one. | Should |
+| ADD-49 | Files copied by "Add folder / archive" keep their date, so that "Modified" says when a file was made. With "Add model", it is the date of adding, since the browser does not send the other one. | Should |
 | ADD-13 | A new model needs at least one model file. Other files are copied, too; hidden files and system files are left out. | Must |
 | ADD-06 | The web addresses in link files (`.webloc`, `.url` and `.desktop`) directly in the folder or among the chosen files become source links. The link files stay. If the files of a folder become several models, each of them gets the source links. This also applies to folders in the library that become models by a rescan or an answer. | Must |
 | DLG-23 | Opened from the page of a group, both add a member of this group. The group is shown in place of the category and cannot be changed. What would not become a single model is refused. | Must |
@@ -49,21 +49,37 @@ folder is"; its terms are used here.
 | DLG-20 | "Add" > "Add model" opens a dialog. First come the files, then title and category. Keywords, source links and description are in the closed section "More details". | Must |
 | DLG-21 | The title is proposed from the name of the first model file, without its extension, until the user types one. | Must |
 | DLG-25 | Files can be chosen or dropped anywhere on the dialog. They replace those chosen before. If there are several, the first ten are named. | Must |
-| DLG-26 | A dropped folder without sub-folders counts as its files, and its name is proposed as the title. Refused with a hint to "Add folder" are a folder with sub-folders or with details, several folders, and a folder together with files. Files of 3D Butler itself (`3dbutler.json`, `3dbutler-group.json`, `3dbutler-ignore.json`) are refused with this hint, too, when they are chosen. | Must |
+| DLG-26 | A dropped folder without sub-folders counts as its files, and its name is proposed as the title. Refused with a hint to "Add folder / archive" are a folder with sub-folders or with details, several folders, and a folder together with files. Files of 3D Butler itself (`3dbutler.json`, `3dbutler-group.json`, `3dbutler-ignore.json`) are refused with this hint, too, when they are chosen. | Must |
 | ADD-12 | A source link that is no `http` or `https` address is refused and named. | Should |
-| DLG-37 | A link leads to "Add folder"; a group is kept. | Should |
+| DLG-37 | A link leads to "Add folder / archive"; a group is kept. | Should |
 
 ### Add folder
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-40 | "Add" > "Add folder" opens a dialog that first asks only for the folder. It is chosen in the folder browser, or its path is typed or pasted; quotes around it are left out. Nothing is copied before the user confirms the next step. | Must |
+| ADD-40 | "Add" > "Add folder / archive" opens a dialog that first asks only for the folder or ZIP archive (ADD-62). It is chosen in the folder browser, or its path is typed or pasted; quotes around it are left out. Nothing is copied before the user confirms the next step. | Must |
 | ADD-48 | What follows depends on the folder: a single model (DLG-31), an unclear folder (CLN-18), or a folder that holds several folders with models (ADD-21). | Must |
 | ADD-46 | Refused with the reason are: a folder that does not exist or cannot be read, one without model files at any depth, the library folder, a folder in it, and a folder that contains it. | Must |
 | DLG-31 | For a single model, the dialog shows title and category, the files in a closed section, and what will not be taken over. | Must |
 | DEP-12 | The title is proposed from the name of the folder. The category is proposed from the folders above it, up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
 | SUB-08 | Sub-folders are copied with their files, at any depth. | Must |
 | CLN-16 | What is ignored in the source (CLN-06) is not copied, and "Not imported" names it. | Must |
+
+### ZIP archives
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| ADD-31 | "Add folder / archive" also takes a ZIP archive. Everything then goes on as if the user had unpacked it and chosen the folder: a single model, an unclear folder or a list of several folders, with the same questions and warnings. | Must |
+| ADD-62 | The dialog asks for a "Folder or ZIP archive". For this, the folder browser (SET-09) also shows ZIP files; where a library folder is chosen, it does not. | Must |
+| ADD-63 | If everything in the archive lies in one folder, this folder counts as the chosen one. Otherwise, the archive counts as a folder with its name, without `.zip`. | Must |
+| ADD-64 | The category is proposed from the folders above the archive, as in DEP-12. An archive that lies in the library can be chosen, too; then it is the category of the model or group it belongs to. | Must |
+| ADD-65 | The archive stays where it is, unchanged. It is not copied into the library. | Must |
+| ADD-66 | The archive is unpacked outside the library, and this copy is deleted after the import, when another folder or archive is chosen, and when 3D Butler is started. While it is unpacked, the dialog says so. | Must |
+| ADD-67 | An archive is refused with the reason if it is damaged, has a password, is packed in a way 3D Butler cannot read, or needs more room than there is. The message about the room names how much is needed and how much is free. Nothing is left behind. | Must |
+| ADD-68 | Nothing is ever written outside the folder for unpacking, whatever names the archive holds. Characters that are not allowed are replaced as in LIB-05. If two files would get the same name, ignoring case, the second one gets a number as in FIL-05a. | Must |
+| ADD-69 | The unpacked files keep their date from the archive (ADD-49). Hidden files, system files (LIB-18) and the folder `__MACOSX`, in which macOS keeps its own data, are left out. | Should |
+| ADD-70 | If only ZIP archives are chosen in "Add model", or dropped there, this is refused with a hint and a link to "Add folder / archive". Together with a model file, an archive is copied as it is, as before. An archive can also still be added to a model that is there already (FIL-05). | Must |
+| ADD-71 | If an archive has more than 500 MB when unpacked, the dialog asks first, also if there is enough room. It names the size, the free room, and that the room is needed only until the import is finished. The buttons are "Cancel" and "Unpack". | Must |
 
 ### Unclear folders
 
@@ -94,7 +110,7 @@ folder is"; its terms are used here.
 | ADD-52 | **Same source link:** at least one source link leads to the same address. Differences in `http` or `https`, "www.", capital letters in the host, a slash at the end and everything from "#" on are ignored; what follows "?" counts. The addresses in the link files that are added count as source links (ADD-06), so the same `.webloc` file is found by its address. | Must |
 | ADD-53 | **Same title,** ignoring case, in any category. | Must |
 | ADD-54 | If the new folder becomes a group, its title is compared with those of the groups in the library, and each of its members and its own files as described above. If it becomes several models, each of them is compared. | Must |
-| ADD-55 | "Add model" and "Add folder" ask before anything is copied. The question names the model that is there, its category and what is the same, e.g. "This model seems to be in the library already: “Lid rack” in Home / Kitchen (same file: lid.stl)." If there are several, the first five are named, those with the same file first, and then how many more there are. If a folder becomes several models or a group, the question says that at least one of them is there. | Must |
+| ADD-55 | "Add model" and "Add folder / archive" ask before anything is copied. The question names the model that is there, its category and what is the same, e.g. "This model seems to be in the library already: “Lid rack” in Home / Kitchen (same file: lid.stl)." If there are several, the first five are named, those with the same file first, and then how many more there are. If a folder becomes several models or a group, the question says that at least one of them is there. | Must |
 | ADD-56 | The buttons are "Cancel" and "Add anyway". "Cancel" leads back to the dialog with everything that was entered, the chosen files included. "Add anyway" adds the model as usual. | Must |
 | ADD-57 | The name of each model in the question is a link to its page. The link opens in a new tab, or from the window in the default browser, so that nothing entered is lost. A short note or an icon next to it says so, also for screen readers. | Must |
 | ADD-58 | The list of several folders says the same in the row of the folder, with the link. Such a row is not ticked at first. The user ticks it to import it anyway; no further question follows. If the folder can become different things, each of them is compared. | Must |
@@ -120,20 +136,20 @@ folder is"; its terms are used here.
 | AC-ADD-07 | DLG-21 | When `readme.txt` and `cable_clip.stl` are chosen, then the title is "cable_clip". A title that the user has typed stays. |
 | AC-ADD-08 | DLG-25, DLG-26 | When `cable_clip.stl` is dropped on the dialog, then it is chosen. When the folder "Cable set" with `clip.stl`, `readme.txt` and a hidden file is dropped, then the two files are chosen and the title is "Cable set". With a sub-folder, it is refused with the hint. |
 | AC-ADD-09 | ADD-12 | Given the source link `ftp://example.org/x`, then the model is refused, and the message names the link. |
-| AC-ADD-10 | ADD-40, DLG-31, ADD-11 | Given `Home/Kitchen/Lid rack/` in Downloads with `lid.stl`, `lid.FCStd` and `photo.jpg`, when it is chosen in "Add folder", then the dialog proposes "Lid rack" in Home / Kitchen. When the user confirms, then `Home/Kitchen/Lid rack/` holds the three files and a record. When the user cancels instead, nothing is changed. |
+| AC-ADD-10 | ADD-40, DLG-31, ADD-11 | Given `Home/Kitchen/Lid rack/` in Downloads with `lid.stl`, `lid.FCStd` and `photo.jpg`, when it is chosen in "Add folder / archive", then the dialog proposes "Lid rack" in Home / Kitchen. When the user confirms, then `Home/Kitchen/Lid rack/` holds the three files and a record. When the user cancels instead, nothing is changed. |
 | AC-ADD-11 | DLG-33 | Given `Home/Lid rack/`, when "Lid rack" is to be added in Home, then the hint names "Lid rack (2)". When the title is changed to "Lid holder", the hint disappears. |
 | AC-ADD-12 | DEP-12 | The proposed category for `Lid rack/` is Printables / Home / Kitchen in `Downloads/Printables/Home/Kitchen/`, Home / Kitchen in `Documents/3D Models/Home/Kitchen/`, and empty directly in `Downloads/`. |
 | AC-ADD-13 | SUB-08, ADD-13 | Given `Lamp/` with `lamp.stl`, `images/photo.jpg` and a hidden folder, when it is added, then the first two are copied and the hidden folder is not. |
 | AC-ADD-14 | ADD-46 | A path that does not exist, a folder in the library, a folder that contains the library and a folder with only `readme.pdf` are each refused with their own reason; the path stays in the field. |
 | AC-ADD-15 | ADD-45 | Given copying fails after the first file, then nothing new is in the library, and the reason is shown. |
-| AC-ADD-16 | DLG-23, DLG-37 | Given "Add model" is opened from the group "Shelf", then "Shelf" is shown in place of the category, and the new model is a member. This also holds after following the link "Add folder". A folder with several models is refused there. |
+| AC-ADD-16 | DLG-23, DLG-37 | Given "Add model" is opened from the group "Shelf", then "Shelf" is shown in place of the category, and the new model is a member. This also holds after following the link "Add folder / archive". A folder with several models is refused there. |
 | AC-ADD-17 | ADD-48, CLN-18 | Given `Box/` with `box.3mf` and `Lid/lid.stl` is chosen, then the dialog asks "What is this folder?" with nothing preselected, and adds nothing without an answer. |
 | AC-ADD-19 | CLN-15 | Given `Set/` with `a.stl`, `b.stl`, `notes.txt` and `Base/base.stl`, when it is imported as several models, then `Set/` has the models "a", "b" and "Base", and `notes.txt` is named as not imported, before and after. |
 | AC-ADD-20 | ADD-21, DEP-11 | Given a chosen folder with `Home/Slatwall/Hook/` and `A/B/C/Deep/`, then the list shows "Hook" in Home / Slatwall and "Deep" in A / B / C. With "Workshop" as category for all, both are in Workshop. |
 | AC-ADD-21 | CLN-14, DLG-39 | Given a list of four folders, when one is answered "Several unrelated models", one "Do not import", one has no answer and one is not ticked, then the first is imported, and the list appears again with the last two. The hint that nothing is final appears once. |
 | AC-ADD-22 | GRP-28 | Given `Shelf/` with three folders with models and `frame.stl`, when it is imported as one group, then the group "Shelf" has three members and the own file `frame.stl`. |
 | AC-ADD-23 | ADD-24 | Given one of three folders has a file that cannot be read, then the other two are imported with the keyword "auto-adopted", nothing of the third is in the library, and the page names it and the reason. |
-| AC-ADD-24 | ADD-28 | Given an import is running, when "Add folder" is opened, then its progress is shown. |
+| AC-ADD-24 | ADD-28 | Given an import is running, when "Add folder / archive" is opened, then its progress is shown. |
 | AC-ADD-25 | CLN-16 | Given an ignored folder and an ignored file in the source, then neither is copied, and both are named. |
 | AC-ADD-26 | CLN-17, CLN-30 | Given a folder whose record has a title, creator, keywords, a part name and a chosen thumbnail, when it is imported from the list, then the new model has them all, an ID of its own, today's date as "Added" and no "auto-adopted". The source is unchanged. |
 | AC-ADD-27 | CLN-23, CLN-24 | Given `Dragon/` with the models "STL" and "Supported" by different creators, when it is imported as one model, then the creator is empty, and the page says before and after that the creator differs. Given a record that cannot be read, then the model has no details, and the page says so. |
@@ -141,14 +157,14 @@ folder is"; its terms are used here.
 | AC-ADD-29 | ADD-45 | Given an interrupted import has left its hidden folder, then it is removed by a rescan and when a model is added; other hidden folders stay. |
 | AC-ADD-30 | ADD-28 | Given an import is running, when the user presses "Quit 3D Butler" on a page opened before, then the question is "An import is running. Quit anyway?"; afterwards it is "Quit 3D Butler?" again. |
 | AC-ADD-31 | ADD-24, ADD-28 | Given the library folder disappears while the first of three folders is copied, then the import stops, and the page says that 3 folders were not imported. When the library is there again, they can be imported. |
-| AC-ADD-32 | DLG-26, DLG-24 | Given `clip.stl` and `3dbutler-ignore.json` are chosen in "Add model", then this is refused with the name of the file and the hint to "Add folder". |
+| AC-ADD-32 | DLG-26, DLG-24 | Given `clip.stl` and `3dbutler-ignore.json` are chosen in "Add model", then this is refused with the name of the file and the hint to "Add folder / archive". |
 | AC-ADD-33 | DLG-24, ADD-45 | Given a full disk or a title of 300 characters, when a model is added, then the reason is shown, what was entered stays, and nothing is in the library. |
 | AC-ADD-34 | ADD-21 | Given a folder in the source cannot be read, then it is named under "Not imported", before and after the import. |
 | AC-ADD-35 | ADD-06, CLN-15 | Given `Set/` with `a.stl`, `b.stl`, `page.url` and `Base/base.stl`, when it is imported as several models, then "a" and "b" have the source link and "Base" does not. |
-| AC-ADD-36 | ADD-49 | Given files from 2001, when they are added with "Add folder", then their copies are from 2001, too. |
+| AC-ADD-36 | ADD-49 | Given files from 2001, when they are added with "Add folder / archive", then their copies are from 2001, too. |
 | AC-ADD-37 | ADD-40 | Given the path of a folder in double or single quotes, then the folder is found. |
 | AC-ADD-38 | MOD-02, ADD-03 | Given the folder "Lid  rack" with two spaces, when it is imported, then title and folder of the new model are "Lid rack"; the same goes for a title typed in "Add model", for a list and for a group with its members. If it is in the library already and is adopted, it is called "Lid  rack", and nothing is renamed. |
-| AC-ADD-39 | ADD-60 | Given 1,000 models in the library and 500 folders with models in the source, when the source is chosen in "Add folder", then the list is there within 3 seconds. |
+| AC-ADD-39 | ADD-60 | Given 1,000 models in the library and 500 folders with models in the source, when the source is chosen in "Add folder / archive", then the list is there within 3 seconds. |
 | AC-ADD-40 | ADD-61 | Given a list of 1,100 ticked folders, when "Import selected folders" is chosen, then all of them are imported. Given 1,100 chosen files in "Add model", then all of them are in the new model. |
 | AC-ADD-41 | ADD-61 | Given a system that lets programs open 256 files at once unless they ask for more, as macOS does, when 300 files of over 1 MB each are added with "Add model", then all of them are in the new model. |
 
@@ -167,19 +183,51 @@ link `https://www.printables.com/model/1`.
 | AC-ADD-49 | ADD-55 | Given seven models with the same source link, then the question names five and says "and 2 more". |
 | AC-ADD-50 | ADD-26 | Given a new model that shares nothing with those in the library, then it is added without a question. |
 
+ZIP archives:
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-ADD-51 | ADD-31, ADD-63, ADD-64, ADD-65 | Given `Home/Hook.zip` in Downloads with `hook.stl` and `photo.jpg`, when it is chosen in "Add folder / archive", then the dialog proposes "Hook" in Home. When the user confirms, then the library has the model "Hook" with these two files and no archive, and `Hook.zip` is unchanged. |
+| AC-ADD-52 | ADD-63 | Given `download-123.zip` with only the folder `Hook/`, then the title is "Hook". |
+| AC-ADD-53 | ADD-31 | Given an archive with `Knight/` and `Dragon/`, each with an STL file, then both are listed as for a folder. Given one with `box.3mf` and `Lid/lid.stl`, then the dialog asks "What is this folder?". |
+| AC-ADD-54 | ADD-31, ADD-55 | Given the library has "Hook" with the same `hook.stl`, then the usual question comes before it is added. |
+| AC-ADD-55 | ADD-62 | When "Choose ..." is used in "Add folder / archive", then ZIP files are shown and can be chosen. Where the library folder is chosen, they are not shown. |
+| AC-ADD-56 | ADD-66 | After an import, after another folder was chosen, and after quitting in between and starting again, nothing unpacked is left. |
+| AC-ADD-57 | ADD-67 | Given a damaged archive, one with a password and one that needs more room than there is, then each is refused with its own reason, the path stays in the field, and nothing unpacked is left. |
+| AC-ADD-58 | ADD-68 | Given an archive with `../../evil.stl`, `a:b.stl`, `part.stl` and `Part.stl`, then nothing is written outside the folder for unpacking, and the last three become `a-b.stl`, `part.stl` and `Part (2).stl`. |
+| AC-ADD-59 | ADD-69 | Given files from 2001 in the archive, then those in the library are from 2001, too. |
+| AC-ADD-60 | ADD-64, ADD-65 | Given `more.zip` in the model "Hook" in Home / Kitchen, when it is chosen in "Add folder / archive", then Home / Kitchen is proposed, and afterwards `more.zip` is still in "Hook". |
+| AC-ADD-61 | ADD-70 | Given only `Hook.zip` is chosen in "Add model", then it is refused with a link to "Add folder / archive". With `hook.stl`, both are copied. When `Hook.zip` is added in "Edit files" of a model, then it is copied as it is. |
+| AC-ADD-62 | ADD-71 | Given an archive with 600 MB when unpacked, when it is chosen, then nothing is unpacked, and the dialog names this size and the free room. After "Unpack", everything goes on as usual; after "Cancel", nothing is left. An archive with 400 MB is unpacked at once. |
+
+## Technical notes
+
+- An archive is unpacked into the folder for data that can be made again (LIB-09). From then on, the code for folders does the work.
+  While it is imported, an archive therefore needs its room twice: once there and once in the library.
+- The title and the category cannot be read from the path of the unpacked copy, only from that of the archive.
+- Whether an archive has model files, a password or too much in it is known from its list of files, before anything is unpacked.
+- 500 MB take about two seconds to unpack on a current computer (measured: 285 MB per second). Below that, a question would only be
+  in the way.
+- Python's `extractall` keeps all files inside the target folder (checked with `../` and absolute paths), but it neither keeps dates nor
+  replaces characters. So the files are written one by one.
+
 ## Decisions
 
 - **Adding always copies.** The user decides what happens to the originals.
 - **Only the rescan button adopts folders,** so that nothing is written while the user is still sorting files.
-- **"Add folder" does not offer to split a clear folder with several model files.** In the list it does, where opening
+- **"Add folder / archive" does not offer to split a clear folder with several model files.** In the list it does, where opening
   every model afterwards would take long.
 - **Quitting from the Dock and closing the window do not ask** during an import, as they never do; no half-copied model
   stays in the library.
-- **No folder can be dropped on "Add folder":** the browser hands over the files, but not the path.
+- **No folder can be dropped on "Add folder / archive":** the browser hands over the files, but not the path.
 - **One file in common is enough for the warning,** and so is a link or a title (user, 2026-12-28). A question too many costs a
   click; a missed duplicate costs tidying up later.
 - **The contents of files are not compared.** That would take long with large files. A model with other file names, another
   title and no link is therefore not found (ADD-59, see `specs/deferred.md`).
+- **An archive is not kept in the library** (Q-490, user, 2026-12-30): it would double the room, and the original is still where it was.
+- **An archive is treated like a folder** (Q-491), with no rules of its own. Whoever knows one import knows the other.
+- **Only "Add folder / archive" takes archives** (Q-492). There, 3D Butler gets the path; in "Add model", the browser would first have to
+  send a copy of an archive that can have several GB.
 - **The hint about the name of the folder (DLG-33) stays beside the warning.** It appears while typing; the question comes
   afterwards.
 
@@ -187,10 +235,12 @@ link `https://www.printables.com/model/1`.
 
 - A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
   the models of the library or the folders of one list, and when files are added to a model.
-- ZIP files (SPEC-047 and SPEC-065, roadmap step 27).
+- ZIP archives inside a chosen folder or in another archive (Q-523): they are treated as other files. Showing what is in an archive is
+  SPEC-047, unpacking those that are in the library already SPEC-073 (roadmap step 27).
+- Asking for the password of an archive. Other formats, e.g. 7z and RAR (Q-237).
 - Dropping files elsewhere on the window (ADD-30, see `specs/deferred.md`).
 - Moving instead of copying, watching folders, importing from the internet.
 
 ## Open questions
 
-None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28) were answered by the user; see `specs/open-questions.md`.
+None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30) were answered by the user; see `specs/open-questions.md`.

@@ -10,16 +10,6 @@ WEB_DIR = Path(__file__).parent
 _STATIC_VERSIONS: dict[tuple[str, int], str] = {}
 
 
-def filesize(size: int) -> str:
-    if size < 1024:
-        return plural(size, "byte")  # NFR-11
-    for unit in ("KB", "MB", "GB"):
-        size /= 1024
-        if size < 1024 or unit == "GB":
-            return f"{size:.1f} {unit}"
-    return f"{size:.1f} GB"
-
-
 def timestamp(value) -> str:
     """ISO timestamp or datetime in local time, e.g. "2026-01-02 09:30"; unknown text unchanged."""
     if not value:

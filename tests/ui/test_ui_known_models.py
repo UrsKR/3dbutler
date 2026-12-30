@@ -114,7 +114,7 @@ def test_add_folder_asks(page, live, tmp_path, as_page):
         page.goto(base)
         page.get_by_text("Add", exact=True).click()
         page.get_by_role("link", name="Add folder").click()
-    page.get_by_label("Folder", exact=True).fill(str(folder))
+    page.get_by_label("Folder or ZIP archive").fill(str(folder))
     page.get_by_role("button", name="Continue").click()
     title = page.locator("#title")
     title.fill("Holder")
