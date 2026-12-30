@@ -8,7 +8,7 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 29 | Descriptions with formatting (Markdown) |
+| 29 | Automatic update of the Homebrew cask |
 | 30 | Showing README and LICENSE files, recognizing the license |
 | 31 | Editing files directly in the file table of the details page |
 | 32 | A finer icon: small sizes, margins on macOS |
@@ -17,10 +17,10 @@ The order can still change; the numbers only name the steps.
 
 These may come later, each after a decision of the user. Smaller ideas are collected apart from this list.
 
+- Descriptions with formatting (Markdown)
 - Lychee slicer project files
 - Faster reading of large 3MF files
 - Languages of the user interface
-- Automatic update of the Homebrew cask
 - Updates for the Flatpak (Linux); deferred indefinitely
 - "Collapse all" and "Expand all" on the page of a group
 - Keywords for several models at once

@@ -1,6 +1,6 @@
 # SPEC-030: Description as Markdown
 
-- Status: Draft; roadmap step 29 (user, 2026-12-30); to be refined. Earlier: Deferred (2026-12-14, Q-081)
+- Status: Deferred (user, 2026-12-30). Earlier: Deferred (2026-12-14, Q-081), then planned as a roadmap step (2026-12-26)
 - Related: SPEC-006 (DET-10)
 
 ## Purpose
