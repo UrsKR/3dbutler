@@ -38,7 +38,6 @@ packages = ["src/threedbutler"]
 
 # specs/areas/distribution.md, ADR-0003: the downloadable applications, built by .github/workflows/release.yml
 [tool.briefcase]
-project_name = "3D Butler"
 bundle = "io.github.urskr"
 url = "https://github.com/UrsKR/3dbutler"
 
