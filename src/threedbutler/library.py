@@ -29,13 +29,14 @@ from .filetypes import (
     type_key,
 )
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
-from .ignoring import IGNORE_NAME, folder_ignored, ignored_files, kept_separate
+from .ignoring import IGNORE_NAME, RECORD_NAMES, folder_ignored, ignored_files, kept_separate
 from .naming import names_equal, sanitize_name
 from .placing import remove_leftovers
 from .settings import unreadable_reason
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import PART_NAME, set_part_names
 from .text import plural
+from .zipfiles import is_zip, look_into
 
 
 class LibraryNotFound(Exception):
@@ -81,6 +82,8 @@ class Problem:
     path: Path
     detail: str = ""
     fix: str = ""  # the fix the problems list offers: CREATE_MODELS, DELETE_FOLDER or none
+    archives: list[str] = field(default_factory=list)  # those that belong to no model (ZIP-22)
+    to_unpack: list[str] = field(default_factory=list)  # of them (ZIP-19)
 
     @property
     def folder_exists(self) -> bool:
@@ -95,6 +98,7 @@ class Reason(Enum):
     KINDS = "kinds"  # its sub-folders are named after kinds of files
     INNER_MODEL = "inner model"  # a model with other models in it
     MODELS = "models"  # like KINDS, but its sub-folders are models already; they stay in the library meanwhile
+    ARCHIVES = "archives"  # ZIP-10: no model files, but ZIP archives with some
 
 
 @dataclass
@@ -332,15 +336,6 @@ def all_model_files(directory: Path) -> list[FileEntry]:
     return files
 
 
-RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
-
-
-def is_record_name(name: str) -> bool:
-    """A file added under this name would act as a file of 3D Butler itself (Q-427); LIB-05 cleans names, and most
-    systems ignore case."""
-    return name.strip(" .").casefold() in RECORD_NAMES
-
-
 @dataclass
 class _Folder:
     path: Path
@@ -349,6 +344,7 @@ class _Folder:
     model_files: int
     other_files: int
     subfolders: int
+    archives: list[str]
     ignored: list[str]  # files the user told 3D Butler to ignore (CLN-06)
 
 
@@ -405,7 +401,7 @@ class _Folders:
         visible = [f for f in files if not is_ignored(f) and f not in RECORD_NAMES and f not in noted]
         count = sum(1 for f in visible if is_model_file(f))
         self.all.append(_Folder(path, SIDECAR_NAME in files, GROUP_RECORD_NAME in files, count, len(visible) - count,
-                                subfolders, sorted(noted.intersection(files), key=str.casefold)))
+                                subfolders, sorted((f for f in visible if is_zip(f)), key=str.casefold), sorted(noted.intersection(files), key=str.casefold)))
         return True
 
     @property
@@ -445,7 +441,7 @@ class _Layout:
     def by_kind(self, path: Path) -> Reason | None:
         """CLN-25: sub-folders named after kinds of files, without records or with models among them."""
         found = self.parts.get(path, [])
-        if len(found) < 2 or not all(_KINDS.search(p.name) for p in found) or path in self.separate:
+        if not named_after_kinds(p.name for p in found) or path in self.separate:
             return None
         if path not in self.over_records:
             return Reason.KINDS
@@ -455,11 +451,18 @@ class _Layout:
         return Reason.MODELS
 
 
+def named_after_kinds(names: Iterable[str]) -> bool:
+    """CLN-25: several sub-folders with these names may belong to one model."""
+    found = list(names)
+    return len(found) > 1 and all(_KINDS.search(name) for name in found)
+
+
 class _Scan:
     """Decides for every folder, from the top down, what it is and what there is to report or to ask."""
 
-    def __init__(self, root: Path, top: Path | None):
+    def __init__(self, root: Path, top: Path | None, archives: bool):
         self.root = root
+        self.archives = archives
         self.folders = _Folders(root, top)
         self.layout = _Layout(self.folders)
         self.asked: set[Path] = set()  # nothing in these is looked at until the user has answered
@@ -487,8 +490,13 @@ class _Scan:
         self.result.questions.sort(key=lambda q: _path_order(q.path))
         return self.result
 
-    def _report(self, kind: ProblemKind, path: Path, detail: str = "", fix: str = "") -> None:
-        self.result.problems.append(Problem(kind, path, detail, fix))
+    def _report(self, kind: ProblemKind, path: Path, detail: str = "", fix: str = "",
+                archives: Iterable[str] = (), to_unpack: Iterable[str] = ()) -> None:
+        self.result.problems.append(Problem(kind, path, detail, fix, list(archives), list(to_unpack)))
+
+    def _to_unpack(self, folder: _Folder) -> list[str]:
+        """ZIP-10, ZIP-16, ZIP-19: the archives directly in the folder that can be unpacked and have a model file."""
+        return [name for name in folder.archives if look_into(folder.path / name).flaw is None] if self.archives else []
 
     def _ask(self, path: Path, reason: Reason) -> None:
         (self.undecided if reason is Reason.MODELS else self.asked).add(path)
@@ -514,7 +522,8 @@ class _Scan:
     def _library_folder(self, folder: _Folder) -> None:
         if count := folder.model_files + folder.other_files:
             self._report(ProblemKind.LOOSE_FILES, folder.path, plural(count, "file"),
-                         CREATE_MODELS if folder.model_files else "")  # FIX-01
+                         CREATE_MODELS if folder.model_files else "",  # FIX-01
+                         folder.archives, self._to_unpack(folder))
 
     def _group(self, folder: _Folder) -> None:
         path = folder.path
@@ -576,8 +585,12 @@ class _Scan:
         elif kind:
             self._ask(path, kind)
         elif folder.other_files:
-            self._report(ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES, path,
-                         plural(folder.other_files, "file"))
+            to_unpack = self._to_unpack(folder)
+            if to_unpack and path not in layout.over_units and path not in layout.over_records:
+                self._ask(path, Reason.ARCHIVES)
+            else:
+                self._report(ProblemKind.LOOSE_FILES if folder.subfolders else ProblemKind.ONLY_OTHER_FILES, path,
+                             plural(folder.other_files, "file"), archives=folder.archives, to_unpack=to_unpack)
         elif not folder.subfolders and not folder.ignored:
             self._report(ProblemKind.EMPTY_FOLDER, path, fix=DELETE_FOLDER)  # FIX-02
 
@@ -592,13 +605,14 @@ class _Scan:
                 self._report(ProblemKind.GROUP_WITHOUT_MEMBERS, group.directory)  # GRP-26
 
 
-def scan_library(root: Path, top: Path | None = None) -> ScanResult:
+def scan_library(root: Path, top: Path | None = None, archives: bool = False) -> ScanResult:
     """Read the library: models (directories with a sidecar), groups (folders with a group record),
     candidates for adoption (directories with model files but no sidecar, ADD-01, ADD-02) and
     everything to report (ADD-07), at any depth (CAT-01, DEP-04). Only reads. With top, a folder below root,
-    only that folder and what is in it."""
+    only that folder and what is in it. With archives, those that could be unpacked are looked for (ZIP-10, ZIP-19);
+    an import does not ask about them (Q-523)."""
     check_root(root)
-    return _Scan(root, top).run()
+    return _Scan(root, top, archives).run()
 
 
 def category_path(root: Path, directory: Path) -> tuple[str, ...]:
@@ -693,7 +707,7 @@ class Library:
         (Q-438). What an interrupted import left is removed (ADD-45)."""
         if adopt:
             remove_leftovers(self.root)
-        result = scan_library(self.root)
+        result = scan_library(self.root, archives=True)
         if within is not None:
             result.candidates = [p for p in result.candidates if any(p == f or f in p.parents for f in within)]
         report = AdoptionReport(not_adoptable=result.not_adoptable)
@@ -712,7 +726,7 @@ class Library:
                         report.removed_groups.append(group.record.title)
                 except OSError:
                     pass  # stays, and is reported as a group without members
-            result = scan_library(self.root)
+            result = scan_library(self.root, archives=True)
         if adopt:
             report.gained = self._name_sub_folder_parts(result.models, set(report.adopted))
         self.models = sorted(result.models, key=lambda m: _sort_key(m.record.title))

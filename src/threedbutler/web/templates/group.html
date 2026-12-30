@@ -36,6 +36,7 @@
 
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% for level, message in messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# ZIP-20 #}
 
   <div class="model-keywords">{# GRP-13: as on a model's page; the members' keywords, not editable (KWO-09) #}
     {{ category_path(group, "group") }}{# TRL-05; GRP-17: with all members #}

@@ -7,12 +7,13 @@ from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..folder_fixes import FixError, create_model_folders, delete_empty_folder, plan_model_folders
-from ..ignoring import ask_again
+from ..ignoring import ask_again, ignore_files
 from ..library import CREATE_MODELS, DELETE_FOLDER, LibraryNotFound
 from ..settings import SettingsError
-from ..text import inner_path, plural
+from ..text import inner_path, listed, plural
 from .addresses import local_target
 from .context import LibraryDep, Web, WebDep
+from .splitting import SEE_SETTINGS
 
 router = APIRouter()
 
@@ -35,6 +36,18 @@ def create_confirmation(library, problem) -> str:
     if len(plan) == 1:
         return f"Create the model folder {parts[0]} in {where}?"
     return f"Create {plural(len(plan), 'model folder')} in {where}: {'; '.join(parts)}?"
+
+
+def ignore_confirmation(library, problem) -> str:
+    """ZIP-22, FIX-04."""
+    them = "it" if len(problem.archives) == 1 else "them"
+    return (f"Ignore {listed(problem.archives)} in {problem_label(library, problem)}? 3D Butler neither shows nor reports "
+            f"{them} any more.{SEE_SETTINGS}")
+
+
+def ignored_text(count: int) -> str:
+    """ZIP-21, ZIP-22, CLN-29."""
+    return f"{plural(count, 'archive')} {'is' if count == 1 else 'are'} ignored now.{SEE_SETTINGS}"
 
 
 def empty_folders(library) -> list:
@@ -93,6 +106,15 @@ def delete_all_empty(library) -> Messages:
     return ([("notice", f"Deleted {plural(deleted, 'empty folder')}.")] if deleted else []) + refused
 
 
+def ignore_archives(library, problem) -> Messages:
+    """ZIP-22."""
+    try:
+        ignore_files(problem.path, problem.archives)
+    except OSError as exc:
+        return [("warning", f"The archives in {problem_label(library, problem)} could not be ignored: {exc.strerror or exc}")]
+    return [("notice", ignored_text(len(problem.archives)))]
+
+
 def is_noted(library, key: str, name: str, separate: bool) -> bool:
     """The list on the page shows this note: a folder kept separate, or an ignored file or folder."""
     if separate:
@@ -120,7 +142,9 @@ async def problems_fix(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
     action, key = str(form.get("action", "")), str(form.get("path", ""))
     target = local_target(str(form.get("next", "")))
-    problem = {inner_path(p.path, library.root): p for p in library.problems}.get(key)
+    here = [p for p in library.problems if inner_path(p.path, library.root) == key]
+    problem = here[-1] if here else None
+    with_archives = next((p for p in here if p.archives), None)
     note = (key, str(form.get("name", "")), form.get("kind") == "separate")
     messages: Messages
     concerned: list[Path] = []  # new folders are adopted only there (Q-438)
@@ -133,6 +157,8 @@ async def problems_fix(request: Request, web: WebDep, library: LibraryDep):
         messages = delete_folder(library, problem)
     elif action == "delete-empty-all" and empty_folders(library):
         messages = delete_all_empty(library)
+    elif action == "ignore-archives" and with_archives:
+        messages = ignore_archives(library, with_archives)
     elif action == "ask-again" and is_noted(library, *note):
         messages, concerned = await forget_note(library, *note)
     else:

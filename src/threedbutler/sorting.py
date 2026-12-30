@@ -1,11 +1,11 @@
 """"What is this folder?" (CLN-02, CLN-03): look() gathers what the page shows about an unclear folder, answer() does what
 the user chose. No answer here moves a file; "Several models" for a folder with files of its own goes through
-splitting.py."""
+splitting.py, and the answers for a folder of ZIP archives through archive_folders.py."""
 
 import hashlib
 import os
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .discovery import new_record
@@ -16,8 +16,10 @@ from .library import FileEntry, Question, Reason, list_files, model_files
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, now_iso, read_sidecar, write_sidecar
 from .splitting import take_back
 from .subfolders import in_sub_folder, moved_info, set_part_names
+from .zipfiles import Archive, is_zip, look_into
 
 ONE, SEVERAL, GROUP, IGNORE = "one", "several", "group", "ignore"  # CLN-03
+UNPACK = "unpack"  # ZIP-12
 
 # Replaceable in tests to simulate failures (CLN-08).
 _write_model = write_sidecar
@@ -44,11 +46,13 @@ class FolderView:
     record: ModelRecord | None  # the folder's own (Reason.INNER_MODEL)
     answers: list[str]
     stamp: str  # identifies what the page was made from
+    in_group: bool = False
+    archives: list[Archive] = field(default_factory=list)  # Reason.ARCHIVES: all of them (ZIP-11, ZIP-16)
 
     @property
     def preselected(self) -> str:
         """CLN-04, Q-335."""
-        return "" if self.question.reason is Reason.OWN_FILES else ONE
+        return "" if self.question.reason in (Reason.OWN_FILES, Reason.ARCHIVES) else ONE
 
 
 def _title(directory: Path, read: Callable) -> str:
@@ -99,7 +103,15 @@ def look(root: Path, question: Question, strict: bool = True) -> FolderView:
         answers = [ONE, SEVERAL, *(a for a in answers if a == GROUP)]
     else:
         answers.append(IGNORE)
-    return FolderView(question, own, folders, members, models, groups, record, answers, digest.hexdigest())
+    archives = []
+    if question.reason is Reason.ARCHIVES:
+        archives = [look_into(top / f.name) for f in own if is_zip(f.name)]
+        if len(archives) == 1:  # ZIP-12
+            answers = [UNPACK, IGNORE]
+        else:  # ZIP-13, CLN-26
+            answers = [ONE, IGNORE] if in_group else [ONE, SEVERAL, GROUP, IGNORE]
+    return FolderView(question, own, folders, members, models, groups, record, answers, digest.hexdigest(), in_group,
+                      archives)
 
 
 def losses(view: FolderView, what: str) -> list[str]:
@@ -124,12 +136,14 @@ def answer(root: Path, question: Question, what: str, label: str, seen: str) -> 
             raise FolderChanged(f"{folder.name} has changed since the page was opened. Nothing was changed.")
         if what not in view.answers:
             raise AnswerRefused(f"This answer is not possible for {folder.name}. Nothing was changed.")
+        if question.reason is Reason.ARCHIVES and what != IGNORE:
+            raise AnswerRefused(f"The archives in {folder.name} have to be unpacked. Nothing was changed.")
         if what == ONE and question.reason is Reason.MODELS:
             raise AnswerRefused(f"The models in {folder.name} have to be combined. Nothing was changed.")
         if what == ONE:
-            _one_model(view, label, undo)
+            make_one_model(view, label, undo)
         elif what == GROUP:
-            _group(view, label, undo)
+            make_group(view, label, undo)
         elif what == IGNORE:
             ignore_folder(folder)
         elif question.reason in (Reason.KINDS, Reason.MODELS):
@@ -149,7 +163,7 @@ def remove_record(path: Path, undo: list[Callable[[], None]], remove: Callable) 
     undo.append(lambda: path.write_bytes(content))
 
 
-def _one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
+def make_one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
     """One record; the sub-folders become parts (SUB-01). The inner records go, so that nothing is a model in
     a model (CLN-07)."""
     folder = view.question.path
@@ -177,17 +191,19 @@ def _one_model(view: FolderView, label: str, undo: list[Callable[[], None]]) -> 
         remove_record(inner / GROUP_RECORD_NAME, undo, _remove)
 
 
-def _group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
+def make_member(folder: Path, label: str, undo: list[Callable[[], None]]) -> None:
+    record = new_record(folder, label)
+    set_part_names(record, (f.name for f in model_files(folder)))
+    undo.append(lambda: (folder / SIDECAR_NAME).unlink(missing_ok=True))
+    _write_model(folder, record)
+
+
+def make_group(view: FolderView, label: str, undo: list[Callable[[], None]]) -> None:
     """A group record; each direct sub-folder with model files is a member, with its own details if it has any."""
     folder = view.question.path
     for name in view.members:
-        member = folder / name
-        if (member / SIDECAR_NAME).is_file():
-            continue
-        record = new_record(member, label)
-        set_part_names(record, (f.name for f in model_files(member)))
-        undo.append(lambda path=member / SIDECAR_NAME: path.unlink(missing_ok=True))
-        _write_model(member, record)
+        if not (folder / name / SIDECAR_NAME).is_file():
+            make_member(folder / name, label, undo)
     group = GroupRecord.new(view.record.title if view.record else folder.name)
     if view.record:
         group.description, group.preview_file = view.record.description, view.record.preview_file

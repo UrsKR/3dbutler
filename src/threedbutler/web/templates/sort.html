@@ -2,10 +2,11 @@
 {% block title %}What is this folder? - 3D Butler{% endblock %}
 {# CLN-02 to CLN-04, CLN-07: one unclear folder at a time #}
 {% macro names(items, count) %}{{ items[:count]|join(", ") }}{% if items|length > count %} and {{ items|length - count }} more{% endif %}{% endmacro %}
-{% macro choice(value, title) %}
-<label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if chosen == value %} checked{% endif %}{% if losses(view, value) %} data-dialog-first="/sort/confirm?path={{ key|urlencode }}&amp;answer={{ value }}"{% endif %}>
-  <span><strong>{{ title }}</strong><span class="hint">{{ caller() }}</span></span></label>
+{% macro choice(value, title, refused="") %}
+<label class="sort-choice"><input type="radio" name="answer" value="{{ value }}"{% if refused %} disabled{% elif chosen == value %} checked{% endif %}{% if losses(view, value) %} data-dialog-first="/sort/confirm?path={{ key|urlencode }}&amp;answer={{ value }}"{% endif %}>
+  <span><strong>{{ title }}</strong><span class="hint">{{ caller() }}</span>{% if value == "group" and view.archives %}<span class="hint group-refused" data-group-refused{% if not refused %} hidden{% endif %}>{{ refused or "" }}</span>{% endif %}</span></label>
 {% endmacro %}
+{% from "_archives.html" import archive_table, delete_choice, room, status %}
 {% block content %}
 <section class="narrow sort-page"{% if view %} data-keys{% endif %}>
   {% for level, message in messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}
@@ -18,8 +19,10 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p>{% if reason == "OWN_FILES" %}It has model files of its own and also sub-folders with model files.
     {%- elif reason == "KINDS" %}Its sub-folders are named after kinds of files, so they may belong to one model.
+    {%- elif reason == "ARCHIVES" %}It only has {{ "a ZIP archive with models in it" if view.archives|length == 1 else "ZIP archives with models in them" }}, no model files of its own.
     {%- elif reason == "MODELS" %}It holds models that are named after kinds of files, so they may be one model. They stay in the library until you decide.
     {%- else %}It is a model and contains other models, which are not shown at the moment.{% endif %}</p>
+  {% if reason == "ARCHIVES" %}{% include "_sort_archives.html" %}{% else %}
   <dl class="fields">
     {% if view.own %}<dt>{{ view.own|length|plural("file") }}</dt><dd>{{ names(view.own|map(attribute="name")|list, 12) }}</dd>{% endif %}
     <dt>{{ view.folders|length|plural("sub-folder") }} with model files</dt>
@@ -37,6 +40,7 @@
     <div class="buttons decide"><a class="button" href="/" data-cancel>Stop</a> <a class="button" href="/sort?after={{ key|urlencode }}">Later</a>
       <button type="submit" class="primary">Continue</button></div>
   </form>
+  {% endif %}
   {% else %}
   <h1>Unclear folders</h1>
   {% if total %}<p>That was the last one. 3D Butler is still not sure about {{ total|plural("folder") }}.</p>

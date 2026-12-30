@@ -1,6 +1,7 @@
 """Adding completely or not at all (specs/areas/adding.md ADD-45): a new model or group is built in a hidden folder in
 the library, which no scan looks into, and moved to its place when it is complete, with its record."""
 
+import contextlib
 import errno
 import os
 import shutil
@@ -8,7 +9,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 PREFIX = ".3dbutler-import-"
@@ -30,25 +31,32 @@ def remove_leftovers(root: Path) -> None:
                 shutil.rmtree(path, ignore_errors=True)
 
 
-def add_complete(root: Path, plan: Callable[[], tuple[Path, list[Path]]], build: Callable[[Path], object]) -> Path:
-    """build(folder) creates the folder with everything in it; then it is moved to its place. plan() gives the place
-    and the folders that do not exist yet, outermost first, the place included; it is asked again after building,
-    since the library may have changed in the meantime. Returns the place."""
-    name = plan()[0].name
+@contextlib.contextmanager
+def workplace(root: Path) -> Iterator[Path]:
+    """A new hidden folder in the library, which is gone afterwards."""
     remove_leftovers(root)
     with _lock:
         holder = Path(tempfile.mkdtemp(prefix=PREFIX, dir=root))
         _in_use.add(holder)
     try:
+        yield holder
+    finally:
+        shutil.rmtree(holder, ignore_errors=True)
+        with _lock:
+            _in_use.discard(holder)
+
+
+def add_complete(root: Path, plan: Callable[[], tuple[Path, list[Path]]], build: Callable[[Path], object]) -> Path:
+    """build(folder) creates the folder with everything in it; then it is moved to its place. plan() gives the place
+    and the folders that do not exist yet, outermost first, the place included; it is asked again after building,
+    since the library may have changed in the meantime. Returns the place."""
+    name = plan()[0].name
+    with workplace(root) as holder:
         folder = holder / name  # with its final name: one that the system refuses fails before anything is copied
         build(folder)
         target, created = plan()
         _place(folder, target, created[:-1])
         return target
-    finally:
-        shutil.rmtree(holder, ignore_errors=True)
-        with _lock:
-            _in_use.discard(holder)
 
 
 def _place(folder: Path, target: Path, levels: list[Path]) -> None:
@@ -57,7 +65,7 @@ def _place(folder: Path, target: Path, levels: list[Path]) -> None:
         for level in levels:
             level.mkdir()
             made.append(level)
-        _move(folder, target)
+        move(folder, target)
     except BaseException:
         remove_empty(made)
         raise
@@ -72,7 +80,8 @@ def remove_empty(levels: list[Path]) -> None:
             return
 
 
-def _move(folder: Path, target: Path) -> None:
+def move(folder: Path, target: Path) -> None:
+    """A folder or a file to its place, which must be free."""
     # Windows refuses to rename a folder while e.g. a virus scanner reads one of its new files
     waits = [0.2, 0.5, 1.0, 2.0] if sys.platform == "win32" else []
     while True:
@@ -88,7 +97,18 @@ def _move(folder: Path, target: Path) -> None:
                 raise
             break
     try:  # the category is on another disk
-        shutil.copytree(folder, target)
+        if folder.is_dir():
+            shutil.copytree(folder, target)
+        else:
+            shutil.copy2(folder, target)
     except BaseException:
-        shutil.rmtree(target, ignore_errors=True)
+        if folder.is_dir():
+            shutil.rmtree(target, ignore_errors=True)
+        else:
+            target.unlink(missing_ok=True)
         raise
+    if folder.is_dir():
+        shutil.rmtree(folder, ignore_errors=True)
+    else:
+        with contextlib.suppress(OSError):
+            folder.unlink()

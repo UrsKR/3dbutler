@@ -51,6 +51,7 @@ from . import (
     sorting,
     splitting,
     tidying,
+    unpacking,
 )
 from .addresses import path_query
 from .context import PageInstead, Web
@@ -68,7 +69,7 @@ FORM_ENTRIES = 20_000  # files or folders (ADD-61)
 # The first route that fits an address answers it: "/models/new" (adding) comes before "/models/{model_id}" (details).
 AREAS = (overview, folder_problems, settings, guidance, application, categories, grouping, keywords,
          adding, adding_folder, adding_list, groups, details, previews, files, edit_files, fields,
-         tidying, deleting, splitting, sorting, combining)
+         tidying, deleting, splitting, sorting, combining, unpacking)
 
 
 def create_app(config_dir: Path, library_override: Path | None = None,
@@ -136,6 +137,7 @@ def _fill_templates(web: Web) -> None:
         "liveness_interval": 5000,  # LCH-14: milliseconds between checks
         "problem_label": folder_problems.problem_label, "create_label": folder_problems.create_label,
         "create_confirmation": folder_problems.create_confirmation, "empty_folders": folder_problems.empty_folders,
+        "ignore_confirmation": folder_problems.ignore_confirmation,
         "delete_all_confirmation": folder_problems.delete_all_confirmation,
     })
 

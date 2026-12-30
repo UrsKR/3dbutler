@@ -86,6 +86,7 @@ what has changed.
 | Reset view | `rotate-ccw` |
 | Open file | `square-arrow-out-up-right` |
 | Show in file manager | `folder-open` |
+| Unpack a ZIP archive | `package-open` |
 | Tidy name | `broom` |
 | Folder browser: folder above | `folder-up` |
 | Folder browser: folder in the list | `folder` |

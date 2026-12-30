@@ -11,14 +11,24 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .archives import DAMAGED, entries, has_password, is_readable, is_zip
 from .category_paths import label, propose_path
-from .filetypes import is_model_file, model_types_text
+from .filetypes import model_types_text
 from .groups import GROUP_RECORD_NAME
 from .importer import ImportRejected
-from .naming import sanitize_name, unique_name
+from .naming import unique_name
 from .sidecar import SIDECAR_NAME
 from .text import filesize
+from .zipfiles import (
+    DAMAGED,
+    Files,
+    Flaw,
+    entries,
+    flaw_of,
+    folder_around,
+    is_zip,
+    safe_name,
+    without_records,
+)
 
 ASK_ABOVE = 500 * 1024 * 1024  # ADD-71: bytes when unpacked
 
@@ -31,19 +41,19 @@ def is_archive(path: Path) -> bool:
 class Contents:
     """What there is to unpack."""
 
-    files: list[tuple[zipfile.ZipInfo, list[str]]]
+    files: Files
     size: int  # bytes when unpacked
 
 
 def _contents(archive: Path, source: zipfile.ZipFile) -> Contents:
     files = entries(source)
-    for info, _ in files:
-        if has_password(info):
-            raise ImportRejected(f"The archive {archive} has a password. Please unpack it yourself and choose the folder.")
-        if not is_readable(info):
-            raise ImportRejected(f"The archive {archive} is packed in a way that 3D Butler cannot read. Please unpack it "
-                                 "yourself and choose the folder.")
-    if not any(is_model_file(levels[-1]) for _, levels in files):
+    flaw = flaw_of(files)
+    if flaw is Flaw.PASSWORD:
+        raise ImportRejected(f"The archive {archive} has a password. Please unpack it yourself and choose the folder.")
+    if flaw is Flaw.PACKED:
+        raise ImportRejected(f"The archive {archive} is packed in a way that 3D Butler cannot read. Please unpack it "
+                             "yourself and choose the folder.")
+    if flaw is Flaw.NO_MODEL:
         raise ImportRejected(f"The archive {archive} contains no model file ({model_types_text()}).")
     return Contents(files, sum(info.file_size for info, _ in files))
 
@@ -74,10 +84,7 @@ class _Names:
         self.taken: dict[Path, set[str]] = {top: set()}
 
     def _new(self, folder: Path, name: str) -> Path:
-        try:
-            name = sanitize_name(name)
-        except ValueError:
-            name = "unnamed"
+        name = safe_name(name)
         taken = self.taken[folder]
         if name.casefold() in taken:
             name = unique_name(taken, name)
@@ -103,18 +110,19 @@ def _write(source: zipfile.ZipFile, info: zipfile.ZipInfo, target: Path) -> None
         os.utime(target, (moment, moment))
 
 
-def unpack(archive: Path, into: Path) -> Path:
+def unpack(archive: Path, into: Path, in_library: bool = False) -> Path:
     """ADD-63, ADD-68, ADD-69: unpack the archive into a new folder in into, and return the folder that counts as the
-    chosen one. The caller removes what a failure leaves behind."""
+    chosen one. The caller removes what a failure leaves behind. in_library: files of 3D Butler itself are left out
+    (ZIP-17), and the caller has checked what is in the archive."""
     with _reading(archive) as source:
-        files = _contents(archive, source).files
-        top = into / sanitize_name(archive.stem)
+        files = without_records(entries(source)) if in_library else _contents(archive, source).files
+        top = into / safe_name(archive.stem)
         top.mkdir(parents=True)
         names = _Names(top)
         for info, levels in files:
             _write(source, info, names.place(levels))
-    around = {levels[0].casefold() if len(levels) > 1 else None for _, levels in files}
-    return names.folders[(around.pop(),)] if len(around) == 1 and None not in around else top
+    around = folder_around(files)
+    return names.folders[(around.casefold(),)] if around else top
 
 
 def category_of(archive: Path, root: Path) -> str:

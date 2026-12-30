@@ -1,0 +1,30 @@
+{# What is said about ZIP archives before they are unpacked in the library (ZIP-11 to ZIP-20). #}
+
+{# ticks: only the ticked ones are unpacked; folders: the names of the new folders, if they are to be shown #}
+{% macro archive_table(archives, ticks, ticked, folders=none) %}
+<table class="archives">
+  <thead><tr>{% if ticks %}<th><span class="visually-hidden">Unpack</span></th>{% endif %}<th>Archive</th>{% if folders %}<th>New folder</th>{% endif %}<th>Files</th><th>Unpacked</th></tr></thead>
+  <tbody>
+  {% for a in archives %}{% set usable = a.flaw is none or (folders and a.can_be_unpacked) %}
+  <tr>{% if ticks %}<td>{% if usable %}<input type="checkbox" name="archive" value="{{ a.name }}" aria-label="Unpack {{ a.name }}"{% if not folders and not a.direct %} data-not-in-group{% endif %}{% if a.name in ticked %} checked{% endif %}>{% endif %}</td>{% endif %}
+    <td>{{ a.name }}</td>
+    {% if usable %}{% if folders %}<td>{{ folders[loop.index0] }}</td>{% endif %}<td>{{ a.files|length|plural("file") }}</td><td>{{ a.size|filesize }}</td>
+    {% else %}<td colspan="{{ 3 if folders else 2 }}" class="hint">{{ a.flaw.value }} It stays as it is.</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro room(archives, free) %}
+{% set usable = archives|selectattr("can_be_unpacked")|list %}
+<p class="hint">{{ "It needs" if usable|length == 1 else "All together need" }} {{ usable|sum(attribute="size")|filesize }} when unpacked. {{ free|filesize }} are free.</p>
+{% endmacro %}
+
+{# ignored: what is said about ignoring them if they stay (ZIP-21) #}
+{% macro delete_choice(archives, delete, ignored="") %}
+<label class="delete-archives"><input type="checkbox" name="delete" value="1"{% if delete %} checked{% endif %}>
+  <span>{{ "Delete the unpacked archives for good" if archives|length > 1 else "Delete the unpacked archive for good" }}<span class="hint">Without this, {{ "they stay" if archives|length > 1 else "it stays" }} where {{ "they are" if archives|length > 1 else "it is" }}{{ ignored or "." }}</span></span></label>
+{% endmacro %}
+
+{# ZIP-15: unpack.js fills it #}
+{% macro status() %}<p class="hint" role="status" data-unpacking></p>{% endmacro %}

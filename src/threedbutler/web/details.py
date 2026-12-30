@@ -86,6 +86,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
     archive, inside = shown_in_archive(archives, preview) or (None, None)  # ZIP-02
     shown = inside.entry if inside else shown
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
+    messages, web.state.fix_messages = web.state.fix_messages, []  # ZIP-20
     return web.render(request, "model.html", status_code=status_code, model=model, page_guide_due=web.guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # GRP-26
                       asked_for=preview if inside or any(f.name == preview for f in model.files) else None,  # DET-18
@@ -96,7 +97,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
                       short_names=short_names(model.files, names) if has_parts and not labels else {},  # SUB-02
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
-                      error=error, archives=archives, shown_archive=archive, shown_inside=inside,
+                      error=error, messages=messages, archives=archives, shown_archive=archive, shown_inside=inside,
                       shown=None if shows_picture else shown, shown_picture=shown if shows_picture else None,
                       thumbnail_file=source or picture, thumbnail_chosen=chosen,  # PRV-14, PRV-15
                       gcode_pictures=gcode_pictures,

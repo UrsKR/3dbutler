@@ -37,6 +37,7 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
     archive, inside = shown_in_archive(archives, preview) or (None, None)  # ZIP-02
     shown = inside.entry if inside else shown
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
+    messages, web.state.fix_messages = web.state.fix_messages, []  # ZIP-20
     members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                for m in group.member_models]
     # PNF-02: per member, and the group's own files like a member (Q-284)
@@ -46,7 +47,7 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
                    for name, part in shown_part_names(m.files, m.record.file_info).items()}
     blocks = print_blocks(group.directory, [*group.files, *(f for _, found in members for f in found)])
     return web.render(request, "group.html", labels=labels, print_blocks=blocks,
-                      archives=archives, shown_archive=archive, shown_inside=inside,
+                      messages=messages, archives=archives, shown_archive=archive, shown_inside=inside,
                       tidy=tidy_names(group.directory, group.record), tidied_along=tidied_along(group.directory),  # GRP-16
                       status_code=status_code, group=group, members=members, error=error,
                       category_paths=path_choices(library),  # DEP-16

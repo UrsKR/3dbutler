@@ -42,7 +42,7 @@ licenses. 3D Butler knows which is which, shows what it can and hands every file
 | FIL-02 | The kind of a file depends only on its extension, ignoring case, as in the table. The filter of the overview offers each short name once, then "Image files" for all types of images together, then "Archives" (ZIP-09), then "Other files" for the rest. | Must |
 | OTH-05 | A folder becomes a model only if it has a model file. A folder with other files only does not. | Must |
 | FIL-04 | The file list shows name, format, size and date of the last change of every file. | Must |
-| OTH-04 | 3D Butler never changes the content of a file. ZIP files in the library are not unpacked; what is in an archive can be added as models of their own (ADD-31). | Must |
+| OTH-04 | 3D Butler never changes the content of a file. ZIP files in the library are only unpacked when the user says so (area "Sorting out folders", ZIP-10 to ZIP-20); the archive itself stays as it is or is deleted (ZIP-18). | Must |
 
 ### Opening
 
@@ -71,16 +71,17 @@ When these pictures are shown, and which one becomes the thumbnail, is part of t
 
 ### ZIP archives
 
-They can also be added like folders: area "Adding and importing", ADD-31.
+They can also be added like folders (area "Adding and importing", ADD-31) and unpacked in the library (area "Sorting out folders", ZIP-10 to
+ZIP-22). This section is about looking into them.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ZIP-01 | In the file list of a model or group, the row of a ZIP file has a button with the number of files in it. It opens and closes a list of these files with path, format and size, sorted by path. At first, it is closed, unless one of its files is in the view. | Must |
-| ZIP-02 | 3D files and images in the list have "Preview", which shows them in the view as if they were in the folder. The limit of 300 MB (PRV-07) holds for the size of the unpacked file. There are no other actions for files in an archive. | Must |
+| ZIP-02 | 3D files and images in the list have "Preview", which shows them in the view as if they were in the folder. The limit of 300 MB (PRV-07) holds for the size of the unpacked file. There are no other actions for single files in an archive. | Must |
 | ZIP-05 | If an archive is damaged or cannot be read, its row says so instead of the number, and the page works all the same. If files in it have a password, they are listed without "Preview", and the list says why. The same goes for files that are packed in a way 3D Butler cannot read. | Must |
 | ZIP-06 | However large an archive is, its list appears without reading the whole file. | Must |
 | ZIP-07 | Hidden files, system files (LIB-18) and the folder `__MACOSX`, in which macOS keeps its own data, are neither listed nor counted. | Should |
-| ZIP-08 | Nothing is written into the library, and the archive is not changed (OTH-04). | Must |
+| ZIP-08 | For this, nothing is written into the library, and the archive is not changed (OTH-04). | Must |
 | ZIP-09 | The filter of the overview offers "Archives" after "Image files", for models and groups with a file of the type ZIP, 7z or RAR. These no longer count as "Other files" there (FIL-02). | Must |
 
 ## Acceptance criteria
@@ -129,7 +130,7 @@ They can also be added like folders: area "Adding and importing", ADD-31.
 ## Decisions
 
 - **An archive with many models stays one model with a list** (Q-238, user, 2026-12-30). Whoever wants single models imports it (ADD-31).
-- **A folder that only has ZIP files** (Q-234, user, 2026-12-30) is no model yet (OTH-05). SPEC-073 will offer to unpack them there.
+- **A folder that only has ZIP files** (Q-234, user, 2026-12-30) is no model yet (OTH-05). 3D Butler offers to unpack them there (ZIP-10).
 - **Search and filters do not look into archives** (Q-235, user, 2026-12-30). Whoever filters by "STL" wants files that can be opened. The search
   does not find the names of ordinary files either.
 - **Files in archives never become the thumbnail.**
@@ -143,7 +144,7 @@ They can also be added like folders: area "Adding and importing", ADD-31.
 
 ## Out of scope
 
-- Changing archives, and opening single files in them with other programs. Unpacking them in the library: SPEC-073 (roadmap).
+- Changing archives, and opening single files in them with other programs. Unpacking them in the library: area "Sorting out folders".
 - The contents of 7z and RAR files (Q-237): Python cannot read them without further libraries.
 - Archives inside archives; pictures stored in CAD and G-code files inside an archive.
 - Converting files, or noting which file was made from which.

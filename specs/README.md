@@ -47,7 +47,7 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking ZIP archives in the library | Step 27c |
+| [SPEC-074](SPEC-074-adoption-hint.md) | A lasting hint about models that are not adopted yet | Step 27d |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Step 29 |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements | Step 31 |
@@ -70,7 +70,7 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, SPEC-065 and SPEC-067 to SPEC-072 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, SPEC-065 and SPEC-067 to SPEC-073 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -130,6 +130,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, S
 | SPEC-070 | [Overview](areas/overview.md) |
 | SPEC-071 | [Categories](areas/categories.md); [Keywords](areas/keywords.md); [Overview](areas/overview.md) |
 | SPEC-072 | [Settings, start, window](areas/settings.md) |
+| SPEC-073 | [Sorting out folders](areas/sorting.md) |
 
 Withdrawn, never built or removed again:
 

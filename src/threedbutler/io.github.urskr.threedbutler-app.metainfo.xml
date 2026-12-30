@@ -28,6 +28,14 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.4" date="2026-12-30">
+      <description>
+        <ul>
+          <li>Folders that only have ZIP archives can be unpacked and become a model, a group or separate models</li>
+          <li>ZIP archives next to models, and those of a model or group, can be unpacked, too</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.3" date="2026-12-30">
       <description>
         <ul>

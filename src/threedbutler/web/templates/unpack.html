@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_archives.html" import archive_table, delete_choice, room, status %}
+{% set single = archives|length == 1 %}
+{% block title %}Unpack {{ archives[0].name if single else "archives" }} - 3D Butler{% endblock %}
+{# ZIP-19, ZIP-20: before archives next to models, or one of a model or group, are unpacked #}
+{% block content %}
+<section class="narrow" data-keys>
+  <h1>Unpack {{ archives[0].name if single else archives|length|plural("archive") }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>{% if becomes == "part" %}The content goes into a new folder in the model &ldquo;{{ title }}&rdquo;, next to the archive, and belongs to the model.
+    {%- elif becomes == "member" %}The content goes into a new folder in the group &ldquo;{{ title }}&rdquo;, which becomes a new member.
+    {%- else %}{{ "The content" if single else "Each ticked archive" }} {{ "goes into" if single else "gets" }} a new folder in {{ title }}, which becomes a model. If it is not clear what is in it, you are asked about it afterwards.{% endif %}</p>
+  <form method="post" action="{{ action }}" class="form" data-unpack>
+    <input type="hidden" name="stamp" value="{{ stamp }}">
+    {{ archive_table(archives, not single, ticked, folders) }}
+    {{ room(archives, free) }}
+    {{ delete_choice(archives, delete, ", and 3D Butler ignores " ~ ("it" if single else "them") ~ " from then on." if becomes == "model" else "") }}
+    {{ status() }}
+    <div class="buttons decide">
+      <a class="button" href="{{ back }}" data-cancel autofocus>Cancel</a>
+      <button type="submit" class="primary">Unpack</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

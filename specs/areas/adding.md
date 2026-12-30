@@ -236,7 +236,7 @@ ZIP archives:
 - A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
   the models of the library or the folders of one list, and when files are added to a model.
 - ZIP archives inside a chosen folder or in another archive (Q-523): they are treated as other files. Unpacking those that are in the
-  library already is SPEC-073 (roadmap step 27c).
+  library already: area "Sorting out folders", ZIP-10 to ZIP-22.
 - Asking for the password of an archive. Other formats, e.g. 7z and RAR (Q-237).
 - Dropping files elsewhere on the window (ADD-30, see `specs/deferred.md`).
 - Moving instead of copying, watching folders, importing from the internet.

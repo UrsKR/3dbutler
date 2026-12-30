@@ -1,0 +1,34 @@
+{# ZIP-11 to ZIP-14, ZIP-18: a folder that only has ZIP archives #}
+{% set single = view.archives|length == 1 %}
+{% set in_archives = view.archives|map(attribute="name")|list %}
+{% set others = view.own|map(attribute="name")|reject("in", in_archives)|list %}
+{% set ticked_archives = view.archives|selectattr("name", "in", ticked)|list %}
+<form method="post" action="/sort" class="form sort-form" data-unpack>
+  <input type="hidden" name="path" value="{{ key }}"><input type="hidden" name="stamp" value="{{ view.stamp }}">
+  {{ archive_table(view.archives, not single, ticked) }}
+  {{ room(view.archives|selectattr("flaw", "none")|list, free) }}
+  {% if others %}<p class="hint">Other files in the folder, which stay as they are: {{ names(others, 12) }}</p>{% endif %}
+  {% if single %}
+  <p>The content of the archive goes directly into the folder. {% if outcome == "model" %}The folder then becomes a model.
+    {%- elif outcome == "question" %}It could be one or several models, so 3D Butler asks what the folder is afterwards.
+    {%- else %}The folder then is a level of a category, and the folders with model files in it become models.{% endif %}</p>
+  {% else %}
+  <p>Each ticked archive gets a folder of its own in this folder. What are they together?</p>
+  <fieldset><legend class="visually-hidden">What is this folder?</legend>
+    {% call choice("one", answer_names.one) %}The unpacked folders become parts of the model.{% endcall %}
+    {% if "several" in view.answers %}
+    {% call choice("several", answer_names.several) %}Each unpacked folder becomes a model. If it is not clear what one of them is, you are asked about it afterwards.{% endcall %}
+    {% set deeper = ticked_archives|rejectattr("direct")|map(attribute="name")|list %}
+    {% call choice("group", answer_names.group, "Not possible with " ~ names(deeper, 3) ~ ". To form a group, every archive needs model files directly in its folder." if deeper else "") %}Each unpacked folder becomes a member.{% endcall %}
+    {% endif %}
+    {% call choice("ignore", "Ignore and don't ask again") %}Nothing is unpacked. 3D Butler neither shows nor reports the folder, and everything in it is left alone.{% endcall %}
+  </fieldset>
+  {% endif %}
+  {{ delete_choice(view.archives, delete, (", and 3D Butler ignores it from then on." if outcome == "category" else "") if single else
+    ". With separate models, 3D Butler ignores them from then on." if "several" in view.answers else "") }}
+  {{ status() }}
+  <div class="buttons decide"><a class="button" href="/" data-cancel>Stop</a> <a class="button" href="/sort?after={{ key|urlencode }}">Later</a>
+    {% if single %}<button type="submit" name="answer" value="unpack" class="primary">Unpack</button>
+    <button type="submit" name="answer" value="ignore" class="aside">Ignore and don't ask again</button>
+    {% else %}<button type="submit" class="primary">Continue</button>{% endif %}</div>
+</form>

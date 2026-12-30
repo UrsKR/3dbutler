@@ -6,10 +6,18 @@ were not there."""
 import json
 from pathlib import Path
 
-from .sidecar import SCHEMA_VERSION, write_json
+from .groups import GROUP_RECORD_NAME
+from .sidecar import SCHEMA_VERSION, SIDECAR_NAME, write_json
 
 IGNORE_NAME = "3dbutler-ignore.json"
+RECORD_NAMES = {SIDECAR_NAME, GROUP_RECORD_NAME, IGNORE_NAME}
 _FOLDER, _SEPARATE = "folder", "separate"
+
+
+def is_record_name(name: str) -> bool:
+    """A file added under this name would act as a file of 3D Butler itself (Q-427); LIB-05 cleans names, and most
+    systems ignore case."""
+    return name.strip(" .").casefold() in RECORD_NAMES
 
 
 def _read(directory: Path) -> dict:

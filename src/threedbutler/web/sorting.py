@@ -7,7 +7,15 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
+from ..archive_folders import (
+    NothingChosen,
+    answer_archives,
+    delete_archives,
+    free_room,
+    outcome,
+)
 from ..filetypes import is_model_file
+from ..ignoring import kept_separate
 from ..library import Question, Reason
 from ..sidecar import SIDECAR_NAME
 from ..sorting import GROUP as MAKE_GROUP
@@ -15,7 +23,9 @@ from ..sorting import (
     IGNORE,
     ONE,
     SEVERAL,
+    UNPACK,
     AnswerRefused,
+    FolderChanged,
     look,
     losses,
 )
@@ -33,6 +43,7 @@ from ..splitting import (
 from ..splitting import stamp as split_stamp
 from ..text import inner_path
 from .context import LibraryDep, Web, WebDep
+from .folder_problems import ignored_text
 from .splitting import (
     SEE_SETTINGS,
     dissolved,
@@ -43,6 +54,7 @@ from .splitting import (
 )
 
 router = APIRouter()
+TO_SPLIT = (Reason.OWN_FILES, Reason.INNER_MODEL)  # the files are split first (CLN-03)
 
 
 def questions_of(library) -> dict[str, Question]:
@@ -55,15 +67,20 @@ def order(key: str) -> list[str]:
 
 
 def sort_page(web: Web, request: Request, library, key: str | None, status_code: int = 200, error: str | None = None,
-              chosen: str | None = None):
-    """CLN-02: the question about the folder, or the end of the list."""
+              chosen: str | None = None, ticked: list[str] | None = None, delete: bool = False):
+    """CLN-02: the question about the folder, or the end of the list. ticked and delete: what was chosen for its archives
+    before; None is the proposal (ZIP-13)."""
     questions = questions_of(library)
     view = look(library.root, questions[key]) if key else None
     messages, web.state.fix_messages = web.state.fix_messages, []
     keys = list(questions)
+    archives = {}
+    if view and view.archives:
+        archives = {"ticked": [a.name for a in view.archives if a.flaw is None] if ticked is None else ticked, "delete": delete,
+                    "free": free_room(view.question.path), "outcome": outcome(view)}
     return web.render(request, "sort.html", status_code=status_code, library=library, key=key, view=view, error=error,
                       messages=messages, total=len(keys), position=keys.index(key) + 1 if key else 0,
-                      chosen=view.preselected if view and chosen is None else chosen, losses=losses)
+                      chosen=view.preselected if view and chosen is None else chosen, losses=losses, **archives)
 
 
 @router.get("/sort")
@@ -86,19 +103,23 @@ async def sort_post(request: Request, web: WebDep, library: LibraryDep):
     questions = questions_of(library)
     if key not in questions:
         return web.render(request, "not_found.html", status_code=404)
+    archives = questions[key].reason is Reason.ARCHIVES
+    ticked, delete = [str(name) for name in form.getlist("archive")] if archives else None, bool(form.get("delete"))
     try:
         view = look(library.root, questions[key])
         if what not in view.answers:
-            return sort_page(web, request, library, key, 400, "Please choose what the folder is.")
+            return sort_page(web, request, library, key, 400, "Please choose what the folder is.", ticked=ticked, delete=delete)
         if what == ONE and view.question.reason is Reason.MODELS:
             return RedirectResponse("/combine?" + urlencode({"path": key}), status_code=303)
-        if what == SEVERAL and view.question.reason not in (Reason.KINDS, Reason.MODELS):
+        if what == SEVERAL and view.question.reason in TO_SPLIT:
             return RedirectResponse("/sort/split?" + urlencode({"path": key}), status_code=303)
         if view.stamp == stamp and losses(view, what) and not form.get("confirmed"):
             return web.render(request, "sort_confirm.html", answer=what, key=key, view=view, lost=losses(view, what))
     except OSError:
         web.state.rescan()
         return RedirectResponse("/sort", status_code=303)
+    if archives and what != IGNORE:
+        return await unpack_and_answer(web, request, library, questions[key], key, what, stamp, ticked, delete)
     try:
         await run_in_threadpool(give_answer, library.root, questions[key], what, library.adoption_label, stamp)
     except AnswerRefused as exc:
@@ -117,6 +138,39 @@ async def sort_post(request: Request, web: WebDep, library: LibraryDep):
     web.state.rescan(adopt=what == SEVERAL, within=[view.question.path])  # its sub-folders are adopted like new folders
     web.prune_thumbnails()
     return RedirectResponse("/sort?" + urlencode({"after": key}), status_code=303)
+
+
+async def unpack_and_answer(web: Web, request: Request, library, question: Question, key: str, what: str, stamp: str,
+                            ticked: list[str], delete: bool):
+    """ZIP-12, ZIP-13, ZIP-18."""
+    folder = question.path
+    try:
+        unpacked, ignored = await run_in_threadpool(answer_archives, library.root, question, what, ticked,
+                                                    library.adoption_label, stamp, not delete)
+    except (AnswerRefused, OSError) as exc:
+        web.state.rescan()
+        fresh, error = web.state.library(), str(exc) if isinstance(exc, AnswerRefused) else f"{folder.name} could not be read."
+        if key not in questions_of(fresh):
+            web.state.fix_messages = [("warning", error)]
+            return RedirectResponse("/sort", status_code=303)
+        if isinstance(exc, FolderChanged):  # the ticks may stand for other archives now
+            return sort_page(web, request, fresh, key, 409, f"{error} Please check the folder again.", what)
+        return sort_page(web, request, fresh, key, 400 if isinstance(exc, NothingChosen) else 409, error, what, ticked, delete)
+    left = await run_in_threadpool(delete_archives, unpacked) if delete else []
+    web.state.rescan(adopt=what in (SEVERAL, UNPACK), within=[folder])
+    web.prune_thumbnails()
+    open_again = key in questions_of(web.state.library())  # ZIP-12: the content is unclear
+    if open_again:
+        text = f"Unpacked {unpacked[0].name}."
+    elif what == ONE or (folder / SIDECAR_NAME).is_file():
+        text = f"{folder.name} is one model now."
+    elif what == MAKE_GROUP:
+        text = f"{folder.name} is a group now."
+    else:
+        text = f"{folder.name} is a category with separate models now."
+        text += f" {ignored_text(len(unpacked))}" if ignored else SEE_SETTINGS if kept_separate(folder) else ""
+    web.state.fix_messages = [("notice", text), *(("warning", reason) for reason in left)]
+    return RedirectResponse("/sort?" + urlencode({"at" if open_again else "after": key}), status_code=303)
 
 
 @router.get("/sort/confirm")
@@ -152,7 +206,7 @@ def folder_to_split(web: Web, request: Request, key: str):
         return None, response
     question = questions_of(library).get(key)
     try:
-        if question and question.reason not in (Reason.KINDS, Reason.MODELS) and SEVERAL in look(library.root, question).answers:
+        if question and question.reason in TO_SPLIT and SEVERAL in look(library.root, question).answers:
             return question.path, None
     except OSError:
         pass

@@ -32,6 +32,7 @@
 
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% for level, message in messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# ZIP-20 #}
 
   <div class="model-keywords">{# INE-12: keyword-panel.js makes the keywords a button #}
     {{ category_path(model, "model") }}{# TRL-05 #}

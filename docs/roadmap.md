@@ -5,11 +5,11 @@ starting a step.
 
 ## Next
 
-Step 27c comes next; its spec is in review. The order can still change.
+Step 27d comes next; its spec is a draft. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 27c | Unpacking ZIP archives in the library: folders that hold nothing else, and archives next to models | SPEC-073 |
+| 27d | A lasting hint about models that are not adopted yet | SPEC-074 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
 | 30 | Editing files directly in the file table of the details page | to be written (Q-377) |
@@ -50,5 +50,6 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 26 | Warning about models that are in the library already, faster import of many folders, adding models on the page of a group, a way back to the search results, the first start as a dialog, the filter in the top bar, pages for categories and keywords, protection against other websites | 1.4.16 to 1.4.22 |
 | 27a | Adding ZIP archives like folders, without unpacking them first | 1.5.2 |
 | 27b | Showing what is in ZIP archives, with previews; a filter for archives | 1.5.3 |
+| 27c | Unpacking ZIP archives in the library: folders that hold nothing else, archives next to models, and those of a model or group | 1.5.4 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.

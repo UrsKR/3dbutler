@@ -5,8 +5,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from .filetypes import is_ignored
+from .ignoring import is_record_name
 from .importer import UploadedFile, _base_name
-from .library import is_record_name
 from .naming import sanitize_name, unique_name
 
 

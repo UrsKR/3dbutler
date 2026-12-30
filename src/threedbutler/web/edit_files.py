@@ -11,8 +11,8 @@ from ..editing import ConcurrentChange, change_part_names, read_field
 from ..files import add_files, left_out
 from ..folder_fixes import plan_member_folders
 from ..groups import forget_member
+from ..ignoring import is_record_name
 from ..importer import UploadedFile
-from ..library import is_record_name
 from ..parts import (
     InvalidPartNames,
     PartChanges,

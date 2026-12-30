@@ -47,6 +47,8 @@
 {% macro file_actions(entry, f, display, badge) -%}
 {% if thumbnail_file and thumbnail_file.name == f.name %}<span class="thumb-badge" role="img" aria-label="{{ badge }}" title="{{ badge }}">{{ picture_icon("check", width=5.5) }}</span>{% endif %}
 {% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}{{ preview_link(f.name, display) }}{% endif %}
+{% set found = archives.get(f.name) %}{# ZIP-20: a member needs a model file (GRP-01) #}
+{% if found and found.can_be_unpacked and (found.has_model_file or not entry.is_group or "/" in f.name) %}<a class="icon-link" href="{{ entry.url }}/unpack?name={{ f.name|urlencode }}" data-dialog aria-label="Unpack {{ display }}" title="Unpack {{ display }}">{{ icon("package-open") }}</a>{% endif %}
 {% if f.name in tidy %}{{ tidy_name(entry.url, f, tidy[f.name], tidied_along.get(f.name)) }}{% endif %}{# TDY-04, TDY-05 #}
 <form method="post" action="{{ entry.url }}/file-action" class="inline">
   <input type="hidden" name="name" value="{{ f.name }}">

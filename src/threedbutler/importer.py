@@ -16,7 +16,8 @@ from .category_paths import parse_levels, resolve_levels
 from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
-from .library import check_root, is_record_name
+from .ignoring import is_record_name
+from .library import check_root
 from .linkfiles import is_link_file, is_web_url, read_link_file
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .placing import add_complete
