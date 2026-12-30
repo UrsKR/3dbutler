@@ -1,7 +1,8 @@
 # Overview
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-443 to Q-448 are in version 1.4.6; the way
-  back to the results in 1.4.18, the selection in the top bar in 1.4.20, the pens in the side bar in 1.4.21)
+  back to the results in 1.4.18, the selection in the top bar in 1.4.20, the pens in the side bar in 1.4.21,
+  the yellow categories there in 1.5.1)
 - Replaces: SPEC-005, SPEC-068, SPEC-070, the pens in the side bar of SPEC-071 and the overview's part of SPEC-018, SPEC-031 and SPEC-059
 - Based on: editing in place (`editing-in-place.md`)
 - Related: categories (DEP-02, DEP-03, DEP-05, TRL-01 to TRL-10); keywords; groups (GRP-04); file types (FIL-02); adding and importing (ADD-09);
@@ -36,6 +37,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 | OVR-04 | The search finds text in title, creator, description, keywords and category (DEP-05), also in the middle of a word and ignoring case. Several words are searched for as typed, not one by one. The result changes while typing. | Must |
 | OVR-19 | The side bar offers the filters in this order: categories (DEP-02), keywords, creator, file types. Behind each is the number of its entries in the whole library, whatever is selected. | Must |
 | OVR-40 | In the side bar, a pen icon behind the heading "Categories" leads to the Categories page (DEP-23) and one behind "Keywords" to the Keywords page (KEY-05), with the tooltips "Manage categories" and "Manage keywords". Each is only there if there is something to manage. | Must |
+| OVR-41 | A category in the side bar turns yellow under the pointer, as a category does elsewhere (INE-04). The selected one stays blue, as everything that is selected. | Must |
 | OVR-05 | Several keywords can be selected; an entry must have all of them. | Must |
 | OVR-08 | Several file types can be selected; an entry must have a file of at least one of them, also in a sub-folder. Offered are the types of FIL-02 that occur in the library. | Must |
 | OWN-04 | "Creator" offers only "Own creations", and only if there are any. | Must |
@@ -119,6 +121,7 @@ A **pure category path** is a trail with nothing but levels of the category and,
 | AC-OVR-32 | OVR-35, OVR-36 | Given a search and a keyword are selected, when "Overview" is chosen in the top bar, then all models are shown, and the top bar has no further entry. |
 | AC-OVR-33 | OVR-38 | Given a keyword of 80 characters and a narrow window, then the top bar stays on one line, and "Add" and the icons can be used. |
 | AC-OVR-34 | OVR-40 | Given a library with categories and keywords, then the pen behind "Categories" leads to the Categories page and the one behind "Keywords" to the Keywords page. Given a library without keywords, then there is no pen for them. |
+| AC-OVR-35 | OVR-41 | Given "Home" is not selected, when the pointer is over it in the side bar, then it turns yellow. Given it is selected, then it is blue, also under the pointer. |
 
 For AC-OVR-21 to AC-OVR-33, the library has "Hook" in Home / Kitchen, an own creation with the keyword "wall", and the group "Shelf"
 in Home with the member "Peg", an own creation, too.

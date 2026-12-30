@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.1" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Categories in the side bar turn yellow under the pointer, like everywhere else</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-12-29">
       <description>
         <ul>

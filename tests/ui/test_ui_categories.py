@@ -488,6 +488,45 @@ def test_group_card_and_escape(page, live_slatwall):
     expect(button).to_be_focused()
 
 
+def room_on_the_left(button):
+    """From the edge of the highlight to the text."""
+    return button.evaluate("""b => { const r = document.createRange(); r.selectNodeContents(b);
+        return Math.round(10 * (r.getBoundingClientRect().left - b.getBoundingClientRect().left)) / 10; }""")
+
+
+def test_room_to_the_left_of_a_category(page, live_trail):
+    """AC-EDT-01 (INE-04): the text itself stays in line with the title above it."""
+    url, _ = live_trail
+    page.goto(f"{url}/models/{HOOK}")
+    button = page.get_by_role("button", name="Change category of Hook")
+    room = room_on_the_left(button)
+    assert room > 3
+    for view, frame in (("grid", ".model-card"), ("list", "td")):
+        page.goto(f"{url}/?view={view}")
+        assert room_on_the_left(button) == room
+        cell = page.locator(frame).filter(has=button).last
+        inside, outside = button.bounding_box(), cell.bounding_box()
+        assert outside["x"] < inside["x"] and inside["x"] + inside["width"] < outside["x"] + outside["width"]
+        if view == "grid":
+            assert abs(inside["x"] + room - cell.locator(".title").bounding_box()["x"]) < .6
+        button.hover()
+        shot(page, f"hover-category-{view}")
+
+
+def test_a_category_in_the_side_bar_under_the_pointer(page, live_trail):
+    """AC-OVR-35 (OVR-41)."""
+    url, _ = live_trail
+    page.goto(url)
+    home = page.locator(".categories").get_by_role("link", name="Home")
+    home.hover()
+    assert style(home, "backgroundColor") == "rgb(255, 243, 214)"
+    shot(page, "hover-side-bar")
+    home.click()
+    expect(home).to_have_attribute("aria-current", re.compile(".+"))
+    home.hover()
+    assert style(home, "backgroundColor") == "rgb(230, 238, 252)"
+
+
 def test_add_category_on_hover(page, live_slatwall):
     """AC-EDT-01 (DEP-19, Q-308)."""
     url, library = live_slatwall

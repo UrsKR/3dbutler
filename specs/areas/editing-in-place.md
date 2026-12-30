@@ -20,7 +20,7 @@ the same wherever this is possible. The areas say what can be changed, which rul
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| INE-04 | A place is highlighted under the pointer: light blue, a category yellow, with a thin gray outline. Nothing moves. | Must |
+| INE-04 | A place is highlighted under the pointer: light blue, a category yellow, with a thin gray outline. The highlight leaves some room to the left of a category, on a card and in the list as much as on a details page. Nothing moves. | Must |
 | INE-12 | Where there is no category, no keyword or no description yet, the place says "Add category", "Add keywords" or "Add description". This is shown while the pointer is over the card, the row or the upper part of the details page, or while the place has the focus. | Must |
 | INE-14 | Over a place, the pointer is a pen. Links, icons and other buttons keep the hand. Where the pen cannot be shown, the hand appears. | Should |
 | INE-15 | With the setting "Force system cursor", the hand of the system is shown in place of the pen. It is off at first. | Must |
@@ -42,7 +42,7 @@ the same wherever this is possible. The areas say what can be changed, which rul
 
 | ID | For | Given / When / Then |
 |----|-----|---------------------|
-| AC-EDT-01 | INE-04, INE-12 | Given a model without category and keywords, then "Add category" and "Add keywords" appear on its card only under the pointer or with the focus. A category under the pointer turns yellow, keywords turn light blue, both with a gray outline, and nothing moves. |
+| AC-EDT-01 | INE-04, INE-12 | Given a model without category and keywords, then "Add category" and "Add keywords" appear on its card only under the pointer or with the focus. A category under the pointer turns yellow, keywords turn light blue, both with a gray outline, and nothing moves. The room to the left of the category is the same on a card, in the list and on the details page. |
 | AC-EDT-02 | INE-31, INE-32, INE-05 | When the user goes to a place with Tab and presses Enter, then its panel is open with the focus in its field. After Esc, nothing is changed, and the place has the focus. |
 | AC-EDT-03 | INE-32 | Given an open panel without changes, when another place is clicked, then only the panel of that place is open. |
 | AC-EDT-04 | INE-33 | Given a changed text in the panel of a field, a category, a level or the name of a keyword, when the user clicks outside, also on another place, then the panel is still open with the text and says "Save or cancel your changes first.", and nothing else happens. Without a change, it closes. |
