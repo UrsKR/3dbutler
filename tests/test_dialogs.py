@@ -7,6 +7,7 @@ from conftest import client_for, make_model
 
 from threedbutler.ignoring import ignore_folder
 from threedbutler.settings import load_settings
+from threedbutler.web.addresses import local_target
 
 ID = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8e40"
 DIALOG = {"X-Dialog": "1"}
@@ -103,3 +104,16 @@ def test_links_that_open_dialogs(lamp_web):
     assert re.search(rf'href="/models/{ID}/group"[^>]* data-dialog', model)
     assert re.search(rf'href="/models/{ID}/delete"[^>]* data-dialog', model)  # INE-11
     assert re.search(r'href="/whats-new"[^>]* data-dialog', model)
+
+
+@pytest.mark.parametrize("target", ["//example.org/x", "/\\example.org/x", "/\t/example.org/x", "/\n/example.org/x",
+                                    "/\r\n/example.org/x", "/\x00/example.org/x", "https://example.org/x", ""])
+def test_only_addresses_of_3d_butler_are_returned_to(target):
+    """DLG-03: browsers leave out tabs and line breaks, and read a backslash as a slash."""
+    assert local_target(target) == "/"
+
+
+def test_addresses_of_3d_butler_are_returned_to():
+    """DLG-03."""
+    for target in ("/", "/settings", "/?cat=Home%2FK%C3%BCche&q=a+b", "/models/1?preview=Base%2Fa.stl"):
+        assert local_target(target) == target

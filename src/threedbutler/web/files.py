@@ -54,8 +54,9 @@ async def choose_thumbnail_file(request: Request, web: WebDep, library: LibraryD
     name = str(form.get("name", ""))
     shown = str(form.get("shown", "")) or name
     grouping = str(form.get("group", "type"))  # DET-18: how the files of a model are grouped
-    gcode_picture_file = name.lower().endswith(".gcode") and stored_picture(entry.directory / name)  # DET-09
-    if name and not ((can_be_thumbnail(name) or gcode_picture_file) and name in {f.name for f in entry.all_files}):
+    known = name in {f.name for f in entry.all_files}  # nothing else is read
+    gcode_picture_file = known and name.lower().endswith(".gcode") and stored_picture(entry.directory / name)  # DET-09
+    if name and not (known and (can_be_thumbnail(name) or gcode_picture_file)):
         return entry_page(web, request, library, entry, 400, f"{name} is not an {preview_types_text()} file or an "
                                                              f"image of this {entry.record.NOUN}.", grouping=grouping)
     try:

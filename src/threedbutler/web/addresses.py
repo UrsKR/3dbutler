@@ -17,8 +17,9 @@ def path_query(path) -> str:
 
 
 def local_target(target: str) -> str:
-    """A path on this server to return to; anything else (other hosts, odd forms) gives the overview."""
-    if target.startswith("/") and not target.startswith(("//", "/\\")) and "\\" not in target:
+    """A path on this server to return to; anything else (other hosts, odd forms) gives the overview. Browsers read a
+    backslash as a slash and leave out tabs and line breaks, so that these could hide a second slash at the start."""
+    if target.startswith("/") and not target.startswith("//") and not any(c == "\\" or ord(c) < 32 for c in target):
         return target
     return "/"
 

@@ -1,7 +1,6 @@
 # Roadmap
 
-Every step goes the same way: spec approved, tests written, built until all tests pass, checked by the user. Claude asks before
-starting a step.
+Every step goes the same way: spec approved, tests written, built until all tests pass, checked by the user. Claude asks before starting a step.
 
 ## Next
 

@@ -24,6 +24,7 @@ from threedbutler.preview import (
     thumbnail_source,
 )
 from threedbutler.sidecar import read_sidecar
+from threedbutler.web import files
 
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 HOOK = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ea1"
@@ -192,6 +193,19 @@ def choose(gcode_client, name, shown=None):
     if shown:
         data["shown"] = shown
     return gcode_client.post(f"/models/{ID}/thumbnail-file", data=data, follow_redirects=False)
+
+
+def test_a_file_outside_the_model_is_not_read(gcode_client, library, monkeypatch):
+    """DET-09: only files of the model are looked into."""
+    client, _ = gcode_client
+    write(library, "outside.gcode", gcode())
+    read = []
+    monkeypatch.setattr(files, "stored_picture", lambda path: read.append(path.name) or b"")
+    for name in ("../../outside.gcode", str(library / "outside.gcode"), "missing.gcode"):
+        assert client.post(f"/models/{ID}/thumbnail-file", data={"name": name}).status_code == 400
+    assert read == []
+    client.post(f"/models/{ID}/thumbnail-file", data={"name": "clip.gcode"})
+    assert "clip.gcode" in read
 
 
 @pytest.fixture
