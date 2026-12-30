@@ -87,7 +87,7 @@ h2 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
 .launcher { margin-top: 2rem; border-top: 1px solid var(--line); }  /* LCH-06 */
 code { font-size: .85em; }
 /* names of files and folders read like the text around them */
-.ignored code, #bulk-status code, .bulk-skipped code, .split-page code, .folder-line code, .details .more-info code {  /* DET-02a */
+.ignored code, .to-adopt code, #bulk-status code, .bulk-skipped code, .split-page code, .folder-line code, .details .more-info code {  /* DET-02a */
   font-family: ui-monospace, monospace;  /* browsers shrink text whose only font is "monospace" */
   font-size: 1em;
 }

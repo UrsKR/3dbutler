@@ -134,10 +134,12 @@ def overview(request: Request, web: WebDep, library: LibraryDep):
 
 @router.get("/adopt")
 def adopt_question(request: Request, web: WebDep, library: LibraryDep):
-    """SET-39: "Adopt" is a rescan."""
+    """SET-39, SET-48: "Adopt" is a rescan. "Not now" leads to the overview on the first start; later it only closes the
+    question."""
     if not library.adoptable:
         return RedirectResponse("/", status_code=303)
-    return web.render(request, "adopt.html", library=library)
+    return web.render(request, "adopt.html", library=library,
+                      leaves=web.guide_due("guide_seen"))
 
 
 @router.post("/rescan")

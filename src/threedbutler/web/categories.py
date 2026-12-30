@@ -102,5 +102,6 @@ async def category_rename_post(request: Request, web: WebDep, library: LibraryFo
     for card in list(library.cards):  # the index is updated without a full rescan; a group with its members
         if card.directory.is_relative_to(old):
             web.state.add(target / card.directory.relative_to(old))
+    library.moved(old, target)
     was, now = ("/".join(folder.relative_to(library.root).parts) for folder in (old, target))
     return JSONResponse({"url": "/categories?" + urlencode({"was": was, "now": now})})

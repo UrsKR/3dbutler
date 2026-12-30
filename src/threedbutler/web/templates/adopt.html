@@ -1,15 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Adopt models - 3D Butler{% endblock %}
-{% block content %}{# SET-39 #}
-{% set count = library.adoptable %}
+{% block content %}{# SET-39, SET-48 #}
+{% set count = library.adoptable|length %}
 <section class="narrow" data-keys>
-  <h1>Adopt the {{ "model" if count == 1 else count|plural("model") }} in this folder?</h1>
+  {% if library.cards %}<h1>Adopt {{ count|plural("new model") }}?</h1>
+  <ul class="to-adopt">{% for folder in library.adoptable[:10] %}<li><code>{{ folder|inner_path(library.root) }}</code></li>{% endfor %}</ul>
+  {% if count > 10 %}<p>and {{ count - 10 }} more</p>{% endif %}
+  {% else %}<h1>Adopt the {{ "model" if count == 1 else count|plural("model") }} in this folder?</h1>{% endif %}
   <p>3D Butler puts a small file with the details, such as title and keywords, into the folder of {{ "the" if count == 1 else "each" }} model.
      Nothing is moved or renamed.</p>
   {% if library.questions %}<p>Afterwards, you can tell 3D Butler about {{ library.questions|length|plural("folder") }} it is not sure about.</p>{% endif %}{# CLN-01 #}
   <form method="post" action="/rescan">
     <input type="hidden" name="next" value="/">
-    <div class="buttons decide"><a class="button" href="/" data-cancel data-leave>Not now</a> <button type="submit" class="primary" autofocus>Adopt</button></div>
+    <div class="buttons decide"><a class="button" href="/" data-cancel{% if leaves %} data-leave{% endif %}>Not now</a> <button type="submit" class="primary" autofocus>Adopt</button></div>
   </form>
 </section>
 {% endblock %}

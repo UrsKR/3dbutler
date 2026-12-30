@@ -46,7 +46,7 @@ a model quickly, without digging through folders. The top bar, which is on every
 | OVR-24 | "Show them" in the message after a rescan (ADD-09) shows only the new models. This stays while the user searches, filters, sorts or changes the view, until "Show all models" is chosen. | Must |
 | OVR-06 | The entries are sorted by title, by the date added or by the date of the last change of their details, the latest first. At first, it is the title. | Should |
 | OVR-09 | Above the entries, the page says how many there are, e.g. "12 models and 1 group". If none matches, it says "No models match.". | Should |
-| OVR-25 | If the library has no models, the page says "There are no models yet." and names "Add", or offers to adopt the models that are there (SET-40). The side bar has no headings for keywords and file types that do not exist. | Should |
+| OVR-25 | If the library has no models, the page says "There are no models yet." and names "Add", or offers to adopt the models that are there (SET-40; for a library with models, see SET-47). The side bar has no headings for keywords and file types that do not exist. | Should |
 | OVR-22 | Search, filters, sorting and view are in the address of the page, so that a bookmark or "Back" shows the same again. | Should |
 
 ### The top bar

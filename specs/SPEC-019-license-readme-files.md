@@ -1,6 +1,6 @@
 # SPEC-019: Showing README and LICENSE file contents
 
-- Status: Draft; roadmap step 29 (user, 2026-12-26); to be refined. Earlier: Deferred (decision 2026-12-13, Q-041: no use case yet)
+- Status: Draft; roadmap step 30 (user, 2026-12-30); to be refined. Earlier: Deferred (decision 2026-12-13, Q-041: no use case yet)
 - Related: SPEC-018, SPEC-036 (license links)
 
 ## Purpose

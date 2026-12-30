@@ -113,6 +113,7 @@
     {% if adopted_filter %}<p class="notice" role="status">Showing the models adopted by the last rescan. <a href="/">Show all models</a></p>{% endif %}{# ADD-09 #}
     {% for level, message in fix_messages %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}{# FIX-05 #}
     {% if library.questions %}{% set open = library.questions|length %}<p class="warning sort-notice" role="status">3D Butler is not sure about {{ open|plural("folder") }}. <a href="/sort">Tell it what {{ "it is" if open == 1 else "they are" }}</a></p>{% endif %}{# CLN-01, CLN-01 #}
+    {% if library.cards and library.adoptable %}{% set new = library.adoptable|length %}<p class="notice adopt-notice" role="status">{{ new|plural("new model") }} {{ "is" if new == 1 else "are" }} not adopted yet. <a href="/adopt" data-dialog>Adopt {{ "it" if new == 1 else "them" }} ...</a></p>{% endif %}{# SET-47 #}
     {% if library.problems %}{# ADD-07: grouped by reason, open right after a rescan; FIX-01 to FIX-03, FIX-06 #}
     <details class="problems" id="problems"{% if rescan or problems_open %} open{% endif %}>
       <summary>{{ library.problems|length|plural("problem") }} found while reading the library</summary>

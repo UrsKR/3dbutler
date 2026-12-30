@@ -1,3 +1,3 @@
 """3D Butler: a locally run manager for 3D printing models."""
 
-__version__ = "1.5.4"
+__version__ = "1.5.5"

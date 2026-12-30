@@ -35,7 +35,7 @@ from .placing import remove_leftovers
 from .settings import unreadable_reason
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar, write_sidecar
 from .subfolders import PART_NAME, set_part_names
-from .text import plural
+from .text import inner_path, plural
 from .zipfiles import is_zip, look_into
 
 
@@ -698,7 +698,7 @@ class Library:
         self.questions: list[Question] = []
         self.separate: list[Path] = []
         self.adoption_label = LABEL
-        self.adoptable = 0  # new folders that a rescan would adopt (SET-39)
+        self.adoptable: list[Path] = []  # new folders that a rescan would adopt (SET-39, SET-47)
         self.refresh()
 
     def refresh(self, adopt: bool = False, within: list[Path] | None = None) -> AdoptionReport:
@@ -708,13 +708,13 @@ class Library:
         if adopt:
             remove_leftovers(self.root)
         result = scan_library(self.root, archives=True)
-        if within is not None:
-            result.candidates = [p for p in result.candidates if any(p == f or f in p.parents for f in within)]
+        to_adopt = [p for p in result.candidates
+                    if within is None or any(p == f or f in p.parents for f in within)]
         report = AdoptionReport(not_adoptable=result.not_adoptable)
         spelling = {k.casefold(): k for m in result.models for k in m.record.keywords}
         self.adoption_label = label = spelling.get(LABEL.casefold(), LABEL)  # KEY-04a
-        if adopt and (result.candidates or result.empty_groups):  # no groups adopted (Q-291)
-            for directory in result.candidates:
+        if adopt and (to_adopt or result.empty_groups):  # no groups adopted (Q-291)
+            for directory in to_adopt:
                 try:
                     report.adopted.append(discovery.adopt(directory, label).id)
                 except (OSError, ValueError) as error:
@@ -735,7 +735,7 @@ class Library:
         self.problems = sorted([*report.failed, *result.problems], key=lambda p: _KIND_ORDER[p.kind])
         self.ignored = result.ignored
         self.questions = result.questions
-        self.adoptable = len(result.candidates)
+        self.adoptable = sorted(result.candidates, key=lambda p: inner_path(p, self.root).casefold())
         self.separate = result.separate
         report.questions = len(result.questions)
         self._by_id = {m.record.id: m for m in self.models}
@@ -807,6 +807,10 @@ class Library:
         for member in sorted(p for p in directory.iterdir() if (p / SIDECAR_NAME).is_file()):
             self.add(member)
         return entry
+
+    def moved(self, old: Path, new: Path) -> None:
+        """SET-48: the folders that are not adopted yet have moved with their category."""
+        self.adoptable = [new / p.relative_to(old) if p.is_relative_to(old) else p for p in self.adoptable]
 
     def remove(self, model_id: str) -> None:
         """A model deleted by 3D Butler leaves the index without a scan (TRS-02)."""

@@ -1,11 +1,12 @@
 # Settings, start, window
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-470 to Q-477 are in version 1.4.10,
-  the first start as a dialog is in 1.4.19, the refusal of requests from other websites in 1.4.22)
-- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039, SPEC-069, SPEC-072
+  the first start as a dialog is in 1.4.19, the refusal of requests from other websites in 1.4.22,
+  the hint about models that are not adopted yet in 1.5.5)
+- Replaces: SPEC-011, SPEC-015, SPEC-016, SPEC-039, SPEC-069, SPEC-072, SPEC-074
 - Based on: `docs/adr/ADR-0002-path-picker.md` (folder browser), `docs/adr/ADR-0004-own-window.md` (window)
-- Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-29); adding and importing
-  (ADD-01, ADD-28, ADD-40, ADD-45, ADD-51 to ADD-53); groups (MEM-09, MEM-16); overview (OVR-25); editing in place (INE-15);
+- Related: library, records and deleting (LIB-01, LIB-11, LIB-12); sorting out folders (CLN-01, CLN-29, FIX-05); adding and importing
+  (ADD-01, ADD-09, ADD-28, ADD-40, ADD-45, ADD-51 to ADD-53); groups (MEM-09, MEM-16); overview (OVR-11, OVR-25); editing in place (INE-15);
   dialogs, appearance, guidance (DLG-01 to DLG-17, APR-01, GDE-01, GDE-07, NEW-02)
 
 ## Purpose
@@ -96,6 +97,15 @@ Second screen after "The folder with your current collection":
 > [ Back ] [ Continue ]
 
 The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models in this folder?" (SET-39).
+
+### Models that are not adopted yet
+
+Folders are adopted only when the user says so (ADD-01). Until then, the overview does not show them, but mentions them.
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| SET-47 | If the library shows models already and there are clear folders that a rescan would adopt, the overview says so, e.g. "2 new models are not adopted yet. Adopt them ...", next to the notice about unclear folders (CLN-01). In a library that shows none, SET-40 applies. | Must |
+| SET-48 | "Adopt them ..." opens the question of SET-39. If the library shows models already, it asks, e.g., "Adopt 2 new models?" and names their folders, up to 10 and then "and 5 more". "Not now" and "Adopt" keep the search and the filters of the overview (OVR-11). | Must |
 
 ### The library folder
 
@@ -210,6 +220,9 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 | AC-SET-44 | RUN-12 | Given a website with a link to 3D Butler, when the user clicks it, then the page with the explanation is shown. Its link leads to the overview, which works as usual. |
 | AC-SET-45 | RUN-13 | Given a website that embeds the overview, then the overview is not shown there. Every page of 3D Butler carries the ban, so that this does not depend on RUN-11. |
 | AC-SET-46 | RUN-14 | Given a request without such a mark, or marked as entered by the user or as coming from 3D Butler itself, then it is answered as before. |
+| AC-SET-47 | SET-47 | Given a collection with the clear folders `Lamp/` and `Figures/Elf/` and the unclear folder `Box/`, when "Not now" is chosen and `Box/` is answered with "One model", then the overview shows "Box" and says that 2 new models are not adopted yet. |
+| AC-SET-48 | SET-48 | Given this overview, when "Adopt them ..." is chosen, then the question names `Lamp` and `Figures/Elf`. After "Not now", nothing has changed, and the hint is still there. After "Adopt", both are models, and the hint is gone. |
+| AC-SET-49 | SET-47 | Given every clear folder has a record, then there is no hint. |
 
 ## Decisions
 
@@ -219,6 +232,8 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
   disappears later, and nothing has to be cleaned up. Since nothing works without a library, it cannot be closed.
 - **Nothing in a collection is written before "Adopt".** So the last sentence of the welcome is true.
 - **The sample model comes last, and a 3DBenchy of the user takes priority** (user, 2026-12-28), since they may have changed theirs.
+- **The hint about models that are not adopted yet stays for good if a folder is never adopted** (user, 2026-12-30). Such a folder can be
+  ignored (CLN-06), but 3D Butler offers this only for unclear folders. If it is needed, "Ignore" could be added to the question.
 - **The folder browser is part of 3D Butler,** since a page in a browser never learns the path of a folder that is chosen
   with the dialog of the system (ADR-0002). For files, the dialog of the system is used.
 - **A missing library folder is never created by itself,** since it is mostly on a drive that is not connected.
@@ -241,6 +256,8 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 
 - `THREEDBUTLER_CONFIG_DIR` and `THREEDBUTLER_CACHE_DIR` name other folders for the settings and for data that can be made
   again. They are for tests and trial runs.
+- 3D Butler reads the folders at the start, with a rescan, and after an answer or a fix. A folder that is put into the library while it
+  is running is only mentioned after one of these. If a category is moved or renamed, the folders that are not adopted yet move along.
 - 3D Butler answers only requests for `127.0.0.1` and `localhost`, and accepts changes only from its own pages (header `Origin`).
 - The mark of RUN-11 is the header `Sec-Fetch-Site`. Refused are the values `cross-site` and `same-site` (another port of the same
   computer); `same-origin`, `none` and a missing header are accepted. Browsers that do not send it are protected by the other checks.
@@ -264,4 +281,4 @@ The third screen is "Import your models" (SET-38) or, e.g., "Adopt the 42 models
 ## Open questions
 
 None. Q-470 to Q-477 were answered by the user (2026-12-26), Q-514, Q-515, Q-518 and Q-519 on 2026-12-28,
-Q-521 on 2026-12-29; see `specs/open-questions.md`.
+Q-521 on 2026-12-29, Q-529 on 2026-12-30; see `specs/open-questions.md`.

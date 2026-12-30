@@ -1,5 +1,7 @@
 """Choosing the library folder in a real browser (specs/areas/settings.md, SET-07 to SET-18)."""
 
+import re
+
 import pytest
 from browser import shot
 from conftest import make_model, put, snapshot
@@ -466,3 +468,39 @@ def test_adopting_later(page, serve, collection, way):
     question.get_by_role("button", name="Adopt").click()
     expect(page.locator(".model-card")).to_have_count(2)
 
+
+def test_the_hint_about_new_models(page, serve, collection):
+    """AC-SET-47, AC-SET-48 (SET-47, SET-48): "Not now" keeps the filter of the overview."""
+    address = serve()
+    page.goto(address)
+    choose(page, COLLECTION, collection)
+    page.get_by_role("button", name="Continue").click()
+    page.get_by_role("dialog", name="Adopt the 2 models in this folder?").get_by_role("link", name="Not now").click()
+    library_guide(page).get_by_role("button").first.click()
+    expect(library_guide(page)).to_be_hidden()
+    page.get_by_role("link", name="Tell it what it is").click()
+    page.locator('input[name="answer"][value="one"]').check()
+    page.get_by_role("button", name="Continue").click()
+    expect(page.get_by_text("3D Butler knows what all folders are.")).to_be_visible()
+    page.goto(address + "/?q=box")
+    notice = page.locator(".adopt-notice")
+    expect(notice).to_have_text("2 new models are not adopted yet. Adopt them ...")
+    shot(page, "adopt-hint")
+    before = snapshot(collection)
+    question = page.get_by_role("dialog", name="Adopt 2 new models?")
+    notice.get_by_role("link").click()
+    expect(question.locator("li")).to_have_text(["Hook", "Kitchen/Pot"])
+    size = "e => getComputedStyle(e).fontSize === getComputedStyle(e.parentElement).fontSize"
+    assert question.locator("li code").first.evaluate(size)  # Q-357
+    shot(page, "adopt-hint-question")
+    question.get_by_role("link", name="Not now").click()
+    expect(question).to_have_count(0)
+    expect(page).to_have_url(re.compile(r"/\?q=box$"))
+    assert snapshot(collection) == before
+    notice.get_by_role("link").click()
+    question.get_by_role("button", name="Adopt").click()
+    expect(page.locator(".rescan-report")).to_contain_text("2 models were adopted")
+    expect(notice).to_have_count(0)
+    expect(page.locator(".model-card .title")).to_have_text(["Box"])  # the search stays, as after a rescan (OVR-11)
+    page.locator(".rescan-report").get_by_role("link").first.click()
+    expect(page.locator(".model-card .title")).to_have_text(["Hook", "Pot"])

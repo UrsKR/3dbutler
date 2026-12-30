@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.5" date="2026-12-30">
+      <description>
+        <ul>
+          <li>The overview says how many new models are not adopted yet, and names their folders before it adopts them</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.4" date="2026-12-30">
       <description>
         <ul>

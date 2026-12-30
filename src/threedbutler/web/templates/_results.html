@@ -11,8 +11,8 @@
 {% from "_thumb.html" import thumb_img %}
 <div id="results">
   {% if not library.cards %}{# OVR-25 #}
-  {% if library.adoptable %}{% set one = library.adoptable == 1 %}{# SET-40 #}
-  <p class="empty">The {{ "model in this folder is" if one else library.adoptable|plural("model") ~ " in this folder are" }} not adopted yet. <a href="/adopt" data-dialog>Adopt {{ "it" if one else "them" }} ...</a></p>
+  {% if library.adoptable %}{% set one = library.adoptable|length == 1 %}{# SET-40 #}
+  <p class="empty">The {{ "model in this folder is" if one else library.adoptable|length|plural("model") ~ " in this folder are" }} not adopted yet. <a href="/adopt" data-dialog>Adopt {{ "it" if one else "them" }} ...</a></p>
   {% else %}
   <p class="empty">There are no models yet. Choose &ldquo;Add&rdquo; at the top to add the first one.</p>
   {% endif %}

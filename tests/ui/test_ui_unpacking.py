@@ -101,6 +101,8 @@ def test_a_single_archive(page, tmp_path, serve, pack):
     expect(page.get_by_text("Unpacked box.zip.")).to_be_visible()
     expect(page.get_by_role("radio", name="Several unrelated models")).to_be_visible()
     page.get_by_role("link", name="Later").click()
+    expect(page.locator(".sort-folder code")).to_have_text("Hook")
+    page.wait_for_load_state()  # the keys work once the scripts have run
     page.keyboard.press("ControlOrMeta+Enter")
     expect(page.get_by_text("Hook is one model now.")).to_be_visible()
     assert (library / "Hook" / "hook.stl").is_file()

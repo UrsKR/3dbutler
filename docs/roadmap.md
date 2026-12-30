@@ -8,11 +8,10 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 32 | A lasting hint about models that are not adopted yet |
-| 28 | Descriptions with formatting (Markdown) |
-| 29 | Showing README and LICENSE files, recognizing the license |
-| 30 | Editing files directly in the file table of the details page |
-| 31 | A finer icon: small sizes, margins on macOS |
+| 29 | Descriptions with formatting (Markdown) |
+| 30 | Showing README and LICENSE files, recognizing the license |
+| 31 | Editing files directly in the file table of the details page |
+| 32 | A finer icon: small sizes, margins on macOS |
 
 ## Deferred
 
@@ -58,6 +57,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 | M1 to M3 | Maintenance: specs, code of the web interface and tests sorted by area, with corrections of the errors found on the way | 1.4.0 to 1.4.12 |
 | 26 | Warning about models that are in the library already, faster import of many folders, adding models on the page of a group, a way back to the search results, the first start as a dialog, the filter in the top bar, pages for categories and keywords, protection against other websites | 1.4.16 to 1.4.22 |
 | 27 | ZIP archives: adding them like folders, showing what is in them with previews, a filter for archives, and unpacking them in the library | 1.5.2 to 1.5.4 |
+| 28 | A lasting hint about models that are not adopted yet | 1.5.5 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
 

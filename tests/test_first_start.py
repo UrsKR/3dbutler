@@ -2,12 +2,13 @@
 
 import html
 import re
+from dataclasses import replace
 
 import pytest
 from conftest import client_for, make_group, make_model, put, snapshot
 
 from threedbutler import sample
-from threedbutler.settings import Settings, load_settings, save_settings
+from threedbutler.settings import load_settings, save_settings
 
 EMPTY, COLLECTION = "A new or empty folder", "The folder with your current collection"
 BENCHY = "3D Printing/Benchmarks/3DBenchy"
@@ -314,9 +315,93 @@ def test_only_unclear_folders(web, library):
     assert "data-at-once" not in page and "not sure about 1 folder" in page
 
 
-def test_an_overview_with_models_offers_nothing(config_dir, library):
-    """SET-40: only as long as no model is shown."""
+# --- the hint about models that are not adopted yet (SET-47, SET-48) ----------------------------------------
+
+def hint(page):
+    found = re.search(r'<p class="[^"]*adopt-notice"[^>]*>(.*?)</p>', page, re.DOTALL)
+    return found and re.sub(r"<[^>]+>", "", found.group(1))
+
+
+def folders(web):
+    return re.findall(r"<li><code>(.*?)</code></li>", web.get("/adopt").text)
+
+
+def answer_box(web):
+    stamp = re.search(r'name="stamp" value="([^"]+)"', web.get("/sort?at=Box").text)[1]
+    assert web.post("/sort", data={"path": "Box", "stamp": stamp, "answer": "one"}).status_code == 303
+
+
+def test_the_hint_stays_after_an_answer(web, library):
+    """AC-SET-47, AC-SET-48 (SET-47, SET-48)."""
+    put(library, "Lamp/lamp.stl", "Figures/Elf/elf.stl", "Box/box.stl", "Box/Lid/lid.stl")
+    save(web, library, "collection")
+    assert hint(web.get("/").text) is None  # the text of the empty library (SET-40)
+    answer_box(web)
+    before = snapshot(library)
+    page = web.get("/").text
+    assert page.count('class="model-card"') == 1
+    assert hint(page) == "2 new models are not adopted yet. Adopt them ..."
+    assert re.search(r'<a href="/adopt" data-dialog>Adopt them', page)
+    question = web.get("/adopt").text
+    assert "Adopt 2 new models?" in question and "Nothing is moved or renamed" in question
+    assert folders(web) == ["Figures/Elf", "Lamp"]
+    assert snapshot(library) == before
+    page = web.get(web.post("/rescan", data={"next": "/"}).headers["location"]).text
+    assert page.count('class="model-card"') == 3 and hint(page) is None
+
+
+def test_the_hint_stays_after_an_answer_that_adopts(web, library):
+    """SET-47: "Several models" adopts only what is in the answered folder (Q-438)."""
+    put(library, "Lamp/lamp.stl", "Box/Lid/lid.stl", "Box/box.stl")
+    save(web, library, "collection")
+    web.app.state.butler.rescan(adopt=True, within=[library / "Box"])
+    assert len(web.app.state.butler.library().adoptable) == 1
+    web.app.state.butler.rescan(adopt=True, within=[library / "Lamp"])
+    assert web.app.state.butler.library().adoptable == []
+
+
+def test_the_hint_about_one_model(config_dir, library):
+    """SET-47, SET-48, NFR-11."""
     make_model(library, "Home/Hook")
     put(library, "New/new.stl")
-    save_settings(config_dir, Settings(library))
-    assert "not adopted yet" not in client_for(config_dir).get("/").text
+    web = client_for(config_dir, library)
+    assert hint(web.get("/").text) == "1 new model is not adopted yet. Adopt it ..."
+    assert "Adopt 1 new model?" in web.get("/adopt").text and folders(web) == ["New"]
+
+
+def test_no_hint_when_every_folder_has_a_record(config_dir, library):
+    """AC-SET-49 (SET-47)."""
+    make_model(library, "Home/Hook")
+    web = client_for(config_dir, library, follow_redirects=False)
+    assert hint(web.get("/").text) is None and web.get("/adopt").headers["location"] == "/"
+
+
+@pytest.mark.parametrize(("count", "more"), [(10, None), (11, "and 1 more"), (15, "and 5 more")])
+def test_the_question_names_up_to_ten_folders(config_dir, library, count, more):
+    """SET-48."""
+    make_model(library, "Home/Hook")
+    put(library, *(f"New/m{i:02}/m.stl" for i in range(count)))
+    web = client_for(config_dir, library)
+    assert folders(web) == [f"New/m{i:02}" for i in range(10)]
+    assert re.findall(r"and \d+ more", web.get("/adopt").text) == ([more] if more else [])
+
+
+def test_the_folders_move_with_their_category(config_dir, library):
+    """SET-48: the index is updated without a scan (DEP-08)."""
+    make_model(library, "Home/Hook")
+    put(library, "Home/New/new.stl", "Other/o.stl")
+    web = client_for(config_dir, library)
+    assert web.post("/categories/rename", data={"cat": "Home", "new_path": "Garden"}).status_code == 200
+    assert folders(web) == ["Garden/New", "Other"]
+
+
+def test_not_now_leaves_only_the_first_start(config_dir, library):
+    """SET-48: later, "Not now" closes the question, and the overview stays as it is, e.g. with its filter."""
+    make_model(library, "Home/Hook")
+    put(library, "New/new.stl")
+    web = client_for(config_dir, library)
+    save_settings(config_dir, replace(load_settings(config_dir), guide_seen=False))
+    assert "data-leave" in web.get("/adopt").text
+    save_settings(config_dir, replace(load_settings(config_dir), guide_seen=True))
+    page = web.get("/adopt").text
+    assert "data-leave" not in page and "data-cancel" in page
