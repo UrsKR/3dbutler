@@ -1,10 +1,11 @@
 # Specifications
 
 - **`areas/`** describes how 3D Butler works today, one spec per area.
-- **`SPEC-NNN-short-name.md`** describes a feature that is planned or deferred. When it is built, it is merged into its area and
-  deleted here.
+- **`SPEC-NNN-short-name.md`** describes a feature that is planned or deferred, as its status line says. When it is built, it is
+  merged into its area and deleted here.
 - [deferred.md](deferred.md) lists smaller ideas without a spec, [open-questions.md](open-questions.md) all questions and answers.
-- Architecture decisions: [../docs/adr/](../docs/adr/). Build order: [../docs/roadmap.md](../docs/roadmap.md).
+- Architecture decisions: [../docs/adr/](../docs/adr/). What is planned, deferred, withdrawn and done:
+  [../docs/roadmap.md](../docs/roadmap.md), not this file.
 
 ## How specs are written
 
@@ -42,30 +43,6 @@
 | [Dialogs, appearance, guidance](areas/guidance.md) | Dialogs, keys, appearance, explanations, "What's new" |
 | [Settings, start, window](areas/settings.md) | Settings, starting, stopping, window, launchers |
 | [Distribution and test systems](areas/distribution.md) | Downloads, Homebrew, releases, automated tests |
-
-## Planned features
-
-| Spec | Title | Roadmap |
-|------|-------|---------|
-| [SPEC-074](SPEC-074-adoption-hint.md) | A lasting hint about models that are not adopted yet | Step 27d |
-| [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
-| [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Step 29 |
-| [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements | Step 31 |
-
-Step 30, editing files in the file table of the details page, has no spec yet (Q-377).
-
-## Deferred features
-
-| Spec | Title | Status |
-|------|-------|--------|
-| [SPEC-024](SPEC-024-filetype-lychee.md) | Lychee slicer project files | Deferred |
-| [SPEC-033](SPEC-033-fast-3mf-reader.md) | Faster reading of large 3MF files | Deferred |
-| [SPEC-042](SPEC-042-languages.md) | Languages of the user interface | Deferred |
-| [SPEC-053](SPEC-053-homebrew-cask-automation.md) | Automatic update of the Homebrew cask | Deferred |
-| [SPEC-054](SPEC-054-flatpak-updates.md) | Updates for the Flatpak (Linux) | Deferred indefinitely |
-| [SPEC-056](SPEC-056-collapse-all.md) | "Collapse all" and "Expand all" on the group page | Deferred |
-| [SPEC-057](SPEC-057-bulk-keywords.md) | Keywords for several models at once | Deferred |
-| [SPEC-058](SPEC-058-part-names-by-pattern.md) | Part names from file names by a regular expression | Deferred |
 
 ## Earlier specs
 
@@ -132,15 +109,4 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, S
 | SPEC-072 | [Settings, start, window](areas/settings.md) |
 | SPEC-073 | [Sorting out folders](areas/sorting.md) |
 
-Withdrawn, never built or removed again:
-
-| Earlier spec | Title | Reason |
-|------|-------|--------|
-| SPEC-008 | Source links and loading metadata from websites | user, 2026-12-17: entering it by hand is good enough |
-| SPEC-010 | Handing files over to a slicer | 2026-12-14: "Open" already opens them in the slicer |
-| SPEC-013 | Importing from websites | 2026-12-17: the websites block automated access, and 3D Butler does not use the internet |
-| SPEC-026 | File type: FreeCAD backup | user, 2026-12-23 |
-| SPEC-049 | Model folders inside model folders | user, 2026-12-25: too close to groups; files in sub-folders and "What is this folder?" took its place |
-
-Single requirements withdrawn by the user (2026-12-26): marking a folder as a group by hand (GRP-19), moving instead of copying
-when importing (ADD-32), starting at login (LCH-05).
+SPEC-008, SPEC-010, SPEC-013, SPEC-026 and SPEC-049 were withdrawn; the roadmap says why.

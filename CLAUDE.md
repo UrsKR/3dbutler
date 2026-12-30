@@ -39,9 +39,18 @@
    get different names.
 
 Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
-`Withdrawn` when the user drops a spec; it is then deleted and listed with the reason in `specs/README.md`).
+`Withdrawn` when the user drops a spec; it is then deleted and listed with the reason in `docs/roadmap.md`).
 `Partly implemented` marks a spec whose requirements are spread over several build
 steps and not all built yet; the status line names what is still open (user, 2026-12-15).
+
+### Roadmap and overview of the specs (user, 2026-12-30)
+
+- `specs/README.md` gives the general overview: how specs are written, the areas, and where earlier specs went. It has no
+  lists of planned, deferred or withdrawn features; those are in `docs/roadmap.md`.
+- `docs/roadmap.md` describes planned, deferred and withdrawn features in words and never references their specs, neither by number nor by link. The
+  spec names its roadmap step in its status line.
+- "Done" in the roadmap has exactly one entry per numbered step. Sub-steps such as 27a to 27c are consolidated into it
+  as soon as they are done, with the range of versions.
 
 ## Hard constraints (from the user)
 
@@ -88,7 +97,7 @@ steps and not all built yet; the status line names what is still open (user, 202
 ```
 CLAUDE.md                 this file
 README.md                 short project description
-specs/README.md           spec process, index of all specs, where the earlier specs went
+specs/README.md           spec process, overview of the areas, where the earlier specs went
 specs/_template.md        template for new specs
 specs/areas/              how 3D Butler works today, one spec per area
 specs/SPEC-*.md           planned and deferred features
@@ -97,7 +106,7 @@ specs/open-questions.md   all open questions, consolidated
 docs/adr/                 architecture decision records (ADR-0001 stack, ADR-0002 path picker,
                           ADR-0003 packaging tool, ADR-0004 own window)
 tools/                    helper scripts for checks by hand (e.g. window_check.py) and for making bundled pictures (make_pen_cursor.py)
-docs/roadmap.md           build steps and their order
+docs/roadmap.md           what is planned (in order), deferred, done and withdrawn
 ```
 
 Source code directories are created once the technology ADR is accepted.

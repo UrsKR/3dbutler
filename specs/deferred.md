@@ -1,7 +1,7 @@
 # Deferred ideas
 
 Ideas that have no spec of their own. Nothing here is planned; each needs the user's decision and a spec first. Larger deferred
-features have a spec, see `README.md`.
+features have a spec with the status `Deferred`; `docs/roadmap.md` lists them.
 
 ## To consider later (user, 2026-12-26)
 

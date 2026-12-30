@@ -1,6 +1,6 @@
 # SPEC-074: A lasting hint about models that are not adopted yet
 
-- Status: Draft; roadmap step 27d
+- Status: Draft; roadmap step 32
 - Owner: (user)
 - Related: areas "Adding and importing" (ADD-01), "Settings, start, window" (SET-39, SET-40), "Sorting out folders" (CLN-01, FIX-05)
 

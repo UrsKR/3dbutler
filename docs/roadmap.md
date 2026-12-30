@@ -5,17 +5,28 @@ starting a step.
 
 ## Next
 
-Step 27d comes next; its spec is a draft. The order can still change.
+The order can still change; the numbers only name the steps.
 
-| Step | Content | Spec |
-|------|---------|------|
-| 27d | A lasting hint about models that are not adopted yet | SPEC-074 |
-| 28 | Descriptions with formatting (Markdown) | SPEC-030 |
-| 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
-| 30 | Editing files directly in the file table of the details page | to be written (Q-377) |
-| 31 | A finer icon: small sizes, margins on macOS | SPEC-037 |
+| Step | Content |
+|------|---------|
+| 32 | A lasting hint about models that are not adopted yet |
+| 28 | Descriptions with formatting (Markdown) |
+| 29 | Showing README and LICENSE files, recognizing the license |
+| 30 | Editing files directly in the file table of the details page |
+| 31 | A finer icon: small sizes, margins on macOS |
 
-Deferred features are listed in `specs/README.md`, smaller ideas in `specs/deferred.md`.
+## Deferred
+
+These may come later, each after a decision of the user. Smaller ideas are collected apart from this list.
+
+- Lychee slicer project files
+- Faster reading of large 3MF files
+- Languages of the user interface
+- Automatic update of the Homebrew cask
+- Updates for the Flatpak (Linux); deferred indefinitely
+- "Collapse all" and "Expand all" on the page of a group
+- Keywords for several models at once
+- Part names from file names by a regular expression
 
 ## Done
 
@@ -39,7 +50,6 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 16 | Part names in place of file names | 1.1.0 |
 | 17 | The top bar stays visible while scrolling | 1.1.0 |
 | 18 | Categories of any depth, changed where they are shown | 1.1.0 |
-| 19 | Not built: models inside models; step 20 took its place | |
 | 20 | "What is this folder?": sorting out untidy libraries, splitting and combining models | 1.2.0 |
 | 21 | Changing keywords on the overview | 1.1.0 |
 | 22 | Help for new users: explanations of the pages and a sample model | 1.3.0 |
@@ -48,8 +58,21 @@ Deferred features are listed in `specs/README.md`, smaller ideas in `specs/defer
 | 25 | Editing the details where they are shown | 1.3.0 |
 | M1 to M3 | Maintenance: specs, code of the web interface and tests sorted by area, with corrections of the errors found on the way | 1.4.0 to 1.4.12 |
 | 26 | Warning about models that are in the library already, faster import of many folders, adding models on the page of a group, a way back to the search results, the first start as a dialog, the filter in the top bar, pages for categories and keywords, protection against other websites | 1.4.16 to 1.4.22 |
-| 27a | Adding ZIP archives like folders, without unpacking them first | 1.5.2 |
-| 27b | Showing what is in ZIP archives, with previews; a filter for archives | 1.5.3 |
-| 27c | Unpacking ZIP archives in the library: folders that hold nothing else, archives next to models, and those of a model or group | 1.5.4 |
+| 27 | ZIP archives: adding them like folders, showing what is in them with previews, a filter for archives, and unpacking them in the library | 1.5.2 to 1.5.4 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
+
+## Withdrawn
+
+Never built, or removed again:
+
+| Feature | Reason |
+|---------|--------|
+| Loading metadata from websites | user, 2026-12-17: entering it by hand is good enough |
+| Handing files over to a slicer | 2026-12-14: "Open" already opens them in the slicer |
+| Importing from websites | 2026-12-17: the websites block automated access, and 3D Butler does not use the internet |
+| FreeCAD backup files as a file type | user, 2026-12-23 |
+| Model folders inside model folders (step 19) | user, 2026-12-25: too close to groups; files in sub-folders and "What is this folder?" (step 20) took its place |
+| Marking a folder as a group by hand | user, 2026-12-26 |
+| Moving instead of copying when importing | user, 2026-12-26 |
+| Starting 3D Butler at login | user, 2026-12-26 |
