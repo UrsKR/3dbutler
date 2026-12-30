@@ -65,6 +65,7 @@ function newRenderer(options) {
 export async function loadModel(url, format) {
   const noAnswer = () => { throw new Error("3D Butler did not answer"); };
   const response = await fetch(url).catch(noAnswer);
+  if (response.status === 422) throw new Error("the file is damaged");  // ZIP-05
   if (!response.ok) throw new Error(`the file could not be read (${response.status})`);
   const data = await response.arrayBuffer().catch(noAnswer);
   const group = new THREE.Group();

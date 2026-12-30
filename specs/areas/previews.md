@@ -30,7 +30,7 @@ model, and the details page shows its files in 3D.
 | IMG-05 | An image is shown as a whole, scaled down if necessary. | Must |
 | FCP-02 | A stored picture is shown with a note who saved it, e.g. "Picture saved by FreeCAD". | Must |
 | DET-03 | When the page is opened, the view shows the file of the thumbnail. If there is none, it shows a neutral picture and says that there is no 3D preview. | Must |
-| PRV-11 | In the file list, every 3D file, every image and every G-code file with a stored picture has "Preview", which shows it in the view. | Must |
+| PRV-11 | In the file list, every 3D file, every image and every G-code file with a stored picture has "Preview", which shows it in the view. For files in ZIP archives, see ZIP-02. | Must |
 | PRV-07 | While a file is loaded, the view says so, and the page can be used. A file of more than 300 MB is only loaded with "Show preview", which names its size. | Should |
 | IMG-06 | If a file cannot be shown, the view says so and gives the reason in words that the user understands, e.g. that it is damaged or contains no objects. | Should |
 
@@ -107,7 +107,7 @@ model, and the details page shows its files in 3D.
 
 - Showing CAD files or the path of the nozzle in 3D; colors and materials.
 - Editing or cropping images; galleries.
-- Images in ZIP files (SPEC-047).
+- Files in ZIP archives as thumbnails (ZIP-02).
 
 ## Open questions
 

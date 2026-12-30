@@ -77,7 +77,7 @@ folder is"; its terms are used here.
 | ADD-66 | The archive is unpacked outside the library, and this copy is deleted after the import, when another folder or archive is chosen, and when 3D Butler is started. While it is unpacked, the dialog says so. | Must |
 | ADD-67 | An archive is refused with the reason if it is damaged, has a password, is packed in a way 3D Butler cannot read, or needs more room than there is. The message about the room names how much is needed and how much is free. Nothing is left behind. | Must |
 | ADD-68 | Nothing is ever written outside the folder for unpacking, whatever names the archive holds. Characters that are not allowed are replaced as in LIB-05. If two files would get the same name, ignoring case, the second one gets a number as in FIL-05a. | Must |
-| ADD-69 | The unpacked files keep their date from the archive (ADD-49). Hidden files, system files (LIB-18) and the folder `__MACOSX`, in which macOS keeps its own data, are left out. | Should |
+| ADD-69 | The unpacked files keep their date from the archive (ADD-49). What ZIP-07 names is left out. | Should |
 | ADD-70 | If only ZIP archives are chosen in "Add model", or dropped there, this is refused with a hint and a link to "Add folder / archive". Together with a model file, an archive is copied as it is, as before. An archive can also still be added to a model that is there already (FIL-05). | Must |
 | ADD-71 | If an archive has more than 500 MB when unpacked, the dialog asks first, also if there is enough room. It names the size, the free room, and that the room is needed only until the import is finished. The buttons are "Cancel" and "Unpack". | Must |
 
@@ -235,8 +235,8 @@ ZIP archives:
 
 - A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
   the models of the library or the folders of one list, and when files are added to a model.
-- ZIP archives inside a chosen folder or in another archive (Q-523): they are treated as other files. Showing what is in an archive is
-  SPEC-047, unpacking those that are in the library already SPEC-073 (roadmap step 27).
+- ZIP archives inside a chosen folder or in another archive (Q-523): they are treated as other files. Unpacking those that are in the
+  library already is SPEC-073 (roadmap step 27c).
 - Asking for the password of an archive. Other formats, e.g. 7z and RAR (Q-237).
 - Dropping files elsewhere on the window (ADD-30, see `specs/deferred.md`).
 - Moving instead of copying, watching folders, importing from the internet.

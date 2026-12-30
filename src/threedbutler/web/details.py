@@ -5,6 +5,7 @@ import re
 from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse, Response
 
+from ..archives import listings, shown_in_archive
 from ..filetypes import FileCategory, format_name, is_image
 from ..library import Library
 from ..linkfiles import is_web_url
@@ -81,10 +82,13 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
     gcode_pictures = with_stored_gcode_picture(model.directory, model.files)
     source, picture, chosen = thumbnail_file(model)
     shown = file_in_view(model.files, preview, source or picture, gcode_pictures)  # PRV-11, DET-03
+    archives = listings(model.directory, model.files)
+    archive, inside = shown_in_archive(archives, preview) or (None, None)  # ZIP-02
+    shown = inside.entry if inside else shown
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
     return web.render(request, "model.html", status_code=status_code, model=model, page_guide_due=web.guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # GRP-26
-                      asked_for=preview if any(f.name == preview for f in model.files) else None,  # DET-18
+                      asked_for=preview if inside or any(f.name == preview for f in model.files) else None,  # DET-18
                       member_of=library.group_of(model),  # GRP-15
                       category_paths=path_choices(library),  # DEP-16
                       suggestions=[name for name, _ in library.keyword_counts()],  # INE-12
@@ -92,7 +96,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
                       has_parts=has_parts, labels=labels, part_column=has_parts and not labels,  # PNF-04
                       short_names=short_names(model.files, names) if has_parts and not labels else {},  # SUB-02
                       is_web_url=is_web_url, format_name=format_name, is_program_file=is_program_file,
-                      error=error,
+                      error=error, archives=archives, shown_archive=archive, shown_inside=inside,
                       shown=None if shows_picture else shown, shown_picture=shown if shows_picture else None,
                       thumbnail_file=source or picture, thumbnail_chosen=chosen,  # PRV-14, PRV-15
                       gcode_pictures=gcode_pictures,

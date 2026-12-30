@@ -1,4 +1,4 @@
-// Collapsible sections on the group and model pages (COL-01).
+// Collapsible sections on the group and model pages (COL-01), and the lists of the files in ZIP archives (ZIP-01).
 // The state is kept in the browser's local storage, one entry per group or per model and grouping
 // (COL-05): the keys of the collapsed sections. Nothing is written into the library.
 (() => {
@@ -22,6 +22,12 @@
       // Storage may be unavailable (e.g. blocked); the sections still work, only nothing is remembered.
     }
   }
+
+  document.querySelectorAll(".section-toggle[aria-controls]").forEach((button) => button.addEventListener("click", () => {
+    const list = document.getElementById(button.getAttribute("aria-controls"));
+    list.hidden = !list.hidden;
+    button.setAttribute("aria-expanded", String(!list.hidden));
+  }));
 
   // Group page: one <details> per member (COL-01, COL-05, COL-06).
   document.querySelectorAll(".members[data-collapse-key]").forEach((container) => {

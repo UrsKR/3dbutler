@@ -2,21 +2,18 @@
 from there on it is imported like a folder. The archive is only read."""
 
 import contextlib
-import lzma
 import os
-import re
 import secrets
 import shutil
-import stat
 import threading
 import time
 import zipfile
-import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from .archives import DAMAGED, entries, has_password, is_readable, is_zip
 from .category_paths import label, propose_path
-from .filetypes import is_ignored, is_model_file, model_types_text
+from .filetypes import is_model_file, model_types_text
 from .groups import GROUP_RECORD_NAME
 from .importer import ImportRejected
 from .naming import sanitize_name, unique_name
@@ -24,19 +21,10 @@ from .sidecar import SIDECAR_NAME
 from .text import filesize
 
 ASK_ABOVE = 500 * 1024 * 1024  # ADD-71: bytes when unpacked
-MAC_DATA = "__MACOSX"  # ADD-69: macOS keeps its own data in it
-READABLE = {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA,
-            getattr(zipfile, "ZIP_ZSTANDARD", None)}  # the last one from Python 3.14 on
-HAS_PASSWORD = 0x1
 
 
 def is_archive(path: Path) -> bool:
-    return path.suffix.lower() == ".zip" and path.is_file()
-
-
-def _levels(name: str) -> list[str]:
-    """The folders and the name of a file in an archive; some programs on Windows separate them with "\\"."""
-    return [level for level in re.split(r"[\\/]", name) if level not in ("", ".", "..")]
+    return is_zip(path.name) and path.is_file()
 
 
 @dataclass
@@ -48,18 +36,13 @@ class Contents:
 
 
 def _contents(archive: Path, source: zipfile.ZipFile) -> Contents:
-    files = []
-    for info in source.infolist():
-        levels = _levels(info.filename)
-        if (info.is_dir() or not levels or levels[0] == MAC_DATA or any(is_ignored(level) for level in levels)
-                or stat.S_ISLNK(info.external_attr >> 16)):
-            continue
-        if info.flag_bits & HAS_PASSWORD:
+    files = entries(source)
+    for info, _ in files:
+        if has_password(info):
             raise ImportRejected(f"The archive {archive} has a password. Please unpack it yourself and choose the folder.")
-        if info.compress_type not in READABLE:
+        if not is_readable(info):
             raise ImportRejected(f"The archive {archive} is packed in a way that 3D Butler cannot read. Please unpack it "
                                  "yourself and choose the folder.")
-        files.append((info, levels))
     if not any(is_model_file(levels[-1]) for _, levels in files):
         raise ImportRejected(f"The archive {archive} contains no model file ({model_types_text()}).")
     return Contents(files, sum(info.file_size for info, _ in files))
@@ -71,7 +54,7 @@ def _reading(archive: Path):
     try:
         with zipfile.ZipFile(archive) as source:
             yield source
-    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, RuntimeError) as error:
+    except DAMAGED as error:
         raise ImportRejected(f"The archive {archive} is damaged and cannot be unpacked.") from error
     except OSError as error:
         raise ImportRejected(f"The archive {archive} could not be unpacked: {error.strerror or error}.") from error

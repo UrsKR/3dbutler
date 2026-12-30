@@ -2,7 +2,7 @@
 
 - Status: Draft; roadmap step 27c (user, 2026-12-30)
 - Owner: (user)
-- Related: area "Adding and importing" (ADD-31, unpacking when importing); SPEC-047 (contents of ZIP archives); areas "What a folder is", "Sorting out folders"
+- Related: areas "Adding and importing" (ADD-31, unpacking when importing); "File types" (ZIP-01, contents of ZIP archives); "What a folder is", "Sorting out folders"
 
 ## Purpose
 

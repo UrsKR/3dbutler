@@ -4,9 +4,16 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    JSONResponse,
+    PlainTextResponse,
+    Response,
+    StreamingResponse,
+)
 from starlette.concurrency import run_in_threadpool
 
+from ..archives import DamagedFile, archive_around, content
 from ..filetypes import image_media_type, is_image
 from ..gcode import print_details
 from ..preview import (
@@ -93,7 +100,16 @@ def print_blocks(directory: Path, files) -> dict:
 @router.get("/groups/{entry_id}/files/{name:path}")
 def shown_file(request: Request, web: WebDep, entry: EntryDep, name: str):
     """An STL, 3MF or OBJ file or an image (IMG-05) of the model, or of the group or a member, for the view and
-    the thumbnail."""
+    the thumbnail; for the view also one in a ZIP archive (ZIP-02)."""
+    if archive := archive_around(name, entry.all_files):
+        try:
+            found = content(entry.directory / archive.name, name.removeprefix(archive.name + "/"))
+        except (DamagedFile, OSError):
+            return PlainTextResponse("The file is damaged.", status_code=422)  # ZIP-05; viewer.js says it
+        if found:
+            size, chunks = found
+            return StreamingResponse(chunks, media_type=file_media_type(name),
+                                     headers={"Cache-Control": "no-cache", "Content-Length": str(size)})
     if not can_be_thumbnail(name) or name not in {f.name for f in entry.all_files}:
         return web.render(request, "not_found.html", status_code=404)
     return FileResponse(entry.directory / name, media_type=file_media_type(name),

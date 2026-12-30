@@ -376,6 +376,14 @@ details.menu > summary::before { content: none; }
 .files .section-toggle { all: unset; max-width: 100%; overflow-wrap: anywhere; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
 .files .section-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .files tbody.collapsed tr:not(.group-row) { display: none; }
+/* ZIP-01: the files in an archive, in the columns of the table around them */
+.details .files tr.archive-files > td { padding: 0; }
+.archive-files > td > .hint { margin: .3rem .5rem .3rem 1.6rem; }
+.details .archive-files td:first-child:not([colspan="5"]):not([colspan="6"]) { padding-left: 1.6rem; }
+.archive-files tr:last-child > td { border-bottom: 0; }
+.files td > .section-toggle { display: inline; white-space: nowrap; }
+.files td > .section-toggle:hover { color: var(--accent); }
+.files .unreadable { color: var(--error); }
 /* PNF-03: a part name in place of a file name; the file name is its tooltip */
 .files .part-label { text-decoration: underline dotted var(--muted); text-underline-offset: .2em; }
 

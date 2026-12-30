@@ -8,7 +8,7 @@
     <p class="viewer-status" role="status" hidden>{{ shown_label }} could not be shown: it is not a readable image.</p>
     <div class="viewer-bar">
       <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
-      {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
+      {% if not shown_inside and not (thumbnail_file and thumbnail_file.name == shown.name) %}{# ZIP-02 #}
       {{ use_as_thumbnail(entry, shown, shown_label) }}
       {% endif %}
     </div>
@@ -22,7 +22,7 @@
       <span class="viewer-name" title="{{ shown.name }}">{{ shown_label }}</span>
       <span class="dimensions"></span>
       {# DET-09: offered for the shown file; the markers are in the file list #}
-      {% if not (thumbnail_file and thumbnail_file.name == shown.name) %}
+      {% if not shown_inside and not (thumbnail_file and thumbnail_file.name == shown.name) %}{# ZIP-02 #}
       {{ use_as_thumbnail(entry, shown, shown_label) }}
       {% endif %}
       <button type="button" class="icon-link reset-view" aria-label="Reset view" title="Reset view">{{ icon("rotate-ccw") }}</button>

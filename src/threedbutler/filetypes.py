@@ -35,6 +35,12 @@ _OS_FILES = {"thumbs.db", "desktop.ini"}
 # do not make a folder a model, OTH-05); the file list shows them in a group of their own (DET-04).
 IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
+ARCHIVE_TYPES = {".zip", ".7z", ".rar"}  # ZIP-09: with an entry of their own in the filter; also "other files" otherwise
+
+
+def is_archive_type(name: str) -> bool:
+    return PurePath(name).suffix.lower() in ARCHIVE_TYPES
+
 
 def is_image(name: str) -> bool:
     return PurePath(name).suffix.lower() in IMAGE_TYPES

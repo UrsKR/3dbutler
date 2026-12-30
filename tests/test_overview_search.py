@@ -163,7 +163,8 @@ def test_file_type_counts(typed_lib):
     assert typed_lib.file_type_counts() == [("fcstd", "FCStd", 2), ("3mf", "3MF", 1), ("stl", "STL", 2),
                                       ("obj", "OBJ", 0), ("scad", "SCAD", 0), ("f3d", "F3D", 0),
                                       ("f3z", "F3Z", 0), ("step", "STEP", 0), ("gcode", "G-code", 0),
-                                      ("image", "Image files", 0), ("other", "Other files", 1)]
+                                      ("image", "Image files", 0), ("archive", "Archives", 0),
+                                      ("other", "Other files", 1)]
 
 
 def test_category_and_file_type_combine(typed_lib):

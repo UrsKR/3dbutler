@@ -39,15 +39,47 @@
 </form>
 {%- endmacro %}
 
+{% macro preview_link(name, display) -%}
+<a class="icon-link preview-link" href="?preview={{ name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == name) or (shown_picture and shown_picture.name == name) %} aria-current="true"{% endif %} aria-label="Preview {{ display }}" title="Preview {{ display }}">{{ icon("box") }}</a>
+{%- endmacro %}
+
 {# The buttons in the row of a file; display: its name without the folder of a member #}
 {% macro file_actions(entry, f, display, badge) -%}
 {% if thumbnail_file and thumbnail_file.name == f.name %}<span class="thumb-badge" role="img" aria-label="{{ badge }}" title="{{ badge }}">{{ picture_icon("check", width=5.5) }}</span>{% endif %}
-{% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}<a class="icon-link preview-link" href="?preview={{ f.name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == f.name) or (shown_picture and shown_picture.name == f.name) %} aria-current="true"{% endif %} aria-label="Preview {{ display }}" title="Preview {{ display }}">{{ icon("box") }}</a>{% endif %}
+{% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}{{ preview_link(f.name, display) }}{% endif %}
 {% if f.name in tidy %}{{ tidy_name(entry.url, f, tidy[f.name], tidied_along.get(f.name)) }}{% endif %}{# TDY-04, TDY-05 #}
 <form method="post" action="{{ entry.url }}/file-action" class="inline">
   <input type="hidden" name="name" value="{{ f.name }}">
   {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="icon-link" aria-label="Open {{ display }}" title="Open {{ display }}">{{ icon("square-arrow-out-up-right") }}</button>{% endif %}
 </form>
+{%- endmacro %}
+
+{# ZIP-01, ZIP-05: in the cell with the format; sections.js opens and closes the list #}
+{% macro archive_button(f) -%}
+{% set found = archives.get(f.name) %}
+{% if found %} &middot; {% if found.damaged %}<span class="unreadable">cannot be read</span>{% elif not found.files %}0 files{% else -%}
+<button type="button" class="section-toggle" aria-expanded="{{ 'true' if shown_archive == f.name else 'false' }}" aria-controls="{{ found.id }}" aria-label="{{ found.files|length|plural('file') }} in {{ f.name.split('/')[-1] }}">{{ found.files|length|plural("file") }}</button>
+{%- endif %}{% endif %}
+{%- endmacro %}
+
+{# ZIP-01, ZIP-02: the row with the list, below the row of the archive; columns as in the table around it #}
+{% macro archive_files(f, columns) -%}
+{% set found = archives.get(f.name) %}
+{% if found and found.files %}
+<tr class="archive-files" id="{{ found.id }}"{% if shown_archive != f.name %} hidden{% endif %}><td colspan="{{ columns }}">
+  {% if found.with_password %}<p class="hint">{{ found.with_password|plural("file") }} {{ "has" if found.with_password == 1 else "have" }} a password and cannot be shown.</p>{% endif %}
+  {% if found.packed_otherwise %}<p class="hint">{{ found.packed_otherwise|plural("file") }} {{ "is" if found.packed_otherwise == 1 else "are" }} packed in a way that 3D Butler cannot read.</p>{% endif %}
+  <table class="files" aria-label="Files in {{ f.name.split('/')[-1] }}">
+    <colgroup><col class="col-name">{% if columns == 6 %}<col class="col-part">{% endif %}<col class="col-format"><col class="col-size"><col class="col-date"><col class="col-actions"></colgroup>
+    <thead class="visually-hidden"><tr><th>Path</th><th>Format</th><th>Size</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for a in found.files %}
+    <tr data-archived><td{% if columns == 6 %} colspan="2"{% endif %}>{{ a.path }}</td><td>{{ format_name(a.path) }}</td><td>{{ a.entry.size|filesize }}</td><td colspan="2" class="file-actions">{% if a.can_be_shown %}{{ preview_link(a.entry.name, a.path) }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</td></tr>
+{% endif %}
 {%- endmacro %}
 
 {% macro more_information(entry) -%}

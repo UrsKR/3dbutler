@@ -28,6 +28,14 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.3" date="2026-12-30">
+      <description>
+        <ul>
+          <li>The pages of models and groups show what is in ZIP archives, with previews</li>
+          <li>A filter for archives in the overview</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.2" date="2026-12-30">
       <description>
         <ul>

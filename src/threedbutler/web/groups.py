@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
+from ..archives import listings, shown_in_archive
 from ..filetypes import format_name, is_image
 from ..folder_fixes import FixError, create_member_folders, plan_member_folders, staying_files
 from ..library import FileEntry, Library
@@ -32,6 +33,9 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
     gcode_pictures = with_stored_gcode_picture(group.directory, files)
     source, picture, chosen = thumbnail_file(group)
     shown = file_in_view(files, preview, source or picture, gcode_pictures)  # PRV-11, DET-03
+    archives = listings(group.directory, files)
+    archive, inside = shown_in_archive(archives, preview) or (None, None)  # ZIP-02
+    shown = inside.entry if inside else shown
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
     members = [(m, [FileEntry(f"{m.directory.name}/{f.name}", f.category, f.size, f.modified) for f in m.files])
                for m in group.member_models]
@@ -42,6 +46,7 @@ def group_page(web: Web, request: Request, library: Library, group, status_code:
                    for name, part in shown_part_names(m.files, m.record.file_info).items()}
     blocks = print_blocks(group.directory, [*group.files, *(f for _, found in members for f in found)])
     return web.render(request, "group.html", labels=labels, print_blocks=blocks,
+                      archives=archives, shown_archive=archive, shown_inside=inside,
                       tidy=tidy_names(group.directory, group.record), tidied_along=tidied_along(group.directory),  # GRP-16
                       status_code=status_code, group=group, members=members, error=error,
                       category_paths=path_choices(library),  # DEP-16

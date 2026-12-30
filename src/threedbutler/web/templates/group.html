@@ -4,7 +4,7 @@
 {% from "_description.html" import description_block %}
 {% from "_page_guide.html" import page_guide %}
 {% from "_print_details.html" import print_details %}
-{% from "_files.html" import file_actions, file_tools, more_information, show_folder with context %}
+{% from "_files.html" import archive_button, archive_files, file_actions, file_tools, more_information, show_folder with context %}
 {% block title %}{{ group.record.title }} - 3D Butler{% endblock %}
 {% block scripts %}<script src="{{ static('sections.js') }}" defer></script>
 <script src="{{ static('category-panel.js') }}" defer></script>
@@ -16,10 +16,11 @@
 <script type="module" src="{{ static('preview.js') }}"></script>{% endblock %}
 {% macro file_rows(files) %}
   {% for f in files %}{% set display = f.name.split("/", 1)[-1] %}
-  <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ display }}">{{ labels[f.name] }}</span>{% else %}{{ display }}{% endif %}</td>{# PNF-02, PNF-03 #}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+  <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ display }}">{{ labels[f.name] }}</span>{% else %}{{ display }}{% endif %}</td>{# PNF-02, PNF-03 #}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}{{ archive_button(f) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
     <td class="file-actions">
       {{ file_actions(group, f, display, "Group thumbnail") }}
     </td></tr>
+  {{ archive_files(f, 5) }}
   {% endfor %}
 {% endmacro %}
 {% block trail %}{{ trail(group) }}{% endblock %}
@@ -47,7 +48,7 @@
   </div>
 
   {% set entry = group %}
-  {% set shown_label = labels.get(shown.name, shown.name) if shown else "" %}
+  {% set shown_label = shown_inside.path if shown_inside else labels.get(shown.name, shown.name) if shown else "" %}
   {% set picture_label = labels.get(shown_picture.name) or shown_picture.name.split("/", 1)[-1] if shown_picture else "" %}
   {% include "_viewer.html" %}
   </div>

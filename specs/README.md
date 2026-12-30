@@ -47,7 +47,6 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-047](SPEC-047-zip-archives.md) | ZIP archives in model folders | Step 27b |
 | [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking archives in the library | Step 27c |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Step 29 |
@@ -71,7 +70,7 @@ Step 30, editing files in the file table of the details page, has no spec yet (Q
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-064, SPEC-065 and SPEC-067 to SPEC-072 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, SPEC-065 and SPEC-067 to SPEC-072 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -112,6 +111,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-064, SPEC-065 an
 | SPEC-044 | [Details pages and editing](areas/details.md) |
 | SPEC-045 | [File and part names](areas/file-names.md) |
 | SPEC-046 | [Previews and thumbnails](areas/previews.md) |
+| SPEC-047 | [File types](areas/file-types.md) |
 | SPEC-048 | [Categories](areas/categories.md); [Adding and importing](areas/adding.md); [Groups](areas/groups.md) |
 | SPEC-050 | [What a folder is](areas/folder-kinds.md); [Sorting out folders](areas/sorting.md); [Adding and importing](areas/adding.md) |
 | SPEC-051 | [Keywords](areas/keywords.md); [Editing in place](areas/editing-in-place.md) |
