@@ -5,11 +5,11 @@ starting a step.
 
 ## Next
 
-Step 27c comes next; its spec is not finished yet. The order can still change.
+Step 27c comes next; its spec is in review. The order can still change.
 
 | Step | Content | Spec |
 |------|---------|------|
-| 27c | Unpacking ZIP archives in the library | SPEC-073 |
+| 27c | Unpacking ZIP archives in the library: folders that hold nothing else, and archives next to models | SPEC-073 |
 | 28 | Descriptions with formatting (Markdown) | SPEC-030 |
 | 29 | Showing README and LICENSE files, recognizing the license | SPEC-019 |
 | 30 | Editing files directly in the file table of the details page | to be written (Q-377) |

@@ -47,7 +47,7 @@
 
 | Spec | Title | Roadmap |
 |------|-------|---------|
-| [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking archives in the library | Step 27c |
+| [SPEC-073](SPEC-073-unpacking-in-library.md) | Unpacking ZIP archives in the library | Step 27c |
 | [SPEC-030](SPEC-030-markdown-description.md) | Description as Markdown | Step 28 |
 | [SPEC-019](SPEC-019-license-readme-files.md) | Showing README and LICENSE file contents | Step 29 |
 | [SPEC-037](SPEC-037-icon-refinements.md) | Icon refinements | Step 31 |

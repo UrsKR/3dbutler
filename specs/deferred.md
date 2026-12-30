@@ -23,6 +23,7 @@ features have a spec, see `README.md`.
 | MEM-17 | On the page of a group, several models of the library can be added at once (Q-510). | Groups |
 | MEM-18 | On the page of a group, members of other groups can be chosen, too, marked with their group (Q-511). | Groups |
 | CLN-35 | The names that mark a folder as a kind of files (CLN-25), e.g. "supported", are a list in the settings. It is filled in at first and can be changed (user, 2026-12-28). | What a folder is; Settings |
+| UNP-01 | A button "Unpack" in the row of a ZIP file on the page of a model or group (Q-524, user, 2026-12-30). "Open" hands the archive to the program of the system. On macOS, this unpacks it next to the archive; on Windows, it shows the content, and "Extract All" is one step more; on Linux, it depends on the desktop (to verify). The next rescan finds the files. | File types |
 | OVR-26 | "Creator" in the side bar offers other creators, too, not only "Own creations" (user, 2026-12-28). It would replace the decision "No filter by other creators". | Overview |
 
 Organizing many models at once also includes SPEC-057 and SPEC-058, and further file types SPEC-024.
