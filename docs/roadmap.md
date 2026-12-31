@@ -9,7 +9,7 @@ The order can still change; the numbers only name the steps.
 | Step | Content |
 |------|---------|
 | 29 | Automatic update of the Homebrew cask |
-| 30 | Showing README and LICENSE files, recognizing the license |
+| 30 | Taking over creator, source link, license and a short description from the files of a download |
 | 31 | Editing files directly in the file table of the details page |
 | 32 | A finer icon: small sizes, margins on macOS |
 
