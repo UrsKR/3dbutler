@@ -1,6 +1,6 @@
 /*
- * "Add model" (DLG-21, DLG-25, DLG-26), as a dialog and as a page: the first model file proposes the title until the
- * user types one, and files can be dropped on the form. Everything listens on the document, because the form comes and
+ * "Add model" (DLG-21, DLG-25, DLG-26), as a dialog and as a page: a PDF of Printables or the first model file
+ * proposes the title until the user types one, and files can be dropped on the form. Everything listens on the document, because the form comes and
  * goes with its dialog.
  */
 (function () {
@@ -9,6 +9,7 @@
   const SHOWN = 10;  // names of chosen files
   const DETAILS = ["3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json"];
   let proposal = null;  // the title proposed last
+  let chosen = 0;  // how often files were chosen
 
   const form = () => document.querySelector("form[data-new-model]");
   const area = () => form() && (form().closest("dialog") || form().closest("section"));
@@ -31,7 +32,19 @@
     input.form.querySelector("[data-only-archive]").hidden =  // ADD-70
       Boolean(model) || !names.some((name) => name.toLowerCase().endsWith(".zip"));
     if (model) propose(input.form, model.replace(/\.[^.]+$/, ""));
+    proposeFromPdf(input);
   });
+
+  async function proposeFromPdf(input) {  // RDM-11; the answer comes after the other proposals and replaces them
+    const now = ++chosen;
+    const body = new FormData();
+    for (const file of input.files) if (/\.pdf$/i.test(file.name)) body.append("files", file);
+    if (!body.has("files")) return;
+    try {
+      const { title } = await (await fetch("/models/new/title", { method: "POST", body })).json();
+      if (title && now === chosen && input.isConnected) propose(input.form, title);
+    } catch (error) { /* the proposal stays as it is */ }
+  }
 
   function propose(target, text) {
     const title = target.elements.title;

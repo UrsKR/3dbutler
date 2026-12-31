@@ -28,6 +28,7 @@ user's browser on `127.0.0.1`.
 | HTTP client (SPEC-008) | None: SPEC-008 was withdrawn 2026-12-17. httpx stays a development dependency for the test client only. |
 | Packaging / tooling | uv for dependencies and running (Python 3.13 managed by uv); pytest for tests; ruff for linting. Downloadable applications (SPEC-038): Briefcase, see ADR-0003 (2026-12-18) |
 | Settings | JSON file in the OS-specific user configuration directory (platformdirs) |
+| Reading PDF files | pypdf (BSD, only Python), for the details in the PDF files of Printables. Amendment 2026-12-31, approved by the user (Q-537). |
 | Start | A command `3dbutler` that starts the server and opens the browser (SPEC-015) |
 | macOS Dock integration (SPEC-016 LCH-04) | PyObjC (pyobjc-framework-Cocoa, MIT), on macOS only, runs the macOS event loop so that the Dock's "Quit" and a click on the Dock icon work. Installed as a dependency, not bundled. Amendment 2026-12-18; the menu bar / tray icon with pystray and Pillow (accepted earlier the same day, Q-163) was withdrawn by the user (Q-179). |
 | Platforms | macOS, Windows, Linux; OS-specific code (default paths, launching the slicer, opening the file manager) behind one platform module |

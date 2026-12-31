@@ -220,6 +220,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
+| Q-541 | SPEC-019 | Other programmers report that 3MF files of MakerWorld name Creative Commons licenses without "CC", e.g. `BY-NC-SA` (to verify; the files at hand only have the Standard Digital File License). 3D Butler does not recognize this, so the license stays empty. | Read `BY-NC-SA` in such a file as `CC BY-NC-SA`; without a version, the link shows the current one (LCS-07). | |
 
 ## Answered
 

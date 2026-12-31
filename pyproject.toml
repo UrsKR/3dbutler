@@ -1,6 +1,6 @@
 [project]
 name = "threedbutler"
-version = "1.5.5"
+version = "1.5.6"
 description = "A locally run manager for 3D printing models"  # also the menu entry's explanation (Flatpak)
 readme = "README.md"
 requires-python = ">=3.13"
@@ -13,6 +13,7 @@ dependencies = [
     "jinja2",
     "python-multipart",
     "platformdirs",
+    "pypdf",  # RDM-01: the PDF files of Printables
     "pyobjc-framework-cocoa>=13.1 ; sys_platform == 'darwin'",
     "pywebview>=6.2.1",  # ADR-0004: the own window
     "pywebview[qt]>=6.2.1 ; sys_platform == 'linux'",  # Q-220, Q-222: Qt on Linux

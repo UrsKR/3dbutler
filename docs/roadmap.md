@@ -23,6 +23,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 - Languages of the user interface
 - Updates for the Flatpak (Linux) without Homebrew; deferred indefinitely
 - Installing and updating on Windows with a package manager (WinGet)
+- Providing 3D Butler as a Docker container; first to be clarified what it would be used for
 - "Collapse all" and "Expand all" on the page of a group
 - Keywords for several models at once
 - Part names from file names by a regular expression

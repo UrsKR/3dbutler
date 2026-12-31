@@ -5,6 +5,7 @@ import json
 import pytest
 from browser import shot
 from conftest import STL_BYTES, make_group, make_model, put
+from downloads import printables
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
@@ -288,6 +289,53 @@ def test_drop_files(page, live_shelf, downloads):
     expect(dialog.get_by_label("Title")).to_have_value("cable_clip")
     expect(dialog).to_have_class("page-dialog")
     assert chosen(dialog) == ["cable_clip.stl"]
+
+
+@pytest.fixture
+def printables_folder(tmp_path):
+    folder = put(tmp_path / "77-pen-tray_model_files", "tray.stl")
+    (folder / "about.pdf").write_bytes(printables())
+    return folder
+
+
+def test_the_title_in_a_pdf_of_printables(page, live_shelf, printables_folder):
+    """AC-RDM-10 (RDM-11): for files that are chosen and for a folder that is dropped."""
+    title = "Pen Tray (with a Lid)"
+    dialog = open_new(page, live_shelf[0])
+    dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
+    expect(dialog.get_by_label("Title")).to_have_value(title)
+    dialog.get_by_label("Title").fill("")
+    drop(page, [printables_folder], *middle(dialog))
+    expect(dialog.get_by_label("Title")).to_have_value(title)
+
+
+def test_a_typed_title_stays_with_a_pdf_of_printables(page, live_shelf, printables_folder):
+    """AC-RDM-10 (RDM-11): also if it is typed while the PDF is read."""
+    dialog = open_new(page, live_shelf[0])
+    waiting = []
+    page.route("**/models/new/title", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/title"):
+        dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
+    expect(dialog.get_by_label("Title")).to_have_value("tray")
+    dialog.get_by_label("Title").fill("Mine")
+    with page.expect_response("**/models/new/title"):
+        waiting[0].continue_()
+    page.wait_for_timeout(200)
+    expect(dialog.get_by_label("Title")).to_have_value("Mine")
+
+
+def test_other_files_chosen_while_the_pdf_is_read(page, live_shelf, printables_folder, downloads):
+    """RDM-11: the late answer does not count for them."""
+    dialog = open_new(page, live_shelf[0])
+    waiting = []
+    page.route("**/models/new/title", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/title"):
+        dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
+    dialog.get_by_label("Files", exact=True).set_input_files(downloads / "cable_clip.stl")
+    with page.expect_response("**/models/new/title"):
+        waiting[0].continue_()
+    page.wait_for_timeout(200)
+    expect(dialog.get_by_label("Title")).to_have_value("cable_clip")
 
 
 def test_drop_beside_the_dialog(page, live_shelf, downloads):

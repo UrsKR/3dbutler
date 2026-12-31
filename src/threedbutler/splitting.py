@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .discovery import new_record
+from .download_details import fill, read_all, read_shared
 from .filetypes import is_ignored, is_model_file
 from .groups import GROUP_RECORD_NAME, GroupRecord, write_group_record
 from .ignoring import IGNORE_NAME, folder_ignored, ignore_files, ignored_files
@@ -284,7 +285,8 @@ class _Splitting:
         self.directory, self.split, self.folders = directory, split, folders
         self.dissolving = split.result == DISSOLVE
         self.recorded = (directory / SIDECAR_NAME).is_file()
-        self.old = read_sidecar(directory) if self.recorded else new_record(directory, label)
+        self.old = read_sidecar(directory) if self.recorded else new_record(directory, label, read=False)
+        self.found = [] if self.recorded else read_shared(directory)  # RDM-02
         note = directory / IGNORE_NAME
         self.note = note.read_bytes() if note.is_file() else None
         self.sub_folders = _sub_folders(directory) if self.dissolving else []  # they go to the parent folder (SPL-14)
@@ -337,7 +339,10 @@ class _Splitting:
                 else:
                     self._copy(name, first, target)
             self.what = target / SIDECAR_NAME
-            write_sidecar(target, _new_record(self.old, model.title, [*model.files, *copied]))
+            record = _new_record(self.old, model.title, [*model.files, *copied])
+            if not self.recorded:
+                fill(record, [*read_all(target), *self.found])
+            write_sidecar(target, record)
             self.undo.append(self.what.unlink)
 
     def _copy(self, name: str, first: Path, target: Path) -> None:

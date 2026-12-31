@@ -28,6 +28,14 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.6" date="2026-12-31">
+      <description>
+        <ul>
+          <li>New models get their creator, source link, license and a short description from the files that Thingiverse, Printables and MakerWorld put into a download</li>
+          <li>The title of a download from Printables is taken from its PDF</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.5" date="2026-12-30">
       <description>
         <ul>

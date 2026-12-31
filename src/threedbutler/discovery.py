@@ -7,6 +7,7 @@ Which folders are candidates and which can be adopted is decided while reading t
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .download_details import fill, read_all
 from .linkfiles import is_link_file, read_link_file
 from .sidecar import ModelRecord, write_sidecar
 
@@ -46,11 +47,13 @@ def source_links(directory: Path) -> list[str]:
     return links
 
 
-def new_record(directory: Path, label: str) -> ModelRecord:
-    """ADD-03, ADD-06: the record of an adopted folder, titled by its trimmed name; not written. Raises OSError."""
+def new_record(directory: Path, label: str, read: bool = True) -> ModelRecord:
+    """ADD-03, ADD-06, RDM-02: the record of an adopted folder, titled by its trimmed name; not written. Raises OSError."""
     record = ModelRecord.new(directory.name)
     record.keywords = [label]
     record.source_urls = source_links(directory)
+    if read:  # else, each of the models made of the folder is filled on its own
+        fill(record, read_all(directory))
     return record
 
 

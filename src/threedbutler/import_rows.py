@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from .category_paths import WithPath
 from .discovery import source_links
+from .download_details import read_shared
 from .filetypes import is_ignored, is_model_file
 from .folder_import import import_folder
 from .group_import import GroupMember, find_members, import_group
@@ -193,7 +194,7 @@ def _several(found: Found, source: Path, at) -> Plan:
         own = one_model(folder)
         own.file_info, own.left_out = {}, [text for text in own.left_out if text == UNREADABLE]
     else:
-        own = Details()
+        own = Details(found=read_shared(folder))
     links = source_links(folder)
     plan.parts = [Part(m.title, at(folder), folder, m.files, own, links) for m in models]
     if len(plan.parts) == 1 and own.record:

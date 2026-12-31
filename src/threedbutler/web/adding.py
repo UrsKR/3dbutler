@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 from ..category_paths import parse_levels
+from ..download_details import link_of, read, title_in
 from ..filetypes import FILE_TYPES, is_model_file
 from ..importer import UploadedFile, import_model, plan_target, refuse_records
 from ..keywords import apply_spellings
@@ -104,14 +105,23 @@ def named_file(text: str) -> tuple[str, int] | None:
 
 @router.post("/models/new/known")
 async def known_model(request: Request, web: WebDep, library: LibraryDep):
-    """ADD-55: only the names and sizes of the files are sent, and the link files themselves."""
+    """ADD-55, RDM-10: only the names and sizes of the files are sent, and those that can hold a link themselves."""
     async with request.form() as form:
         files = filter(None, (named_file(str(text)) for text in form.getlist("file")))
         links = str(form.get("source_urls", "")).splitlines()
-        for upload in form.getlist("files"):
-            if hasattr(upload, "filename") and is_link_file(upload.filename or ""):
-                links.append(link_in(upload.filename, await upload.read()) or "")
+        uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
+        links += [link_in(f.filename, await f.read()) or "" for f in uploads if is_link_file(f.filename)]
+        if not any(link.strip() for link in links):
+            links = [await run_in_threadpool(lambda: link_of(read(f.filename, f.file) for f in uploads)) or ""]
         return question(web, request, library, [New(str(form.get("title", "")), files, links)])
+
+
+@router.post("/models/new/title")
+async def title_of_files(request: Request):
+    """RDM-11: the title that the chosen PDFs give, for new-model.js; empty if there is none."""
+    async with request.form() as form:
+        uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
+        return JSONResponse({"title": await run_in_threadpool(lambda: title_in(read(f.filename, f.file) for f in uploads)) or ""})
 
 
 @router.post("/models")

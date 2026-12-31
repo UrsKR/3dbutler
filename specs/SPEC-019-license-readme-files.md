@@ -25,6 +25,8 @@ Seen in several downloads of each website (2026-12-30):
   Creator and title are above "VIEW IN BROWSER". Links lead to the page of the model and to the license, e.g.
   `http://creativecommons.org/licenses/by-nc-sa/4.0/`; for CC0 it is `https://creativecommons.org/share-your-work/public-domain/cc0/`.
 - **MakerWorld:** The entries `Designer`, `License` and `Description` are in the `metadata` of the 3MF file. They stay when a slicer saves the file.
+  A file counts as one of MakerWorld if it names the creator and their account (`DesignerUserId`); slicers write these entries, too, but leave at least one
+  of them empty (seen in 98 files, 2026-12-31).
   Its ZIP archives of STL files hold nothing but these (checked by the user, 2026-12-31).
 
 To verify: how the PDF of Printables shows other licenses than Creative Commons.
@@ -48,6 +50,7 @@ them, so that I do not have to copy them by hand.
 | RDM-08 | The files themselves are never changed. | Must |
 | RDM-09 | The source link of a 3MF file from MakerWorld is `https://makerworld.com`, since the file does not name the page of the model. | Must |
 | RDM-10 | A source link that was found counts when a new model is compared with the library (ADD-52). An address that only names a website, such as `https://makerworld.com`, never counts; otherwise, all models from there would seem to be the same. | Must |
+| RDM-11 | When files with a PDF of Printables are added or imported, the title in the PDF is the proposed title, in place of the name of the folder or model file. The title field shows it, and the user can change it. This applies to "Add model", to "Add folder / archive" and to each folder in its list. The title in a record (CLN-17) or typed by the user stays; if PDFs contradict each other, the proposal is as without them. | Must |
 
 ## Acceptance criteria
 
@@ -67,12 +70,18 @@ them, so that I do not have to copy them by hand.
   a file is added to the model, then its record is unchanged.
 - **AC-9** (RDM-10): Given a model from MakerWorld in the library, when another one from there is added, then there is no question whether it is in the
   library already. Given a model with the link of a PDF of Printables in the library, when a folder with the same PDF is added, then the question names it.
+- **AC-10** (RDM-11): Given a folder `77-pen-tray_model_files` with `tray.stl` and a PDF of Printables with the title "Pen Tray (with a Lid)", when it is
+  chosen in "Add folder / archive", also as a ZIP archive, or its files are chosen or dropped in "Add model", then the title field shows
+  "Pen Tray (with a Lid)", and the model gets this title. In the list, the row has it as well. A title that the user has typed stays, and so does that of a record.
 
 ## Technical notes
 
 - For PDFs, the library pypdf (Q-537): BSD license, only Python, needs no further libraries with the Python versions of 3D Butler. Tried with six
   PDFs of Printables from 2022 on: all were read, each in less than 0.1 seconds.
 - Files from outside are not trusted: only files up to a fixed size are read, and every error counts as "nothing found".
+- When a folder becomes several models, a README, license file or PDF counts for each of them, as a link file does (ADD-06), and a 3MF file only for
+  its own model.
+- If a folder brings a record along, this counts instead of its files, as it does for link files (CLN-17).
 - What is found depends on the form that the websites use today. If they change it, nothing is found any more, but nothing wrong is entered.
 
 ## Out of scope
@@ -87,10 +96,11 @@ them, so that I do not have to copy them by hand.
 
 - **The fields are filled without asking, but only for new models** (user, 2026-12-31, Q-534). The name of the file at the end of the description shows
   where it comes from.
+- **The title of the PDF becomes the title** (user, 2026-12-31): the folder of a download from Printables has a technical name.
 - **pypdf reads the PDFs** (user, 2026-12-31, Q-537). Without it, the name of the creator could not be read reliably.
 - **MakerWorld gets its website as source link** (user, 2026-12-31, Q-538). It says where the model is from and gives the button of the Standard Digital
   File License its initial (LCS-12).
 
 ## Open questions
 
-None. Q-532 to Q-538 were answered by the user (2026-12-30 and 2026-12-31); see `specs/open-questions.md`.
+Q-541: licenses of MakerWorld without "CC". Q-532 to Q-538 were answered by the user (2026-12-30 and 2026-12-31); see `specs/open-questions.md`.

@@ -44,4 +44,5 @@ def misfit(root: Path, kind: str) -> str | None:
 def has_benchy(library: Library) -> bool:
     """SET-43: a 3DBenchy of the user takes priority; it is recognized like any model that is there already (ADD-26)."""
     theirs = New(sample.TITLE, [(sample.FILE.name, sample.FILE.stat().st_size)], [sample.LINK])
-    return bool(KnownModels(library).like([theirs]))
+    known = KnownModels(library)
+    return bool(known.like([theirs])) or known.has_link(sample.LINK)  # this website has only one model

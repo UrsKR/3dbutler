@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .combining import SINGLE
 from .combining import propose as combined
+from .download_details import folder_title
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .importer import Details
 from .library import Reason, model_folders
@@ -46,9 +47,9 @@ def _own(folder: Path) -> tuple[ModelRecord | GroupRecord | None, bool]:
 
 
 def title_of(folder: Path) -> str:
-    """The title a folder brings along, otherwise its name."""
+    """The title a folder brings along in its record or a PDF (RDM-11), otherwise its name."""
     record = _own(folder)[0]
-    return one_line(record.title if record else folder.name)  # MOD-02
+    return one_line(record.title if record else folder_title(folder) or folder.name)  # MOD-02
 
 
 def _inner(folder: Path) -> list[Path]:

@@ -5,7 +5,7 @@
  * with the application name, not the browser's own dialog, which shows the server address.
  * With data-confirm-from, the server is asked for the question first ({"question": ...}).
  * A form with data-known is that of a new model (ADD-55): the server is asked there first whether it seems to be in the
- * library already; if not, no question appears. Only the names and sizes of the chosen files are sent, and link files.
+ * library already; if not, no question appears. Only the names and sizes of the chosen files are sent, and those that can hold a link.
  * Without JavaScript the action runs without the question; the server repeats every check.
  */
 (function () {
@@ -55,7 +55,7 @@
       if (!(value instanceof File)) body.append(name, value);
       else {
         body.append("file", JSON.stringify([value.name, value.size]));
-        if (/\.(webloc|url|desktop)$/i.test(value.name)) body.append(name, value);  // as linkfiles.py
+        if (/\.(webloc|url|desktop|pdf)$|readme\.txt$/i.test(value.name)) body.append(name, value);  // as linkfiles.py and download_details.py
       }
     }
     try {

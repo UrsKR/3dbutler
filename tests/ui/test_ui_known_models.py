@@ -5,6 +5,7 @@ import plistlib
 import pytest
 from browser import shot
 from conftest import SIDECAR, make_model, put
+from downloads import printables, readme
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
@@ -158,3 +159,16 @@ def test_seven_models(page, tmp_path, serve):
     expect(question(page).get_by_role("link")).to_have_count(5)
     expect(question(page)).to_contain_text("and 2 more")
     shot(page, "seven")
+
+
+@pytest.mark.parametrize(("name", "data"), [("About.PDF", printables(page=ADDRESS + "-pen-tray")),
+                                            ("README.txt", readme(link=ADDRESS + "-pen-tray"))])
+def test_the_link_in_a_file_of_the_download_is_compared(page, tmp_path, serve, name, data):
+    """AC-RDM-9 (RDM-10)."""
+    library = tmp_path / "library"
+    make_model(library, "Home/Kitchen/Lid rack", id=RACK, files=("lid.stl",), source_urls=[ADDRESS + "-pen-tray"])
+    folder = put(tmp_path / "new", "tray.stl")
+    (folder / name).write_bytes(data)
+    dialog = add_model(page, serve(library), folder / "tray.stl", folder / name, title="Pen tray")
+    dialog.get_by_role("button", name="Add model").click()
+    expect(question(page)).to_contain_text("same source link")

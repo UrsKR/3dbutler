@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 from .discovery import source_links
+from .download_details import fill, read_all
 from .filetypes import is_ignored, is_model_file
 from .groups import GROUP_RECORD_NAME, read_group_record, write_group_record
 from .ignoring import IGNORE_NAME, ignored_files
@@ -144,6 +145,7 @@ def create_member_folders(group_dir: Path) -> list[Path]:
             failed = f"The information of {name} could not be saved"
             member = ModelRecord.new(name)
             member.source_urls = source_links(target)  # ADD-06, GRP-33
+            fill(member, read_all(target))  # RDM-02
             member.file_info = {f: group.file_info.pop(f) for f in files if f in group.file_info}
             if group.preview_file in files:
                 group.preview_file = f"{name}/{group.preview_file}"

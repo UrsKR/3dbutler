@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 from unicodedata import normalize
 from urllib.parse import urlsplit
 
+from .download_details import link_of, read_all
 from .filetypes import is_model_file
 from .import_rows import BulkCandidate
 from .importer import Details
@@ -45,6 +46,12 @@ def link_key(url: str) -> tuple | None:
     except ValueError:
         return None
     return host, None if port in USUAL_PORTS else port, parts.path.rstrip("/"), parts.query
+
+
+def page_key(url: str) -> tuple | None:
+    """The same, but None as well if it only names a website, which says nothing about the model (RDM-10)."""
+    key = link_key(url)
+    return key if key and (key[2] or key[3]) else None
 
 
 @dataclass
@@ -95,6 +102,10 @@ class KnownModels:
             for url in entry.record.source_urls:
                 self._links.setdefault(link_key(url), set()).add(number)
 
+    def has_link(self, url: str) -> bool:
+        """A model has this source link, even if it only names a website."""
+        return link_key(url) in self._links
+
     def like(self, new: Iterable[New]) -> list[Known]:
         """Those that at least one of the new ones seems to be; those with the same file first, else by title."""
         new = list(new)
@@ -102,7 +113,7 @@ class KnownModels:
         for key in {file_key(*f) for each in new for f in each.files} - {None}:
             for number, file in self._files.get(key, {}).items():
                 files.setdefault(number, []).append(file)
-        links = _all(self._links, {link_key(url) for each in new for url in each.links} - {None})
+        links = _all(self._links, {page_key(url) for each in new for url in each.links} - {None})
         titles = _all(self._titles, {(each.group, _plain(one_line(each.title))) for each in new})
         found = [Known(self.entries[n], [name for _, name in sorted(files.get(n, []))], n in links, n in titles)
                  for n in sorted(files.keys() | links | titles)]
@@ -114,12 +125,14 @@ def _all(index: dict[tuple, set[int]], keys: set[tuple]) -> set[int]:
 
 
 def new_model(title: str, folder: Path, names: Iterable[str], details: Details, links: Iterable[str] = ()) -> New:
-    """A model made of these files of a folder, with the links it will have (ADD-06, CLN-17)."""
+    """A model made of these files of a folder, with the links it will have (ADD-06, CLN-17, RDM-10)."""
     names = list(names)
     if isinstance(details.record, ModelRecord):
         links = details.record.source_urls
     else:
         links = [*links, *filter(None, (read_link_file(folder / n) for n in names if "/" not in n and is_link_file(n)))]
+        if not links and (link := link_of([*read_all(folder, names), *details.found])):
+            links = [link]
     return New(title, [(n, (folder / n).stat().st_size) for n in names if is_model_file(n)], links)
 
 

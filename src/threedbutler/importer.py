@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 from typing import BinaryIO
 
 from .category_paths import parse_levels, resolve_levels
+from .download_details import Finding, fill, read_all
 from .editing import parse_source_links
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
@@ -64,6 +65,7 @@ class Details:
     record: "ModelRecord | GroupRecord | None" = None  # None: there are none, or they cannot be read
     file_info: dict[str, dict] = field(default_factory=dict)  # part names from the models inside
     left_out: list[str] = field(default_factory=list)  # what is not taken over, for the user
+    found: list[Finding] = field(default_factory=list)  # in files of the source that count for each of its models (RDM-02)
 
     def spell(self, spelling: dict[str, str]) -> None:
         """KEY-04a: keywords as the library spells them (lower case -> spelling)."""
@@ -167,6 +169,8 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     record.description = description.strip()
     if details:
         details.fill(record, copied)
+    if not (details and isinstance(details.record, ModelRecord)):  # RDM-03: a record counts instead, as with link files
+        fill(record, [*read_all(model_dir, copied.values()), *(details.found if details else [])])
     set_part_names(record, copied.values())  # SUB-03
     write_sidecar(model_dir, record)
     return copied
