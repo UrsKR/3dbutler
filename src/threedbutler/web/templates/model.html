@@ -31,6 +31,7 @@
   </div>
 
   {% if group_removed %}<p class="notice" role="status">The empty group &ldquo;{{ group_removed }}&rdquo; was removed.</p>{% endif %}{# GRP-26 #}
+  {% if metadata_notice %}<p class="notice" role="status">{{ metadata_notice }}</p>{% endif %}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
   <div class="model-keywords">{# INE-12: keyword-panel.js makes the keywords a button #}
@@ -56,6 +57,9 @@
           {% else %}{{ value(none) }}{% endfor %}</dd>
     </dl>
     {{ description_block(r) }}{# INE-21 #}
+    <form method="post" action="/models/{{ r.id }}/extract-metadata" class="buttons">
+      <button type="submit">Read metadata from files</button>
+    </form>
   </section>
   </div>
 
@@ -86,7 +90,7 @@
       <tbody class="files-group files-{{ css }}" data-section="{{ heading if css == 'part' else css }}">
         <tr class="group-row"><th colspan="{{ columns }}" scope="rowgroup">{{ heading }} · {{ files|length }}</th></tr>
         {% for f in files %}
-        <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ f.name }}">{{ labels[f.name] }}</span>{% elif f.name in short_names %}<span title="{{ f.name }}">{{ short_names[f.name] }}</span>{% else %}{{ f.name }}{% endif %}</td>{% if part_column %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
+        <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ f.name }}">{{ labels[f.name] }}</span>{% elif f.name in short_names %}<span title="{{ f.name }}">{{ short_names[f.name] }}</span>{% else %}{{ f.name }}{% endif %}</td>{% if part_column %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}{% if f.name in threemf_blocks %} &middot; <a href="#{{ threemf_blocks[f.name][0] }}">3MF details</a>{% endif %}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
             {{ file_actions(model, f, f.name, "Current thumbnail") }}
           </td></tr>
@@ -98,6 +102,32 @@
     <p>No files.</p>
     {% endif %}
     {{ print_details(print_blocks) }}
+    {% for name, (anchor, d) in threemf_blocks.items() %}
+    <section class="print-details threemf-details" id="{{ anchor }}" aria-label="3MF details: {{ name }}">
+      <h3>3MF details: {{ name }}</h3>
+      <dl>
+        {% if d.title %}<dt>Title</dt><dd>{{ d.title }}</dd>{% endif %}
+        {% if d.profile_title %}<dt>Profile</dt><dd>{{ d.profile_title }}</dd>{% endif %}
+        {% if d.creator_name %}<dt>Creator</dt><dd>{{ d.creator_name }}</dd>{% endif %}
+        {% if d.license %}<dt>License</dt><dd>{{ d.license }}</dd>{% endif %}
+        {% if d.application %}<dt>Application</dt><dd>{{ d.application }}</dd>{% endif %}
+        {% if d.created %}<dt>Created</dt><dd>{{ d.created }}</dd>{% endif %}
+        {% if d.modified %}<dt>Modified</dt><dd>{{ d.modified }}</dd>{% endif %}
+        {% if d.source_url %}<dt>Source</dt><dd><a href="{{ d.source_url }}" target="_blank" rel="noopener noreferrer">{{ d.source_url }}</a></dd>{% endif %}
+        {% if d.description %}<dt>Description</dt><dd class="threemf-description">{{ d.description }}</dd>{% endif %}
+      </dl>
+      {% if d.images %}
+      <div class="threemf-images">
+        {% for img in d.images %}
+        {% set img_url = "/models/" ~ r.id ~ "/3mf-image/" ~ name|urlencode ~ "?entry=" ~ img|urlencode %}
+        <a href="{{ img_url }}" target="_blank" rel="noopener noreferrer" title="{{ img }}">
+          <img src="{{ img_url }}" alt="{{ img }}" loading="lazy">
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
   </section>
   {{ more_information(model) }}
 </article>

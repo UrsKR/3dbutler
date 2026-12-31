@@ -18,6 +18,13 @@ from .filetypes import is_ignored, is_model_file, model_types_text
 from .groups import GroupRecord
 from .library import check_root, is_record_name
 from .linkfiles import is_link_file, is_web_url, read_link_file
+from .metadata_extract import (
+    apply_diff_to_record,
+    extract_from_folder_name,
+    extract_model_metadata,
+    merge_extracted,
+    plan_metadata_update,
+)
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .placing import add_complete
 from .sidecar import ModelRecord, normalize_keywords, write_sidecar
@@ -166,6 +173,11 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     record.description = description.strip()
     if details:
         details.fill(record, copied)
+    source_paths = [upload.source for upload in files if upload.source is not None]
+    extracted = extract_model_metadata(model_dir, source_paths=source_paths)
+    if source_paths:
+        extracted = merge_extracted([extracted, extract_from_folder_name(source_paths[0].parent)])
+    apply_diff_to_record(record, plan_metadata_update(record, extracted))
     set_part_names(record, copied.values())  # SUB-03
     write_sidecar(model_dir, record)
     return copied

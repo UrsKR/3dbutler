@@ -23,6 +23,14 @@
   {% for level, message in messages or [] %}<p class="{{ level }}" role="status">{{ message }}</p>{% endfor %}
   {% if library %}{{ ignored_section(library) }}{% endif %}
 
+  {% if library %}
+  <section class="metadata-scan">
+    <h2>Metadata from files</h2>
+    <p class="hint">Scan existing models offline for embedded creator, license, description and source links. Only empty fields are filled.</p>
+    <div class="buttons"><a class="button" href="/metadata/scan">Scan library</a></div>
+  </section>
+  {% endif %}
+
   {% if not packaged %}
   <section class="launcher">{# LCH-06 #}
     <h2>Launcher</h2>

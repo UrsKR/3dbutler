@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Metadata from files - 3D Butler{% endblock %}
+{% block content %}
+<section class="narrow" data-keys>
+  <h1>Metadata from files</h1>
+  <p class="hint">Reads metadata and source links offline from 3MF archives, text and SCAD files, and folder names.
+     Only empty fields and missing source links are added; existing values are never overwritten.</p>
+
+  {% if updated is not none %}
+  <p class="notice" role="status">Updated {{ updated|plural("model") }}.</p>
+  {% endif %}
+
+  {% if findings %}
+  <p>Found new metadata for {{ findings|length|plural("model") }} out of {{ total_models }}.</p>
+  <form method="post" action="/metadata/apply" class="form">
+    <table class="files">
+      <thead>
+        <tr>
+          <th>Apply</th>
+          <th>Model</th>
+          <th>New metadata</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for model, diff in findings %}
+        <tr>
+          <td><input type="checkbox" name="model_id" value="{{ model.record.id }}" checked aria-label="Apply metadata for {{ model.record.title }}"></td>
+          <td><a href="/models/{{ model.record.id }}">{{ model.record.title }}</a></td>
+          <td>
+            {% if diff.creator_name %}<div><strong>Creator:</strong> {{ diff.creator_name }}</div>{% endif %}
+            {% if diff.license %}<div><strong>License:</strong> {{ diff.license }}</div>{% endif %}
+            {% if diff.description %}<div><strong>Description:</strong> {{ diff.description[:140] }}{% if diff.description|length > 140 %}&hellip;{% endif %}</div>{% endif %}
+            {% for url in diff.added_urls %}<div><strong>Source:</strong> {{ url }}</div>{% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="buttons decide">
+      <a class="button" href="/settings">Back to settings</a>
+      <button type="submit" class="primary">Apply selected</button>
+    </div>
+  </form>
+  {% else %}
+  <p>No new metadata found across {{ total_models|plural("model") }}.</p>
+  <div class="buttons decide">
+    <a class="button" href="/settings">Back to settings</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

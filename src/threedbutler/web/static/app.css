@@ -707,6 +707,10 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .print-details dt { color: var(--muted); }
 .print-details dd { margin: 0; }
 .print-details:target h3 { color: var(--accent); }
+.threemf-description { white-space: pre-line; }
+.threemf-images { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+.threemf-images a { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--thumb-bg); }
+.threemf-images img { display: block; max-height: 160px; max-width: 240px; width: auto; height: auto; object-fit: contain; }
 
 /* INE-17 to INE-19, INE-23: "Edit files" as a dialog; the headings of the members' files */
 .page-dialog:focus { outline: none; }
