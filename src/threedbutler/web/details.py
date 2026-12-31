@@ -8,6 +8,7 @@ from fastapi.responses import PlainTextResponse, Response
 from ..filetypes import FileCategory, format_name, is_image
 from ..library import Library
 from ..linkfiles import is_web_url
+from ..metadata_extract import read_3mf_details
 from ..parts import (
     direct_files,
     group_by_part,
@@ -60,6 +61,13 @@ def standard_license_button(initial: str):
     return Response(plain[:end] + initial + plain[end:], media_type="image/svg+xml")
 
 
+def threemf_blocks(directory, files) -> dict:
+    """file name -> (anchor, ThreeMfDetails) for each `.3mf` file with details, in the given order."""
+    found = ((f.name, read_3mf_details(directory / f.name)) for f in files if f.name.lower().endswith(".3mf"))
+    return {name: (f"threemf-details-{i}", details)
+            for i, (name, details) in enumerate(((n, d) for n, d in found if d), start=1)}
+
+
 @router.get("/models/{model_id}")
 def model_details(request: Request, web: WebDep, library: LibraryDep, model: ModelDep):
     return details_page(web, request, library, model, group=request.query_params.get("group", "type"),
@@ -84,6 +92,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
     shows_picture = shown is not None and not can_be_thumbnail(shown.name)
     return web.render(request, "model.html", status_code=status_code, model=model, page_guide_due=web.guide_due("page_guide_seen"),
                       group_removed=request.query_params.get("group_removed"),  # GRP-26
+                      metadata_notice=request.query_params.get("metadata"),
                       asked_for=preview if any(f.name == preview for f in model.files) else None,  # DET-18
                       member_of=library.group_of(model),  # GRP-15
                       category_paths=path_choices(library),  # DEP-16
@@ -100,4 +109,5 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record), tidied_along=tidied_along(model.directory),  # TDY-04, TDY-05
                       splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPL-01
-                      print_blocks=print_blocks(model.directory, sorted_files(model.files)))  # GCO-02, GCO-07
+                      print_blocks=print_blocks(model.directory, sorted_files(model.files)),  # GCO-02, GCO-07
+                      threemf_blocks=threemf_blocks(model.directory, sorted_files(model.files)))

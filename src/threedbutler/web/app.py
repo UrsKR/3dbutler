@@ -45,6 +45,7 @@ from . import (
     groups,
     guidance,
     keywords,
+    metadata,
     overview,
     previews,
     settings,
@@ -68,7 +69,7 @@ FORM_ENTRIES = 20_000  # files or folders (ADD-61)
 # The first route that fits an address answers it: "/models/new" (adding) comes before "/models/{model_id}" (details).
 AREAS = (overview, folder_problems, settings, guidance, application, categories, grouping, keywords,
          adding, adding_folder, adding_list, groups, details, previews, files, edit_files, fields,
-         tidying, deleting, splitting, sorting, combining)
+         metadata, tidying, deleting, splitting, sorting, combining)
 
 
 def create_app(config_dir: Path, library_override: Path | None = None,
