@@ -6,6 +6,19 @@ A locally run manager for 3D printing models.
 metadata like keywords, source, license and creator, shows previews of
 printable files and opens them in their default programs, e.g. the slicer.
 
+<table>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/1-overview.png"><img src="docs/screenshots/1-overview.png" alt="The overview with previews, categories and keywords"></a></td>
+    <td width="33%"><a href="docs/screenshots/6-list.png"><img src="docs/screenshots/6-list.png" alt="The same models as a list"></a></td>
+    <td width="33%"><a href="docs/screenshots/2-model.png"><img src="docs/screenshots/2-model.png" alt="A model with its 3D view, details and files"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/3-group.png"><img src="docs/screenshots/3-group.png" alt="A group of models that belong together"></a></td>
+    <td width="33%"><a href="docs/screenshots/4-import.png"><img src="docs/screenshots/4-import.png" alt="Importing a folder with several models"></a></td>
+    <td width="33%"><a href="docs/screenshots/5-filter-dark.png"><img src="docs/screenshots/5-filter-dark.png" alt="Models with one keyword, in dark mode"></a></td>
+  </tr>
+</table>
+
 The project is developed spec-driven. Start with [specs/README.md](specs/README.md);
 the build order is in [docs/roadmap.md](docs/roadmap.md).
 
