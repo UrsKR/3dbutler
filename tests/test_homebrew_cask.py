@@ -1,0 +1,137 @@
+"""Entering a release in the Homebrew cask (SPEC-053, BRA-01 to BRA-05)."""
+
+import hashlib
+import subprocess
+import sys
+
+import pytest
+from project_files import ROOT, job
+
+SCRIPT = ROOT / ".github" / "scripts" / "update_cask.py"
+IMAGE = b"the disk image"
+CHECKSUM = hashlib.sha256(IMAGE).hexdigest()
+CASK = '''cask "3dbutler" do
+  version "1.10.0"
+  sha256 "{old}"
+
+  url "https://example.org/v#{{version}}/3D-Butler-#{{version}}.dmg"
+  desc "Butler for version 1.10.0 – and later"
+
+  app "3D Butler.app"
+end
+'''.format(old="0" * 64)
+
+
+@pytest.fixture
+def cask(tmp_path):
+    file = tmp_path / "3dbutler.rb"
+    file.write_bytes(CASK.encode())
+    return file
+
+
+def enter(cask, tag, image=IMAGE):
+    dmg = cask.with_name(f"3D-Butler-{tag.removeprefix('v')}.dmg")
+    if image is not None:
+        dmg.write_bytes(image)
+    return subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, str(dmg)],
+                          capture_output=True, text=True, check=False, timeout=60)
+
+
+def step(name):
+    return job("homebrew").split(f"- name: {name}\n", 1)[1].split("\n      - ", 1)[0]
+
+
+# --- the script ---------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("version", ["1.10.1", "1.11.0", "2.0.0"])
+def test_only_version_and_checksum_change(cask, version):
+    """SPEC-053 AC-1 (BRA-01)."""
+    result = enter(cask, f"v{version}")
+    assert result.returncode == 0 and version in result.stdout
+    expected = CASK.replace('version "1.10.0"', f'version "{version}"').replace("0" * 64, CHECKSUM)
+    assert cask.read_bytes() == expected.encode()
+
+
+@pytest.mark.parametrize("version", ["1.9.0", "1.9.12", "0.11.0"])
+def test_an_older_version_leaves_the_cask(cask, version):
+    """SPEC-053 AC-4 (BRA-04): the numbers are compared, not the text."""
+    result = enter(cask, f"v{version}")
+    assert result.returncode == 0 and "1.10.0" in result.stdout and version in result.stdout
+    assert cask.read_bytes() == CASK.encode()
+
+
+def test_the_same_version_again(cask):
+    """SPEC-053 AC-4 (BRA-04); a disk image that was replaced has another checksum."""
+    assert enter(cask, "v1.10.0").returncode == 0
+    entered = cask.read_bytes()
+    assert CHECKSUM.encode() in entered
+    assert enter(cask, "v1.10.0").returncode == 0 and cask.read_bytes() == entered
+
+
+@pytest.mark.parametrize(("old", "new", "named"), [
+    ('  version "1.10.0"\n', "", "version"),
+    ('  version "1.10.0"\n', '  version "1.10.0"\n  version "1.9.0"\n', "version"),
+    (f'  sha256 "{"0" * 64}"\n', "  sha256 :no_check\n", "sha256"),
+    (f'  sha256 "{"0" * 64}"\n', f'  sha256 "{"0" * 64}"\n' * 2, "sha256"),
+])
+def test_a_cask_of_another_form_is_refused(cask, old, new, named):
+    """SPEC-053 AC-3 (BRA-03)."""
+    changed = CASK.replace(old, new).encode()
+    cask.write_bytes(changed)
+    result = enter(cask, "v1.11.0")
+    assert result.returncode == 1 and f'"{named}"' in result.stdout and "::error::" in result.stdout
+    assert cask.read_bytes() == changed
+
+
+@pytest.mark.parametrize("tag", ["1.11.0", "v1.11", "v1.11.0-beta1", 'v1.11.0"; system "x', "v1.11.0\n"])
+def test_a_tag_of_another_form_is_refused(cask, tag):
+    """BRA-03: nothing from outside gets into the cask unchecked."""
+    result = subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, str(cask)],
+                            capture_output=True, text=True, check=False, timeout=60)
+    assert result.returncode == 1 and "::error::" in result.stdout and cask.read_bytes() == CASK.encode()
+
+
+def test_a_missing_disk_image(cask):
+    """BRA-03."""
+    result = enter(cask, "v1.11.0", image=None)
+    assert result.returncode == 1 and "::error::" in result.stdout and cask.read_bytes() == CASK.encode()
+
+
+# --- the job ------------------------------------------------------------------------------------------------
+
+def test_the_job_follows_the_disk_image_only():
+    """BRA-01, BRA-03: not Windows and Linux; a job of its own, so that a failure leaves the release and it can be repeated."""
+    assert "    needs: macos\n" in job("homebrew")
+    assert "homebrew" not in "".join(job(name) for name in ("version", "macos", "windows", "linux"))
+
+
+def test_no_update_for_trials_and_pre_releases():
+    """SPEC-053 AC-5 (BRA-05)."""
+    assert ("    if: github.event_name == 'release' && !github.event.release.prerelease\n") in job("homebrew")
+
+
+def test_only_the_tap_can_be_changed():
+    """BRA-02."""
+    steps = job("homebrew")
+    assert "    permissions:\n      contents: read\n" in steps
+    tap = step("Get the tap")
+    assert "repository: UrsKR/homebrew-3dbutler" in tap and "ssh-key: ${{ secrets.HOMEBREW_TAP_KEY }}" in tap
+    assert steps.count("secrets.") == 2  # the check whether there is a key, and the tap
+
+
+def test_a_missing_key_is_named_first():
+    """SPEC-053 AC-3 (BRA-03): without a key, GitHub would only refuse the change at the very end."""
+    steps = job("homebrew")
+    check = step("Check that there is a key for the tap")
+    assert "::error::" in check and "HOMEBREW_TAP_KEY" in check and "exit 1" in check
+    assert steps.index("Check that there is a key") < steps.index("uses:")
+
+
+def test_the_cask_is_entered_and_pushed():
+    """BRA-01, BRA-04: no commit without a change."""
+    steps = job("homebrew")
+    order = ["gh release download", "update_cask.py tap/Casks/3dbutler.rb", "git diff --quiet", "git commit", "git push"]
+    assert [steps.index(part) for part in order] == sorted(steps.index(part) for part in order)
+    assert "github.event.release.tag_name }}" in steps and '"$TAG"' in steps  # as a variable, never in the command itself
+    for line in steps.splitlines():
+        assert "${{" not in line or ":" in line.split("${{")[0], line

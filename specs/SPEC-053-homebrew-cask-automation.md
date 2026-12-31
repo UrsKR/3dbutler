@@ -1,6 +1,6 @@
 # SPEC-053: Automatic update of the Homebrew cask
 
-- Status: In Review; roadmap step 29 (user, 2026-12-30). Earlier: Deferred (user, 2026-12-21)
+- Status: Approved (user, 2026-12-31); roadmap step 29; built, to be checked with the next release. Earlier: Deferred (user, 2026-12-21)
 - Owner: (user)
 - Related: area "Distribution and test systems" (APP-02, APP-05, APP-10, BRW-01, BRW-02)
 
