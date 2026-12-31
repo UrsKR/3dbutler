@@ -8,10 +8,10 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 29 | Automatic update of the Homebrew cask |
 | 30 | Taking over creator, source link, license and a short description from the files of a download |
 | 31 | Editing files directly in the file table of the details page |
 | 32 | A finer icon: small sizes, margins on macOS |
+| 33 | Installing and updating with Homebrew on Linux |
 
 ## Deferred
 
@@ -21,7 +21,8 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 - Lychee slicer project files
 - Faster reading of large 3MF files
 - Languages of the user interface
-- Updates for the Flatpak (Linux); deferred indefinitely
+- Updates for the Flatpak (Linux) without Homebrew; deferred indefinitely
+- Installing and updating on Windows with a package manager (WinGet)
 - "Collapse all" and "Expand all" on the page of a group
 - Keywords for several models at once
 - Part names from file names by a regular expression
@@ -58,6 +59,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 | 26 | Warning about models that are in the library already, faster import of many folders, adding models on the page of a group, a way back to the search results, the first start as a dialog, the filter in the top bar, pages for categories and keywords, protection against other websites | 1.4.16 to 1.4.22 |
 | 27 | ZIP archives: adding them like folders, showing what is in them with previews, a filter for archives, and unpacking them in the library | 1.5.2 to 1.5.4 |
 | 28 | A lasting hint about models that are not adopted yet | 1.5.5 |
+| 29 | Automatic update of the Homebrew cask with each release | |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
 

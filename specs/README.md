@@ -47,7 +47,7 @@
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, SPEC-065 and SPEC-067 to SPEC-074 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-053, SPEC-064, SPEC-065 and SPEC-067 to SPEC-074 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -93,6 +93,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-064, S
 | SPEC-050 | [What a folder is](areas/folder-kinds.md); [Sorting out folders](areas/sorting.md); [Adding and importing](areas/adding.md) |
 | SPEC-051 | [Keywords](areas/keywords.md); [Editing in place](areas/editing-in-place.md) |
 | SPEC-052 | [Dialogs, appearance, guidance](areas/guidance.md) |
+| SPEC-053 | [Distribution and test systems](areas/distribution.md) |
 | SPEC-055 | [Dialogs, appearance, guidance](areas/guidance.md) |
 | SPEC-059 | [Library, records and deleting](areas/library.md); [File and part names](areas/file-names.md) |
 | SPEC-060 | [Sorting out folders](areas/sorting.md); [What a folder is](areas/folder-kinds.md) |

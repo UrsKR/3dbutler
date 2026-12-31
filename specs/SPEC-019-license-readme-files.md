@@ -1,6 +1,6 @@
 # SPEC-019: Details from the files of a download
 
-- Status: In Review; roadmap step 30 (user, 2026-12-30). Earlier: Deferred (2026-12-13, Q-041: no use case yet)
+- Status: Approved (user, 2026-12-31); roadmap step 30. Earlier: Deferred (2026-12-13, Q-041: no use case yet)
 - Owner: (user)
 - Related: areas "Details page" (DET-02, DET-05, DET-06, DET-10, LCS-01, LCS-05), "Adding and importing" (ADD-01, ADD-06, ADD-40, ADD-52, CLN-17)
 

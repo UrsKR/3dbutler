@@ -1,7 +1,8 @@
 # Distribution and test systems
 
-- Status: Implemented (approved by the user 2026-12-27; the corrections of Q-478 to Q-483 take effect with the next release)
-- Replaces: SPEC-028, SPEC-038, SPEC-040; of SPEC-016 and SPEC-039 the requirements LCH-13 and WIN-11
+- Status: Implemented (approved by the user 2026-12-27; the corrections of Q-478 to Q-483 are in version 1.5.0;
+  the automatic update of the Homebrew cask, approved 2026-12-31, takes effect with the next release)
+- Replaces: SPEC-028, SPEC-038, SPEC-040, SPEC-053; of SPEC-016 and SPEC-039 the requirements LCH-13 and WIN-11
 - Based on: `docs/adr/ADR-0003-packaging-tool.md` (Briefcase, Flatpak), `docs/adr/ADR-0004-own-window.md` (window)
 - Related: settings, start, window (LCH-01, LCH-06, LCH-08, LCH-09, WIN-01, WIN-09); dialogs, appearance, guidance
   (NEW-01 to NEW-07)
@@ -44,7 +45,11 @@ on all three systems, so that it works there, too, although it is developed on m
 | APP-09 | The applications contain the locked versions, i.e. those that 3D Butler was tested with. | Must |
 | APP-11 | Before each release that changes the first or second number of the version, e.g. from 1.4.10 to 1.5.0 or from 2.0.4 to 3.0.0, the libraries are updated to their newest versions, and all tests run with them. | Must |
 | APP-05 | Every application is started on its build machine before it is attached: it must answer, show its window and stop when told to. Otherwise, it is not attached. | Must |
-| BRW-02 | After a release, the maintainer enters its version and the checksum of the disk image in the cask by hand. The steps are described in the tap. | Must |
+| BRA-01 | Once the disk image is attached to a release, its version and checksum are entered in the cask of the tap, without waiting for Windows and Linux. Nothing else in the cask changes. | Must |
+| BRA-02 | The access used for this can only change the tap. It is stored as a secret of the repository on GitHub and does not appear in the logs. | Must |
+| BRA-03 | If the update of the cask fails, the release stays as it is, and the run on GitHub is marked as failed and names the reason. The step can be repeated alone. The steps by hand are described in the tap. | Must |
+| BRA-04 | The cask only ever goes to a newer version. For the same version with the same checksum, nothing happens; for an older one, the cask stays, and the run says so. | Must |
+| BRA-05 | A release marked as "pre-release" on GitHub and a trial build (APP-02) leave the cask as it is. | Should |
 
 ### Tests
 
@@ -68,10 +73,14 @@ on all three systems, so that it works there, too, although it is developed on m
 | AC-DIS-04 | APP-05 | Given an application that does not start, does not show its window or does not stop, then it is not attached, and the run on GitHub fails. |
 | AC-DIS-05 | APP-03, APP-04 | Given a computer without Python and uv, when the application is installed as the README says, then "3D Butler" is found where the system lists its programs, starts without a terminal and shows its window. The settings offer no launcher (LCH-06). |
 | AC-DIS-06 | APP-08 | Given an installed version with a library, when a newer one is installed, then 3D Butler is there once, in the new version, and shows the same library with the same settings. |
-| AC-DIS-07 | BRW-01, BRW-02 | Given macOS with Homebrew, when the command from the README is run, then `3D Butler.app` is in the Applications folder. Given a newer version in the cask, then `brew upgrade` installs it. |
+| AC-DIS-07 | BRW-01, BRA-01 | Given macOS with Homebrew, when the command from the README is run, then `3D Butler.app` is in the Applications folder. Given a newer version in the cask, then `brew upgrade` installs it. |
 | AC-DIS-08 | LCH-13 | Given a computer without uv, when the steps of "From source" in the README are followed, then 3D Butler starts, and after the last step also from the launcher. |
 | AC-DIS-09 | XPT-01, XPT-03 | Given a test that fails only on Windows, when the change is pushed, then the commit is marked as failed, and the results for Linux and macOS are there as well. |
 | AC-DIS-10 | XPT-08 | Given a file that 3D Butler needs is left out by `.gitignore`, then a test fails. |
+| AC-DIS-12 | BRA-01 | Given a cask with version 1.10.0, when version 1.11.0 is entered with the checksum of its disk image, then only the lines `version` and `sha256` are different. |
+| AC-DIS-13 | BRA-03 | Given a cask without a line `version` or `sha256`, or with two of them, then nothing is written, and the reason is named. Given a missing key, then the disk image is still attached, and only the update of the cask fails. |
+| AC-DIS-14 | BRA-04 | Given a cask with version 1.10.0, when 1.9.0 is to be entered, then it stays unchanged. When 1.10.0 is entered again, then there is no new commit. |
+| AC-DIS-15 | BRA-05 | Given a pre-release or a trial build, then the update of the cask does not run. |
 
 ## Decisions
 
@@ -80,6 +89,9 @@ on all three systems, so that it works there, too, although it is developed on m
   warning. This is reconsidered if there is public interest.
 - **Homebrew's own collection is not possible** as long as the application is not signed; hence a tap of its own, the
   repository `homebrew-3dbutler`. It also contains the instructions for updating and uninstalling.
+- **A deploy key gives access to the tap** (user, 2026-12-30): it is only valid for the tap and does not have to be renewed, unlike an access
+  token. A workflow in the tap that looks for new releases would need no secret, but would be late, and GitHub switches it off after
+  60 days without activity.
 - **Flatpak on Linux,** not AppImage: an AppImage is not installed and gets no entry in the menu (ADR-0003).
 - **The Flatpak may use all files of the user,** so that a library on a network drive works wherever it is mounted. It has
   no access to sound and to the connection between programs (session bus).
@@ -96,6 +108,9 @@ on all three systems, so that it works there, too, although it is developed on m
 - The check of APP-05 is `.github/scripts/smoke_test_app.py`. It uses a library and settings of its own.
 - The application is built with Briefcase, with a fixed version; its configuration is in `pyproject.toml`. It is called
   `io.github.urskr.threedbutler-app` and starts 3D Butler with `--launched --packaged`.
+- The cask is updated by the job `homebrew` in `release.yml` with `.github/scripts/update_cask.py`. The secret is called `HOMEBREW_TAP_KEY`; its
+  public part is a deploy key with write access in the tap. GitHub can repeat the job for 30 days.
+- To verify with the next release: that the job runs on GitHub and can change the tap (BRA-01, BRA-02).
 - For APP-11: `uv lock --upgrade`, then all tests. The version of `proxy_tools` is also in the workflow; a test compares both.
 - `proxy_tools` is only published as source code, while Briefcase takes ready-made packages only; the workflow therefore
   builds it first.
@@ -115,11 +130,11 @@ on all three systems, so that it works there, too, although it is developed on m
 
 ## Out of scope
 
-- App stores, Flathub and other package managers.
-- Updating the cask automatically (SPEC-053); updates for the Flatpak without a download (SPEC-054).
+- App stores, Flathub and package managers for Windows. Homebrew on Linux: SPEC-075.
+- Updates for the Flatpak without a download (SPEC-054).
 - Launchers for an installation from source: area "Settings, start, window".
 - That 3D Butler works without internet access: area "Vision and constraints".
 
 ## Open questions
 
-None. Q-478 to Q-483 were answered by the user (2026-12-27); see `specs/open-questions.md`.
+None. Q-478 to Q-483 were answered by the user (2026-12-27), Q-530 and Q-531 on 2026-12-30; see `specs/open-questions.md`.

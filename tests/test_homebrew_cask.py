@@ -1,4 +1,4 @@
-"""Entering a release in the Homebrew cask (SPEC-053, BRA-01 to BRA-05)."""
+"""Entering a release in the Homebrew cask (specs/areas/distribution.md, BRA-01 to BRA-05)."""
 
 import hashlib
 import subprocess
@@ -45,7 +45,7 @@ def step(name):
 
 @pytest.mark.parametrize("version", ["1.10.1", "1.11.0", "2.0.0"])
 def test_only_version_and_checksum_change(cask, version):
-    """SPEC-053 AC-1 (BRA-01)."""
+    """AC-DIS-12 (BRA-01)."""
     result = enter(cask, f"v{version}")
     assert result.returncode == 0 and version in result.stdout
     expected = CASK.replace('version "1.10.0"', f'version "{version}"').replace("0" * 64, CHECKSUM)
@@ -54,14 +54,14 @@ def test_only_version_and_checksum_change(cask, version):
 
 @pytest.mark.parametrize("version", ["1.9.0", "1.9.12", "0.11.0"])
 def test_an_older_version_leaves_the_cask(cask, version):
-    """SPEC-053 AC-4 (BRA-04): the numbers are compared, not the text."""
+    """AC-DIS-14 (BRA-04): the numbers are compared, not the text."""
     result = enter(cask, f"v{version}")
     assert result.returncode == 0 and "1.10.0" in result.stdout and version in result.stdout
     assert cask.read_bytes() == CASK.encode()
 
 
 def test_the_same_version_again(cask):
-    """SPEC-053 AC-4 (BRA-04); a disk image that was replaced has another checksum."""
+    """AC-DIS-14 (BRA-04); a disk image that was replaced has another checksum."""
     assert enter(cask, "v1.10.0").returncode == 0
     entered = cask.read_bytes()
     assert CHECKSUM.encode() in entered
@@ -75,7 +75,7 @@ def test_the_same_version_again(cask):
     (f'  sha256 "{"0" * 64}"\n', f'  sha256 "{"0" * 64}"\n' * 2, "sha256"),
 ])
 def test_a_cask_of_another_form_is_refused(cask, old, new, named):
-    """SPEC-053 AC-3 (BRA-03)."""
+    """AC-DIS-13 (BRA-03)."""
     changed = CASK.replace(old, new).encode()
     cask.write_bytes(changed)
     result = enter(cask, "v1.11.0")
@@ -106,7 +106,7 @@ def test_the_job_follows_the_disk_image_only():
 
 
 def test_no_update_for_trials_and_pre_releases():
-    """SPEC-053 AC-5 (BRA-05)."""
+    """AC-DIS-15 (BRA-05)."""
     assert ("    if: github.event_name == 'release' && !github.event.release.prerelease\n") in job("homebrew")
 
 
@@ -120,7 +120,7 @@ def test_only_the_tap_can_be_changed():
 
 
 def test_a_missing_key_is_named_first():
-    """SPEC-053 AC-3 (BRA-03): without a key, GitHub would only refuse the change at the very end."""
+    """AC-DIS-13 (BRA-03): without a key, GitHub would only refuse the change at the very end."""
     steps = job("homebrew")
     check = step("Check that there is a key for the tap")
     assert "::error::" in check and "HOMEBREW_TAP_KEY" in check and "exit 1" in check
