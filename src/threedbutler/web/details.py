@@ -28,7 +28,7 @@ from ..preview import (
 )
 from ..splitting import can_split
 from ..system import is_program_file
-from ..tidying import tidied_along, tidy_names
+from ..tidying import plan_tidy, tidied_along, tidy_names, tidy_offered
 from .addresses import path_choices
 from .context import LibraryDep, ModelDep, Web, WebDep
 from .formats import WEB_DIR
@@ -104,5 +104,7 @@ def details_page(web: Web, request: Request, library: Library, model, status_cod
                       picture_program=picture_program,
                       is_image=is_image, is_previewable=is_previewable, preview_format=preview_format, too_large=too_large,
                       tidy=tidy_names(model.directory, model.record), tidied_along=tidied_along(model.directory),  # TDY-04, TDY-05
+                      names_editable=bool(model.files) and not single,  # FED-01
+                      tidy_all=tidy_offered(model.files, model.record, plan_tidy(model.directory, model.record)),  # TDY-01
                       splittable=not model.group and can_split(f.name for f in direct_files(model.files)),  # SPL-01
                       print_blocks=print_blocks(model.directory, sorted_files(model.files)))  # GCO-02, GCO-07

@@ -1,6 +1,5 @@
 """Part names and tidying in a real browser (specs/areas/file-names.md)."""
 
-import json
 
 import pytest
 from browser import shot
@@ -69,28 +68,6 @@ def dialog(page):
 
 # --- part names (PRT-03, PRT-08, PRT-09, SUB-03) ------------------------------------------------------------
 
-def test_note_and_duplicates_while_typing(page, live):
-    """AC-NAM-02, AC-NAM-21: the note and the duplicate marks follow the input without reloading."""
-    url, library = live
-    page.goto(f"{url}/models/{ID}/edit")
-    note = page.locator(".naming-note")
-    expect(note).to_have_text("1 CAD or printable file has no part name yet. Renaming the model names files "
-                              "by part name only when all have one.")
-    field = page.get_by_label("Part name for a.stl")
-    field.fill("OLD")
-    expect(note).to_have_text("Every CAD and printable file has a part name, so renaming the model "
-                              "will use the pattern “Pen Tray - part name”.")
-    expect(field).to_have_attribute("aria-invalid", "true")
-    expect(page.get_by_label("Part name for old.stl")).to_have_attribute("aria-invalid", "true")
-    expect(page.locator('tr[data-file="a.stl"] .part-error')).to_contain_text("old.stl")
-    field.fill("b")
-    expect(field).not_to_have_attribute("aria-invalid", "true")
-    page.get_by_role("button", name="Save").click()
-    expect(page).to_have_url(f"{url}/models/{ID}")
-    info = json.loads((library / "Pen Tray" / "3dbutler.json").read_text(encoding="utf-8"))["file_info"]
-    assert info["a.stl"] == {"part_name": "b"}
-
-
 def test_list_grouped_by_part(page, live):
     """AC-NAM-01."""
     url, _ = live
@@ -117,16 +94,17 @@ def test_part_names_of_files_in_sub_folders(page, live_knight):
     expect(page.locator("canvas").first).to_be_visible()
     shot(page, "details")
 
-    page.goto(f"{base}/models/{ID}/edit")
+    page.get_by_role("button", name="Edit part names").click()
     expect(page.get_by_text("Files in sub-folders keep their names.")).to_be_visible()
-    fields = page.locator('tr[data-file*="/"] input[name="part_name"]')
+    fields = page.locator('input[aria-label*="/"]')
     expect(fields).to_have_count(3)
     for i in range(3):  # two of them share "STL"; that is allowed
         expect(fields.nth(i)).not_to_have_attribute("aria-invalid", "true")
     shot(page, "edit")
-    page.locator('tr[data-file="STL/sword.stl"] input[name="part_name"]').fill("Sword")
-    page.get_by_role("button", name="Save").first.click()
-    page.wait_for_url(lambda url: not url.endswith("/edit"))
+    page.get_by_label("Part name for STL/sword.stl").fill("Sword")
+    page.get_by_role("button", name="Save").click()
+    expect(page.locator(".part-names")).to_have_count(0)  # saved
+    expect(page.get_by_role("cell", name="Sword", exact=True)).to_be_visible()
     assert read_sidecar(folder).file_info["STL/sword.stl"]["part_name"] == "Sword"
     assert (folder / "STL" / "sword.stl").is_file()
 
@@ -149,14 +127,14 @@ def test_list_and_view_use_part_names(page, live_shelf):
 
 # --- tidying (TDY-01 to TDY-05) -----------------------------------------------------------------------------
 
-def test_tidy_file_names_from_edit_page(page, live_untidy):
+def test_tidy_file_names(page, live_untidy):
     """AC-NAM-22, TDY-01, TDY-04, TDY-03, TDY-05."""
     url, model = live_untidy
-    page.goto(f"{url}/models/{ID}/edit")
+    page.goto(f"{url}/models/{ID}")
     page.get_by_role("link", name="Tidy file names").click()
     expect(page.locator(".rename-files")).to_contain_text("Shelf - readme.pdf")
     page.get_by_role("button", name="Tidy file names").click()
-    expect(page).to_have_url(f"{url}/models/{ID}")
+    expect(page.locator('.files [title="Shelf - bracket.stl"]')).to_be_visible()
     assert file_names(model) == ["3dbutler.json", "Shelf - bracket.stl", "Shelf - readme.pdf", "Shelf - shelf.stl"]
 
 

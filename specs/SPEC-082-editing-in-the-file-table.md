@@ -1,6 +1,6 @@
 # SPEC-082: Editing files in the file table
 
-- Status: Approved (user, 2027-01-01); roadmap step 34
+- Status: Approved (user, 2027-01-01), built in 1.6.1, to be checked by the user; roadmap step 34
 - Owner: (user)
 - Related to: area "Editing in place" (INE-05, INE-07, INE-33, INE-34)
 - Related: areas "Details pages and editing" (DET-11, DET-13, INE-09, INE-17 to INE-19, INE-26, INE-27), "File and part names" (PRT-01,
@@ -35,9 +35,16 @@ refusing are the same as in the panels of the area "Editing in place".
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FED-07 | The row of a file has "Delete <file>" as its last icon. It is shown while the pointer is on the row or something in the row has the focus, and is red under the pointer. Its room is always kept, so that nothing moves. | Must |
-| FED-08 | The question of TRS-01 takes the place of the row, with the focus on "Cancel", as in "Edit files" today. Esc cancels. | Must |
+| FED-07 | The row of a file has the icon "Delete <file>". It is shown while the pointer is on the row or something in the row has the focus, and is red under the pointer. Its room is always kept, so that nothing moves. | Must |
+| FED-08 | The question of TRS-01 is a dialog, as for "Tidy name" in the same row (TDY-05), with the focus on "Cancel". Esc cancels. Its button "Delete" is red, as in every question before deleting. (user, 2027-01-01) | Must |
 | FED-09 | After deleting, the table shows the remaining files. If the deleted file was in the 3D view, the view shows the thumbnail file again. | Must |
+
+### The icons in a row
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FED-14 | The icons at the end of a row are, from left to right: "Delete", "Unpack", "Tidy name", "Preview", "Open". Each has the same place in every row of the page, also if others are missing; this holds for the files of members and for those in ZIP archives, too. If nothing on the page can be unpacked, there is no place for "Unpack". (user, 2027-01-01) | Must |
+| FED-15 | The file of the thumbnail has no sign of its own any more. Instead, its "Preview" has the icon of the thumbnail, and its name says so: "Preview <file> (current thumbnail)", for a group "(group thumbnail)". Otherwise it is like every other "Preview", also blue while the file is in the view. Every file that is the thumbnail has it, also a CAD file with a stored picture. (user, 2027-01-01) | Must |
 
 ### The heading of the files
 
@@ -63,7 +70,7 @@ neither shows nor asks for part names.
   nothing. Given "left" and "right", when the two are swapped, then they are saved.
 - **AC-5** (FED-04, FED-06): Given `b.stl` is in the 3D view, when a part name is saved, then `b.stl` is still in the view. Given a changed part name, when "Add to a
   group" at the title is clicked, then nothing else happens than the message. After Esc, nothing is changed.
-- **AC-6** (FED-07, FED-08): Given two files, when the trash icon of one is chosen, then the question is in its row. "Cancel" and Esc change nothing; after "Delete", the
+- **AC-6** (FED-07, FED-08): Given two files, when the trash icon of one is chosen, then a dialog asks and names the file. "Cancel" and Esc change nothing; after "Delete", the
   table shows the other file.
 - **AC-7** (FED-09): Given `b.stl` is in the 3D view, when it is deleted, then the view shows the thumbnail file. Given it was the only file, then the page says "No files."
 - **AC-8** (FED-10, FED-11): Given a model without files, when `lid.stl` and `.DS_Store` are added at the heading, then the table shows `lid.stl`, and `.DS_Store` is named as left out.
@@ -71,6 +78,9 @@ neither shows nor asks for part names.
 - **AC-10** (FED-02, FED-10): Given a group with the own files `frame.stl` and `lid.stl`, then part names, deleting and adding work as for a model. The files of its members have
   neither fields nor a trash icon.
 - **AC-11** (FED-01, FED-07): Given JavaScript is off, then the table shows files and part names, and "Open" works.
+- **AC-12** (FED-14): Given files with and without "Tidy name" and "Preview", then each icon is exactly below the same icon of the other rows, in the order of FED-14. Given no file can be unpacked, then "Delete" is directly left of the place of "Tidy name".
+- **AC-13** (FED-15): Given `a.stl` is the thumbnail and `b.stl` is in the view, then only the icon of `a.stl` is that of the thumbnail, and only that of `b.stl` is blue. After a click on
+  the icon of `a.stl`, it is blue, and the view shows `a.stl`. Given only `lid.FCStd` with a stored picture, then it has the icon, too.
 
 ## Decisions
 
@@ -79,11 +89,15 @@ neither shows nor asks for part names.
 - **This replaces the decision "Files are changed in 'Edit files'"** of the area "Details pages and editing". Its reason was that nothing should be deleted by accident while
   looking at a model. That is still ensured by the question, and the icon only appears in the row under the pointer (Q-558).
 - **Without JavaScript, files can no longer be added or deleted.** "Edit files" allows that today; all other editing in place needs JavaScript already.
+- **Deleting asks in a dialog** (user, 2027-01-01), like tidying; the first version asked in the row. That came from "Edit files", which was a dialog itself and
+  could have no second one on top (INE-17).
+- **Rare icons first, regular ones last** (user, 2027-01-01): "Preview" and "Open" stay at the right edge, and what is missing in a row leaves no gap there.
+- **The thumbnail is shown by the icon of "Preview"** (user, 2027-01-01), not by a sign in a column of its own, which was empty in all rows but one.
 
 ## Technical notes
 
 - What changes in the areas when this is built: INE-09, INE-17, INE-18, INE-19, INE-26, INE-27, DET-11, DET-13 and SUB-02 (details); PRT-01, PRT-08, PNF-03, PNF-04 and TDY-01
-  (names); GRP-16 and GRP-32 (groups); DLG-01 and DLG-05 (guidance); AC-ADD-61 (adding).
+  (names); PRV-11 and PRV-15 (previews); GRP-16 and GRP-32 (groups); DLG-01, DLG-05 and the texts of "How this page works" (guidance); AC-ADD-61 (adding).
 - Icons of Lucide: `file-plus` for "Add files", `folder-input` for "Move own model files into member folders". "Tidy file names" has the `broom` of "Tidy name".
 
 ## Out of scope

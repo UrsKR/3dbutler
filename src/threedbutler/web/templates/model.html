@@ -89,7 +89,7 @@
         {% for f in files %}
         <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ f.name }}">{{ labels[f.name] }}</span>{% elif f.name in short_names %}<span title="{{ f.name }}">{{ short_names[f.name] }}</span>{% else %}{{ f.name }}{% endif %}</td>{% if part_column %}<td>{{ part_names.get(f.name) or "" }}</td>{% endif %}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}{{ archive_button(f) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
           <td class="file-actions">
-            {{ file_actions(model, f, f.name, "Current thumbnail") }}
+            {{ file_actions(model, f, f.name, "current thumbnail") }}
           </td></tr>
         {{ archive_files(f, columns) }}
         {% endfor %}

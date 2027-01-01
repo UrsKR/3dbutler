@@ -151,6 +151,13 @@ def save_field(client, address: str, field: str, value: str):
     return client.post(f"{address}/fields/{field}", data={"value": value, "fingerprint": stamp})
 
 
+def save_part_names(client, address: str, names: dict, fingerprint: str | None = None):
+    """FED-04: save part names as the fields in the file table do (address: /models/<id>)."""
+    stamp = fingerprint or client.get(f"{address}/part-names").json()["fingerprint"]
+    return client.post(f"{address}/part-names", data={"fingerprint": stamp, "part_file": list(names),
+                                                      "part_name": list(names.values())})
+
+
 def rename_entry(client, address: str, title: str):
     """INE-08: rename a model or group, confirming the preview if there is one. Returns the last answer."""
     answer = save_field(client, address, "title", title)

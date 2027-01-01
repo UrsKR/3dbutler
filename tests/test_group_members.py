@@ -633,6 +633,6 @@ def test_the_thumbnail_is_automatic_when_its_file_is_deleted(web, library, delet
     kit = make_kit(library, preview_file="Clip/c1.stl")
     make_model(library, "Home/Kit/Clip", id=CLIP, files=("c1.stl", "c2.stl"))
     web.get(f"/groups/{KIT}")
-    assert web.post(f"/models/{CLIP}/delete-file", data={"name": deleted}).status_code == 303
+    assert web.post(f"/models/{CLIP}/delete-file", data={"name": deleted}).status_code == 200
     assert read_group_record(kit).preview_file == left
     assert ("Clip/c1.stl" in web.get(f"/groups/{KIT}").text) == bool(left)

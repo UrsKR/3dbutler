@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.6.1" date="2027-01-01">
+      <description>
+        <ul>
+          <li>Files are named, added and deleted right in the list of files; the dialog "Edit files" is gone</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2027-01-01">
       <description>
         <ul>

@@ -211,7 +211,7 @@ def test_a_folder_that_cannot_be_read_is_a_problem(web, library, locked_folder):
     assert page.status_code == 200 and "Lamp" in page.text and "Hook" in page.text
     assert problem_list(web) == {"Cannot be read": ["Lamp/images: Permission denied", "Secret: Permission denied"]}
     address = f"/models/{sidecar(lamp)['id']}"
-    for path in (address, f"{address}/edit", f"{address}/delete"):
+    for path in (address, f"{address}/part-names", f"{address}/delete"):
         assert web.get(path).status_code == 200, path
     assert "model.stl" in web.get(address).text
     assert web.post("/rescan").status_code == 303 and web.get("/").status_code == 200

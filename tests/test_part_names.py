@@ -4,7 +4,7 @@ import json
 import re
 
 import pytest
-from conftest import SIDECAR, client_for, make_model, put, put_model, sidecar
+from conftest import SIDECAR, client_for, make_model, put, put_model, save_part_names, sidecar
 
 from threedbutler import library as library_module
 from threedbutler.editing import ConcurrentChange, change_field, change_part_names, fingerprint
@@ -44,16 +44,10 @@ def client(config_dir, library, tray):
     return client_for(config_dir, library)
 
 
-def form_for(client, **overrides):
-    """The edit form as the browser would send it, with the shown values."""
-    page = client.get(f"/models/{ID}/edit").text
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    data = {"fingerprint": page[start:page.index('"', start)]}
-    files = ["bracket_v2.stl", "left.FCStd", "left.stl", "old.stl"]
-    data["part_file"] = files
-    data["part_name"] = [overrides.get("parts", {}).get(name, "old" if name == "old.stl" else "") for name in files]
-    return data
+def save(client, **parts):
+    """All part names as the fields show them, with the changes (FED-04)."""
+    shown = {"bracket_v2.stl": "", "left.FCStd": "", "left.stl": "", "old.stl": "old"}
+    return save_part_names(client, f"/models/{ID}", {**shown, **{name.replace("_", "."): part for name, part in parts.items()}})
 
 
 @pytest.fixture
@@ -202,25 +196,22 @@ def test_concurrent_change_still_detected(tray):
 
 # --- pages --------------------------------------------------------------------------------------------------
 
-def test_edit_page_has_part_fields(client):
-    """PRT-01: one field per file, labelled with the file name."""
-    page = client.get(f"/models/{ID}/edit").text
-    assert 'aria-label="Part name for left.stl"' in page and 'aria-label="Part name for left.FCStd"' in page
-    assert 'name="part_file" value="old.stl"' in page
-    assert 'value="old"' in page
+def test_the_fields_have_the_present_names(client):
+    """PRT-01, FED-02."""
+    data = client.get(f"/models/{ID}/part-names").json()
+    assert data["names"] == {"old.stl": "old"}  # not those of files that are missing (PRT-05)
+    rows = re.findall(r'delete-file" value="([^"]*)"', client.get(f"/models/{ID}").text)
+    assert sorted(rows) == ["bracket_v2.stl", "left.FCStd", "left.stl", "old.stl"]
 
 
-def test_edit_page_shows_the_note_about_part_names(client):
+def test_the_note_about_part_names(client):
     """PRT-08."""
-    page = client.get(f"/models/{ID}/edit").text
-    assert "3 CAD or printable files have no part name yet." in page
+    assert client.get(f"/models/{ID}/part-names").json()["note"].startswith("3 CAD or printable files have no part name yet.")
 
 
 def test_save_part_names(client, tray):
     """AC-NAM-01."""
-    data = form_for(client, parts={"left.FCStd": "left", "left.stl": "left"})
-    response = client.post(f"/models/{ID}/edit", data=data, follow_redirects=False)
-    assert response.status_code == 303
+    assert save(client, left_FCStd="left", left_stl="left").status_code == 200
     info = sidecar(tray)["file_info"]
     assert info["left.FCStd"] == {"part_name": "left"} and info["left.stl"] == {"part_name": "left"}
     page = client.get(f"/models/{ID}").text
@@ -230,18 +221,14 @@ def test_save_part_names(client, tray):
 def test_duplicate_is_refused_on_save(client, tray):
     """AC-NAM-02."""
     before = (tray / "3dbutler.json").read_bytes()
-    data = form_for(client, parts={"left.stl": "Old"})
-    response = client.post(f"/models/{ID}/edit", data=data)
-    assert response.status_code == 400
+    answer = save(client, left_stl="Old")
+    assert answer.status_code == 400 and set(answer.json()["problems"]) == {"left.stl", "old.stl"}
     assert (tray / "3dbutler.json").read_bytes() == before
-    assert 'role="alert"' in response.text and "old.stl" in response.text
-    assert 'value="Old"' in response.text  # typed input is kept
-    assert response.text.count('aria-invalid="true"') == 2
 
 
 def test_group_by_part_on_details(client):
     """AC-NAM-01, PRT-03."""
-    client.post(f"/models/{ID}/edit", data=form_for(client, parts={"left.FCStd": "left", "left.stl": "left"}))
+    save(client, left_FCStd="left", left_stl="left")
     page = client.get(f"/models/{ID}?group=part").text
     assert page.count('class="group-row"') == 3
     assert page.index(">left · 2<") < page.index(">old · 1<") < page.index(">Without part name · 1<")
@@ -275,30 +262,19 @@ def test_is_single_part(library, files, single):
     assert is_single_part(list_files(make_model(library, "Clip", files=files))) is single
 
 
-def test_single_part_edit_page(clip, config_dir):
-    """AC-NAM-04, PRT-11: no part-name fields, and no note about renaming (INE-09)."""
-    page = client_for(config_dir).get(f"/models/{ID}/edit").text
-    assert 'name="part_name"' not in page
-    assert "single part" not in page and "renaming the model" not in page.lower()
-
-
 def test_single_part_details_page(clip, config_dir):
-    """AC-NAM-04, PRT-11: no Part column, no grouping choice."""
+    """AC-NAM-04, PRT-11: no Part column, no grouping choice, no part names to edit (FED-01)."""
     client = client_for(config_dir)
     for address in (f"/models/{ID}", f"/models/{ID}?group=part"):
         page = client.get(address).text
-        assert "<th>Part</th>" not in page and "Group by" not in page
+        assert "<th>Part</th>" not in page and "Group by" not in page and "Edit part names" not in page
         assert ">Printable files · 2<" in page
 
 
 def test_single_part_save_keeps_file_info(clip, config_dir):
-    """AC-NAM-04: saving the edit page leaves stored part names untouched."""
-    client = client_for(config_dir)
-    page = client.get(f"/models/{ID}/edit").text
-    marker = 'name="fingerprint" value="'
-    start = page.index(marker) + len(marker)
-    data = {"fingerprint": page[start:page.index('"', start)], "part_file": ["clip.stl"], "part_name": [""]}
-    assert client.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
+    """AC-NAM-04: e.g. if the second part was deleted in another tab meanwhile."""
+    answer = save_part_names(client_for(config_dir), f"/models/{ID}", {"clip.stl": ""})
+    assert answer.status_code == 409 and "Changed elsewhere" in answer.json()["error"]
     assert sidecar(clip)["file_info"] == {"clip.stl": {"part_name": "body"}, "gone.stl": {"part_name": "gone"}}
 
 
@@ -354,11 +330,8 @@ def test_changing_and_clearing_a_part_name(library, config_dir):
     directory = put_model(library, "Knight", "knight.stl", "Base/a.stl", "Base/b.stl", id=ID)
     web = client_for(config_dir, library)
     web.post("/rescan", data={"next": "/"})
-    page = web.get(f"/models/{ID}/edit").text
-    stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
-    data = {"fingerprint": stamp, "part_file": ["knight.stl", "Base/a.stl", "Base/b.stl"],
-            "part_name": ["", "", "Print this"]}
-    assert web.post(f"/models/{ID}/edit", data=data, follow_redirects=False).status_code == 303
+    names = {"knight.stl": "", "Base/a.stl": "", "Base/b.stl": "Print this"}
+    assert save_part_names(web, f"/models/{ID}", names).status_code == 200
     web.post("/rescan", data={"next": "/"})
     assert parts_of(directory) == {"Base/a.stl": "", "Base/b.stl": "Print this"}
 
@@ -367,15 +340,12 @@ def test_sub_folder_files_may_share_a_part_name(library, config_dir):
     """AC-NAM-02, AC-NAM-09, PRT-09: but files directly in the folder may not."""
     put_model(library, "Knight", "a.stl", "b.stl", "Base/a.stl", "Base/b.stl", id=ID)
     web = client_for(config_dir, library)
-    files = ["a.stl", "b.stl", "Base/a.stl", "Base/b.stl"]
 
     def save(*typed):
-        stamp = re.search(r'name="fingerprint" value="([^"]+)"', web.get(f"/models/{ID}/edit").text).group(1)
-        return web.post(f"/models/{ID}/edit", follow_redirects=False, data={
-            "fingerprint": stamp, "part_file": files, "part_name": list(typed)}).status_code
+        return save_part_names(web, f"/models/{ID}", dict(zip(("a.stl", "b.stl", "Base/a.stl", "Base/b.stl"), typed, strict=True)))
 
-    assert save("Base", "arm", "Base", "Base") == 303
-    assert save("arm", "arm", "Base", "Base") == 400
+    assert save("Base", "arm", "Base", "Base").status_code == 200
+    assert save("arm", "arm", "Base", "Base").status_code == 400
 
 
 def test_parts_are_shown_though_every_type_occurs_once(library, config_dir):
@@ -384,8 +354,9 @@ def test_parts_are_shown_though_every_type_occurs_once(library, config_dir):
     web = client_for(config_dir, library)
     page = web.get(f"/models/{ID}").text
     assert '<td><span title="Lid/lid.stl">lid.stl</span></td><td>Lid</td>' in page
-    edit = web.get(f"/models/{ID}/edit").text
-    assert 'value="Lid"' in edit and "files in sub-folders keep their names" in edit.lower()
+    data = web.get(f"/models/{ID}/part-names").json()
+    assert data["names"] == {"Lid/lid.stl": "Lid"} and "Files in sub-folders keep their names." in data["hint"]
+    assert data["note"].endswith("“Box.<extension>”.") and data["counted"] == []  # does not follow the input (PRT-08)
 
 
 # --- part names of missing files (PRT-05) -------------------------------------------------------------------
@@ -397,13 +368,10 @@ def test_missing_file_is_not_mentioned_and_gets_its_part_name_back(web, library)
     (directory / "a.stl").unlink()
     (directory / "c.stl").write_bytes(content)
     web.post("/rescan", data={"next": "/"})
-    for address in (f"/models/{CLIP}", f"/models/{CLIP}/edit"):
+    for address in (f"/models/{CLIP}", f"/models/{CLIP}/part-names"):
         page = web.get(address).text
         assert "rphaned" not in page and "a.stl" not in page
-    stamp = re.search(r'name="fingerprint" value="([^"]+)"', web.get(f"/models/{CLIP}/edit").text).group(1)
-    saved = web.post(f"/models/{CLIP}/edit", data={"fingerprint": stamp, "part_file": ["b.stl", "c.stl"],
-                                                   "part_name": ["right", ""]})
-    assert saved.status_code == 303
+    assert save_part_names(web, f"/models/{CLIP}", {"b.stl": "right", "c.stl": ""}).status_code == 200
     assert file_info(directory) == named({"a.stl": "left", "b.stl": "right"})
     (directory / "a.stl").write_bytes(content)
     web.post("/rescan", data={"next": "/"})

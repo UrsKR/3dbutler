@@ -98,14 +98,6 @@ def live_own_files(tmp_path, serve):
     return serve(library), library
 
 
-def edit_files(page, address, title):
-    page.goto(address)
-    page.get_by_role("link", name="Edit files", exact=True).click()
-    dialog = page.get_by_role("dialog", name=f"Edit files of {title}")
-    expect(dialog).to_be_visible()
-    return dialog
-
-
 # --- showing groups (GRP-04, GRP-13, GRP-15) ----------------------------------------------------------------
 
 def test_group_card_thumbnail_and_pages(page, live_shelf):
@@ -391,7 +383,6 @@ def test_tidy_name_of_an_own_file_asks_first(page, live_kit):
     expect(page.get_by_role("cell", name="Kit - frame.stl", exact=True)).to_be_visible()
     assert (kit / "Kit - frame.stl").is_file()
 
-    page.get_by_role("link", name="Edit files").first.click()
     page.get_by_role("link", name="Move own model files into member folders").click()
     expect(page.locator(".move-plan")).to_contain_text("frame")
     page.get_by_role("button", name="Move files").click()
@@ -401,7 +392,7 @@ def test_tidy_name_of_an_own_file_asks_first(page, live_kit):
 
 def test_moving_own_files_asks_first(page, live_samples):
     url, library, group = live_samples
-    page.goto(f"{url}/groups/{GROUP}/edit")
+    page.goto(f"{url}/groups/{GROUP}")
     link = page.get_by_role("link", name="Move own model files into member folders")
     before = snapshot(library)
 
@@ -420,21 +411,22 @@ def test_moving_own_files_asks_first(page, live_samples):
 
 
 def test_moving_into_member_folders(page, live_own_files):
-    """AC-DET-23: one dialog all the time."""
+    """FED-12, GRP-35."""
     url, library = live_own_files
-    edit = edit_files(page, f"{url}/groups/{SHELF}", "Shelf")
+    page.goto(f"{url}/groups/{SHELF}")
     shot(page, "group-files")
     for leave in (lambda d: d.get_by_role("link", name="Cancel").click(), lambda d: page.keyboard.press("Escape")):
-        edit.get_by_role("link", name="Move own model files into member folders").click()
+        page.get_by_role("link", name="Move own model files into member folders").click()
         move = page.get_by_role("dialog", name="Move own model files into member folders")
         expect(move.get_by_role("cell", name="screw.stl")).to_be_visible()
         expect(page.locator("dialog[open]")).to_have_count(1)
         expect(move.get_by_role("link", name="Cancel")).to_be_focused()
         shot(page, "move")
         leave(move)
-        expect(edit.get_by_label("Part name for screw.stl")).to_be_visible()
+        expect(page.locator("dialog")).to_have_count(0)
+        expect(page.get_by_role("cell", name="screw.stl", exact=True)).to_be_visible()
     assert (library / "Home/Shelf/screw.stl").is_file()
-    edit.get_by_role("link", name="Move own model files into member folders").click()
+    page.get_by_role("link", name="Move own model files into member folders").click()
     move.get_by_role("button", name="Move files").click()
     expect(page.locator("dialog")).to_have_count(0)
     expect(page.get_by_role("link", name="screw", exact=True)).to_be_visible()

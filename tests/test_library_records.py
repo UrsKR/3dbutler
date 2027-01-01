@@ -271,7 +271,7 @@ def test_damaged_group_record(web, library):
 def test_an_odd_part_name_is_left_out(web, library):
     """One odd entry among the part names does not make the whole record unreadable."""
     make_model(library, "Hook", id=HOOK, files=("a.stl", "b.stl"), file_info={"a.stl": "odd", "b.stl": {"part_name": "B"}})
-    for address in ("/", f"/models/{HOOK}", f"/models/{HOOK}/edit"):
+    for address in ("/", f"/models/{HOOK}", f"/models/{HOOK}/part-names"):
         assert web.get(address).status_code == 200, address
     assert web.get(web.post("/rescan").headers["location"]).status_code == 200
 

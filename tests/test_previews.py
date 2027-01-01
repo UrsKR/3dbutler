@@ -51,7 +51,7 @@ def view(web, address):
     """What the view shows at first, and the marked rows."""
     page = web.get(address).text
     name = re.search(r'class="viewer-name" title="([^"]*)"', page)
-    rows = [row for row in page.split("<tr>") if 'class="thumb-badge"' in row]
+    rows = [row for row in page.split("<tr>") if 'thumb-badge"' in row]
     return name and name[1], page, rows
 
 
@@ -167,7 +167,7 @@ def test_preview_icons_in_file_rows(cached_client, library):
     text = cached_client.get(f"/models/{ID}").text
     table = text[text.index("<table"):text.index("</table>")]
     assert 'href="?preview=b.stl" aria-label="Preview b.stl" title="Preview b.stl"' in table
-    assert 'href="?preview=a.3mf" aria-current="true" aria-label="Preview a.3mf"' in table
+    assert 'href="?preview=a.3mf" aria-current="true" aria-label="Preview a.3mf (current thumbnail)"' in table
     assert "Preview lid.FCStd" not in table and "Preview info.pdf" not in table
 
 
@@ -200,7 +200,7 @@ def test_details_page_shows_obj_in_the_viewer(client, library):
     obj(directory / "shelf.obj")
     text = unescape(client.get(f"/models/{ID}").text)
     assert 'data-format="obj"' in text
-    assert 'aria-label="Preview shelf.obj"' in text
+    assert 'aria-label="Preview shelf.obj (current thumbnail)"' in text
     assert client.get(f"/models/{ID}/files/shelf.obj").status_code == 200
 
 
@@ -261,7 +261,7 @@ def test_preview_of_the_gcode_picture(gcode_client):
     assert "data-src" not in view
     stl_row = re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
     gcode_row = re.search(r"<tr><td>clip\.gcode</td>.*?</tr>", page, re.DOTALL).group(0)
-    assert "Current thumbnail" in stl_row and "Current thumbnail" not in gcode_row
+    assert "current thumbnail" in stl_row and "current thumbnail" not in gcode_row
     assert 'aria-current="true"' in gcode_row
     served = gcode_client.get(f"/models/{ID}/picture/clip.gcode")
     assert served.status_code == 200 and served.content == LARGE

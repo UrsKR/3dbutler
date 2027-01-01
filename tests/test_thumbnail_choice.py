@@ -10,7 +10,7 @@ from html import unescape
 from urllib.parse import quote
 
 import pytest
-from conftest import STL_BYTES, client_for, make_group, make_model, put, put_model
+from conftest import STL_BYTES, client_for, make_group, make_model, put, put_model, save_part_names
 from meshes import f3d, fcstd, gcode, png_image
 
 from threedbutler import preview
@@ -67,7 +67,7 @@ def view(web, address):
     """What the view shows at first, and the marked rows."""
     page = web.get(address).text
     name = re.search(r'class="viewer-name" title="([^"]*)"', page)
-    rows = [row for row in page.split("<tr>") if 'class="thumb-badge"' in row]
+    rows = [row for row in page.split("<tr>") if 'thumb-badge"' in row]
     return name and name[1], page, rows
 
 
@@ -342,7 +342,7 @@ def test_image_before_the_picture_of_a_cad_file(client, library):
     (directory / "lid.FCStd").write_bytes(fcstd_with_picture())
     assert card_thumbnail(client.get("/").text)["source"] == f"/models/{ID}/files/photo.png"
     page = client.get(f"/models/{ID}").text
-    assert page.count('aria-label="Current thumbnail"') == 1  # the image only, not the CAD picture as well
+    assert len(re.findall(r'aria-label="[^"]*current thumbnail', page)) == 1  # the image only, not the CAD picture as well
 
 
 def test_cad_picture_without_images_as_before(client, library):
@@ -519,7 +519,7 @@ def test_choosing_a_file_as_thumbnail(cached_client, library):
     record = read_sidecar(directory)
     assert record.preview_file == "b.stl" and record.updated_at != "2026-01-01T00:00:00+00:00"
     text = cached_client.get(f"/models/{ID}?preview=b.stl").text
-    assert "Current thumbnail" in row(text, "b.stl") and AUTOMATIC in files_header(text)
+    assert "current thumbnail" in row(text, "b.stl") and AUTOMATIC in files_header(text)
     assert f'data-thumb-source="/models/{ID}/files/b.stl"' in card(cached_client.get("/").text, ID)  # PRV-05
 
 
@@ -557,14 +557,11 @@ def test_choosing_a_thumbnail_for_an_unknown_model(cached_client):
     assert cached_client.post("/models/unknown/thumbnail-file", data={"name": "a.stl"}).status_code == 404
 
 
-def test_edit_page_has_no_thumbnail_choice(cached_client, library):
-    """DET-09: the choice is made in the view; saving "Edit files" keeps it."""
+def test_saving_part_names_keeps_the_thumbnail(cached_client, library):
+    """DET-09: the choice is made in the view."""
     directory = make_model(library, "Clip", id=ID, files=("b.stl", "a.stl"), preview_file="b.stl")
-    page = cached_client.get(f"/models/{ID}/edit").text
-    assert "preview_file" not in page and "Thumbnail file" not in page
-    stamp = re.search(r'name="fingerprint" value="([^"]+)"', page).group(1)
-    cached_client.post(f"/models/{ID}/edit", data={"fingerprint": stamp, "part_file": "a.stl", "part_name": "arm",
-                                            "preview_file": "a.stl"})
+    cached_client.get(f"/models/{ID}")
+    assert save_part_names(cached_client, f"/models/{ID}", {"a.stl": "arm"}).status_code == 200
     record = read_sidecar(directory)
     assert record.file_info["a.stl"] == {"part_name": "arm"} and record.preview_file == "b.stl"
 
@@ -616,12 +613,12 @@ def test_gcode_picture_as_chosen_thumbnail(gcode_client):
     assert 'aria-label="Use clip.gcode as thumbnail"' not in view
     gcode_row = re.search(r"<tr><td>clip\.gcode</td>.*?</tr>", page, re.DOTALL).group(0)
     stl_row = re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
-    assert "Current thumbnail" in gcode_row and "Current thumbnail" not in stl_row
+    assert "current thumbnail" in gcode_row and "current thumbnail" not in stl_row
     assert "Choose the thumbnail automatically" in page
     choose(gcode_client, "")
     assert read_sidecar(directory).preview_file is None
     page = gcode_client.get(f"/models/{ID}").text
-    assert "Current thumbnail" in re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
+    assert "current thumbnail" in re.search(r"<tr><td>clip\.stl</td>.*?</tr>", page, re.DOTALL).group(0)
 
 
 def test_gcode_without_picture_cannot_be_chosen(gcode_client):
@@ -678,7 +675,7 @@ def test_gcode_picture_as_group_thumbnail(gcode_group_client, library, name):
     page = gcode_group_client.get(f"/groups/{GROUP}").text
     assert f"/groups/{GROUP}/picture/{name}" in page.split('<section class="viewer', 1)[1].split("</section>", 1)[0]
     row = re.search(rf"<tr><td>{re.escape(display)}</td>.*?</tr>", page, re.DOTALL).group(0)
-    assert "Group thumbnail" in row
+    assert "group thumbnail" in row
     assert "Choose the thumbnail automatically" in page
 
 
@@ -758,7 +755,7 @@ def test_bar_has_no_marker_for_the_thumbnail(cached_client, library):
     """PRV-15: the markers are in the file list."""
     make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf"), preview_file="a.3mf")
     view = viewer(cached_client.get(f"/models/{ID}").text)
-    assert "as thumbnail" not in view and "Current thumbnail" not in view and "automatically" not in view
+    assert "as thumbnail" not in view and "current thumbnail" not in view and "automatically" not in view
 
 
 def test_current_thumbnail_marked_in_its_row(cached_client, library):
@@ -766,10 +763,10 @@ def test_current_thumbnail_marked_in_its_row(cached_client, library):
     make_model(library, "Clip", id=ID, files=("b.stl", "a.3mf", "info.pdf"))
     text = cached_client.get(f"/models/{ID}?preview=b.stl").text
     marked = row(text, "a.3mf")
-    assert 'role="img" aria-label="Current thumbnail" title="Current thumbnail"' in marked  # an icon, no text
+    assert 'aria-label="Preview a.3mf (current thumbnail)" title="Preview a.3mf (current thumbnail)"' in marked  # an icon, no text
     assert 'class="check"' in marked  # the green checkmark
-    assert marked.index("Current thumbnail") < marked.index("Preview a.3mf")
-    assert "Current thumbnail" not in row(text, "b.stl") and "Current thumbnail" not in row(text, "info.pdf")
+    assert marked.count("Preview a.3mf") == 2  # FED-15: one icon, its name and tooltip
+    assert "current thumbnail" not in row(text, "b.stl") and "current thumbnail" not in row(text, "info.pdf")
 
 
 def test_automatic_choice_shown_as_active(cached_client, library):
@@ -788,7 +785,7 @@ def test_chosen_file_offers_automatic(cached_client, library):
     assert f'aria-label="{AUTOMATIC}" title="{AUTOMATIC}"' in header and ">Automatic<" not in header
     assert f'action="/models/{ID}/thumbnail-file"' in header and 'name="name" value=""' in header
     assert 'name="shown" value="a.3mf"' in header
-    assert "Current thumbnail" in row(text, "b.stl")
+    assert "current thumbnail" in row(text, "b.stl")
 
 
 def test_no_automatic_icon_without_previewable_files(cached_client, library):

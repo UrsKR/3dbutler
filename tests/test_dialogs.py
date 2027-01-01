@@ -89,13 +89,13 @@ def test_the_question_before_details_are_lost_has_an_address(lamp_web, library):
         assert lamp_web.get(f"/sort/confirm?{bad}").status_code == 404
 
 
-@pytest.mark.parametrize("path", ["/settings", f"/models/{ID}/group", f"/models/{ID}/delete", f"/models/{ID}/edit",
+@pytest.mark.parametrize("path", ["/settings", f"/models/{ID}/group", f"/models/{ID}/delete",
                                   "/models/new", "/models/import-folder", "/whats-new"])
 def test_pages_with_keys(lamp_web, path):
     """DLG-05, DLG-07, DLG-11: something to cancel, before the main button."""
     section = lamp_web.get(path).text.split("<main>")[1]
     assert "data-keys" in section and "data-cancel" in section
-    if path not in ("/whats-new", f"/models/{ID}/edit"):  # nothing to save for a single part (INE-09)
+    if path != "/whats-new":
         assert section.rindex("data-cancel") < section.rindex("primary")
 
 

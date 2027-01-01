@@ -16,14 +16,14 @@
     return new Promise((resolve) => {
       const box = element("dialog", { class: "app-dialog", "aria-labelledby": "app-dialog-title" });
       const buttons = element("div", { class: "buttons" });
-      const button = (label, value, primary) => {
-        const b = element("button", { type: "button", class: primary ? "primary" : undefined }, label);
+      const button = (label, value, css) => {
+        const b = element("button", { type: "button", class: css }, label);
         b.addEventListener("click", () => box.close(value));
         buttons.append(b);
         return b;
       };
-      const cancel = action ? button("Cancel", "no", false) : null;
-      const confirm = button(action || "OK", "yes", true);  // last, as everywhere (DLG-10)
+      const cancel = action ? button("Cancel", "no") : null;
+      const confirm = button(action || "OK", "yes", action === "Delete" ? "primary danger" : "primary");  // last, as everywhere (DLG-10); FED-08
       (cancel || confirm).dataset.cancel = "";  // Escape does the same
       box.append(element("h2", { id: "app-dialog-title" }, "3D Butler"), ...(typeof message === "string" ? [element("p", {}, message)] : message), buttons);
       box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });

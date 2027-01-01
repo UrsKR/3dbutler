@@ -73,7 +73,7 @@ def listed(text: str) -> list[list[str]]:
 
 
 def previews(text: str) -> list[str]:
-    return [unescape(name) for name in re.findall(r'aria-label="Preview ([^"]*)"', text)]
+    return [unescape(name) for name in re.findall(r'aria-label="Preview ([^"]*?)(?: \(current thumbnail\))?"', text)]
 
 
 # --- the list (ZIP-01, ZIP-07) ------------------------------------------------------------------------------
@@ -151,7 +151,7 @@ def test_preview(web, library, model):
     before = snapshot(library)
     text = page(web)
     assert previews(text) == ["model.stl", KNIGHT, "photo.png"]
-    links = [unescape(x) for x in re.findall(r'preview-link" href="([^"]*)"', text)]
+    links = [unescape(x) for x in re.findall(r'preview-link[^"]*" href="([^"]*)"', text)]
     text = web.get(f"/models/{ID}{links[1]}").text
     assert f'data-name="{KNIGHT}"' in text and 'data-format="stl"' in text and 'data-on-demand="false"' in text
     file = web.get(shown_source(text))

@@ -123,24 +123,21 @@ def test_delete_file_only_model_files(library, name):
     assert (library / "Home" / "other.stl").exists()
 
 
-def test_delete_file_on_edit_page(config_dir, library):
-    """AC-LIB-15, AC-DET-22, INE-18, INE-11: delete icons on the edit page, none on the details page."""
+def test_delete_file_on_the_page(config_dir, library):
+    """AC-LIB-15, FED-07."""
     model = make_model(library, "Home/Clip", id=ID, files=("clip.stl", "notes.txt"))
     client = client_for(config_dir, library)
-    edit = client.get(f"/models/{ID}/edit").text
-    assert 'aria-label="Delete clip.stl"' in edit and 'aria-label="Delete notes.txt"' in edit
-    assert re.findall(r'aria-label="(Delete[^"]*)"', client.get(f"/models/{ID}").text) == ["Delete model"]
-    response = client.post(f"/models/{ID}/delete-file", data={"name": "notes.txt"}, follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == f"/models/{ID}/edit"
+    response = client.post(f"/models/{ID}/delete-file", data={"name": "notes.txt"})
+    assert response.status_code == 200 and response.json() == {"deleted": True}
     assert names(model) == ["3dbutler.json", "clip.stl"]
     assert "notes.txt" not in client.get(f"/models/{ID}").text
 
 
-def test_delete_file_on_edit_page_of_multi_part_model(config_dir, library):
-    """INE-18, INE-11: in the part names list."""
-    make_model(library, "Home/Shelf", id=ID, files=("a.stl", "b.stl"))
-    client = client_for(config_dir, library)
-    assert 'aria-label="Delete a.stl"' in client.get(f"/models/{ID}/edit").text
+def test_a_file_that_cannot_be_deleted(config_dir, library):
+    """TRS-01b, FED-08 (INE-34): the reason is told."""
+    make_model(library, "Home/Clip", id=ID, files=("clip.stl",))
+    response = client_for(config_dir, library).post(f"/models/{ID}/delete-file", data={"name": "gone.stl"})
+    assert response.status_code == 400 and response.json() == {"error": "gone.stl is not a file of this model."}
 
 
 def test_deleting_a_file_in_a_sub_folder(library):

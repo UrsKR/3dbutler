@@ -151,7 +151,7 @@ def test_actions_keep_the_file_name(client):
     """Considerations (tooltip and accessibility): the file's own actions name the file."""
     http, _ = client
     page = http.get(f"/models/{SHELF}").text
-    assert 'aria-label="Preview bracket_final2.stl"' in page
+    assert 'aria-label="Preview bracket_final2.stl (current thumbnail)"' in page
     assert 'aria-label="Open bracket_final2.stl"' in page
 
 

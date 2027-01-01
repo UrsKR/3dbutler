@@ -13,6 +13,7 @@ from conftest import (
     put,
     rename_entry,
     save_field,
+    save_part_names,
     snapshot,
 )
 
@@ -57,14 +58,6 @@ def hidden(page, name):
     marker = f'name="{name}" value="'
     start = page.index(marker) + len(marker)
     return page[start:page.index('"', start)]
-
-
-def save_parts(client, group_id, **names):
-    """Save part names on the page "Edit files" of a group."""
-    page = client.get(f"/groups/{group_id}/edit").text
-    return client.post(f"/groups/{group_id}/edit", follow_redirects=False, data={
-        "fingerprint": hidden(page, "fingerprint"), "part_file": list(names["parts"]),
-        "part_name": list(names["parts"].values())})
 
 
 def cards(page):
@@ -126,30 +119,27 @@ def samples_client(config_dir, library, samples, dummy):
 
 # --- editing them (GRP-16) ----------------------------------------------------------------------------------
 
-def test_edit_page_shows_own_files(client):
-    """AC-GRP-21, GRP-16: own files with part names, even with a single 3MF (no single-part setting for groups)."""
-    page = client.get(f"/groups/{G_DUMMY}/edit").text
-    assert 'aria-label="Part name for droid7_v2.3mf"' in page
-    assert "frame.stl" not in page  # member files are edited on the members' pages
-    assert "Renaming the group names files by part name only when all have one." in page
-    assert 'data-noun="group"' in page
+def test_part_names_of_own_files_are_offered(client):
+    """AC-GRP-21, GRP-16: even with a single 3MF (no single-part setting for groups)."""
+    page = client.get(f"/groups/{G_DUMMY}").text
+    assert "Edit part names" in page and re.findall(r'delete-file" value="([^"]*)"', page) == ["droid7_v2.3mf"]  # not those of members
+    data = client.get(f"/groups/{G_DUMMY}/part-names").json()
+    assert "Renaming the group names files by part name only when all have one." in data["note"]
 
 
 def test_edit_part_names_of_own_files(client, collection):
     """GRP-09, GRP-16: part names of the group's own files are stored in the group record."""
-    response = save_parts(client, G_DUMMY, parts={"droid7_v2.3mf": "body"})
-    assert response.status_code == 303
+    assert save_part_names(client, f"/groups/{G_DUMMY}", {"droid7_v2.3mf": "body"}).status_code == 200
     record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
     assert record.file_info == {"droid7_v2.3mf": {"part_name": "body"}}
 
 
 def test_concurrent_change_is_refused(client, collection):
     """MOD-09 for groups."""
-    stamp = hidden(client.get(f"/groups/{G_DUMMY}/edit").text, "fingerprint")
+    stamp = client.get(f"/groups/{G_DUMMY}/part-names").json()["fingerprint"]
     save_field(client, f"/groups/{G_DUMMY}", "description", "elsewhere")
-    response = client.post(f"/groups/{G_DUMMY}/edit", data={"part_file": "droid7_v2.3mf", "part_name": "mine",
-                                                            "fingerprint": stamp})
-    assert response.status_code == 409 and "changed elsewhere" in response.text and 'value="mine"' in response.text
+    response = save_part_names(client, f"/groups/{G_DUMMY}", {"droid7_v2.3mf": "mine"}, stamp)
+    assert response.status_code == 409 and "Changed elsewhere" in response.json()["error"]
     record = read_group_record(collection / "Toys & Gaming/Miniatures/Droid7")
     assert record.description == "elsewhere" and "droid7_v2.3mf" not in record.file_info
 
@@ -200,9 +190,9 @@ def test_title_change_conflict_with_member_folder(client, collection):
 def test_tidy_own_files(client, collection):
     """GRP-16, TDY-01: offered once every own CAD and printable file has a part name (a group is never
     single-part); tidied with the group's title."""
-    assert f'href="/groups/{G_DUMMY}/tidy"' not in client.get(f"/groups/{G_DUMMY}/edit").text
-    save_parts(client, G_DUMMY, parts={"droid7_v2.3mf": "body"})
-    assert f'href="/groups/{G_DUMMY}/tidy"' in client.get(f"/groups/{G_DUMMY}/edit").text
+    assert f'href="/groups/{G_DUMMY}/tidy"' not in client.get(f"/groups/{G_DUMMY}").text
+    save_part_names(client, f"/groups/{G_DUMMY}", {"droid7_v2.3mf": "body"})
+    assert f'href="/groups/{G_DUMMY}/tidy"' in client.get(f"/groups/{G_DUMMY}").text
     page = client.get(f"/groups/{G_DUMMY}/tidy").text
     assert "Droid7 - body.3mf" in page and "frame.stl" not in page
     response = client.post(f"/groups/{G_DUMMY}/tidy", data={"signature": hidden(page, "signature")},
@@ -215,7 +205,7 @@ def test_tidy_own_files(client, collection):
 def test_delete_own_file(client, collection):
     response = client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "droid7_v2.3mf"},
                            follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_DUMMY}/edit"
+    assert response.status_code == 200 and response.json() == {"deleted": True}
     assert not (collection / "Toys & Gaming/Miniatures/Droid7/droid7_v2.3mf").exists()
     assert "droid7_v2.3mf" not in client.get(f"/groups/{G_DUMMY}").text
 
@@ -230,7 +220,7 @@ def test_add_own_files(client, collection):
     """AC-GRP-21."""
     response = client.post(f"/groups/{G_SHELF}/files", files={"files": ("Assembly.pdf", b"pdf")},
                            follow_redirects=False)
-    assert response.status_code == 303
+    assert response.status_code == 200
     assert (collection / "Home/Slatwall/Shelf/Assembly.pdf").is_file()
     assert "Assembly.pdf" in client.get(f"/groups/{G_SHELF}").text
 
@@ -432,9 +422,9 @@ def test_what_cannot_be_undone_is_named(library, monkeypatch):
 
 # --- into member folders: on the page (GRP-32, GRP-35) ------------------------------------------------------
 
-def test_edit_page_offers_the_action(samples_client):
+def test_the_page_offers_the_action(samples_client):
     """GRP-32, GRP-35: the preview names the members, their files and what stays (INE-17)."""
-    assert f'href="/groups/{G_DUMMY}/member-folders"' in samples_client.get(f"/groups/{G_DUMMY}/edit").text
+    assert f'href="/groups/{G_DUMMY}/member-folders"' in samples_client.get(f"/groups/{G_DUMMY}").text
     page = html.unescape(samples_client.get(f"/groups/{G_DUMMY}/member-folders").text)
     assert "2 new members of the group “Droid7”, each in a folder of its own:" in page
     assert "<td>base</td><td>base.stl</td>" in page
@@ -450,11 +440,11 @@ def test_preview_for_one_member(samples_client):
 
 def test_not_offered_without_own_model_files(samples_client):
     """AC-GRP-24 (GRP-32)."""
-    page = samples_client.get(f"/groups/{G_SHELF}/edit").text
+    page = samples_client.get(f"/groups/{G_SHELF}").text
     assert "/member-folders" not in page
 
 
-def test_run_from_the_edit_page(samples_client, samples):
+def test_moving_from_the_page(samples_client, samples):
     """AC-GRP-22 through the web: the group page then lists three members."""
     response = samples_client.post(f"/groups/{G_SAMPLES}/member-folders", follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == f"/groups/{G_SAMPLES}"
@@ -468,12 +458,12 @@ def test_run_from_the_edit_page(samples_client, samples):
 
 def test_without_own_model_files_nothing_changes(samples_client, library):
     before = snapshot(library)
-    response = samples_client.post(f"/groups/{G_SHELF}/member-folders", follow_redirects=False)
-    assert response.status_code == 400
+    response = samples_client.post(f"/groups/{G_SHELF}/member-folders")
+    assert "The group has no model files of its own." in response.text
     assert snapshot(library) == before
 
 
-def test_failure_is_reported_on_the_edit_page(samples_client, dummy, monkeypatch):
+def test_failure_is_reported_on_the_page(samples_client, dummy, monkeypatch):
     """GRP-36 through the web."""
     original = Path.rename
 
@@ -483,8 +473,7 @@ def test_failure_is_reported_on_the_edit_page(samples_client, dummy, monkeypatch
         return original(self, target)
 
     monkeypatch.setattr(Path, "rename", rename)
-    response = samples_client.post(f"/groups/{G_DUMMY}/member-folders")
-    assert response.status_code == 500
+    response = samples_client.post(f"/groups/{G_DUMMY}/member-folders")  # also in the dialog: the page is loaded again
     assert "droid7.stl could not be moved into droid7" in html.unescape(response.text)
 
 

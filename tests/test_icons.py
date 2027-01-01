@@ -43,7 +43,7 @@ def test_the_icons_of_a_model(http):
     """AC-DLG-32 (ICO-01, ICO-04)."""
     found = icons_by_name(http.get(f"/models/{MODEL}?preview=lid.stl").text)
     for name, icons in {"Add to a group": ["group"], "Split into models": ["split"], "Delete model": ["trash-2"],
-                        "Edit files": ["pencil"], "Open Gear v2.stl": ["square-arrow-out-up-right"],
+                        "Edit part names": ["pencil"], "Add files": ["file-plus"], "Delete lid.stl": ["trash-2"], "Open Gear v2.stl": ["square-arrow-out-up-right"],
                         "Reset view": ["rotate-ccw"], "Preview lid.stl": ["box"],
                         "Use lid.stl as thumbnail": ["image"], "Show folder in file manager": ["folder-open"]}.items():
         assert found.get(name) == icons, (name, found)
@@ -51,11 +51,11 @@ def test_the_icons_of_a_model(http):
     assert ["image check"] in found.values()
 
 
-def test_the_icons_of_a_group_and_of_edit_files(http):
+def test_the_icons_of_a_group(http):
     """AC-DLG-32 (ICO-01, ICO-04)."""
-    assert icons_by_name(http.get(f"/groups/{SHELF}").text)["Add model to this group"] == ["package-plus"]
-    found = icons_by_name(http.get(f"/models/{MODEL}/edit").text)
-    assert found["Delete gear_v3.stl"] == ["trash-2"]
+    found = icons_by_name(http.get(f"/groups/{SHELF}").text)
+    assert found["Add model to this group"] == ["package-plus"]
+    assert found["Move own model files into member folders"] == ["folder-input"]
 
 
 def test_every_icon_is_one_of_lucide():

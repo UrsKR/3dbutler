@@ -43,7 +43,7 @@ CONTRAST_CHECK = """
   return failures;
 }
 """
-PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/edit", f"/models/{ID}/group", "/keywords", "/categories", "/settings", "/models/new",
+PAGES = ["/", "/?view=list", f"/models/{ID}", f"/models/{ID}/tidy", f"/models/{ID}/group", "/keywords", "/categories", "/settings", "/models/new",
          "/models/import-folder", "/models/unknown", "/?cat=Home"]
 
 
@@ -131,8 +131,7 @@ def test_contrast_of_every_dialog(page, live, scheme):
     page.goto(url)
     page.get_by_role("button", name="Rescan library").click()
     failures, count = {}, 0
-    for name, _dialog in every_dialog(page, url, ("/", f"/models/{ID}", f"/groups/{SHELF}", f"/models/{ID}/edit",
-                                                 f"/groups/{SHELF}/edit", "/keywords")):
+    for name, _dialog in every_dialog(page, url, ("/", f"/models/{ID}", f"/groups/{SHELF}", "/keywords")):
         count += 1
         if found := page.evaluate(CONTRAST_CHECK):
             failures[name] = found

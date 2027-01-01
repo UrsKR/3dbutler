@@ -1,6 +1,5 @@
 """Adding files to a model or group (specs/areas/file-types.md, FIL-05, FIL-05a)."""
 
-import html
 import shutil
 from pathlib import Path
 
@@ -107,7 +106,7 @@ def test_add_files_via_page(rack_client, model):
     """FIL-05 AC-TYP-08, TRS-01."""
     response = rack_client.post(f"/models/{ID}/files", files=[("files", ("lid.stl", b"other")), ("files", ("notes.txt", b"x"))],
                            follow_redirects=False)
-    assert response.status_code == 303
+    assert response.status_code == 200
     assert (model / "lid (2).stl").read_bytes() == b"other"
     page = rack_client.get(f"/models/{ID}").text
     assert "lid (2).stl" in page and "notes.txt" in page
@@ -125,7 +124,7 @@ def test_the_page_says_why_adding_failed(rack_client, model, monkeypatch):
 
     monkeypatch.setattr(shutil, "copyfileobj", failing)
     answer = rack_client.post(f"/models/{ID}/files", files=[("files", ("b.stl", b"b")), ("files", ("c.stl", b"c"))])
-    assert answer.status_code == 500 and "The files could not be added: No space left on device" in answer.text
+    assert answer.status_code == 500 and answer.json()["error"] == "The files could not be added: No space left on device"
     assert snapshot(model) == before
 
 
@@ -149,18 +148,17 @@ def test_left_out_files_are_named(client, library, names, text, kind):
     make_model(library, "Home/Kit/Part")
     client.post("/rescan", data={"next": "/"})
     address = f"/{kind}/{HOOK if kind == 'models' else KIT}"
-    page = client.post(f"{address}/files", files=[("files", (n, STL_BYTES)) for n in names])
-    assert page.status_code == 200 and text in page.text
+    answer = client.post(f"{address}/files", files=[("files", (n, STL_BYTES)) for n in names])
+    assert answer.status_code == 200 and answer.json() == {"left_out": [text]}
     folder = library / "Hook" if kind == "models" else kit
     assert (folder / "new.stl").exists() == ("new.stl" in names) and not (folder / ".notes").exists()
-    assert "Not added" not in client.get(f"{address}/edit").text
 
 
 def test_nothing_left_out(client, library):
     """AC-TYP-15."""
     make_model(library, "Hook", id=HOOK)
     client.post("/rescan", data={"next": "/"})
-    assert "Not added" not in client.post(f"/models/{HOOK}/files", files=[("files", ("new.stl", STL_BYTES))]).text
+    assert client.post(f"/models/{HOOK}/files", files=[("files", ("new.stl", STL_BYTES))]).json() == {"left_out": []}
 
 
 def test_add_files_leaves_out_files_of_3d_butler(web, library):
@@ -170,9 +168,7 @@ def test_add_files_leaves_out_files_of_3d_butler(web, library):
     address = f"/models/{sidecar(folder)['id']}"
     answer = web.post(f"{address}/files", files=[("files", (name, STL_BYTES)) for name in (
         "new.stl", "3dbutler.json", "3dbutler-group.json", "3dbutler-ignore.json")])
-    assert answer.status_code == 303
-    page = html.unescape(web.get(answer.headers["location"]).text)
-    assert "Not added, because they are files of 3D Butler itself: " \
-           "3dbutler.json, 3dbutler-group.json, 3dbutler-ignore.json" in page
+    assert answer.json() == {"left_out": [("Not added, because they are files of 3D Butler itself: "
+                                          "3dbutler.json, 3dbutler-group.json, 3dbutler-ignore.json")]}
     assert everything(folder) == ["3dbutler.json", "clip.stl", "new.stl"]
     assert (folder / "3dbutler.json").read_bytes() == before

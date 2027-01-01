@@ -144,6 +144,14 @@ def _entry(request: Request, web: WebDep, library: LibraryDep, entry_id: str) ->
     return _found(library.get_group(entry_id) if is_group else library.get(entry_id), request, web)
 
 
+def _entry_for_script(request: Request, library: LibraryForScriptDep, entry_id: str) -> ModelEntry | GroupEntry:
+    entry = library.get_group(entry_id) if request.url.path.startswith("/groups/") else library.get(entry_id)
+    if entry is None:
+        raise PageInstead(JSONResponse({"error": "No longer exists."}, status_code=404))
+    return entry
+
+
 ModelDep = Annotated[ModelEntry, Depends(_model)]
 GroupDep = Annotated[GroupEntry, Depends(_group)]
 EntryDep = Annotated[ModelEntry | GroupEntry, Depends(_entry)]
+EntryForScriptDep = Annotated[ModelEntry | GroupEntry, Depends(_entry_for_script)]

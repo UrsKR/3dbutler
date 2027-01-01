@@ -297,7 +297,7 @@ def test_actions_at_the_title_are_icons(client, full):
     assert 'aria-label="Add to a group" title="Add to a group"' in row  # TRL-07
     assert 'aria-label="Delete model" title="Delete model"' in row
     assert "category-pen" not in page
-    assert ">Edit files</a>" not in page and ">Move</a>" not in page and ">Delete model</a>" not in page
+    assert ">Move</a>" not in page and ">Delete model</a>" not in page
 
 
 def test_the_icons_at_the_title(slatwall_web):
@@ -378,16 +378,16 @@ def test_open_is_an_icon(client, full):
 
 
 def test_file_tools_in_header_line(client, full):
-    """AC-DET-10 (DET-11): "Edit files" and "Show folder" in the header line, above the table."""
+    """AC-DET-10 (DET-11): "Add files" and "Show folder" in the header line, above the table."""
     text = section(client.get(f"/models/{ID}").text, "file-list")
     header = text[:text.index("<table")]
     assert 'aria-label="Show folder in file manager"' in header
-    assert 'aria-label="Edit files" title="Edit files"' in header and "Add files" not in header  # INE-26
+    assert 'aria-label="Add files" title="Add files"' in header  # FED-10
     assert 'aria-label="Show folder in file manager" title="Show folder in file manager"' in header
     assert ">Show folder in file manager<" not in header
-    assert header.count("<svg") == 3  # edit files, automatic thumbnail (PRV-15), show folder
+    assert header.count("<svg") == 4  # part names, add files, automatic thumbnail (PRV-15), show folder
     # the edit icon directly after the heading, the folder icon at the end
-    assert header.index("</h2>") < header.index("Edit files") < header.index("reveal")
+    assert header.index("</h2>") < header.index("Add files") < header.index("reveal")
 
 
 def test_show_folder_is_above_the_file_lists(rack_client):
@@ -434,7 +434,7 @@ def test_folder_is_left_out_of_the_name_while_the_part_repeats_it(library, confi
     page = web.get(f"/models/{ID}?preview=Base/Large/b.stl").text
     assert short in page and label + "b.stl</span>" in page
     assert short in web.get(f"/models/{ID}?group=part").text
-    assert "<td>Base/Large/b.stl<" in web.get(f"/models/{ID}/edit").text
+    assert 'delete-file" value="Base/Large/b.stl"' in page  # the fields show it with the sub-folder (FED-02)
     for part in ("Foot", ""):
         record = read_sidecar(directory)
         record.file_info["Base/Large/b.stl"]["part_name"] = part

@@ -13,11 +13,15 @@
       </form>
 {%- endmacro %}
 
-{# "Edit files" and the automatic choice of the thumbnail; order_note: what a group adds to the order #}
+{# What changes the files (SPEC-082, edit.js), and the automatic choice of the thumbnail; order_note: what a group adds to
+   the order #}
 {% macro file_tools(entry, order_note="") -%}
 {% set order = automatic_order ~ order_note %}
 <div class="files-tools">
-  <a class="icon-link" href="{{ entry.url }}/edit" aria-label="Edit files" title="Edit files" data-dialog>{{ icon("pencil") }}</a>{# DET-11, INE-09 #}
+  {% if names_editable %}<button type="button" class="icon-link edit-parts" aria-label="Edit part names" title="Edit part names">{{ icon("pencil") }}</button>{% endif %}{# FED-01 #}
+  <button type="button" class="icon-link add-files" aria-label="Add files" title="Add files">{{ icon("file-plus") }}</button><input type="file" multiple hidden>{# FED-10, FED-11 #}
+  {% if tidy_all %}<a class="icon-link" href="{{ entry.url }}/tidy" data-dialog aria-label="Tidy file names" title="Tidy file names">{{ icon("broom") }}</a>{% endif %}{# TDY-01 #}
+  {% if member_folders %}<a class="icon-link" href="{{ entry.url }}/member-folders" data-dialog aria-label="Move own model files into member folders" title="Move own model files into member folders">{{ icon("folder-input") }}</a>{% endif %}{# GRP-32, GRP-35 #}
   {% if thumbnail_file %}{# PRV-15 #}
   {% if thumbnail_chosen %}
   <form method="post" action="{{ entry.url }}/thumbnail-file" class="inline">
@@ -39,21 +43,26 @@
 </form>
 {%- endmacro %}
 
-{% macro preview_link(name, display) -%}
-<a class="icon-link preview-link" href="?preview={{ name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == name) or (shown_picture and shown_picture.name == name) %} aria-current="true"{% endif %} aria-label="Preview {{ display }}" title="Preview {{ display }}">{{ icon("box") }}</a>
+{# thumbnail: what it is called if the file is the thumbnail; it then has that icon (FED-15) #}
+{% macro preview_link(name, display, thumbnail="") -%}
+{% set label = "Preview " ~ display ~ (" (" ~ thumbnail ~ ")" if thumbnail else "") %}
+<a class="icon-link preview-link{% if thumbnail %} thumb-badge{% endif %}" href="?preview={{ name|urlencode }}{% if group == 'part' %}&amp;group=part{% endif %}"{% if (shown and shown.name == name) or (shown_picture and shown_picture.name == name) %} aria-current="true"{% endif %} aria-label="{{ label }}" title="{{ label }}">{{ picture_icon("check", width=5.5) if thumbnail else icon("box") }}</a>
 {%- endmacro %}
 
-{# The buttons in the row of a file; display: its name without the folder of a member #}
-{% macro file_actions(entry, f, display, badge) -%}
-{% if thumbnail_file and thumbnail_file.name == f.name %}<span class="thumb-badge" role="img" aria-label="{{ badge }}" title="{{ badge }}">{{ picture_icon("check", width=5.5) }}</span>{% endif %}
-{% if is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}{{ preview_link(f.name, display) }}{% endif %}
+{# The icons in the row of a file, each in its place (FED-14, app.css); display: its name without the folder of a member #}
+{% macro file_actions(entry, f, display, thumbnail) -%}
+<div class="row-icons">
+{% if not entry.is_group or "/" not in f.name %}<button type="button" class="icon-link delete-file" value="{{ f.name }}" data-question="Delete {{ f.name }} for good? It cannot be restored." aria-label="Delete {{ f.name }}" title="Delete {{ f.name }}">{{ icon("trash-2") }}</button>{% endif %}{# FED-07; GRP-16: not a member's #}
 {% set found = archives.get(f.name) %}{# ZIP-20: a member needs a model file (GRP-01) #}
-{% if found and found.can_be_unpacked and (found.has_model_file or not entry.is_group or "/" in f.name) %}<a class="icon-link" href="{{ entry.url }}/unpack?name={{ f.name|urlencode }}" data-dialog aria-label="Unpack {{ display }}" title="Unpack {{ display }}">{{ icon("package-open") }}</a>{% endif %}
+{% if found and found.can_be_unpacked and (found.has_model_file or not entry.is_group or "/" in f.name) %}<a class="icon-link unpack" href="{{ entry.url }}/unpack?name={{ f.name|urlencode }}" data-dialog aria-label="Unpack {{ display }}" title="Unpack {{ display }}">{{ icon("package-open") }}</a>{% endif %}
 {% if f.name in tidy %}{{ tidy_name(entry.url, f, tidy[f.name], tidied_along.get(f.name)) }}{% endif %}{# TDY-04, TDY-05 #}
+{% set is_thumbnail = thumbnail_file and thumbnail_file.name == f.name %}{# also a CAD file with a stored picture #}
+{% if is_thumbnail or is_previewable(f.name) or is_image(f.name) or f.name in gcode_pictures %}{{ preview_link(f.name, display, thumbnail if is_thumbnail else "") }}{% endif %}
 <form method="post" action="{{ entry.url }}/file-action" class="inline">
   <input type="hidden" name="name" value="{{ f.name }}">
   {% if not is_program_file(f.name) %}<button type="submit" name="action" value="open" class="icon-link" aria-label="Open {{ display }}" title="Open {{ display }}">{{ icon("square-arrow-out-up-right") }}</button>{% endif %}
 </form>
+</div>
 {%- endmacro %}
 
 {# ZIP-01, ZIP-05: in the cell with the format; sections.js opens and closes the list #}
@@ -76,7 +85,7 @@
     <thead class="visually-hidden"><tr><th>Path</th><th>Format</th><th>Size</th><th>Actions</th></tr></thead>
     <tbody>
     {% for a in found.files %}
-    <tr data-archived><td{% if columns == 6 %} colspan="2"{% endif %}>{{ a.path }}</td><td>{{ format_name(a.path) }}</td><td>{{ a.entry.size|filesize }}</td><td colspan="2" class="file-actions">{% if a.can_be_shown %}{{ preview_link(a.entry.name, a.path) }}{% endif %}</td></tr>
+    <tr data-archived><td{% if columns == 6 %} colspan="2"{% endif %}>{{ a.path }}</td><td>{{ format_name(a.path) }}</td><td>{{ a.entry.size|filesize }}</td><td colspan="2" class="file-actions">{% if a.can_be_shown %}<div class="row-icons">{{ preview_link(a.entry.name, a.path) }}</div>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

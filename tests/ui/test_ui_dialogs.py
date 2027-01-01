@@ -91,19 +91,6 @@ def test_save_with_the_keyboard(page, live):
     shot(page, "dark")
 
 
-def test_unsaved_input_below_stays(page, live):
-    """DLG-01: also the edit page below keeps what was typed."""
-    base, _, _ = live
-    page.goto(f"{base}/models/{LAMP}/edit")
-    page.get_by_label("Part name for foot.stl").fill("Half")
-    dialog = open_settings(page)
-    dialog.get_by_label("Dark").check()
-    page.keyboard.press(CONFIRM)
-    expect(dialog).to_have_count(0)
-    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-    expect(page.get_by_label("Part name for foot.stl")).to_have_value("Half")
-
-
 def test_typed_text_and_the_settings(page, live):
     """AC-DLG-03: a panel with typed text comes first; the search text stays."""
     base, _, _ = live
@@ -217,12 +204,13 @@ def test_new_group_in_a_dialog(page, live):
 def test_tidy_in_a_dialog(page, live):
     base, library, _ = live
     (library / "Home/Vase/model.stl").rename(library / "Home/Vase/old_name.stl")
-    page.goto(f"{base}/models/{ID}/edit")
+    page.goto(f"{base}/models/{ID}")
     page.get_by_role("button", name="Rescan library").click()
     page.get_by_role("link", name="Tidy file names").click()
     expect(page.get_by_role("dialog", name="Tidy file names of Vase")).to_be_visible()
     shot(page, "tidy")
     page.keyboard.press(CONFIRM)
+    expect(page.get_by_role("cell", name="Vase.stl", exact=True)).to_be_visible()
     expect(page).to_have_url(f"{base}/models/{ID}")
     assert (library / "Home/Vase/Vase.stl").is_file()
 
@@ -365,27 +353,6 @@ def test_a_quick_second_try(page, live):
     expect(page.get_by_role("dialog", name="Make Vase one model?")).to_be_visible()
 
 
-def test_keys_on_the_edit_page(page, live):
-    """AC-DET-21, AC-DET-26, DLG-05, DLG-11."""
-    base, _, _ = live
-    asked = []
-    page.on("dialog", lambda d: (asked.append(d.type), d.dismiss()))
-    page.goto(f"{base}/models/{LAMP}/edit")
-    shot(page, "edit")
-    field = page.get_by_label("Part name for foot.stl")
-    field.fill("Foot")
-    page.keyboard.press("Escape")
-    page.wait_for_timeout(300)
-    assert asked == ["beforeunload"]
-    expect(page).to_have_url(f"{base}/models/{LAMP}/edit")
-    field.press(CONFIRM)
-    expect(page).to_have_url(f"{base}/models/{LAMP}")
-    expect(page.get_by_role("cell", name="Foot", exact=True)).to_be_visible()
-    page.goto(f"{base}/models/{LAMP}/edit")
-    page.keyboard.press("Escape")
-    expect(page).to_have_url(f"{base}/models/{LAMP}")
-
-
 def test_enter_in_the_import_form_still_imports(page, live, tmp_path):
     """The order of the buttons on the screen does not change what plain Enter does."""
     base = live[0]
@@ -430,8 +397,8 @@ def test_every_dialog_fits_into_a_narrow_window(page, live):
     page.goto(base)
     page.get_by_role("button", name="Rescan library").click()
     names = []
-    for name, dialog in every_dialog(page, base, ("/", f"/models/{ID}", f"/groups/{HOOK}", f"/models/{LAMP}/edit",
-                                                  f"/groups/{HOOK}/edit", "/keywords")):
+    for name, dialog in every_dialog(page, base, ("/", f"/models/{ID}", f"/groups/{HOOK}", f"/models/{LAMP}",
+                                                  "/keywords")):
         names.append(name)
         assert dialog.evaluate("d => d.scrollWidth <= d.clientWidth"), name
         box = dialog.bounding_box()

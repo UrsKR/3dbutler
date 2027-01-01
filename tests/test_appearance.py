@@ -53,7 +53,7 @@ def test_unknown_value_falls_back_to_system(config_dir, tmp_path):
 
 def test_pages_carry_the_appearance(themed_client, config_dir, library):
     """APR-03, APR-05: rendered on the server, so there is no flash of the wrong appearance."""
-    for path in ("/", f"/models/{ID}", f"/models/{ID}/edit", "/keywords", "/settings", "/models/new",
+    for path in ("/", f"/models/{ID}", f"/models/{ID}/tidy", "/keywords", "/settings", "/models/new",
                  "/models/import-folder", "/models/unknown"):
         assert theme(themed_client.get(path)) == "system", path
     save_settings(config_dir, Settings(library, appearance="dark"))

@@ -320,7 +320,7 @@ button[disabled] { opacity: .55; cursor: not-allowed; }
 .details table.files { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .details .files td { overflow-wrap: anywhere; }
 .details .col-name { width: auto; } .details .col-part { width: 16%; } .details .col-format { width: 24%; }
-.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 8.5rem; }
+.details .col-size { width: 10%; } .details .col-date { width: 17%; } .details .col-actions { width: 9.2rem; }
 .details .files th, .details .files td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
 .details .title-row { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
 .details { overflow-wrap: break-word; }  /* DET-17: long texts wrap, the page never scrolls sideways */
@@ -396,13 +396,6 @@ fieldset.appearance legend { font-weight: 600; padding: 0 .3rem; }
 input[type=radio] { width: auto; margin: 0; }
 
 /* Part names (PRT-01, PRT-03) */
-fieldset.part-names, fieldset.file-names { border: 1px solid var(--line); border-radius: var(--radius); margin: 1rem 0 0; padding: .4rem .9rem .8rem; }
-fieldset.part-names legend, fieldset.file-names legend { font-weight: 600; padding: 0 .3rem; }
-fieldset.part-names h3 { font-size: .95rem; margin: 1rem 0 .2rem; }
-.part-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.part-table th, .part-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-.part-table td:first-child { overflow-wrap: anywhere; width: 45%; padding-top: .7rem; }
-.part-table th { color: var(--muted); font-size: .85rem; }
 .part-error { color: var(--error); font-size: .85rem; margin: .2rem 0 0; }
 .part-error:empty { display: none; }
 input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--error); }
@@ -558,8 +551,8 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .file-actions .preview-link[aria-current="true"] { color: var(--accent); background: var(--accent-soft); }
 .file-actions > * { vertical-align: middle; }
 .viewer:not([data-state="ready"]) .reset-view { visibility: hidden; }
-.thumb-badge { display: inline-flex; align-items: center; padding: .2rem; color: var(--muted); }
 .thumb-badge .knockout { stroke: var(--panel); }
+.thumb-badge:is(:hover, :focus-visible, [aria-current="true"]) .knockout { stroke: var(--accent-soft); }
 .thumb-badge .check { color: var(--ok); stroke: currentColor; }
 .auto-thumbnail .knockout { stroke: var(--panel); }
 .auto-thumbnail:hover .knockout, .auto-thumbnail:focus-visible .knockout { stroke: var(--accent-soft); }
@@ -567,7 +560,6 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .auto-thumbnail.active { display: inline-flex; padding: .2rem; border-radius: 6px; color: var(--accent); background: var(--accent-soft); }
 .auto-thumbnail.active .knockout { stroke: var(--accent-soft); }
 .details .files td.file-actions { text-align: right; }
-.file-actions .thumb-badge { vertical-align: middle; }
 .picture-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 .picture-note { margin-left: auto; white-space: nowrap; }
 .image-view .viewer-status { position: static; min-height: 12rem; color: var(--error); }  /* IMG-06 */
@@ -578,8 +570,6 @@ button.danger, .button.danger { color: var(--error); border-color: var(--error);
 button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 button.primary.danger { background: var(--error); color: var(--on-accent); }
 button.primary.danger:hover { background: var(--error); filter: brightness(1.08); }
-.part-table td.file-actions { width: 2.5rem; text-align: right; padding-top: .55rem; }
-.file-names .part-table td:first-child { width: auto; padding-top: .55rem; }
 .icon-link:is(.delete, .delete-file):is(:hover, :focus-visible) { color: var(--error); background: var(--error-bg); }
 .app-dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); padding: 1rem 1.25rem; max-width: 30rem; }
 .app-dialog::backdrop { background: rgb(0 0 0 / .35); }
@@ -716,18 +706,42 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .print-details dd { margin: 0; }
 .print-details:target h3 { color: var(--accent); }
 
-/* INE-17 to INE-19, INE-23: "Edit files" as a dialog; the headings of the members' files */
+.move-plan { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.move-plan th, .move-plan td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.move-plan th { color: var(--muted); font-size: .85rem; }
+
+/* FED-14: every icon in its column; "Open" and "Tidy name", which asks first, are forms */
+.row-icons { display: grid; grid-template-columns: repeat(5, 1.6rem); justify-content: end; justify-items: center; align-items: center; }
+.details:not(:has(.unpack)) .row-icons { grid-template-columns: 1.6rem 0 repeat(3, 1.6rem); }
+.row-icons > * { grid-row: 1; grid-column: 5; }
+.row-icons > .delete-file { grid-column: 1; }
+.row-icons > .unpack { grid-column: 2; }
+.row-icons > form[data-confirm] { grid-column: 3; }
+.row-icons > .preview-link { grid-column: 4; }
+
+/* Editing files in the file table (SPEC-082) */
+@media (scripting: none) { .edit-parts, .add-files, .delete-file { display: none !important; } }
+.files .delete-file { opacity: 0; }  /* FED-07: its room is kept */
+.files tr:is(:hover, :focus-within) .delete-file { opacity: 1; }
+@media (hover: none) { .files .delete-file { opacity: 1; } }
+.file-list:focus { outline: none; }
+.file-list .files-header { min-height: 2rem; }  /* as with its icons */
+.file-list[aria-busy="true"] { cursor: progress; }
+.file-list.editing :is(.files-tools, .group-choice, .reveal) { display: none; }  /* FED-03 */
+.part-names .col-part { width: 36%; } .part-names .col-format { width: 16%; } .part-names .col-date { width: 14%; } .part-names .col-actions { width: 0; }
+@media (max-width: 800px) {  /* only names and fields; the heading of a section spans the others, so that they get no width */
+  .part-names .files :is(col, tr:not(.group-row) > *):nth-child(n+3) { display: none; }
+  .part-names :is(.col-name, .col-part) { width: 50%; }
+}
+.part-names .files input { width: 100%; box-sizing: border-box; scroll-margin-bottom: 7rem; }
+.part-names > .buttons { position: sticky; bottom: 0; align-items: center; margin: 0; padding: .6rem 0; background: var(--bg); border-top: 1px solid var(--line); }  /* FED-04 */
+.part-names .aside { flex: 1 1 20rem; }
+.part-names .aside p { margin: 0; font-size: .85rem; }
+.part-names .panel-status.path-error { color: var(--error); }
+
+/* INE-17, INE-23: dialogs; the headings of the members' files */
 .page-dialog:focus { outline: none; }
-.form-status { margin: 0 auto 0 0; align-self: center; flex: 1 1 12rem; color: var(--error); font-size: .9rem; }
-.file-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-.part-table td { overflow-wrap: anywhere; }  /* INE-27: long names wrap, the controls stay inside */
-.part-table input { width: 100%; max-width: 100%; box-sizing: border-box; }
 .page-dialog :is(h1, p) { overflow-wrap: anywhere; }
-.part-table .question td { width: auto; padding: .5rem; background: var(--error-bg); }
-.part-table .question div { display: inline-block; white-space: nowrap; }
-.part-table .question span { margin-right: .8rem; }
-.part-table .question button { margin-right: .4rem; }
-.part-table.move-plan td { padding-top: .3rem; }
 .member-headings.files { margin-top: .8rem; }
 .member-headings + .member { border-top: 0; margin-top: 0; }
 
@@ -751,12 +765,12 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .page-guide .folder-tree, .page-guide .folder-tree ul { list-style: none; margin: 0; padding: 0; }
 .page-guide > .folder-tree { padding: .4rem .7rem; }
 .page-guide .buttons { display: flex; align-items: center; justify-content: space-between; gap: .5rem; position: sticky; bottom: 0; padding: .6rem 0 .8rem; background: var(--panel); }
-.details.explained :is(.field-label, .keywords-button, .category-path-button, .files-tools a[href$="/edit"], .add-member a) { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
+.details.explained :is(.field-label, .keywords-button, .category-path-button, .files-tools > button, .add-member a) { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--glow-line); }
 .explained .category-path-button { background: var(--category-bg); }
 .explained .model-keywords { gap: .5rem; }
 .explained .field-label svg, .explained :is(.field-label, .keywords-button, .category-path-button) .add-hint { visibility: visible; }
 .overview.explained :is(.categories, .keyword-filter) { border-radius: 2px; background: var(--accent-soft); box-shadow: 0 0 0 .4rem var(--accent-soft), 0 0 0 calc(.4rem + 1px) var(--glow-line); }  /* GDE-05 */
-.explained .files-tools a[href$="/edit"], .explained .add-member a, .explained .title-row .field-label svg { color: var(--accent); }
+.explained .files-tools > button, .explained .add-member a, .explained .title-row .field-label svg { color: var(--accent); }
 
 /* Unpacking ZIP archives in the library (ZIP-11 to ZIP-20) */
 .archives { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .75rem 0; }

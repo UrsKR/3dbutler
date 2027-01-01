@@ -106,10 +106,23 @@ def direct_files(files: Iterable[FileEntry]) -> list[FileEntry]:
     return [f for f in files if not in_sub_folder(f.name)]
 
 
-def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> str | None:
-    """PRT-08: the note of the edit page's part names, for the files a rename changes."""
+def _single_beside_folders(files: list[FileEntry]) -> bool:
+    """Files in sub-folders and, directly in the folder, those of a single part: a rename needs no part names."""
     direct = direct_files(files)
-    if len(direct) < len(files) and is_single_part(direct):
+    return len(direct) < len(files) and is_single_part(direct)
+
+
+def follows_part_names(files: list[FileEntry]) -> list[str]:
+    """PRT-08: the files whose part names decide how a rename names the files; none if it does not depend on them."""
+    if _single_beside_folders(files):
+        return []
+    return [f.name for f in direct_files(files) if f.category in (FileCategory.CAD, FileCategory.PRINTABLE)]
+
+
+def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> str | None:
+    """PRT-08: the note at the part names, for the files a rename changes."""
+    direct = direct_files(files)
+    if _single_beside_folders(files):
         if missing_part_names(direct, {})[1] == 0:
             return None
         return f"Renaming the model names the CAD and printable files directly in its folder “{title}.<extension>”."
@@ -117,7 +130,7 @@ def rename_note(files: list[FileEntry], names: dict[str, str], title: str) -> st
 
 
 def naming_note(missing: int, total: int, title: str, noun: str = "model") -> str | None:
-    """PRT-08; the browser repeats this wording in edit.js. noun is "group" on a group's edit page (GRP-16)."""
+    """PRT-08; the browser repeats this wording in edit.js. noun is "group" for a group's own files (GRP-16)."""
     if total == 0:
         return None
     if missing == 0:

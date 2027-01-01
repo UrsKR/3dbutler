@@ -18,7 +18,7 @@
   {% for f in files %}{% set display = f.name.split("/", 1)[-1] %}
   <tr><td>{% if f.name in labels %}<span class="part-label" title="{{ display }}">{{ labels[f.name] }}</span>{% else %}{{ display }}{% endif %}</td>{# PNF-02, PNF-03 #}<td>{{ format_name(f.name) }}{% if f.name in print_blocks %} &middot; <a href="#{{ print_blocks[f.name][0] }}">Print details</a>{% endif %}{{ archive_button(f) }}</td><td>{{ f.size|filesize }}</td><td>{{ f.modified|timestamp }}</td>
     <td class="file-actions">
-      {{ file_actions(group, f, display, "Group thumbnail") }}
+      {{ file_actions(group, f, display, "group thumbnail") }}
     </td></tr>
   {{ archive_files(f, 5) }}
   {% endfor %}

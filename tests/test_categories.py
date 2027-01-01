@@ -409,7 +409,7 @@ def test_the_category_in_the_top_bar_of_the_overview(trail_web, query, links, cu
     assert ('href="/" aria-current="page">Overview' in page) == (current is None)
 
 
-@pytest.mark.parametrize("path", [f"/models/{HOOK}/edit", f"/models/{HOOK}/split", f"/groups/{SHELF}/edit", "/keywords"])
+@pytest.mark.parametrize("path", [f"/models/{HOOK}/tidy", f"/models/{HOOK}/split", f"/groups/{SHELF}/tidy", "/keywords"])
 def test_no_trail_elsewhere(trail_web, path):
     """TRL-01 (Q-374), OVR-34: only on the overview and the pages of models and groups."""
     page = trail_web.get(path)

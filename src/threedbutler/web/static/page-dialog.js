@@ -25,8 +25,6 @@
 
   function fill(state, content) {
     state.dialog.replaceChildren(...content);
-    const own = state.dialog.querySelector("section[data-path]");  // shown as the answer to a form of another page
-    if (own) state.path = own.dataset.path;
     const title = state.dialog.querySelector("h1");
     if (title) title.id = "page-dialog-title";
     window.threedbutler.showKeys(state.dialog);
@@ -108,7 +106,6 @@
       if (!content) throw new Error("no page");
       if (!state.dialog.isConnected) return;  // closed by the user in the meantime
       state.path = url.pathname;
-      state.inside = true;
       fill(state, content);
       focusFirst(state);
       state.dialog.scrollTop = 0;
@@ -180,23 +177,9 @@
     }
   }
 
-  // INE-17: "Cancel" with data-back leads back to the page in the dialog it was opened from
-  const wayBack = () => (active() && open.inside ? open.dialog.querySelector("[data-cancel][data-back]") : null);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.isComposing || !wayBack()) return;
-    if ([...document.querySelectorAll("dialog[open]")].pop() !== open.dialog) return;  // a message on top
-    event.preventDefault();
-    if (!open.busy) load(open, wayBack().href);
-  });
-
   document.addEventListener("click", (event) => {
     if (active() && open.dialog.contains(event.target) && event.target.closest("[data-cancel]")) {
       event.preventDefault();
-      if (wayBack()) {
-        if (!open.busy) load(open, wayBack().href);
-        return;
-      }
       if (!open.saving) close(open);
       return;
     }

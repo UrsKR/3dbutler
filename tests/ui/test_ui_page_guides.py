@@ -108,7 +108,7 @@ def test_from_the_first_box(page, live_hook):
     expect(page.locator(".viewer")).to_have_attribute("data-state", "ready", timeout=20000)
     shot(page, "box")
     box_area = box.bounding_box()
-    for needed in (page.get_by_role("link", name="Edit files"), page.locator(".file-actions").first):  # not covered
+    for needed in (page.get_by_role("button", name="Add files"), page.locator(".file-actions").first):  # not covered
         area = needed.bounding_box()
         assert (area["x"] + area["width"] <= box_area["x"] or area["x"] >= box_area["x"] + box_area["width"]
                 or area["y"] + area["height"] <= box_area["y"])
@@ -116,7 +116,7 @@ def test_from_the_first_box(page, live_hook):
     expect(creator.locator("svg")).to_be_visible()
     lit = "e => getComputedStyle(e).boxShadow !== 'none'"
     places = [creator, page.get_by_role("button", name="Rename 3DBenchy"), page.locator(".category-path-button"),
-              page.locator(".keywords-button"), page.get_by_role("link", name="Edit files")]
+              page.locator(".keywords-button"), page.get_by_role("button", name="Add files")]
     assert all(place.evaluate(lit) for place in places)
     creator.click()
     page.keyboard.press("Escape")  # closes the panel only
@@ -129,7 +129,7 @@ def test_from_the_first_box(page, live_hook):
     expect(box).to_be_visible()
     page.reload()  # e.g. after a new name
     expect(box).to_be_visible()
-    page.get_by_role("link", name="Edit files").click()
+    page.get_by_role("link", name="Delete model").click()
     expect(page.locator("dialog[open]")).to_have_count(1)
     page.keyboard.press("Escape")
     expect(page.locator("dialog")).to_have_count(0)

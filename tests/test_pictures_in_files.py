@@ -107,7 +107,7 @@ def test_details_page_shows_the_freecad_picture(cached_client, library):
     assert "lid.FCStd" in view and "Picture saved by FreeCAD" in view
     assert "data-src" not in view and "dimensions" not in view and "Reset view" not in view
     lid_row = text[text.index("<tr><td>lid.FCStd</td>"):text.index("</tr>", text.index("<tr><td>lid.FCStd</td>"))]
-    assert "Current thumbnail" in lid_row
+    assert "current thumbnail" in lid_row
     header = text[text.index('class="files-header"'):text.index("<table")]
     assert "auto-thumbnail active" in header  # PRV-15 (Q-462)
 
@@ -119,7 +119,7 @@ def test_no_picture_means_placeholder(cached_client, library):
     (directory / "broken.FCStd").write_bytes(b"not a zip")
     assert "placeholder.svg" in card(cached_client.get("/").text, ID)
     text = cached_client.get(f"/models/{ID}").text
-    assert "No 3D preview: this model has no STL, 3MF or OBJ file." in text and "Current thumbnail" not in text
+    assert "No 3D preview: this model has no STL, 3MF or OBJ file." in text and "current thumbnail" not in text
 
 
 def test_address_of_the_freecad_picture_is_guarded(cached_client, library):

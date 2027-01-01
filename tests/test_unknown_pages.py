@@ -6,7 +6,7 @@ from conftest import client_for
 GONE = "6e0c7a1e-13ab-4c0d-9e2f-3a1b0c9d8ec9"
 
 
-@pytest.mark.parametrize("address", [f"/groups/{GONE}", f"/models/{GONE}", f"/models/{GONE}/edit", "/sort?at=nope", "/abc",
+@pytest.mark.parametrize("address", [f"/groups/{GONE}", f"/models/{GONE}", f"/models/{GONE}/tidy", "/sort?at=nope", "/abc",
                                      "/keywords/abc"])
 def test_an_address_that_leads_nowhere(web, address):
     """AC-DLG-31."""

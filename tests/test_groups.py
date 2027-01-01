@@ -15,6 +15,7 @@ from conftest import (
     put,
     rename_entry,
     save_field,
+    save_part_names,
     snapshot,
 )
 
@@ -384,8 +385,7 @@ def test_a_field_is_saved_in_the_record_of_the_model(web, both):
 
 
 def test_part_names_are_saved_in_the_record_of_the_model(web, both):
-    web.post(f"/models/{CLIP}/edit", data={"fingerprint": stamp_of(web), "part_file": ["clip.stl", "lid.stl"],
-                                           "part_name": ["Clip", "Lid"]})
+    save_part_names(web, f"/models/{CLIP}", {"clip.stl": "Clip", "lid.stl": "Lid"})
     assert read_sidecar(both).file_info["lid.stl"] == {"part_name": "Lid"}
     only_the_model(web, both)
 
@@ -478,11 +478,10 @@ def test_deleting_last_own_file_of_memberless_group_removes_it(edit_client, edit
     """GRP-26 (Q-128): nothing left after a deletion in the app."""
     for member in (CORE, GYM):
         edit_client.post(f"/models/{member}/delete", data={"choice": "all"})
-    response = edit_client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "droid7_v2.3mf"},
-                           follow_redirects=False)
-    assert response.status_code == 303
+    response = edit_client.post(f"/groups/{G_DUMMY}/delete-file", data={"name": "droid7_v2.3mf"})
+    assert response.status_code == 200
     assert not (edit_collection / "Toys & Gaming").exists()
-    page = html.unescape(edit_client.get(response.headers["location"]).text)
+    page = html.unescape(edit_client.get(response.json()["next"]).text)
     assert "The empty group “Droid7” was removed." in page
 
 
@@ -604,7 +603,7 @@ def test_group_page_shows_category_and_keywords_as_a_model_page(http):
 
 def test_group_page_links_to_edit_and_move(edit_client):
     page = edit_client.get(f"/groups/{G_DUMMY}").text
-    assert f'href="/groups/{G_DUMMY}/edit"' in page
+    assert 'aria-label="Edit part names"' in page
     assert f'data-edit-category="/groups/{G_DUMMY}/category"' in page  # DEP-16, GRP-17
 
 

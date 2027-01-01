@@ -9,7 +9,7 @@
  *    the mouse, the place is not marked until a key is pressed there (INE-35);
  *  - panelEvents({triggers, current, open, close, save, warned}): what clicks and keys do with a panel to edit one text
  *    (INE-05, INE-32, INE-33). triggers selects the places; current() is the open panel, as editPanel gives it, with
- *    the stored text; open(button), close(returnFocus) and save(state) do it; warned(state) is told that CHANGED is shown;
+ *    the stored text, or with changed() if there are several fields; input is then the one that had the focus last; open(button), close(returnFocus) and save(state) do it; warned(state) is told that CHANGED is shown;
  *  - sayProblem(status, text): a problem in red in the line of a panel, or nothing;
  *  - CHANGED, NOT_SAVED: what every panel says.
  */
@@ -61,7 +61,7 @@
 
   let withMouse = false;  // how the last panel was opened; a click made by a key has the detail 0
   document.addEventListener("click", (event) => {
-    if (event.target.closest("[aria-haspopup=dialog]")) withMouse = event.detail > 0;
+    if (event.target.closest("[aria-haspopup=dialog], .edit-parts")) withMouse = event.detail > 0;
   }, true);
 
   function focusPlace(button, options) {
@@ -77,7 +77,7 @@
   }
 
   function panelEvents({ triggers, current, open, close, save, warned }) {
-    const changed = (state) => state.input.value !== state.stored;
+    const changed = (state) => (state.changed ? state.changed() : state.input.value !== state.stored);
     const finish = (state) => (changed(state) ? save(state) : close(true));  // nothing to save
 
     // Before every other handler: with a changed text, a click outside starts nothing else, except a link (INE-33).

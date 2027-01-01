@@ -150,17 +150,17 @@ def test_tidy_with_outdated_signature_shows_the_names_again(config_dir, library,
     assert names(tray) == before
 
 
-def test_edit_page_offers_tidy(config_dir, library, tray):
+def test_the_page_offers_tidy(config_dir, library, tray):
     """TDY-01, TDY-04."""
     client = client_for(config_dir, library)
-    assert f'href="/models/{ID}/tidy"' in client.get(f"/models/{ID}/edit").text
+    assert f'href="/models/{ID}/tidy"' in client.get(f"/models/{ID}").text
 
 
-def test_edit_page_without_tidy_when_parts_missing(config_dir, library):
+def test_no_tidy_when_parts_missing(config_dir, library):
     """AC-NAM-23."""
     make_model(library, "Home/Shelf", id=ID, files=("a.stl", "b.stl"), file_info=parts({"a.stl": "a"}))
     client = client_for(config_dir, library)
-    assert f'href="/models/{ID}/tidy"' not in client.get(f"/models/{ID}/edit").text
+    assert f'href="/models/{ID}/tidy"' not in client.get(f"/models/{ID}").text
 
 
 def test_tidy_gives_the_same_names(gym):
@@ -171,8 +171,8 @@ def test_tidy_gives_the_same_names(gym):
 
 
 def test_tidy_offered_with_the_short_name(client, library):
-    """AC-NAM-13, TDY-02: "Tidy file names" on the edit page, "Tidy name" in the webloc row with `Gear Set.webloc`."""
-    assert f'href="/models/{ID}/tidy"' in client.get(f"/models/{ID}/edit").text
+    """AC-NAM-13, TDY-02: "Tidy file names" at the heading, "Tidy name" in the webloc row with `Gear Set.webloc`."""
+    assert f'href="/models/{ID}/tidy"' in client.get(f"/models/{ID}").text
     directory = library / "Toys/Gear Set"
     assert tidy_names(directory, read_sidecar(directory))[LINK] == "Gear Set.webloc"
     assert "Gear Set.webloc" in client.get(f"/models/{ID}").text

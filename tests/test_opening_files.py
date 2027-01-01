@@ -124,8 +124,7 @@ def test_details_offers_file_actions(rack_client):
     page = rack_client.get(f"/models/{ID}").text
     assert page.count('name="action" value="open"') == 2  # lid.stl, info.pdf; not setup.command
     assert page.count('name="action" value="reveal"') == 1  # FIL-09 AC-TYP-07: the folder only
-    edit = rack_client.get(f"/models/{ID}/edit").text  # INE-26
-    assert f'action="/models/{ID}/files"' in edit and 'type="file"' in edit
+    assert 'aria-label="Add files"' in page and 'type="file"' in page  # FED-10
 
 
 def test_open_file(rack_client, opener, model):

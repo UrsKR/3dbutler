@@ -170,7 +170,7 @@ def test_more_information_is_last(page, live_hooks):
     for part in ("summary", "dt", "dd", "code"):
         assert more.locator(part).first.evaluate(size) < files
     pens = [page.get_by_role("button", name="Rename Hook").locator("svg"),
-            page.get_by_role("link", name="Edit files").locator("svg")]
+            page.get_by_role("button", name="Edit part names").locator("svg")]
     look = "e => [getComputedStyle(e).width, getComputedStyle(e).height, getComputedStyle(e).color]"
     assert pens[0].evaluate(look) == pens[1].evaluate(look)  # INE-26
     changed = more.locator("dt", has_text="Changed").locator("+ dd")
@@ -306,7 +306,7 @@ def test_single_file_list(page, live_files):
     expect(page.locator("table.files")).to_have_count(1)
     expect(page.locator(".group-row")).to_have_text(["CAD files · 1", "Printable files · 1", "Other files · 2"])
     header = page.locator(".files-header")
-    expect(header.get_by_role("link", name="Edit files")).to_be_visible()
+    expect(header.get_by_role("button", name="Add files")).to_be_visible()
     expect(header.get_by_role("button", name="Show folder in file manager")).to_be_visible()
 
 
