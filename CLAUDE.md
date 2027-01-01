@@ -59,7 +59,9 @@ steps and not all built yet; the status line names what is still open (user, 202
 - `specs/README.md` gives the general overview: how specs are written, the areas, and where earlier specs went. It has no
   lists of planned, deferred or withdrawn features; those are in `docs/roadmap.md`.
 - `docs/roadmap.md` describes planned, deferred and withdrawn features in words and never references their specs, neither by number nor by link. The
-  spec names its roadmap step in its status line.
+  spec names its roadmap step in its status line once the step has a number.
+- Planned steps have no numbers: "Next" in the roadmap is a list in the intended order. A step gets the next free number when
+  work on it starts, and keeps it once done. Until then, no file names a number for it (user, 2027-01-01).
 - "Done" in the roadmap has exactly one entry per numbered step. Sub-steps such as 27a to 27c are consolidated into it
   as soon as they are done, with the range of versions.
 
@@ -93,7 +95,7 @@ steps and not all built yet; the status line names what is still open (user, 202
   macOS for every push (XPT-01).
 - Build order and current step: `docs/roadmap.md`.
 - Before asking for the go on a build step, check `specs/open-questions.md` for a
-  section "To ask again before step N starts" and raise every point in it.
+  section "To ask again before <the step, in words> starts" and raise every point in it.
 - All third-party frontend assets are bundled locally (no CDNs).
 
 ## Communication style

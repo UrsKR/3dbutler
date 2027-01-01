@@ -1,6 +1,6 @@
 # SPEC-080: Reading details for existing models
 
-- Status: Approved (user, 2027-01-01); roadmap step 38
+- Status: Approved (user, 2027-01-01); on the roadmap
 - Owner: (user)
 - Related: areas "Adding and importing" (RDM-01 to RDM-14), "Details pages and editing" (DET-02, OWN-01), "Library, records and deleting" (LIB-12, LIB-16); SPEC-079
 

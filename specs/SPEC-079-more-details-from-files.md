@@ -1,6 +1,6 @@
 # SPEC-079: More details from files
 
-- Status: Approved (user, 2027-01-01); roadmap step 37
+- Status: Approved (user, 2027-01-01); on the roadmap
 - Owner: (user)
 - Related: areas "Adding and importing" (RDM-01 to RDM-14, ADD-06, ADD-52, CLN-17), "Details pages and editing" (DET-02, LCS-01, LCS-05)
 

@@ -1,6 +1,6 @@
 # SPEC-081: Source links from the download address
 
-- Status: Approved (user, 2027-01-01); roadmap step 39
+- Status: Approved (user, 2027-01-01); on the roadmap
 - Owner: (user)
 - Related: areas "Adding and importing" (RDM-09, RDM-10, ADD-52, ADD-66); SPEC-079, SPEC-080
 

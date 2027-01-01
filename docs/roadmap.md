@@ -4,15 +4,15 @@ Every step goes the same way: spec approved, tests written, built until all test
 
 ## Next
 
-The order can still change; the numbers only name the steps.
+In this order, which can still change. A step gets its number, the next free one, when work on it starts, and keeps it.
 
-| Step | Content |
-|------|---------|
-| 35 | A finer icon: small sizes, margins on macOS |
-| 36 | What a 3MF file says about itself, with its pictures, on the page of the model |
-| 37 | Details of new models from 3MF files of any origin, and links from text files |
-| 38 | Details from files for models that are in the library already, on request |
-| 39 | The download address stored by Windows and macOS as source link, if there is no other |
+- Maintenance: the code for the launchers sorted by system, one part each for macOS, Windows and Linux; nothing changes for users
+- A finer icon: small sizes, margins on macOS
+- What a 3MF file says about itself, with its pictures, on the page of the model
+- Details of new models from 3MF files of any origin, and links from text files
+- Details from files for models that are in the library already, on request
+- The download address stored by Windows and macOS as source link, if there is no other
+- 3D Butler as a Docker container on the user's own computer, with a container mode: "Download" and "Copy path" in place of "Open" and "Show folder"
 
 ## Deferred
 
@@ -24,7 +24,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 - Languages of the user interface
 - Updates for the Flatpak (Linux) without Homebrew; deferred indefinitely
 - Installing and updating on Windows with a package manager (WinGet)
-- Providing 3D Butler as a Docker container; first to be clarified what it would be used for
+- 3D Butler as a Docker container on a NAS or server, used from other computers
 - "Collapse all" and "Expand all" on the page of a group
 - Keywords for several models at once
 - Part names from file names by a regular expression

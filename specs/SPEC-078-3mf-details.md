@@ -1,6 +1,6 @@
 # SPEC-078: Details of 3MF files
 
-- Status: Approved (user, 2027-01-01); roadmap step 36
+- Status: Approved (user, 2027-01-01); on the roadmap
 - Owner: (user)
 - Related: areas "File types" (GCO-02, GCO-07, ZIP-02, ZIP-08), "Details pages and editing" (DET-02, DET-10), "Previews and thumbnails" (PRV-07, PRV-11)
 

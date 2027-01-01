@@ -1,6 +1,6 @@
 # SPEC-037: Icon refinements
 
-- Status: Draft; roadmap step 35 (user, 2026-12-30); to be refined. Earlier: Deferred (user, 2026-12-18: to be done when
+- Status: Draft; on the roadmap (user, 2026-12-30); to be refined. Earlier: Deferred (user, 2026-12-18: to be done when
   public interest shows that the tool is relevant; not needed for the user's own use)
 - Owner: (user)
 - Related: SPEC-016 (launchers, LCH-04, LCH-11), Q-167
