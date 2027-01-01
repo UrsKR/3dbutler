@@ -16,6 +16,7 @@ from typing import ClassVar
 from . import discovery, groups
 from .creators import is_own_creation
 from .discovery import LABEL, AdoptionReport
+from .download_details import THINGIVERSE_MODELS, thingiverse_texts
 from .filetypes import (
     FILE_TYPES,
     FileCategory,
@@ -336,6 +337,23 @@ def all_model_files(directory: Path) -> list[FileEntry]:
     return files
 
 
+def download_folder(directory: Path) -> str | None:
+    """TDL-01: the name of the sub-folder with the model files, if this is a download from Thingiverse with its folders. Such
+    a folder is one model."""
+    try:
+        name = next((d.name for d in os.scandir(directory) if d.name.casefold() == THINGIVERSE_MODELS and d.is_dir()), None)
+        if name is None or any((directory / record).is_file() for record in (SIDECAR_NAME, GROUP_RECORD_NAME)):
+            return None
+        own, with_record = model_folders(directory)
+        if with_record or any(kept_separate(directory / folder) for folder in ("", *own)):
+            return None
+        places = {f.name.partition("/")[0] if "/" in f.name else "" for f in model_files(directory, strict=False)
+                  if is_model_file(f.name)}
+    except OSError:
+        return None
+    return name if name in places and "" not in places and thingiverse_texts(directory) else None
+
+
 @dataclass
 class _Folder:
     path: Path
@@ -384,6 +402,19 @@ class _Folders:
             dirs[:] = sorted(d for d in dirs if not is_ignored(d))
             if not self._add(Path(current), files, len(dirs)):
                 dirs[:] = []
+        self.ignored = sorted([*self.left_out, *((f.path, name) for f in self.all for name in f.ignored)],  # CLN-29
+                              key=lambda entry: (_path_order(entry[0]), entry[1].casefold()))
+        self._join_downloads()
+
+    def _join_downloads(self) -> None:
+        """TDL-07: a download from Thingiverse counts as one folder with model files; nothing in it is looked at on its own."""
+        may_be = {f.path.parent for f in self.all if f.path.name.casefold() == THINGIVERSE_MODELS} - {self.root}
+        downloads = {path for path in may_be if download_folder(path)}
+        if downloads:
+            self.all = [f for f in self.all if downloads.isdisjoint(f.path.parents)]
+            for folder in self.all:
+                if folder.path in downloads:
+                    folder.model_files = 1  # at least
 
     def _not_read(self, error: OSError) -> None:
         self.unreadable.append((Path(error.filename), error.strerror or str(error)))
@@ -403,12 +434,6 @@ class _Folders:
         self.all.append(_Folder(path, SIDECAR_NAME in files, GROUP_RECORD_NAME in files, count, len(visible) - count,
                                 subfolders, sorted((f for f in visible if is_zip(f)), key=str.casefold), sorted(noted.intersection(files), key=str.casefold)))
         return True
-
-    @property
-    def ignored(self) -> list[tuple[Path, str]]:
-        """CLN-29: ignored folders and files."""
-        return sorted([*self.left_out, *((f.path, name) for f in self.all for name in f.ignored)],
-                      key=lambda entry: (_path_order(entry[0]), entry[1].casefold()))
 
 
 class _Layout:

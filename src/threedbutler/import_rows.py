@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from .category_paths import WithPath
 from .discovery import source_links
-from .download_details import read_shared
+from .download_details import THINGIVERSE_MODELS, read_shared
 from .filetypes import is_ignored, is_model_file
 from .folder_import import import_folder
 from .group_import import GroupMember, find_members, import_group
@@ -24,6 +24,7 @@ from .library import (
     Question,
     Reason,
     all_model_files,
+    download_folder,
     list_files,
     model_folders,
     scan_library,
@@ -147,6 +148,13 @@ def sub_folders(folder: Path) -> list[Path]:
                   key=lambda p: p.name.casefold())
 
 
+def _inner_folders(folder: Path) -> list[Path]:
+    """The sub-folders that are looked at on their own when the folder becomes several models. Those in the folder "files" of
+    a download from Thingiverse count as if they were directly in it (TDL-06)."""
+    download = download_folder(folder)
+    return [inner for sub in sub_folders(folder) for inner in (sub_folders(sub) if sub.name == download else [sub])]
+
+
 def find(top: Path, opened: frozenset[Path] = frozenset()) -> tuple[list[Found], list[tuple[Path, str]]]:
     """The folders in top, or top itself, and what is not imported, with the reason. Of folders inside each other,
     only the highest counts; those of opened are looked into instead. Only reads."""
@@ -172,7 +180,7 @@ def find(top: Path, opened: frozenset[Path] = frozenset()) -> tuple[list[Found],
     result = []
     for each in highest:
         if each.folder in opened:
-            for sub in sub_folders(each.folder):
+            for sub in _inner_folders(each.folder):
                 result += find(sub, opened)[0]  # what is ignored there is in skipped already
         else:
             result.append(each)
@@ -188,7 +196,9 @@ def _details_inside(own: Details, folder: str) -> Details:
 
 def _several(found: Found, source: Path, at) -> Plan:
     """The proposal of SPL-02 for the folder's own files; its clear sub-folders are models as they are."""
-    folder, plan = found.folder, Plan()
+    top, plan = found.folder, Plan()
+    download = download_folder(top)
+    folder = top / (download or "")  # with the model files
     models, others = propose([f.name for f in list_files(folder)])
     if (folder / SIDECAR_NAME).is_file():  # SPL-07: each gets the details of the folder's record
         own = one_model(folder)
@@ -201,8 +211,10 @@ def _several(found: Found, source: Path, at) -> Plan:
         plan.parts[0].title = own.record.title
     if own.left_out:  # once, not for each of them
         plan.details.left_out, own.left_out = own.left_out, []
-    plan.left = list(others)
-    for sub in sub_folders(folder):
+    plan.left = [(folder / name).relative_to(top).as_posix() for name in others]
+    if download:
+        plan.left += [f.name for f in list_files(top)]
+    for sub in _inner_folders(top):
         inner = find(sub)[0]
         for each in inner:
             if each.reason or each.group:
@@ -213,7 +225,7 @@ def _several(found: Found, source: Path, at) -> Plan:
                                        _details_inside(own, each.folder.relative_to(folder).as_posix())
                                        if own.record and not (each.folder / SIDECAR_NAME).is_file() else one_model(each.folder)))
         if not inner and all_model_files(sub):
-            plan.left.append(f"{sub.name}/")
+            plan.left.append(f"{sub.relative_to(top).as_posix()}/")
     return plan
 
 
@@ -222,8 +234,12 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
     """A row for each folder with model files, without its target; base is the category path of the source's own level.
     as_group: the rows become members of one group (GRP-28), so each is one model (CLN-03)."""
     def at(folder: Path) -> tuple[str, ...]:
-        """The category path that a folder of the source becomes (DEP-11)."""
-        return for_all or (*base, *(p.strip() for p in folder.relative_to(source).parts if p.strip()))
+        """The category path that a folder of the source becomes (DEP-11); the folder "files" is no level (TDL-06)."""
+        if for_all:
+            return for_all
+        levels = [level for level in (folder, *folder.parents) if level.is_relative_to(source) and level != source]
+        return (*base, *(level.name.strip() for level in reversed(levels) if level.name.strip() and not (
+            level.name.casefold() == THINGIVERSE_MODELS and download_folder(level.parent) == level.name)))
 
     for each in found:
         folder = each.folder
@@ -241,7 +257,7 @@ def rows(root: Path, source: Path, found: list[Found], for_all: tuple[str, ...],
             view = look(folder.parent, Question(folder, each.reason), strict=False)  # CLN-34
             row.answers = [*(a for a in view.answers if a != IGNORE), IGNORE]
             row.folders = [name for name, _ in view.folders]
-        elif can_split(f.name for f in list_files(folder)):
+        elif can_split(f.name for f in list_files(folder / (download_folder(folder) or ""))):
             row.answers = [ONE, SEVERAL]
         if as_group:
             row.answers = [a for a in row.answers if a in (ONE, IGNORE)] or [ONE]

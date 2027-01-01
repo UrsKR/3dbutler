@@ -28,6 +28,13 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.5.8" date="2027-01-01">
+      <description>
+        <ul>
+          <li>A download from Thingiverse, with its folders for files and images, becomes one model with its title, texts and pictures</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.7" date="2027-01-01">
       <description>
         <ul>

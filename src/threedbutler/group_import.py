@@ -5,12 +5,12 @@ from pathlib import Path
 
 from .category_paths import parse_levels
 from .filetypes import is_ignored, is_model_file
-from .folder_import import _is_inside
+from .folder_import import _is_inside, uploads_of
 from .groups import GroupRecord, write_group_record
 from .ignoring import folder_ignored
 from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, plan_target, write_model
-from .library import all_model_files, check_root, list_files
+from .library import all_model_files, check_root, download_folder, list_files
 from .naming import sanitize_name, unique_dir_name, unique_name
 from .placing import add_complete
 from .sidecar import SIDECAR_NAME, ModelRecord
@@ -30,15 +30,15 @@ def _sorted(directory: Path) -> list[Path]:
 
 
 def find_members(source: Path) -> tuple[list[GroupMember], list[str]]:
-    """The sub-folders that become members, with everything in them: those with model files directly in them or a
-    model record (as sorting.look); and the other sub-folders, which are not imported."""
+    """The sub-folders that become members, with everything in them: those with model files directly in them, a model
+    record or a download from Thingiverse (as sorting.look); and the other sub-folders, which are not imported."""
     members: list[GroupMember] = []
     skipped: list[str] = []
     for path in _sorted(source):
         if not path.is_dir() or folder_ignored(path):
             continue
         files = all_model_files(path)
-        if any(is_model_file(f.name) and ("/" not in f.name or (path / SIDECAR_NAME).is_file()) for f in files):
+        if any(is_model_file(f.name) and ("/" not in f.name or (path / SIDECAR_NAME).is_file()) for f in files) or download_folder(path):
             members.append(GroupMember(path, title_of(path), len(files), one_model(path)))
         else:
             skipped.append(path.name)
@@ -71,7 +71,7 @@ def import_group(root: Path, source: Path, title: str, category: str | None, *,
         for member in found:
             member_record = ModelRecord.new(one_line(member.name))
             member_dir = group_dir / unique_dir_name(group_dir, sanitize_name(member_record.title))
-            uploads = [UploadedFile.from_model(member.source, f.name) for f in all_model_files(member.source)]
+            uploads = uploads_of(member.source, [f.name for f in all_model_files(member.source)])
             new = write_model(member_dir, member_record, uploads, [], keywords=[label],  # ADD-06, ADD-08
                               details=member.details)
             copied |= {f"{member.source.name}/{old}": f"{member_dir.name}/{name}" for old, name in new.items()}

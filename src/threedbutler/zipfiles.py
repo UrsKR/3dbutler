@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
+from .download_details import LARGEST, THINGIVERSE_MODELS, read
 from .filetypes import is_ignored, is_model_file
 from .ignoring import is_record_name
 from .naming import sanitize_name
@@ -94,6 +95,7 @@ class Archive:
     folder: str = ""  # the name for its own folder (ADD-63)
     files: list[list[str]] = field(default_factory=list)  # folders and names, without the folder around all of them
     size: int = 0  # bytes when unpacked
+    download: bool = False  # from Thingiverse, with its folders (TDL-01)
 
     @property
     def name(self) -> str:
@@ -110,19 +112,37 @@ class Archive:
 
     @property
     def direct(self) -> bool:
-        """ZIP-13: there are model files directly in its folder."""
-        return any(len(levels) == 1 for levels in self.model_files)
+        """ZIP-13: its folder becomes a model: there are model files directly in it, or it is a download from Thingiverse."""
+        return self.download or any(len(levels) == 1 for levels in self.model_files)
+
+
+def _is_download(source: zipfile.ZipFile, files: Files) -> bool:
+    """TDL-01, as library.download_folder for an unpacked one; files: without the folder around them."""
+    models = [levels for _, levels in files if is_model_file(levels[-1])]
+    if any(len(levels) == 1 for levels in models) or not any(levels[0].casefold() == THINGIVERSE_MODELS for levels in models):
+        return False
+    for info, levels in files:
+        if len(levels) == 1 and levels[0].lower().endswith(".txt") and info.file_size <= LARGEST[".txt"]:
+            try:
+                with source.open(info) as stream:
+                    if read(levels[0], stream).file:
+                        return True
+            except (*DAMAGED, ValueError, OSError):
+                continue
+    return False
 
 
 def look_into(path: Path) -> Archive:
-    """Only reads the list of files. Never raises."""
+    """Only reads the list of files, and the texts of a download from Thingiverse. Never raises."""
     try:
         with zipfile.ZipFile(path) as source:
             files = without_records(entries(source))
+            around = folder_around(files) if files else None
+            inner = [(info, levels[1:] if around else levels) for info, levels in files]
+            download = _is_download(source, inner)
     except OSError:
         return Archive(path, Flaw.NOT_READ)
     except (*DAMAGED, ValueError):
         return Archive(path, Flaw.DAMAGED)
-    around = folder_around(files) if files else None
-    return Archive(path, flaw_of(files), safe_name(around or path.stem),
-                   [levels[1:] if around else levels for _, levels in files], sum(info.file_size for info, _ in files))
+    return Archive(path, flaw_of(files), safe_name(around or path.stem), [levels for _, levels in inner],
+                   sum(info.file_size for info, _ in files), download)

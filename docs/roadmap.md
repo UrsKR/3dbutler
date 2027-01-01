@@ -8,7 +8,6 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 32 | Importing downloads from Thingiverse, with their folders for files and pictures, as one model |
 | 33 | Editing files directly in the file table of the details page |
 | 34 | A finer icon: small sizes, margins on macOS |
 | 35 | Installing and updating with Homebrew on Linux |
@@ -63,6 +62,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 | 29 | Automatic update of the Homebrew cask with each release | |
 | 30 | Title, creator, source link, license and a short description from the files of a download; "Add model" only asks for files, title and category | 1.5.6 |
 | 31 | A category proposed from the PDF in a download from Printables | 1.5.7 |
+| 32 | Downloads from Thingiverse, with their folders for files and pictures, become one model | 1.5.8 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
 

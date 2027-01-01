@@ -5,10 +5,10 @@ from pathlib import Path
 
 from .combining import SINGLE
 from .combining import propose as combined
-from .download_details import folder_title, read_beside
+from .download_details import folder_title, read_beside, readme_title
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record
 from .importer import Details
-from .library import Reason, model_folders
+from .library import Reason, download_folder, model_folders
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, read_sidecar
 from .subfolders import in_sub_folder, moved_info
 from .text import listed, one_line
@@ -47,9 +47,11 @@ def _own(folder: Path) -> tuple[ModelRecord | GroupRecord | None, bool]:
 
 
 def title_of(folder: Path) -> str:
-    """The title a folder brings along in its record or a file (RDM-11), otherwise its name."""
+    """The title a folder brings along in its record or a file (RDM-11, TDL-03), otherwise its name."""
     record = _own(folder)[0]
-    return one_line(record.title if record else folder_title(folder) or folder.name)  # MOD-02
+    if record:
+        return one_line(record.title)  # MOD-02
+    return one_line(folder_title(folder) or download_folder(folder) and readme_title(folder) or folder.name)
 
 
 def _inner(folder: Path) -> list[Path]:

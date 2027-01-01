@@ -2,9 +2,9 @@
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3, the warning about
   models that are there already in 1.4.16, ZIP archives in 1.5.2, details from the files of a download in 1.5.6, the
-  category from the PDF of Printables in 1.5.7)
+  category from the PDF of Printables in 1.5.7, downloads from Thingiverse with their folders in 1.5.8)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063; SPEC-064; SPEC-065; SPEC-019; SPEC-076
+  SPEC-059 and SPEC-063; SPEC-064; SPEC-065; SPEC-019; SPEC-076; SPEC-077
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: details pages and licenses (DET-02, DET-06, LCS-05); library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05);
   keywords (KEY-04a); file types;
@@ -62,7 +62,7 @@ folder is"; its terms are used here.
 | ADD-48 | What follows depends on the folder: a single model (DLG-31), an unclear folder (CLN-18), or a folder that holds several folders with models (ADD-21). | Must |
 | ADD-46 | Refused with the reason are: a folder that does not exist or cannot be read, one without model files at any depth, the library folder, a folder in it, and a folder that contains it. | Must |
 | DLG-31 | For a single model, the dialog shows title and category, the files in a closed section, and what will not be taken over. | Must |
-| DEP-12 | The title is proposed from the name of the folder, or from the files of a download (RDM-11). The category is proposed from the folders above it (otherwise PCA-05), up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
+| DEP-12 | The title is proposed from the name of the folder, or from the files of a download (RDM-11, TDL-03). The category is proposed from the folders above it (otherwise PCA-05), up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
 | SUB-08 | Sub-folders are copied with their files, at any depth. | Must |
 | CLN-16 | What is ignored in the source (CLN-06) is not copied, and "Not imported" names it. | Must |
 
@@ -139,7 +139,7 @@ folder is"; its terms are used here.
 | RDM-09 | The source link of a 3MF file from MakerWorld is `https://makerworld.com`, since the file does not name the page of the model. | Must |
 | RDM-10 | A source link that was found counts when a new model is compared with the library (ADD-52). An address that only names a website, such as `https://makerworld.com`, never counts; otherwise, all models from there would seem to be the same. | Must |
 | RDM-11 | When files with a PDF of Printables or a 3MF file of MakerWorld are added or imported, the title in this file is the proposed title, in place of the name of the folder or model file. The title field shows it, and the user can change it. This applies to "Add model", to "Add folder / archive" and to each folder in its list. The title in a record (CLN-17) or typed by the user stays; if such files contradict each other, the proposal is as without them. | Must |
-| RDM-12 | If the folder of a model is called `files` (ignoring case), the `README.txt` and `LICENSE.txt` of Thingiverse directly beside this folder count as well, since this is how a download from there looks. If several models are made of `files`, they count for each. | Must |
+| RDM-12 | If the folder of a model is called `files` (ignoring case), the `README.txt` and `LICENSE.txt` of Thingiverse directly beside this folder count as well, since this is how a download from there looks. If several models are made of `files`, they count for each, also for one made of a sub-folder of it. | Must |
 | RDM-13 | The license of a 3MF file from MakerWorld is taken over as it is written there, also if 3D Butler does not recognize it; it is then shown as text (LCS-01). A Creative Commons license without "CC", e.g. `BY-NC-SA`, becomes "CC BY-NC-SA". | Must |
 | RDM-14 | Headings in the description of MakerWorld do not count as part of a sentence, unless there is nothing else. | Must |
 
@@ -154,6 +154,19 @@ folder is"; its terms are used here.
 | PCA-05 | In "Add folder / archive", the folders above the download or archive come first (DEP-12, ADD-64); the PDF is only used if they propose nothing. | Must |
 | PCA-06 | In the list of several folders, the PDF is only used for a folder without a category from its path (DEP-11), and only to propose a category of the library (PCA-02). Otherwise, the category stays empty. One category given for all still applies to all. If the folder becomes several models or a group, the proposal applies to all of it. | Must |
 | PCA-07 | Folders that are in the library already keep their place: neither a start nor a rescan uses the category in a PDF. | Must |
+
+### Downloads from Thingiverse with their folders
+
+What such a download is, is defined in area "What a folder is" (TDL-01).
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| TDL-02 | "Add folder / archive" shows it as a single model, also as a ZIP archive, and as one row in the list of several folders. "Several unrelated models" is still offered if its model files allow it. | Must |
+| TDL-03 | The title in the README is proposed as its title. Without a README, it is the name of the folder, as for any other. | Must |
+| TDL-04 | When it is imported, the content of `files` goes directly into the folder of the new model, and the README and license file next to it. Sub-folders in `files` stay sub-folders. If two files have the same name, the second one gets a number. | Must |
+| TDL-05 | The pictures go into the sub-folder `images` of the new model. | Must |
+| TDL-06 | If it becomes several models, each gets the details from the texts (RDM-12), also one made of a sub-folder of `files`. `files` is no level of their category. Pictures and texts are not imported then, and the list says so. | Must |
+| TDL-07 | A download that lies in the library becomes one model where it is, at a rescan or after unpacking, and is titled by its folder (ADD-03). Nothing is moved or renamed. Before a single archive is unpacked into its folder (ZIP-12), the page says that the folder becomes a model. | Must |
 
 ## Acceptance criteria
 
@@ -261,6 +274,21 @@ Category from the PDF of Printables; in all of them, the PDF names "Household > 
 | AC-ADD-81 | PCA-01 | Given a PDF without a category, or two PDFs with different ones, then the proposal is as without a PDF. |
 | AC-ADD-82 | PCA-07 | Given a folder with the PDF at the top level of the library, when it is adopted by a rescan, then it stays where it is, without a category. |
 
+Downloads from Thingiverse with their folders; all start from the folder `Pen Tray - 123` with `README.txt` (title "Pen Tray"), `LICENSE.txt`,
+`files/tray.stl`, `files/lid.stl` and `images/1.jpg`:
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-ADD-83 | TDL-01 to TDL-05 | When it is chosen in "Add folder / archive", also as a ZIP archive, then a single model with the title "Pen Tray" is shown. When it is imported, then the folder of the model has `tray.stl`, `lid.stl`, `README.txt`, `LICENSE.txt` and `images/1.jpg`, and no folder `files`. Creator, source link, license and description are filled (RDM-01), and the source is unchanged. |
+| AC-ADD-84 | TDL-02 | When the folder above it is chosen, then the list has one row for it, without a category made of its name. |
+| AC-ADD-85 | TDL-03 | Given there is no `README.txt`, then the title is "Pen Tray - 123". |
+| AC-ADD-86 | TDL-06 | When it is imported as several models, then "tray" and "lid" have the creator and license, and the row names what is not imported. |
+| AC-ADD-87 | TDL-07 | Given it lies in the library, when it is rescanned, then there is one model "Pen Tray - 123" with all files where they were, and no problem is reported for its folders. |
+| AC-ADD-88 | TDL-04 | Given `files/README.txt` as well, then both are imported, and one of them has a number in its name. |
+| AC-ADD-89 | TDL-06 | Given `files/Lids/round.stl` as well, when it is imported as several models, then "Lids" has the creator, too, and lies in the same category as "tray". |
+| AC-ADD-90 | TDL-07 | Given a folder in the library with only the ZIP archive of the download, then the page says that the folder becomes a model, and after "Unpack" it is one. |
+| AC-ADD-91 | TDL-01 | Given two such downloads in one folder, when this is imported as one group, then both are members, without a folder `files`. Given two archives of such downloads in a folder in the library, then it can become a group of both (ZIP-13). |
+
 ## Technical notes
 
 - An archive is unpacked into the folder for data that can be made again (LIB-09). From then on, the code for folders does the work.
@@ -303,7 +331,7 @@ Seen in several downloads of each website (2026-12-30):
   of them empty (seen in 98 files, 2026-12-31).
   Its ZIP archives of STL files hold nothing but these (checked by the user, 2026-12-31).
 
-To verify: how the PDF of Printables shows other licenses than Creative Commons, and whether every PDF has a category.
+To verify: what `files` of Thingiverse looks like if the creator has uploaded an archive or other files than models, how the PDF of Printables shows other licenses than Creative Commons, and whether every PDF has a category.
 
 ## Decisions
 
@@ -338,12 +366,17 @@ To verify: how the PDF of Printables shows other licenses than Creative Commons,
 - **The folders above a download win against the PDF** (user, 2026-12-31, Q-544): a folder was chosen on purpose. A folder such as "New stuff"
   wins as well; this is accepted.
 
+- **A download from Thingiverse is tidied when it is imported** (user, 2027-01-01, Q-546, Q-547): the content of `files` goes directly into the folder of the
+  model, as the user did it by hand before, and the pictures into `images`, so that they do not mix with the model files. In the library, nothing is
+  moved (Q-548).
+- **The title in the README only counts for a download with these folders** (Q-545). Where the README lies next to the model files, the user has probably
+  tidied the folder by hand.
+
 ## Out of scope
 
 - A table that translates the categories of Printables into those of the user, categories from Thingiverse and MakerWorld (none were seen in
   their files), and changing the category of a single row in the list.
-- Title, pictures and texts of a download from Thingiverse with its folders `files` and `images`: for now, the model is called "files", and
-  the other files are not taken over (SPEC-077).
+- Models called "files" that were imported from such a download before, and downloads of other websites with folders of their own.
 - Showing the whole text of a README; "Open" does this (Q-532). The complete legal text of a license (Q-535), the tags of Printables as keywords.
 - Filling the fields of models that are in the library already.
 - A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
@@ -356,4 +389,4 @@ To verify: how the PDF of Printables shows other licenses than Creative Commons,
 
 ## Open questions
 
-None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30), Q-532 to Q-538 and Q-541 to Q-544 (2026-12-30 to 2027-01-01) were answered by the user; see `specs/open-questions.md`.
+None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30), Q-532 to Q-538 and Q-541 to Q-548 (2026-12-30 to 2027-01-01) were answered by the user; see `specs/open-questions.md`.

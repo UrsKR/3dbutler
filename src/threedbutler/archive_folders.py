@@ -58,7 +58,7 @@ def outcome(view: FolderView) -> str:
     """ZIP-12: what the folder becomes when its only archive is unpacked into it."""
     archive = view.archives[0]
     inside = {levels[0] for levels in archive.model_files if len(levels) > 1}
-    if view.in_group or not inside:
+    if view.in_group or not inside or archive.download:
         return MODEL
     direct_parts = {levels[0] for levels in archive.model_files if len(levels) == 2}
     if archive.direct or named_after_kinds(direct_parts) and not kept_separate(view.question.path):

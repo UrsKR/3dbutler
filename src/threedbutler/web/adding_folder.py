@@ -16,7 +16,7 @@ from ..import_details import one_model
 from ..import_rows import BulkCandidate, find, rows
 from ..importer import ImportRejected, plan_target
 from ..known_models import New, new_model, what_becomes
-from ..library import Library, Reason, list_files
+from ..library import Library, Reason, download_folder, list_files
 from ..sidecar import read_sidecar
 from ..sorting import GROUP, IGNORE, ONE, SEVERAL
 from ..text import one_line
@@ -143,9 +143,10 @@ def folder_values(data) -> dict | None:
 
 
 def has_model_files(folder: Path) -> bool:
-    """ADD-48: a folder with model files directly in it becomes one model; otherwise the list."""
+    """ADD-48: a folder with model files directly in it, or a download from Thingiverse (TDL-02), becomes one model;
+    otherwise the list."""
     try:
-        return any(is_model_file(f.name) for f in list_files(folder))
+        return any(is_model_file(f.name) for f in list_files(folder)) or download_folder(folder) is not None
     except OSError:
         return True  # the single-model preview explains why it cannot be read (ADD-46 a)
 

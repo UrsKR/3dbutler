@@ -4,15 +4,22 @@ ADD-11, ADD-13, ADD-40, ADD-45 to ADD-47, DEP-12. The source folder is only read
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .category_paths import Level, WithPath, parse_levels, propose_path, resolve_levels
-from .download_details import read_beside
+from .download_details import THINGIVERSE_IMAGES, read_beside
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, import_model, plan_target
-from .library import FileEntry, all_model_files, check_root, model_files, model_folders
+from .library import (
+    FileEntry,
+    all_model_files,
+    check_root,
+    download_folder,
+    model_files,
+    model_folders,
+)
 from .sidecar import SIDECAR_NAME
 from .text import one_line
 
@@ -30,6 +37,12 @@ class FolderPreview(WithPath):
     levels: list[Level]
     details: Details  # what it brings along (CLN-17)
 
+    @property
+    def copies(self) -> list[FileEntry]:
+        """The files with their places in the new model."""
+        places = new_places(self.source, [f.name for f in self.files])
+        return [replace(f, name=place) for f, place in zip(self.files, places, strict=True)]
+
 
 def typed_folder(text: str) -> str:
     """ADD-40: a typed or pasted path without spaces and quotes around it (Q-432)."""
@@ -37,6 +50,25 @@ def typed_folder(text: str) -> str:
     if len(text) > 1 and text[0] == text[-1] and text[0] in "\"'":
         text = text[1:-1].strip()
     return text
+
+
+def new_places(source: Path, names: list[str]) -> list[str]:
+    """TDL-04, TDL-05: where these files of a folder go in the new model: the same place, except for a download from
+    Thingiverse."""
+    download = download_folder(source)
+    if download is None:
+        return names
+
+    def place(name: str) -> str:
+        top, _, rest = name.partition("/")
+        if rest and top == download:
+            return rest
+        return f"{THINGIVERSE_IMAGES}/{rest}" if rest and top.casefold() == THINGIVERSE_IMAGES else name
+    return [place(name) for name in names]
+
+
+def uploads_of(source: Path, names: list[str]) -> list[UploadedFile]:
+    return [UploadedFile.from_model(source, name, place) for name, place in zip(names, new_places(source, names), strict=True)]
 
 
 def _is_inside(path: Path, root: Path) -> bool:
@@ -58,7 +90,7 @@ def check_source(root: Path, source: Path, whole: bool = False) -> list[os.DirEn
             entries = sorted((e for e in scan if not is_ignored(e.name)), key=lambda e: e.name.casefold())
     except OSError as error:
         raise ImportRejected(f"The folder {source} cannot be read: {error.strerror or error}") from error
-    if not whole and not any(e.is_file() and is_model_file(e.name) for e in entries):
+    if not whole and not any(e.is_file() and is_model_file(e.name) for e in entries) and not download_folder(source):
         raise ImportRejected(f"The folder {source} contains no model file ({model_types_text()}) directly in it.")
     return entries
 
@@ -98,7 +130,7 @@ def import_folder(root: Path, source: Path, title: str | None = None, category: 
     check_root(root)
     check_source(root, source, whole)
     title, path = values_of(source, title, category)
-    uploads = [UploadedFile.from_model(source, f.name) for f in (all_model_files if whole else model_files)(source)]
+    uploads = uploads_of(source, [f.name for f in (all_model_files if whole else model_files)(source)])
     if details is None:
         details = one_model(source) if (source / SIDECAR_NAME).is_file() else Details(found=read_beside(source))
     return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir,

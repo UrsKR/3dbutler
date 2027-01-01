@@ -40,6 +40,7 @@ PRINTABLES_CREATOR = re.compile(r"https?://(?:www\.)?printables\.com/@([^/?#]+?)
 CATEGORY = re.compile(r"\S\s*>\s+\S")  # "Household > Office", the line after the summary
 LICENSE_LINKS = 3  # the box with the license has its link six times; one in the text does not count
 THINGIVERSE_MODELS = "files"  # the folder with the model files in a download; the texts are beside it (RDM-12)
+THINGIVERSE_IMAGES = "images"
 MAKERWORLD = "https://makerworld.com"  # RDM-09
 METADATA, RESOURCES = "metadata", "resources"
 
@@ -60,6 +61,7 @@ class Finding:
     file: str = ""  # its name, if it is one of those files
     title: str | None = None  # not in the texts of Thingiverse (RDM-11)
     category: tuple[str, ...] | None = None  # only in the PDF of Printables (PCA-01)
+    readme_title: str | None = None  # of Thingiverse: counts only for a download with its folders (TDL-03)
 
 
 def first_sentence(text: str) -> str | None:
@@ -85,7 +87,7 @@ def _text_file(name: str, stream: BinaryIO) -> Finding:
     text = stream.read().decode("utf-8-sig", errors="replace").strip()
     first, _, rest = text.partition("\n")
     if name.lower().endswith("readme.txt") and (found := THINGIVERSE_README.fullmatch(first.strip())):
-        return _finding(name, found[2], found[3], summary=rest.partition("Summary:")[2])
+        return replace(_finding(name, found[2], found[3], summary=rest.partition("Summary:")[2]), readme_title=one_line(found[1]) or None)
     if name.lower().endswith("license.txt") and (found := THINGIVERSE_LICENSE.match(first.strip())):
         return _finding(name, found[1], license=found[2])
     return Finding()
@@ -258,14 +260,19 @@ def read_shared(folder: Path) -> list[Finding]:
     return [*read_all(folder, [path.name for path in folder.iterdir() if not is_model_file(path.name)]), *read_beside(folder)]
 
 
-def read_beside(folder: Path) -> list[Finding]:
-    """RDM-12: what the texts of Thingiverse beside the folder with the model files say."""
-    if folder.name.casefold() != THINGIVERSE_MODELS:
-        return []
+def thingiverse_texts(folder: Path) -> list[Finding]:
+    """What the README and the license file of Thingiverse directly in the folder say; empty if there are none."""
     try:
-        return read_all(folder.parent, [path.name for path in folder.parent.iterdir() if path.suffix.lower() == ".txt"])
+        return [each for each in read_all(folder, [path.name for path in folder.iterdir() if path.suffix.lower() == ".txt"])
+                if each.file]
     except OSError:
         return []
+
+
+def read_beside(folder: Path) -> list[Finding]:
+    """RDM-12: what the texts of Thingiverse beside the folder with the model files say, also for a folder in it (TDL-06)."""
+    models = next((path for path in (folder, *folder.parents) if path.name.casefold() == THINGIVERSE_MODELS), None)
+    return thingiverse_texts(models.parent) if models else []
 
 
 def _agreed[T](values: Iterable[T | None]) -> T | None:
@@ -302,6 +309,11 @@ def folder_title(folder: Path) -> str | None:
         return title_in(read_all(folder))
     except OSError:
         return None
+
+
+def readme_title(folder: Path) -> str | None:
+    """TDL-03: the title in the README of Thingiverse."""
+    return _agreed(each.readme_title for each in thingiverse_texts(folder))
 
 
 def fill(record: ModelRecord, findings: Iterable[Finding]) -> None:

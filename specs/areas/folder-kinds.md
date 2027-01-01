@@ -1,7 +1,7 @@
 # What a folder is
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-440 and Q-502 are in versions 1.4.5 and 1.4.13)
-- Replaces: the parts of SPEC-004, SPEC-050 and SPEC-060 that hold for the library as well as for importing
+- Replaces: TDL-01 of SPEC-077, and the parts of SPEC-004, SPEC-050 and SPEC-060 that hold for the library as well as for importing
 - Used by: adding and importing; sorting out folders; categories (DEP-04); library, records and deleting (LIB-04, LIB-13)
 
 ## Purpose
@@ -27,7 +27,8 @@ others mean, and what happens to the details. The two areas only say how the use
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| ADD-02 | A folder with a record is a model, and one with a group record is a group. A folder without a record is a model if there are model files directly in it, but no model files, models or groups in its sub-folders, at any depth, and if it does not lie in a model or in another folder with model files directly in it. All these are clear, unless CLN-25 applies. | Must |
+| ADD-02 | A folder with a record is a model, and one with a group record is a group. A folder without a record is a model if there are model files directly in it, but no model files, models or groups in its sub-folders, at any depth, and if it does not lie in a model or in another folder with model files directly in it. All these are clear, unless CLN-25 applies. A download from Thingiverse is clear as well (TDL-01). | Must |
+| TDL-01 | A folder is a download from Thingiverse if it has a README or license file of Thingiverse (RDM-01) and a sub-folder `files` (ignoring case) with model files, and no model files directly in it. A folder with a record in it, at any depth, or that the user keeps separate (CLN-12) is not one. It is one model, not a category, and can be a member of a group. | Must |
 | CLN-25 | A folder is unclear if one of these is true. **Own files and sub-folders:** it has no record, and there are model files both directly in it and in sub-folders, at any depth. **Kinds of files:** it has no model files directly in it and no record below it, but at least two direct sub-folders with model files directly in them, all named after kinds of files. **Models named after kinds of files:** the same, but some or all of these sub-folders are models already; here files directly in the folder do not matter. **Model in a model:** it is a model, and a folder below it has a record of a model. If unclear folders lie in each other, only the highest counts. In the library, a folder that only has ZIP archives is unclear as well (ZIP-10). | Must |
 | CLN-32 | One case differs: a folder with model files directly in it that already has models or groups with a record below it. In the library, it is a level of a category, its models and groups are shown as usual, and its loose files are a problem (ADD-50). When it is imported, it is unclear, since the loose files would be left out otherwise. | Must |
 | CLN-34 | A model whose own record cannot be read, with a model inside it, is a problem in the library, so that the user can repair the record. When it is imported, it is unclear like any model in a model, and the user is told that its details are not taken over (CLN-24). | Must |
@@ -37,7 +38,7 @@ others mean, and what happens to the details. The two areas only say how the use
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| CLN-10 | **One model:** everything in the folder becomes one model, with the sub-folders as parts. **Several unrelated models:** the folder becomes a level of a category. The files directly in it are divided among models by their names (SPL-02), and clear sub-folders become models as they are. Unclear sub-folders are asked about afterwards. **A group of related models:** the folder becomes a group. The direct sub-folders with model files directly in them, or with a record, become its members, and the files directly in the folder its own files. | Must |
+| CLN-10 | **One model:** everything in the folder becomes one model, with the sub-folders as parts. **Several unrelated models:** the folder becomes a level of a category. The files directly in it are divided among models by their names (SPL-02), and clear sub-folders become models as they are. Unclear sub-folders are asked about afterwards. **A group of related models:** the folder becomes a group. The direct sub-folders with model files directly in them, with a record, or that are a download from Thingiverse (TDL-01) become its members, and the files directly in the folder its own files. | Must |
 | CLN-26 | Only possible answers are offered. "A group" needs such a sub-folder and no group in the folder. A folder that is or becomes a member of a group can only be one model. | Must |
 | CLN-04 | "One model" is preselected, since it can be split later. Only for a folder with own files and sub-folders nothing is preselected, since it could be a category with a loose file. Nothing happens without an answer. | Must |
 
@@ -67,6 +68,7 @@ others mean, and what happens to the details. The two areas only say how the use
 | AC-FLD-10 | CLN-30 | Given the model `Box/` from 2024 with an inner model becomes a group in the library, then the group was added in 2024. |
 | AC-FLD-11 | CLN-34 | Given the model `Box/` with a record that cannot be read, and the model "Lid" in it, then the library reports a problem and asks nothing. When it is imported, "What is this folder?" is asked, "One model" is preselected, and the user is told that the details of "Box" cannot be read. |
 | AC-FLD-12 | CLN-32 | Given the category Home with the group "Shelf", its member "Cloud" and the model "Hook", when `loose.stl` is put into `Home/`, then "Shelf" is still a group with its member, "Hook" still a model, and only `Home` is a problem. |
+| AC-FLD-13 | TDL-01 | Given `Pen Tray/` with `files/tray.stl` and `README.txt` and `LICENSE.txt` of Thingiverse, then it is a clear folder and one model. Given these texts are others, `files` has a record, or there is `extra.stl` directly in `Pen Tray/`, then it is none, and the other rules apply. |
 
 ## Decisions
 

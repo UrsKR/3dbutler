@@ -75,12 +75,12 @@ def http(config_dir, library):
 
 def test_a_readme_of_thingiverse():
     """RDM-01, RDM-04."""
-    assert found("README.txt", readme()) == Finding("Maker Max", THING, None, "A tray for pens.", "README.txt")
+    assert found("README.txt", readme()) == Finding("Maker Max", THING, None, "A tray for pens.", "README.txt", readme_title="Pen Tray")
 
 
 def test_a_readme_without_a_summary():
     """RDM-04."""
-    assert found("README.txt", readme(summary="")) == Finding("Maker Max", THING, None, None, "README.txt")
+    assert found("README.txt", readme(summary="")) == Finding("Maker Max", THING, None, None, "README.txt", readme_title="Pen Tray")
 
 
 def test_the_creator_follows_the_last_by():
@@ -384,7 +384,7 @@ def test_a_rescan_reads_the_texts_beside_the_folder(http, library):
 def test_several_models_from_a_download_of_thingiverse(library, tmp_path):
     """AC-ADD-73 (RDM-12): imported, and in the library."""
     thing(tmp_path / "Downloads/Pen Tray", "files", "cat.stl", "dog.stl")
-    import_all(library, tmp_path / "Downloads/Pen Tray", {"files": "several"})
+    import_all(library, tmp_path / "Downloads", {"Pen Tray": "several"})
     folder = thing(library / "Pets", "files", "cow.stl", "pig.stl") / "files"
     split_model(folder, propose_split(folder), stamp(folder), "auto-adopted")
     found = {record.parent.name: fields(record.parent) for record in library.rglob("3dbutler.json")}

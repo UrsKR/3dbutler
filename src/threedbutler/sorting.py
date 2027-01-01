@@ -12,7 +12,7 @@ from .discovery import new_record
 from .filetypes import is_ignored, is_model_file
 from .groups import GROUP_RECORD_NAME, GroupRecord, read_group_record, write_group_record
 from .ignoring import folder_ignored, ignore_folder, keep_separate
-from .library import FileEntry, Question, Reason, list_files, model_files
+from .library import FileEntry, Question, Reason, download_folder, list_files, model_files
 from .sidecar import SIDECAR_NAME, ModelRecord, SidecarError, now_iso, read_sidecar, write_sidecar
 from .splitting import take_back
 from .subfolders import in_sub_folder, moved_info, set_part_names
@@ -84,7 +84,7 @@ def look(root: Path, question: Question, strict: bool = True) -> FolderView:
             models.append((folder, _title(folder, read_sidecar)))
         elif GROUP_RECORD_NAME in files:
             groups.append((folder, _title(folder, read_group_record)))
-        if folder.parent == top and (count or SIDECAR_NAME in files):
+        if folder.parent == top and (count or SIDECAR_NAME in files or download_folder(folder)):
             members.append(name)
     try:
         record = read_sidecar(top) if (top / SIDECAR_NAME).is_file() else None

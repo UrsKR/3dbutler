@@ -36,12 +36,13 @@ class UploadedFile:
     stream: BinaryIO | None = None
     source: Path | None = None  # in place of stream: opened only while it is copied
     folder: str = ""  # the sub-folder of the model it goes to, "/" between levels (SUB-08)
+    old: str = ""  # its path in the source, if it goes to another place (TDL-04)
 
     @classmethod
-    def from_model(cls, directory: Path, name: str) -> "UploadedFile":
-        """A file of the model folder to copy; name as in library.model_files."""
-        path = PurePosixPath(name)
-        return cls(path.name, source=directory / name, folder="" if len(path.parts) == 1 else str(path.parent))
+    def from_model(cls, directory: Path, name: str, to: str | None = None) -> "UploadedFile":
+        """A file of the model folder to copy; name as in library.model_files, and to as well: where it goes if not there."""
+        path = PurePosixPath(to or name)
+        return cls(path.name, source=directory / name, folder="" if len(path.parts) == 1 else str(path.parent), old=name)
 
     def open(self):
         return self.source.open("rb") if self.source else nullcontext(self.stream)
@@ -153,7 +154,7 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
         target = model_dir / folder / name
         upload.copy_to(target)
         old = _base_name(upload.filename)
-        copied[f"{upload.folder}/{old}" if upload.folder else old] = f"{folder}/{name}" if folder else name
+        copied[upload.old or (f"{upload.folder}/{old}" if upload.folder else old)] = f"{folder}/{name}" if folder else name
         if is_link_file(name) and not folder:
             url = read_link_file(target)
             if url:
