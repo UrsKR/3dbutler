@@ -557,19 +557,19 @@ def test_deleting_every_file(page, tray):
 
 
 def test_deleting_a_file_that_is_gone_tells_the_reason(page, tray):
-    """FED-08, TRS-01b."""
-    (tray / "left.stl").unlink()
-    confirm_deleting(page, "left.stl")
-    expect(page.get_by_role("dialog", name="3D Butler")).to_contain_text("left.stl is not a file of this model.")
+    """FED-08, TRS-01b. Not with a file that the 3D view loads: Windows does not delete a file that is being read."""
+    (tray / "notes.txt").unlink()
+    confirm_deleting(page, "notes.txt")
+    expect(page.get_by_role("dialog", name="3D Butler")).to_contain_text("notes.txt is not a file of this model.")
 
 
 def test_a_file_that_is_gone_leaves_the_table(page, tray):
     """FED-08: the table shows what is there."""
-    (tray / "left.stl").unlink()
-    confirm_deleting(page, "left.stl")
-    page.get_by_role("dialog", name="3D Butler").get_by_text("left.stl is not a file").wait_for()
+    (tray / "notes.txt").unlink()
+    confirm_deleting(page, "notes.txt")
+    page.get_by_role("dialog", name="3D Butler").get_by_text("notes.txt is not a file").wait_for()
     page.keyboard.press("Escape")
-    expect(page.get_by_text("left.stl")).to_have_count(0)
+    expect(page.get_by_text("notes.txt")).to_have_count(0)
 
 
 # --- the heading of the files (FED-10 to FED-12) ------------------------------------------------------------
