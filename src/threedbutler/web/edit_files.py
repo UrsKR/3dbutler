@@ -1,4 +1,4 @@
-"""Part names, adding and deleting files in the file table of a model or group (SPEC-082). Only edit.js asks here."""
+"""Part names, adding and deleting files in the file table of a model or group (specs/areas/details.md). Only edit.js asks here."""
 
 from urllib.parse import urlencode
 

@@ -31,7 +31,7 @@
     <release version="1.6.1" date="2027-01-01">
       <description>
         <ul>
-          <li>Files are named, added and deleted right in the list of files; the dialog "Edit files" is gone</li>
+          <li>In-place editing for files and part names. The dialog "Edit files" is gone.</li>
         </ul>
       </description>
     </release>

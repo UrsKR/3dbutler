@@ -83,8 +83,8 @@ or a new one (MEM-15).
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| GRP-16 | "Edit files" on the page of a group is for its own files: adding, deleting, part names and "Tidy file names". "Tidy name" is offered for each of them, as for the files of a model (TDY-04, TDY-05). The files of members are edited on their pages. | Must |
-| GRP-32 | If the group has own model files, "Edit files" offers "Move own model files into member folders". Files with the same name, except for the extension and ignoring case, become one new member that is named after them, without the title of the group at the start, unless no letter would be left. If there is a folder of this name already, the new one gets a number (LIB-05). Other files of the same name go along. Present members are never changed. | Must |
+| GRP-16 | On the page of a group, its own files are changed as those of a model (FED-01 to FED-12): adding, deleting, part names and "Tidy file names". "Tidy name" is offered for each of them, as for the files of a model (TDY-04, TDY-05). The files of members are edited on their pages. | Must |
+| GRP-32 | If the group has own model files, the heading of its files offers "Move own model files into member folders". Files with the same name, except for the extension and ignoring case, become one new member that is named after them, without the title of the group at the start, unless no letter would be left. If there is a folder of this name already, the new one gets a number (LIB-05). Other files of the same name go along. Present members are never changed. | Must |
 | GRP-33 | If only one member is created this way, the link files of the group go along and become its source links. All other files stay with the group. | Must |
 | GRP-34 | Part names go along to the record of the new member. If one of the files is the chosen thumbnail of the group, it stays chosen. | Must |
 | GRP-35 | Before that, the new members with their files and the files that stay are shown, and the user confirms or cancels. | Must |
@@ -114,7 +114,7 @@ or a new one (MEM-15).
 | AC-GRP-18 | MEM-05 | Given the page of "Shelf", when the user adds the model "Bin" there, then `Shelf/Bin/` holds its files and it is a member. |
 | AC-GRP-19 | MEM-08 | Given a library without groups, then "Add to a group" shows "Move into existing group" disabled, with "There is no other group yet." |
 | AC-GRP-20 | GRP-24, MEM-07 | Given `Cloud/cloud.stl` is the chosen thumbnail of "Shelf", when "Cloud" is renamed to "Cloud shelf", then the same file is still chosen. When this file is deleted, or "Cloud" leaves the group, is deleted or is forgotten, the thumbnail is automatic, and the record of the group names no file. |
-| AC-GRP-21 | GRP-16 | Given a group with `frame.stl`, then "Edit files" lists only this file; a file added there is in the group folder. |
+| AC-GRP-21 | GRP-16 | Given a group with `frame.stl`, then only this file can be deleted or get a part name; a file added at the heading is in the group folder. |
 | AC-GRP-22 | GRP-32 to GRP-34 | Given a group with `droid7.3mf` (chosen thumbnail), `droid7.stl` ("body"), `droid7.txt`, `base.stl`, `notes.txt` and the member `base/`, when its model files are moved, then `droid7/` holds the first three files, with the part name and still as thumbnail, `base (2)/` holds `base.stl`, `base/` is unchanged, and `notes.txt` stays. |
 | AC-GRP-23 | GRP-33 | Given a group with `tester.scad` and `site.webloc`, when its model files are moved, then both are in `tester/`, and the link is a source link of the new member. |
 | AC-GRP-24 | GRP-32, GRP-35 | When the user cancels, then nothing is changed. Given a group without own model files, then the action is not offered. |

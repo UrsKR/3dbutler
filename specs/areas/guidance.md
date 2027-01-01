@@ -2,7 +2,7 @@
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-463 to Q-468 are in version 1.4.9, the icons in 1.4.15)
 - Replaces: SPEC-032, SPEC-052, SPEC-055, stage 23a of SPEC-061, and INE-24 of SPEC-063
-- Related: editing in place (INE-05, INE-33); details pages and editing (DET-13, INE-17); adding and importing (DLG-20 to
+- Related: editing in place (INE-05, INE-33); details pages and editing (DET-13, FED-12); adding and importing (DLG-20 to
   DLG-39); library, records and deleting (TRS-01, TRS-02); sorting out folders (CLN-07)
 
 ## Purpose
@@ -24,7 +24,7 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-01 | A short decision, after which the user goes on where they were, is a dialog over the page: settings, "Add model" and "Add folder / archive", "Edit files", choosing a group, deleting, showing new names, losing details (CLN-07), and the history of "What's new". The page below keeps its place, e.g. filters and scroll position. Work in several steps and long lists are pages: splitting, combining, "What is this folder?", the list of folders to import, and keywords. | Must |
+| DLG-01 | A short decision, after which the user goes on where they were, is a dialog over the page: settings, "Add model" and "Add folder / archive", choosing a group, deleting, showing new names, losing details (CLN-07), and the history of "What's new". The page below keeps its place, e.g. filters and scroll position. Work in several steps and long lists are pages: splitting, combining, "What is this folder?", the list of folders to import, and keywords. | Must |
 | DLG-02 | If something is refused, the dialog stays open with the reason and with everything that was entered. | Must |
 | DLG-03 | After confirming, the dialog closes and the page below shows the new state. If this page no longer exists, or the library is another one, the page that follows is shown, e.g. the overview. | Must |
 | DLG-04 | What is done besides the main button, e.g. "Ask again" in the settings, leaves the dialog open. | Must |
@@ -38,7 +38,7 @@ what has changed.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-05 | Esc does what "Cancel" does, or "Close", "Back" or "Stop" in its place. A dialog closes at once; what was entered is lost without a question. "Edit files" differs (INE-19), and the first two screens of the first start cannot be closed (SET-31). | Must |
+| DLG-05 | Esc does what "Cancel" does, or "Close", "Back" or "Stop" in its place. A dialog closes at once; what was entered is lost without a question. Only the first two screens of the first start cannot be closed (SET-31). | Must |
 | DLG-06 | Esc only closes what is on top: first a list of suggestions, a panel, a menu or the folder browser, then the dialog, then the box. | Must |
 | DLG-07 | Cmd+Enter on macOS, Ctrl+Enter on Windows and Linux, presses the main button of the dialog on top, also from within a text field and also for deleting. It never does more than the button: if this is disabled, nothing happens, and questions are still asked. | Must |
 | DLG-11 | Both keys also work when splitting and combining, in "What is this folder?" and in the list of folders to import. On the first start, Cmd+Enter or Ctrl+Enter also presses "Continue". | Must |
@@ -87,7 +87,9 @@ what has changed.
 | Open file | `square-arrow-out-up-right` |
 | Show in file manager | `folder-open` |
 | Unpack a ZIP archive | `package-open` |
-| Tidy name | `broom` |
+| Tidy name, tidy file names | `broom` |
+| Add files | `file-plus` |
+| Move own model files into member folders | `folder-input` |
 | Folder browser: folder above | `folder-up` |
 | Folder browser: folder in the list | `folder` |
 | Folder browser: ZIP archive in the list (ADD-62) | `file-archive` |
@@ -217,7 +219,7 @@ what has changed.
 | AC-DLG-29 | NEW-05 | Given a first start, then no "What's new" appears by itself. |
 | AC-DLG-30 | NEW-06 | When "What's new" is chosen in the footer, then all versions with a description are listed, newest first. |
 | AC-DLG-31 | GDE-18 | Given the address of a deleted group or `/abc`, then a page says "This page does not exist (any more)." and has a link to the overview. |
-| AC-DLG-32 | ICO-01, ICO-04 | Given the overview, the page of a model, the page of a group, "Edit files" and the folder browser, then every icon is the one of the table and has its name. |
+| AC-DLG-32 | ICO-01, ICO-04 | Given the overview, the page of a model, the page of a group, a page whose part names are edited and the folder browser, then every icon is the one of the table and has its name. |
 | AC-DLG-33 | ICO-02 | The license of Lucide is part of the download and named in `LICENSE.md`, and no page loads anything from another computer. |
 | AC-DLG-34 | ICO-03 | Given light and dark, then the contrast of every icon to its background is at least 3:1. When the appearance is changed, then the icons change without loading the page again. |
 

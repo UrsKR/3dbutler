@@ -8,7 +8,6 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 34 | Editing files directly in the file table of the details page |
 | 35 | A finer icon: small sizes, margins on macOS |
 | 36 | What a 3MF file says about itself, with its pictures, on the page of the model |
 | 37 | Details of new models from 3MF files of any origin, and links from text files |
@@ -67,6 +66,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 | 31 | A category proposed from the PDF in a download from Printables | 1.5.7 |
 | 32 | Downloads from Thingiverse, with their folders for files and pictures, become one model | 1.5.8 |
 | 33 | Installing and updating with Homebrew on Linux | |
+| 34 | Editing files directly in the file table of the details page: part names, adding and deleting; the thumbnail shown by the icon of its preview | 1.6.1 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
 

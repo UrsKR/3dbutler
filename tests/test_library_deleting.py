@@ -188,7 +188,7 @@ def test_delete_model_failure_names_what_is_left(library, monkeypatch):
 
 
 def test_delete_model_page_and_choices(config_dir, library):
-    """AC-LIB-17, TRS-02, TRS-02b, INE-18, INE-11."""
+    """AC-LIB-17, TRS-02, TRS-02b, FED-08, INE-11."""
     model = make_model(library, "Home/Kitchen/Lid rack", id=ID, files=("lid.stl", "lid.FCStd"))
     client = client_for(config_dir, library)
     assert f'href="/models/{ID}/delete"' in client.get(f"/models/{ID}").text  # INE-11

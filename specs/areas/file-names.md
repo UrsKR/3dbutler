@@ -23,7 +23,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| PRT-01 | Every file of a model, and every own file of a group, can have a part name. It is entered in "Edit files". Spaces at the start and end are left out, several in a row become one; an empty field removes the part name. | Must |
+| PRT-01 | Every file of a model, and every own file of a group, can have a part name. It is entered in the file table (FED-02). Spaces at the start and end are left out, several in a row become one; an empty field removes the part name. | Must |
 | PRT-04 | Several files can have the same part name, e.g. the CAD file and the printable file of a part. | Must |
 | PRT-09 | Two files of the same type directly in the model folder cannot have the same part name, since they would get the same file name. Part names that differ only in case or in characters not allowed in file names (LIB-05) count as the same. This and a part name that gives no file name (e.g. only dots) are shown while typing; saving is refused as a whole. Files in sub-folders may share a part name. | Must |
 | PRT-11 | A single-part model has no part names: they are neither shown nor asked for. Those in the record are kept and appear again when the model is no longer single-part. A model with model files in sub-folders is never single-part on the pages, nor is a group. | Must |
@@ -38,8 +38,8 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | PRT-03 | The file list of a model shows the part names in the column "Part". If there are any, it can be grouped by part instead of by type: in alphabetical order, ignoring case, and last the files without part name. The choice is not remembered. | Must |
 | PNF-01 | If every model file has a part name, and none occurs twice for the same type, the list shows part names in place of file names, for other files too if they have one. This happens by itself; there is no setting. | Must |
 | PNF-02 | On the page of a group, this is decided for each member on its own, and for the group's own files. | Must |
-| PNF-03 | The file name then appears as tooltip. "Edit files" always shows file names. | Must |
-| PNF-04 | The column "Part" is then left out. | Must |
+| PNF-03 | The file name then appears as tooltip. While part names are edited, the file names are shown (FED-02). | Must |
+| PNF-04 | The column "Part" is then left out, except while part names are edited. | Must |
 | PNF-05 | The texts at the 3D view use the part name, too, where the list does. | Must |
 
 ### Renaming with the title
@@ -48,7 +48,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 |----|-------------|----------|
 | LIB-14 | When the title of a model is changed, its folder and the files directly in it are renamed by the rules below. Files in sub-folders, hidden files and records keep their names. The same applies to a group and its own files; members keep their names. | Must |
 | LIB-14a | Before that, all old and new names are shown, with a warning if CAD files are among them, since CAD documents can refer to other files by name. Exactly what was shown is carried out; if the files have changed since, the new names are shown first. If no name changes, the title is saved at once. | Must |
-| PRT-08 | "Edit files" says whether all model files directly in the folder have a part name, and so how they will be named. The text follows the input. | Should |
+| PRT-08 | While part names are edited, 3D Butler says whether all model files directly in the folder have a part name, and so how they will be named. The text follows the input. | Should |
 
 | | Files | New name | Part name |
 |-|-------|----------|-----------|
@@ -75,7 +75,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| TDY-01 | "Edit files" offers "Tidy file names" if a model is single-part or all its model files have a part name, and at least one name would change. The same applies to a group and its own files. | Must |
+| TDY-01 | The heading of the files offers "Tidy file names" if a model is single-part or all its model files have a part name, and at least one name would change. The same applies to a group and its own files. | Must |
 | TDY-02 | It renames the files, and the folder if its name differs from the title, by the rules of LIB-14 with the present title. | Must |
 | TDY-03 | Before that, the names are shown as in LIB-14a. | Must |
 | TDY-04 | In the file list of a model, and in that of a group for its own files, every file directly in the folder whose tidy name differs from its name has the action "Tidy name". For a file with a part name in a group or in a model that is not single-part, this is always `<title> - <part name>.<extension>`, even if other files have no part name. | Must |
@@ -94,7 +94,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | AC-NAM-01 | PRT-01, PRT-04, PRT-03 | Given `left.FCStd`, `left.stl` and `right.stl`, when the user enters "left" for the first two, then the list shows "left" for both; grouped by part, there is one group "left", then "Without part name". |
 | AC-NAM-02 | PRT-09 | Given `left.stl` with the part name "left", when "Left" is entered for `old.stl`, then both are marked while typing, and saving changes nothing. Two STL files in `Supported/` can both have the part name "Supported". |
 | AC-NAM-03 | PRT-11 | These are single-part: `clip.stl`; `clip.stl` and `clip.3MF`; `clip.FCStd`, `clip.stl` and `info.pdf`. These are not: `a.stl` and `b.STL`; `a.FCStd` and `b.FCStd`; `box.3mf` and `Lid/lid.stl`, whose page shows the part "Lid". |
-| AC-NAM-04 | PRT-11 | Given a single-part model with part names in its record, then no page shows them, and saving "Edit files" leaves them unchanged. |
+| AC-NAM-04 | PRT-11 | Given a single-part model with part names in its record, then no page shows them or offers to edit them, and they stay in the record. |
 | AC-NAM-05 | SUB-03 | Given `Dragon/` with `STL/dragon.stl` and `Supported/Large/dragon.stl`, when it becomes a model, then the part names are "STL" and "Supported / Large". When the second is cleared, it is still empty after a rescan. |
 | AC-NAM-06 | SUB-03 | Given a file is added to `Supported/` with the file manager, when the library is rescanned, then its part name is "Supported"; the other part names and the date of the last change are the same. |
 | AC-NAM-07 | PRT-05 | Given `bracket.stl` with the part name "bracket" is renamed to `bracket_v2.stl` with the file manager, when the library is rescanned, then `bracket_v2.stl` has no part name and no page mentions `bracket.stl`. When it is renamed back, it has the part name "bracket" again. |
@@ -111,7 +111,7 @@ is ("left bracket"), whatever the file is called. It survives renaming, and new 
 | AC-NAM-18 | LIB-14 | Given "clip" with `clip.stl`, when it is renamed to "Clip", then folder and file are `Clip/` and `Clip.stl`. |
 | AC-NAM-19 | LIB-14a | Given a new title that renames an `.FCStd` file, then the names are shown with the warning, and nothing is changed until the user confirms. Given a file is added in the meantime, then confirming shows the new names instead. |
 | AC-NAM-20 | LIB-14, LIB-16 | Given two files would get the same name, then the names are shown with the reason, and the renaming cannot be confirmed. Given renaming one of the files fails, then folder, files and record are as before, and the message names the reason. |
-| AC-NAM-21 | PRT-08 | Given `a.FCStd` with a part name and `a.stl`, `b.stl` without, then "Edit files" says that 2 have none yet; once both are typed, it says that all have one. |
+| AC-NAM-21 | PRT-08 | Given `a.FCStd` with a part name and `a.stl`, `b.stl` without, when the part names are edited, then 3D Butler says that 2 have none yet; once both are typed, it says that all have one. |
 | AC-NAM-22 | TDY-01 to TDY-03, PRT-02 | Given "Pen Tray" with `left.FCStd`, `left.stl` ("left"), `tray v2.stl` ("tray") and `readme.pdf`, when it is tidied, then the files are `Pen Tray - left.FCStd`, `Pen Tray - left.stl`, `Pen Tray - tray.stl` and `Pen Tray - readme.pdf`, with their part names. When the user cancels, nothing is changed. |
 | AC-NAM-23 | TDY-01 | Given two STL files, one of them without part name, then "Tidy file names" is not offered; nor is it if all names are tidy. |
 | AC-NAM-24 | TDY-04, TDY-05 | Given "Shelf" with `bracket_final2.stl` ("bracket", the chosen thumbnail) and `shelf.stl`, when the first is tidied in its row, then it is `Shelf - bracket.stl` and still the thumbnail, and `shelf.stl` is unchanged. A file whose name is tidy has no such action. |

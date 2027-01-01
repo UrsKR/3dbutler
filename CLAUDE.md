@@ -37,6 +37,17 @@
    point 1 are made in a copy outside the repository. This applies to every test, including those that are only moved or
    renamed, except where only comments or docstrings change (Q-497). Tests with the same name that check different things
    get different names.
+9. **Arrange, Act, Assert (mandatory).** Every new test, and every old test that is touched, has exactly these three
+   steps in this order; neither blank lines nor comments need to mark them (user, 2027-01-01;
+   [article](https://automationpanda.com/2020/07/07/arrange-act-assert-a-pattern-for-writing-good-tests/)):
+   1. Arrange: set up the state of the system.
+   2. Act: perform the action or actions being tested.
+   3. Assert: check that the new state of the system is as expected.
+
+   No further action follows an assertion: that is a test of its own. Tests that need the same setup share it in a
+   fixture, and whatever would survive a test is cleaned up in a shared teardown. Waiting for the page in a browser test
+   is part of the step it belongs to, not an assertion. Splitting an old test is a refactoring (point 8); every check of
+   the old test is still made afterwards.
 
 Spec status values: `Draft` -> `In Review` -> `Approved` -> `Implemented` (or `Deferred`, or
 `Withdrawn` when the user drops a spec; it is then deleted and listed with the reason in `docs/roadmap.md`).

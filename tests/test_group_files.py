@@ -423,7 +423,7 @@ def test_what_cannot_be_undone_is_named(library, monkeypatch):
 # --- into member folders: on the page (GRP-32, GRP-35) ------------------------------------------------------
 
 def test_the_page_offers_the_action(samples_client):
-    """GRP-32, GRP-35: the preview names the members, their files and what stays (INE-17)."""
+    """GRP-32, GRP-35: the preview names the members, their files and what stays (FED-12)."""
     assert f'href="/groups/{G_DUMMY}/member-folders"' in samples_client.get(f"/groups/{G_DUMMY}").text
     page = html.unescape(samples_client.get(f"/groups/{G_DUMMY}/member-folders").text)
     assert "2 new members of the group “Droid7”, each in a folder of its own:" in page

@@ -1,5 +1,5 @@
 /*
- * Editing files in the file table of a model, or of the own files of a group (SPEC-082): part names, adding, deleting.
+ * Editing files in the file table of a model, or of the own files of a group (specs/areas/details.md): part names, adding, deleting.
  * "Edit part names" shows a copy of the table with a field per file in its place (FED-02, FED-03); "Cancel" brings the
  * table back as it was. Keys, saving and refusing are those of the panels (panelEvents in panel.js, FED-04).
  * After every change, the page is fetched and what shows files is replaced, so that the 3D view stays as it is as long

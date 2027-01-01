@@ -22,7 +22,7 @@ def files(model):
 
 
 def test_delete_model(page, live):
-    """AC-LIB-17, INE-18, INE-11."""
+    """AC-LIB-17, FED-08, INE-11."""
     url, model = live
     page.goto(f"{url}/models/{ID}")
     page.get_by_role("link", name="Delete model").click()

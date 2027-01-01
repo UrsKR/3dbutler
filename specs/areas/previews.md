@@ -42,7 +42,8 @@ model, and the details page shows its files in 3D.
 | PRV-05 | Without a choice, the thumbnail is automatic: the first file in the order below. Files directly in the model folder come before those in sub-folders, otherwise the alphabet decides, ignoring case. 3D files of more than 300 MB are passed over. | Must |
 | GRP-14 | For a group, the order is the same. For each of the three kinds, the group's own files come before those of the members. | Must |
 | PRV-14 | If the chosen file is gone, or cannot be a thumbnail any more, the thumbnail is automatic, and the page calls it so. If the file comes back, it is chosen again. | Must |
-| PRV-15 | In the file list, the file of the thumbnail is marked "Current thumbnail". The heading of the files shows whether the thumbnail is automatic and names the order; if a file was chosen, a click there makes it automatic again. | Must |
+| PRV-15 | The heading of the files shows whether the thumbnail is automatic and names the order; if a file was chosen, a click there makes it automatic again. | Must |
+| FED-15 | In the file list, the "Preview" of the thumbnail file has the icon of the thumbnail, and its name says so: "Preview <file> (current thumbnail)", for a group "(group thumbnail)". Otherwise it is like every other "Preview", also blue while the file is in the view. Every file that is the thumbnail has it, also a CAD file with a stored picture. | Must |
 
 | | Kind | Order |
 |-|------|-------|
@@ -69,7 +70,7 @@ model, and the details page shows its files in 3D.
 | AC-PRV-04 | PRV-12 | Given an OBJ file that names a missing `.mtl` file, then its shape is shown. |
 | AC-PRV-05 | PRV-11, IMG-05 | Given `part.stl` and `photo.webp`, when "Preview" is chosen for `photo.webp`, then the image is in the view as a whole. |
 | AC-PRV-06 | PRV-11, FCP-02 | Given `clip.stl` and `clip.gcode` with a stored picture, when "Preview" is chosen for `clip.gcode`, then the picture is shown with "Picture saved by the slicer". The same goes for a member's file on the page of its group. |
-| AC-PRV-07 | DET-03, FCP-02 | Given only `lid.FCStd` with a stored picture, then the view shows it with "Picture saved by FreeCAD", and its row is marked "Current thumbnail". |
+| AC-PRV-07 | DET-03, FCP-02 | Given only `lid.FCStd` with a stored picture, then the view shows it with "Picture saved by FreeCAD", and its "Preview" has the icon of the thumbnail. |
 | AC-PRV-08 | DET-03, PRV-03 | Given only a STEP, SCAD or F3Z file, then the card has the neutral picture, and the page says that there is no 3D preview. |
 | AC-PRV-09 | PRV-07 | Given an STL file of more than 300 MB, then the view offers "Show preview" with its size, and loads nothing before that. |
 | AC-PRV-10 | IMG-06, PRV-03 | Given an empty STL file, a text called `t.stl` or a damaged 3MF file, then the view says that it is no readable STL or 3MF file; an STL or OBJ file without triangles "contains no objects". Their cards have the neutral picture. |
@@ -86,9 +87,12 @@ model, and the details page shows its files in 3D.
 | AC-PRV-21 | PRV-15 | Given the thumbnail is automatic, then the tooltip in the heading names the whole order, with stored pictures last. |
 | AC-PRV-22 | PRV-04 | Given a thumbnail made from `clip.stl`, when the file is replaced by another one of the same name, then the overview shows the new one after a rescan. The same goes for images and stored pictures, also of groups. |
 | AC-PRV-23 | PRV-13 | Given thumbnails of the models A and B, when the folder of B is deleted with the file manager and the library is rescanned, then only that of A is left. |
+| AC-PRV-24 | FED-15 | Given `a.stl` is the thumbnail and `b.stl` is in the view, then only the icon of `a.stl` is that of the thumbnail, and only that of `b.stl` is blue. After a click on the icon of `a.stl`, it is blue, and the view shows `a.stl`. |
 
 ## Decisions
 
+- **The thumbnail is shown by the icon of "Preview"** (user, 2027-01-01), not by a sign in a column of its own, which was empty in all
+  rows but one.
 - **Thumbnails are drawn in the browser,** with the same means as the view. So a thumbnail is made when the model is seen for
   the first time, not when it is added. The details page makes none.
 - **A damaged file keeps the neutral picture,** although other files could be shown, so that the user notices it. A large

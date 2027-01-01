@@ -59,7 +59,7 @@ def file_names(model):
 
 
 def dialog(page):
-    """The confirmation dialog of the page itself, titled with the application name (INE-18, INE-11)."""
+    """The confirmation dialog of the page itself, titled with the application name (FED-08, INE-11)."""
     box = page.get_by_role("dialog")
     expect(box).to_be_visible()
     expect(box.get_by_role("heading", name="3D Butler")).to_be_visible()

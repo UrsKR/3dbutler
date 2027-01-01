@@ -70,7 +70,7 @@ def group_details(request: Request, web: WebDep, library: LibraryDep, group: Gro
 
 @router.get("/groups/{group_id}/member-folders")
 def group_member_folders_preview(request: Request, web: WebDep, library: LibraryDep, group: GroupDep):
-    """GRP-35, INE-17: the members to be created, and what stays with the group."""
+    """GRP-35, FED-12: the members to be created, and what stays with the group."""
     plan = plan_member_folders(group.directory)
     if not plan:
         return group_page(web, request, library, group, 400, NO_MODEL_FILES)

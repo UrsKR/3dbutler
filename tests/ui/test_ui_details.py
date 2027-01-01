@@ -172,7 +172,7 @@ def test_more_information_is_last(page, live_hooks):
     pens = [page.get_by_role("button", name="Rename Hook").locator("svg"),
             page.get_by_role("button", name="Edit part names").locator("svg")]
     look = "e => [getComputedStyle(e).width, getComputedStyle(e).height, getComputedStyle(e).color]"
-    assert pens[0].evaluate(look) == pens[1].evaluate(look)  # INE-26
+    assert pens[0].evaluate(look) == pens[1].evaluate(look)  # FED-01
     changed = more.locator("dt", has_text="Changed").locator("+ dd")
     before = changed.inner_text()
     page.get_by_role("button", name="Edit creator of Hook").click()

@@ -565,7 +565,7 @@ button.icon-link { border: 0; background: none; cursor: pointer; font: inherit; 
 .image-view .viewer-status { position: static; min-height: 12rem; color: var(--error); }  /* IMG-06 */
 .thumbnail[src*="/picture/"] { object-fit: contain; }  /* square pictures, shown whole (FCP-03) */
 
-/* Deleting (INE-11, INE-18) and tidying (TDY-01, TDY-04) */
+/* Deleting (INE-11, FED-08) and tidying (TDY-01, TDY-04) */
 button.danger, .button.danger { color: var(--error); border-color: var(--error); background: var(--panel); }
 button.danger:hover, .button.danger:hover { background: var(--error-bg); }
 button.primary.danger { background: var(--error); color: var(--on-accent); }
@@ -719,7 +719,7 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .row-icons > form[data-confirm] { grid-column: 3; }
 .row-icons > .preview-link { grid-column: 4; }
 
-/* Editing files in the file table (SPEC-082) */
+/* Editing files in the file table (FED-01 to FED-12) */
 @media (scripting: none) { .edit-parts, .add-files, .delete-file { display: none !important; } }
 .files .delete-file { opacity: 0; }  /* FED-07: its room is kept */
 .files tr:is(:hover, :focus-within) .delete-file { opacity: 1; }
@@ -739,7 +739,7 @@ dialog.whats-new .buttons { position: sticky; bottom: -1rem; display: flex; just
 .part-names .aside p { margin: 0; font-size: .85rem; }
 .part-names .panel-status.path-error { color: var(--error); }
 
-/* INE-17, INE-23: dialogs; the headings of the members' files */
+/* FED-12, INE-23: dialogs; the headings of the members' files */
 .page-dialog:focus { outline: none; }
 .page-dialog :is(h1, p) { overflow-wrap: anywhere; }
 .member-headings.files { margin-top: .8rem; }

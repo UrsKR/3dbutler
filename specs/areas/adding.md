@@ -241,7 +241,7 @@ ZIP archives:
 | AC-ADD-58 | ADD-68 | Given an archive with `../../evil.stl`, `a:b.stl`, `part.stl` and `Part.stl`, then nothing is written outside the folder for unpacking, and the last three become `a-b.stl`, `part.stl` and `Part (2).stl`. |
 | AC-ADD-59 | ADD-69 | Given files from 2001 in the archive, then those in the library are from 2001, too. |
 | AC-ADD-60 | ADD-64, ADD-65 | Given `more.zip` in the model "Hook" in Home / Kitchen, when it is chosen in "Add folder / archive", then Home / Kitchen is proposed, and afterwards `more.zip` is still in "Hook". |
-| AC-ADD-61 | ADD-70 | Given only `Hook.zip` is chosen in "Add model", then it is refused with a link to "Add folder / archive". With `hook.stl`, both are copied. When `Hook.zip` is added in "Edit files" of a model, then it is copied as it is. |
+| AC-ADD-61 | ADD-70 | Given only `Hook.zip` is chosen in "Add model", then it is refused with a link to "Add folder / archive". With `hook.stl`, both are copied. When `Hook.zip` is added to the files of a model, then it is copied as it is. |
 | AC-ADD-62 | ADD-71 | Given an archive with 600 MB when unpacked, when it is chosen, then nothing is unpacked, and the dialog names this size and the free room. After "Unpack", everything goes on as usual; after "Cancel", nothing is left. An archive with 400 MB is unpacked at once. |
 
 Details from the files of a download:
