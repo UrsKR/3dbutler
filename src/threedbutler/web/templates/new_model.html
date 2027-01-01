@@ -36,6 +36,7 @@
         <input id="keywords" name="keywords" value="{{ values.keywords }}" placeholder="desk, cable">
 
         <label for="source_urls">Source links</label>
+        <input type="hidden" name="source_proposed" value="{{ values.source_proposed }}">{# RDM-15: new-model.js #}
         <textarea id="source_urls" name="source_urls" rows="2" placeholder="One link per line">{{ values.source_urls }}</textarea>
 
         <label for="description">Description</label>

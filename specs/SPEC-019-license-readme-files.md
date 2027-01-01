@@ -21,10 +21,12 @@ Seen in several downloads of each website (2026-12-30):
 
 - **Thingiverse:** The first line of `README.txt` is `<title> by <creator> on Thingiverse: <link>`. `LICENSE.txt` is
   `This thing was created by Thingiverse user <creator>, and is licensed under <license>`, with the long name, which 3D Butler recognizes (LCS-05).
+  Both lie next to two folders, `files` with the model files and `images` with pictures (ZIP archive of 2027-01-01, checked). Where they lie next to the
+  model files, the user has probably tidied the download by hand (user, 2027-01-01); they are read there, too.
 - **Printables:** The file is called `<number>-<title>-<long code>.pdf`, but is recognized by its title in the file, also after renaming.
   Creator and title are above "VIEW IN BROWSER". Links lead to the page of the model and to the license, e.g.
   `http://creativecommons.org/licenses/by-nc-sa/4.0/`; for CC0 it is `https://creativecommons.org/share-your-work/public-domain/cc0/`.
-- **MakerWorld:** The entries `Designer`, `License` and `Description` are in the `metadata` of the 3MF file. They stay when a slicer saves the file.
+- **MakerWorld:** The entries `Title`, `Designer`, `License` and `Description` are in the `metadata` of the 3MF file. They stay when a slicer saves the file.
   A file counts as one of MakerWorld if it names the creator and their account (`DesignerUserId`); slicers write these entries, too, but leave at least one
   of them empty (seen in 98 files, 2026-12-31).
   Its ZIP archives of STL files hold nothing but these (checked by the user, 2026-12-31).
@@ -46,11 +48,15 @@ them, so that I do not have to copy them by hand.
 | RDM-04 | The description is the first full sentence, followed by a new line with "(from README.txt)", with the name of the file. A sentence ends with ".", "!" or "?" or with the summary. If there is none, the description stays empty. | Must |
 | RDM-05 | What the user or a record has entered is never overwritten. | Must |
 | RDM-06 | If files of a model contradict each other, e.g. two 3MF files of different creators, this field stays empty. | Must |
-| RDM-07 | A link is only used if it is a complete `http` or `https` address (DET-06), a license only if 3D Butler recognizes it (LCS-05). A file that cannot be read or has another form is no problem; nothing is found in it. | Must |
+| RDM-07 | A link is only used if it is a complete `http` or `https` address (DET-06), a license only if 3D Butler recognizes it (LCS-05), except for that of a 3MF file from MakerWorld (RDM-13). A file that cannot be read or has another form is no problem; nothing is found in it. | Must |
 | RDM-08 | The files themselves are never changed. | Must |
 | RDM-09 | The source link of a 3MF file from MakerWorld is `https://makerworld.com`, since the file does not name the page of the model. | Must |
 | RDM-10 | A source link that was found counts when a new model is compared with the library (ADD-52). An address that only names a website, such as `https://makerworld.com`, never counts; otherwise, all models from there would seem to be the same. | Must |
-| RDM-11 | When files with a PDF of Printables are added or imported, the title in the PDF is the proposed title, in place of the name of the folder or model file. The title field shows it, and the user can change it. This applies to "Add model", to "Add folder / archive" and to each folder in its list. The title in a record (CLN-17) or typed by the user stays; if PDFs contradict each other, the proposal is as without them. | Must |
+| RDM-11 | When files with a PDF of Printables or a 3MF file of MakerWorld are added or imported, the title in this file is the proposed title, in place of the name of the folder or model file. The title field shows it, and the user can change it. This applies to "Add model", to "Add folder / archive" and to each folder in its list. The title in a record (CLN-17) or typed by the user stays; if such files contradict each other, the proposal is as without them. | Must |
+| RDM-12 | If the folder of a model is called `files` (ignoring case), the `README.txt` and `LICENSE.txt` of Thingiverse directly beside this folder count as well, since this is how a download from there looks. If several models are made of `files`, they count for each. | Must |
+| RDM-13 | The license of a 3MF file from MakerWorld is taken over as it is written there, also if 3D Butler does not recognize it; it is then shown as text (LCS-01). A Creative Commons license without "CC", e.g. `BY-NC-SA`, becomes "CC BY-NC-SA". | Must |
+| RDM-14 | Headings in the description of MakerWorld do not count as part of a sentence, unless there is nothing else. | Must |
+| RDM-15 | When files are chosen in "Add model", the source link found in them is proposed in "Source links", and "More details" opens, so that the user sees it. What the user has typed there stays. If the user removes the proposed link, the model gets none. When other files are chosen, their link replaces the proposed one. With a link file among them, there is no proposal, since its link counts instead. | Must |
 
 ## Acceptance criteria
 
@@ -73,6 +79,16 @@ them, so that I do not have to copy them by hand.
 - **AC-10** (RDM-11): Given a folder `77-pen-tray_model_files` with `tray.stl` and a PDF of Printables with the title "Pen Tray (with a Lid)", when it is
   chosen in "Add folder / archive", also as a ZIP archive, or its files are chosen or dropped in "Add model", then the title field shows
   "Pen Tray (with a Lid)", and the model gets this title. In the list, the row has it as well. A title that the user has typed stays, and so does that of a record.
+- **AC-11** (RDM-12): Given a folder "Pen Tray" with `README.txt`, `LICENSE.txt`, `images/` and `files/tray.stl`, when it is imported, also as a ZIP archive
+  or as several models, or is adopted by a rescan, then the model has the creator, source link, license and description of these files. Given the
+  folder is called `parts` instead of `files`, then it has none of them.
+- **AC-12** (RDM-11, RDM-13, RDM-14): Given a 3MF file of MakerWorld with the title "Pen Tray V2", the license "MakerWorld Exclusive License" and a
+  description with the heading "About" and the text "A tray for pens.", when it is chosen in "Add model" or its folder in "Add folder / archive", then the
+  title field shows "Pen Tray V2", and the model gets this license and the description "A tray for pens." Given the license `BY-NC-SA`, then it gets "CC BY-NC-SA".
+- **AC-13** (RDM-15): Given a 3MF file of MakerWorld, when it is chosen in "Add model", then "More details" is open and "Source links" shows
+  `https://makerworld.com`. When the user removes it and adds the model, then the model has no source link, also if the first try was refused. When
+  `clip.stl` is chosen instead, then the field is empty. A link that the user has typed stays. Given a PDF of Printables, then the field shows the link of
+  the model. Given a link file is chosen as well, then the field stays empty, and the model only has the link of this file.
 
 ## Technical notes
 
@@ -86,6 +102,8 @@ them, so that I do not have to copy them by hand.
 
 ## Out of scope
 
+- Title, pictures and texts of a download from Thingiverse with its folders `files` and `images`: for now, the model is called "files", and the other files
+  are not taken over. This is a step of its own (user, 2027-01-01).
 - Files in ZIP archives that are not unpacked.
 - Showing the whole text of a README; "Open" does this (Q-532).
 - The complete legal text of a license (Q-535), the tags of Printables as keywords.
@@ -103,4 +121,4 @@ them, so that I do not have to copy them by hand.
 
 ## Open questions
 
-Q-541: licenses of MakerWorld without "CC". Q-532 to Q-538 were answered by the user (2026-12-30 and 2026-12-31); see `specs/open-questions.md`.
+None. Q-532 to Q-538 and Q-541 were answered by the user (2026-12-30 to 2027-01-01); see `specs/open-questions.md`.

@@ -7,7 +7,7 @@ Which folders are candidates and which can be adopted is decided while reading t
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .download_details import fill, read_all
+from .download_details import fill, read_all, read_beside
 from .linkfiles import is_link_file, read_link_file
 from .sidecar import ModelRecord, write_sidecar
 
@@ -53,7 +53,7 @@ def new_record(directory: Path, label: str, read: bool = True) -> ModelRecord:
     record.keywords = [label]
     record.source_urls = source_links(directory)
     if read:  # else, each of the models made of the folder is filled on its own
-        fill(record, read_all(directory))
+        fill(record, [*read_all(directory), *read_beside(directory)])
     return record
 
 

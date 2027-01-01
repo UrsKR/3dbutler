@@ -9,6 +9,8 @@ The order can still change; the numbers only name the steps.
 | Step | Content |
 |------|---------|
 | 30 | Taking over creator, source link, license and a short description from the files of a download |
+| 34 | Proposing a category from the PDF in a download from Printables |
+| 35 | Importing downloads from Thingiverse, with their folders for files and pictures, as one model |
 | 31 | Editing files directly in the file table of the details page |
 | 32 | A finer icon: small sizes, margins on macOS |
 | 33 | Installing and updating with Homebrew on Linux |

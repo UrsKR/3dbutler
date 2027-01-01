@@ -1,6 +1,6 @@
 /*
- * "Add model" (DLG-21, DLG-25, DLG-26), as a dialog and as a page: a PDF of Printables or the first model file
- * proposes the title until the user types one, and files can be dropped on the form. Everything listens on the document, because the form comes and
+ * "Add model" (DLG-21, DLG-25, DLG-26), as a dialog and as a page: a file of Printables or MakerWorld or the first model file
+ * proposes the title until the user types one, a source link in the files is proposed as well (RDM-15), and files can be dropped on the form. Everything listens on the document, because the form comes and
  * goes with its dialog.
  */
 (function () {
@@ -32,17 +32,20 @@
     input.form.querySelector("[data-only-archive]").hidden =  // ADD-70
       Boolean(model) || !names.some((name) => name.toLowerCase().endsWith(".zip"));
     if (model) propose(input.form, model.replace(/\.[^.]+$/, ""));
-    proposeFromPdf(input);
+    proposeLink(input.form, "");  // that of the files chosen before is no longer right
+    proposeFromFiles(input);
   });
 
-  async function proposeFromPdf(input) {  // RDM-11; the answer comes after the other proposals and replaces them
+  async function proposeFromFiles(input) {  // RDM-11, RDM-15; the answer comes after the other proposals and replaces them
     const now = ++chosen;
     const body = new FormData();
-    for (const file of input.files) if (/\.pdf$/i.test(file.name)) body.append("files", file);
+    for (const file of input.files) if (/\.(pdf|3mf|txt)$/i.test(file.name)) body.append("files", file);
     if (!body.has("files")) return;
     try {
-      const { title } = await (await fetch("/models/new/title", { method: "POST", body })).json();
-      if (title && now === chosen && input.isConnected) propose(input.form, title);
+      const { title, link } = await (await fetch("/models/new/found", { method: "POST", body })).json();
+      if (now !== chosen || !input.isConnected) return;
+      if (title) propose(input.form, title);
+      if (link && ![...input.files].some((file) => /\.(webloc|url|desktop)$/i.test(file.name))) proposeLink(input.form, link);
     } catch (error) { /* the proposal stays as it is */ }
   }
 
@@ -52,6 +55,15 @@
     proposal = text;
     title.value = text;
     window.threedbutler.nameHint(target);
+  }
+
+  function proposeLink(target, link) {  // RDM-15; the server gets the proposal, too, and so knows if the user removed it
+    const { source_urls: links, source_proposed: proposed } = target.elements;
+    if (!links.value || links.value === proposed.value) {
+      links.value = link;
+      if (link) links.closest("details").open = true;
+    }
+    proposed.value = link;
   }
 
   const withFiles = (event) => Boolean(form()) && event.dataTransfer && event.dataTransfer.types.includes("Files");

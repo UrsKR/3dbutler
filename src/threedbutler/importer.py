@@ -121,7 +121,7 @@ def plan_target(root: Path, title: str, levels, group_dir: Path | None = None) -
 def import_model(root: Path, title: str, files: list[UploadedFile], *, category: str | None = None,
                  keywords: list[str] | None = None, description: str = "",
                  source_urls: list[str] | None = None,
-                 group_dir: Path | None = None, details: Details | None = None) -> Path:
+                 group_dir: Path | None = None, details: Details | None = None, find_link: bool = True) -> Path:
     """Create a new model directory with copies of the given files. Returns the directory. category is the
     whole path (DEP-06). With group_dir, in that group folder (DLG-23). With
     details that have a record, those count instead of the link files, keywords and description (CLN-17)."""
@@ -139,12 +139,12 @@ def import_model(root: Path, title: str, files: list[UploadedFile], *, category:
     except ValueError as error:
         raise ImportRejected(str(error)) from error
     return add_complete(root, lambda: plan_target(root, record.title, levels, group_dir),
-                        lambda folder: write_model(folder, record, selected, urls, keywords, description, details))
+                        lambda folder: write_model(folder, record, selected, urls, keywords, description, details, find_link))
 
 
 def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile], urls: list[str],
                 keywords: list[str] | None = None, description: str = "",
-                details: Details | None = None) -> dict[str, str]:
+                details: Details | None = None, find_link: bool = True) -> dict[str, str]:
     """Create model_dir with copies of the files and the sidecar; for add_complete (ADD-45). Returns the names of the copies by those in the source."""
     model_dir.mkdir()
     taken: dict[str, set[str]] = {}
@@ -170,7 +170,7 @@ def write_model(model_dir: Path, record: ModelRecord, files: list[UploadedFile],
     if details:
         details.fill(record, copied)
     if not (details and isinstance(details.record, ModelRecord)):  # RDM-03: a record counts instead, as with link files
-        fill(record, [*read_all(model_dir, copied.values()), *(details.found if details else [])])
+        fill(record, [*read_all(model_dir, copied.values()), *(details.found if details else [])], find_link)
     set_part_names(record, copied.values())  # SUB-03
     write_sidecar(model_dir, record)
     return copied

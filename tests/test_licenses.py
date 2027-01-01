@@ -1,4 +1,4 @@
-"""Licenses (specs/areas/details.md, LCS-01 to LCS-14)."""
+"""Licenses (specs/areas/details.md, LCS-01 to LCS-15)."""
 
 import html
 import json
@@ -12,6 +12,7 @@ from threedbutler.licenses import SUGGESTIONS, foundry_initial, recognise
 CC = "https://creativecommons.org/licenses/"
 NO_VERSION = "Version not stated; the link shows the current version."
 FOUNDRY = "Terms set by the foundry; see the model's source page."
+MAKERWORLD = "Terms set by MakerWorld; see the model's source page."
 ID = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e71"
 STATIC = Path(__file__).parent.parent / "src" / "threedbutler" / "web" / "static"
 CC_BUTTONS = ["by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd", "cc-zero", "publicdomain"]
@@ -76,6 +77,14 @@ def test_standard_digital_file_license(value):
     assert found is not None and found.link is None and found.note == FOUNDRY
 
 
+@pytest.mark.parametrize("value", ["MakerWorld Exclusive License", "makerworld exclusive license"])
+def test_makerworld_exclusive_license(value):
+    """LCS-15, AC-DET-34."""
+    found = recognise(value)
+    assert found is not None and found.link is None and found.note == MAKERWORLD
+    assert found.button == "makerworld/exclusive-license.svg" and not found.foundry_button
+
+
 def test_public_domain():
     """LCS-08, AC-DET-30."""
     found = recognise("Public Domain")
@@ -91,7 +100,8 @@ def test_unknown_values(value):
 def test_suggestions():
     """INE-06."""
     assert SUGGESTIONS == ["CC BY 4.0", "CC BY-SA 4.0", "CC BY-NC 4.0", "CC BY-NC-SA 4.0", "CC BY-ND 4.0",
-                           "CC BY-NC-ND 4.0", "CC0 1.0", "Public Domain", "Standard Digital File License"]
+                           "CC BY-NC-ND 4.0", "CC0 1.0", "Public Domain", "Standard Digital File License",
+                           "MakerWorld Exclusive License"]
     assert all(recognise(s) for s in SUGGESTIONS)
 
 
@@ -191,10 +201,10 @@ def test_foundry_initial(urls, initial):
     assert foundry_initial(urls) == initial
 
 
-@pytest.mark.parametrize("name", CC_BUTTONS)
+@pytest.mark.parametrize("name", [*(f"cc/{name}" for name in CC_BUTTONS), "makerworld/exclusive-license"])
 def test_buttons_are_bundled(name):
-    """LCS-10: the buttons are application files, plain SVG without scripts or external references."""
-    text = (STATIC / "vendor" / "cc" / f"{name}.svg").read_text(encoding="utf-8")
+    """LCS-10, LCS-15: the buttons are application files, plain SVG without scripts or external references."""
+    text = (STATIC / "vendor" / f"{name}.svg").read_text(encoding="utf-8")
     assert "<svg" in text and "<script" not in text.lower() and 'href="http' not in text
 
 
@@ -225,6 +235,18 @@ def test_details_public_domain_button(client, library):
     make_model(library, "Home/Hook", id=ID, license="Public Domain")
     cell = badge(client)
     assert 'src="/static/vendor/cc/publicdomain.svg"' in cell and "<a " not in cell
+
+
+def test_details_makerworld_exclusive_button(client, library):
+    """AC-DET-34: the logo without link, and the note."""
+    make_model(library, "Home/Hook", id=ID, license="MakerWorld Exclusive License",
+               source_urls=["https://makerworld.com/en/models/123"])
+    cell = badge(client)
+    assert '<img class="license-button" src="/static/vendor/makerworld/exclusive-license.svg" alt="" width="88" ' \
+           'height="31">' in cell and "<a " not in cell
+    field = html.unescape(license_field(client))
+    assert MAKERWORLD in field and "<a " not in field
+    assert client.get("/static/vendor/makerworld/exclusive-license.svg").status_code == 200
 
 
 def test_details_standard_license_button(client, library):

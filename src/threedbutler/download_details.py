@@ -1,4 +1,4 @@
-"""Creator, source link, license and description from the files of a download (RDM-01 to RDM-09): the text files of
+"""Creator, source link, license and description from the files of a download (RDM-01 to RDM-15): the text files of
 Thingiverse, the PDF of Printables, the 3MF files of MakerWorld. Only reads. The files come from outside: whatever cannot
 be read, is too large or has another form says nothing."""
 
@@ -38,11 +38,13 @@ PRINTABLES_PAGE = re.compile(r"https?://(?:www\.)?printables\.com/model/\d+-([^/
 PRINTABLES_CREATOR = re.compile(r"https?://(?:www\.)?printables\.com/@([^/?#]+?)(?:_\d+)?")
 CATEGORY = re.compile(r"\S\s*>\s+\S")  # "Household > Office", the line after the summary
 LICENSE_LINKS = 3  # the box with the license has its link six times; one in the text does not count
+THINGIVERSE_MODELS = "files"  # the folder with the model files in a download; the texts are beside it (RDM-12)
 MAKERWORLD = "https://makerworld.com"  # RDM-09
 METADATA, RESOURCES = "metadata", "resources"
 
 INLINE_TAG = re.compile(r"</?(?:a|b|i|u|s|em|strong|span|sub|sup)\b[^<>]*>", re.IGNORECASE)
 TAG = re.compile(r"<[^<>]*>")
+HEADING = re.compile(r"<h([1-6])\b[^<>]*>.*?</h\1>", re.IGNORECASE | re.DOTALL)
 SENTENCE_END = re.compile(r"[.!?]+[\"'”’»)\]]*(?=\s+(\S)|\s*$)")
 
 
@@ -55,7 +57,7 @@ class Finding:
     license: str | None = None
     sentence: str | None = None
     file: str = ""  # its name, if it is one of those files
-    title: str | None = None  # only in the PDF of Printables (RDM-11)
+    title: str | None = None  # not in the texts of Thingiverse (RDM-11)
 
 
 def first_sentence(text: str) -> str | None:
@@ -187,15 +189,23 @@ def _plain_text(html: str) -> str:
         html = unescape(html)
     before, ad, rest = html.partition("<boostme>")
     html = before + rest.partition("</boostme>")[2] if ad else html
-    return unescape(TAG.sub(" ", INLINE_TAG.sub("", html[:LONGEST_TEXT])))
+    html = html[:LONGEST_TEXT]
+    texts = (one_line(unescape(TAG.sub(" ", INLINE_TAG.sub("", part)))) for part in (HEADING.sub(" ", html), html))
+    return next(filter(None, texts), "")  # RDM-14
+
+
+def _license_as_written(text: str) -> str | None:
+    """RDM-13."""
+    text = one_line(text)
+    return f"CC {text}" if not recognise(text) and recognise(f"CC {text}") else text or None
 
 
 def _model_file(name: str, stream: BinaryIO) -> Finding:
     entries = _entries(stream)
     if not (entries.get("Designer") and entries.get("DesignerUserId")):  # in a file that is not from there, one is empty
         return Finding()
-    return _finding(name, entries.get("Designer"), MAKERWORLD, entries.get("License"),
-                    _plain_text(entries.get("Description", "")))
+    found = _finding(name, entries.get("Designer"), MAKERWORLD, summary=_plain_text(entries.get("Description", "")))
+    return replace(found, license=_license_as_written(entries.get("License", "")), title=one_line(entries.get("Title", "")) or None)
 
 
 # --- all of them ------------------------------------------------------------------------------------------------
@@ -232,8 +242,19 @@ def read_all(folder: Path, names: Iterable[str] | None = None) -> list[Finding]:
 
 
 def read_shared(folder: Path) -> list[Finding]:
-    """What counts for each model made of a folder, as its link files do: the files in it that are no model files."""
-    return read_all(folder, [path.name for path in folder.iterdir() if not is_model_file(path.name)])
+    """What counts for each model made of a folder, as its link files do: the files in it that are no model files, and those
+    beside it."""
+    return [*read_all(folder, [path.name for path in folder.iterdir() if not is_model_file(path.name)]), *read_beside(folder)]
+
+
+def read_beside(folder: Path) -> list[Finding]:
+    """RDM-12: what the texts of Thingiverse beside the folder with the model files say."""
+    if folder.name.casefold() != THINGIVERSE_MODELS:
+        return []
+    try:
+        return read_all(folder.parent, [path.name for path in folder.parent.iterdir() if path.suffix.lower() == ".txt"])
+    except OSError:
+        return []
 
 
 def _agreed(values: Iterable[str | None]) -> str | None:
@@ -252,19 +273,19 @@ def title_in(findings: Iterable[Finding]) -> str | None:
 
 
 def folder_title(folder: Path) -> str | None:
-    """RDM-11: the title that the PDFs directly in the folder give, if it can be read."""
+    """RDM-11: the title that the files directly in the folder give, if it can be read."""
     try:
-        return title_in(read_all(folder, [path.name for path in folder.iterdir() if path.suffix.lower() == ".pdf"]))
+        return title_in(read_all(folder))
     except OSError:
         return None
 
 
-def fill(record: ModelRecord, findings: Iterable[Finding]) -> None:
-    """RDM-02, RDM-05: give what the files say to the empty fields of a new model."""
+def fill(record: ModelRecord, findings: Iterable[Finding], with_link: bool = True) -> None:
+    """RDM-02, RDM-05: give what the files say to the empty fields of a new model; the link only with_link (RDM-15)."""
     findings = list(findings)
     record.creator_name = record.creator_name or _agreed(each.creator for each in findings)
     record.license = record.license or _agreed(each.license for each in findings)
-    if not record.source_urls and (link := link_of(findings)):
+    if with_link and not record.source_urls and (link := link_of(findings)):
         record.source_urls = [link]
     if not record.description and (sentence := _agreed(each.sentence for each in findings)):
         file = next(each.file for each in findings if each.sentence == sentence)

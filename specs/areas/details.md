@@ -89,9 +89,10 @@ Clicking, keys, saving and refusing are the same as everywhere: area "Editing in
 | LCS-05 | A license is recognized by its short or its long name, ignoring case, spaces and hyphens. | Must |
 | LCS-07 | If a Creative Commons license has no version, the link leads to the current one, with the note "Version not stated; the link shows the current version.". | Must |
 | LCS-08 | The Standard Digital File License is different at every foundry. Instead of a link, it has the note "Terms set by the foundry; see the model's source page.". | Must |
-| LCS-10 | A recognized license has a button, which is a link like its name: the official one of Creative Commons, or for the Standard Digital File License one of 3D Butler in the same style. | Should |
+| LCS-10 | A recognized license has a button, which is a link like its name: the official one of Creative Commons, for the Standard Digital File License one of 3D Butler in the same style, or the logo of the MakerWorld Exclusive License (LCS-15). | Should |
 | LCS-12 | The button of the Standard Digital File License shows the initial of the foundry: the first letter or digit in the host of the first source link, without "www.". The circle is empty if there is no source link or if this is none of A to Z and 0 to 9. | Should |
 | LCS-14 | The button is to the right of creator and license, behind the longer of the two, and makes no row higher. A note is below it. For screen readers and keyboard, only the name is a link. | Should |
+| LCS-15 | The MakerWorld Exclusive License has its logo as button, redrawn for 3D Butler. Instead of a link, it has the note "Terms set by MakerWorld; see the model's source page.". | Should |
 
 | Suggested | Also recognized | Link |
 |-----------|-----------------|------|
@@ -104,6 +105,7 @@ Clicking, keys, saving and refusing are the same as everywhere: area "Editing in
 | CC0 1.0 | CC0 | `https://creativecommons.org/publicdomain/zero/1.0/` |
 | Public Domain | | none |
 | Standard Digital File License | SDFL | none |
+| MakerWorld Exclusive License | | none |
 
 The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4.0, and without version.
 
@@ -151,6 +153,7 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 | AC-DET-31 | LCS-10, LCS-12 | Given "CC BY-SA 4.0", then its Creative Commons button leads to the text of the license; that of "Public Domain" has no link. Given "SDFL" and the first source link `https://www.printables.com/model/1`, then the button has a "P"; with `https://ärzte.example/x` or without source link, its circle is empty. |
 | AC-DET-32 | LCS-14 | Given a license with a button, then the row of the license is as high as that of the creator, and a note is below the button. |
 | AC-DET-33 | OWN-01, OWN-03 | Given the creators "own creation", "OwnCreation", "Own creations" and "Own creation by Max", then the first two are own creations, and their pages show the hammer and "Own creation". When the creator is replaced by "Maker Max", the hammer is gone. |
+| AC-DET-34 | LCS-15 | Given "MakerWorld Exclusive License" or "makerworld exclusive license", then the logo is shown as button without link, with the note. |
 
 ## Decisions
 

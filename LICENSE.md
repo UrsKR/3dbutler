@@ -31,6 +31,8 @@ Bundled third-party files keep their own licenses:
 - Creative Commons license buttons: `src/threedbutler/web/static/vendor/cc/`. Not covered by
   the GPL; trademarks of Creative Commons, used under the Creative Commons Trademark Policy
   (https://creativecommons.org/policies/) solely to describe a model's license.
+- The logo of the MakerWorld Exclusive License, redrawn: `src/threedbutler/web/static/vendor/makerworld/`. Not
+  covered by the GPL; it belongs to MakerWorld and is used solely to describe a model's license.
 
 ## GNU General Public License, version 3
 

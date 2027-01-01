@@ -220,7 +220,14 @@ affected spec. Answered questions stay here for traceability.
 | Q-191 | SPEC-042 | Which languages first? | German, besides English. | |
 | Q-192 | SPEC-042 | Default language: system or browser language when supported, else English; or English until chosen? | System or browser language when supported. | |
 | Q-193 | SPEC-042 | Stored values ("Own creation", "auto-adopted"): store English and show translated (A), or store in the chosen language (B)? | A; recognise translations when reading. | |
-| Q-541 | SPEC-019 | Other programmers report that 3MF files of MakerWorld name Creative Commons licenses without "CC", e.g. `BY-NC-SA` (to verify; the files at hand only have the Standard Digital File License). 3D Butler does not recognize this, so the license stays empty. | Read `BY-NC-SA` in such a file as `CC BY-NC-SA`; without a version, the link shows the current one (LCS-07). | |
+| Q-541 | SPEC-019 | Other programmers report that 3MF files of MakerWorld name Creative Commons licenses without "CC", e.g. `BY-NC-SA` (to verify; the files at hand only have the Standard Digital File License). 3D Butler does not recognize this, so the license stays empty. | Read `BY-NC-SA` in such a file as `CC BY-NC-SA`; without a version, the link shows the current one (LCS-07). | OK (user, 2027-01-01). RDM-13 |
+| Q-542 | SPEC-076 | The categories of Printables have other names than those of the user. How are they used? | A category of the library with the same name as the last level comes first; otherwise the path in the PDF. | OK (user, 2026-12-31). PCA-02, PCA-03 |
+| Q-543 | SPEC-076 | And in the list of several folders, where the category of a single row cannot be changed? | Only categories that the library has; otherwise none. | OK (user, 2026-12-31). PCA-06 |
+| Q-544 | SPEC-076 | "Add folder / archive" already proposes the folders above the download. Which proposal wins? | The folders; the PDF is used if they propose nothing. | OK (user, 2026-12-31). PCA-05 |
+| Q-545 | SPEC-077 | Is the title in the README of Thingiverse also proposed for older downloads, where the texts are next to the model files? | Yes, as with the PDF of Printables (RDM-11). | No; such folders were probably tidied by hand (user, 2027-01-01). TDL-03 |
+| Q-546 | SPEC-077 | Do the files of the folder `files` go directly into the folder of the model? | Yes; "files" says nothing, and a sub-folder would become the name of a part. | Yes (user, 2027-01-01). TDL-04 |
+| Q-547 | SPEC-077 | Are the pictures of a download from Thingiverse taken over, and where to? | Yes, into a sub-folder `images` of the model. | OK (user, 2027-01-01). TDL-05 |
+| Q-548 | SPEC-077 | What happens to a download from Thingiverse that the user puts into the library as it is? | It becomes one model with its sub-folders, titled by the folder as today; nothing is moved. | OK (user, 2027-01-01). TDL-07 |
 
 ## Answered
 

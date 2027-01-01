@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .category_paths import Level, WithPath, parse_levels, propose_path, resolve_levels
+from .download_details import read_beside
 from .filetypes import is_ignored, is_model_file, model_types_text
 from .import_details import one_model, title_of
 from .importer import Details, ImportRejected, UploadedFile, import_model, plan_target
@@ -84,7 +85,7 @@ def preview_folder(root: Path, source: Path, title: str | None = None, category:
         source=source, title=title, path=path, files=model_files(source),
         skipped_directories=model_folders(source)[1],
         target=target, levels=[] if group_dir else resolve_levels(root, path),
-        details=one_model(source) if (source / SIDECAR_NAME).is_file() else Details(),
+        details=one_model(source) if (source / SIDECAR_NAME).is_file() else Details(found=read_beside(source)),
     )
 
 
@@ -98,7 +99,7 @@ def import_folder(root: Path, source: Path, title: str | None = None, category: 
     check_source(root, source, whole)
     title, path = values_of(source, title, category)
     uploads = [UploadedFile.from_model(source, f.name) for f in (all_model_files if whole else model_files)(source)]
-    if details is None and (source / SIDECAR_NAME).is_file():
-        details = one_model(source)
+    if details is None:
+        details = one_model(source) if (source / SIDECAR_NAME).is_file() else Details(found=read_beside(source))
     return import_model(root, title, uploads, category="/".join(path), keywords=keywords, group_dir=group_dir,
                         details=details)

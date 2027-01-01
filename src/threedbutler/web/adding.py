@@ -116,18 +116,19 @@ async def known_model(request: Request, web: WebDep, library: LibraryDep):
         return question(web, request, library, [New(str(form.get("title", "")), files, links)])
 
 
-@router.post("/models/new/title")
-async def title_of_files(request: Request):
-    """RDM-11: the title that the chosen PDFs give, for new-model.js; empty if there is none."""
+@router.post("/models/new/found")
+async def found_in_files(request: Request):
+    """RDM-11, RDM-15: the title and the source link that the chosen files give, for new-model.js; empty if there is none."""
     async with request.form() as form:
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
-        return JSONResponse({"title": await run_in_threadpool(lambda: title_in(read(f.filename, f.file) for f in uploads)) or ""})
+        found = await run_in_threadpool(lambda: [read(f.filename, f.file) for f in uploads])
+        return JSONResponse({"title": title_in(found) or "", "link": link_of(found) or ""})
 
 
 @router.post("/models")
 async def create_model(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
-    values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "group")}
+    values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "source_proposed", "group")}
     values["category"] = str(form.get("category", "")).strip()  # DEP-06
     uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
     try:
@@ -141,6 +142,7 @@ async def create_model(request: Request, web: WebDep, library: LibraryDep):
             category=values["category"], description=values["description"],
             keywords=apply_spellings([values["keywords"]], [k for k, _ in library.keyword_counts()]),  # KEY-04a
             source_urls=values["source_urls"].splitlines(),
+            find_link=not values["source_proposed"],  # RDM-15: proposed already, and changed or removed by the user
             group_dir=chosen_group(library, values["group"]))
     except ValueError as error:  # includes ImportRejected
         return new_model_page(web, request, library, 400, str(error), values)
