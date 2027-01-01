@@ -25,6 +25,11 @@ def models(library):
     return sorted(p.parent.relative_to(library).as_posix() for p in library.rglob(SIDECAR))
 
 
+def with_link(folder):
+    (folder / "page.webloc").write_bytes(plistlib.dumps({"URL": ADDRESS}))
+    return folder
+
+
 def add_model(page, base, *files, title=None):
     page.goto(base)
     page.get_by_text("Add", exact=True).click()
@@ -67,8 +72,7 @@ def test_cancel_keeps_everything_and_add_anyway_adds(page, live, tmp_path, schem
 
 def test_the_address_in_a_link_file(page, live, tmp_path):
     """AC-ADD-43 (ADD-52)."""
-    folder = put(tmp_path / "new", "new.stl")
-    (folder / "page.webloc").write_bytes(plistlib.dumps({"URL": ADDRESS}))
+    folder = with_link(put(tmp_path / "new", "new.stl"))
     dialog = add_model(page, live[0], folder / "new.stl", folder / "page.webloc")
     dialog.get_by_role("button", name="Add model").click()
     expect(question(page)).to_contain_text("(same source link)")
@@ -152,9 +156,8 @@ def test_seven_models(page, tmp_path, serve):
     library = tmp_path / "library"
     for number in range(7):
         make_model(library, f"Home/Kitchen/Model {number}", source_urls=[ADDRESS])
-    dialog = add_model(page, serve(library), put(tmp_path / "new", "new.stl") / "new.stl")
-    dialog.get_by_text("More details").click()
-    dialog.get_by_label("Source links").fill(ADDRESS)
+    folder = with_link(put(tmp_path / "new", "new.stl"))
+    dialog = add_model(page, serve(library), folder / "new.stl", folder / "page.webloc")
     dialog.get_by_role("button", name="Add model").click()
     expect(question(page).get_by_role("link")).to_have_count(5)
     expect(question(page)).to_contain_text("and 2 more")
@@ -164,7 +167,7 @@ def test_seven_models(page, tmp_path, serve):
 @pytest.mark.parametrize(("name", "data"), [("About.PDF", printables(page=ADDRESS + "-pen-tray")),
                                             ("README.txt", readme(link=ADDRESS + "-pen-tray"))])
 def test_the_link_in_a_file_of_the_download_is_compared(page, tmp_path, serve, name, data):
-    """AC-RDM-9 (RDM-10)."""
+    """AC-ADD-71 (RDM-10)."""
     library = tmp_path / "library"
     make_model(library, "Home/Kitchen/Lid rack", id=RACK, files=("lid.stl",), source_urls=[ADDRESS + "-pen-tray"])
     folder = put(tmp_path / "new", "tray.stl")

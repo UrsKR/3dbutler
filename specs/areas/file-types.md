@@ -150,7 +150,7 @@ ZIP-22). This section is about looking into them.
 - Converting files, or noting which file was made from which.
 - 3D view of STEP, OpenSCAD, FreeCAD and Fusion files; the paths of the nozzle in G-code.
 - Sending files to a printer, or choosing the slicer in 3D Butler.
-- Contents of README and license files: SPEC-019 (roadmap). Lychee files: SPEC-024
+- Contents of README and license files: area "Adding and importing", RDM-01 to RDM-14. Lychee files: SPEC-024
   (deferred).
 
 ## Open questions

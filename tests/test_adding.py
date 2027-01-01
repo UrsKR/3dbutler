@@ -69,7 +69,7 @@ def leftover(library):
 
 
 def add_model(web, *files, title="Clip", category="Home"):
-    return web.post("/models", data={"title": title, "category": category, "description": "typed before"},
+    return web.post("/models", data={"title": title, "category": category},
                     files=[("files", (name, STL_BYTES)) for name in files])
 
 

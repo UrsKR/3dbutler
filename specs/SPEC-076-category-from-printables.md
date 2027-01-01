@@ -1,8 +1,8 @@
 # SPEC-076: Category from the PDF of Printables
 
-- Status: Approved (user, 2027-01-01); roadmap step 34, to be built after step 30
+- Status: Approved (user, 2027-01-01); roadmap step 34
 - Owner: (user)
-- Related: SPEC-019 (RDM-01, RDM-11); areas "Adding and importing" (ADD-64, DEP-11, DEP-12, DLG-23), "Categories" (CAT-09, DEP-06, DEP-13)
+- Related: areas "Adding and importing" (RDM-01, RDM-11, ADD-64, DEP-11, DEP-12, DLG-23), "Categories" (CAT-09, DEP-06, DEP-13)
 
 ## Purpose
 

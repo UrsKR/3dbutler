@@ -33,7 +33,7 @@
         <ul>
           <li>New models get their creator, source link, license and a short description from the files that Thingiverse, Printables and MakerWorld put into a download</li>
           <li>The title of a download from Printables or MakerWorld is taken from its files</li>
-          <li>"Add model" shows the source link that it found in the chosen files</li>
+          <li>"Add model" only asks for files, title and category; everything else can be changed on the page of the model</li>
           <li>The MakerWorld Exclusive License is shown with its logo</li>
         </ul>
       </description>

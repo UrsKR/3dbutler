@@ -10,7 +10,6 @@ from ..category_paths import parse_levels
 from ..download_details import link_of, read, title_in
 from ..filetypes import FILE_TYPES, is_model_file
 from ..importer import UploadedFile, import_model, plan_target, refuse_records
-from ..keywords import apply_spellings
 from ..known_models import KnownModels, New
 from ..library import Library
 from ..linkfiles import is_link_file, link_in
@@ -108,27 +107,25 @@ async def known_model(request: Request, web: WebDep, library: LibraryDep):
     """ADD-55, RDM-10: only the names and sizes of the files are sent, and those that can hold a link themselves."""
     async with request.form() as form:
         files = filter(None, (named_file(str(text)) for text in form.getlist("file")))
-        links = str(form.get("source_urls", "")).splitlines()
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
-        links += [link_in(f.filename, await f.read()) or "" for f in uploads if is_link_file(f.filename)]
+        links = [link_in(f.filename, await f.read()) or "" for f in uploads if is_link_file(f.filename)]
         if not any(link.strip() for link in links):
             links = [await run_in_threadpool(lambda: link_of(read(f.filename, f.file) for f in uploads)) or ""]
         return question(web, request, library, [New(str(form.get("title", "")), files, links)])
 
 
-@router.post("/models/new/found")
-async def found_in_files(request: Request):
-    """RDM-11, RDM-15: the title and the source link that the chosen files give, for new-model.js; empty if there is none."""
+@router.post("/models/new/title")
+async def title_of_files(request: Request):
+    """RDM-11: the title that the chosen files give, for new-model.js; empty if there is none."""
     async with request.form() as form:
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
-        found = await run_in_threadpool(lambda: [read(f.filename, f.file) for f in uploads])
-        return JSONResponse({"title": title_in(found) or "", "link": link_of(found) or ""})
+        return JSONResponse({"title": await run_in_threadpool(lambda: title_in(read(f.filename, f.file) for f in uploads)) or ""})
 
 
 @router.post("/models")
 async def create_model(request: Request, web: WebDep, library: LibraryDep):
     form = await request.form()
-    values = {k: str(form.get(k, "")) for k in ("title", "keywords", "description", "source_urls", "source_proposed", "group")}
+    values = {k: str(form.get(k, "")) for k in ("title", "group")}
     values["category"] = str(form.get("category", "")).strip()  # DEP-06
     uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
     try:
@@ -139,11 +136,7 @@ async def create_model(request: Request, web: WebDep, library: LibraryDep):
         model_dir = await run_in_threadpool(
             import_model, library.root, values["title"],
             [UploadedFile(f.filename, f.file) for f in uploads],
-            category=values["category"], description=values["description"],
-            keywords=apply_spellings([values["keywords"]], [k for k, _ in library.keyword_counts()]),  # KEY-04a
-            source_urls=values["source_urls"].splitlines(),
-            find_link=not values["source_proposed"],  # RDM-15: proposed already, and changed or removed by the user
-            group_dir=chosen_group(library, values["group"]))
+            category=values["category"], group_dir=chosen_group(library, values["group"]))
     except ValueError as error:  # includes ImportRejected
         return new_model_page(web, request, library, 400, str(error), values)
     except OSError as error:  # e.g. a full disk; nothing remains (ADD-45)

@@ -5,7 +5,7 @@ import json
 import re
 
 import pytest
-from conftest import STL_BYTES, client_for, make_group, make_model, put, sidecar, snapshot
+from conftest import client_for, make_group, make_model, put, sidecar, snapshot
 
 from threedbutler import keywords
 from threedbutler.editing import change_keywords, fingerprint
@@ -148,14 +148,6 @@ def test_details_page_shows_keywords_only_as_chips(rack_client):
     """TRL-05."""
     page = rack_client.get(f"/models/{ID}").text
     assert 'class="chip keyword"' in page and "category\"" not in "".join(re.findall(r'class="chip [^"]*"', page))
-
-
-def test_a_new_model_uses_the_spelling_of_the_library(web, library):
-    """AC-KEY-17, KEY-04a."""
-    make_model(library, "A", keywords=["desk"])
-    answer = web.post("/models", data={"title": "New", "keywords": "DESK, wall,Wall"}, files={"files": ("n.stl", STL_BYTES)})
-    assert answer.status_code == 303
-    assert stored(library, "New") == ["desk", "wall"]
 
 
 def test_keywords_typed_by_hand_are_cleaned_when_read(web, library):

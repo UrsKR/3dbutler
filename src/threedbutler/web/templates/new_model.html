@@ -29,21 +29,6 @@
     {{ path_field(values.category) }}{{ path_choices(category_paths) }}
     {% endif %}
 
-    <details class="more-fields"{% if values.keywords or values.source_urls or values.description %} open{% endif %}>{# DLG-20 #}
-      <summary>More details</summary>
-      <div class="form">
-        <label for="keywords">Keywords</label>
-        <input id="keywords" name="keywords" value="{{ values.keywords }}" placeholder="desk, cable">
-
-        <label for="source_urls">Source links</label>
-        <input type="hidden" name="source_proposed" value="{{ values.source_proposed }}">{# RDM-15: new-model.js #}
-        <textarea id="source_urls" name="source_urls" rows="2" placeholder="One link per line">{{ values.source_urls }}</textarea>
-
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="4">{{ values.description }}</textarea>
-      </div>
-    </details>
-
     <div class="buttons decide">
       {% if group %}{{ back_to_choice(group) }}{% endif %}
       <a class="button" href="{{ '/groups/' ~ group if group else '/' }}" data-cancel>Cancel</a>

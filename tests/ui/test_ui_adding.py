@@ -5,7 +5,7 @@ import json
 import pytest
 from browser import shot
 from conftest import STL_BYTES, make_group, make_model, put
-from downloads import PAGE, makerworld, printables
+from downloads import makerworld, printables
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.ui
@@ -127,7 +127,7 @@ def test_files_give_the_title_and_the_key_creates(page, live_shelf, downloads):
     url, library = live_shelf
     dialog = open_new(page, url)
     expect(dialog.locator("[data-fixed-group]")).to_have_count(0)
-    expect(dialog.get_by_label("Keywords")).to_be_hidden()
+    expect(dialog.locator("details")).to_have_count(0)
     shot(page, "empty")
     dialog.get_by_label("Files", exact=True).set_input_files([downloads / "readme.txt", downloads / "cable_clip.stl"])
     expect(dialog.get_by_label("Title")).to_have_value("cable_clip")
@@ -299,7 +299,7 @@ def printables_folder(tmp_path):
 
 
 def test_the_title_in_a_pdf_of_printables(page, live_shelf, printables_folder):
-    """AC-RDM-10 (RDM-11): for files that are chosen and for a folder that is dropped."""
+    """AC-ADD-72 (RDM-11): for files that are chosen and for a folder that is dropped."""
     title = "Pen Tray (with a Lid)"
     dialog = open_new(page, live_shelf[0])
     dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
@@ -310,62 +310,23 @@ def test_the_title_in_a_pdf_of_printables(page, live_shelf, printables_folder):
 
 
 def test_the_title_in_a_3mf_file_of_makerworld(page, live_shelf, tmp_path):
-    """AC-RDM-12 (RDM-11)."""
+    """AC-ADD-74 (RDM-11)."""
     (tmp_path / "Pen+Tray.3mf").write_bytes(makerworld(Title="Pen Tray V2"))
     dialog = open_new(page, live_shelf[0])
     dialog.get_by_label("Files", exact=True).set_input_files(tmp_path / "Pen+Tray.3mf")
     expect(dialog.get_by_label("Title")).to_have_value("Pen Tray V2")
 
 
-def test_the_source_link_is_proposed(page, live_shelf, tmp_path, printables_folder, downloads):
-    """AC-RDM-13 (RDM-15)."""
-    site = "https://makerworld.com"
-    (tmp_path / "tray.3mf").write_bytes(makerworld())
-    (tmp_path / "page.url").write_text("[InternetShortcut]\nURL=https://a.example/1\n", encoding="utf-8")
-    dialog = open_new(page, live_shelf[0])
-    files, links = dialog.get_by_label("Files", exact=True), dialog.get_by_label("Source links")
-    expect(links).to_be_hidden()
-    files.set_input_files(tmp_path / "tray.3mf")
-    expect(links).to_be_visible()
-    expect(links).to_have_value(site)
-    shot(page, "source-link")
-    files.set_input_files(list(printables_folder.iterdir()))
-    expect(links).to_have_value(PAGE)
-    files.set_input_files(downloads / "cable_clip.stl")
-    expect(links).to_have_value("")
-    with page.expect_response("**/models/new/found"):
-        files.set_input_files([tmp_path / "tray.3mf", tmp_path / "page.url"])
-    page.wait_for_timeout(200)
-    expect(links).to_have_value("")
-    links.fill("https://b.example/2")
-    with page.expect_response("**/models/new/found"):
-        files.set_input_files(tmp_path / "tray.3mf")
-    page.wait_for_timeout(200)
-    expect(links).to_have_value("https://b.example/2")
-
-
-def test_a_removed_source_link(page, live_shelf, tmp_path):
-    """AC-RDM-13 (RDM-15)."""
-    (tmp_path / "tray.3mf").write_bytes(makerworld())
-    dialog = open_new(page, live_shelf[0])
-    dialog.get_by_label("Files", exact=True).set_input_files(tmp_path / "tray.3mf")
-    expect(dialog.get_by_label("Source links")).to_have_value("https://makerworld.com")
-    dialog.get_by_label("Source links").fill("")
-    dialog.get_by_role("button", name="Add model").click()
-    expect(page.locator('dd[data-field="license"]')).to_contain_text("Standard Digital File License")
-    expect(page.locator('dd[data-field="source_urls"]')).not_to_contain_text("makerworld.com")
-
-
 def test_a_typed_title_stays_with_a_pdf_of_printables(page, live_shelf, printables_folder):
-    """AC-RDM-10 (RDM-11): also if it is typed while the PDF is read."""
+    """AC-ADD-72 (RDM-11): also if it is typed while the PDF is read."""
     dialog = open_new(page, live_shelf[0])
     waiting = []
-    page.route("**/models/new/found", lambda route: waiting.append(route))
-    with page.expect_request("**/models/new/found"):
+    page.route("**/models/new/title", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/title"):
         dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
     expect(dialog.get_by_label("Title")).to_have_value("tray")
     dialog.get_by_label("Title").fill("Mine")
-    with page.expect_response("**/models/new/found"):
+    with page.expect_response("**/models/new/title"):
         waiting[0].continue_()
     page.wait_for_timeout(200)
     expect(dialog.get_by_label("Title")).to_have_value("Mine")
@@ -375,11 +336,11 @@ def test_other_files_chosen_while_the_pdf_is_read(page, live_shelf, printables_f
     """RDM-11: the late answer does not count for them."""
     dialog = open_new(page, live_shelf[0])
     waiting = []
-    page.route("**/models/new/found", lambda route: waiting.append(route))
-    with page.expect_request("**/models/new/found"):
+    page.route("**/models/new/title", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/title"):
         dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
     dialog.get_by_label("Files", exact=True).set_input_files(downloads / "cable_clip.stl")
-    with page.expect_response("**/models/new/found"):
+    with page.expect_response("**/models/new/title"):
         waiting[0].continue_()
     page.wait_for_timeout(200)
     expect(dialog.get_by_label("Title")).to_have_value("cable_clip")
@@ -411,13 +372,12 @@ def test_drop_a_folder(page, live_shelf, downloads):
     drop(page, [folder], *middle(dialog))
     expect(dialog.locator("[data-chosen-files]")).to_contain_text("clip.stl")
     assert sorted(chosen(dialog)) == ["clip.stl", "readme.txt"]
-    dialog.get_by_label("Category", exact=True).fill("Home")
-    dialog.get_by_text("More details").click()
-    dialog.get_by_label("Source links").fill("no link")
+    dialog.get_by_label("Category", exact=True).fill("x" * 300)
     page.keyboard.press(CONFIRM)
     expect(dialog.locator(".error")).to_be_visible()
     expect(dialog.get_by_label("Title")).to_have_value("Cable set")
-    dialog.get_by_label("Source links").fill("")
+    dialog.get_by_label("Category", exact=True).fill("Home")
+    expect(dialog.get_by_text("Existing: Home.")).to_be_visible()  # until then, the field counts as wrong
     page.keyboard.press(CONFIRM)
     page.wait_for_url("**/models/*")
     assert {p.name for p in (library / "Home/Cable set").iterdir()} == {"clip.stl", "readme.txt", "3dbutler.json"}

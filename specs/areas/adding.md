@@ -1,11 +1,12 @@
 # Adding and importing
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3, the warning about
-  models that are there already in 1.4.16, ZIP archives in 1.5.2)
+  models that are there already in 1.4.16, ZIP archives in 1.5.2, details from the files of a download in 1.5.6)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063; SPEC-064; SPEC-065
+  SPEC-059 and SPEC-063; SPEC-064; SPEC-065; SPEC-019
 - Based on: what a folder is (`folder-kinds.md`)
-- Related: library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05); keywords (KEY-04a); file types;
+- Related: details pages and licenses (DET-02, DET-06, LCS-05); library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05);
+  keywords (KEY-04a); file types;
   sorting out folders (SPL-02, the list of problems)
 
 ## Purpose
@@ -46,11 +47,10 @@ folder is"; its terms are used here.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| DLG-20 | "Add" > "Add model" opens a dialog. First come the files, then title and category. Keywords, source links and description are in the closed section "More details". | Must |
-| DLG-21 | The title is proposed from the name of the first model file, without its extension, until the user types one. | Must |
+| DLG-20 | "Add" > "Add model" opens a dialog. It asks for the files, the title and the category, and for nothing else. | Must |
+| DLG-21 | The title is proposed from the name of the first model file, without its extension, or from the files of a download (RDM-11), until the user types one. | Must |
 | DLG-25 | Files can be chosen or dropped anywhere on the dialog. They replace those chosen before. If there are several, the first ten are named. | Must |
 | DLG-26 | A dropped folder without sub-folders counts as its files, and its name is proposed as the title. Refused with a hint to "Add folder / archive" are a folder with sub-folders or with details, several folders, and a folder together with files. Files of 3D Butler itself (`3dbutler.json`, `3dbutler-group.json`, `3dbutler-ignore.json`) are refused with this hint, too, when they are chosen. | Must |
-| ADD-12 | A source link that is no `http` or `https` address is refused and named. | Should |
 | DLG-37 | A link leads to "Add folder / archive"; a group is kept. | Should |
 
 ### Add folder
@@ -61,7 +61,7 @@ folder is"; its terms are used here.
 | ADD-48 | What follows depends on the folder: a single model (DLG-31), an unclear folder (CLN-18), or a folder that holds several folders with models (ADD-21). | Must |
 | ADD-46 | Refused with the reason are: a folder that does not exist or cannot be read, one without model files at any depth, the library folder, a folder in it, and a folder that contains it. | Must |
 | DLG-31 | For a single model, the dialog shows title and category, the files in a closed section, and what will not be taken over. | Must |
-| DEP-12 | The title is proposed from the name of the folder. The category is proposed from the folders above it, up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
+| DEP-12 | The title is proposed from the name of the folder, or from the files of a download (RDM-11). The category is proposed from the folders above it, up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
 | SUB-08 | Sub-folders are copied with their files, at any depth. | Must |
 | CLN-16 | What is ignored in the source (CLN-06) is not copied, and "Not imported" names it. | Must |
 
@@ -123,6 +123,25 @@ folder is"; its terms are used here.
 | CLN-23 | If the answer combines or divides details, the rules of area "What a folder is" apply (CLN-07, CLN-31, SPL-07). Nobody is asked where models that become one differ in description, creator or license: this detail is left empty. | Must |
 | CLN-24 | The user is told before the import which folders bring details along, and before and after it which details are not taken over. If a record cannot be read, the folder is imported without its details. | Must |
 
+### Details from the files of a download
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| RDM-01 | 3D Butler finds creator, source link, license and the first sentence in the files that Thingiverse, Printables and MakerWorld put into a download, if they have the form described in the technical notes. | Must |
+| RDM-02 | When a model is added or adopted, its empty fields are filled with what was found, without asking. This applies wherever link files are read as well (ADD-06). | Must |
+| RDM-03 | Models that have a record already are left as they are: neither a start nor a rescan fills their fields, nor does adding files to them. | Must |
+| RDM-04 | The description is the first full sentence, followed by a new line with "(from README.txt)", with the name of the file. A sentence ends with ".", "!" or "?" or with the summary. If there is none, the description stays empty. | Must |
+| RDM-05 | What the user or a record has entered is never overwritten. | Must |
+| RDM-06 | If files of a model contradict each other, e.g. two 3MF files of different creators, this field stays empty. | Must |
+| RDM-07 | A link is only used if it is a complete `http` or `https` address (DET-06), a license only if 3D Butler recognizes it (LCS-05), except for that of a 3MF file from MakerWorld (RDM-13). A file that cannot be read or has another form is no problem; nothing is found in it. | Must |
+| RDM-08 | The files themselves are never changed. | Must |
+| RDM-09 | The source link of a 3MF file from MakerWorld is `https://makerworld.com`, since the file does not name the page of the model. | Must |
+| RDM-10 | A source link that was found counts when a new model is compared with the library (ADD-52). An address that only names a website, such as `https://makerworld.com`, never counts; otherwise, all models from there would seem to be the same. | Must |
+| RDM-11 | When files with a PDF of Printables or a 3MF file of MakerWorld are added or imported, the title in this file is the proposed title, in place of the name of the folder or model file. The title field shows it, and the user can change it. This applies to "Add model", to "Add folder / archive" and to each folder in its list. The title in a record (CLN-17) or typed by the user stays; if such files contradict each other, the proposal is as without them. | Must |
+| RDM-12 | If the folder of a model is called `files` (ignoring case), the `README.txt` and `LICENSE.txt` of Thingiverse directly beside this folder count as well, since this is how a download from there looks. If several models are made of `files`, they count for each. | Must |
+| RDM-13 | The license of a 3MF file from MakerWorld is taken over as it is written there, also if 3D Butler does not recognize it; it is then shown as text (LCS-01). A Creative Commons license without "CC", e.g. `BY-NC-SA`, becomes "CC BY-NC-SA". | Must |
+| RDM-14 | Headings in the description of MakerWorld do not count as part of a sentence, unless there is nothing else. | Must |
+
 ## Acceptance criteria
 
 | ID | For | Given / When / Then |
@@ -135,7 +154,6 @@ folder is"; its terms are used here.
 | AC-ADD-06 | ADD-13, DLG-24 | Given only `readme.pdf` is chosen, when the model is to be added, then it is refused, and the file, title and category are still there. |
 | AC-ADD-07 | DLG-21 | When `readme.txt` and `cable_clip.stl` are chosen, then the title is "cable_clip". A title that the user has typed stays. |
 | AC-ADD-08 | DLG-25, DLG-26 | When `cable_clip.stl` is dropped on the dialog, then it is chosen. When the folder "Cable set" with `clip.stl`, `readme.txt` and a hidden file is dropped, then the two files are chosen and the title is "Cable set". With a sub-folder, it is refused with the hint. |
-| AC-ADD-09 | ADD-12 | Given the source link `ftp://example.org/x`, then the model is refused, and the message names the link. |
 | AC-ADD-10 | ADD-40, DLG-31, ADD-11 | Given `Home/Kitchen/Lid rack/` in Downloads with `lid.stl`, `lid.FCStd` and `photo.jpg`, when it is chosen in "Add folder / archive", then the dialog proposes "Lid rack" in Home / Kitchen. When the user confirms, then `Home/Kitchen/Lid rack/` holds the three files and a record. When the user cancels instead, nothing is changed. |
 | AC-ADD-11 | DLG-33 | Given `Home/Lid rack/`, when "Lid rack" is to be added in Home, then the hint names "Lid rack (2)". When the title is changed to "Lid holder", the hint disappears. |
 | AC-ADD-12 | DEP-12 | The proposed category for `Lid rack/` is Printables / Home / Kitchen in `Downloads/Printables/Home/Kitchen/`, Home / Kitchen in `Documents/3D Models/Home/Kitchen/`, and empty directly in `Downloads/`. |
@@ -174,7 +192,7 @@ link `https://www.printables.com/model/1`.
 | ID | For | Given / When / Then |
 |----|-----|---------------------|
 | AC-ADD-42 | ADD-51, ADD-55 | Given a folder "Pot holder" with `extra.stl` and the same `lid.stl`, when it is to be added, then the question names "Lid rack", Home / Kitchen and `lid.stl`, and nothing has been copied. With a `lid.stl` of another size, or with only `photo.jpg` the same, there is no question. Given a model there with the single file `hook.stl`, when a folder with five files, one of them the same `hook.stl`, is to be added, then the question names that model. |
-| AC-ADD-43 | ADD-52 | Given `new.stl` and a `.webloc` file with the address of "Lid rack", when they are chosen in "Add model", then the question names the same source link. The same goes for the address typed under "More details", and for `http://printables.com/model/1/#files`, but not for `https://www.printables.com/model/1?x=2`. |
+| AC-ADD-43 | ADD-52 | Given `new.stl` and a `.webloc` file with the address of "Lid rack", when they are chosen in "Add model", then the question names the same source link. The same goes for `http://printables.com/model/1/#files`, but not for `https://www.printables.com/model/1?x=2`. |
 | AC-ADD-44 | ADD-53 | Given `new.stl` with the title "lid RACK", when it is to be added in Workshop, then the question names the same title. The same goes for Home / Kitchen. |
 | AC-ADD-45 | ADD-56 | Given the question in "Add model", when "Cancel" is chosen, then the files, the title and the category are still there and the library is unchanged. When "Add anyway" is chosen, then the model is added. |
 | AC-ADD-46 | ADD-57 | When the link in the question is followed, then the page of "Lid rack" opens in a new tab, as the note or icon next to the link says, and the dialog still has everything that was entered. |
@@ -200,6 +218,23 @@ ZIP archives:
 | AC-ADD-61 | ADD-70 | Given only `Hook.zip` is chosen in "Add model", then it is refused with a link to "Add folder / archive". With `hook.stl`, both are copied. When `Hook.zip` is added in "Edit files" of a model, then it is copied as it is. |
 | AC-ADD-62 | ADD-71 | Given an archive with 600 MB when unpacked, when it is chosen, then nothing is unpacked, and the dialog names this size and the free room. After "Unpack", everything goes on as usual; after "Cancel", nothing is left. An archive with 400 MB is unpacked at once. |
 
+Details from the files of a download:
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-ADD-63 | RDM-01, RDM-02, RDM-04 | Given "Pen Tray" with `README.txt` "Pen Tray by Maker Max on Thingiverse: https://www.thingiverse.com/thing:1", "Summary:", "A tray for pens. It has two parts." and `LICENSE.txt` "... licensed under Creative Commons - Attribution", when it is added, then creator, source link and license are filled, and the description is "A tray for pens." and, on a new line, "(from README.txt)". |
+| AC-ADD-64 | RDM-01 | Given a PDF of Printables, also with another name, then creator, link of the model and "CC BY-NC-SA 4.0" are found. |
+| AC-ADD-65 | RDM-01, RDM-09 | Given a 3MF file of MakerWorld, then creator and license are found, and the source link is `https://makerworld.com`. Given a 3MF file without the entries of MakerWorld, then nothing is found. |
+| AC-ADD-66 | RDM-02, RDM-05 | Given a folder with such a PDF, when it is added with "Add model", with "Add folder / archive" or by a rescan, then the fields are filled. Given the folder has a record with the creator "Max", then this stays. |
+| AC-ADD-67 | RDM-01 | Given the title "Tray by the window", then the creator is what follows the last " by ". |
+| AC-ADD-68 | RDM-06 | Given two 3MF files of MakerWorld with different creators and the same license, then the creator stays empty, and the license is filled. |
+| AC-ADD-69 | RDM-07 | Given another PDF, a damaged PDF, a README with other text or the link `javascript:alert(1)`, then nothing is found there, and the model is added as usual. |
+| AC-ADD-70 | RDM-03 | Given a model of the library with empty fields and a PDF of Printables, when 3D Butler is started, the library is rescanned or a file is added to the model, then its record is unchanged. |
+| AC-ADD-71 | RDM-10 | Given a model from MakerWorld in the library, when another one from there is added, then there is no question whether it is in the library already. Given a model with the link of a PDF of Printables in the library, when a folder with the same PDF is added, then the question names it. |
+| AC-ADD-72 | RDM-11 | Given a folder `77-pen-tray_model_files` with `tray.stl` and a PDF of Printables with the title "Pen Tray (with a Lid)", when it is chosen in "Add folder / archive", also as a ZIP archive, or its files are chosen or dropped in "Add model", then the title field shows "Pen Tray (with a Lid)", and the model gets this title. In the list, the row has it as well. A title that the user has typed stays, and so does that of a record. |
+| AC-ADD-73 | RDM-12 | Given a folder "Pen Tray" with `README.txt`, `LICENSE.txt`, `images/` and `files/tray.stl`, when it is imported, also as a ZIP archive or as several models, or is adopted by a rescan, then the model has the creator, source link, license and description of these files. Given the folder is called `parts` instead of `files`, then it has none of them. |
+| AC-ADD-74 | RDM-11, RDM-13, RDM-14 | Given a 3MF file of MakerWorld with the title "Pen Tray V2", the license "MakerWorld Exclusive License" and a description with the heading "About" and the text "A tray for pens.", when it is chosen in "Add model" or its folder in "Add folder / archive", then the title field shows "Pen Tray V2", and the model gets this license and the description "A tray for pens." Given the license `BY-NC-SA`, then it gets "CC BY-NC-SA". |
+
 ## Technical notes
 
 - An archive is unpacked into the folder for data that can be made again (LIB-09). From then on, the code for folders does the work.
@@ -210,6 +245,36 @@ ZIP archives:
   in the way.
 - Python's `extractall` keeps all files inside the target folder (checked with `../` and absolute paths), but it neither keeps dates nor
   replaces characters. So the files are written one by one.
+- PDFs are read with the library pypdf (BSD license, only Python). Files from outside are not trusted: only files up to a fixed size are
+  read, and every error counts as "nothing found" (RDM-07).
+- When a folder becomes several models, a README, license file or PDF counts for each of them, as a link file does (ADD-06), and a 3MF
+  file only for its own model.
+- If a folder brings a record along, this counts instead of its files, as it does for link files (CLN-17).
+- What is found depends on the form that the websites use today. If they change it, nothing is found any more, but nothing wrong is entered.
+
+### What the files of a download look like
+
+Seen in several downloads of each website (2026-12-30):
+
+| Website | File | Creator | Source link | License | First sentence |
+|---------|------|---------|-------------|---------|----------------|
+| Thingiverse | `README.txt`, `LICENSE.txt` | yes | yes | yes, without version | after "Summary:", often missing |
+| Printables | PDF with the title "Printables PDF" | yes | yes, behind "VIEW IN BROWSER" | yes, as a link to the text of the license | below "Summary" |
+| MakerWorld | in the 3MF file itself | yes | no, only an internal number | yes | in the description, partly behind an advertisement of the creator |
+
+- **Thingiverse:** The first line of `README.txt` is `<title> by <creator> on Thingiverse: <link>`. `LICENSE.txt` is
+  `This thing was created by Thingiverse user <creator>, and is licensed under <license>`, with the long name, which 3D Butler recognizes (LCS-05).
+  Both lie next to two folders, `files` with the model files and `images` with pictures (ZIP archive of 2027-01-01, checked). Where they lie next to the
+  model files, the user has probably tidied the download by hand (user, 2027-01-01); they are read there, too.
+- **Printables:** The file is called `<number>-<title>-<long code>.pdf`, but is recognized by its title in the file, also after renaming.
+  Creator and title are above "VIEW IN BROWSER". Links lead to the page of the model and to the license, e.g.
+  `http://creativecommons.org/licenses/by-nc-sa/4.0/`; for CC0 it is `https://creativecommons.org/share-your-work/public-domain/cc0/`.
+- **MakerWorld:** The entries `Title`, `Designer`, `License` and `Description` are in the `metadata` of the 3MF file. They stay when a slicer saves the file.
+  A file counts as one of MakerWorld if it names the creator and their account (`DesignerUserId`); slicers write these entries, too, but leave at least one
+  of them empty (seen in 98 files, 2026-12-31).
+  Its ZIP archives of STL files hold nothing but these (checked by the user, 2026-12-31).
+
+To verify: how the PDF of Printables shows other licenses than Creative Commons.
 
 ## Decisions
 
@@ -231,8 +296,20 @@ ZIP archives:
 - **The hint about the name of the folder (DLG-33) stays beside the warning.** It appears while typing; the question comes
   afterwards.
 
+- **"Add model" only asks for files, title and category** (user, 2027-01-01). What the files say is filled in without being shown, as in
+  "Add folder / archive"; everything can be changed on the page of the model.
+- **Details from files are filled in without asking, but only for new models** (user, 2026-12-31, Q-534). The name of the file at the end of the
+  description shows where it comes from.
+- **The title in the files of a download becomes the title** (user, 2026-12-31), since folders of Printables have technical names.
+- **MakerWorld gets its website as source link** (user, 2026-12-31, Q-538). It says where the model is from and gives the button of the Standard
+  Digital File License its initial (LCS-12).
+
 ## Out of scope
 
+- Title, pictures and texts of a download from Thingiverse with its folders `files` and `images`: for now, the model is called "files", and
+  the other files are not taken over (SPEC-077).
+- Showing the whole text of a README; "Open" does this (Q-532). The complete legal text of a license (Q-535), the tags of Printables as keywords.
+- Filling the fields of models that are in the library already.
 - A warning about folders that a rescan adopts, since they are in the library already (user, 2026-12-28), about duplicates among
   the models of the library or the folders of one list, and when files are added to a model.
 - ZIP archives inside a chosen folder or in another archive (Q-523): they are treated as other files. Unpacking those that are in the
@@ -243,4 +320,4 @@ ZIP archives:
 
 ## Open questions
 
-None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30) were answered by the user; see `specs/open-questions.md`.
+None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30), Q-532 to Q-538 and Q-541 (2026-12-30 to 2027-01-01) were answered by the user; see `specs/open-questions.md`.

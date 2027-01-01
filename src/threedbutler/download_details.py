@@ -1,4 +1,4 @@
-"""Creator, source link, license and description from the files of a download (RDM-01 to RDM-15): the text files of
+"""Creator, source link, license and description from the files of a download (RDM-01 to RDM-14): the text files of
 Thingiverse, the PDF of Printables, the 3MF files of MakerWorld. Only reads. The files come from outside: whatever cannot
 be read, is too large or has another form says nothing."""
 
@@ -280,12 +280,12 @@ def folder_title(folder: Path) -> str | None:
         return None
 
 
-def fill(record: ModelRecord, findings: Iterable[Finding], with_link: bool = True) -> None:
-    """RDM-02, RDM-05: give what the files say to the empty fields of a new model; the link only with_link (RDM-15)."""
+def fill(record: ModelRecord, findings: Iterable[Finding]) -> None:
+    """RDM-02, RDM-05: give what the files say to the empty fields of a new model."""
     findings = list(findings)
     record.creator_name = record.creator_name or _agreed(each.creator for each in findings)
     record.license = record.license or _agreed(each.license for each in findings)
-    if with_link and not record.source_urls and (link := link_of(findings)):
+    if not record.source_urls and (link := link_of(findings)):
         record.source_urls = [link]
     if not record.description and (sentence := _agreed(each.sentence for each in findings)):
         file = next(each.file for each in findings if each.sentence == sentence)

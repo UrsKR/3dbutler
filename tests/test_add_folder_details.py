@@ -126,7 +126,7 @@ def test_links_deleted_by_the_user_do_not_return(library, old_library):
 
 
 def test_keywords_take_the_spelling_of_the_library(library, old_library):
-    """KEY-04a."""
+    """AC-KEY-17, KEY-04a."""
     run(library, old_library, "Lamp", spelling={"desk": "desk"})
     assert read_sidecar(library / "Desk lamp").keywords == ["light", "desk"]
 

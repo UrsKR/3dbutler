@@ -173,7 +173,7 @@ The six licenses at the top are recognized with the versions 2.0, 2.5, 3.0 and 4
 
 - "Collapse all" and "Expand all" (SPEC-056), and collapsing the own files of a group.
 - A description with formatting (SPEC-030).
-- Recognizing the license in a license file (SPEC-019).
+- Creator, source link, license and description from the files of a download: area "Adding and importing", RDM-01 to RDM-14.
 - The 3D view, choosing the thumbnail and its markers in the file list: area "Previews and thumbnails".
 - What all dialogs have in common, and "How this page works": area "Dialogs, appearance, guidance".
 

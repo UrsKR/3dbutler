@@ -1,4 +1,4 @@
-"""Files as the websites put them into a download, with invented names (SPEC-019)."""
+"""Files as the websites put them into a download, with invented names (RDM-01)."""
 
 import io
 import zipfile

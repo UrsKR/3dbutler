@@ -2,7 +2,7 @@
 
 - Status: In Review; roadmap step 35
 - Owner: (user)
-- Related: SPEC-019 (RDM-01, RDM-11, RDM-12); areas "Adding and importing" (ADD-03, ADD-48, DLG-31, DEP-12), "What a folder is" (CLN-01, CLN-04, CLN-25)
+- Related: areas "Adding and importing" (RDM-01, RDM-11, RDM-12, ADD-03, ADD-48, DLG-31, DEP-12), "What a folder is" (CLN-01, CLN-04, CLN-25)
 
 ## Purpose
 
@@ -16,7 +16,7 @@ ZIP archive of a download of 2027-01-01, also after unpacking; the user expects 
 - The archive is called `<title> - <number>.zip` and has no folder of that name inside.
 - Directly in it are `README.txt`, `LICENSE.txt` and the folders `files` and `images`.
 - `files` holds the model files (here 9 STL and 3MF files), `images` the pictures (here 14).
-- The first line of `README.txt` has the title, the creator and the link (SPEC-019).
+- The first line of `README.txt` has the title, the creator and the link (RDM-01).
 
 To verify: what `files` looks like if the creator has uploaded an archive or other files than models.
 

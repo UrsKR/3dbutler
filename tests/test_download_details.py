@@ -1,4 +1,4 @@
-"""Creator, source link, license and description from the files of a download (SPEC-019)."""
+"""Creator, source link, license and description from the files of a download (specs/areas/adding.md, RDM-01 to RDM-14)."""
 
 import html
 import io
@@ -83,7 +83,7 @@ def test_a_readme_without_a_summary():
 
 
 def test_the_creator_follows_the_last_by():
-    """AC-RDM-5 (RDM-01)."""
+    """AC-ADD-67 (RDM-01)."""
     assert found("README.txt", readme(title="Tray by the window")).creator == "Maker Max"
 
 
@@ -111,7 +111,7 @@ def test_the_first_sentence(summary, sentence):
 # --- Printables -------------------------------------------------------------------------------------------------
 
 def test_a_pdf_of_printables_under_any_name():
-    """AC-RDM-2 (RDM-01)."""
+    """AC-ADD-64 (RDM-01)."""
     assert found("About.PDF", printables()) == Finding("Maker Max", PAGE, "CC BY-NC-SA 4.0", PDF_SENTENCE, "About.PDF",
                                                        TITLE)
 
@@ -154,14 +154,14 @@ def test_an_unknown_license_link():
 # --- MakerWorld -------------------------------------------------------------------------------------------------
 
 def test_a_3mf_file_of_makerworld():
-    """AC-RDM-3 (RDM-01, RDM-09)."""
+    """AC-ADD-65 (RDM-01, RDM-09)."""
     assert found("tray.3mf", makerworld()) == Finding("Maker Max", SITE, "Standard Digital File License", "A tray for pens.",
                                                       "tray.3mf")
 
 
 @pytest.mark.parametrize("missing", ["account", "designer"])
 def test_another_3mf_file(missing):
-    """AC-RDM-3: a slicer writes the entries, too, and the account of a user who is signed in, but no creator."""
+    """AC-ADD-65: a slicer writes the entries, too, and the account of a user who is signed in, but no creator."""
     assert found("tray.3mf", makerworld(**{missing: ""})) == NOTHING
 
 
@@ -193,12 +193,12 @@ def test_the_title_of_makerworld():
     ("MakerWorld Exclusive License", "MakerWorld Exclusive License"), ("BY-NC-SA", "CC BY-NC-SA"), ("BY", "CC BY"),
     ("CC BY 4.0", "CC BY 4.0"), ("Some Other Terms", "Some Other Terms"), ("", None)])
 def test_the_license_of_makerworld(written, license):
-    """AC-RDM-12 (RDM-13)."""
+    """AC-ADD-74 (RDM-13)."""
     assert found("a.3mf", makerworld(license=written)).license == license
 
 
 def test_headings_are_no_sentences():
-    """AC-RDM-12 (RDM-14)."""
+    """AC-ADD-74 (RDM-14)."""
     text = "<h2><strong>About</strong></h2><p>A tray for pens. More.</p>"
     assert found("a.3mf", makerworld(description=text)).sentence == "A tray for pens."
     assert found("a.3mf", makerworld(description="<h2>Only this</h2>")).sentence == "Only this"
@@ -227,13 +227,13 @@ def _zip_without_model() -> bytes:
     ("tray.stl", STL_BYTES),
 ])
 def test_other_files_say_nothing(name, data):
-    """AC-RDM-7 (RDM-07)."""
+    """AC-ADD-69 (RDM-07)."""
     assert found(name, data) == NOTHING
 
 
 @pytest.mark.parametrize("link", ["javascript:alert(1)", "https://", "ftp://example.org/x"])
 def test_other_links_say_nothing(link):
-    """AC-RDM-7 (RDM-07)."""
+    """AC-ADD-69 (RDM-07)."""
     assert found("README.txt", readme(link=link)).link is None
 
 
@@ -243,7 +243,7 @@ def test_a_file_that_is_too_large_is_not_read(monkeypatch):
 
 
 def test_damaged_files_do_not_stop_adding(library, tmp_path):
-    """AC-RDM-7."""
+    """AC-ADD-69."""
     source = files(tmp_path / "Tray", a__pdf=b"%PDF-1.7 damaged", b__3mf=b"PK damaged", README__txt=b"Hello.")
     folder = add(library, source)
     assert fields(folder) == EMPTY
@@ -253,7 +253,7 @@ def test_damaged_files_do_not_stop_adding(library, tmp_path):
 # --- adding and adopting (RDM-02 to RDM-06, RDM-08) -------------------------------------------------------------
 
 def test_a_download_of_thingiverse_is_added(library, tmp_path):
-    """AC-RDM-1 (RDM-01, RDM-02, RDM-04, RDM-08)."""
+    """AC-ADD-63 (RDM-01, RDM-02, RDM-04, RDM-08)."""
     source = files(tmp_path / "Tray", README__txt=readme(), LICENSE__txt=license_text())
     folder = add(library, source)
     assert fields(folder) == {"description": "A tray for pens.\n(from README.txt)", "creator_name": "Maker Max",
@@ -262,19 +262,14 @@ def test_a_download_of_thingiverse_is_added(library, tmp_path):
 
 
 def test_add_model_fills_the_empty_fields(http, library):
-    """AC-RDM-4 (RDM-02, RDM-05)."""
-    def send(title, **values):
-        http.post("/models", data={"title": title, "category": "Home", **values},
-                  files=[("files", ("tray.stl", STL_BYTES)), ("files", ("tray.pdf", printables()))])
-        return fields(library / "Home" / title)
-
-    assert send("Empty") == FROM_PDF
-    assert send("Typed", description="Mine", source_urls="https://example.org/tray") == FROM_PDF | {
-        "description": "Mine", "source_urls": ["https://example.org/tray"]}
+    """AC-ADD-66 (RDM-02)."""
+    http.post("/models", data={"title": "Tray", "category": "Home"},
+              files=[("files", ("tray.stl", STL_BYTES)), ("files", ("tray.pdf", printables()))])
+    assert fields(library / "Home/Tray") == FROM_PDF
 
 
 def test_add_folder_fills_the_empty_fields(http, library, tmp_path):
-    """AC-RDM-4 (RDM-02)."""
+    """AC-ADD-66 (RDM-02)."""
     source = files(tmp_path / "Tray", tray__pdf=printables())
     before = snapshot(source)
     http.post("/models/import-folder", data={"path": str(source), "previewed": str(source), "title": "Tray", "category": "Home"})
@@ -283,7 +278,7 @@ def test_add_folder_fills_the_empty_fields(http, library, tmp_path):
 
 
 def test_the_record_of_a_folder_counts(library, tmp_path):
-    """AC-RDM-4 (RDM-03, RDM-05): as with link files."""
+    """AC-ADD-66 (RDM-03, RDM-05): as with link files."""
     make_model(tmp_path / "Downloads", "Tray", creator_name="Max")
     files(tmp_path / "Downloads/Tray", tray__pdf=printables())
     import_all(library, tmp_path / "Downloads")
@@ -306,7 +301,7 @@ def test_a_link_file_counts_more_than_the_link_in_a_file(library, tmp_path):
 
 
 def test_a_rescan_fills_the_empty_fields(http, library):
-    """AC-RDM-4 (RDM-02, RDM-08)."""
+    """AC-ADD-66 (RDM-02, RDM-08)."""
     folder = files(library / "Home/Tray", tray__pdf=printables())
     http.post("/rescan", data={"next": "/"})
     assert fields(folder) == FROM_PDF
@@ -314,7 +309,7 @@ def test_a_rescan_fills_the_empty_fields(http, library):
 
 
 def test_files_that_contradict_each_other(library, tmp_path):
-    """AC-RDM-6 (RDM-06)."""
+    """AC-ADD-68 (RDM-06)."""
     source = files(tmp_path / "Tray", a__3mf=makerworld(), b__3mf=makerworld(designer="Jo Example", description="Other."))
     assert fields(add(library, source)) == EMPTY | {"license": "Standard Digital File License", "source_urls": [SITE]}
 
@@ -326,7 +321,7 @@ def test_the_same_sentence_in_two_files_names_the_first(library, tmp_path):
 
 
 def test_models_of_the_library_are_left_as_they_are(config_dir, library):
-    """AC-RDM-8 (RDM-03)."""
+    """AC-ADD-70 (RDM-03)."""
     ident = "0b7f3c1e-5a4d-4c55-9d6e-2f1a0c9b8e19"
     folder = make_model(library, "Home/Tray", id=ident, **EMPTY)
     (folder / "tray.pdf").write_bytes(printables())
@@ -364,7 +359,7 @@ def only_model(library) -> Path:
 
 @pytest.mark.parametrize("name", ["files", "Files"])
 def test_a_download_with_the_folders_of_thingiverse(library, tmp_path, name):
-    """AC-RDM-11 (RDM-12)."""
+    """AC-ADD-73 (RDM-12)."""
     thing(tmp_path / "Downloads/Pen Tray", name)
     import_all(library, tmp_path / "Downloads/Pen Tray")
     assert fields(only_model(library)) == FROM_THING
@@ -379,14 +374,14 @@ def test_the_folder_with_the_model_files_itself(http, library, tmp_path):
 
 
 def test_a_rescan_reads_the_texts_beside_the_folder(http, library):
-    """AC-RDM-11 (RDM-12)."""
+    """AC-ADD-73 (RDM-12)."""
     thing(library / "Pen Tray")
     http.post("/rescan", data={"next": "/"})
     assert fields(only_model(library)) == FROM_THING
 
 
 def test_several_models_from_a_download_of_thingiverse(library, tmp_path):
-    """AC-RDM-11 (RDM-12): imported, and in the library."""
+    """AC-ADD-73 (RDM-12): imported, and in the library."""
     thing(tmp_path / "Downloads/Pen Tray", "files", "cat.stl", "dog.stl")
     import_all(library, tmp_path / "Downloads/Pen Tray", {"files": "several"})
     folder = thing(library / "Pets", "files", "cow.stl", "pig.stl") / "files"
@@ -396,7 +391,7 @@ def test_several_models_from_a_download_of_thingiverse(library, tmp_path):
 
 
 def test_texts_beside_another_folder_do_not_count(library, tmp_path):
-    """AC-RDM-11 (RDM-12); nor does a PDF beside the folder "files"."""
+    """AC-ADD-73 (RDM-12); nor does a PDF beside the folder "files"."""
     thing(tmp_path / "Downloads/Pen Tray", "parts")
     put(tmp_path / "Downloads/Lamp", "files/lamp.stl")
     (tmp_path / "Downloads/Lamp/lamp.pdf").write_bytes(printables())
@@ -440,7 +435,7 @@ def folder_page(http, path):
 
 
 def test_the_title_field_of_add_folder(http, tmp_path):
-    """AC-RDM-10 (RDM-11)."""
+    """AC-ADD-72 (RDM-11)."""
     folder = files(tmp_path / "77-pen-tray_model_files", tray__pdf=printables())
     assert shown_title(folder_page(http, folder)) == TITLE
     with zipfile.ZipFile(tmp_path / "77-pen-tray.zip", "w") as archive:
@@ -460,7 +455,7 @@ def test_the_title_field_of_an_unclear_folder(http, tmp_path):
 
 
 def test_other_titles_count_more_or_as_before(http, tmp_path):
-    """AC-RDM-10 (RDM-11): a record, and PDFs that contradict each other."""
+    """AC-ADD-72 (RDM-11): a record, and PDFs that contradict each other."""
     make_model(tmp_path / "Downloads", "Tray", title="Recorded")
     assert shown_title(folder_page(http, files(tmp_path / "Downloads/Tray", tray__pdf=printables()))) == "Recorded"
     other = printables(title=("Lamp",), page="https://www.printables.com/model/8-lamp")
@@ -468,14 +463,14 @@ def test_other_titles_count_more_or_as_before(http, tmp_path):
 
 
 def test_the_title_field_with_a_file_of_makerworld(http, tmp_path):
-    """AC-RDM-12 (RDM-11)."""
+    """AC-ADD-74 (RDM-11)."""
     data = makerworld(Title="Pen Tray V2")
     assert shown_title(folder_page(http, files(tmp_path / "x+1", a__3mf=data, b__3mf=data))) == "Pen Tray V2"
-    assert http.post("/models/new/found", files=[("files", ("a.3mf", data))]).json() == {"title": "Pen Tray V2", "link": SITE}
+    assert http.post("/models/new/title", files=[("files", ("a.3mf", data))]).json() == {"title": "Pen Tray V2"}
 
 
 def test_the_titles_in_a_list(library, tmp_path):
-    """AC-RDM-10 (RDM-11)."""
+    """AC-ADD-72 (RDM-11)."""
     files(tmp_path / "Downloads/77-pen-tray_model_files", tray__pdf=printables())
     files(tmp_path / "Downloads/Other")
     assert [r.title for r in preview_bulk(library, tmp_path / "Downloads").rows] == [TITLE, "Other"]
@@ -486,26 +481,10 @@ def test_the_titles_in_a_list(library, tmp_path):
 def test_the_title_for_add_model(http):
     """RDM-11: what the page asks when files are chosen."""
     def ask(*uploads):
-        return http.post("/models/new/found", files=[("files", (f"{n}.pdf", data)) for n, data in enumerate(uploads)]).json()
+        return http.post("/models/new/title", files=[("files", (f"{n}.pdf", data)) for n, data in enumerate(uploads)]).json()
 
-    assert ask(printables()) == {"title": TITLE, "link": PAGE}
-    assert ask(b"%PDF damaged") == {"title": "", "link": ""}
-
-
-@pytest.mark.parametrize(("sent", "links"), [
-    ({}, [SITE]), ({"source_proposed": SITE}, []), ({"source_proposed": SITE, "source_urls": SITE}, [SITE]),
-    ({"source_proposed": SITE, "source_urls": "https://a.example/1"}, ["https://a.example/1"])])
-def test_a_removed_source_link_stays_away(http, library, sent, links):
-    """AC-RDM-13 (RDM-15): the other fields are filled all the same."""
-    http.post("/models", data={"title": "Tray", **sent}, files=[("files", ("a.3mf", makerworld()))])
-    record = sidecar(next(library.rglob("Tray")))
-    assert record["source_urls"] == links and record["creator_name"] == "Maker Max"
-
-
-def test_the_proposed_link_after_a_refusal(http):
-    """AC-RDM-13 (RDM-15): the page still knows that the link was removed."""
-    page = http.post("/models", data={"title": "", "source_proposed": SITE}, files=[("files", ("a.3mf", makerworld()))])
-    assert page.status_code == 400 and f'name="source_proposed" value="{SITE}"' in page.text
+    assert ask(printables()) == {"title": TITLE}
+    assert ask(b"%PDF damaged") == {"title": ""}
 
 
 # --- several models from one folder -----------------------------------------------------------------------------
@@ -567,7 +546,7 @@ def asks(http, folder) -> str:
 
 
 def test_a_link_that_was_found_is_compared(http, library, tmp_path):
-    """AC-RDM-9 (RDM-10)."""
+    """AC-ADD-71 (RDM-10)."""
     make_model(library, "Home/Known tray", files=("other.stl",), source_urls=[PAGE])
     http.post("/rescan", data={"next": "/"})
     assert "same source link" in asks(http, files(tmp_path / "Tray", x__pdf=printables()))
@@ -577,14 +556,14 @@ def test_a_link_that_was_found_is_compared(http, library, tmp_path):
 
 
 def test_the_address_of_a_website_is_not_compared(http, library, tmp_path):
-    """AC-RDM-9 (RDM-10)."""
+    """AC-ADD-71 (RDM-10)."""
     make_model(library, "Home/Known tray", files=("other.stl",), source_urls=[SITE])
     http.post("/rescan", data={"next": "/"})
     (tmp_path / "Tray").mkdir()
     (tmp_path / "Tray/new.3mf").write_bytes(makerworld())
     assert asks(http, tmp_path / "Tray") == ""
     for address in (SITE, f"{SITE}/", "http://www.makerworld.com"):
-        assert http.post("/models/new/known", data={"title": "New", "source_urls": address}).text == ""
+        assert http.post("/models/new/known", data={"title": "New"}, files=[("files", ("page.url", f"[InternetShortcut]\nURL={address}\n"))]).text == ""
 
 
 def test_the_question_uses_the_links_the_model_will_have(http, library, tmp_path):
@@ -593,8 +572,8 @@ def test_the_question_uses_the_links_the_model_will_have(http, library, tmp_path
     http.post("/rescan", data={"next": "/"})
     link = b"[InternetShortcut]\nURL=https://example.org/tray\n"
     assert asks(http, files(tmp_path / "Tray", x__pdf=printables(), page__url=link)) == ""
-    assert http.post("/models/new/known", data={"title": "New", "source_urls": "https://example.org/tray"},
-                     files=[("files", ("x.pdf", printables()))]).text == ""
+    assert http.post("/models/new/known", data={"title": "New"},
+                     files=[("files", ("x.pdf", printables())), ("files", ("page.url", link))]).text == ""
 
 
 def test_the_licenses_of_creative_commons():

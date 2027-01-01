@@ -8,7 +8,6 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 30 | Taking over creator, source link, license and a short description from the files of a download |
 | 34 | Proposing a category from the PDF in a download from Printables |
 | 35 | Importing downloads from Thingiverse, with their folders for files and pictures, as one model |
 | 31 | Editing files directly in the file table of the details page |
@@ -63,6 +62,7 @@ These may come later, each after a decision of the user. Smaller ideas are colle
 | 27 | ZIP archives: adding them like folders, showing what is in them with previews, a filter for archives, and unpacking them in the library | 1.5.2 to 1.5.4 |
 | 28 | A lasting hint about models that are not adopted yet | 1.5.5 |
 | 29 | Automatic update of the Homebrew cask with each release | |
+| 30 | Title, creator, source link, license and a short description from the files of a download; "Add model" only asks for files, title and category | 1.5.6 |
 
 The details of the steps, with their sub-steps such as 8c or 20a, are in this file as of the tag `v1.3.0`.
 

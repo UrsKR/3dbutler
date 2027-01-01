@@ -47,7 +47,7 @@
 ## Earlier specs
 
 Until 2026-12-27, there was one spec per build step or feature. Decision records, the open questions and the roadmap still name
-their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-053, SPEC-064, SPEC-065 and SPEC-067 to SPEC-074 only in the history of the repository.
+their numbers. The files are in the tag `v1.3.0`, those of SPEC-019 in its final form, SPEC-047, SPEC-053, SPEC-064, SPEC-065 and SPEC-067 to SPEC-074 only in the history of the repository.
 
 | Earlier spec | Now in |
 |------|-------|
@@ -67,6 +67,7 @@ their numbers. The files are in the tag `v1.3.0`, those of SPEC-047, SPEC-053, S
 | SPEC-016 | [Settings, start, window](areas/settings.md) |
 | SPEC-017 | [Categories](areas/categories.md) |
 | SPEC-018 | [File types](areas/file-types.md); [Overview](areas/overview.md) |
+| SPEC-019 | [Adding and importing](areas/adding.md) |
 | SPEC-020 | [File types](areas/file-types.md); [Previews and thumbnails](areas/previews.md) |
 | SPEC-021 | [File types](areas/file-types.md); [Previews and thumbnails](areas/previews.md) |
 | SPEC-022 | [File types](areas/file-types.md); [Previews and thumbnails](areas/previews.md) |

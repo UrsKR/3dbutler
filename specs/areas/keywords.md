@@ -61,7 +61,7 @@ A category says where a model is stored. Keywords say what else there is to know
 | AC-KEY-14 | KEY-10, KEY-11 | Given 3 models with "auto-adopted", when the user removes it and confirms, then no record has it, it is no longer listed, and the page says that 3 models were changed. When the user cancels, nothing is changed. |
 | AC-KEY-15 | KEY-11 | Given 3 models with "gift", when it is renamed or removed and the record of the second cannot be written, then the first and the third are changed, and the page names the second and the reason. |
 | AC-KEY-16 | KEY-02, KEY-06 | When "gift" is renamed to "gift, wall", then nothing is changed, and the panel says that a keyword cannot contain a comma (AC-EDT-09). |
-| AC-KEY-17 | KEY-04a | Given "desk" is used in the library, when a new model is added with "DESK", then its record says "desk". |
+| AC-KEY-17 | KEY-04a | Given "desk" is used in the library, when a folder whose record has "DESK" is imported, then the record of the new model says "desk". |
 | AC-KEY-18 | KEY-03 | Given a record with "Desk", "desk" and " a  b " typed by hand, then the model has "Desk" and "a b", counts once for "Desk", and "a b" can be renamed. |
 
 ## Decisions

@@ -45,8 +45,9 @@ def said(response):
     return words(response.text)
 
 
-def about_model(http, *files, title="New", links=(), **values):
-    """What "Add model" asks for these files: (name, size)."""
+def about_model(http, *files, title="New", address=None, **values):
+    """What "Add model" asks for these files: (name, size), and a link file with this address."""
+    links = [("page.webloc", webloc(address))] if address else []
     return said(http.post(MODEL_ASKS, data={"title": title, "file": [json.dumps(f) for f in files], **values},
                           files=[("files", link) for link in links] or None))
 
@@ -119,25 +120,23 @@ def test_composed_and_decomposed_letters_are_the_same(config_dir, library):
     assert "same title" in about_model(http, title="Tu\u0308r")
 
 
-def test_a_link_file_or_a_typed_link_is_named(http):
+def test_the_address_in_a_link_file_is_named(http):
     """AC-ADD-43 (ADD-52)."""
-    expected = "“Lid rack” in Home / Kitchen (same source link)"
-    assert expected in about_model(http, ("new.stl", 5), links=[("page.webloc", webloc(ADDRESS))])
-    assert expected in about_model(http, ("new.stl", 5), source_urls=f"https://example.org/x\n{ADDRESS}")
+    assert "“Lid rack” in Home / Kitchen (same source link)" in about_model(http, ("new.stl", 5), address=ADDRESS)
 
 
 @pytest.mark.parametrize("address", ["http://printables.com/model/1/#files", "https://WWW.Printables.com/model/1",
                                      "https://www.printables.com:443/model/1"])
 def test_other_spellings_of_an_address(http, address):
     """AC-ADD-43 (ADD-52)."""
-    assert "same source link" in about_model(http, source_urls=address)
+    assert "same source link" in about_model(http, address=address)
 
 
 @pytest.mark.parametrize("address", [f"{ADDRESS}?x=2", "https://www.printables.com/model/12", "https://[x", "no link",
                                      "https://www.printables.com:99999/model/1", "https://www.printables.com/MODEL/1"])
 def test_other_addresses(http, address):
     """AC-ADD-43 (ADD-52)."""
-    assert about_model(http, source_urls=address) == ""
+    assert about_model(http, address=address) == ""
 
 
 def test_the_links_of_a_folder(http, tmp_path):
@@ -157,13 +156,13 @@ def test_the_same_title_in_any_category(http):
 
 def test_all_that_is_the_same_is_named(http):
     """ADD-55."""
-    text = about_model(http, ("lid.stl", len(STL_BYTES)), title="Lid rack", source_urls=ADDRESS)
+    text = about_model(http, ("lid.stl", len(STL_BYTES)), title="Lid rack", address=ADDRESS)
     assert "(same file: lid.stl; same source link; same title)" in text
 
 
 def test_nothing_in_common(http, tmp_path):
     """AC-ADD-50 (ADD-26)."""
-    assert about_model(http, ("new.stl", 5), source_urls="https://example.org") == ""
+    assert about_model(http, ("new.stl", 5), address="https://example.org") == ""
     assert about_folder(http, put(tmp_path / "Hook", "hook.stl"), "Hook") == ""
 
 
@@ -225,7 +224,7 @@ def test_five_are_named_those_with_the_same_file_first(config_dir, library):
         make_model(library, f"Model {number}", source_urls=[ADDRESS])
     make_model(library, "Zebra", files=("lid.stl",), source_urls=[ADDRESS])
     http = client_for(config_dir, library)
-    text = about_model(http, ("lid.stl", len(STL_BYTES)), source_urls=ADDRESS)
+    text = about_model(http, ("lid.stl", len(STL_BYTES)), address=ADDRESS)
     assert re.findall("“(.*?)”", text) == ["Zebra", "Model 1", "Model 2", "Model 3", "Model 4"]
     assert "and 2 more" in text
 

@@ -1,4 +1,4 @@
-""""Add model" (specs/areas/adding.md, DLG-20 to DLG-26, ADD-11 to ADD-13)."""
+""""Add model" (specs/areas/adding.md, DLG-20 to DLG-26, ADD-11, ADD-13)."""
 
 import html
 import io
@@ -30,10 +30,6 @@ def shelf_web(config_dir, library):
     return client_for(config_dir, library, follow_redirects=False)
 
 
-def more(page: str) -> str:
-    return re.search(r"<details[^>]*>\s*<summary>More details</summary>.*?</details>", page, re.DOTALL).group()
-
-
 @pytest.fixture
 def configured(config_dir, library):
     save_settings(config_dir, Settings(library, 8765))
@@ -51,8 +47,13 @@ def alert(response):
     return html.unescape(re.search(r'role="alert">(.*?)</p>', response.text, re.DOTALL)[1])
 
 
+def entered(response):
+    """DLG-24: the title and the category in the form that came back."""
+    return tuple(re.search(rf'<input [^>]*name="{name}" value="(.*?)"', response.text)[1] for name in ("title", "category"))
+
+
 def add_model(web, *files, title="Clip", category="Home"):
-    return web.post("/models", data={"title": title, "category": category, "description": "typed before"},
+    return web.post("/models", data={"title": title, "category": category},
                     files=[("files", (name, STL_BYTES)) for name in files])
 
 
@@ -137,13 +138,11 @@ def test_link_files_give_a_new_model_its_source_links(library):
     assert any(p.suffix == ".webloc" for p in model_dir.iterdir())
 
 
-def test_keywords_and_description_are_stored(library):
-    """ADD-12; keyword normalisation KEY-02/KEY-03."""
+def test_keywords_are_stored(library):
+    """Keyword normalisation KEY-02/KEY-03."""
     model_dir = import_model(library, "Clip", [upload("clip.stl")],
-                             keywords=[" desk ", "Desk", "cable  tidy"], description="Notes")
-    data = sidecar(model_dir)
-    assert data["keywords"] == ["desk", "cable tidy"]
-    assert data["description"] == "Notes"
+                             keywords=[" desk ", "Desk", "cable  tidy"])
+    assert sidecar(model_dir)["keywords"] == ["desk", "cable tidy"]
 
 
 def test_uploaded_names_cannot_escape_the_model_directory(library):
@@ -194,22 +193,13 @@ def test_missing_library_root(tmp_path):
 
 # --- the dialog (DLG-20 to DLG-24) --------------------------------------------------------------------------
 
-def test_order_and_more_details(shelf_web):
+def test_only_files_title_and_category(shelf_web):
     """DLG-20."""
     page = shelf_web.get("/models/new").text
     assert page.index('name="files"') < page.index('name="title"') < page.index('name="category"')
-    details = more(page)
-    assert all(f'name="{name}"' in details for name in ("keywords", "source_urls", "description"))
-    assert " open" not in details.split(">")[0]
+    assert not any(f'name="{name}"' in page for name in ("keywords", "source_urls", "description"))
+    assert "More details" not in page
     assert 'name="group"' not in page
-
-
-@pytest.mark.parametrize("name", ["keywords", "source_urls", "description"])
-def test_more_details_open_when_something_is_in_it(shelf_web, name):
-    """DLG-20: nothing that was entered is hidden after a refusal."""
-    response = shelf_web.post("/models", data={"title": "Clip", name: "something"}, files={"files": ("a.txt", b"x")})
-    assert response.status_code == 400
-    assert " open" in more(response.text).split(">")[0]
 
 
 def test_add_model_from_a_group(shelf_web, library):
@@ -250,18 +240,17 @@ def test_new_model_form(configured):
     """DLG-20, OVR-17, OVR-11."""
     assert 'href="/models/new"' in configured.get("/").text
     form = configured.get("/models/new")
-    for field in ("title", "category", "keywords", "description", "source_urls", "files"):  # ADD-11
+    for field in ("title", "category", "files"):  # ADD-11
         assert f'name="{field}"' in form.text
     assert "multiple" in form.text
     assert "<option value=\"Home\">" in form.text or 'value="Home"' in form.text  # existing categories offered
 
 
 def test_import_via_form(configured, library):
-    """DLG-20, ADD-11, ADD-12."""
+    """DLG-20, ADD-11."""
     response = configured.post(
         "/models",
-        data={"title": "Cable Tidy", "category": "Home / Study",
-              "keywords": "desk, cable", "description": "", "source_urls": "https://www.printables.com/model/2\n"},
+        data={"title": "Cable Tidy", "category": "Home / Study"},
         files=[("files", ("tidy.stl", STL_BYTES, "model/stl"))],
         follow_redirects=False)
     assert response.status_code == 303
@@ -293,7 +282,7 @@ def test_add_model_refuses_files_of_3d_butler(web, library, name):
     answer = add_model(web, "clip.stl", name)
     assert answer.status_code == 400
     assert name in alert(answer) and "Add folder" in alert(answer)
-    assert "typed before" in answer.text
+    assert entered(answer) == ("Clip", "Home")
     assert everything(library) == []
 
 
@@ -304,7 +293,7 @@ def test_add_model_says_why_it_failed(web, library, monkeypatch):
     answer = add_model(web, "clip.stl")
     assert answer.status_code == 400
     assert alert(answer) == "The model could not be added: No space left on device"
-    assert "typed before" in answer.text and everything(library) == []
+    assert entered(answer) == ("Clip", "Home") and everything(library) == []
 
 
 @pytest.mark.parametrize("values", [{"title": "x" * 300}, {"category": "Home / " + "y" * 300}])
@@ -312,24 +301,4 @@ def test_a_name_that_is_too_long_is_refused(web, library, values):
     """AC-ADD-33; the reason comes from the system."""
     answer = add_model(web, "clip.stl", **values)
     assert answer.status_code == 400 and alert(answer)
-    assert "typed before" in answer.text and everything(library) == []
-
-
-# --- source links (DET-05b) ---------------------------------------------------------------------------------
-
-def test_import_refuses_typed_non_web_link(library, tmp_path):
-    """AC-ADD-09, ADD-12: refused with a message naming the entry; nothing is created."""
-    stl = tmp_path / "a.stl"
-    stl.write_bytes(STL_BYTES)
-    with stl.open("rb") as stream, pytest.raises(ImportRejected, match="ftp://example.org/x"):
-        import_model(library, "Clip", [UploadedFile("a.stl", stream)], source_urls=["ftp://example.org/x"])
-    assert not any(library.iterdir())
-
-
-def test_import_dialog_refuses_non_web_link(config_dir, library):
-    rack_client = client_for(config_dir, library)
-    response = rack_client.post("/models", data={"title": "Clip", "source_urls": "javascript:alert(1)"},
-                           files={"files": ("a.stl", STL_BYTES)})
-    assert response.status_code == 400
-    assert "javascript:alert(1)" in response.text
-    assert not any(library.iterdir())
+    assert entered(answer) == (values.get("title", "Clip"), values.get("category", "Home")) and everything(library) == []
