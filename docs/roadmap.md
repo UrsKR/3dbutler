@@ -8,9 +8,9 @@ The order can still change; the numbers only name the steps.
 
 | Step | Content |
 |------|---------|
-| 33 | Editing files directly in the file table of the details page |
-| 34 | A finer icon: small sizes, margins on macOS |
-| 35 | Installing and updating with Homebrew on Linux |
+| 33 | Installing and updating with Homebrew on Linux |
+| 34 | Editing files directly in the file table of the details page |
+| 35 | A finer icon: small sizes, margins on macOS |
 | 36 | What a 3MF file says about itself, with its pictures, on the page of the model |
 | 37 | Details of new models from 3MF files of any origin, and links from text files |
 | 38 | Details from files for models that are in the library already, on request |

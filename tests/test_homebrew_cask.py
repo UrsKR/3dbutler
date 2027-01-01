@@ -1,4 +1,4 @@
-"""Entering a release in the Homebrew cask (specs/areas/distribution.md, BRA-01 to BRA-05)."""
+"""Entering a release in the Homebrew cask (specs/areas/distribution.md, BRA-01 to BRA-06)."""
 
 import hashlib
 import subprocess
@@ -9,17 +9,26 @@ from project_files import ROOT, job
 
 SCRIPT = ROOT / ".github" / "scripts" / "update_cask.py"
 IMAGE = b"the disk image"
-CHECKSUM = hashlib.sha256(IMAGE).hexdigest()
+BUNDLE = b"the Flatpak bundle"
+CHECKSUM, BUNDLE_CHECKSUM = (hashlib.sha256(content).hexdigest() for content in (IMAGE, BUNDLE))
 CASK = '''cask "3dbutler" do
   version "1.10.0"
-  sha256 "{old}"
+  sha256 arm:          "{mac}",
+         intel:        "{mac}",
+         x86_64_linux: "{linux}"
 
-  url "https://example.org/v#{{version}}/3D-Butler-#{{version}}.dmg"
+  on_macos do
+    url "https://example.org/v#{{version}}/3D-Butler-#{{version}}.dmg"
+  end
+  on_linux do
+    url "https://example.org/v#{{version}}/3D-Butler-#{{version}}-x86_64.flatpak"
+  end
+
   desc "Butler for version 1.10.0 – and later"
 
   app "3D Butler.app"
 end
-'''.format(old="0" * 64)
+'''.format(mac="0" * 64, linux="1" * 64)
 
 
 @pytest.fixture
@@ -29,11 +38,12 @@ def cask(tmp_path):
     return file
 
 
-def enter(cask, tag, image=IMAGE):
-    dmg = cask.with_name(f"3D-Butler-{tag.removeprefix('v')}.dmg")
-    if image is not None:
-        dmg.write_bytes(image)
-    return subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, str(dmg)],
+def enter(cask, tag, image=IMAGE, bundle=BUNDLE):
+    files = [cask.with_name("3D-Butler.dmg"), cask.with_name("3D-Butler.flatpak")]
+    for file, content in zip(files, (image, bundle), strict=True):
+        if content is not None:
+            file.write_bytes(content)
+    return subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, *map(str, files)],
                           capture_output=True, text=True, check=False, timeout=60)
 
 
@@ -44,11 +54,12 @@ def step(name):
 # --- the script ---------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("version", ["1.10.1", "1.11.0", "2.0.0"])
-def test_only_version_and_checksum_change(cask, version):
-    """AC-DIS-12 (BRA-01)."""
+def test_only_version_and_checksums_change(cask, version):
+    """AC-DIS-12 (BRA-01), SPEC-075 AC-6 (BRA-06): the disk image is the same for both processors of a Mac."""
     result = enter(cask, f"v{version}")
     assert result.returncode == 0 and version in result.stdout
-    expected = CASK.replace('version "1.10.0"', f'version "{version}"').replace("0" * 64, CHECKSUM)
+    expected = CASK.replace('version "1.10.0"', f'version "{version}"')
+    expected = expected.replace("0" * 64, CHECKSUM).replace("1" * 64, BUNDLE_CHECKSUM)
     assert cask.read_bytes() == expected.encode()
 
 
@@ -61,18 +72,20 @@ def test_an_older_version_leaves_the_cask(cask, version):
 
 
 def test_the_same_version_again(cask):
-    """AC-DIS-14 (BRA-04); a disk image that was replaced has another checksum."""
+    """AC-DIS-14 (BRA-04); a file that was replaced has another checksum."""
     assert enter(cask, "v1.10.0").returncode == 0
     entered = cask.read_bytes()
-    assert CHECKSUM.encode() in entered
+    assert CHECKSUM.encode() in entered and BUNDLE_CHECKSUM.encode() in entered
     assert enter(cask, "v1.10.0").returncode == 0 and cask.read_bytes() == entered
 
 
 @pytest.mark.parametrize(("old", "new", "named"), [
     ('  version "1.10.0"\n', "", "version"),
     ('  version "1.10.0"\n', '  version "1.10.0"\n  version "1.9.0"\n', "version"),
-    (f'  sha256 "{"0" * 64}"\n', "  sha256 :no_check\n", "sha256"),
-    (f'  sha256 "{"0" * 64}"\n', f'  sha256 "{"0" * 64}"\n' * 2, "sha256"),
+    ("  sha256 arm: ", "  sha256 :no_check\n  # ", "sha256"),
+    ("  sha256 arm: ", f'  sha256 "{"0" * 64}"\n  sha256 arm: ', "sha256"),
+    (f'         x86_64_linux: "{"1" * 64}"\n', f'         x86_64_linux: "{"1" * 64}",\n         arm64_linux: "{"1" * 64}"\n', "sha256"),
+    (f'         intel:        "{"0" * 64}",\n', "", "sha256"),
 ])
 def test_a_cask_of_another_form_is_refused(cask, old, new, named):
     """AC-DIS-13 (BRA-03)."""
@@ -86,22 +99,24 @@ def test_a_cask_of_another_form_is_refused(cask, old, new, named):
 @pytest.mark.parametrize("tag", ["1.11.0", "v1.11", "v1.11.0-beta1", 'v1.11.0"; system "x', "v1.11.0\n"])
 def test_a_tag_of_another_form_is_refused(cask, tag):
     """BRA-03: nothing from outside gets into the cask unchecked."""
-    result = subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, str(cask)],
+    result = subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, str(cask), str(cask)],
                             capture_output=True, text=True, check=False, timeout=60)
     assert result.returncode == 1 and "::error::" in result.stdout and cask.read_bytes() == CASK.encode()
 
 
-def test_a_missing_disk_image(cask):
-    """BRA-03."""
-    result = enter(cask, "v1.11.0", image=None)
+@pytest.mark.parametrize("missing", ["image", "bundle"])
+def test_a_missing_file(cask, missing):
+    """BRA-03, BRA-06."""
+    result = enter(cask, "v1.11.0", **{missing: None})
     assert result.returncode == 1 and "::error::" in result.stdout and cask.read_bytes() == CASK.encode()
 
 
 # --- the job ------------------------------------------------------------------------------------------------
 
-def test_the_job_follows_the_disk_image_only():
-    """BRA-01, BRA-03: not Windows and Linux; a job of its own, so that a failure leaves the release and it can be repeated."""
-    assert "    needs: macos\n" in job("homebrew")
+def test_the_job_follows_macos_and_linux():
+    """SPEC-075 AC-7 (BRA-06), BRA-03: not without one of them, but without waiting for Windows; a job of its own, so that a
+    failure leaves the release and it can be repeated."""
+    assert "    needs: [macos, linux]\n" in job("homebrew")
     assert "homebrew" not in "".join(job(name) for name in ("version", "macos", "windows", "linux"))
 
 
@@ -128,10 +143,20 @@ def test_a_missing_key_is_named_first():
 
 
 def test_the_cask_is_entered_and_pushed():
-    """BRA-01, BRA-04: no commit without a change."""
+    """BRA-01, BRA-04, BRA-06: no commit without a change."""
     steps = job("homebrew")
+    for file in ("3D-Butler-${TAG#v}.dmg", "3D-Butler-${TAG#v}-x86_64.flatpak"):
+        assert f'--pattern "{file}"' in steps and f'"dist/{file}"' in steps
     order = ["gh release download", "update_cask.py tap/Casks/3dbutler.rb", "git diff --quiet", "git commit", "git push"]
     assert [steps.index(part) for part in order] == sorted(steps.index(part) for part in order)
     assert "github.event.release.tag_name }}" in steps and '"$TAG"' in steps  # as a variable, never in the command itself
     for line in steps.splitlines():
         assert "${{" not in line or ":" in line.split("${{")[0], line
+
+
+def test_the_readme_names_the_command_for_both_systems():
+    """BRW-01, BRW-10."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for system in ("macOS", "Linux"):
+        section = readme.split(f"\n### {system}\n", 1)[1].split("\n### ", 1)[0]
+        assert "brew install --cask urskr/3dbutler/3dbutler" in section, system

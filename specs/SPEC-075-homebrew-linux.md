@@ -1,6 +1,6 @@
 # SPEC-075: Homebrew on Linux
 
-- Status: Approved (user, 2026-12-31); roadmap step 35, to be built after a release has confirmed the automatic update of the cask
+- Status: Approved (user, 2026-12-31); roadmap step 33
 - Owner: (user)
 - Related: area "Distribution and test systems" (APP-01, APP-03, APP-05, APP-08, BRW-01, BRA-01 to BRA-05)
 
@@ -62,6 +62,11 @@ In the section "Linux", in the same form as for macOS:
 - `update_cask.py` and the job `homebrew` change: two files, two checksums, and `needs` for both builds.
 - The test (BRW-09) is a workflow in the tap. It needs no secret.
 - The application does not change, so there is no new version of 3D Butler. The cask for Linux begins with a release that has both files.
+
+- The disk image is the same for Apple and Intel processors, but Homebrew then wants its checksum under both keys. So the checksum for macOS stands
+  in the cask twice, and both are changed together (tried with Homebrew 7.0.25, 2027-01-01).
+- The cask removes an installed Flatpak first and then installs the file. `flatpak install --reinstall` is not enough: Flatpak 1.14, which Ubuntu 24.04
+  has, ignores it for a file and refuses a version that is installed already (read in the source, 2027-01-01).
 
 To verify in the test on GitHub, since there is no Linux computer for development:
 

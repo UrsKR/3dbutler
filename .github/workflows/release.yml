@@ -71,7 +71,7 @@ jobs:
   # fails, the release stays, and it can be repeated alone. By hand: UPDATING.md in the tap.
   homebrew:
     name: Homebrew cask
-    needs: macos
+    needs: [macos, linux]
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     permissions:
@@ -98,14 +98,14 @@ jobs:
           ssh-key: ${{ secrets.HOMEBREW_TAP_KEY }}
           path: tap
 
-      # The file as Homebrew will download it
-      - name: Enter the version and the checksum
+      # The files as Homebrew will download them
+      - name: Enter the version and the checksums
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release download "$TAG" --pattern "3D-Butler-${TAG#v}.dmg" --dir dist
-          python3 .github/scripts/update_cask.py tap/Casks/3dbutler.rb "$TAG" "dist/3D-Butler-${TAG#v}.dmg"
+          gh release download "$TAG" --pattern "3D-Butler-${TAG#v}.dmg" --pattern "3D-Butler-${TAG#v}-x86_64.flatpak" --dir dist
+          python3 .github/scripts/update_cask.py tap/Casks/3dbutler.rb "$TAG" "dist/3D-Butler-${TAG#v}.dmg" "dist/3D-Butler-${TAG#v}-x86_64.flatpak"
 
       - name: Commit the change
         working-directory: tap

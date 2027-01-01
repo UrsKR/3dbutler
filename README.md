@@ -47,10 +47,15 @@ See [docs/roadmap.md](docs/roadmap.md).
 The system needs Microsoft's Edge WebView2 runtime. Should your Windows installation not include it, 3D Butler opens in your browser.
 
 ### Linux
-1. Download `3D-Butler-<version>-x86_64.flatpak`.
-2. Install it for your user account:
+1. Manual
+   * Download `3D-Butler-<version>-x86_64.flatpak`.
+   * Install it for your user account:
+     ```sh
+     flatpak install --user 3D-Butler-<version>-x86_64.flatpak
+     ```
+2. Homebrew (needs Flatpak)
    ```sh
-   flatpak install --user 3D-Butler-<version>-x86_64.flatpak
+   brew install --cask urskr/3dbutler/3dbutler
    ```
 3. Start 3D Butler from the entry "3D Butler" in your applications menu.
 
