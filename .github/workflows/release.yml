@@ -67,11 +67,22 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: gh release upload "$TAG" dist/3D-Butler-*.dmg
 
-  # BRA-01 to BRA-05: the Homebrew cask gets the version and the checksum of the disk image. A job of its own: if it
+  # BRW-09: the cask with this release is tested on Linux before users get it
+  cask-test:
+    name: Homebrew cask test
+    needs: [macos, linux]
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    permissions:
+      contents: read
+    uses: ./.github/workflows/cask-test.yml
+    with:
+      tag: ${{ github.event.release.tag_name }}
+
+  # BRA-01 to BRA-06: the Homebrew cask gets the version and the checksums of the files. A job of its own: if it
   # fails, the release stays, and it can be repeated alone. By hand: UPDATING.md in the tap.
   homebrew:
     name: Homebrew cask
-    needs: [macos, linux]
+    needs: cask-test
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-latest
     permissions:

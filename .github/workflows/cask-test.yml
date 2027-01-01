@@ -1,0 +1,78 @@
+# Tests the Homebrew cask on Linux (BRW-09): install, start, update and uninstall. The release workflow calls it before it
+# updates the cask in the tap. Started by hand, it tests the cask as it is in a branch of the tap.
+name: Homebrew cask test
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release to enter in the cask first
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch of the tap with the cask to test
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Cask on Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tap is public; no key is needed to read it
+      - name: Get the tap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: UrsKR/homebrew-3dbutler
+          ref: ${{ inputs.branch || 'main' }}
+          path: tap
+          persist-credentials: false
+
+      # As the job "homebrew" of the release workflow does it afterwards
+      - name: Enter the version and the checksums
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern "3D-Butler-${TAG#v}.dmg" --pattern "3D-Butler-${TAG#v}-x86_64.flatpak" --dir dist
+          python3 .github/scripts/update_cask.py tap/Casks/3dbutler.rb "$TAG" "dist/3D-Butler-${TAG#v}.dmg" "dist/3D-Butler-${TAG#v}-x86_64.flatpak"
+
+      # Homebrew is on the machine, but not in the PATH. The tap is added as users have it, then gets the cask to test.
+      - name: Prepare Homebrew
+        run: |
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
+          brew update
+          brew tap urskr/3dbutler
+          cp tap/Casks/3dbutler.rb "$(brew --repository urskr/3dbutler)/Casks/3dbutler.rb"
+          brew --version
+
+      - name: Check the style
+        run: brew style tap/Casks/3dbutler.rb
+
+      - name: Check that the installation names Flatpak if it is missing
+        run: .github/scripts/test_cask_without_flatpak.sh
+
+      # Flathub is not set up on purpose: installing 3D Butler has to do that
+      - name: Install Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak
+          flatpak --version
+          flatpak remotes
+
+      - name: Install, start, update and uninstall
+        run: |
+          version=$(sed -nE 's/^  version "([0-9.]+)"$/\1/p' tap/Casks/3dbutler.rb)
+          .github/scripts/test_cask.sh "$version"

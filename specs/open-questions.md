@@ -235,6 +235,7 @@ affected spec. Answered questions stay here for traceability.
 | Q-553 | SPEC-080 | Where is reading the files of existing models offered? | In the settings for all models, under "More information" for one. | OK (user, 2027-01-01). EXD-10 |
 | Q-554 | SPEC-080 | Are own creations left out of it? | Yes. | Yes (user, 2027-01-01). EXD-09 |
 | Q-555 | SPEC-081 | Is the bare address of a website worth a source link, if the system has stored nothing better? | Yes, as for MakerWorld (RDM-09). | Yes (user, 2027-01-01). DLA-04 |
+| Q-556 | SPEC-075 | Is the cask tested on Linux in the tap after each change, or by 3D Butler's release workflow before the change? | Before the change: a broken cask never gets public, and the tap stays simple. | Before the change (user, 2027-01-01). BRW-09 |
 
 ## Answered
 

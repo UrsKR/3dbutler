@@ -1,6 +1,7 @@
 """Entering a release in the Homebrew cask (specs/areas/distribution.md, BRA-01 to BRA-06)."""
 
 import hashlib
+import re
 import subprocess
 import sys
 
@@ -8,6 +9,7 @@ import pytest
 from project_files import ROOT, job
 
 SCRIPT = ROOT / ".github" / "scripts" / "update_cask.py"
+CASK_TEST = (ROOT / ".github" / "workflows" / "cask-test.yml").read_text(encoding="utf-8")
 IMAGE = b"the disk image"
 BUNDLE = b"the Flatpak bundle"
 CHECKSUM, BUNDLE_CHECKSUM = (hashlib.sha256(content).hexdigest() for content in (IMAGE, BUNDLE))
@@ -45,6 +47,11 @@ def enter(cask, tag, image=IMAGE, bundle=BUNDLE):
             file.write_bytes(content)
     return subprocess.run([sys.executable, str(SCRIPT), str(cask), tag, *map(str, files)],
                           capture_output=True, text=True, check=False, timeout=60)
+
+
+def entering(workflow):
+    """The commands that enter a release in the cask."""
+    return [line.strip() for line in re.findall(r"gh release download.*|python3 .*update_cask.*", workflow)]
 
 
 def step(name):
@@ -116,13 +123,27 @@ def test_a_missing_file(cask, missing):
 def test_the_job_follows_macos_and_linux():
     """SPEC-075 AC-7 (BRA-06), BRA-03: not without one of them, but without waiting for Windows; a job of its own, so that a
     failure leaves the release and it can be repeated."""
-    assert "    needs: [macos, linux]\n" in job("homebrew")
+    assert "    needs: [macos, linux]\n" in job("cask-test")
+    assert "    needs: cask-test\n" in job("homebrew")
     assert "homebrew" not in "".join(job(name) for name in ("version", "macos", "windows", "linux"))
 
 
 def test_no_update_for_trials_and_pre_releases():
     """AC-DIS-15 (BRA-05)."""
-    assert ("    if: github.event_name == 'release' && !github.event.release.prerelease\n") in job("homebrew")
+    for name in ("cask-test", "homebrew"):
+        assert "    if: github.event_name == 'release' && !github.event.release.prerelease\n" in job(name)
+
+
+def test_the_changed_cask_is_tested_first():
+    """SPEC-075 AC-8 (BRW-09): with the release entered, as the job "homebrew" will do it, and without the key for the tap."""
+    call = job("cask-test")
+    assert "uses: ./.github/workflows/cask-test.yml\n" in call and "tag: ${{ github.event.release.tag_name }}" in call
+    assert "secrets" not in call and "contents: read" in call
+    assert "secrets." not in CASK_TEST and "workflow_dispatch:" in CASK_TEST
+    order = ["update_cask.py tap/Casks/3dbutler.rb", "cp tap/Casks/3dbutler.rb", "test_cask_without_flatpak.sh",
+             "apt-get install -y flatpak", "test_cask.sh"]
+    assert [CASK_TEST.index(part) for part in order] == sorted(CASK_TEST.index(part) for part in order)
+    assert entering(CASK_TEST) == entering(job("homebrew"))
 
 
 def test_only_the_tap_can_be_changed():
