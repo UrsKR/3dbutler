@@ -236,6 +236,12 @@ affected spec. Answered questions stay here for traceability.
 | Q-554 | SPEC-080 | Are own creations left out of it? | Yes. | Yes (user, 2027-01-01). EXD-09 |
 | Q-555 | SPEC-081 | Is the bare address of a website worth a source link, if the system has stored nothing better? | Yes, as for MakerWorld (RDM-09). | Yes (user, 2027-01-01). DLA-04 |
 | Q-556 | SPEC-075 | Is the cask tested on Linux with each release, or only when more than its version and checksums changes? | Only then, started by hand: with a release, the script in the cask stays the same, and the Flatpak is checked already. | Only then, by hand (user, 2027-01-01). BRW-09 |
+| Q-557 | SPEC-082 | Does the dialog "Edit files" go away completely? | Yes; everything it does is at the table then. | Yes (user, 2027-01-01). FED-13 |
+| Q-558 | SPEC-082 | Is the trash icon of a file always shown, or only in the row under the pointer? | Only there; a row can have five other icons already. | Only there (user, 2027-01-01). FED-07 |
+| Q-559 | SPEC-082 | Part names: one panel per file with "Save and next", or the whole column as fields with one "Save"? | The fields: usually all files get a part name or none. | The fields (user, 2027-01-01). FED-01 to FED-06 |
+| Q-560 | SPEC-082 | Is the column "Part" shown even if no file has a part name? | Not needed any more: it appears while part names are edited. | Withdrawn (2027-01-01) |
+| Q-561 | SPEC-082 | On the page of a group, can the files of its members be edited, too? | No, as today. | No (user, 2027-01-01). |
+| Q-562 | SPEC-082 | Can a file be given any name? | No, as today; the name follows from title and part name. | No (user, 2027-01-01). |
 
 ## Answered
 
