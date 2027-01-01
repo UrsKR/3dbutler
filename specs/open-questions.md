@@ -228,6 +228,13 @@ affected spec. Answered questions stay here for traceability.
 | Q-546 | SPEC-077 | Do the files of the folder `files` go directly into the folder of the model? | Yes; "files" says nothing, and a sub-folder would become the name of a part. | Yes (user, 2027-01-01). TDL-04 |
 | Q-547 | SPEC-077 | Are the pictures of a download from Thingiverse taken over, and where to? | Yes, into a sub-folder `images` of the model. | OK (user, 2027-01-01). TDL-05 |
 | Q-548 | SPEC-077 | What happens to a download from Thingiverse that the user puts into the library as it is? | It becomes one model with its sub-folders, titled by the folder as today; nothing is moved. | OK (user, 2027-01-01). TDL-07 |
+| Q-549 | SPEC-078 | Is the block with the details of a 3MF file closed at first? | Yes; a click on its heading or on the link in the row of the file opens it. | Absolutely (user, 2027-01-01). TMD-08 |
+| Q-550 | SPEC-079 | Is "(uploader)" part of the text of the creator in the record? | Yes; it can be searched and edited, and needs no new field. | Yes (user, 2027-01-01). RDM-17 |
+| Q-551 | SPEC-079 | Is the number of the model in 3MF files of MakerWorld used as link? | Not until there is a file with such a number; the author of pull request 1 was asked. | OK (user, 2027-01-01) |
+| Q-552 | SPEC-079 | Are links in `.scad` files collected as well? | Only those in `.txt` and `.md` for now; examples were asked for. | OK (user, 2027-01-01). RDM-20 |
+| Q-553 | SPEC-080 | Where is reading the files of existing models offered? | In the settings for all models, under "More information" for one. | OK (user, 2027-01-01). EXD-10 |
+| Q-554 | SPEC-080 | Are own creations left out of it? | Yes. | Yes (user, 2027-01-01). EXD-09 |
+| Q-555 | SPEC-081 | Is the bare address of a website worth a source link, if the system has stored nothing better? | Yes, as for MakerWorld (RDM-09). | Yes (user, 2027-01-01). DLA-04 |
 
 ## Answered
 
