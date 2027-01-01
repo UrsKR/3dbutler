@@ -6,8 +6,8 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from ..category_paths import parse_levels
-from ..download_details import link_of, read, title_in
+from ..category_paths import label, parse_levels, proposed_category
+from ..download_details import category_in, link_of, read, title_in
 from ..filetypes import FILE_TYPES, is_model_file
 from ..importer import UploadedFile, import_model, plan_target, refuse_records
 from ..known_models import KnownModels, New
@@ -17,7 +17,7 @@ from ..naming import sanitize_name
 from ..sidecar import read_sidecar
 from ..sorting import SEVERAL
 from ..text import one_line
-from .addresses import path_choices
+from .addresses import categories_of, path_choices
 from .context import LibraryDep, Web, WebDep
 from .grouping import group_choices
 
@@ -114,12 +114,14 @@ async def known_model(request: Request, web: WebDep, library: LibraryDep):
         return question(web, request, library, [New(str(form.get("title", "")), files, links)])
 
 
-@router.post("/models/new/title")
-async def title_of_files(request: Request):
-    """RDM-11: the title that the chosen files give, for new-model.js; empty if there is none."""
+@router.post("/models/new/proposed")
+async def proposed_by_files(request: Request, library: LibraryDep):
+    """RDM-11, PCA-04: the title and the category that the chosen files give, for new-model.js; empty if there is none."""
     async with request.form() as form:
         uploads = [f for f in form.getlist("files") if hasattr(f, "filename") and f.filename]
-        return JSONResponse({"title": await run_in_threadpool(lambda: title_in(read(f.filename, f.file) for f in uploads)) or ""})
+        found = await run_in_threadpool(lambda: [read(f.filename, f.file) for f in uploads])
+    category = proposed_category(library.root, category_in(found), categories_of(library))
+    return JSONResponse({"title": title_in(found) or "", "category": label(category)})
 
 
 @router.post("/models")

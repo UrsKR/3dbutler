@@ -9,7 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .category_paths import PathRefused, WithPath, parse_levels, propose_path
+from .category_paths import PathRefused, WithPath, fitting, parse_levels, propose_path
+from .download_details import folder_category
 from .group_import import GroupMember, import_group
 from .import_rows import NOT_A_MEMBER, NOT_IN_A_MODEL, BulkCandidate, Plan, carry_out, find, rows
 from .importer import ImportRejected, plan_target
@@ -109,11 +110,13 @@ def _files(directory: Path) -> int:
 
 def preview_bulk(root: Path, source: Path, category: str | None = None, as_group: bool = False,
                  title: str | None = None, answers: dict[str, str] | None = None, selected: set[str] | None = None,
-                 progress: Progress | None = None, known: KnownModels | None = None) -> BulkPreview:
+                 progress: Progress | None = None, known: KnownModels | None = None,
+                 categories: list[tuple[str, ...]] | None = None) -> BulkPreview:
     """ADD-21, DEP-11, CLN-10: the folders to import, with the folders between the source and each as category path
     (DEP-11), or the one path for all (category, Q-119 B). GRP-28: with as_group, title and category are the
     group's (None: proposed as in DEP-12). answers and selected are the user's, by relative path; progress says what
-    is done already (CLN-14). known: the library to compare the folders with (ADD-58). Only reads."""
+    is done already (CLN-14). known: the library to compare the folders with (ADD-58).
+    categories: those of the library, for the category in the files of a download (PCA-06). Only reads."""
     check_root(root)
     check_bulk_source(root, source)
     progress = progress or Progress(source)
@@ -124,10 +127,20 @@ def preview_bulk(root: Path, source: Path, category: str | None = None, as_group
     offered = bool(found) and all(each.folder.parent == source for each in found)
     skipped = [(path.relative_to(source).as_posix(), reason) for path, reason in left_out]
     candidates = []
+
+    def in_files(folder: Path) -> tuple[str, ...]:
+        """PCA-06: also for what is left in a folder that became several models."""
+        top = source / folder.relative_to(source).parts[0] if folder != source else source
+        if not categories or folder != top and top.name not in progress.opened:
+            return ()
+        levels = folder_category(top)
+        return levels and fitting(levels, categories) or ()
+
     for each in found:
         name = names[each.folder]
         try:
-            for row in rows(root, source, [each], for_all, progress.base, as_group and offered):
+            base = progress.base or (() if for_all or as_group else in_files(each.folder))
+            for row in rows(root, source, [each], for_all, base, as_group and offered):
                 row.target, _ = plan_target(root, row.title, row.path)
                 if answers and name in answers:
                     row.answer = answers[name] if answers[name] in row.answers else ""

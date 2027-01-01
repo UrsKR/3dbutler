@@ -1,9 +1,10 @@
 # Adding and importing
 
 - Status: Implemented (approved by the user 2026-12-26; the corrections of Q-424 to Q-432 are in version 1.4.3, the warning about
-  models that are there already in 1.4.16, ZIP archives in 1.5.2, details from the files of a download in 1.5.6)
+  models that are there already in 1.4.16, ZIP archives in 1.5.2, details from the files of a download in 1.5.6, the
+  category from the PDF of Printables in 1.5.7)
 - Replaces: SPEC-004, the import of SPEC-050, stages 23b and 23c of SPEC-061, and parts of SPEC-014, SPEC-035, SPEC-048,
-  SPEC-059 and SPEC-063; SPEC-064; SPEC-065; SPEC-019
+  SPEC-059 and SPEC-063; SPEC-064; SPEC-065; SPEC-019; SPEC-076
 - Based on: what a folder is (`folder-kinds.md`)
 - Related: details pages and licenses (DET-02, DET-06, LCS-05); library, records and deleting (LIB-05, LIB-12, LIB-16); groups (MEM-05);
   keywords (KEY-04a); file types;
@@ -61,7 +62,7 @@ folder is"; its terms are used here.
 | ADD-48 | What follows depends on the folder: a single model (DLG-31), an unclear folder (CLN-18), or a folder that holds several folders with models (ADD-21). | Must |
 | ADD-46 | Refused with the reason are: a folder that does not exist or cannot be read, one without model files at any depth, the library folder, a folder in it, and a folder that contains it. | Must |
 | DLG-31 | For a single model, the dialog shows title and category, the files in a closed section, and what will not be taken over. | Must |
-| DEP-12 | The title is proposed from the name of the folder, or from the files of a download (RDM-11). The category is proposed from the folders above it, up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
+| DEP-12 | The title is proposed from the name of the folder, or from the files of a download (RDM-11). The category is proposed from the folders above it (otherwise PCA-05), up to the home folder, the top of a disk, or a folder named Documents, Downloads, Desktop, Models, Model, Library, 3D, 3D Models, 3D Printing, STL or Prints (ignoring case). Both can be changed. | Must |
 | SUB-08 | Sub-folders are copied with their files, at any depth. | Must |
 | CLN-16 | What is ignored in the source (CLN-06) is not copied, and "Not imported" names it. | Must |
 
@@ -94,7 +95,7 @@ folder is"; its terms are used here.
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | ADD-21 | If the chosen folder holds several folders with models, at any depth, a page lists them with their category and number of files. Each can be deselected. The list also names what is not imported, with the reason, including folders that cannot be read. | Must |
-| DEP-11 | The category of each is its path inside the chosen folder. Under "Options", one category can be given for all. | Must |
+| DEP-11 | The category of each is its path inside the chosen folder (for a folder without one: PCA-06). Under "Options", one category can be given for all. | Must |
 | CLN-14 | Unclear folders have a selection field with their answers. So do folders with several differently named model files, which can be one model or several. "Import selected folders" takes the folders that are ticked and answered. Then the list appears again with the others, and with those that failed and why, until nothing is left. "Do not import" takes a folder off the list. This is remembered until 3D Butler is closed or another folder is chosen. | Must |
 | GRP-28 | If all listed folders lie directly in the chosen one, they can be imported as one group instead. Its title and category are proposed as in DEP-12, and files directly in the chosen folder belong to the group. | Must |
 | ADD-28 | The folders are copied one after another. A page shows how many are done and which one is being copied. It can be left and opened again. The import cannot be cancelled, and there is only one at a time. "Quit 3D Butler" in the top bar asks "An import is running. Quit anyway?" | Must |
@@ -141,6 +142,18 @@ folder is"; its terms are used here.
 | RDM-12 | If the folder of a model is called `files` (ignoring case), the `README.txt` and `LICENSE.txt` of Thingiverse directly beside this folder count as well, since this is how a download from there looks. If several models are made of `files`, they count for each. | Must |
 | RDM-13 | The license of a 3MF file from MakerWorld is taken over as it is written there, also if 3D Butler does not recognize it; it is then shown as text (LCS-01). A Creative Commons license without "CC", e.g. `BY-NC-SA`, becomes "CC BY-NC-SA". | Must |
 | RDM-14 | Headings in the description of MakerWorld do not count as part of a sentence, unless there is nothing else. | Must |
+
+### Category from the PDF of Printables
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| PCA-01 | 3D Butler reads the category from a PDF of Printables. If there is none, or several PDFs contradict each other, the PDF proposes nothing. | Must |
+| PCA-02 | Categories of the library come first, ignoring case, in the spelling of the library: if the whole path exists, it is proposed. Otherwise, if exactly one category at any depth has the name of the last level, this one is proposed with its whole path. | Must |
+| PCA-03 | For a single model, the path in the PDF is proposed if PCA-02 finds nothing. As for any path, the line below the field says which levels are new (DEP-13). If this path cannot be used, e.g. because a model is called "Household", nothing is proposed. | Must |
+| PCA-04 | "Add model" and "Add folder / archive" show the proposal in the category field. What the user types there stays, also an emptied field. If the model is added to a group, there is no category (DLG-23). | Must |
+| PCA-05 | In "Add folder / archive", the folders above the download or archive come first (DEP-12, ADD-64); the PDF is only used if they propose nothing. | Must |
+| PCA-06 | In the list of several folders, the PDF is only used for a folder without a category from its path (DEP-11), and only to propose a category of the library (PCA-02). Otherwise, the category stays empty. One category given for all still applies to all. If the folder becomes several models or a group, the proposal applies to all of it. | Must |
+| PCA-07 | Folders that are in the library already keep their place: neither a start nor a rescan uses the category in a PDF. | Must |
 
 ## Acceptance criteria
 
@@ -235,6 +248,19 @@ Details from the files of a download:
 | AC-ADD-73 | RDM-12 | Given a folder "Pen Tray" with `README.txt`, `LICENSE.txt`, `images/` and `files/tray.stl`, when it is imported, also as a ZIP archive or as several models, or is adopted by a rescan, then the model has the creator, source link, license and description of these files. Given the folder is called `parts` instead of `files`, then it has none of them. |
 | AC-ADD-74 | RDM-11, RDM-13, RDM-14 | Given a 3MF file of MakerWorld with the title "Pen Tray V2", the license "MakerWorld Exclusive License" and a description with the heading "About" and the text "A tray for pens.", when it is chosen in "Add model" or its folder in "Add folder / archive", then the title field shows "Pen Tray V2", and the model gets this license and the description "A tray for pens." Given the license `BY-NC-SA`, then it gets "CC BY-NC-SA". |
 
+Category from the PDF of Printables; in all of them, the PDF names "Household > Kitchen", unless stated otherwise:
+
+| ID | For | Given / When / Then |
+|----|-----|---------------------|
+| AC-ADD-75 | PCA-02, PCA-04 | Given the category "Home / Kitchen" in the library, when a folder with the PDF lies directly in "Downloads" and is chosen in "Add folder / archive", or its files are chosen in "Add model", then the category field shows "Home / Kitchen". The same goes for "home / KITCHEN". |
+| AC-ADD-76 | PCA-02 | Given "Home / Kitchen" and "Household / Kitchen", then "Household / Kitchen" is proposed. |
+| AC-ADD-77 | PCA-02, PCA-03 | Given "Home / Kitchen" and "Garden / Kitchen", or no category "Kitchen", then "Household / Kitchen" is proposed, and the line below the field names the levels that are new. |
+| AC-ADD-78 | PCA-05 | Given the folder `Garage/Shelves/pot-lid-holder` with the PDF, then "Garage / Shelves" is proposed, also if "Home / Kitchen" exists. |
+| AC-ADD-79 | PCA-04 | Given a category that the user has typed or emptied, when the preview is shown again or other files are chosen, then it stays. |
+| AC-ADD-80 | PCA-06 | Given a list with a folder with the PDF directly in the chosen one, then its category is "Home / Kitchen" if the library has this, and empty if it has no category "Kitchen". Given the same folder in `Garage/`, then it is "Garage". |
+| AC-ADD-81 | PCA-01 | Given a PDF without a category, or two PDFs with different ones, then the proposal is as without a PDF. |
+| AC-ADD-82 | PCA-07 | Given a folder with the PDF at the top level of the library, when it is adopted by a rescan, then it stays where it is, without a category. |
+
 ## Technical notes
 
 - An archive is unpacked into the folder for data that can be made again (LIB-09). From then on, the code for folders does the work.
@@ -245,6 +271,8 @@ Details from the files of a download:
   in the way.
 - Python's `extractall` keeps all files inside the target folder (checked with `../` and absolute paths), but it neither keeps dates nor
   replaces characters. So the files are written one by one.
+- Characters in a category of Printables that are not possible in a folder name are replaced as in any title (LIB-05). A "/" in a name does not
+  become another level.
 - PDFs are read with the library pypdf (BSD license, only Python). Files from outside are not trusted: only files up to a fixed size are
   read, and every error counts as "nothing found" (RDM-07).
 - When a folder becomes several models, a README, license file or PDF counts for each of them, as a link file does (ADD-06), and a 3MF
@@ -267,14 +295,15 @@ Seen in several downloads of each website (2026-12-30):
   Both lie next to two folders, `files` with the model files and `images` with pictures (ZIP archive of 2027-01-01, checked). Where they lie next to the
   model files, the user has probably tidied the download by hand (user, 2027-01-01); they are read there, too.
 - **Printables:** The file is called `<number>-<title>-<long code>.pdf`, but is recognized by its title in the file, also after renaming.
-  Creator and title are above "VIEW IN BROWSER". Links lead to the page of the model and to the license, e.g.
+  The category is the line below the summary, e.g. `Seasonal designs > Winter & Christmas & New Year's`, always with two levels and never broken into
+  two lines in the files at hand (2027-01-01). Creator and title are above "VIEW IN BROWSER". Links lead to the page of the model and to the license, e.g.
   `http://creativecommons.org/licenses/by-nc-sa/4.0/`; for CC0 it is `https://creativecommons.org/share-your-work/public-domain/cc0/`.
 - **MakerWorld:** The entries `Title`, `Designer`, `License` and `Description` are in the `metadata` of the 3MF file. They stay when a slicer saves the file.
   A file counts as one of MakerWorld if it names the creator and their account (`DesignerUserId`); slicers write these entries, too, but leave at least one
   of them empty (seen in 98 files, 2026-12-31).
   Its ZIP archives of STL files hold nothing but these (checked by the user, 2026-12-31).
 
-To verify: how the PDF of Printables shows other licenses than Creative Commons.
+To verify: how the PDF of Printables shows other licenses than Creative Commons, and whether every PDF has a category.
 
 ## Decisions
 
@@ -303,9 +332,16 @@ To verify: how the PDF of Printables shows other licenses than Creative Commons.
 - **The title in the files of a download becomes the title** (user, 2026-12-31), since folders of Printables have technical names.
 - **MakerWorld gets its website as source link** (user, 2026-12-31, Q-538). It says where the model is from and gives the button of the Standard
   Digital File License its initial (LCS-12).
+- **Categories of the library come before that in the PDF** (user, 2026-12-31, Q-542). Taken over literally, "Household" would soon stand next to
+  "Home". Of five models with such a PDF that were sorted already, this finds the right category for three.
+- **In a list, only existing categories are proposed** (user, 2026-12-31, Q-543), since the category of a single row cannot be corrected there.
+- **The folders above a download win against the PDF** (user, 2026-12-31, Q-544): a folder was chosen on purpose. A folder such as "New stuff"
+  wins as well; this is accepted.
 
 ## Out of scope
 
+- A table that translates the categories of Printables into those of the user, categories from Thingiverse and MakerWorld (none were seen in
+  their files), and changing the category of a single row in the list.
 - Title, pictures and texts of a download from Thingiverse with its folders `files` and `images`: for now, the model is called "files", and
   the other files are not taken over (SPEC-077).
 - Showing the whole text of a README; "Open" does this (Q-532). The complete legal text of a license (Q-535), the tags of Printables as keywords.
@@ -320,4 +356,4 @@ To verify: how the PDF of Printables shows other licenses than Creative Commons.
 
 ## Open questions
 
-None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30), Q-532 to Q-538 and Q-541 (2026-12-30 to 2027-01-01) were answered by the user; see `specs/open-questions.md`.
+None. Q-424 to Q-432 (2026-12-26), Q-487 to Q-489 and Q-504 to Q-506 (2026-12-28), Q-490 to Q-492 and Q-522 to Q-524 (2026-12-30), Q-532 to Q-538 and Q-541 to Q-544 (2026-12-30 to 2027-01-01) were answered by the user; see `specs/open-questions.md`.

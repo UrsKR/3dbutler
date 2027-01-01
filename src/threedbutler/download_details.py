@@ -20,6 +20,7 @@ from pypdf import PdfReader
 from .filetypes import is_model_file
 from .licenses import recognise
 from .linkfiles import is_web_url
+from .naming import sanitize_name
 from .sidecar import ModelRecord
 from .text import one_line
 
@@ -58,6 +59,7 @@ class Finding:
     sentence: str | None = None
     file: str = ""  # its name, if it is one of those files
     title: str | None = None  # not in the texts of Thingiverse (RDM-11)
+    category: tuple[str, ...] | None = None  # only in the PDF of Printables (PCA-01)
 
 
 def first_sentence(text: str) -> str | None:
@@ -106,13 +108,21 @@ def _license_name(link: str) -> str | None:
     return "CC0 1.0" if re.search(r"/cc0/?$|/publicdomain/zero/1\.0", parts.path) else None
 
 
-def _summary(lines: list[str]) -> str:
-    """The lines from "Summary" to the category."""
+def _summary_and_category(lines: list[str]) -> tuple[str, tuple[str, ...] | None]:
+    """The lines from "Summary" to the category, and the category."""
     if "Summary" not in lines:
-        return ""
+        return "", None
     rest = lines[lines.index("Summary") + 1:]
     end = next((n for n, line in enumerate(rest) if CATEGORY.search(line)), None)
-    return " ".join(rest[:end]) if end else ""
+    return (" ".join(rest[:end]), _levels(rest[end])) if end is not None else ("", None)
+
+
+def _levels(line: str) -> tuple[str, ...] | None:
+    """PCA-01: the levels as names of folders (LIB-05), so that a "/" is no further level."""
+    try:
+        return tuple(sanitize_name(name) for name in line.split(">"))
+    except ValueError:
+        return None
 
 
 def _letters(text: str) -> str:
@@ -159,7 +169,8 @@ def _pdf_file(name: str, stream: BinaryIO) -> Finding:
     licenses = Counter(filter(None, (_license_name(link) for on_page in links for link in on_page)))
     license = next((text for text, count in licenses.most_common(1) if count >= LICENSE_LINKS), None)
     creator, title = _creator_and_title(lines, unquote(page[1]) if page else "", unquote(account[1]) if account else None)
-    return replace(_finding(name, creator, page[0] if page else None, license, _summary(lines)), title=title)
+    summary, category = _summary_and_category(lines)
+    return replace(_finding(name, creator, page[0] if page else None, license, summary), title=title, category=category)
 
 
 # --- MakerWorld -------------------------------------------------------------------------------------------------
@@ -257,7 +268,7 @@ def read_beside(folder: Path) -> list[Finding]:
         return []
 
 
-def _agreed(values: Iterable[str | None]) -> str | None:
+def _agreed[T](values: Iterable[T | None]) -> T | None:
     """RDM-06."""
     different = set(filter(None, values))
     return different.pop() if len(different) == 1 else None
@@ -270,6 +281,19 @@ def link_of(findings: Iterable[Finding]) -> str | None:
 def title_in(findings: Iterable[Finding]) -> str | None:
     """RDM-11."""
     return _agreed(each.title for each in findings)
+
+
+def category_in(findings: Iterable[Finding]) -> tuple[str, ...] | None:
+    """PCA-01."""
+    return _agreed(each.category for each in findings)
+
+
+def folder_category(folder: Path) -> tuple[str, ...] | None:
+    """PCA-01: the category that the files directly in the folder give, if it can be read."""
+    try:
+        return category_in(read_all(folder))
+    except OSError:
+        return None
 
 
 def folder_title(folder: Path) -> str | None:

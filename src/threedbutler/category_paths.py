@@ -1,8 +1,10 @@
 """Category paths typed by the user: one text for all levels, separated by "/" (DEP-06, CAT-09, CAT-13, DEP-12,
 DEP-13). Only reads; the folders are created by the import and the move."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from unicodedata import normalize
 
 from .filetypes import is_ignored
 from .groups import GROUP_RECORD_NAME
@@ -133,6 +135,31 @@ def propose_path(source: Path, home: Path | None = None) -> tuple[str, ...]:
             break
         names.append(name)
     return tuple(reversed(names))
+
+
+def fitting(levels: tuple[str, ...], categories: Iterable[tuple[str, ...]]) -> tuple[str, ...] | None:
+    """PCA-02: the category of the library that fits a path from outside: the same path, or else the only one whose name is
+    that of the last level."""
+    def key(path: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(normalize("NFC", name).casefold() for name in path)
+
+    wanted = key(levels)
+    named = [path for path in categories if path and key(path)[-1] == wanted[-1]]
+    same = [path for path in named if key(path) == wanted]
+    return same[0] if same else named[0] if len(named) == 1 else None
+
+
+def proposed_category(root: Path, levels: tuple[str, ...] | None, categories: Iterable[tuple[str, ...]]) -> tuple[str, ...]:
+    """PCA-02, PCA-03: what a path from outside proposes for a single model; nothing if it cannot be used."""
+    if not levels:
+        return ()
+    if found := fitting(levels, categories):
+        return found
+    try:
+        resolve_levels(root, levels)
+    except PathRefused:
+        return ()
+    return levels
 
 
 def _is_mount(folder: Path) -> bool:

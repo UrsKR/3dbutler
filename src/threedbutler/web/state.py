@@ -21,13 +21,6 @@ class Source:
     folder: Path  # of an archive: its unpacked copy (ADD-31)
     category: str | None = None  # of an archive: the proposal (ADD-64)
 
-    def values(self, values: dict | None) -> dict:
-        """The user's title and category; None asks for the proposal (DEP-12), which an archive brings along."""
-        found = {"title": None, "category": None} | (values or {})
-        if found["category"] is None:
-            found["category"] = self.category
-        return found
-
 
 class AppState:
     """Settings and the in-memory library index of the running application."""

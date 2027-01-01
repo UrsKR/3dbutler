@@ -317,16 +317,55 @@ def test_the_title_in_a_3mf_file_of_makerworld(page, live_shelf, tmp_path):
     expect(dialog.get_by_label("Title")).to_have_value("Pen Tray V2")
 
 
+def test_the_category_in_a_pdf_of_printables(page, live_shelf, printables_folder, downloads, tmp_path):
+    """AC-ADD-75, AC-ADD-77, AC-ADD-79 (PCA-04)."""
+    dialog = open_new(page, live_shelf[0])
+    files, category = dialog.get_by_label("Files", exact=True), dialog.get_by_label("Category", exact=True)
+    files.set_input_files(list(printables_folder.iterdir()))
+    expect(category).to_have_value("Household / Office")
+    expect(dialog.get_by_text("New: Household / Office.")).to_be_visible()
+    shot(page, "category")
+    files.set_input_files(downloads / "cable_clip.stl")
+    expect(category).to_have_value("")
+    expect(dialog.get_by_text("Uncategorized: directly in the library folder.")).to_be_visible()
+    files.set_input_files(list(printables_folder.iterdir()))
+    expect(category).to_have_value("Household / Office")
+    for typed in ("", "Workshop"):
+        category.fill(typed)
+        files.set_input_files(downloads / "cable_clip.stl")
+        with page.expect_response("**/models/new/proposed"):
+            files.set_input_files(list(printables_folder.iterdir()))
+        page.wait_for_timeout(200)
+        expect(category).to_have_value(typed)
+    dialog.get_by_role("link", name="Cancel").click()
+    expect(dialog).to_have_count(0)
+    page.get_by_text("Add", exact=True).click()
+    page.get_by_role("link", name="Add model").click()  # what was typed in the last dialog no longer counts
+    dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
+    expect(dialog.get_by_label("Category", exact=True)).to_have_value("Household / Office")
+
+
+def test_an_emptied_category_before_files_are_chosen(page, live_shelf, printables_folder):
+    """AC-ADD-79 (PCA-04)."""
+    dialog = open_new(page, live_shelf[0])
+    category = dialog.get_by_label("Category", exact=True)
+    category.fill("Home")
+    category.fill("")
+    dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
+    expect(dialog.get_by_label("Title")).to_have_value("Pen Tray (with a Lid)")
+    expect(category).to_have_value("")
+
+
 def test_a_typed_title_stays_with_a_pdf_of_printables(page, live_shelf, printables_folder):
     """AC-ADD-72 (RDM-11): also if it is typed while the PDF is read."""
     dialog = open_new(page, live_shelf[0])
     waiting = []
-    page.route("**/models/new/title", lambda route: waiting.append(route))
-    with page.expect_request("**/models/new/title"):
+    page.route("**/models/new/proposed", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/proposed"):
         dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
     expect(dialog.get_by_label("Title")).to_have_value("tray")
     dialog.get_by_label("Title").fill("Mine")
-    with page.expect_response("**/models/new/title"):
+    with page.expect_response("**/models/new/proposed"):
         waiting[0].continue_()
     page.wait_for_timeout(200)
     expect(dialog.get_by_label("Title")).to_have_value("Mine")
@@ -336,11 +375,11 @@ def test_other_files_chosen_while_the_pdf_is_read(page, live_shelf, printables_f
     """RDM-11: the late answer does not count for them."""
     dialog = open_new(page, live_shelf[0])
     waiting = []
-    page.route("**/models/new/title", lambda route: waiting.append(route))
-    with page.expect_request("**/models/new/title"):
+    page.route("**/models/new/proposed", lambda route: waiting.append(route))
+    with page.expect_request("**/models/new/proposed"):
         dialog.get_by_label("Files", exact=True).set_input_files(list(printables_folder.iterdir()))
     dialog.get_by_label("Files", exact=True).set_input_files(downloads / "cable_clip.stl")
-    with page.expect_response("**/models/new/title"):
+    with page.expect_response("**/models/new/proposed"):
         waiting[0].continue_()
     page.wait_for_timeout(200)
     expect(dialog.get_by_label("Title")).to_have_value("cable_clip")

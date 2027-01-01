@@ -1,6 +1,6 @@
 # SPEC-075: Homebrew on Linux
 
-- Status: Approved (user, 2026-12-31); roadmap step 33, to be built after a release has confirmed the automatic update of the cask
+- Status: Approved (user, 2026-12-31); roadmap step 35, to be built after a release has confirmed the automatic update of the cask
 - Owner: (user)
 - Related: area "Distribution and test systems" (APP-01, APP-03, APP-05, APP-08, BRW-01, BRA-01 to BRA-05)
 

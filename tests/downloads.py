@@ -55,8 +55,8 @@ def pdf(pages, title="Printables PDF") -> bytes:
 
 def printables(creator=("Maker Max",), title=("Pen Tray", "(with a Lid)"), page=PAGE, author="https://www.printables.com/@MakerMax_123",
                license_link=BY_NC_SA, first=(), text=("Print it flat.",), text_links=(),
-               summary=("A tray for pens, which also", "holds rulers. It has a lid.")) -> bytes:
-    lines = [*first, "Summary", *summary, "Household >  Office ", "Tags: pen  tray", *text,
+               summary=("A tray for pens, which also", "holds rulers. It has a lid."), category="Household >  Office ") -> bytes:
+    lines = [*first, "Summary", *summary, *([category] if category else []), "Tags: pen  tray", *text,
              *creator, *title, "VIEW IN BROWSER", "updated 1. 2. 2026 | published 1. 2. 2026"]
     links = [author, page, "https://www.printables.com/model?categoryId=3", *text_links]
     return pdf([(lines, links), (["License", "This work is licensed under a"], [license_link] * 6 if license_link else [])])

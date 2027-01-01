@@ -33,6 +33,7 @@ from threedbutler.splitting import propose_split, split_model, stamp
 
 NOTHING = Finding()
 TITLE = "Pen Tray (with a Lid)"
+OFFICE = ("Household", "Office")
 PDF_SENTENCE = "A tray for pens, which also holds rulers."
 EMPTY = {"description": "", "creator_name": None, "license": None, "source_urls": []}
 FROM_PDF = {"description": f"{PDF_SENTENCE}\n(from tray.pdf)", "creator_name": "Maker Max", "license": "CC BY-NC-SA 4.0",
@@ -113,7 +114,7 @@ def test_the_first_sentence(summary, sentence):
 def test_a_pdf_of_printables_under_any_name():
     """AC-ADD-64 (RDM-01)."""
     assert found("About.PDF", printables()) == Finding("Maker Max", PAGE, "CC BY-NC-SA 4.0", PDF_SENTENCE, "About.PDF",
-                                                       TITLE)
+                                                       TITLE, OFFICE)
 
 
 def test_the_pdf_of_an_older_design():
@@ -121,7 +122,7 @@ def test_the_pdf_of_an_older_design():
     page = "https://printables.com/model/5-pen-tray-with-a-lid"
     result = found("a.pdf", printables(author="https://www.printables.com/social/12/about", page=page, license_link=CC0,
                                        first=("5.46 hrs", "12 pcs"), summary=("Tray",)))
-    assert result == Finding("Maker Max", page, "CC0 1.0", "Tray", "a.pdf", TITLE)
+    assert result == Finding("Maker Max", page, "CC0 1.0", "Tray", "a.pdf", TITLE, OFFICE)
 
 
 @pytest.mark.parametrize("creator", [("Maker", "Max"), ("Maker Max",)])
@@ -466,7 +467,7 @@ def test_the_title_field_with_a_file_of_makerworld(http, tmp_path):
     """AC-ADD-74 (RDM-11)."""
     data = makerworld(Title="Pen Tray V2")
     assert shown_title(folder_page(http, files(tmp_path / "x+1", a__3mf=data, b__3mf=data))) == "Pen Tray V2"
-    assert http.post("/models/new/title", files=[("files", ("a.3mf", data))]).json() == {"title": "Pen Tray V2"}
+    assert http.post("/models/new/proposed", files=[("files", ("a.3mf", data))]).json() == {"title": "Pen Tray V2", "category": ""}
 
 
 def test_the_titles_in_a_list(library, tmp_path):
@@ -481,10 +482,10 @@ def test_the_titles_in_a_list(library, tmp_path):
 def test_the_title_for_add_model(http):
     """RDM-11: what the page asks when files are chosen."""
     def ask(*uploads):
-        return http.post("/models/new/title", files=[("files", (f"{n}.pdf", data)) for n, data in enumerate(uploads)]).json()
+        return http.post("/models/new/proposed", files=[("files", (f"{n}.pdf", data)) for n, data in enumerate(uploads)]).json()
 
-    assert ask(printables()) == {"title": TITLE}
-    assert ask(b"%PDF damaged") == {"title": ""}
+    assert ask(printables()) == {"title": TITLE, "category": "Household / Office"}
+    assert ask(b"%PDF damaged") == {"title": "", "category": ""}
 
 
 # --- several models from one folder -----------------------------------------------------------------------------

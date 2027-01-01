@@ -16,7 +16,7 @@ from ..folder_import import typed_folder
 from ..known_models import KnownModels
 from ..library import Library, LibraryNotFound
 from ..sorting import IGNORE
-from .addresses import path_choices
+from .addresses import categories_of, path_choices
 from .context import LibraryDep, Web, WebDep
 from .state import Source
 
@@ -67,10 +67,10 @@ def bulk_page(web: Web, request: Request, path: str, values: dict, status_code: 
             folder, wanted = source.folder, group_values(source, values)
             library = web.state.library()
             known = KnownModels(library)
-            listing = preview_bulk(library.root, folder, **wanted, progress=progress_of(web, folder), known=known)
+            listing = preview_bulk(library.root, folder, **wanted, progress=progress_of(web, folder), known=known, categories=categories_of(library))
             if progress_of(web, folder) and not listing.rows:  # all done: from the start
                 web.state.import_progress = None
-                listing = preview_bulk(library.root, folder, **wanted, known=known)
+                listing = preview_bulk(library.root, folder, **wanted, known=known, categories=categories_of(library))
         except ValueError as exc:  # includes ImportRejected
             error, status_code = str(exc), 400
         except OSError as exc:
@@ -125,7 +125,7 @@ async def bulk_post(request: Request, web: WebDep, library: LibraryDep):
         folder = source.folder
         progress = progress_of(web, folder) or Progress(folder)
         listing = await run_in_threadpool(preview_bulk, library.root, folder, **group_values(source, values), answers=answers_of(form),
-                                          selected=selected, progress=progress, known=KnownModels(library))
+                                          selected=selected, progress=progress, known=KnownModels(library), categories=categories_of(library))
     except ValueError as exc:
         return bulk_page(web, request, path, values, 400, str(exc))
     except OSError as exc:
@@ -174,7 +174,7 @@ def bulk_progress(request: Request, web: WebDep):
         try:
             library = web.state.library()
             listing = preview_bulk(library.root, progress.source, **progress.values, progress=progress,
-                                   known=KnownModels(library))
+                                   known=KnownModels(library), categories=categories_of(library))
         except (ValueError, OSError, LibraryNotFound):  # e.g. a disk that was taken out; "Add folder / archive" explains it
             listing = None
         if listing and not listing.rows:

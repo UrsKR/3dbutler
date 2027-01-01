@@ -1,6 +1,6 @@
 # SPEC-077: Downloads from Thingiverse with their folders
 
-- Status: In Review; roadmap step 35
+- Status: In Review; roadmap step 32
 - Owner: (user)
 - Related: areas "Adding and importing" (RDM-01, RDM-11, RDM-12, ADD-03, ADD-48, DLG-31, DEP-12), "What a folder is" (CLN-01, CLN-04, CLN-25)
 

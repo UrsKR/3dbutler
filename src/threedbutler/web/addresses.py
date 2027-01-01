@@ -24,6 +24,11 @@ def local_target(target: str) -> str:
     return "/"
 
 
+def categories_of(library: Library) -> list[tuple[str, ...]]:
+    """PCA-02: every existing level, as a path."""
+    return [level.path for level in library.category_tree().levels()]
+
+
 def path_choices(library: Library) -> list[str]:
     """DEP-06: every existing level, with its whole path, for the suggestions of a path field."""
     return [level.label for level in library.category_tree().levels()]

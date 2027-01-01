@@ -8,7 +8,8 @@ from fastapi.responses import RedirectResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from ..bulk_import import Progress, check_bulk_source
-from ..category_paths import resolve_levels
+from ..category_paths import label, propose_path, proposed_category, resolve_levels
+from ..download_details import folder_category
 from ..filetypes import is_model_file
 from ..folder_import import import_folder, preview_folder, typed_folder, values_of
 from ..import_details import one_model
@@ -22,7 +23,7 @@ from ..text import one_line
 from ..unpacking import is_archive
 from .adding import chosen_group, known_group, name_hint, question
 from .adding_list import bulk_page, file_type, list_values, progress_of, start_import
-from .addresses import path_choices
+from .addresses import categories_of, path_choices
 from .context import LibraryDep, Web, WebDep
 from .state import Source
 
@@ -35,6 +36,17 @@ def not_into_group(path: str) -> str:
             "Groups are not nested, and a list of folders is imported without a group.")
 
 
+def values_or_proposal(library: Library, source: Source, values: dict | None) -> dict:
+    """The user's title and category. Without a category of the user, the folders above propose one (DEP-12, ADD-64), and
+    if they do not, the files of a download (PCA-05)."""
+    found = {"title": None, "category": None} | (values or {})
+    if found["category"] is None:
+        above = label(propose_path(source.folder)) if source.category is None else source.category
+        found["category"] = above or label(
+            proposed_category(library.root, folder_category(source.folder), categories_of(library)))
+    return found
+
+
 def chosen_folder(library: Library, source: Source, values: dict | None, answer: str | None,
                   group: str) -> BulkCandidate | None:
     """CLN-18: the folder entered at the top of the page, if the user is asked what it is, with the
@@ -45,7 +57,7 @@ def chosen_folder(library: Library, source: Source, values: dict | None, answer:
     if len(found) != 1 or found[0].folder != folder or not (
             found[0].reason or found[0].group or not has_model_files(folder)):
         return None
-    title, category = values_of(folder, **source.values(values))
+    title, category = values_of(folder, **values_or_proposal(library, source, values))
     if values is None and found[0].reason is Reason.MODELS:
         title = one_line(folder.name)  # Q-341
     row = next(rows(library.root, folder, found, (), (*category, title)), None)
@@ -78,7 +90,7 @@ def import_folder_page(web: Web, request: Request, library: Library, path: str, 
     def read(values: dict | None, group: str):
         source = web.state.source(path)
         row = chosen_folder(library, source, values, answer, group)
-        return row, row or preview_folder(library.root, source.folder, **source.values(values),
+        return row, row or preview_folder(library.root, source.folder, **values_or_proposal(library, source, values),
                                           group_dir=chosen_group(library, group))
 
     row, entry, target, shown = None, None, None, error
@@ -183,7 +195,7 @@ def new_ones(web: Web, library: Library, path: str, values: dict, answer: str | 
     row = chosen_folder(library, source, values, answer, group)
     if row:
         return what_becomes(row, row.answer)
-    preview = preview_folder(library.root, source.folder, **source.values(values), group_dir=chosen_group(library, group))
+    preview = preview_folder(library.root, source.folder, **values_or_proposal(library, source, values), group_dir=chosen_group(library, group))
     return [new_model(preview.title, preview.source, [f.name for f in preview.files], preview.details)]
 
 
@@ -231,7 +243,7 @@ async def import_folder_post(request: Request, web: WebDep, library: LibraryDep)
             return start_import(web, library, [row], [], 0, Progress(folder, base=(*row.path, row.title)))
         details = row.plan.details if row else one_model(folder)
         details.spell({k.casefold(): k for k, _ in library.keyword_counts()})  # KEY-04a
-        model_dir = await run_in_threadpool(import_folder, library.root, folder, **source.values(values), details=details,
+        model_dir = await run_in_threadpool(import_folder, library.root, folder, **values_or_proposal(library, source, values), details=details,
                                             group_dir=chosen_group(library, group), whole=row is not None)
     except ValueError as exc:  # includes ImportRejected
         return import_folder_page(web, request, library, path, values, 400, str(exc), group, answer)
