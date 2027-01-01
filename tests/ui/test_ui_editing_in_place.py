@@ -342,9 +342,9 @@ def test_a_category_on_a_card_keeps_filter_and_scroll(page, tmp_path, serve):
     before = page.evaluate("scrollY")
     assert before > 0
     button.click()
-    panel = page.get_by_role("dialog", name="Change category of Hook 15")
-    panel.get_by_role("combobox", name="Path").fill("Garden")
-    panel.get_by_role("button", name="Save").click()
+    path = page.get_by_role("dialog", name="Change category of Hook 15").get_by_role("combobox", name="Path")
+    path.fill("Garden")
+    path.press("Enter")  # Playwright may scroll for a click on "Save", which moves when the hint of the panel arrives
     expect(button).to_have_text("Garden")
     expect(page.locator(".model-card")).to_have_count(24)
     expect(page).to_have_url(address)
