@@ -28,64 +28,17 @@
   <url type="homepage">https://github.com/UrsKR/3dbutler</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.5.8" date="2027-01-01">
+    <release version="1.6.0" date="2027-01-01">
       <description>
         <ul>
-          <li>A download from Thingiverse, with its folders for files and images, becomes one model with its title, texts and pictures</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.7" date="2027-01-01">
-      <description>
-        <ul>
-          <li>The category in the PDF of Printables is proposed for new models; categories that you have already come first</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.6" date="2026-12-31">
-      <description>
-        <ul>
-          <li>New models get their creator, source link, license and a short description from the files that Thingiverse, Printables and MakerWorld put into a download</li>
-          <li>The title of a download from Printables or MakerWorld is taken from its files</li>
-          <li>"Add model" only asks for files, title and category; everything else can be changed on the page of the model</li>
+          <li>ZIP archives can be added like folders and filtered for in the overview</li>
+          <li>ZIP archives in the library show a content previews, and can be unpacked</li>
+          <li>Parsing titles and metadata (creator, license,...) from doc files from Thingiverse, Printables and MakerWorld</li>
+          <li>3D Butler now understands Thingiverse's download folder structure</li>
+          <li>Simplified "Add model" dialog</li>
+          <li>The overview says how many new models are not adopted yet</li>
           <li>The MakerWorld Exclusive License is shown with its logo</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.5" date="2026-12-30">
-      <description>
-        <ul>
-          <li>The overview says how many new models are not adopted yet, and names their folders before it adopts them</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.4" date="2026-12-30">
-      <description>
-        <ul>
-          <li>Folders that only have ZIP archives can be unpacked and become a model, a group or separate models</li>
-          <li>ZIP archives next to models, and those of a model or group, can be unpacked, too</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.3" date="2026-12-30">
-      <description>
-        <ul>
-          <li>The pages of models and groups show what is in ZIP archives, with previews</li>
-          <li>A filter for archives in the overview</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.2" date="2026-12-30">
-      <description>
-        <ul>
-          <li>ZIP archives can be added like folders, without unpacking them first</li>
-        </ul>
-      </description>
-    </release>
-    <release version="1.5.1" date="2026-12-29">
-      <description>
-        <ul>
-          <li>Categories in the side bar turn yellow under the pointer, like everywhere else</li>
+          <li>Smaller improvements and security fixes</li>
         </ul>
       </description>
     </release>
