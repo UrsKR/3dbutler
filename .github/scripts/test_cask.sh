@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests the cask on Linux with Flatpak (3D Butler: BRW-04 to BRW-07).
+# Tests the cask on Linux with Flatpak (3D Butler: BRW-04 to BRW-07, AC-DIS-16 to AC-DIS-18).
 # Usage: test_cask.sh <version of the cask>, in the folder of 3D Butler's source, once the cask to test is in Homebrew's tap.
 # For a machine on GitHub only: it removes an installed 3D Butler and its settings.
 set -euo pipefail

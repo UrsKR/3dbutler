@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Without Flatpak, nothing is installed, and the reason is shown (3D Butler: BRW-08).
+# Without Flatpak, nothing is installed, and the reason is shown (3D Butler: BRW-08, AC-DIS-19).
 set -euo pipefail
 export HOMEBREW_NO_AUTO_UPDATE=1
 

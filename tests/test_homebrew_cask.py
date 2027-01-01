@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 import pytest
-from project_files import ROOT, job
+from project_files import ROOT, WORKFLOW, job
 
 SCRIPT = ROOT / ".github" / "scripts" / "update_cask.py"
 CASK_TEST = (ROOT / ".github" / "workflows" / "cask-test.yml").read_text(encoding="utf-8")
@@ -49,11 +49,6 @@ def enter(cask, tag, image=IMAGE, bundle=BUNDLE):
                           capture_output=True, text=True, check=False, timeout=60)
 
 
-def entering(workflow):
-    """The commands that enter a release in the cask."""
-    return [line.strip() for line in re.findall(r"gh release download.*|python3 .*update_cask.*", workflow)]
-
-
 def step(name):
     return job("homebrew").split(f"- name: {name}\n", 1)[1].split("\n      - ", 1)[0]
 
@@ -62,7 +57,7 @@ def step(name):
 
 @pytest.mark.parametrize("version", ["1.10.1", "1.11.0", "2.0.0"])
 def test_only_version_and_checksums_change(cask, version):
-    """AC-DIS-12 (BRA-01), SPEC-075 AC-6 (BRA-06): the disk image is the same for both processors of a Mac."""
+    """AC-DIS-12 (BRA-01, BRA-06): the disk image is the same for both processors of a Mac."""
     result = enter(cask, f"v{version}")
     assert result.returncode == 0 and version in result.stdout
     expected = CASK.replace('version "1.10.0"', f'version "{version}"')
@@ -121,29 +116,23 @@ def test_a_missing_file(cask, missing):
 # --- the job ------------------------------------------------------------------------------------------------
 
 def test_the_job_follows_macos_and_linux():
-    """SPEC-075 AC-7 (BRA-06), BRA-03: not without one of them, but without waiting for Windows; a job of its own, so that a
+    """AC-DIS-20 (BRA-06), BRA-03: not without one of them, but without waiting for Windows; a job of its own, so that a
     failure leaves the release and it can be repeated."""
-    assert "    needs: [macos, linux]\n" in job("cask-test")
-    assert "    needs: cask-test\n" in job("homebrew")
+    assert "    needs: [macos, linux]\n" in job("homebrew")
     assert "homebrew" not in "".join(job(name) for name in ("version", "macos", "windows", "linux"))
 
 
 def test_no_update_for_trials_and_pre_releases():
     """AC-DIS-15 (BRA-05)."""
-    for name in ("cask-test", "homebrew"):
-        assert "    if: github.event_name == 'release' && !github.event.release.prerelease\n" in job(name)
+    assert "    if: github.event_name == 'release' && !github.event.release.prerelease\n" in job("homebrew")
 
 
-def test_the_changed_cask_is_tested_first():
-    """SPEC-075 AC-8 (BRW-09): with the release entered, as the job "homebrew" will do it, and without the key for the tap."""
-    call = job("cask-test")
-    assert "uses: ./.github/workflows/cask-test.yml\n" in call and "tag: ${{ github.event.release.tag_name }}" in call
-    assert "secrets" not in call and "contents: read" in call
-    assert "secrets." not in CASK_TEST and "workflow_dispatch:" in CASK_TEST
-    order = ["update_cask.py tap/Casks/3dbutler.rb", "cp tap/Casks/3dbutler.rb", "test_cask_without_flatpak.sh",
-             "apt-get install -y flatpak", "test_cask.sh"]
-    assert [CASK_TEST.index(part) for part in order] == sorted(CASK_TEST.index(part) for part in order)
-    assert entering(CASK_TEST) == entering(job("homebrew"))
+def test_a_release_does_not_wait_for_the_test_of_the_cask():
+    """BRW-09: the test is started by hand only. It can choose a branch of the tap and has no key for it."""
+    assert "cask-test" not in WORKFLOW
+    triggers = CASK_TEST.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert re.findall(r"^  (\w+):", triggers, re.MULTILINE) == ["workflow_dispatch"]
+    assert "ref: ${{ inputs.branch }}" in CASK_TEST and "secrets." not in CASK_TEST
 
 
 def test_only_the_tap_can_be_changed():
@@ -176,7 +165,7 @@ def test_the_cask_is_entered_and_pushed():
 
 
 def test_the_readme_names_the_command_for_both_systems():
-    """BRW-01, BRW-10."""
+    """BRW-01, BRW-04."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for system in ("macOS", "Linux"):
         section = readme.split(f"\n### {system}\n", 1)[1].split("\n### ", 1)[0]
